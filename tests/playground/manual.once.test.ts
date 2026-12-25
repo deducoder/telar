@@ -17,6 +17,8 @@ import { docs as feedback } from './manual/docs/feedback';
 import { docs as cards } from './manual/docs/surfaces';
 import { docs as dialog } from './manual/docs/dialog';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
+import { docs as sidePanel } from './manual/docs/side-panel';
+import { docs as desktop } from './manual/docs/desktop';
 import { docs as navigation } from './manual/docs/navigation';
 import { docs as stepsPage } from './manual/docs/steps';
 import { docs as breadcrumbs } from './manual/docs/breadcrumbs';
@@ -172,6 +174,12 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 		expect((cards.rules ?? []).join(' ')).not.toContain('Nunca una hoja');
 	});
 
+	it('tells the side panel on a page of its own and no longer in the one of the desktop', () => {
+		expect(pageFile('components/side-panel')).toContain("title: 'Side panel'");
+		expect(titles(sidePanel)).toEqual(['Side panel']);
+		expect(titles(desktop)).toEqual(['Side navigation', 'View dialog', 'Toolbar and wide rows', 'Week view']);
+	});
+
 	it('tells the dialog on a page of its own, with its rule', () => {
 		expect(pageFile('components/dialog')).toContain("title: 'Dialog'");
 		expect(titles(dialog)).toEqual(['Question', 'Task', 'Detail']);
@@ -189,7 +197,7 @@ const TREE: [string, [string, string][]][] = [
 	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['autocomplete', 'Autocomplete'], ['inputs', 'Inputs'], ['scanner', 'Scanner']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['badges', 'Badges'], ['code-display', 'Code display'], ['qr-code', 'QR code'], ['tracker', 'Tracker compact'], ['figures', 'Figures'], ['meter', 'Meter']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress']]],
-	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
+	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['detail-sheet', 'Detail sheet'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
 	['Navegación', [['navigation', 'Navigation'], ['tab-screen', 'Tab screen'], ['steps', 'Steps'], ['pagination', 'Pagination'], ['tabs', 'Tabs'], ['breadcrumbs', 'Breadcrumbs'], ['on-this-page', 'On this page']]],
 	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
@@ -208,8 +216,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 43 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(43);
+	it('has the 44 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(44);
 	});
 });
 
@@ -219,7 +227,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(43);
+		expect(leads.length).toBe(44);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

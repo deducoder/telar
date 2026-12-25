@@ -1,8 +1,9 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'SidePanel',
-		board: '09b Detail sheet',
+		board: 'Side panel',
 		states: [
+			'Zones',
 			'Panel',
 			'Dialog',
 			'With status',
@@ -13,6 +14,7 @@
 		],
 		// Each state is a window of its own width, so a check names the frame and, after `>>>`, what must exist inside it
 		checks: {
+			'Zones': 'iframe >>> .t-sidepanel--zones .t-sidepanel-foot .t-decide > .t-btn--secondary + .t-btn--primary',
 			'Panel': 'iframe >>> aside.t-sidepanel .t-sidepanel-head button[aria-label="Opciones"]',
 			'Dialog': 'iframe >>> .t-dialog--view .t-sidepanel-head button[aria-label="Ver en panel"]',
 			'With status': 'iframe >>> aside.t-sidepanel > .t-badge--warning',
@@ -32,6 +34,7 @@
 	let { mode = 'light' }: { mode?: 'light' | 'dark' } = $props();
 	let room = $state(0);
 	const frames = {
+		Zones: { width: 1024, height: 520, query: '&zones=1' },
 		Panel: { width: 1024, height: 520, query: '' },
 		Dialog: { width: 720, height: 560, query: '&view=dialog' },
 		'With status': { width: 1024, height: 520, query: '&badge=1' },
@@ -50,6 +53,7 @@
 	</div>
 {/snippet}
 
+<State name="Zones">{@render device('Zones')}</State>
 <State name="Panel">{@render device('Panel')}</State>
 <State name="Dialog">{@render device('Dialog')}</State>
 <State name="With status">{@render device('With status')}</State>

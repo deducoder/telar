@@ -991,6 +991,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
    bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice, with no
    weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
 .t-dialog--zones{max-height:calc(100dvh - 48px);padding:24px;gap:16px;font:400 16px/24px var(--font-text);text-align:start;overflow-wrap:anywhere}
+/* A long word breaks where it must, but a button beside a long title keeps its words whole: it breaks only what is wider than its line */
+:where(.t-dialog--zones,.t-sidepanel--zones) :where(button,.t-btn){max-width:100%;overflow-wrap:break-word}
 .t-dialog-head,.t-dialog-foot{flex:none}
 :where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
 .t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
@@ -1924,12 +1926,32 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-sidenav.is-collapsed .t-badge{position:absolute;left:26px;top:4px;height:18px;min-width:18px;padding:0 5px;justify-content:center;font-size:11px;background:var(--accent);color:var(--on-accent)}
 .t-sidepanel{flex:none;width:400px;container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px;border-radius:var(--radius-block);background:var(--surface-alt);overflow:auto}
 @media (max-width:1279px){.t-sidepanel{width:360px}}
-.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
-.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (max-width:340px){.t-sidepanel-head h2{font-size:20px;line-height:28px}}
-.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+/* The fixed form of a side panel: none of it reaches the zones of one, which are of the product */
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+/* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
+   top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
+   with no weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
+.t-sidepanel--zones{flex-shrink:1;min-width:0;min-height:0;max-width:100%;max-height:100%;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
+:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 24px/32px var(--font-title)}
+@container (max-width:340px){:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){font-size:20px;line-height:28px}}
+.t-sidepanel--zones>:is(.t-sidepanel-head,.t-sidepanel-foot){flex:none}
+.t-sidepanel--zones>.t-sidepanel-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
+.t-sidepanel--zones>.t-sidepanel-body:first-child{margin-top:-20px;padding-top:20px;border-radius:var(--radius-block) var(--radius-block) 0 0}
+.t-sidepanel--zones>.t-sidepanel-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
+.t-sidepanel--zones>.t-sidepanel-body:only-child{border-radius:var(--radius-block)}
+/* It goes from side to side of the panel, so its ring goes inside, in the room it keeps */
+:is(.t-sidepanel--zones,.t-sidepanel--zones>.t-sidepanel-body):focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-sidepanel-foot>.t-decide{padding-top:0}
+/* In a low window a head and a foot that stay would leave no room to read: the panel scrolls whole, as a dialog does up to the same height */
+@media (max-height:440px){
+.t-sidepanel--zones{scroll-padding-block:24px}
+.t-sidepanel--zones>.t-sidepanel-body{flex:none;overflow:visible}
+}
 /* The decisions of a detail are the decision pair (t-decide); the desktop panel keeps its own air above them. */
 .t-sidepanel>.t-sidepanel-acts{padding-top:0}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}

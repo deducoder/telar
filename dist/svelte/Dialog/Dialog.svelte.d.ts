@@ -1,5 +1,5 @@
 import '../shared/hold.js';
-import { type Snippet } from 'svelte';
+import type { Snippet } from 'svelte';
 interface Props {
     open?: boolean;
     /** What a screen reader calls it. It is not drawn: the title a person sees goes in `header`. */
