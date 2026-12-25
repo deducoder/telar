@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 05b Sheets: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import ActionSheet from 'telar/components/ActionSheet.svelte';",
 	sections: [
 		{
 			id: "sheet",
 			level: 2,
 			title: "Sheet",
+			components: ["Sheet"],
 			blocks: [
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene cerrar a la izquierda, título al centro y, a la derecha, el check que la termina." },
 				{ type: 'demo', id: "sheet", piece: "Sheet" },

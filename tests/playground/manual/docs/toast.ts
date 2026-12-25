@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 07c Toast: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Toast from 'telar/components/Toast.svelte';",
 	sections: [
 		{
 			id: "toast",
 			level: 2,
 			title: "Toast",
+			components: ["Toast"],
 			blocks: [
 				{ type: 'text', text: "Nivel 4: flota sobre todo, también sobre una hoja abierta. Dice que algo pasó y se va solo en cuatro segundos. Es una píldora del ancho de su texto, sobre la superficie elevada con su línea: el tono va en el ícono y en la letra, en claro y en oscuro." },
 				{ type: 'demo', id: "toast", piece: "Toast" },

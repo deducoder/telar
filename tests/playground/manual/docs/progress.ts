@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Progress: what goes on to an end. The canvas draws only the bar of the meter; here it has its own page. */
 export const docs: Docs = {
-	import: "import Progress from 'telar/components/Progress.svelte';",
 	sections: [
 		{
 			id: "progress",
 			level: 2,
 			title: "Progress",
+			components: ["Progress"],
 			blocks: [
 				{ type: 'text', text: "Para algo que avanza solo y termina, como subir unas fotos. El producto dice qué avanza (<code>label</code>), cuánto lleva (<code>value</code>) y cómo se lee (<code>valueLabel</code>). Telar pone el color y el símbolo." },
 				{ type: 'demo', id: "progress", piece: "Progress", caption: "Avanza hasta el final, o prueba qué pasa si falla." },

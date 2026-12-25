@@ -11,16 +11,15 @@ const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form',
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
-		it('opens with the route, the title, the lead and the import line with its Copy button, with no badges', async () => {
+		it('opens with the route, the title and the lead, with no badges and no import line', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect((await texts(page, '[data-crumb]'))[0]).toBe('Components / Selection');
 				expect(await page.raw.textContent('h1')).toBe('Selection');
 				expect((await texts(page, 'p[data-description]'))[0]).toContain('Lo que elige.');
-				// No badges of status, layer or board of the canvas: the lead and the import line are its whole header
+				// No badges of status, layer or board of the canvas: the lead is its whole header
 				expect(await page.raw.locator('main header .t-badge, [data-meta], [data-board]').count()).toBe(0);
-				expect((await texts(page, '[data-import] code'))[0]).toBe("import OptionGroup from 'telar/components/OptionGroup.svelte';");
-				expect(await page.raw.locator('[data-import]').getByRole('button', { name: 'Copiar' }).count()).toBe(1);
+				expect(await page.raw.locator('main header [data-import]').count()).toBe(0);
 				// What it shows is no longer the gallery of every state of every piece
 				expect(await page.raw.locator('[data-piece]').count()).toBe(0);
 			} finally {
@@ -131,21 +130,17 @@ describe('a page of components as the canvas documents it, on a phone', () => {
 
 describe('the import line of a page of components', () => {
 	const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
-	for (const [path, name, href] of [
-		['components/selection', 'OptionGroup en GitHub', `https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`],
-		['components/feedback', 'telar.css en GitHub', `https://github.com/deducoder/telar/blob/v${version}/styles/telar.css`]
-	] as const)
-		it(`brings beside Copiar a GitHub icon, "${name}", that opens in another tab what it imports at the tag of the version of the manual`, async () => {
-			const page = await openManual(path, { width: 1440, height: 900 });
-			try {
-				const line = page.raw.locator('[data-import]');
-				expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', name]);
-				const link = line.getByRole('link', { name });
-				expect(await link.getAttribute('href')).toBe(href);
-				expect(await link.getAttribute('target')).toBe('_blank');
-				expect(await link.getAttribute('rel')).toContain('noopener');
-			} finally {
-				await page.close();
-			}
-		}, 60000);
+	it('brings beside Copiar a GitHub icon, "OptionGroup en GitHub", that opens in another tab the folder of its component at the tag of the version of the manual', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			const line = page.raw.locator('[data-section="pill-and-segmented"] [data-import]');
+			expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', 'OptionGroup en GitHub']);
+			const link = line.getByRole('link', { name: 'OptionGroup en GitHub' });
+			expect(await link.getAttribute('href')).toBe(`https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`);
+			expect(await link.getAttribute('target')).toBe('_blank');
+			expect(await link.getAttribute('rel')).toContain('noopener');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

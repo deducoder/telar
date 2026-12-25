@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 01 Buttons: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Button from 'telar/components/Button.svelte';",
 	sections: [
 		{
 			id: "variants",
 			level: 2,
 			title: "Variants",
+			components: ["Button"],
 			blocks: [
 				{ type: 'text', text: "Las cuatro jerarquías y las dos rojas. El acento solo pinta la primaria: es el brocado medido de la portada." },
 				{ type: 'demo', id: "variants", piece: "Button" },
@@ -88,6 +88,7 @@ export const docs: Docs = {
 			id: "bottom-action",
 			level: 2,
 			title: "Bottom action",
+			components: ["BottomAction"],
 			blocks: [
 				{ type: 'text', text: "La única primaria de una pantalla pública, fija al pie (<code>t-actionbar</code>, <code>BottomAction</code>): primaria de bloque centrada hasta 432, con su sombra, a 24 del fondo o del área segura, en la misma línea que la barra de pestañas. La pantalla deja el último elemento de la lista 24 arriba de ella." },
 				{ type: 'demo', id: "bottom-action", piece: "BottomAction", screen: 412, caption: "Normal: lleva a su destino, también sin JavaScript." },
@@ -131,6 +132,7 @@ export const docs: Docs = {
 			id: "add-button",
 			level: 2,
 			title: "Add button",
+			components: ["AddButton"],
 			blocks: [
 				{ type: 'text', text: "Para agregar a una lista o a un grupo que crece: «Agregar…» como terciaria chica con el «+», debajo de lo que crece. Con <code>AddButton</code>, o con <code>t-add</code> alrededor del botón." },
 				{ type: 'demo', id: "add-under-a-list", piece: "AddButton", caption: "Bajo una lista." },

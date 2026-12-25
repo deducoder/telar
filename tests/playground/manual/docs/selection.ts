@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 02 Selection: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import OptionGroup from 'telar/components/OptionGroup.svelte';",
 	sections: [
 		{
 			id: "pill-and-segmented",
 			level: 2,
 			title: "Pill and segmented",
+			components: ["OptionGroup"],
 			blocks: [
 				{ type: 'text', text: "Las dos marcan lo elegido con el tinte del acento, no con un anillo." },
 				{ type: 'demo', id: "pill-and-segmented", piece: "Pill", caption: "Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas." },
@@ -95,6 +95,7 @@ export const docs: Docs = {
 			id: "several-in-a-group",
 			level: 2,
 			title: "Several in a group",
+			components: ["MultiChoice"],
 			blocks: [
 				{ type: 'text', text: "<code>MultiChoice</code> se quita en la v0.16.0: usa <code>Choice</code> con <code>multiple</code>, que tiene su página. Mientras tanto funciona igual. Para elegir varias opciones que se guardan con el formulario, MultiChoice: las opciones son filas de un grupo, separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha. Toda la fila se toca y toma la forma de una fila de enlace; el foco del teclado rodea la fila. La segunda línea (<code>detail</code>) dice qué hace la opción o por qué no se puede elegir. Con más de seis opciones, una fila con las elegidas abre su sección con las mismas filas." },
 				{ type: 'demo', id: "several-in-a-group", piece: "MultiChoice" },
@@ -104,6 +105,7 @@ export const docs: Docs = {
 			id: "one-in-a-group",
 			level: 2,
 			title: "One in a group",
+			components: ["OneChoice"],
 			blocks: [
 				{ type: 'text', text: "<code>OneChoice</code> se quita en la v0.16.0: usa <code>Choice</code>, que tiene su página. Mientras tanto funciona igual. Para elegir una opción de una lista que se guarda con el formulario, OneChoice: las opciones son filas de un grupo, separadas por una línea, con el nombre a la izquierda y el círculo a la derecha, igual que las de varias opciones. Toda la fila se toca, toma la misma forma que una fila de varias y el foco del teclado rodea la fila; elegir una deja de elegir la otra. La segunda línea (<code>detail</code>) dice qué hace la opción o por qué no se puede elegir. Con más de seis opciones, una fila con la elegida abre su sección con las mismas filas, y la elegida vuelve a la fila con Listo." },
 				{ type: 'demo', id: "one-in-a-group", piece: "OneChoice" },
@@ -130,6 +132,7 @@ export const docs: Docs = {
 			id: "days-of-the-week",
 			level: 2,
 			title: "Days of the week",
+			components: ["Days"],
 			blocks: [
 				{ type: 'text', text: "Elige uno o varios días. Siete círculos de 40 con dos letras y 8 entre ellos: 7 × 40 + 6 × 8 = 328, el ancho de un teléfono de 360." },
 				{ type: 'demo', id: "days-of-the-week", piece: "Days" },

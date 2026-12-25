@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Field: the one field for what is typed in one line. The canvas draws it inside its board of inputs; here it has its own page. */
 export const docs: Docs = {
-	import: "import Field from 'telar/components/Field.svelte';",
 	sections: [
 		{
 			id: "field",
 			level: 2,
 			title: "Field",
+			components: ["Field"],
 			blocks: [
 				{ type: 'text', text: "Etiqueta arriba, campo de 52 en surface-alt y ayuda abajo, en una sola pieza. Si se puede dejar vacío, lo dice junto a su nombre (<code>optional</code>); si tiene un máximo, cuántos caracteres van (<code>count</code>). El error cambia el borde y dice cómo arreglarlo." },
 				{ type: 'demo', id: "field", piece: "Field" },

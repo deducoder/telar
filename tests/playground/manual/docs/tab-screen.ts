@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the tab screen (`TabScreen` and the `t-screen` classes), a board the canvas draws inside 06 Navigation. */
 export const docs: Docs = {
-	import: "import TabScreen from 'telar/components/TabScreen.svelte';",
 	sections: [
 		{
 			id: "tab-screen",
 			level: 2,
 			title: "Tab screen",
+			components: ["TabScreen"],
 			blocks: [
 				{ type: 'text', text: "El marco de cada pestaña (<code>TabScreen</code>, o las clases <code>t-screen</code>, <code>t-screen-body</code> y <code>t-tabbar-wrap</code>): la cabecera de pestaña arriba, el contenido en una columna de hasta 480, centrada, y la barra de pestañas fija a 24 del fondo, a 16 de los lados. En un iPhone con rayita de inicio, la barra baja hasta justo arriba de ella, sin sumar los 24; en Safari del iPhone queda unos 24 arriba de la barra de Safari. Crear vive en la cabecera, en la mitad izquierda de la pastilla (<code>t-headpill</code>): la pantalla de pestaña no lleva botón flotante. Una página que se abre desde una pestaña, como las secciones de un negocio, sigue siendo pantalla de pestaña: con <code>back</code> lleva la flecha atrás arriba, el título y sus acciones debajo, y la barra con su pestaña marcada; dentro del marco de escritorio (<code>DesktopShell</code> con <code>back</code>), la flecha va a la izquierda del título. La flecha es un enlace a la página de la que se abrió. Lo que pasa bajo la barra se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la barra nunca se confunde con el contenido." },
 				{ type: 'demo', id: "tab-screen", piece: "TabBar", flush: true },

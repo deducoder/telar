@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of SidePanel: the detail of an element beside the page, on a computer. */
 export const docs: Docs = {
-	import: "import SidePanel from 'telar/components/SidePanel.svelte';",
 	sections: [
 		{
 			id: "side-panel",
 			level: 2,
 			title: "Side panel",
+			components: ["SidePanel"],
 			blocks: [
 				{ type: 'text', text: "El detalle de lo que se tocó, junto a la página y no encima de ella. El título y los botones van en la cabecera (<code>header</code>), lo que se lee en el contenido y las decisiones en el pie (<code>footer</code>). Si el contenido no cabe, se desplaza solo él: la cabecera y el pie siguen a la vista." },
 				{ type: 'demo', id: "side-panel", piece: "SidePanel", flush: true, caption: "Toca un elemento y luego otro: el panel cambia de detalle sin cerrarse. En un lugar angosto, este ejemplo esconde la lista mientras el detalle está abierto." },

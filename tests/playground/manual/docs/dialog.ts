@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Dialog, the one of the board 05 Surfaces: it opens over the page. */
 export const docs: Docs = {
-	import: "import Dialog from 'telar/components/Dialog.svelte';",
 	sections: [
 		{
 			id: "question",
 			level: 2,
 			title: "Question",
+			components: ["Dialog"],
 			blocks: [
 				{ type: 'text', text: "Una pregunta que hay que contestar antes de seguir. La pregunta va en la cabecera (<code>header</code>), lo que pasa si se acepta en el contenido y las respuestas en el pie (<code>footer</code>). Con <code>role=\"alertdialog\"</code> un lector de pantalla la anuncia como alerta. Las respuestas van en un <code>t-decide</code>: del mismo ancho, la otra a la izquierda y la que confirma a la derecha. Así se acomodan en todo diálogo de Telar, también en la confirmación de una hoja y en la de un panel." },
 				{ type: 'demo', id: "dialog", piece: "Dialog", caption: "El texto va centrado porque así lo escribe este ejemplo; cada producto lo acomoda como quiera." },

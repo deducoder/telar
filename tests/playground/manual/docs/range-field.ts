@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of RangeField: the field for any period. The canvas does not draw it; here it has its own page. */
 export const docs: Docs = {
-	import: "import RangeField from 'telar/components/RangeField.svelte';",
 	sections: [
 		{
 			id: "range-field",
 			level: 2,
 			title: "RangeField",
+			components: ["RangeField"],
 			blocks: [
 				{ type: 'text', text: "Pide un inicio y un fin en un solo campo de dos cajas. El producto dice qué dato es (<code>type</code>) y cada caja se comporta como ese dato: trae su ícono o su signo, su formato y lo que abre. En una fecha (<code>date</code>) y en una hora (<code>time</code>), un teléfono abre el calendario o el reloj del dispositivo. En una tableta o una computadora salen los de Telar, encima del contenido y bajo la caja que se tocó." },
 				{ type: 'demo', id: "range-field", piece: "RangeField" },

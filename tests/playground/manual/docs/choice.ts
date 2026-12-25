@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Choice: to choose one option or several of a list. The canvas draws its rows inside its board of selection; here it has its own page. */
 export const docs: Docs = {
-	import: "import Choice from 'telar/components/Choice.svelte';",
 	sections: [
 		{
 			id: "one",
 			level: 2,
 			title: "One option",
+			components: ["Choice"],
 			blocks: [
 				{ type: 'text', text: "Las opciones son filas de un grupo, con su nombre a la izquierda y un círculo a la derecha. Toda la fila se toca. La segunda línea (<code>detail</code>) dice qué hace la opción, cuánto cuesta o por qué no se puede elegir. Lo elegido se cambia, pero no se quita." },
 				{ type: 'demo', id: "one", piece: "Choice" },

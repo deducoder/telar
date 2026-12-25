@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Autocomplete: the field that finds one option among many. The canvas does not draw it; here it has its own page. */
 export const docs: Docs = {
-	import: "import Autocomplete from 'telar/components/Autocomplete.svelte';",
 	sections: [
 		{
 			id: "autocomplete",
 			level: 2,
 			title: "Autocomplete",
+			components: ["Autocomplete"],
 			blocks: [
 				{ type: 'text', text: "Un campo que se toca y muestra las opciones. Al escribir quedan solo las que tienen esas letras, sin fijarse en acentos ni en mayúsculas, y la parte que coincide sale más gruesa. La lista aparece encima del contenido, a 8 del campo y con su mismo ancho; si abajo no cabe, va arriba. Se ven cinco opciones enteras y las demás se alcanzan deslizando." },
 				{ type: 'demo', id: "autocomplete", piece: "Autocomplete", caption: "Escribe «san» y luego «san l»: la lista cambia de alto sin brincar." },

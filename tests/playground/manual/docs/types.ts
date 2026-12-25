@@ -15,13 +15,13 @@ export interface DocSection {
 	/** 2 for a section and 3 for a subsection. */
 	level: 2 | 3;
 	title: string;
+	/** The components this section presents, by name: under its title goes the import of each one with its folder on GitHub. A component is presented once in the whole manual, in its main section; a section of only classes, a rule or an example of a screen presents none. */
+	components?: string[];
 	blocks: Block[];
 }
 
 /** What a board of the canvas says about its page: written once from the board, and the source of the page from then on. */
 export interface Docs {
-	/** The line of import under the title, with its Copy button. */
-	import: string;
 	sections: DocSection[];
 	/** «Which one»: a table of need and use. A board without it shows none. */
 	which?: { head: string[]; rows: string[][] };

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Tabs: the control that changes the content inside a page. The canvas does not draw it. */
 export const docs: Docs = {
-	import: "import Tabs from 'telar/components/Tabs.svelte';",
 	sections: [
 		{
 			id: "tabs",
 			level: 2,
 			title: "Tabs",
+			components: ["Tabs"],
 			blocks: [
 				{ type: 'text', text: "Cada pestaña lleva su nombre (<code>label</code>) y su contenido (<code>content</code>). Al tocar una, lo anterior sale hacia el lado contrario y lo nuevo llega desde el lado de su pestaña. Con el teclado, las flechas pasan de una a otra." },
 				{ type: 'demo', id: "tabs", piece: "Tabs", caption: "Escribe una nota, pasa a otra pestaña y regresa: lo que escribiste sigue ahí." },
