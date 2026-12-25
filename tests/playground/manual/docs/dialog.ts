@@ -22,7 +22,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Task",
 			blocks: [
-				{ type: 'text', text: "Una tarea corta con campos, en tableta y computadora. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Si el contenido no cabe en la ventana, se desplaza solo él: la cabecera y el pie siguen a la vista." },
+				{ type: 'text', text: "Una tarea corta con campos, en tableta y computadora. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Si el contenido no cabe en la ventana, se desplaza solo él: la cabecera y el pie siguen a la vista. En una ventana baja, como un teléfono acostado, se desplaza todo." },
 				{ type: 'demo', id: "dialog-task", piece: "Dialog", caption: "Borra el nombre y guarda: el diálogo sigue abierto y dice qué falta. En el teléfono, esta misma tarea va en una hoja." },
 				{ type: 'rules', items: ["El foco empieza en el primer botón o campo. Para que empiece en otro, ponle <code>data-initial</code>.", "Escape y tocar fuera lo cierran aunque haya algo escrito. Antes, <code>beforeclose</code> le dice al producto cuál de los dos fue; si responde <code>false</code>, sigue abierto."] },
 			]

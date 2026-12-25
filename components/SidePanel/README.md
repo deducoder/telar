@@ -1,6 +1,6 @@
 # SidePanel
 
-Detalle de un elemento: panel lateral en escritorio, que puede pasar a diálogo centrado, y hoja por debajo de 1024.
+El detalle de un elemento junto a la página, en computadora, con tres zonas libres: cabecera, contenido y pie.
 
 ## Import
 
@@ -10,9 +10,41 @@ import SidePanel from "telar/components/SidePanel.svelte";
 
 ## Use
 
+Telar pone la superficie, su ancho y el desplazamiento. Si el contenido no cabe, se desplaza solo él y la cabecera y el pie siguen a la vista; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. En una ventana de 440 de alto o menos, como con un zoom grande, se desplaza el panel entero, con su cabecera y su pie. Mientras el panel está abierto la `SideNav` se pliega, y al cerrarlo vuelve a como estaba.
+
+El producto pone lo demás: los botones, también el de cerrar, y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana.
+
+```svelte
+<SidePanel bind:open label="Detalle de Elemento uno">
+	{#snippet header()}
+		<div class="fila">
+			<h2>Elemento uno</h2>
+			<Button variant="text" onclick={() => (open = false)}>Cerrar</Button>
+		</div>
+	{/snippet}
+	<p>Disponible desde el 22 de diciembre.</p>
+	{#snippet footer()}
+		<div class="t-decide">
+			<Button variant="secondary" onclick={reject}>Rechazar</Button>
+			<Button onclick={accept}>Aceptar</Button>
+		</div>
+	{/snippet}
+</SidePanel>
+```
+
+El ancho que pides con `width` sale del lugar de la página: con uno grande, la página puede quedar muy angosta o sin lugar. Telar no le guarda un mínimo; pruébalo en la ventana más chica en la que lo muestras.
+
+Va como `panel` de `DesktopShell`, que le da su alto. En otro lugar, dale un alto a lo que lo contiene: sin él, el panel crece con su contenido y nada se desplaza.
+
+No toma el foco ni se cierra con Escape o tocando fuera, porque la página sigue en uso. Al cerrarlo, el producto regresa el foco a lo que lo abrió.
+
+El panel es de la computadora y no cambia de forma por el ancho de la ventana: en tableta el producto usa `Dialog` y en el teléfono, `Sheet`.
+
+**Se quita en v0.16.0:** la forma fija, que se escribe con `title`. Mientras tanto funciona igual y avisa una vez en desarrollo. En su lugar, arma el detalle con las tres zonas. Con ella se van `time`, `optionsLabel`, `viewLabel`, `panelLabel`, `closeLabel`, `status`, `actions`, `busy`, `view`, `viewKey`, `confirmation`, `onoptions`, `onview` y `onclose`, y también su diálogo y su hoja. Lo que sigue es solo de ella.
+
 Textos del producto: `title`, `time`, `label`, `optionsLabel`, `viewLabel`, `closeLabel` y lo que van en `status`, `children` y `actions`.
 
-El detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (en el teléfono y la tablet la hoja es de detalle, con 24 arriba y abajo de su contenido), el cuerpo (`children`) y, abajo, `actions` como el par de decisiones (`t-decide`): en dos columnas iguales, o apiladas si una etiqueta no cabe. El título mide 24/32 y pasa a 20/28 cuando el contenido del panel mide menos de 340 (el de 360); nunca se parte en dos líneas.
+Con la forma fija, el detalle de una tarjeta en escritorio (`t-sidepanel`): 400 de ancho (360 de 1024 a 1279), dentro del flujo de la página, en `surface-alt` y del alto de la navegación; va como `panel` de `DesktopShell`. Lleva un encabezado con el título (h2, una sola línea) y la hora, y los botones de opciones, modo de vista y cerrar (`onoptions`, `onview`, `onclose`), un `status` opcional (en el teléfono y la tablet la hoja es de detalle, con 24 arriba y abajo de su contenido), el cuerpo (`children`) y, abajo, `actions` como el par de decisiones (`t-decide`): en dos columnas iguales, o apiladas si una etiqueta no cabe. El título mide 24/32 y pasa a 20/28 cuando el contenido del panel mide menos de 340 (el de 360); nunca se parte en dos líneas.
 
 Con `open_in_full` (`viewLabel`) el panel o la hoja se vuelve el diálogo de vista (`t-dialog--view`, 560, con velo, contenido a la izquierda y `actions` abajo a la derecha) y `close_fullscreen` (`panelLabel`) lo regresa. La elección se recuerda en `viewKey` para el siguiente detalle, y `view` se puede enlazar. El diálogo existe en escritorio y en tableta; en un teléfono (menos de 600) solo existe la hoja, sin el botón, aunque haya una elección guardada. Mientras el detalle es un diálogo no ocupa el lugar del panel y la navegación no se pliega.
 
@@ -24,14 +56,15 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `open` | `boolean` | `true` | enlazable |
-| `title` | `string` | obligatorio | |
+| `open` | `boolean` | `true` | enlazable; con zonas, abre y cierra el panel |
+| `title` | `string` | obligatorio en la forma fija | |
 | `time` | `string` | | |
 | `label` | `string` | obligatorio | |
-| `optionsLabel` | `string` | obligatorio | |
-| `viewLabel` | `string` | obligatorio | |
+| `width` | `number` | | su ancho en px, mientras quepa junto a la página, a la que le quita ese lugar; sin él mide 400, y 360 en una ventana de menos de 1280 |
+| `optionsLabel` | `string` | obligatorio en la forma fija | |
+| `viewLabel` | `string` | obligatorio en la forma fija | |
 | `panelLabel` | `string` | `viewLabel` | |
-| `closeLabel` | `string` | obligatorio | |
+| `closeLabel` | `string` | obligatorio en la forma fija | |
 | `busy` | `boolean` | `false` | |
 | `view` | `Mode` | | enlazable |
 | `viewKey` | `string` | | |
@@ -41,9 +74,11 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 
 | Snippet | |
 |---|---|
+| `header` | la cabecera, siempre a la vista |
+| `footer` | el pie, siempre a la vista |
 | `status` | opcional: un `Badge` con `plain`, bajo el título; en la hoja del teléfono y la tablet va en la cabeza, primero en la línea de detalle y antes de la hora |
 | `actions` | opcional |
-| `children` | obligatorio |
+| `children` | obligatorio: el contenido, lo que se desplaza si no cabe |
 
 ## Events
 
@@ -59,6 +94,8 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 - `Layer`: la capa del diálogo de vista
 - `Dialog`: la confirmación
 - `Sheet`: el detalle por debajo de 1024
+- `shared/deprecated`: avisa en desarrollo que la forma fija se quita
+- `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
 - `shared/desktop-state`: el estado de escritorio que comparten `SideNav` y `SidePanel`
 
 ## Tests
@@ -66,8 +103,11 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | Archivo | Qué prueba |
 |---|---|
 | `tests/SidePanel.confirm.svelte.test.ts` | que haya un solo diálogo a la vez (jsdom) |
-| `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones (jsdom) |
+| `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones, y el aviso de que la forma fija se quita (jsdom) |
 | `tests/SidePanel.view.svelte.test.ts` | el cambio de modo de vista (jsdom) |
+| `tests/SidePanel.zones.svelte.test.ts` | el panel con zonas: solo lo que puso el producto y ningún botón propio, el mismo panel a cualquier ancho, que `open` lo abre y lo cierra, y que la navegación sigue plegada al cambiar de un panel a otro (jsdom) |
+| `tests/SidePanel.zones.browser.test.ts` | el panel con zonas: cada una en su lugar, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, el ancho que elige el producto, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
+| `tests/SidePanel.low.browser.test.ts` | el panel con zonas en una ventana baja: se desplaza entero, todo se ve dentro de él y se recorre con el teclado; con lugar, la cabecera y el pie quietos |
 | `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024, y el estado sin relleno bajo el título |
 | `tests/SidePanel.confirm.browser.test.ts` | la confirmación sobre el panel, la hoja y el diálogo |
 | `tests/SidePanel.head.browser.test.ts` | la cabecera de la hoja y del escritorio |

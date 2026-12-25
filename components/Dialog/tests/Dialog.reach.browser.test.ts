@@ -194,7 +194,7 @@ describe('the content of a Dialog that scrolls', () => {
 	});
 
 	it('is a stop as soon as its content grows or the window gets lower, and stops being one with a field', async () => {
-		const page = await opened('DialogReachFixture', { field: 'none', head: 'yes', lines: '8' });
+		const page = await opened('DialogReachFixture', { field: 'none', head: 'yes', lines: '14' });
 		const press = (id: string) => page.raw.evaluate((one) => document.getElementById(one)!.click(), id);
 		try {
 			expect(await stop(page)).toBeNull();
@@ -202,7 +202,7 @@ describe('the content of a Dialog that scrolls', () => {
 			await expect.poll(() => stop(page)).toBe('0');
 			await press('less');
 			await expect.poll(() => stop(page)).toBeNull();
-			await page.raw.setViewportSize({ width: 1280, height: 240 });
+			await page.raw.setViewportSize({ width: 1280, height: 460 });
 			await expect.poll(() => stop(page)).toBe('0');
 			// The focus of who was reading is not taken away
 			await page.raw.keyboard.press('Tab');
@@ -235,6 +235,25 @@ describe('the content of a Dialog that scrolls', () => {
 			const session = await page.raw.context().newCDPSession(page.raw);
 			const { nodes } = (await session.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; description?: { value: string } }[] };
 			expect(nodes.find((node) => node.role?.value === 'alertdialog')?.description?.value).toContain('Línea 1');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('becomes a stop and stops being one without an error in the page', async () => {
+		const page = await opened('DialogReachFixture', { field: 'none' });
+		const errors: string[] = [];
+		page.raw.on('pageerror', (error) => errors.push(error.message));
+		try {
+			await page.raw.evaluate(() => document.getElementById('more')!.click());
+			await expect.poll(() => stop(page)).toBe('0');
+			await page.raw.setViewportSize({ width: 1280, height: 4000 });
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			await expect.poll(() => stop(page)).toBeNull();
+			await page.raw.setViewportSize({ width: 1280, height: 600 });
+			await expect.poll(() => stop(page)).toBe('0');
+			await page.raw.waitForTimeout(200);
+			expect(errors).toEqual([]);
 		} finally {
 			await page.close();
 		}

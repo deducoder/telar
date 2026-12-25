@@ -476,10 +476,11 @@ in bands; `--t-shift` its icon */
 /* Why a button at full width cannot be used: centered under it and as wide as it */
 .t-btn-reason{display:flex;flex-direction:column;gap:8px;width:100%;max-width:432px;margin-inline:auto}
 /* Decision pair: two answers that weigh the same. Side by side in equal columns while each label with 16 on each side fits in
-   half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. */
+   half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. A label
+   goes to a second line only when the whole row is not enough: `fit-content` is its width in one line, up to the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
-.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:max-content;min-height:48px;margin:0;padding:0 16px}
-.t-decide>.t-btn--small{min-height:40px}
+.t-decide>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:fit-content;min-height:48px;margin:0;padding:11px 16px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.t-decide>.t-btn--small{min-height:40px;padding-block:8px}
 /* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
    tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
 .t-place{display:flex;flex-direction:column;gap:12px}
@@ -990,6 +991,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
    bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice, with no
    weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
 .t-dialog--zones{max-height:calc(100dvh - 48px);padding:24px;gap:16px;font:400 16px/24px var(--font-text);text-align:start;overflow-wrap:anywhere}
+/* A long word breaks where it must, but a button beside a long title keeps its words whole: it breaks only what is wider than its line */
+:where(.t-dialog--zones,.t-sidepanel--zones) :where(button,.t-btn){max-width:100%;overflow-wrap:break-word}
 .t-dialog-head,.t-dialog-foot{flex:none}
 :where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
 .t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
@@ -1003,6 +1006,13 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
 .t-dialog[popover]:not(:popover-open){display:none}
 .t-dialog[popover]::backdrop{background:var(--veil)}
+/* In a low window (a phone on its side, a large zoom) a head and a foot that stay would leave no room to read: the dialog scrolls whole,
+   and so does a question, which never leaves the window. CSS cannot ask how much a head and a foot take, as a dialog is as tall as what it
+   holds. Up to 440 every phone on its side is in; over it, a head of one line and a foot of one row leave more than 230 to the content. */
+@media (max-height:440px){
+.t-dialog:not(.t-dialog--view){max-height:calc(100dvh - 48px);overflow:auto;scroll-padding-block:24px}
+.t-dialog-body{flex:none;overflow:visible}
+}
 
 /* Navigation: header, tab bar items and indicator */
 .t-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 8px 0 24px;border-radius:var(--radius-pill);background:var(--surface-alt)}
@@ -1920,12 +1930,32 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-sidenav.is-collapsed .t-badge{position:absolute;left:26px;top:4px;height:18px;min-width:18px;padding:0 5px;justify-content:center;font-size:11px;background:var(--accent);color:var(--on-accent)}
 .t-sidepanel{flex:none;width:400px;container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px;border-radius:var(--radius-block);background:var(--surface-alt);overflow:auto}
 @media (max-width:1279px){.t-sidepanel{width:360px}}
-.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
-.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (max-width:340px){.t-sidepanel-head h2{font-size:20px;line-height:28px}}
-.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+/* The fixed form of a side panel: none of it reaches the zones of one, which are of the product */
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+/* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
+   top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
+   with no weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
+.t-sidepanel--zones{flex-shrink:1;min-width:0;min-height:0;max-width:100%;max-height:100%;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
+:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 24px/32px var(--font-title)}
+@container (max-width:340px){:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){font-size:20px;line-height:28px}}
+.t-sidepanel--zones>:is(.t-sidepanel-head,.t-sidepanel-foot){flex:none}
+.t-sidepanel--zones>.t-sidepanel-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
+.t-sidepanel--zones>.t-sidepanel-body:first-child{margin-top:-20px;padding-top:20px;border-radius:var(--radius-block) var(--radius-block) 0 0}
+.t-sidepanel--zones>.t-sidepanel-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
+.t-sidepanel--zones>.t-sidepanel-body:only-child{border-radius:var(--radius-block)}
+/* It goes from side to side of the panel, so its ring goes inside, in the room it keeps */
+:is(.t-sidepanel--zones,.t-sidepanel--zones>.t-sidepanel-body):focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-sidepanel-foot>.t-decide{padding-top:0}
+/* In a low window a head and a foot that stay would leave no room to read: the panel scrolls whole, as a dialog does up to the same height */
+@media (max-height:440px){
+.t-sidepanel--zones{scroll-padding-block:24px}
+.t-sidepanel--zones>.t-sidepanel-body{flex:none;overflow:visible}
+}
 /* The decisions of a detail are the decision pair (t-decide); the desktop panel keeps its own air above them. */
 .t-sidepanel>.t-sidepanel-acts{padding-top:0}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}
@@ -1933,7 +1963,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-dialog--view{max-width:560px;padding:24px 24px 24px 32px;gap:16px;text-align:left}
 .t-dialog--view .t-btn{align-self:auto}
 .t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px;padding-top:0}
-.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto;flex:none}
+.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto;flex:0 1 auto}
 .t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
 .t-board--one{grid-template-columns:minmax(0,1fr)}
 .t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}

@@ -5,7 +5,9 @@
 	import Layer from '../Layer/Layer.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
-	import { desk } from '../shared/desktop-state.svelte';
+	import { deprecated } from '../shared/deprecated';
+	import { reach } from '../shared/reach.svelte';
+	import { count } from '../shared/desktop-state.svelte';
 
 	type Mode = 'panel' | 'dialog';
 
@@ -22,19 +24,27 @@
 	}
 
 	interface Props {
-		/** Whether the detail is open. A sheet and the dialog need it: on desktop the panel exists while the product renders it. */
+		/** Whether the detail is open. With zones it opens and closes the panel. In the fixed form a sheet and the dialog need it: on desktop the panel exists while the product renders it. */
 		open?: boolean;
-		title: string;
+		/** What the panel is for a screen reader. It is not drawn: the title a person sees goes in `header`. */
+		label: string;
+		/** How wide it is, in px, while it fits beside the page. */
+		width?: number;
+		/** Over the content, always in sight. */
+		header?: Snippet;
+		/** What scrolls when it does not fit in the panel. */
+		children: Snippet;
+		/** Under the content, always in sight. */
+		footer?: Snippet;
+		title?: string;
 		/** The time of the detail, under the title. */
 		time?: string;
-		/** What the panel is for a screen reader. */
-		label: string;
-		optionsLabel: string;
+		optionsLabel?: string;
 		/** The button that turns the panel or the sheet into the dialog (open_in_full). The sheet of a phone has none. */
-		viewLabel: string;
+		viewLabel?: string;
 		/** The button that turns the dialog back into the panel or the sheet (close_fullscreen). */
 		panelLabel?: string;
-		closeLabel: string;
+		closeLabel?: string;
 		/** A badge with the state of the detail, between the head and the body. */
 		status?: Snippet;
 		/** The decisions: at the bottom in two columns in the panel and at the right in the dialog; in the sheet they close the scrolling content (never fixed), two in two columns, the secondary at the left, and a single one at full width. */
@@ -51,8 +61,12 @@
 		onoptions?: () => void;
 		onview?: (mode: Mode) => void;
 		onclose?: () => void;
-		children: Snippet;
 	}
+
+	/** What a panel with zones takes. The rest is of the fixed form, which leaves in v0.16.0. */
+	type Zones = 'open' | 'label' | 'width' | 'header' | 'children' | 'footer';
+	/** A panel has the zones of the product, or the fixed form: its title and the texts of its buttons. Neither takes what is of the other. */
+	type Kind = { [name in Exclude<keyof Props, Zones>]?: undefined } | { title: string; optionsLabel: string; viewLabel: string; closeLabel: string; width?: undefined; header?: undefined; footer?: undefined };
 
 	const OPTIONS = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z';
 	const OPEN_IN_FULL = 'M120-120v-320h80v184l504-504H520v-80h320v320h-80v-184L256-200h184v80H120Z';
@@ -61,13 +75,17 @@
 
 	let {
 		open = $bindable(true),
+		label,
+		width,
+		header,
+		children,
+		footer,
 		title,
 		time,
-		label,
-		optionsLabel,
-		viewLabel,
+		optionsLabel = '',
+		viewLabel = '',
 		panelLabel = viewLabel,
-		closeLabel,
+		closeLabel = '',
 		status,
 		actions,
 		view = $bindable(),
@@ -76,18 +94,27 @@
 		busy = false,
 		onoptions,
 		onview,
-		onclose,
-		children
-	}: Props = $props();
+		onclose
+	}: Props & Kind = $props();
 
 	const wide = new MediaQuery('min-width: 1024px');
 	const tablet = new MediaQuery('min-width: 600px');
 	const uid = $props.id();
 
+	// With zones it is the panel at any width: the product chooses what it draws in a narrower window.
+	const zones = $derived(!!header || title === undefined);
+	const content = reach();
+	// In a low window what scrolls is the whole panel
+	const whole = reach();
+
+	$effect(() => {
+		if (!zones) deprecated({ component: 'SidePanel', name: 'title', replacement: ['header', 'children', 'footer'], removedIn: '0.16.0' });
+	});
+
 	// Below 1024 the sheet has no options button: a product that still passes `onoptions` hears it once while developing.
 	let warned = false;
 	$effect(() => {
-		if (wide.current || !onoptions || warned) return;
+		if (zones || wide.current || !onoptions || warned) return;
 		warned = true;
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('SidePanel: `onoptions` is not called below 1024; the sheet has no options button. Open the options from the menu of the card or the row of the element.');
 	});
@@ -105,7 +132,7 @@
 	if (view === undefined) view = kept() ?? 'panel';
 
 	// A phone only has the sheet, whatever mode was kept.
-	const dialog = $derived(tablet.current && view === 'dialog');
+	const dialog = $derived(!zones && tablet.current && view === 'dialog');
 
 	function switchTo(mode: Mode) {
 		view = mode;
@@ -144,11 +171,11 @@
 	});
 
 	// An open panel collapses the navigation; the navigation comes back when the panel goes.
-	const inFlow = $derived(wide.current && !dialog);
+	const inFlow = $derived(zones ? open : wide.current && !dialog);
 	$effect(() => {
 		if (!inFlow) return;
-		untrack(() => desk.panels++);
-		return () => untrack(() => desk.panels--);
+		count(1);
+		return () => count(-1);
 	});
 </script>
 
@@ -164,7 +191,7 @@
 	</button>
 {/snippet}
 
-{#snippet content()}
+{#snippet detail()}
 	<div class="t-sidepanel-head">
 		<div>
 			<h2 id="{uid}-title">{title}</h2>
@@ -197,7 +224,31 @@
 	{/if}
 {/snippet}
 
-{#if dialog}
+{#if zones}
+	{#if open}
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<aside
+			class="t-sidepanel t-sidepanel--zones"
+			style:width={width === undefined ? undefined : `${width}px`}
+			aria-label={label}
+			tabindex={whole.scrolls ? 0 : undefined}
+			{@attach whole.attach}
+		>
+			{#if header}<div class="t-sidepanel-head">{@render header()}</div>{/if}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div
+				class="t-sidepanel-body"
+				role={content.scrolls ? 'group' : undefined}
+				aria-label={content.scrolls ? label : undefined}
+				tabindex={content.scrolls ? 0 : undefined}
+				{@attach content.attach}
+			>
+				{@render children()}
+			</div>
+			{#if footer}<div class="t-sidepanel-foot">{@render footer()}</div>{/if}
+		</aside>
+	{/if}
+{:else if dialog}
 	<!-- The confirmation takes the place of the view dialog in the same layer, so there is one dialog and one veil; the detail stays mounted, out of sight. -->
 	<Layer
 		{open}
@@ -216,7 +267,7 @@
 		}}
 		onclose={close}
 	>
-		<div style:display={confirmation ? 'none' : 'contents'}>{@render content()}</div>
+		<div style:display={confirmation ? 'none' : 'contents'}>{@render detail()}</div>
 		{#if confirmation}
 			<h4 id="{uid}-ctitle">{confirmation.title}</h4>
 			<p id="{uid}-cmessage">{confirmation.message}</p>
@@ -229,12 +280,12 @@
 	</Layer>
 {:else if wide.current}
 	<aside class="t-sidepanel" aria-label={label}>
-		{@render content()}
+		{@render detail()}
 	</aside>
 	{@render confirmDialog()}
 {:else}
 	<!-- A detail sheet: its status goes first in the detail line of its head, and its content is framed with 24 above and below -->
-	<Sheet bind:open {title} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined} internalHeadStatus={status} internalDetail>
+	<Sheet bind:open title={title ?? ''} subtitle={time} {closeLabel} {busy} {onclose} internalHeadEnd={tablet.current ? viewButton : undefined} internalHeadStatus={status} internalDetail>
 		{@render children()}
 		{#if actions}<div class="t-sidepanel-acts t-decide">{@render actions()}</div>{/if}
 	</Sheet>

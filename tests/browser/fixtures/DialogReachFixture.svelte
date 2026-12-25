@@ -2,8 +2,8 @@
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 
 	// A Dialog and what the keyboard reaches in it. `first` and `last`: what its content has before and after its field, one that a person cannot
-	// reach. `field`: none leaves the content with only text. `lines`: how much text. `head` and `foot`: a button in each. `role`: how it is told
-	let { theme = 'light', first = '', last = '', field = 'yes', lines = '0', head = '', foot = '', role = 'dialog' }: { theme?: string; first?: string; last?: string; field?: string; lines?: string; head?: string; foot?: string; role?: 'dialog' | 'alertdialog' } = $props();
+	// reach. `field`: none leaves the content with only text. `lines`: how much text, and `long`: each line takes several. `head` and `foot`: a button in each. `role`: how it is told
+	let { theme = 'light', first = '', last = '', field = 'yes', lines = '0', long = '', head = '', foot = '', role = 'dialog' }: { theme?: string; first?: string; last?: string; field?: string; lines?: string; long?: string; head?: string; foot?: string; role?: 'dialog' | 'alertdialog' } = $props();
 	let open = $state(false);
 	let more = $state(0);
 	let late = $state(false);
@@ -30,7 +30,7 @@
 			{@render unreachable(first)}
 			{#if field === 'yes'}<input id="f" /><input id="g" />{/if}
 			{@render unreachable(last)}
-			{#each Array.from({ length: Number(lines) + more }, (_, i) => i) as line (line)}<p style="margin:0">Línea {line + 1}</p>{/each}
+			{#each Array.from({ length: Number(lines) + more }, (_, i) => i) as line (line)}<p style="margin:0">Línea {line + 1}{long ? ', con un texto que no cabe en un renglón de un teléfono y sigue en los de abajo hasta que termina' : ''}</p>{/each}
 			{#if late}<input id="h" />{/if}
 		</form>
 	</Dialog>

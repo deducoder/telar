@@ -31,7 +31,7 @@ const toastText = new RegExp(
 			'\\.t-toast\\s*>\\s*span',
 			'\\.t-row--sell\\s+\\.t-row-n',
 			'\\.t-sidenav-id\\s+b',
-			'\\.t-sidepanel-head\\s+h2',
+			':where\\(:not\\(\\.t-sidepanel--zones\\)\\)\\s*>\\s*\\.t-sidepanel-head\\s+h2',
 			'\\.t-card--fixed\\s+\\.t-card-head\\s+h4',
 			'\\.t-card--fixed\\s*>\\s*(\\.t-card-clip\\s*>\\s*)?\\.t-card-sum',
 			'\\.t-card--fixed\\s+\\.t-total\\s+small',
