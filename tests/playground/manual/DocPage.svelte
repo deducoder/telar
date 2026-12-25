@@ -58,7 +58,7 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} path={page.path} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
+				<DocDemo id={block.id} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
 			{:else if block.type === 'device'}
 				<figure class="phone" data-device-block={block.screen}>
 					<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />

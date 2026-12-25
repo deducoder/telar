@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 
@@ -169,22 +168,6 @@ describe('Reiniciar ejemplo in the bar of an example', () => {
 		}, 60000);
 });
 
-describe('Ver en GitHub in the bar of an example', () => {
-	it('opens in another tab the file of that example at the tag of the version the manual shows', async () => {
-		const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
-		const page = await openManual('components/selection', DESKTOP);
-		try {
-			const link = page.raw.locator('[data-demo="switch"] [data-bar]').getByRole('link', { name: 'Ver en GitHub' });
-			expect(await link.getAttribute('href')).toBe(`https://github.com/deducoder/telar/blob/v${version}/tests/playground/manual/docs/selection/switch.svelte`);
-			expect(await link.getAttribute('target')).toBe('_blank');
-			expect(await link.getAttribute('rel')).toContain('noopener');
-			expect(await page.raw.locator('[data-demo]').count()).toBe(await page.raw.locator('[data-bar]').getByRole('link', { name: 'Ver en GitHub' }).count());
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-});
-
 /** The controls of the bar of an example, left to right: their name for a screen reader and where they are in the bar. */
 const controlsOf = (demo: ReturnType<FixturePage['raw']['locator']>) =>
 	demo.locator('[data-bar]').evaluate((bar) => {
@@ -196,7 +179,7 @@ const controlsOf = (demo: ReturnType<FixturePage['raw']['locator']>) =>
 	});
 
 describe('the bar of every example', () => {
-	it('has Ver código on the left and, on the right, Copiar código, Reiniciar ejemplo and Ver en GitHub, each with its name', async () => {
+	it('has Ver código on the left and, on the right, Copiar código and Reiniciar ejemplo, each with its name, and no link to GitHub', async () => {
 		const page = await openManual('components/buttons', DESKTOP);
 		try {
 			const demos = page.raw.locator('[data-demo]');
@@ -204,10 +187,10 @@ describe('the bar of every example', () => {
 			expect(count).toBeGreaterThan(10);
 			for (let index = 0; index < count; index++) {
 				const controls = await controlsOf(demos.nth(index));
-				expect(controls.map((one) => one.name), `demo ${index}`).toEqual(['Ver código', 'Copiar código', 'Reiniciar ejemplo', 'Ver en GitHub']);
-				// Ver código at the start of the bar, the three actions together at its end
+				expect(controls.map((one) => one.name), `demo ${index}`).toEqual(['Ver código', 'Copiar código', 'Reiniciar ejemplo']);
+				// Ver código at the start of the bar, the two actions together at its end
 				expect(controls[0].left, `demo ${index}`).toBeLessThan(16);
-				expect(controls[3].right, `demo ${index}`).toBeLessThan(16);
+				expect(controls[2].right, `demo ${index}`).toBeLessThan(16);
 				expect(controls[1].left - controls[0].left, `demo ${index}`).toBeGreaterThan(300);
 			}
 		} finally {
@@ -217,7 +200,7 @@ describe('the bar of every example', () => {
 });
 
 describe('the bar of an example on a phone of 390', () => {
-	it('fits its four controls inside the box of the example, with Ver código in words, closed and open', async () => {
+	it('fits its three controls inside the box of the example, with Ver código in words, closed and open', async () => {
 		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
 		try {
 			const demos = page.raw.locator('[data-demo]');
@@ -226,12 +209,12 @@ describe('the bar of an example on a phone of 390', () => {
 				for (const open of [false, true]) {
 					if (open) await demo.locator('[data-bar] button[aria-expanded]').tap();
 					const controls = await controlsOf(demo);
-					expect(controls.map((one) => one.name), `demo ${index}`).toEqual([open ? 'Ocultar código' : 'Ver código', 'Copiar código', 'Reiniciar ejemplo', 'Ver en GitHub']);
+					expect(controls.map((one) => one.name), `demo ${index}`).toEqual([open ? 'Ocultar código' : 'Ver código', 'Copiar código', 'Reiniciar ejemplo']);
 					expect(controls.every((one) => one.inside), `demo ${index} ${open ? 'open' : 'closed'}`).toBe(true);
 					// No control is cut or squeezed: each keeps its whole label and its size of 44
 					const sizes = await demo.locator('[data-bar]').evaluate((bar) => [...bar.querySelectorAll('button, a')].map((one) => [one.scrollWidth <= one.clientWidth, Math.round(one.getBoundingClientRect().height)]));
 					expect(sizes.every(([whole]) => whole), `demo ${index}`).toBe(true);
-					expect(sizes.slice(1).map(([, height]) => height), `demo ${index}`).toEqual([44, 44, 44]);
+					expect(sizes.slice(1).map(([, height]) => height), `demo ${index}`).toEqual([44, 44]);
 				}
 			}
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
