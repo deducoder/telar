@@ -59,8 +59,10 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 .t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
 .t-sheet-delete>.t-help{text-align:center;justify-content:center}
 .t-actsheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column;transition:transform var(--motion-slide) var(--spring)}
+@media (forced-colors:active) | .t-actsheet{outline:1px solid CanvasText;outline-offset:-1px}
 @media (prefers-reduced-motion:reduce) | .t-actsheet{transition-timing-function:var(--ease-out)}
 .t-actsheet .grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:4px 0 12px}
+@media (forced-colors:active) | .t-actsheet .grab{background:CanvasText}
 .t-actsheet>button{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 8px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-align:left}
 .t-actsheet>button .t-ico{color:var(--text-muted)}
 .t-actsheet>button.danger,.t-actsheet>button.danger .t-ico{color:var(--danger)}
@@ -73,6 +75,7 @@ a:is(.t-tracker,.t-wallet>a){-webkit-user-select:none;user-select:none}
 .t-actsheet>button:focus-visible,.t-actsheet>button.is-focus{outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-actsheet>button.is-off{cursor:default;color:var(--text-muted);align-items:flex-start;padding-block:10px;white-space:normal}
 .t-actsheet>button.is-off .t-ico{color:var(--text-muted);margin-top:1px}
+@media (forced-colors:active) | :is(.t-actsheet)>button.is-off{color:GrayText}
 @media (hover:hover) | .t-actsheet>button.is-off:hover{background:none}
 .t-card:not(.t-card--overview) .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge){min-width:auto;max-width:100%;overflow-wrap:break-word}
 .t-card:not(.t-card--overview) .t-card-head>div>span>.t-badge.t-badge--plain{height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
