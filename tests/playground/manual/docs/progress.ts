@@ -13,7 +13,7 @@ export const docs: Docs = {
 				{ type: 'demo', id: "progress", piece: "Progress", caption: "Avanza hasta el final, o prueba qué pasa si falla." },
 				{ type: 'table', head: ["Qué pasa", "Qué recibe", "Cómo se ve"], rows: [["Avanza", "value menor que max", "Azul"], ["Terminó", "value igual a max", "Verde, con su símbolo de hecho"], ["Falló", "error", "Rojo, con su símbolo de error, y la barra se queda donde iba"]] },
 				{ type: 'rules', items: [
-					"<b>El final es 100.</b> Si no dices dónde termina (<code>max</code>), termina en 100.",
+					"<b>Sin máximo, son 100.</b> Si no dices dónde termina (<code>max</code>), termina en 100.",
 					"<b>El número no basta.</b> Al terminar, cambia <code>valueLabel</code> por una palabra: «Listo» se entiende mejor que «100 %».",
 					"<b>El error, muy corto.</b> El error (<code>error</code>) dice qué pasó en dos o tres palabras y toma el lugar del valor. Cómo resolverlo va aparte, en un botón o en un aviso."
 				] },

@@ -111,7 +111,7 @@ export const docs: Docs = {
 				{ type: 'rules', items: [
 					"<b>La flecha no cambia.</b> La flecha mide siempre 20, con valor y sin él; el valor va a la derecha, junto a la flecha.",
 					"<b>Quitar, con su botón.</b> Para quitar algo de una lista de lo elegido, la fila lleva al final un botón de ícono que dice qué quita (Quitar Detalle dos). Su ícono va donde iría la flecha y la fila no se marca al pasar sobre ella: solo actúa el botón.",
-					"<b>El estado se lee.</b> En una fila con estado, el estado va con su símbolo y su nombre antes de la flecha (<code>Badge</code> con <code>plain</code>): en una hoja se lee, no se escanea.",
+					"<b>El estado, con su nombre.</b> En una fila con estado, el estado va con su símbolo y su nombre antes de la flecha (<code>Badge</code> con <code>plain</code>): en una hoja se lee, no se escanea.",
 					"<b>Con dos renglones, sin valor.</b> Una fila de dos renglones lleva solo la flecha, sin valor."
 				] },
 				{ type: 'demo', id: "rows-that-open-another-sheet", piece: "DescriptionList" },
@@ -214,9 +214,9 @@ export const docs: Docs = {
 		"<b>Todo en letra de interfaz.</b> Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de interfaz, en 500. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.",
 		"<b>Una fila es nivel 1.</b> No lleva sombra aunque se toque (06 Elevation).",
 		"<b>Se toca la fila completa.</b> Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.",
-		"<b>La flecha promete algo.</b> El chevron solo aparece cuando la fila navega.",
+		"<b>Si no navega, sin flecha.</b> El chevron solo aparece cuando la fila navega.",
 		"<b>La flecha ya lo dice.</b> Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.",
-		"<b>Siete es el límite.</b> Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.",
+		"<b>Más de siete, en filas.</b> Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.",
 		"<b>No hace falta arrastrar.</b> El asa de ordenar también responde al teclado: flechas arriba y abajo.",
 		"<b>Una sola no se ordena.</b> Con un solo elemento no hay asa ni ayuda de arrastre: la fila alinea su texto a 16 como cualquier fila (<code>.d-sort .it.no-grip</code>). Al llegar el segundo, aparecen a la vez las asas de todas las filas y la ayuda."
 	]

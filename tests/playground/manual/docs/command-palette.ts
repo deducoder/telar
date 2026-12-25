@@ -12,7 +12,8 @@ export const docs: Docs = {
 				{ type: 'text', text: "El producto le da todo: los resultados en <code>items</code>, lo que se puede hacer en <code>actions</code>, los accesos en <code>shortcuts</code> y sus textos." },
 				{ type: 'rules', items: [
 					"<b>Enlace o acción.</b> Cada elemento es <code>{ id, title, detail, icon, href, names, kind }</code>; con <code>href</code> es un enlace y sin él lo ejecuta <code>onselect</code>.",
-					"<b>Recuerda lo reciente.</b> Se abre con <code>bind:open</code>, y los recientes se guardan bajo <code>storageKey</code>."
+					"<b>El producto la abre.</b> Se abre con <code>bind:open</code>.",
+					"<b>Lo reciente no se pierde.</b> Los recientes se guardan bajo <code>storageKey</code>."
 				] },
 				{ type: 'demo', id: "palette", piece: "CommandPalette", caption: "Abre la paleta, escribe «factu» o «tema» y elige." },
 			]

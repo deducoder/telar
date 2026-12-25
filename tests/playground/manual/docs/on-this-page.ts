@@ -11,7 +11,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba." },
 				{ type: 'rules', items: [
-					"<b>Necesita saber la posición.</b> Se elige con <code>progress</code> y necesita <code>position</code>.",
+					"<b>El avance pide la posición.</b> Se elige con <code>progress</code> y necesita <code>position</code>.",
 					"<b>No es un botón.</b> Solo dice dónde va la página: no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila.",
 					"<b>También dice la ruta.</b> Con <code>breadcrumbs</code>, los niveles de la página, <code>breadcrumbsLabel</code>, el nombre de esa ruta para un lector de pantalla, y <code>title</code>, el <code>id</code> de su título, la barra dice la ruta antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual.",
 					"<b>Enlaces solo en pantalla ancha.</b> Desde 1024 cada nivel de arriba es un enlace; en un teléfono la ruta es texto."

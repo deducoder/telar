@@ -42,6 +42,6 @@ export const docs: Docs = {
 	rules: [
 		"<b>Nunca una hoja sobre otra hoja.</b> Un paso más dentro de una hoja es una sección (Sheet states). Un diálogo sí puede abrirse sobre una hoja, para confirmar.",
 		"<b>Tres formas de cerrar.</b> Toda superficie de nivel 3 se cierra con Escape, con el velo y con su botón de cerrar.",
-		"<b>Un relleno que se distingue.</b> Dentro de un menú los rellenos van en surface-inset."
+		"<b>Nunca del color del menú.</b> Dentro de un menú los rellenos van en surface-inset."
 	]
 };

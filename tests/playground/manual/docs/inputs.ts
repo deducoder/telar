@@ -117,7 +117,7 @@ export const docs: Docs = {
 					"<b>También sin JavaScript.</b> Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.",
 					"<b>La hoja no se pierde.</b> Dentro de una hoja, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
 					"<b>Lo que no se dibuja, fuera.</b> Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.",
-					"<b>Lo cuadrado se queda entero.</b> Solo para una foto que se muestra en un círculo: un cuadro que no es redondo no se encuadra."
+					"<b>Solo lo redondo se encuadra.</b> Solo para una foto que se muestra en un círculo: un cuadro que no es redondo no se encuadra."
 				] },
 			]
 		},

@@ -99,6 +99,6 @@ export const docs: Docs = {
 	],
 	which: { head: ["Need", "Use", "Level"], rows: [["Agrupar contenido en la página", "Card", "1"]] },
 	rules: [
-		"<b>Un relleno que se distingue.</b> Dentro de una tarjeta los rellenos van en surface."
+		"<b>Nunca del color de la tarjeta.</b> Dentro de una tarjeta los rellenos van en surface."
 	]
 };

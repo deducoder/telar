@@ -169,7 +169,7 @@ export const docs: Docs = {
 		"<b>Una sola familia.</b> 8 de margen dentro de la tarjeta de 28, foto concéntrica de radio 20, texto a 20 del borde, nombre en la letra del texto (500 16/24), dato a la izquierda y acción a la derecha.",
 		"<b>La misma acción en todas.</b> La acción de toda tarjeta es el botón de ícono primario de 44.",
 		"<b>El nombre abre, la acción agrega.</b> El nombre o la foto pueden ser el enlace a su elemento, en la tarjeta y en la fila: se ven como texto y foto, sin el color ni el subrayado de un enlace, con el anillo de Telar al llegar con el teclado. La acción agrega sin abrir el elemento.",
-		"<b>Sin acción si no hay.</b> Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.",
+		"<b>Lo no disponible no se agrega.</b> Lo que no está disponible pierde su acción y su dato pasa a muted; la insignia lo dice sobre la foto.",
 		"<b>Se mueve quien la desliza.</b> Ninguna tarjeta ni fila avanza sola.",
 		"<b>Una marca por tarjeta como máximo.</b> Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.",
 		"<b>Marcas con lo que ya existe.</b> Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.",

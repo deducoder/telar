@@ -12,7 +12,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Una pregunta que hay que contestar antes de seguir. La pregunta va en la cabecera (<code>header</code>), lo que pasa si se acepta en el contenido y las respuestas en el pie (<code>footer</code>)." },
 				{ type: 'rules', items: [
 					"<b>También se oye.</b> Con <code>role=\"alertdialog\"</code> un lector de pantalla la anuncia como alerta.",
-					"<b>La que confirma, a la derecha.</b> Las respuestas van en un <code>t-decide</code>: del mismo ancho, la otra a la izquierda y la que confirma a la derecha. Así se acomodan en todo diálogo de Telar, también en la confirmación de una hoja y en la de un panel."
+					"<b>La que confirma, a la derecha.</b> Las respuestas van en un <code>t-decide</code>: del mismo ancho, la otra a la izquierda y la que confirma a la derecha. Es lo que se recomienda en todo diálogo de Telar que pregunta, también en la confirmación de una hoja y en la de un panel; el pie lo acomoda el producto."
 				] },
 				{ type: 'demo', id: "dialog", piece: "Dialog", caption: "El texto va centrado porque así lo escribe este ejemplo; cada producto lo acomoda como quiera." },
 				{ type: 'text', text: "Si una etiqueta no cabe en media fila, las dos se apilan a todo el ancho con la que confirma arriba." },

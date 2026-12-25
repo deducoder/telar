@@ -148,7 +148,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "<b>Al mantenerlo presionado.</b> Si no lleva a otra dirección, es un botón." },
 				{ type: 'rules', items: [
 					"<b>Sin el menú del navegador.</b> Ningún enlace abre el menú del navegador: ni un control ni un enlace a otra pantalla de la app, y tampoco una pieza con forma o un enlace de texto que sale de la app, como uno a otro sitio, a un teléfono o a un correo.",
-					"<b>El iPhone marca otra forma.</b> Lo que el iPhone marca al mantenerlo son los renglones de su texto con sus propias esquinas, y su vista previa no es de Telar.",
+					"<b>Esa marca no es de Telar.</b> Lo que el iPhone marca al mantenerlo son los renglones de su texto con sus propias esquinas, y su vista previa no es de Telar.",
 					"<b>Lo que sale, con HoldMenu.</b> En su lugar, lo que sale de la app abre el menú de Telar al mantenerlo con el dedo (<code>HoldMenu</code>, una sola vez en la raíz de la app): la pieza se queda presionada y junto a ella salen Abrir, Copiar enlace y Compartir; un toque fuera solo lo cierra."
 				] },
 				{ type: 'demo', id: "link-held", piece: "Link", caption: "En el teléfono, mantén presionada la fila o el enlace." },

@@ -12,7 +12,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Un estado corto pegado a algo." },
 				{ type: 'rules', items: [
 					"<b>No depende del color.</b> Con texto, el badge de un estado lleva el símbolo de ese estado, en contorno, y su tono: la señal no depende solo del color.",
-					"<b>Tres van sin icono.</b> Neutral, acento y borrador van sin icono.",
+					"<b>No todas llevan icono.</b> Neutral, acento y borrador van sin icono.",
 					"<b>El mismo símbolo en los avisos.</b> Notice y toast success, warning y danger llevan el mismo símbolo que el badge de hecho, requiere atención y falló; info conserva el suyo."
 				] },
 				{ type: 'demo', id: "badge", piece: "Badge" },

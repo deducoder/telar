@@ -25,7 +25,7 @@ export const docs: Docs = {
 			title: "Task",
 			blocks: [
 				{ type: 'text', text: "Una tarea con campos, en el teléfono. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Enter en un campo de una línea también lo envía. El teclado del teléfono tapa el pie; al cerrarlo, el pie vuelve a verse." },
-				{ type: 'demo', id: "sheet-task", piece: "Sheet", caption: "Cambia el nombre y cierra: la hoja pregunta antes de perder lo escrito. Arrástrala también desde su cabecera." },
+				{ type: 'demo', id: "sheet-task", piece: "Sheet", caption: "Cambia el nombre y cierra: el ejemplo pregunta con un diálogo antes de perder lo escrito. Arrástrala también desde su cabecera." },
 				{ type: 'text', text: "Antes de que la persona cierre con Escape, tocando fuera o arrastrando, <code>beforeclose</code> le dice al producto cuál de las tres fue; si responde <code>false</code>, la hoja sigue abierta con lo escrito." },
 				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
 				{ type: 'demo', id: "nothing-to-save", piece: "Sheet" },
@@ -146,8 +146,8 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'rules', items: [
 					"<b>Salir, paso a paso.</b> La flecha (o la X) y Escape: en la hoja cierran, en una sección regresan un paso.",
-					"<b>El velo cierra todo.</b> Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar, y no cierra mientras guarda.",
-					"<b>Jalar cierra, no regresa.</b> Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar: el gesto oculta, no regresa.",
+					"<b>El velo cierra toda la hoja.</b> Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes (<code>beforeclose</code>), y no cierra mientras guarda.",
+					"<b>Jalar cierra, no regresa.</b> Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección: el gesto oculta, no regresa. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes (<code>beforeclose</code>).",
 					"<b>Desde completa, primero baja.</b> A altura completa, jalarla hacia abajo la baja a media altura, y al regresar a la pantalla anterior conserva esa altura.",
 					"<b>Regresar no borra nada.</b> Regresar de una sección conserva lo que se eligió o escribió, y la altura a la que quedó la hoja.",
 					"<b>Nada se pierde sin avisar.</b> Si hay cambios sin guardar, el producto pregunta con un <code>Dialog</code> antes de cerrar la hoja (<code>beforeclose</code>).",
