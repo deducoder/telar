@@ -20,7 +20,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rows.map((row) => row[0])).toContain('Arriba a la derecha, check');
 		for (const { id, code } of examples) {
 			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
-			for (const head of heads(code)) expect(head, id).toMatch(/class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
+			// The Sheet of the actions of an element ends with none of them: nothing on the right of its head
+			for (const head of heads(code)) expect(head, id).toMatch(id === '4-options-live-in-the-row' ? /<span><\/span>$/ : /class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
 		}
 		expect(examples.flatMap((one) => heads(one.code)).length).toBeGreaterThanOrEqual(3);
 	});
@@ -32,7 +33,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
 		const inRow = examples.find((one) => one.id === '4-options-live-in-the-row')?.code ?? '';
 		expect(inRow).toMatch(/class="t-row t-row--open"/);
-		expect(inRow).toMatch(/class="t-actsheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<hr \/>[\s\S]*class="danger"[\s\S]*Eliminar/);
+		expect(inRow).toMatch(/class="t-sheet"[\s\S]*Duplicar[\s\S]*Compartir[\s\S]*Ocultar[\s\S]*<\/div>\s*<button [^>]*t-btn--danger t-btn--block[^>]*>[\s\S]*Eliminar/);
+		for (const { id, code } of examples) expect(code, id).not.toMatch(/t-actsheet/);
 	});
 
 	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {
