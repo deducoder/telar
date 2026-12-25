@@ -7,13 +7,26 @@
 
 	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
 	let { page, docs, mode }: { page: ManualPage; docs: LoadedDocs; mode: 'light' | 'dark' } = $props();
+
+	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
+	const endingAt = (index: number) =>
+		docs.sections.flatMap(({ components, level }, at) => {
+			const next = docs.sections.findIndex((other, place) => place > at && other.level <= level);
+			return components && index === (next < 0 ? docs.sections.length : next) - 1 ? components.map((name) => ({ name, level, title: (part: string) => (components.length > 1 ? `${name} ${part.toLowerCase()}` : part) })) : [];
+		});
+	/** `RangeField` is `range-field`, as an address names it. */
+	const kebab = (name: string) => name.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
 </script>
 
 <header>
 	<p class="lead" data-description>{page.description}</p>
 </header>
 
-{#each docs.sections as section (section.id)}
+{#snippet grid(head: string[], rows: string[][])}
+	<div class="scroll"><table><thead><tr>{#each head as cell}<th>{@html cell}</th>{/each}</tr></thead><tbody>{#each rows as row}<tr>{#each row as cell}<td>{@html cell}</td>{/each}</tr>{/each}</tbody></table></div>
+{/snippet}
+
+{#each docs.sections as section, index (section.id)}
 	<section data-section={section.id}>
 		<svelte:element this={`h${section.level}`} id={section.id}>
 			{section.title}
@@ -39,6 +52,18 @@
 			{/if}
 		{/each}
 	</section>
+	{#each endingAt(index) as { name, level, title } (name)}
+		<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
+		<section data-api={name}>
+			{#each docs.apis[name] as { heading, blocks } (heading)}
+				{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
+				<h4 {id} class:sub={level === 3} aria-level={level + 1}>{title(heading)} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>
+				{#each blocks as block}
+					{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
+				{/each}
+			{/each}
+		</section>
+	{/each}
 {/each}
 
 {#if docs.which}
@@ -97,12 +122,16 @@
 		margin: 64px 0 8px;
 		font: 400 30px/38px var(--font-title);
 	}
-	section > :global(h3) {
+	section > :global(h3),
+	h4 {
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
 		margin: 40px 0 8px;
 		font: 400 22px/28px var(--font-title);
+	}
+	h4.sub {
+		font: 400 18px/24px var(--font-title);
 	}
 	.anchor {
 		color: var(--text-muted);
@@ -114,6 +143,9 @@
 		margin: 0 0 20px;
 		max-width: 720px;
 		font: 400 16px/24px var(--font-text);
+	}
+	.note {
+		margin: 16px 0 0;
 	}
 	.scroll {
 		overflow-x: auto;
@@ -130,6 +162,12 @@
 		text-align: left;
 		vertical-align: top;
 		border-bottom: 1px solid var(--line);
+	}
+	/* On a phone the table slides: what a prop does keeps a width to be read in, so its rows are not as tall as a column of single words */
+	@media (max-width: 719px) {
+		[data-api] td:nth-child(4) {
+			min-width: 240px;
+		}
 	}
 	th {
 		font-weight: 500;

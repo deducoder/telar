@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
+import { apiOf } from './api';
 import { declared } from './declared';
 import { changelogFile, filesIn, sectionsOfManual } from './sections';
 
@@ -18,6 +19,9 @@ const packageFile = join(here, '..', '..', '..', 'package.json');
  * them to draw its menu and its boards, and importing each file would make the tab ask for the file and for everything it draws: hundreds
  * of requests on every address, which a tab that opens page after page runs out of. Reading them here, on the server, costs one. The version
  * of the package goes with them, so the manual does not ask for the whole `package.json` to show one field.
+ *
+ * `components/<Name>/README.md?api`: what the README of a component says of its props, its snippets and its events, already as the tables
+ * the manual draws.
  */
 export function manualFacts(): Plugin {
 	const read = (dir: string, name: string) => Object.fromEntries(filesIn(dir).map((file) => [file.slice(0, -'.svelte'.length), declared(readFileSync(join(dir, file), 'utf8'), name, file)]));
@@ -25,6 +29,7 @@ export function manualFacts(): Plugin {
 		name: 'telar-manual-facts',
 		resolveId: (source) => (source === id ? `\0${id}` : undefined),
 		load(loaded) {
+			if (loaded.endsWith('/README.md?api')) return `export default ${JSON.stringify(apiOf(readFileSync(loaded.slice(0, -'?api'.length), 'utf8')))};`;
 			if (loaded !== `\0${id}`) return undefined;
 			return `export const pages = ${JSON.stringify(read(pagesDir, 'page'))};\nexport const pieces = ${JSON.stringify(read(piecesDir, 'piece'))};\nexport const sections = ${JSON.stringify(sectionsOfManual())};\nexport const version = ${JSON.stringify(JSON.parse(readFileSync(packageFile, 'utf8')).version)};`;
 		},
