@@ -59,6 +59,14 @@ describe('a product that installs Telar by its tag', () => {
 		}
 	});
 
+	it('carries the MIT license and says so in its manifest and in the lock file', () => {
+		const license = readFileSync(join(installed, 'LICENSE'), 'utf8');
+		expect(license).toMatch(/^MIT License\n\nCopyright \(c\) 2026 Daniel Efraín Domínguez Urbina\n\nPermission is hereby granted, free of charge,/);
+		expect(license).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+		expect(JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')).license).toBe('MIT');
+		expect(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].license).toBe('MIT');
+	});
+
 	it('finds no other file of Telar published', () => {
 		for (const specifier of ['tokens/tokens.json', 'tokens/css.ts', 'styles/pieces.json', 'dist/tokens.css', 'styles/telar.css']) {
 			expect(() => resolveFromProduct(`${pkg.name}/${specifier}`), specifier).toThrow();
@@ -67,7 +75,7 @@ describe('a product that installs Telar by its tag', () => {
 			.filter((entry) => entry.isFile())
 			.map((entry) => join(entry.parentPath, entry.name).slice(installed.length + 1))
 			.sort();
-		const published = files.filter((file) => !['package.json', 'README.md'].includes(file));
+		const published = files.filter((file) => !['package.json', 'README.md', 'LICENSE'].includes(file));
 		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual([
 			'check/names.js',
 			'check/props.js',
