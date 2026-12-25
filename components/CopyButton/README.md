@@ -14,7 +14,7 @@ import CopyButton from "telar/components/CopyButton.svelte";
 
 Textos del producto: `label`.
 
-Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón dice `copiedLabel` por 2 s, y un lector de pantalla lo oye; después vuelve solo, y copiar otra vez antes empieza los 2 s de nuevo. Si no pudo copiar, hace lo mismo con un tache y `errorLabel`; con `value` vacío tampoco copia, para no borrar lo que la persona tenía en el portapapeles. Es un `Button` por fuera: `variant` es `tonal` si no se dice otra (`primary`, `secondary` o `text`) y mide 48, o 40 con `small`. Con `iconOnly` es un botón de solo ícono de 44, sin relleno si no se dice otra jerarquía, para ir junto al dato que copia: ahí `label` dice qué copia ("Copiar correo") y la respuesta se ve en el ícono y se oye. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` y `oncopyerror` avisan con el texto.
+Al copiar, el ícono pasa a una palomita y, si no pudo, a un tache; un lector de pantalla oye la respuesta. Después vuelve solo, y copiar otra vez antes empieza los 2 s de nuevo. Un `value` vacío no se copia, para no borrar lo que la persona tenía en el portapapeles. Es un `Button` por fuera, de 48. En el de solo ícono, `label` dice qué copia ("Copiar correo") y la respuesta se ve en el ícono. Donde el navegador no da el portapapeles copia con la orden antigua, como `CodeBlock`. `oncopy` y `oncopyerror` avisan con el texto.
 
 ## Props
 
@@ -25,7 +25,7 @@ Copia `value` con un toque. Al copiar, el ícono pasa a una palomita y el botón
 | `copiedLabel` | `string` | `'Copiado'` | lo que dice durante 2 segundos después de copiar |
 | `errorLabel` | `string` | `'No se copió'` | lo que dice durante 2 segundos cuando no pudo copiar, o cuando `value` está vacío |
 | `iconOnly` | `boolean` | `false` | solo el ícono, junto a lo que copia: `label` y lo que responde se oyen, no se ven |
-| `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'`; con `iconOnly`, `'text'` | |
+| `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'`; con `iconOnly`, `'text'` | la jerarquía; `text` va sin relleno |
 | `small` | `boolean` | `false` | el de texto mide 40; el de solo ícono siempre mide 44 |
 
 ## Events

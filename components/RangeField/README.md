@@ -12,11 +12,11 @@ import RangeField from "telar/components/RangeField.svelte";
 
 Textos del producto: `label`, `startLabel`, `endLabel`, `separator` y `error`.
 
-Cada caja es la pieza de su dato, con su ícono o su signo, su formato y lo que abre: un `Field` en los números, un `DatePicker` en la fecha y un `TimePicker` en la hora. En un teléfono abren el calendario y el reloj del dispositivo; en una tableta o una computadora, los de Telar, encima del contenido y bajo su caja. En `quantity` es un `Stepper` con forma de campo, que pide los nombres de sus botones (`decreaseLabel` y `increaseLabel`): se apaga el botón que pasaría el inicio del final, o un número de `min` o `max`.
+Cada caja es la pieza de su dato, con su ícono o su signo, su formato y lo que abre: un `Field` en los números, un `DatePicker` en la fecha y un `TimePicker` en la hora. En un teléfono abren el calendario y el reloj del dispositivo; en una tableta o una computadora, los de Telar, encima del contenido y bajo su caja. En `quantity` es un `Stepper` con forma de campo: se apaga el botón que pasaría el inicio del final, o un número de `min` o `max`.
 
-Un final antes del inicio es un error y las dos cajas quedan en rojo; un final igual al inicio es válido. El error sale al salir de la segunda caja, al salir de la primera si se cambió, o al enviar el formulario. Un periodo de horas no cruza la medianoche: de 18:00 a 02:00 es un error. Con `min` y `max`, un valor fuera del límite sale como error solo en su caja, con el texto de `invalidText`, y nunca se cambia solo.
+Con un final antes del inicio, las dos cajas quedan en rojo. Un periodo de horas no cruza la medianoche: de 18:00 a 02:00 es un error. Un valor fuera de `min` o `max` nunca se cambia solo.
 
-Una regla que solo sabe el producto, como dos turnos que se enciman, la marca él con `invalid` y su mensaje: las dos cajas quedan en rojo con ese mensaje debajo, también sobre los demás, y vuelven a la normalidad al quitarlo.
+Con `invalid`, las dos cajas quedan en rojo con ese mensaje debajo, y vuelven a la normalidad al quitarlo.
 
 ## Props
 
@@ -32,7 +32,7 @@ Una regla que solo sabe el producto, como dos turnos que se enciman, la marca é
 | `startLabel` | `string` | obligatorio | el nombre de la primera caja, que oye un lector de pantalla |
 | `endLabel` | `string` | obligatorio | el nombre de la segunda caja |
 | `separator` | `string` | obligatorio | la palabra entre las dos cajas, como "a" |
-| `error` | `string` | obligatorio | que el final va antes del inicio; sale al salir de una caja o al enviar su formulario |
+| `error` | `string` | obligatorio | que el final va antes del inicio; sale al salir de la segunda caja, al salir de la primera si se cambió, o al enviar su formulario |
 | `submitted` | `boolean` | `false` | |
 | `invalid` | `string` | | lo que solo el producto sabe, como dos turnos que se enciman; sale de inmediato y gana a los demás |
 | `invalidText` | `(why: 'format' \| 'decimals' \| 'min' \| 'max' \| 'step') => string` | | lo que se dice de algo que una caja no toma; solo esa caja sale en rojo |

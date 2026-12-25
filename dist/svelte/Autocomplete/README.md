@@ -22,7 +22,7 @@ Con el teclado, las flechas pasan de una opción a otra y Enter elige la que est
 
 Lo escrito que no es una opción no se queda: al salir, el campo vuelve a lo elegido. Si es el nombre completo de una sola, la elige. Si se borra todo, `value` queda en `null`.
 
-Con `onsearch`, las opciones llegan de un servidor: la pieza avisa lo que se escribe en cada cambio y muestra `options` tal como llegan, sin filtrarlas. El producto decide cuánto esperar entre una búsqueda y otra, y descarta la respuesta que llega tarde para un texto anterior: la lista muestra lo último que recibe.
+Con `onsearch`, las opciones llegan de un servidor y la pieza no las filtra. El producto decide cuánto esperar entre una búsqueda y otra, y descarta la respuesta que llega tarde para un texto anterior: la lista muestra lo último que recibe.
 
 Con `name` lo envía su formulario: viaja el `value` de la opción, nunca lo escrito. Sin JavaScript es la lista del navegador, con las mismas opciones, en un campo con la flecha de Telar. Si el producto envía el formulario con `requestSubmit()` mientras alguien escribe en un campo con `required`, el navegador revisa lo que se ve escrito.
 

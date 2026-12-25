@@ -14,7 +14,7 @@ import Switch from "telar/components/Switch.svelte";
 
 Textos del producto: `label` y, si hace falta, `detail` y `error`.
 
-Enciende o apaga algo y aplica al tocarlo; si algo espera a que se envíe un formulario, es `Checkbox`. Es una línea (`t-line`) con su nombre a la izquierda y el interruptor a la derecha, y va dentro de un `t-group`, solo o con otros. Si no se pudo aplicar, `error` lo dice de inmediato en su misma línea, debajo de `detail` (`t-line-error`), y se va cuando el producto lo quita; nada va debajo del grupo. Acepta los atributos de `<input>`, como `name` y `onchange`: con `name`, su formulario lo envía mientras está encendido, también sin JavaScript.
+Enciende o apaga algo y aplica al tocarlo; si algo espera a que se envíe un formulario, es `Checkbox`. Es una línea (`t-line`) con su nombre a la izquierda y el interruptor a la derecha, y va dentro de un `t-group`, solo o con otros. Si no se pudo aplicar, lo dice `error` (`t-line-error`); nada va debajo del grupo. Acepta los atributos de `<input>`, como `name` y `onchange`: con `name`, su formulario lo envía mientras está encendido, también sin JavaScript.
 
 ## Props
 

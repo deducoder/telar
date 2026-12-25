@@ -14,7 +14,7 @@ Textos del producto: `title`, `progress`, `stamps.label` y `logo.alt`.
 
 Una sola caja sobre `--surface-alt` con el título, la línea de avance y los sellos, igual que la de `CodeDisplay` con `title`, sin QR, sin código y sin botón de copiar; la caja cierra a 24 de los sellos. Donde la persona muestra su código para que se lo escaneen, va `CodeDisplay` con `title`, no las dos piezas juntas.
 
-Con `logo` (`{ src, alt }`), el logotipo del negocio va arriba del título, centrado, en un círculo de 48 que llena (`t-code-logo`): lo que sobra se recorta y, donde es transparente, se ve el fondo de la página (`--surface`), así el círculo se lee sobre la tarjeta. A 24 del borde de arriba y a 12 del título. Sin `logo`, la tarjeta va igual.
+El logotipo va centrado (`t-code-logo`): lo que sobra se recorta y, donde es transparente, se ve el fondo de la página (`--surface`), así el círculo se lee sobre la tarjeta. Va a 24 del borde de arriba y a 12 del título. Sin `logo`, la tarjeta va igual.
 
 ## Props
 

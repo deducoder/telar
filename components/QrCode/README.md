@@ -12,7 +12,7 @@ import QrCode from "telar/components/QrCode.svelte";
 
 Textos del producto: `value` y `label`.
 
-Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-qrtile`) en los dos modos y en alto contraste, para que cualquier cámara lo lea. Lee bien los acentos, la ñ y los emojis. Con un `value` vacío, o más largo de lo que cabe en un QR, no dibuja nada; el que no cabe avisa una vez en la consola, solo en desarrollo, y qué decirle a la persona es del producto. El código escrito, el botón de copiar y la leyenda van aparte: los pone el producto.
+Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-qrtile`) en los dos modos y en alto contraste, para que cualquier cámara lo lea. Lee bien los acentos, la ñ y los emojis. Un `value` que no cabe avisa una vez en la consola, solo en desarrollo, y qué decirle a la persona es del producto. El código escrito, el botón de copiar y la leyenda van aparte: los pone el producto.
 
 ## Props
 

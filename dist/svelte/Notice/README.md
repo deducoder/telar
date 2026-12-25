@@ -12,7 +12,7 @@ import Notice from "telar/components/Notice.svelte";
 
 Textos del producto: `title` y `text`, o sus hijos.
 
-Es el mismo aviso `t-notice`, no una pieza nueva. Con una acción, todo el aviso la lleva, con la flecha al final (`t-notice--action`): con `href` es un enlace que lleva a otra página, y con `onactivate`, un botón que hace algo ahí mismo, como pedir un permiso. Los dos se ven igual, de ancho completo y con el texto a la izquierda, y toman el mismo presionado y el mismo anillo de foco.
+Es el mismo aviso `t-notice`, no una pieza nueva; con una acción lleva `t-notice--action`. El enlace y el botón se ven igual, de ancho completo y con el texto a la izquierda, y toman el mismo presionado y el mismo anillo de foco.
 
 ## Props
 

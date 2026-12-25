@@ -18,13 +18,11 @@ Un periodo lo pide `RangeField`.
 
 En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato. En una tableta o una computadora aparece el calendario de Telar encima del contenido, a 8 del campo y desde su borde izquierdo, sin empujar lo demás. Tocar un día lo elige, cierra el calendario y regresa el foco al campo; también uno del mes de al lado, que sale en gris.
 
-El nombre del mes lleva a otro año: al tocarlo salen 20 años, al elegir uno sus 12 meses, y al elegir el mes vuelven los días. Tocarlo otra vez regresa a los días sin cambiar nada. Las flechas mueven lo que dice el título: un mes, un año o 20 años; `prevLabel` y `nextLabel` reciben cuál (`month`, `year` o `years`) y dan su nombre. Elegir un año o un mes solo cambia lo que se ve.
+El nombre del mes lleva a otro año: al tocarlo salen 20 años, al elegir uno sus 12 meses, y al elegir el mes vuelven los días. Tocarlo otra vez regresa a los días sin cambiar nada. Las flechas mueven lo que dice el título: un mes, un año o 20 años. Elegir un año o un mes solo cambia lo que se ve.
 
 Con el teclado, las flechas mueven por día y por semana, Inicio y Fin van a los extremos de la semana, y Re Pág y Av Pág cambian de mes, o de año con Mayúsculas; Enter elige y Escape cierra sin cambiar nada.
 
-Con `optional`, un botón al final del campo lo deja vacío mientras tiene un día.
-
-Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno así, o el calendario del dispositivo lo deja elegir, no se cambia: al salir, el campo lo dice como error con el texto de `invalidText`, que recibe la razón (`min` o `max`), y su formulario no se envía.
+Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno así, o el calendario del dispositivo lo deja elegir, no se cambia: al salir, el campo lo dice como error.
 
 ## Props
 
@@ -46,11 +44,11 @@ Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno
 | `required` | `boolean` | `false` | |
 | `disabled` | `boolean` | `false` | |
 | `placeholder` | `string` | `'Elige un día'` | lo que dice el campo sin un día |
-| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío; solo lo tiene el que lleva `optional` |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío; solo lo tiene el que lleva `optional`, al final del campo y mientras tiene un día |
 | `locale` | `string` | `'es-MX'` | el idioma de los nombres de los meses y los días |
 | `yearsLabel` | `string` | `'Elegir año'` | lo que hace el nombre del mes al tocarlo, para un lector de pantalla |
-| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes anterior'`, `'Año anterior'` o `'20 años antes'` | el nombre de la flecha izquierda, según lo que mueve |
-| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes siguiente'`, `'Año siguiente'` o `'20 años después'` | el nombre de la flecha derecha |
+| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes anterior'`, `'Año anterior'` o `'20 años antes'` | el nombre de la flecha izquierda, según lo que mueve: recibe `month`, `year` o `years` |
+| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes siguiente'`, `'Año siguiente'` o `'20 años después'` | el nombre de la flecha derecha, según lo que mueve |
 
 ## Internal pieces
 

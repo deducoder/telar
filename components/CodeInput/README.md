@@ -10,7 +10,7 @@ import CodeInput from "telar/components/CodeInput.svelte";
 
 ## Use
 
-Textos del producto: `label` y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del campo. Al volver a escribir, el éxito se quita y el producto revisa de nuevo: para darlo otra vez con el mismo texto, pasa antes por `checking` o quita `success`.
+Textos del producto: `label` y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del campo. Al volver a escribir, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`.
 
 Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320). El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su contorno de foco. `error={true}` solo pinta las cajas: el texto lo escribe el producto y lo enlaza con `describedby`.
 

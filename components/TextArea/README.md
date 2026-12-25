@@ -14,7 +14,7 @@ import TextArea from "telar/components/TextArea.svelte";
 
 Textos del producto: `label` y, si los lleva, `help`, `optional`, `count`, `error`, `checking` y `success`, que se ven y funcionan como en `Field`.
 
-Crece con el texto de 104 a 240 y después se desplaza por dentro. Al volver a escribir, el éxito se quita y el producto revisa de nuevo: para darlo otra vez con el mismo texto, pasa antes por `checking` o quita `success`.
+Crece con el texto de 104 a 240 y después se desplaza por dentro. Al volver a escribir, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`.
 
 ## Props
 

@@ -12,7 +12,7 @@ import Choice from "telar/components/Choice.svelte";
 
 Textos del producto: `label`, el `label` (y el `detail` y los campos, si los hay) de cada opción en `options` y, si hacen falta, `help`, `error` y `all`.
 
-Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la derecha, un círculo (`t-radio`) si se elige una o un cuadro (`t-check`) si se eligen varias; toda la fila responde. `detail` va en una segunda línea, y una opción con `disabled` se ve apagada y no se puede elegir: su `detail` dice por qué. Con una, las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar; con varias, cada casilla se recorre con Tab y se marca con Espacio. Con `all` (su texto, como «Todos») lleva una primera fila que marca todas; si ya lo están, las desmarca, y con unas sí y otras no queda a medias. Solo cuenta y cambia las opciones que se pueden tocar, no se envía y, como necesita JavaScript, sin él no sale. El nombre, la ayuda y el error salen como en `Field`.
+Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la derecha, un círculo (`t-radio`) si se elige una o un cuadro (`t-check`) si se eligen varias; toda la fila responde. Una opción con `disabled` se ve apagada. Con una, las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar; con varias, cada casilla se recorre con Tab y se marca con Espacio. La fila de `all` desmarca todas si ya lo están, y con unas sí y otras no queda a medias. Solo cuenta y cambia las opciones que se pueden tocar y, como necesita JavaScript, sin él no sale. El nombre, la ayuda y el error salen como en `Field`.
 
 ## Props
 
@@ -31,7 +31,7 @@ Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la d
 | `summary` | `(chosen: Option[]) => string` | sus nombres con comas | con más de seis y `multiple`, la primera línea de la fila |
 | `count` | `(chosen: number, total: number) => string` | `'2 de 9'` | con más de seis y `multiple`, la segunda línea de la fila |
 | `doneLabel` | `string` | `'Listo'` | el botón de la hoja |
-| `closeLabel` | `string` | `'Cerrar'` | el de la hoja |
+| `closeLabel` | `string` | `'Cerrar'` | el nombre de la X de la hoja |
 
 Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
 
