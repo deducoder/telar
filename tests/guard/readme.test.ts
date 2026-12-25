@@ -617,10 +617,14 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 		expect(pieces).not.toContain('está en el canvas de Telar');
 	});
 
-	it('names the pieces of the table that also have a component, which exists', () => {
-		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Meter (`Meter`) y Lower zone of a sheet (`Sheet`); de esas nueve, aquí van sus clases.');
-		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'Figures.svelte', 'Meter.svelte', 'Sheet.svelte']));
+	it('names the pieces of the table that also have a component, which exists, and counts them', () => {
+		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Lower zone of a sheet (`Sheet`), Field and input (`Field`), Public page header (`PubHead`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.';
+		expect(pieces).toContain(sentence);
+		const named = [...sentence.matchAll(/\(`(\w+)`\)/g)].map((found) => found[1]);
+		expect(named.length).toBe(20);
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(named.map((name) => `${name}.svelte`)));
+		const rows = pieces.split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|')[1].trim());
+		for (const piece of sentence.split(': ').slice(1).join(': ').split(' (`').slice(0, -1).map((part) => part.replace(/^.*`\)(, | y )/, ''))) expect(rows, piece).toContain(piece);
 	});
 
 	it('draws every class of the table in one of those places', () => {
