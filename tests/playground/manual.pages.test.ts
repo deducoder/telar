@@ -40,7 +40,7 @@ describe('the page files of the manual', () => {
 		}
 	});
 
-	it('make the families of Foundations and of Components, each with its pages in its order', () => {
+	it('make the families of Components and, after them, of Foundations, each with its pages in its order', () => {
 		const menu = Object.entries(families).map(([group, names]) => [
 			group,
 			names.map((family) => [
@@ -53,16 +53,6 @@ describe('the page files of the manual', () => {
 		]);
 		expect(menu).toEqual([
 			[
-				'Foundations',
-				[
-					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
-					['Tipografía', ['Typography', 'Type scale']],
-					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
-					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']],
-					['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
-				]
-			],
-			[
 				'Components',
 				[
 					['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs', 'Scanner']],
@@ -71,6 +61,16 @@ describe('the page files of the manual', () => {
 					['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Detail sheet', 'Disclosure', 'Command palette']],
 					['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
 					['Estructura', ['Desktop', 'Footer']]
+				]
+			],
+			[
+				'Foundations',
+				[
+					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
+					['Tipografía', ['Typography', 'Type scale']],
+					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
+					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']],
+					['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
 				]
 			]
 		]);

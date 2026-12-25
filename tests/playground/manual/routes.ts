@@ -1,11 +1,11 @@
-/** The groups of the menu, in the order the canvas gives them. */
-export type Group = 'Start' | 'Foundations' | 'Components';
-export const groups: Group[] = ['Start', 'Foundations', 'Components'];
+/** The groups of the menu, in its order: what a product uses, and then the documentation of the system. */
+export type Group = 'Start' | 'Components' | 'Foundations';
+export const groups: Group[] = ['Start', 'Components', 'Foundations'];
 
 /** The families the pages of a group are read in, in the order of the menu: this is the only list of them. A page names its own in `family`. */
 export const families: Record<Exclude<Group, 'Start'>, string[]> = {
-	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad', 'Contrato'],
-	Components: ['Acciones y entrada', 'Contenido', 'Avisos', 'Superficies', 'Navegación', 'Estructura']
+	Components: ['Acciones y entrada', 'Contenido', 'Avisos', 'Superficies', 'Navegación', 'Estructura'],
+	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad', 'Contrato']
 };
 
 /** The page the manual opens with. */

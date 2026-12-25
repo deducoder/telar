@@ -578,19 +578,19 @@ describe('The README of tests/playground says how the menu of the manual is made
 	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says each page names its family, where the families are listed and which they are', () => {
-		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
+		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Components o Foundations), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
 		expect(readme).toContain('Las familias y su orden están en un solo lugar, `families` de `tests/playground/manual/routes.ts`');
-		expect(readme).toContain('en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato; en Components, Acciones y entrada, Contenido, Avisos, Superficies, Navegación y Estructura');
+		expect(readme).toContain('en Components, Acciones y entrada, Contenido, Avisos, Superficies, Navegación y Estructura; en Foundations, Color, Tipografía, Forma y movimiento, Pantallas y accesibilidad, y Contrato');
 	});
 
 	it('says the two sections fold, one open at a time, and how the menu opens', () => {
-		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Foundations y Components, cada una con su número de páginas');
-		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Foundations en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
+		expect(readme).toContain('Start es un enlace suelto arriba de dos secciones plegables, Components y Foundations, cada una con su número de páginas');
+		expect(readme).toContain('Al abrir el menú está abierta solo la sección de la página actual (Components en Start), y hay a lo más una abierta: abrir una cierra la otra, y tocar la abierta la cierra');
 		expect(readme).toContain('Es la lista de contenido de Telar (`Contents`, con la pieza `t-contents`), sin caja');
 	});
 
 	it('says both headers stay in view', () => {
-		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Foundations se pega arriba y Components, debajo de él, y mientras no se llega a su lugar se queda al fondo');
+		expect(readme).toContain('Los dos encabezados siguen a la vista en cualquier posición del menú: Components se pega arriba y Foundations, debajo de él, y mientras no se llega a su lugar se queda al fondo');
 		expect(readme).toContain('en el escritorio va en una columna de 272 que se desplaza sola y deja sus 8 de la derecha a la barra de desplazamiento');
 		expect(readme).toContain('cada uno se pinta con el fondo de la página (`surface`) a todo el ancho de la lista');
 	});
