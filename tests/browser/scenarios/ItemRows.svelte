@@ -14,6 +14,7 @@
 
 <script lang="ts">
 	import ActionSheet from '../../../components/ActionSheet/ActionSheet.svelte';
+	import Button from '../../../components/Button/Button.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
@@ -108,13 +109,14 @@
 			</button>
 		</div>
 	</Sheet>
-	<Dialog
-		bind:open={asking}
-		destructive
-		title="¿Eliminar este elemento?"
-		message="Se quita de tu cuenta y no se puede deshacer."
-		confirmLabel="Eliminar"
-		cancelLabel="Cancelar"
-		onconfirm={() => rows.splice(rows.indexOf(target), 1)}
-	/>
+	<Dialog bind:open={asking} role="alertdialog" label="¿Eliminar este elemento?">
+		{#snippet header()}<h2 style="text-align:center">¿Eliminar este elemento?</h2>{/snippet}
+		<p style="margin:0;text-align:center">Se quita de tu cuenta y no se puede deshacer.</p>
+		{#snippet footer()}
+			<div class="t-decide">
+				<Button variant="text" data-initial onclick={() => (asking = false)}>Cancelar</Button>
+				<Button variant="destructive" onclick={() => { rows.splice(rows.indexOf(target), 1); asking = false; }}>Eliminar</Button>
+			</div>
+		{/snippet}
+	</Dialog>
 </div>
