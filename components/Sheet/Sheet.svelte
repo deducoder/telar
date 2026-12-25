@@ -10,6 +10,7 @@
 	import { contentArrives, contentLeaves } from '../shared/content-change';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
+	import { rejectedField } from '../shared/form';
 
 	interface Props {
 		open?: boolean;
@@ -630,14 +631,10 @@
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
 	});
 
-	/** The first field of this sheet's form that the product marked with an error, as it does when the server rejects a save. */
-	const rejectedField = () =>
-		document.getElementById(`${uid}-form`)?.querySelector<HTMLElement>('[aria-invalid="true"],.t-input.is-error') ?? null;
-
 	/** Gives the focus to the field with an error, if there is one, as `focusField` gives it: Safari moves neither the page behind
 	 * nor the sheet. */
 	function focusRejected() {
-		const field = rejectedField();
+		const field = rejectedField(document.getElementById(`${uid}-form`));
 		if (field) focusField(field);
 		return !!field;
 	}

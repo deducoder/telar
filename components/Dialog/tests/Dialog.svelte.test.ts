@@ -140,3 +140,50 @@ describe('Dialog', () => {
 		expect(document.querySelector('.t-dialog')).toBeNull();
 	});
 });
+
+describe('Dialog with children', () => {
+	const part = (id: string) => createRawSnippet(() => ({ render: () => `<i id="${id}">${id}</i>` }));
+
+	it('draws its head, its content and its foot in that order, each with what the product put', () => {
+		show({ header: part('head'), children: part('content'), footer: part('foot') });
+		const dialog = document.querySelector('[role="dialog"]')!;
+		expect([...dialog.querySelectorAll('i')].map((one) => [one.id, one.closest('[class^="t-dialog-"]')!.className])).toEqual([
+			['head', 't-dialog-head'],
+			['content', 't-dialog-body'],
+			['foot', 't-dialog-foot']
+		]);
+	});
+
+	it('is no question: it has neither its message nor its answers', () => {
+		show({ children: part('content'), formaction: '/save' });
+		expect(document.querySelector('[role="alertdialog"], [popover], .t-decide')).toBeNull();
+		expect(document.querySelector('.t-dialog')!.textContent).not.toContain('This cannot be undone.');
+	});
+
+	it('draws no foot without `footer`, and no close without `closeLabel`', () => {
+		show({ children: part('content') });
+		expect(document.querySelector('.t-dialog-foot')).toBeNull();
+		expect(buttons()).toEqual([]);
+	});
+
+	it('gives its head and its foot how to close it, as its close does', () => {
+		const onclose = vi.fn();
+		const { oncancel } = show({
+			children: part('content'),
+			closeLabel: 'Close',
+			onclose,
+			footer: createRawSnippet((given: () => { close: () => void }) => ({ render: () => '<button>Leave</button>', setup: (node: Element) => node.addEventListener('click', () => given().close()) }))
+		});
+		expect(buttons().map((one) => one.getAttribute('aria-label') ?? one.textContent)).toEqual(['Close', 'Leave']);
+		buttons()[1].click();
+		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(oncancel).not.toHaveBeenCalled();
+	});
+
+	it('says in development that it has nothing to show', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		show({ message: undefined, confirmLabel: undefined });
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('`children`'));
+		warn.mockRestore();
+	});
+});

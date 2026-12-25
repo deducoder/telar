@@ -159,6 +159,8 @@
 		 * as a dialog does. Without it the layer just appears.
 		 */
 		motion?: 'sheet' | 'panel';
+		/** What takes the first focus when nothing in it has `data-initial`, asked once it is drawn; without it, its first control. */
+		initial?: () => HTMLElement | undefined;
 		children: Snippet;
 	}
 
@@ -176,6 +178,7 @@
 		beforeclose,
 		from,
 		motion,
+		initial,
 		children
 	}: Props = $props();
 
@@ -287,7 +290,9 @@
 		const first = items[0];
 		const last = items[items.length - 1];
 		const active = document.activeElement;
-		if (event.shiftKey && (active === first || active === panel)) {
+		// The layer itself, or a title with the focus, can be before its first control: from there the browser would leave the layer
+		const start = active === first || active === panel || (!!panel?.contains(active) && !!(active!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING));
+		if (event.shiftKey && start) {
 			event.preventDefault();
 			last.focus();
 		} else if (!event.shiftKey && active === last) {
@@ -318,7 +323,7 @@
 		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [] };
 		stack.splice(inside < 0 ? stack.length : inside, 0, entry);
 		const enter = () => {
-			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? focusables()[0] ?? panel;
+			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? initial?.() ?? focusables()[0] ?? panel;
 			if (first) focusFirst(first);
 			if (!keyboard) first?.setAttribute('data-quiet', '');
 		};

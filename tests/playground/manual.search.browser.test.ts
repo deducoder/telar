@@ -201,7 +201,7 @@ describe('the families of the manual in its search', () => {
 			const palette = page.raw.locator('.t-palette');
 			await palette.locator('input').fill('superficies');
 			await palette.locator('[role="option"]').first().waitFor();
-			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']);
+			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Cards', 'Menus', 'Dialog', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']);
 		} finally {
 			await page.close();
 		}

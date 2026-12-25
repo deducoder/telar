@@ -40,6 +40,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
 - `Sheet` con `actions`: una zona baja para sus acciones, como Eliminar. Va al final del contenido, se desplaza con él y acepta varias.
 - `Dialog` con `id`, `formaction` y `formmethod`: escrito dentro de una hoja, confirmar envía sus campos a esa dirección sin revisarlos, también en una página sin JavaScript. El botón que pregunta lleva `popovertarget` con el mismo `id`.
+- `Dialog` con `children`: guarda una tarea en tableta y computadora, con cabecera (`header`), contenido y pie (`footer`) del producto. Solo se desplaza el contenido, el pie lleva las decisiones de la tarea, en una línea a la derecha o, si no caben, todas apiladas a todo el ancho (`t-dialog-foot--stack`), y un lector de pantalla lo anuncia como diálogo. `closeLabel` pone la X y `onclose` dice que se cerró. Sin `children` pregunta, como antes.
+- `Dialog` con `onsubmit`, o con `formaction` en una tarea: sus campos se revisan y se envían como los de un formulario. Con uno mal sigue abierto y el foco va a él. `busy` lo deja abierto mientras guarda.
 - `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
@@ -191,6 +193,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `Layer`: con el foco en su título, Mayús+Tab ya no se sale de la capa.
+  - Antes: en un `Dialog` destructivo de una sola respuesta, que empieza en su título, Mayús+Tab llevaba el foco a la página de atrás.
+  - Después: el foco va al último control de la capa.
+  - Revisa: nada; el producto no cambia.
 - `Sheet`: en una sección con check, un botón con su propio `formaction` envía a esa dirección.
   - Antes: la sección detenía ese envío y hacía lo que su check: llamaba a `onsubmit` y regresaba. Un `SheetDelete` con `formaction` guardaba en vez de eliminar.
   - Después: envía los campos de la sección a su dirección, como ya pasaba en la hoja.

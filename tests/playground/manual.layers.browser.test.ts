@@ -65,7 +65,7 @@ for (const theme of behaviorThemes) {
 	describe(`a layer opened from an example of the manual (${theme})`, () => {
 		for (const [width, dialog] of [[390, 342], [1280, 432]]) {
 			it(`has a veil as large as the window and a dialog of its own width at ${width}`, async () => {
-				const page = await openManual('components/menus-and-dialogs', { width, height: 750, touch: width === 390, theme });
+				const page = await openManual('components/dialog', { width, height: 750, touch: width === 390, theme });
 				try {
 					const demo = await openLayer(page.raw, 'dialog');
 					expect(await size(page.raw, '[data-demo="dialog"] .t-veil')).toEqual({ width, height: 750 });
@@ -79,7 +79,7 @@ for (const theme of behaviorThemes) {
 		}
 
 		it('shows the answers of a dialog side by side, stacked and alone, and says that every dialog of Telar answers so', async () => {
-			const page = await openManual('components/menus-and-dialogs', { width: 390, height: 844, touch: true, theme });
+			const page = await openManual('components/dialog', { width: 390, height: 844, touch: true, theme });
 			try {
 				const text = await page.raw.locator('[data-demo="dialog"]').evaluate((demo) => demo.previousElementSibling?.textContent ?? '');
 				expect(text).toContain('todo diálogo de Telar');
@@ -168,7 +168,7 @@ for (const theme of behaviorThemes) {
 			}, 90000);
 
 			it(`draws nothing over a dialog, an action sheet or a palette at ${width}`, async () => {
-				for (const [doc, id] of [['menus-and-dialogs', 'dialog'], ['menus-and-dialogs', 'action-sheet'], ['command-palette', 'palette']]) {
+				for (const [doc, id] of [['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet'], ['command-palette', 'palette']]) {
 					// On desktop an action sheet is a menu, with no veil
 					if (width === 1280 && id === 'action-sheet') continue;
 					const page = await openManual(`components/${doc}`, { width, height: 750, touch: width === 390, theme });

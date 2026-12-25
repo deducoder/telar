@@ -12,7 +12,7 @@
 		{ key: 'page', name: 'Page', text: 'Un lugar principal de la app. Se llega a él desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora. A él se vuelve y lo que guarda sigue ahí.' },
 		{ key: 'sheet', name: 'Sheet', text: 'Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima.' },
 		{ key: 'section', name: 'Section', text: 'Un paso dentro de la tarea de una hoja. Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.' },
-		{ key: 'dialog', name: 'Dialog', text: 'Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace.' }
+		{ key: 'dialog', name: 'Dialog', text: 'Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.' }
 	];
 	const order = [
 		{ rule: 'Order by work', text: 'Primero lo que espera una acción ahora, luego lo que se usa seguido, luego la configuración y, al final y plegado, lo que se consulta poco (04c Disclosure). Lo destructivo vive en el menú.' },

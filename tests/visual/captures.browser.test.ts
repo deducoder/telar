@@ -59,6 +59,8 @@ inChromium('the states a gallery opens with a tap', () => {
 		['Dialog', 'stacked'],
 		['Dialog', 'one-answer'],
 		['Dialog', 'long-message'],
+		['Dialog', 'task'],
+		['Dialog', 'long-task'],
 		['Menu', 'with-actions'],
 		['Menu', 'disabled-option-with-reason'],
 		['Menu', 'with-danger-and-separator'],
