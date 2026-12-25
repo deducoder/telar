@@ -13,19 +13,25 @@ interface Confirmation {
     oncancel?: () => void;
 }
 interface Props {
-    /** Whether the detail is open. A sheet and the dialog need it: on desktop the panel exists while the product renders it. */
+    /** Whether the detail is open. With zones it opens and closes the panel. In the fixed form a sheet and the dialog need it: on desktop the panel exists while the product renders it. */
     open?: boolean;
-    title: string;
+    /** What the panel is for a screen reader. It is not drawn: the title a person sees goes in `header`. */
+    label: string;
+    /** Over the content, always in sight. */
+    header?: Snippet;
+    /** What scrolls when it does not fit in the panel. */
+    children: Snippet;
+    /** Under the content, always in sight. */
+    footer?: Snippet;
+    title?: string;
     /** The time of the detail, under the title. */
     time?: string;
-    /** What the panel is for a screen reader. */
-    label: string;
-    optionsLabel: string;
+    optionsLabel?: string;
     /** The button that turns the panel or the sheet into the dialog (open_in_full). The sheet of a phone has none. */
-    viewLabel: string;
+    viewLabel?: string;
     /** The button that turns the dialog back into the panel or the sheet (close_fullscreen). */
     panelLabel?: string;
-    closeLabel: string;
+    closeLabel?: string;
     /** A badge with the state of the detail, between the head and the body. */
     status?: Snippet;
     /** The decisions: at the bottom in two columns in the panel and at the right in the dialog; in the sheet they close the scrolling content (never fixed), two in two columns, the secondary at the left, and a single one at full width. */
@@ -42,8 +48,19 @@ interface Props {
     onoptions?: () => void;
     onview?: (mode: Mode) => void;
     onclose?: () => void;
-    children: Snippet;
 }
-declare const SidePanel: import("svelte").Component<Props, {}, "open" | "view">;
+/** A panel has the zones of the product, or the fixed form: its title and the texts of its buttons. */
+type Kind = {
+    title?: undefined;
+} | {
+    title: string;
+    optionsLabel: string;
+    viewLabel: string;
+    closeLabel: string;
+    header?: undefined;
+    footer?: undefined;
+};
+type $$ComponentProps = Props & Kind;
+declare const SidePanel: import("svelte").Component<$$ComponentProps, {}, "open" | "view">;
 type SidePanel = ReturnType<typeof SidePanel>;
 export default SidePanel;

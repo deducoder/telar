@@ -1923,6 +1923,20 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 @container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+/* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
+   top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
+   with no weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
+.t-sidepanel--zones{flex-shrink:1;min-width:0;overflow:visible;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
+:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 24px/32px var(--font-title)}
+@container (max-width:340px){:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){font-size:20px;line-height:28px}}
+.t-sidepanel--zones>:is(.t-sidepanel-head,.t-sidepanel-foot){flex:none}
+.t-sidepanel--zones>.t-sidepanel-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
+.t-sidepanel--zones>.t-sidepanel-body:first-child{margin-top:-20px;padding-top:20px;border-radius:var(--radius-block) var(--radius-block) 0 0}
+.t-sidepanel--zones>.t-sidepanel-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
+.t-sidepanel--zones>.t-sidepanel-body:only-child{border-radius:var(--radius-block)}
+/* It goes from side to side of the panel, so its ring goes inside, in the room it keeps */
+.t-sidepanel--zones>.t-sidepanel-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-sidepanel-foot>.t-decide{padding-top:0}
 /* The decisions of a detail are the decision pair (t-decide); the desktop panel keeps its own air above them. */
 .t-sidepanel>.t-sidepanel-acts{padding-top:0}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}

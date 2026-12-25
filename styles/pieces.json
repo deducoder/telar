@@ -328,6 +328,7 @@
 	"t-sidepanel--zones": "internal",
 	"t-sidepanel-acts": "public",
 	"t-sidepanel-body": "public",
+	"t-sidepanel-foot": "internal",
 	"t-sidepanel-head": "public",
 	"t-skel": "public",
 	"t-skel--line": "public",

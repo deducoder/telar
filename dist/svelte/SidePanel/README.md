@@ -24,14 +24,14 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `open` | `boolean` | `true` | enlazable |
-| `title` | `string` | obligatorio | |
+| `open` | `boolean` | `true` | enlazable; con zonas, abre y cierra el panel |
+| `title` | `string` | obligatorio en la forma fija | |
 | `time` | `string` | | |
 | `label` | `string` | obligatorio | |
-| `optionsLabel` | `string` | obligatorio | |
-| `viewLabel` | `string` | obligatorio | |
+| `optionsLabel` | `string` | obligatorio en la forma fija | |
+| `viewLabel` | `string` | obligatorio en la forma fija | |
 | `panelLabel` | `string` | `viewLabel` | |
-| `closeLabel` | `string` | obligatorio | |
+| `closeLabel` | `string` | obligatorio en la forma fija | |
 | `busy` | `boolean` | `false` | |
 | `view` | `Mode` | | enlazable |
 | `viewKey` | `string` | | |
@@ -41,9 +41,11 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 
 | Snippet | |
 |---|---|
+| `header` | la cabecera, siempre a la vista |
+| `footer` | el pie, siempre a la vista |
 | `status` | opcional: un `Badge` con `plain`, bajo el título; en la hoja del teléfono y la tablet va en la cabeza, primero en la línea de detalle y antes de la hora |
 | `actions` | opcional |
-| `children` | obligatorio |
+| `children` | obligatorio: el contenido, lo que se desplaza si no cabe |
 
 ## Events
 
@@ -59,6 +61,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 - `Layer`: la capa del diálogo de vista
 - `Dialog`: la confirmación
 - `Sheet`: el detalle por debajo de 1024
+- `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
 - `shared/desktop-state`: el estado de escritorio que comparten `SideNav` y `SidePanel`
 
 ## Tests
@@ -68,6 +71,8 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | `tests/SidePanel.confirm.svelte.test.ts` | que haya un solo diálogo a la vez (jsdom) |
 | `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones (jsdom) |
 | `tests/SidePanel.view.svelte.test.ts` | el cambio de modo de vista (jsdom) |
+| `tests/SidePanel.zones.svelte.test.ts` | el panel con zonas: solo lo que puso el producto y ningún botón propio, el mismo panel a cualquier ancho, y que `open` lo abre y lo cierra (jsdom) |
+| `tests/SidePanel.zones.browser.test.ts` | el panel con zonas: cada una en su lugar, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
 | `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024, y el estado sin relleno bajo el título |
 | `tests/SidePanel.confirm.browser.test.ts` | la confirmación sobre el panel, la hoja y el diálogo |
 | `tests/SidePanel.head.browser.test.ts` | la cabecera de la hoja y del escritorio |

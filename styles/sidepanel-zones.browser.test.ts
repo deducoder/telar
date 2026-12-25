@@ -1,0 +1,78 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, openFixture } from '../tests/browser/harness';
+
+afterAll(closeHarness);
+
+const LONG = 'Supercalifragilisticoespialidosamente'.repeat(2);
+
+describe('the zones of a side panel', () => {
+	it.each([[1440, '24px', '32px'], [1024, '20px', '28px']])('give a title of the head the voice of a title at %s, and any style of the product wins over it', async (width, fontSize, lineHeight) => {
+		const page = await openFixture('SidePanelZonesFixture', { width, height: 800 });
+		try {
+			const voice = () => page.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight', 'fontWeight', 'marginTop', 'fontFamily']);
+			expect(await voice()).toEqual({ fontSize, lineHeight, fontWeight: '400', marginTop: '0px', fontFamily: expect.stringContaining('Plex Serif') });
+			await page.raw.addStyleTag({ content: 'h2{font-size:30px}' });
+			expect((await voice()).fontSize).toBe('30px');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('write what the product puts in them with the letter of Telar where the page gives none, and the product can choose another', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800 });
+		try {
+			const voice = () => page.style('.line', ['fontFamily', 'fontSize', 'lineHeight']);
+			expect(await voice()).toEqual({ fontFamily: expect.stringContaining('Plex Sans'), fontSize: '16px', lineHeight: '24px' });
+			await page.raw.addStyleTag({ content: 'p{font:13px/18px monospace}' });
+			expect(await voice()).toEqual({ fontFamily: 'monospace', fontSize: '13px', lineHeight: '18px' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('have 16 between them, 20 over the head and 24 at the other sides, and give a decision pair the whole width of the foot', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800, props: { foot: 'decide', lines: '80' } });
+		try {
+			const [panel, head, line, body, pair, accept] = await Promise.all(['.t-sidepanel', '#head', '.line', '.t-sidepanel-body', '#foot', '#foot .t-btn--primary'].map((one) => page.rect(one)));
+			expect([head.top - panel.top, head.left - panel.left, line.top - head.bottom, line.left - panel.left].map(Math.round)).toEqual([20, 24, 16, 24]);
+			// The content keeps 4 of the 16 for a focus outline, and goes from side to side of the panel
+			expect([pair.top - body.bottom, body.width - panel.width, pair.width, panel.right - accept.right, panel.bottom - accept.bottom].map(Math.round)).toEqual([12, 0, 352, 24, 24]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('break a long word inside the panel', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1024, height: 800, props: { word: LONG } });
+		try {
+			const over = await page.evaluate(() => {
+				const right = document.querySelector('.t-sidepanel')!.getBoundingClientRect().right - 24;
+				return ['#head h2', '#word', '#footword'].map((query) => {
+					const range = document.createRange();
+					range.selectNodeContents(document.querySelector(query)!);
+					return range.getBoundingClientRect().right <= right + 0.5;
+				});
+			});
+			expect(over).toEqual([true, true, true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('move a control placed in the content along with it, and cut the content in the round corners', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800, props: { lines: '80', placed: 'yes', head: 'none', foot: 'none' } });
+		try {
+			const before = await page.rect('#placed');
+			await page.raw.evaluate(() => (document.querySelector('.t-sidepanel-body')!.scrollTop = 30));
+			expect(Math.round(before.top - (await page.rect('#placed')).top)).toBe(30);
+			const seen = await page.evaluate(() => {
+				const box = document.querySelector('.t-sidepanel')!.getBoundingClientRect();
+				const inside = (x: number, y: number) => !!document.elementFromPoint(x, y)?.closest('.t-sidepanel');
+				return [inside(box.left + 3, box.top + 3), inside(box.right - 3, box.bottom - 3), inside(box.left + box.width / 2, box.top + 3)];
+			});
+			expect(seen).toEqual([false, false, true]);
+		} finally {
+			await page.close();
+		}
+	});
+});
