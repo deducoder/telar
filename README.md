@@ -43,19 +43,6 @@ Carga los dos archivos una vez, en este orden, porque `telar.css` usa las variab
 
 `telar.css` solo nombra las familias tipográficas, no las incluye. Cada producto carga las fuentes de los pares que usa (por ejemplo con Google Fonts o `@font-face` propios).
 
-Todo vive bajo un elemento con la clase `telar`, que lleva tres atributos:
-
-```html
-<body class="telar" data-accent="jade" data-theme="dark">
-  <main class="telar" data-accent="jade" data-type="outfit" data-theme="dark">…</main>
-```
-
-- `data-accent`: el acento del cliente, que aplica en todo el producto, público e interno. Valores: `anil`, `encino`, `teja`, `jade`, `cacao`, `grana`, `ciruela`, `ambar`, `lana`. Sin `data-accent` se usa Añil.
-- `data-type`: el par tipográfico del cliente, solo en su contenido (página pública, documentos): ponlo en el contenedor de ese contenido, no en la raíz, para que la interfaz interna conserve el par base. Ese contenedor lleva la clase `telar` y repite `data-accent`, porque cada `.telar` vuelve a los valores por defecto; el modo no hace falta repetirlo, lo toma del ancestro. Valores: `fraunces`, `playfair`, `bitter`, `outfit`, `nunito`. Sin `data-type` se usa Sobria (IBM Plex).
-- `data-theme`: `light` o `dark`. Un `.telar` sin `data-theme` toma el modo del ancestro más cercano que lo tenga (un `.telar` o cualquier otro elemento, como `html`) y, si ninguno lo tiene, sigue al sistema con `prefers-color-scheme`. Con `data-theme` propio usa su modo. Solo se distingue un nivel de un claro dentro de un oscuro.
-
-Los tres cambian solo variables, así que se pueden alternar en caliente desde JavaScript sobre el mismo elemento.
-
 ### Mode before the first paint
 
 `Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
@@ -71,7 +58,7 @@ Cópialo desde `node_modules/telar/dist/svelte/shared/theme-boot.js` al servir t
 
 ## Components
 
-Cada componente se lee en su README, `components/<Nombre>/README.md` (en el paquete instalado, `dist/svelte/<Nombre>/README.md`), que dice cómo se importa, qué textos hay que pasar, cómo se usa y cada una de sus props, y se ve en el manual, https://telar.deducoder.com. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma; el texto que un componente trae por omisión, en español, está en la tabla de su README, y el producto lo puede cambiar. Todos los componentes se pueden usar con los tres atributos de la raíz (`data-accent`, `data-type` y `data-theme`), y son útiles dentro de `Theme`. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
+Cada componente se lee en su README, `components/<Nombre>/README.md` (en el paquete instalado, `dist/svelte/<Nombre>/README.md`), que dice cómo se importa, qué textos hay que pasar, cómo se usa y cada una de sus props, y se ve en el manual, https://telar.deducoder.com. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma; el texto que un componente trae por omisión, en español, está en la tabla de su README, y el producto lo puede cambiar. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, como dice la sección de piezas solo CSS al final, que nombra las excepciones.
 
 ## Tests
 

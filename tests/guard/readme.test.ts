@@ -74,6 +74,7 @@ describe('README says how a product installs and uses Telar', () => {
 	const install = section(readme, 'Install');
 	const key = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Install with a key');
 	const usage = section(readme, 'Use');
+	const attributes = section(readFileSync(join(root, 'tokens/README.md'), 'utf8'), 'Accent, type pair and mode');
 
 	it('installs by Git tag with the read-only deploy key and its GitHub Actions secret', () => {
 		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
@@ -109,11 +110,11 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('says how to set data-accent, data-type and data-theme and what happens without them', () => {
-		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(usage).toContain(attr);
-		expect(usage).toMatch(/sin `data-accent`[^.]*Añil/i);
-		expect(usage).toMatch(/sin `data-type`[^.]*Sobria/i);
+		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(attributes).toContain(attr);
+		expect(attributes).toMatch(/sin `data-accent`[^.]*Añil/i);
+		expect(attributes).toMatch(/sin `data-type`[^.]*Sobria/i);
 		// Without it a .telar takes the mode of the nearest ancestor and, with none, follows the system
-		expect(usage).toMatch(/sin `data-theme`[^\n]*ancestro[^\n]*prefers-color-scheme/i);
+		expect(attributes).toMatch(/sin `data-theme`[^\n]*ancestro[^\n]*prefers-color-scheme/i);
 	});
 
 	it('lists every accent and every type pair that tokens.css defines', () => {
@@ -122,12 +123,12 @@ describe('README says how a product installs and uses Telar', () => {
 		const pairs = [...css.matchAll(/^\.telar\[data-type="([^"]+)"\]\{/gm)].map((m) => m[1]);
 		expect(accents.length).toBeGreaterThan(0);
 		expect(pairs.length).toBeGreaterThan(0);
-		for (const id of [...accents, ...pairs]) expect(usage).toContain(`\`${id}\``);
+		for (const id of [...accents, ...pairs]) expect(attributes).toContain(`\`${id}\``);
 	});
 
 	it('says the accent applies to the whole product and the pair only to its content', () => {
-		expect(usage).toMatch(/acento[^.]*todo el producto/i);
-		expect(usage).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
+		expect(attributes).toMatch(/acento[^.]*todo el producto/i);
+		expect(attributes).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
 	});
 });
 
