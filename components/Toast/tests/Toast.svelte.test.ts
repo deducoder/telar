@@ -120,7 +120,7 @@ describe('Toast', () => {
 		viewport(true);
 		show(ok);
 		expect(toast()!.style.maxWidth).toBe('432px');
-		expect(toast()!.style.left).toBe('50%');
+		expect(toast()!.style.left).toBe('calc(50% - var(--t-page-bar,0px) / 2)');
 		expect(toast()!.getAttribute('style')).toMatch(/top: calc\(16px \+ env\(safe-area-inset-top, ?0px\)\)/);
 	});
 
