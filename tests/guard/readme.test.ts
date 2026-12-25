@@ -1,8 +1,10 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { componentSources, components as componentsOf } from './components';
+import { brokenLinks, missingPaths, readmes } from './readmes';
+import { scratchDir } from './scratch';
 import { INLINE_PIECES } from '../playground/inline';
 import { offCanvas } from '../playground/manual/components';
 
@@ -17,11 +19,11 @@ function section(readme: string, heading: string): string {
 	return end === -1 ? rest : rest.slice(0, end);
 }
 
-describe('README says how a piece is created or edited', () => {
+describe('The README of tests/playground says how a piece is created or edited', () => {
 	const text = section(readme(), 'How to create or edit a piece');
 
 	function readme(): string {
-		return readFileSync(join(root, 'README.md'), 'utf8');
+		return readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 	}
 
 	it('has its own section', () => {
@@ -68,35 +70,61 @@ describe('README presents Telar by its origin', () => {
 	});
 });
 
+describe('README is the short page of the repository', () => {
+	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+
+	it('has only what Telar is, its name, how it is installed, used and upgraded, where a component is read and who may contribute', () => {
+		expect([...readme.matchAll(/^#{2,} (.+)$/gm)].map((found) => found[1])).toEqual(['What it is', 'Origin', 'Install', 'Use', 'Upgrade', 'Components', 'Contributing']);
+	});
+
+	it('shows a component inside an element with the class telar, imported by its public path', () => {
+		expect(section(readme, 'Use')).toMatch(/import Button from "telar\/components\/Button\.svelte";[\s\S]*class="telar"[\s\S]*<Button>/);
+	});
+
+	it('says how to upgrade: read the changelog, install the new tag and run telar-check', () => {
+		const upgrade = section(readme, 'Upgrade');
+		const steps = ['(CHANGELOG.md)', 'telar.git#vX.Y.Z', 'npx telar-check src tests'].map((step) => upgrade.indexOf(step));
+		expect(steps).not.toContain(-1);
+		expect(steps).toEqual([...steps].sort((a, b) => a - b));
+	});
+
+	it('says Telar takes no code contributions for now, and the repository has no CONTRIBUTING.md', () => {
+		expect(section(readme, 'Contributing')).toContain('Por ahora Telar no recibe contribuciones de código.');
+		expect(existsSync(join(root, 'CONTRIBUTING.md'))).toBe(false);
+	});
+});
+
 describe('README says how a product installs and uses Telar', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const install = section(readme, 'Install');
+	const key = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Install with a key');
 	const usage = section(readme, 'Use');
+	const attributes = section(readFileSync(join(root, 'tokens/README.md'), 'utf8'), 'Accent, type pair and mode');
 
 	it('installs by Git tag with the read-only deploy key and its GitHub Actions secret', () => {
 		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
-		expect(install).toMatch(/deploy key de solo lectura/i);
-		expect(install).toMatch(/secret de GitHub Actions/i);
-		expect(install).toMatch(/TELAR_DEPLOY_KEY/);
+		expect(key).toMatch(/deploy key de solo lectura/i);
+		expect(key).toMatch(/secret de GitHub Actions/i);
+		expect(key).toMatch(/TELAR_DEPLOY_KEY/);
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
 		expect(install).toContain('telar.git#v0.14.0');
-		expect(install).toMatch(/webfactory\/ssh-agent@/);
-		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
-		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
+		expect(key).toMatch(/webfactory\/ssh-agent@/);
+		expect(key).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
+		const workflow = key.slice(key.indexOf('webfactory/ssh-agent@'));
 		expect(workflow.indexOf('ssh-private-key')).toBeLessThan(workflow.indexOf('npm ci'));
 	});
 
 	it('says how to load the key by hand with ssh-agent when the action is not used', () => {
-		expect(install).toMatch(/ssh-agent -s/);
-		expect(install).toMatch(/ssh-add/);
-		expect(install).toMatch(/github\.com/);
+		expect(key).toMatch(/ssh-agent -s/);
+		expect(key).toMatch(/ssh-add/);
+		expect(key).toMatch(/github\.com/);
 	});
 
 	it('says the deploy key is read-only and one key reads the repository for every product', () => {
-		expect(install).toMatch(/solo lectura/i);
-		expect(install).toMatch(/llave privada/i);
+		expect(key).toMatch(/solo lectura/i);
+		expect(key).toMatch(/llave privada/i);
 	});
 
 	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
@@ -107,11 +135,11 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('says how to set data-accent, data-type and data-theme and what happens without them', () => {
-		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(usage).toContain(attr);
-		expect(usage).toMatch(/sin `data-accent`[^.]*Añil/i);
-		expect(usage).toMatch(/sin `data-type`[^.]*Sobria/i);
+		for (const attr of ['data-accent', 'data-type', 'data-theme']) expect(attributes).toContain(attr);
+		expect(attributes).toMatch(/sin `data-accent`[^.]*Añil/i);
+		expect(attributes).toMatch(/sin `data-type`[^.]*Sobria/i);
 		// Without it a .telar takes the mode of the nearest ancestor and, with none, follows the system
-		expect(usage).toMatch(/sin `data-theme`[^\n]*ancestro[^\n]*prefers-color-scheme/i);
+		expect(attributes).toMatch(/sin `data-theme`[^\n]*ancestro[^\n]*prefers-color-scheme/i);
 	});
 
 	it('lists every accent and every type pair that tokens.css defines', () => {
@@ -120,17 +148,17 @@ describe('README says how a product installs and uses Telar', () => {
 		const pairs = [...css.matchAll(/^\.telar\[data-type="([^"]+)"\]\{/gm)].map((m) => m[1]);
 		expect(accents.length).toBeGreaterThan(0);
 		expect(pairs.length).toBeGreaterThan(0);
-		for (const id of [...accents, ...pairs]) expect(usage).toContain(`\`${id}\``);
+		for (const id of [...accents, ...pairs]) expect(attributes).toContain(`\`${id}\``);
 	});
 
 	it('says the accent applies to the whole product and the pair only to its content', () => {
-		expect(usage).toMatch(/acento[^.]*todo el producto/i);
-		expect(usage).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
+		expect(attributes).toMatch(/acento[^.]*todo el producto/i);
+		expect(attributes).toMatch(/par tipográfico[^.]*solo[^.]*contenido/i);
 	});
 });
 
-describe('README says how to set the mode before the first paint', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of Theme says how to set the mode before the first paint', () => {
+	const readme = readFileSync(join(root, 'components/Theme/README.md'), 'utf8');
 	const usage = section(readme, 'Use');
 
 	it('says how to include theme-boot.js in the head, before the style sheets', () => {
@@ -146,13 +174,37 @@ describe('README says how to set the mode before the first paint', () => {
 	});
 });
 
-describe('README names the files of the package where they are', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('Each README names the files of the package where they are', () => {
+	const readme = [...readmes(root), 'components/Theme/README.md'].map((path) => readFileSync(join(root, path), 'utf8')).join('\n');
 
 	it('has every file it tells a product to copy from node_modules/telar', () => {
 		const paths = [...readme.matchAll(/node_modules\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
 		expect(paths.length).toBeGreaterThanOrEqual(2);
 		expect(paths.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	});
+});
+
+describe('Each README names only what the repository has', () => {
+	it('points its links to a file and a heading that exist', () => {
+		const paths = [...readmes(root), ...componentsOf(root).map(({ name }) => `components/${name}/README.md`)];
+		expect(brokenLinks(root, paths)).toEqual([]);
+	});
+
+	it('names a path of the repository only when it is there', () => {
+		expect(missingPaths(root, readmes(root))).toEqual([]);
+	});
+
+	it('names the link and the path that lead nowhere', () => {
+		const dir = scratchDir('readmes');
+		try {
+			mkdirSync(join(dir, 'check'));
+			writeFileSync(join(dir, 'check/README.md'), '## One heading\n');
+			writeFileSync(join(dir, 'README.md'), '[a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
+			expect(brokenLinks(dir, ['README.md'])).toEqual(['README.md: check/README.md#other', 'README.md: gone.md', 'README.md: https://github.com/deducoder/telar/blob/develop/gone.md']);
+			expect(missingPaths(dir, ['README.md'])).toEqual(['README.md: check/gone.js']);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
 
@@ -186,7 +238,7 @@ describe('README says where each component is read', () => {
 
 	it('names only classes that telar.css has in the CSS-only pieces', () => {
 		const pieces: string[] = Object.keys(JSON.parse(readFileSync(join(root, 'styles', 'pieces.json'), 'utf8')));
-		const cssOnly = section(readme, 'CSS-only pieces');
+		const cssOnly = section(readFileSync(join(root, 'styles/README.md'), 'utf8'), 'CSS-only pieces');
 		const classes = [...cssOnly.matchAll(/`(t-[a-z0-9_-]*[a-z0-9])`/g)].map((match) => match[1]);
 		expect(classes.length).toBeGreaterThan(0);
 		for (const name of classes) expect(pieces, name).toContain(name);
@@ -197,8 +249,8 @@ describe('README says where each component is read', () => {
 	});
 });
 
-describe('README says how to run only the browser tests', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/browser says how to run only the browser tests', () => {
+	const readme = readFileSync(join(root, 'tests/browser/README.md'), 'utf8');
 	const tests = section(readme, 'Tests');
 	const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
 
@@ -228,8 +280,8 @@ describe('README says how to run only the browser tests', () => {
 	});
 });
 
-describe('README lists the scenarios to review on the iPhone before a release', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/browser lists the scenarios to review on the iPhone before a release', () => {
+	const readme = readFileSync(join(root, 'tests/browser/README.md'), 'utf8');
 	const checklist = section(readme, 'Release checklist on the iPhone');
 	const dir = join(root, 'tests', 'browser', 'scenarios');
 
@@ -270,8 +322,8 @@ describe('README lists the scenarios to review on the iPhone before a release', 
 	});
 });
 
-describe('README says when the captures are compared', () => {
-	const captures = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Capturas');
+describe('The README of tests/visual says when the captures are compared', () => {
+	const captures = section(readFileSync(join(root, 'tests/visual/README.md'), 'utf8'), 'Capturas');
 
 	it('says the Visual workflow is launched by hand on develop before each release, which does not go on when it fails', () => {
 		expect(captures).toMatch(/a mano el workflow `Visual`/);
@@ -282,8 +334,8 @@ describe('README says when the captures are compared', () => {
 	});
 });
 
-describe('README says how to open the playground and the harness on a phone', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how to open the playground and the harness on a phone', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 	const playground = section(readme, 'Playground');
 
 	it('has its own section', () => {
@@ -342,8 +394,8 @@ describe('README says how to open the playground and the harness on a phone', ()
 	});
 });
 
-describe('README says how the wide photo card works', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of styles says how the wide photo card works', () => {
+	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
 
 	it('names its classes, its photo, its plate, its lines and its icon button', () => {
 		expect(readme).toContain('`t-card--wide`');
@@ -363,8 +415,8 @@ describe('README says how the wide photo card works', () => {
 	});
 });
 
-describe('README says how the featured photo card works', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of styles says how the featured photo card works', () => {
+	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
 
 	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
 		expect(readme).toContain('`t-card--feature`');
@@ -374,16 +426,16 @@ describe('README says how the featured photo card works', () => {
 	});
 });
 
-describe('README says in which language the controls of the manual are', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says in which language the controls of the manual are', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says they are in Spanish, as in the canvas, unlike the rest of the playground', () => {
 		expect(readme).toMatch(/Los controles del manual \(Menú, Buscar, el tema y la marca "Documentación"\) van en español, como en el canvas/);
 	});
 });
 
-describe('README says how each page of the manual ends', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how each page of the manual ends', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says every page ends with the content footer, with what Telar is and its main links, and the screens of an example do not', () => {
 		expect(readme).toContain('Cada página del manual termina con un pie hecho con el Content footer de Telar (`t-foot`, página Footer del manual');
@@ -396,11 +448,11 @@ describe('README says how each page of the manual ends', () => {
 	});
 });
 
-describe('README says how the search of the manual is built', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how the search of the manual is built', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says it is the command palette a product gets, and that it also finds sections and offers actions', () => {
-		expect(readme).toContain('Es la paleta de comandos que recibe un producto, `CommandPalette` (ver su sección)');
+		expect(readme).toContain('Es la paleta de comandos que recibe un producto, `CommandPalette` (ver su README)');
 		expect(readme).toContain('«Sin resultados para» y lo que se escribió');
 		expect(readme).toContain('las secciones de cada página, que la abren en su `#id`');
 		expect(readme).toContain('También ofrece tres acciones: cambiar el tema, copiar la instalación (si el navegador no deja copiar, el comando queda en un `Dialog` con su `CodeBlock`) y abrir GitHub.');
@@ -413,8 +465,8 @@ describe('README says how the search of the manual is built', () => {
 	});
 });
 
-describe('README says the color pages of the manual read the tokens', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says the color pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says the values come from tokens.json and that the contrast of a role is computed and checked against 4.5:1', () => {
 		expect(text).toContain('Las páginas de color (Brand palette, UI neutrals, Color roles y Accent palette) leen `tokens/tokens.json` al construir el manual');
@@ -423,8 +475,8 @@ describe('README says the color pages of the manual read the tokens', () => {
 	});
 });
 
-describe('README says each component page of the manual is one board of the canvas', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says each component page of the manual is one board of the canvas', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says there is a page per board, written in docs/<board>.ts with an example file for each demo', () => {
 		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/playground/manual/components.ts`');
@@ -461,8 +513,8 @@ describe('README says each component page of the manual is one board of the canv
 	});
 });
 
-describe('README says every page of the manual has its On this page, made of the headings of the page', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says every page of the manual has its On this page, made of the headings of the page', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says the list comes from the h2 and h3 of the page and never from a hand list, with an id and the section in the address', () => {
 		expect(text).toContain('hecha de sus propios encabezados h2 y h3');
@@ -490,8 +542,8 @@ describe('README says every page of the manual has its On this page, made of the
 	});
 });
 
-describe('README says how the rule pages of the manual draw their examples', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how the rule pages of the manual draw their examples', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says each example is drawn once, in the theme in use, and that a screen keeps the proportions of its device', () => {
 		expect(text).toContain('Cada ejemplo de una página del manual aparece una sola vez, en el tema en uso, dentro de un marco que lo delimita y sin el nombre del tema encima');
@@ -506,14 +558,14 @@ describe('README says how the rule pages of the manual draw their examples', () 
 	});
 });
 
-describe('README says a page of the manual loads in its theme', () => {
+describe('The README of tests/playground says a page of the manual loads in its theme', () => {
 	it('names where the background is painted before the manual runs, and in which order the theme is picked', () => {
-		expect(readFileSync(new URL('../../README.md', import.meta.url), 'utf8')).toContain('un script en el `<head>` de `tests/browser/index.html` ya pinta el fondo del tema en que abrirá (el de `?theme=`, si no el guardado en el dispositivo y si no el del sistema)');
+		expect(readFileSync(new URL('../../tests/playground/README.md', import.meta.url), 'utf8')).toContain('un script en el `<head>` de `tests/browser/index.html` ya pinta el fondo del tema en que abrirá (el de `?theme=`, si no el guardado en el dispositivo y si no el del sistema)');
 	});
 });
 
-describe('README says the foundations pages of the manual read the tokens', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says the foundations pages of the manual read the tokens', () => {
+	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says Typography, Type scale, Space, Layout, Radius and Motion show each token with a live example in the theme in use, and what Motion does with reduced motion', () => {
 		expect(text).toContain('Las páginas de Typography, Type scale, Space, Layout, Radius y Motion leen también `tokens/tokens.json` al construir el manual');
@@ -522,8 +574,8 @@ describe('README says the foundations pages of the manual read the tokens', () =
 	});
 });
 
-describe('README says how the menu of the manual is made', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/playground says how the menu of the manual is made', () => {
+	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says each page names its family, where the families are listed and which they are', () => {
 		expect(readme).toContain('exporta `page` con su `title`, su `group` (Start, Foundations o Components), su `family` y su `order` (su lugar en la familia; Start no lleva familia)');
@@ -546,13 +598,15 @@ describe('README says how the menu of the manual is made', () => {
 
 describe('README sets every heading apart', () => {
 	it('leaves a blank line before each one', () => {
-		const lines = readFileSync(join(root, 'README.md'), 'utf8').split('\n');
-		expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== '')).toEqual([]);
+		for (const path of readmes(root)) {
+			const lines = readFileSync(join(root, path), 'utf8').split('\n');
+			expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== ''), path).toEqual([]);
+		}
 	});
 });
 
-describe('README lists the CSS-only pieces and points to the manual for their markup', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of styles lists the CSS-only pieces and points to the manual for their markup', () => {
+	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
 	const pieces = section(readme, 'CSS-only pieces');
 
 	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
@@ -568,7 +622,7 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 
 	it('says the markup of each piece is in the manual and not in the canvas', () => {
-		expect(pieces).toContain('El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver "Playground"): los ejemplos y las pantallas del manual y `tests/playground/pieces/`.');
+		expect(pieces).toContain('El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver `tests/playground/README.md`): los ejemplos y las pantallas del manual y `tests/playground/pieces/`.');
 		expect(pieces).not.toContain('está en el canvas de Telar');
 	});
 
@@ -587,8 +641,8 @@ describe('README lists the CSS-only pieces and points to the manual for their ma
 	});
 });
 
-describe('README says where the tests of a component live', () => {
-	const tests = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Tests');
+describe('The README of tests/browser says where the tests of a component live', () => {
+	const tests = section(readFileSync(join(root, 'tests/browser/README.md'), 'utf8'), 'Tests');
 
 	it('in the tests/ folder of the component, or of shared', () => {
 		expect(tests).toContain('`components/<Nombre>/tests/`');
@@ -597,8 +651,8 @@ describe('README says where the tests of a component live', () => {
 	});
 });
 
-describe('README says Telar does not publish a change that breaks without announcing it', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/guard says Telar does not publish a change that breaks without announcing it', () => {
+	const text = readFileSync(join(root, 'tests/guard/README.md'), 'utf8');
 
 	it('names what is compared, with what and where the announcement goes', () => {
 		expect(text).toContain('Telar no publica un cambio que rompe sin anunciarlo');
@@ -609,8 +663,8 @@ describe('README says Telar does not publish a change that breaks without announ
 	});
 });
 
-describe('README says a public name is deprecated for one version before it is removed', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/guard says a public name is deprecated for one version before it is removed', () => {
+	const text = readFileSync(join(root, 'tests/guard/README.md'), 'utf8');
 
 	it('says how a prop, a class and a token keep working, and what warns', () => {
 		expect(text).toContain('Un nombre público se depreca en una versión y se quita en la siguiente');
@@ -624,19 +678,20 @@ describe('README says a public name is deprecated for one version before it is r
 	});
 });
 
-describe('README says where a product reads what a version changes', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of check says where a product reads what a version changes', () => {
+	const text = readFileSync(join(root, 'check/README.md'), 'utf8');
+	const guard = readFileSync(join(root, 'tests/guard/README.md'), 'utf8');
 
 	it('names the changelog, the page of the manual and what each change says', () => {
 		expect(text).toContain('Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual');
 		expect(text).toContain('`Antes:`, `Después:` y `Revisa:`');
-		expect(text).toContain('`tests/guard/changelog.test.ts`');
+		expect(guard).toContain('`tests/guard/changelog.test.ts`');
 	});
 });
 
 
-describe('README says how a product checks its code before it upgrades', () => {
-	const text = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Check before you upgrade');
+describe('The README of check says how a product checks its code before it upgrades', () => {
+	const text = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Check before you upgrade');
 
 	it('says how to run telar-check, with the new version installed', () => {
 		expect(text).toContain('npx telar-check src tests');
@@ -653,15 +708,15 @@ describe('README says how a product checks its code before it upgrades', () => {
 	});
 });
 
-describe('README says how a product tests its screens with telar/testing', () => {
-	const text = () => section(readFileSync(join(root, 'README.md'), 'utf8'), 'Test your product');
+describe('The README of testing says how a product tests its screens with telar/testing', () => {
+	const text = () => section(readFileSync(join(root, 'testing/README.md'), 'utf8'), 'Test your product');
 
 	it('says what a product tests and what it leaves to Telar', () => {
 		for (const one of ['su lógica', 'sus textos', 'una prueba de humo por pantalla', 'colores', 'medidas', 'movimiento']) expect(text(), one).toContain(one);
 	});
 
 	it('counts telar/testing among what the package publishes', () => {
-		const readme = readFileSync(join(root, 'README.md'), 'utf8');
+		const readme = readFileSync(join(root, 'check/README.md'), 'utf8');
 		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/siete entradas.*`telar\/page-change.js`.*`telar\/testing`/);
 	});
 

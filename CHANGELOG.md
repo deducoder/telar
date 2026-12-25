@@ -478,7 +478,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
 - `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
 - `ActionSheet`: usa `Sheet`; se quita en v0.16.0, con `t-actsheet`. Monta la `Sheet` con tu botón y pon las acciones como filas en su contenido, con Eliminar al final y separada; donde quieras un menú, como en una ventana ancha, usa `Menu`: tú eliges cuál montas. `HeadPill` se ve y funciona igual y no avisa. Mientras tanto se ve igual y avisa una vez en desarrollo.
-- `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. `telar-check` señala `title`.
+- `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. En desarrollo avisa una vez de cada forma que dibuja: el panel nombra las tres zonas; la hoja bajo 1024, `Sheet` para el teléfono y `Dialog` para la tableta; el diálogo centrado, `Dialog`. En producción no avisa. `telar-check` señala `title`.
 - `SidePanel.time`: usa `header`; se quita en v0.16.0.
 - `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.
 - `SidePanel.viewLabel`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
@@ -1165,7 +1165,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - Un control que es un enlace ya no abre el menú del navegador al mantenerlo presionado.
   - Antes: mantener presionado un botón o una pestaña con `href` abría el menú del navegador y, en el iPhone, una vista previa.
-  - Después: los controles de la app que son enlaces no lo abren al tacto, y en Chrome y Safari tampoco se arrastran con el ratón. Los enlaces de texto, las filas y tarjetas de un elemento y las filas anchas lo conservan, y el clic derecho de una computadora sigue funcionando. La lista completa está en «Held links» del README.
+  - Después: los controles de la app que son enlaces no lo abren al tacto, y en Chrome y Safari tampoco se arrastran con el ratón. Los enlaces de texto, las filas y tarjetas de un elemento y las filas anchas lo conservan, y el clic derecho de una computadora sigue funcionando. La lista completa está en «Held links» de `styles/README.md`.
   - Revisa: si en alguno de esos controles se debe poder copiar o abrir aparte el enlace, ponle `data-hold="menu"` o el prop `hold`. Si usas solo las clases, carga `telar/hold.js` para Chrome en Android.
 - La fila de resumen de un `MultiChoice` con más de seis opciones es un botón.
   - Antes: era un enlace `a.t-dl-row` con `href="#"` y `role="button"`.
