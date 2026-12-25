@@ -87,6 +87,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Instalar Telar ya no pide una llave: el repositorio es público.
+  - Antes: en CI se cargaba la deploy key de solo lectura, guardada en el secret `TELAR_DEPLOY_KEY`, antes de `npm ci`.
+  - Después: `npm install` y `npm ci` leen el repositorio sin llave, con la misma dirección `git+ssh` de siempre.
+  - Revisa: quita de tu workflow el paso que carga la llave (`webfactory/ssh-agent` o `ssh-add`) y borra el secret.
 - `t-sheet-sub`: el subtítulo de una hoja de detalle que no cabe en una línea ya no empieza la segunda con un punto suelto.
   - Antes: el estado quedaba arriba y el resto abajo, empezando con «·».
   - Después: el estado queda solo en su línea y el resto baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-sheet-sub-sep`, que `Sheet` y `SidePanel` ya escriben.

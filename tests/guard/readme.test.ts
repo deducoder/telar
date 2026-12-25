@@ -106,34 +106,16 @@ describe('README is the short page of the repository', () => {
 describe('README says how a product installs and uses Telar', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const install = section(readme, 'Install');
-	const key = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Install with a key');
 	const usage = section(readme, 'Use');
 	const attributes = section(readFileSync(join(root, 'tokens/README.md'), 'utf8'), 'Accent, type pair and mode');
 
-	it('installs by Git tag with the read-only deploy key and its GitHub Actions secret', () => {
+	it('installs by Git tag, with the tag that is current', () => {
 		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
-		expect(key).toMatch(/deploy key de solo lectura/i);
-		expect(key).toMatch(/secret de GitHub Actions/i);
-		expect(key).toMatch(/TELAR_DEPLOY_KEY/);
-	});
-
-	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
 		expect(install).toContain('telar.git#v0.14.0');
-		expect(key).toMatch(/webfactory\/ssh-agent@/);
-		expect(key).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
-		const workflow = key.slice(key.indexOf('webfactory/ssh-agent@'));
-		expect(workflow.indexOf('ssh-private-key')).toBeLessThan(workflow.indexOf('npm ci'));
 	});
 
-	it('says how to load the key by hand with ssh-agent when the action is not used', () => {
-		expect(key).toMatch(/ssh-agent -s/);
-		expect(key).toMatch(/ssh-add/);
-		expect(key).toMatch(/github\.com/);
-	});
-
-	it('says the deploy key is read-only and one key reads the repository for every product', () => {
-		expect(key).toMatch(/solo lectura/i);
-		expect(key).toMatch(/llave privada/i);
+	it('asks for no key: no README of the repository or of a folder speaks of a deploy key or an SSH key', () => {
+		for (const path of readmes(root)) expect(readFileSync(join(root, path), 'utf8'), path).not.toMatch(/deploy key|TELAR_DEPLOY_KEY|llave (SSH|privada|pública)|ssh-agent/i);
 	});
 
 	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
