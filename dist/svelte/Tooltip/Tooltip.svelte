@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { boxesOf, outOf, raise, settle, wholeIn } from '../shared/top-layer';
+	import { boxesOf, outOf, raise, scaleOf, settle, wholeIn } from '../shared/top-layer';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'aria-label'> {
 		/** The name of the button: its `aria-label` and the text of its tooltip. */
@@ -39,17 +39,20 @@
 		const { width, height } = tip.getBoundingClientRect();
 		const middle = (anchor.left + anchor.right) / 2;
 		const side: 'start' | 'end' | undefined = middle - width / 2 < 0 ? 'start' : middle + width / 2 > window.innerWidth ? 'end' : undefined;
-		const below = anchor.top - GAP - height < 0;
+		const by = scaleOf(tip);
+		const gap = GAP * by;
+		const below = anchor.top - gap - height < 0;
 		const left = side === 'start' ? anchor.left : side === 'end' ? anchor.right - width : middle - width / 2;
-		const top = below ? anchor.bottom + GAP : anchor.top - GAP - height;
-		return { side, below, left, top, right: left + width, bottom: top + height };
+		const top = below ? anchor.bottom + gap : anchor.top - gap - height;
+		// `over` is the same place as its style writes it once it is over its box
+		return { side, below, left, top, right: left + width, bottom: top + height, over: { left: left / by, top: top / by } };
 	}
 
 	/** In the same place, but over the box that cuts it, or could once it scrolls. */
 	function lift(button: HTMLElement, tip: HTMLElement) {
 		const at = place(button, tip);
 		const boxes = boxesOf(button);
-		if ((boxes.scrolls || !wholeIn(at, boxes)) && raise(tip)) over = { left: at.left, top: at.top };
+		if ((boxes.scrolls || !wholeIn(at, boxes)) && raise(tip)) over = place(button, tip).over;
 		return at;
 	}
 
@@ -98,8 +101,8 @@
 			if (!button || !tip) return;
 			if (over && (button.closest('[inert]') || outOf(button.getBoundingClientRect(), boxesOf(button)))) return hide();
 			const was = over;
-			const { left, top } = was ? place(button, tip) : lift(button, tip);
-			if (was && (left !== was.left || top !== was.top)) over = { left, top };
+			const now = (was ? place(button, tip) : lift(button, tip)).over;
+			if (was && (now.left !== was.left || now.top !== was.top)) over = now;
 			frame = requestAnimationFrame(look);
 		});
 		return () => cancelAnimationFrame(frame);

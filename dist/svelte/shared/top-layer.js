@@ -1,5 +1,15 @@
 // Two places that are the same one can differ in less than this: the browser rounds them its own way
 const SAME = 0.5;
+/**
+ * How much bigger a piece is drawn than what its own style says: the zoom of what holds it and, out of the top layer, its `scale` too. A
+ * place taken from the window is written divided by it, and a size of its own is multiplied by it to compare it with the window.
+ */
+export function scaleOf(piece) {
+    const style = getComputedStyle(piece);
+    const sides = style.boxSizing === 'border-box' ? [style.width] : [style.width, style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth];
+    const by = piece.getBoundingClientRect().width / sides.reduce((sum, one) => sum + parseFloat(one), 0);
+    return by > 0 && Number.isFinite(by) ? by : 1;
+}
 /** What has no box to clip with: `overflow`, `contain` and a transform do nothing on it. */
 const boxless = (display) => /^(inline|contents)$|^table-(row|column|header-group|footer-group)/.test(display);
 /** Whether it draws nothing out of its box, without an `overflow`. */
@@ -31,12 +41,14 @@ export function boxesOf(piece) {
         const [x, y] = [paint || overflowX !== 'visible', paint || overflowY !== 'visible'];
         if (!x && !y)
             continue;
-        const { left, top } = one.getBoundingClientRect();
-        const [start, over] = [left + one.clientLeft, top + one.clientTop];
+        // Its borders and its scrollbars are measured as its style says, and its sides as they are drawn
+        const { left, top, right, bottom, width, height } = one.getBoundingClientRect();
+        const { offsetWidth = 0, offsetHeight = 0 } = one;
+        const [wide, tall] = [width / offsetWidth || 1, height / offsetHeight || 1];
         if (x)
-            [seen.left, seen.right] = [Math.max(seen.left, start), Math.min(seen.right, start + one.clientWidth)];
+            [seen.left, seen.right] = [Math.max(seen.left, left + one.clientLeft * wide), Math.min(seen.right, right - (offsetWidth - one.clientLeft - one.clientWidth) * wide)];
         if (y)
-            [seen.top, seen.bottom] = [Math.max(seen.top, over), Math.min(seen.bottom, over + one.clientHeight)];
+            [seen.top, seen.bottom] = [Math.max(seen.top, top + one.clientTop * tall), Math.min(seen.bottom, bottom - (offsetHeight - one.clientTop - one.clientHeight) * tall)];
         const moves = (overflow, whole, size) => /auto|scroll/.test(overflow) && whole > size;
         seen.scrolls ||= moves(overflowX, one.scrollWidth, one.clientWidth) || moves(overflowY, one.scrollHeight, one.clientHeight);
     }

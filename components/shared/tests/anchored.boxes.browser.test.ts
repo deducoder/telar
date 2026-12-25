@@ -15,8 +15,8 @@ type Piece = (typeof pieces)[number];
 
 const frames = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
-async function opened(one: Piece, props: Record<string, string>) {
-	const page = await openFixture('MenuBoxFixture', { width: 1024, height: 900, props: { ...props, ...one.props } });
+async function opened(one: Piece, props: Record<string, string>, height = 900) {
+	const page = await openFixture('MenuBoxFixture', { width: 1024, height, props: { ...props, ...one.props } });
 	await page.raw.waitForSelector(one.opener);
 	// The keyboard shows a tooltip and its focus keeps it: a pointer that its button leaves would hide it
 	if (one.piece === 'Tooltip') {
@@ -109,6 +109,47 @@ describe.each(pieces)('$piece in a box that does cut it', (one) => {
 			await closed(page, one);
 		} finally {
 			await page.close();
+		}
+	});
+});
+
+describe.each(pieces)('$piece in a page or a box that is bigger or smaller', (one) => {
+	// The zoom of its app is a zoom of the piece too: its 8 are 8 of its own, as those of its button
+	it.each([
+		{ name: 'a zoom of the app, in a box that scrolls', props: { zoom: '1.25', after: '600' }, by: 1.25 },
+		{ name: 'a zoom of the app, in a box that does not', props: { zoom: '1.25', center: '1', before: '60' }, by: 1.25 },
+		{ name: 'a smaller zoom of the app', props: { zoom: '0.8', after: '600' }, by: 0.8 },
+		{ name: 'a zoom of the box', props: { css: 'zoom:1.5;height:120px' }, by: 1.5 },
+		{ name: 'a box that is scaled', props: { css: 'height:100px;width:300px;transform:scale(1.4);transform-origin:0 0' }, by: 1 }
+	])('is whole, 8 from what opens it: $name', async ({ props, by }) => {
+		// Room for a calendar half as big again
+		const page = await opened(one, props as Record<string, string>, 1200);
+		try {
+			const { open, whole, gap, scale } = await seen(page, one);
+			expect([open, whole]).toEqual([true, true]);
+			expect(scale).toBeCloseTo(by, 1);
+			expect(gap).toBeCloseTo(8 * by, 0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the side of a menu in an app with a zoom', () => {
+	it.each([
+		{ name: 'at the right edge of its button', side: 'right', left: undefined },
+		{ name: 'at the left margin of the screen', side: 'left', left: 16 }
+	])('is $name, over a box and in it', async ({ side, left }) => {
+		for (const props of [{ after: '600' }, { after: '0' }]) {
+			const page = await opened(pieces[0], { side, zoom: '1.25', ...props });
+			try {
+				await page.raw.waitForTimeout(400);
+				const [button, menu] = [await page.rect(pieces[0].opener), await page.rect(pieces[0].panel)];
+				if (left === undefined) expect(menu.right).toBeCloseTo(button.right, 0);
+				else expect(menu.left).toBeCloseTo(left, 0);
+			} finally {
+				await page.close();
+			}
 		}
 	});
 });

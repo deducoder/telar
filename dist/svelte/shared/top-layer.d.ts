@@ -7,6 +7,11 @@ export interface Boxes {
     scrolls: boolean;
 }
 type Sides = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
+/**
+ * How much bigger a piece is drawn than what its own style says: the zoom of what holds it and, out of the top layer, its `scale` too. A
+ * place taken from the window is written divided by it, and a size of its own is multiplied by it to compare it with the window.
+ */
+export declare function scaleOf(piece: HTMLElement): number;
 /** Whether it draws nothing out of its box, without an `overflow`. */
 export declare const clips: (style: CSSStyleDeclaration) => boolean;
 /**
