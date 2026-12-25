@@ -52,4 +52,13 @@ describe('the manual says what leaves in v0.16.0', () => {
 			.filter((rule) => rule.includes('<code>t-card--compact</code>'));
 		expect(rules).toEqual(["Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo. La clase se quita en la v0.16.0: en su lugar va <code>Card</code>, con el título en su cabecera y los campos en su contenido."]);
 	});
+
+	it('and the examples of the actions of a page head put the buttons of the product in HeadPill', () => {
+		const sources = import.meta.glob<string>('./manual/docs/navigation/header-{pill,open,long}.svelte', { eager: true, query: '?raw', import: 'default' });
+		expect(Object.keys(sources)).toHaveLength(3);
+		for (const [file, source] of Object.entries(sources)) {
+			expect(source, file).toMatch(/<HeadPill label="[^"]+">\s*<button/);
+			expect(source, file).not.toContain('t-headpill');
+		}
+	});
 });
