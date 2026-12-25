@@ -2,6 +2,18 @@
 
 Los puntos de posición bajo una fila que se desliza de una en una: uno por tarjeta, y el de la tarjeta en pantalla más largo y del color del texto. Van justo después del elemento que se desliza de lado de una en una, y lo siguen; cada uno de sus hijos es una tarjeta.
 
+## Import
+
+```js
+import PageDots from "telar/components/PageDots.svelte";
+```
+
+## Use
+
+Textos del producto: `position(n, total)`.
+
+Los puntos de posición (`t-dots`, pieza 15 Position dots) van justo después del elemento que se desliza de lado de una en una (sus hijos son las tarjetas). Siguen a la fila solos: al deslizarla, el punto largo pasa a la tarjeta en pantalla, el anterior se encoge mientras el nuevo crece, y con movimiento reducido cambia sin animación. No son botones: tocarlos no hace nada, la fila se cambia deslizando. Un lector de pantalla no los lee; cada tarjeta dice su posición con `position`. Sin JavaScript marcan la primera y la fila se sigue deslizando. Nunca bajo la fila de destacados, donde asoma la siguiente.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

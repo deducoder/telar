@@ -2,12 +2,24 @@
 
 Un texto o un enlace como un QR, para escanearlo con cualquier cámara. Solo dibuja el QR, en el navegador y sin red: el código escrito, el botón de copiar y los sellos van aparte.
 
+## Import
+
+```js
+import QrCode from "telar/components/QrCode.svelte";
+```
+
+## Use
+
+Textos del producto: `value` y `label`.
+
+Solo dibuja el QR, en el navegador y sin red, oscuro sobre una placa blanca (`t-qrtile`) en los dos modos y en alto contraste, para que cualquier cámara lo lea. Lee bien los acentos, la ñ y los emojis. Un `value` que no cabe avisa una vez en la consola, solo en desarrollo, y qué decirle a la persona es del producto. El código escrito, el botón de copiar y la leyenda van aparte: los pone el producto.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `value` | `string` | obligatorio | el texto o el enlace que lee la cámara, también con acentos; vacío, o más largo de lo que cabe en un QR, no dibuja nada |
-| `label` | `string` | obligatorio | lo que oye un lector de pantalla: a dónde lleva el QR o para qué es |
+| `label` | `string` | obligatorio | lo que oye un lector de pantalla: a dónde lleva el QR o para qué es, como «Código QR que abre la página del evento» |
 | `correction` | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` | cuánto del QR puede estar rayado o tapado sin dejar de leerse, de `L` a `H`; con más, sus cuadritos son más chicos |
 | `size` | `'normal' \| 'small'` | `'normal'` | 200 por fuera, o 160 con `small` |
 

@@ -2,6 +2,18 @@
 
 Menú anclado al botón que lo abre, con acciones y enlaces.
 
+## Import
+
+```js
+import Menu from "telar/components/Menu.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y el `label` de cada elemento en `items`.
+
+Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones). `off` muestra una opción que ahora no aplica: ícono y texto en muted, sin rojo aunque sea `danger`, sin hover ni presionado, y tocarla no hace nada. Sigue enfocable y se anuncia como deshabilitada (`aria-disabled`, no `disabled`). `href` y `target` hacen del elemento un enlace (`<a role="menuitem">`): tocarlo o Enter lo sigue y cierra el menú; con `target="_blank"` lleva `rel="noopener noreferrer"`, y un enlace `off` se queda como opción deshabilitada. El botón que lo abre sigue siendo el del snippet `trigger`; un enlace con apariencia de botón se logra con `triggerClass`. `reason` es por qué no aplica: va en una segunda línea de 13/18 muted, puede ocupar dos renglones y el menú crece hasta 296 como máximo, enlazada con `aria-describedby`; una opción que nunca aplica a ese elemento no se muestra. El menú no aparece de golpe: está siempre en la página (`t-menu-wrap` con su sombra `t-menu-shadow` y el menú `t-menu` con su relleno `t-menu-fill`, y `is-closed` mientras está cerrado) y aparece como un diálogo: llega entero, nunca cortado por un borde, bajando 8 px desde su botón en 200 ms con `--ease-out`, con su sombra desde el principio, y el texto nunca se escala. Al cerrar se va por el mismo camino, más rápido: sube 8 px y se desvanece en 150 ms con `--ease-in`. Si abrió hacia arriba, llega subiendo y se va bajando. Con menos movimiento solo aparece y desaparece en 120 ms. En la cabeza de una tarjeta (`t-card-head`), después del título, el botón con `triggerClass="t-iconbtn"` mide 40 y se desplaza como un `t-iconbtn` de la cabeza (`margin:-6px -10px 0 0`), y el título es solo el primer `div`. Escape con el menú abierto, con el foco en su botón o dentro de él, cierra solo el menú; dentro de una hoja, el siguiente Escape es el que la cierra. Se pega al borde derecho de su botón (`t-menu-wrap--start` lo pega al margen izquierdo de la pantalla, 16, cuando desde ese borde cruzaría el margen; `t-menu-wrap--center` lo centra), y se abre hacia arriba (`t-menu-wrap--up`) si su alto más 8 no cabe debajo de su botón antes del borde de la pantalla o de una barra fija (`t-tabbar`, `t-sumbar-wrap`); conserva esa dirección mientras está abierto. Mientras está abierto, su botón lleva `aria-expanded="true"` y se ve presionado como en 05 Interaction states (`.t-btn--primary`, `--secondary`, `--destructive`, `--text`, `.t-iconbtn` y sus variantes); al cerrarse vuelve a su estado normal.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -9,8 +21,8 @@ Menú anclado al botón que lo abre, con acciones y enlaces.
 | `items` | `Item[]` | obligatorio | |
 | `label` | `string` | obligatorio | |
 | `triggerClass` | `string` | `''` | |
-| `triggerHref` | `string` | | |
-| `center` | `boolean` | `false` | |
+| `triggerHref` | `string` | | hace del botón un enlace (`<a>`) que lleva a esa dirección (como `?whatsapp`) y funciona sin script; con script, tocarlo abre el menú y no navega |
+| `center` | `boolean` | `false` | lo abre centrado bajo su botón |
 | `open` | `boolean` | `false` | enlazable |
 | `triggerHold` | `'menu' \| 'none'` | | |
 
@@ -18,13 +30,13 @@ Menú anclado al botón que lo abre, con acciones y enlaces.
 
 | Snippet | |
 |---|---|
-| `trigger` | obligatorio |
+| `trigger` | obligatorio; el botón que lo abre |
 
 ## Events
 
 | Evento | Firma |
 |---|---|
-| `onselect` | `(value: string) => void` |
+| `onselect` | `(value: string) => void`: recibe el `value` |
 
 ## Internal pieces
 

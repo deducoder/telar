@@ -4,11 +4,35 @@ El campo para elegir una opción entre decenas o cientos: sugiere las que tienen
 
 Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `list`. Si le pasas un evento que la pieza también usa, corren los dos: primero el suyo y luego el tuyo.
 
+## Import
+
+```js
+import Autocomplete from "telar/components/Autocomplete.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, `emptyLabel`, `countLabel`, `clearLabel` y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven y funcionan como en `Field`.
+
+El campo para elegir una opción entre decenas o cientos: sugiere las que tienen lo que se escribe, sin fijarse en acentos ni mayúsculas, y marca esa parte. Mientras se escribe, `value` no cambia.
+
+La lista aparece encima del contenido, a 8 del campo y con su mismo ancho, sin empujar lo demás; si abajo no cabe, va arriba. Muestra cinco opciones enteras y las demás se alcanzan deslizando. Un nombre que no cabe termina en «…». Al volver a un campo que ya tiene algo elegido salen todas, y lo escrito toma el lugar de lo anterior.
+
+Con el teclado, las flechas pasan de una opción a otra y Enter elige la que está marcada; la primera ya lo está al escribir. Escape cierra la lista sin salir del campo.
+
+Lo escrito que no es una opción no se queda: al salir, el campo vuelve a lo elegido. Si es el nombre completo de una sola, la elige. Si se borra todo, `value` queda en `null`.
+
+Con `onsearch`, las opciones llegan de un servidor y la pieza no las filtra. El producto decide cuánto esperar entre una búsqueda y otra, y descarta la respuesta que llega tarde para un texto anterior: la lista muestra lo último que recibe.
+
+Con `name` lo envía su formulario: viaja el `value` de la opción, nunca lo escrito. Sin JavaScript es la lista del navegador, con las mismas opciones, en un campo con la flecha de Telar. Si el producto envía el formulario con `requestSubmit()` mientras alguien escribe en un campo con `required`, el navegador revisa lo que se ve escrito.
+
+En un teléfono, la lista queda entera entre el campo y el teclado, con menos opciones a la vista si no caben cinco.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `options` | `{ value: string; label: string }[]` | obligatorio | lo que se puede elegir, en el orden del producto; con `onsearch`, lo que encontró |
+| `options` | `{ value: string; label: string }[]` | obligatorio | lo que se puede elegir, cada opción con su `value` y su `label`, en el orden del producto; con `onsearch`, lo que encontró |
 | `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
 | `label` | `string` | obligatorio | el nombre del campo y de su lista |
 | `emptyLabel` | `(text: string) => string` | obligatorio | lo que dice la lista cuando ninguna opción tiene lo escrito, que recibe |
@@ -21,7 +45,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |
 | `checking` | `string` | | |
 | `success` | `string` | | se quita al volver a escribir |
-| `submitted` | `boolean` | `false` | |
+| `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
 
 ## Events
 

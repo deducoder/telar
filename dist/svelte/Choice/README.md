@@ -2,30 +2,42 @@
 
 Elegir una o varias opciones de una lista, con filas de un grupo que llevan su nombre a la izquierda y su círculo o su cuadro a la derecha, y el nombre y la ayuda de un campo.
 
+## Import
+
+```js
+import Choice from "telar/components/Choice.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, el `label` (y el `detail` y los campos, si los hay) de cada opción en `options` y, si hacen falta, `help`, `error` y `all`.
+
+Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la derecha, un círculo (`t-radio`) si se elige una o un cuadro (`t-check`) si se eligen varias; toda la fila responde. Una opción con `disabled` se ve apagada. Con una, las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar; con varias, cada casilla se recorre con Tab y se marca con Espacio. La fila de `all` desmarca todas si ya lo están, y con unas sí y otras no queda a medias. Solo cuenta y cambia las opciones que se pueden tocar y, como necesita JavaScript, sin él no sale. El nombre, la ayuda y el error salen como en `Field`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `options` | `Option[]` | obligatorio | |
 | `multiple` | `boolean` | `false` | se pueden elegir varias: cambia el círculo por el cuadro, y `value` pasa de un texto a una lista |
-| `value` | `string \| null`; con `multiple`, `string[]` | | enlazable; sin elegir es `null`, o una lista vacía, y puede empezar en `undefined` |
-| `label` | `string` | obligatorio | |
+| `value` | `string \| null`; con `multiple`, `string[]` | | enlazable; sin elegir es `null`, o una lista vacía, y puede empezar en `undefined`; el `value` elegido o, con `multiple`, la lista de los elegidos en el orden de `options` |
+| `label` | `string` | obligatorio | el nombre del grupo |
 | `all` | `string` | | solo con `multiple`: el texto de una primera fila que marca todas, como «Todos»; no es una opción ni se envía |
 | `help` | `string` | | |
 | `error` | `string` | | es del grupo: sale debajo al salir de él o al enviar su formulario, y se quita al elegir |
-| `submitted` | `boolean` | `false` | |
+| `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
 | `name` | `string` | | con él viaja lo elegido en su formulario, también sin JavaScript; dentro de un formulario, escríbelo siempre |
 | `placeholder` | `string` | `'Elige una'` | con más de seis opciones, lo que dice la fila mientras no hay nada elegido |
 | `summary` | `(chosen: Option[]) => string` | sus nombres con comas | con más de seis y `multiple`, la primera línea de la fila |
 | `count` | `(chosen: number, total: number) => string` | `'2 de 9'` | con más de seis y `multiple`, la segunda línea de la fila |
 | `doneLabel` | `string` | `'Listo'` | el botón de la hoja |
-| `closeLabel` | `string` | `'Cerrar'` | |
+| `closeLabel` | `string` | `'Cerrar'` | el nombre de la X de la hoja |
 
 Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
 
 Con seis opciones o menos, sin `name` y sin `multiple`, los círculos llevan un nombre generado, para que solo uno quede elegido: dentro de un formulario, la opción elegida viaja con ese nombre.
 
-Los campos de una opción (`fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
+Los campos de una opción (`fields`, `t-line-fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
 
 Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre una hoja con todas; la fila que marca todas no cuenta. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
 
@@ -33,7 +45,7 @@ Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo 
 
 | Evento | Firma |
 |---|---|
-| `onchange` | `(value: string) => void`; con `multiple`, `(value: string[]) => void` |
+| `onchange` | `(value: string) => void`; con `multiple`, `(value: string[]) => void`: recibe el valor nuevo |
 
 ## Internal pieces
 

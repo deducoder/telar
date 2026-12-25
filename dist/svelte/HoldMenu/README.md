@@ -2,13 +2,25 @@
 
 El menú de Telar que se abre al mantener con el dedo un enlace que sale de la app (otro sitio, un teléfono o un correo): marca la pieza con su presionado y abre junto a ella, abajo o arriba según quepa, Abrir, Copiar enlace y Compartir. El producto lo pone una sola vez en la raíz de su app y atiende todos los enlaces de la página; los de la app, los que el producto deja con `data-hold="menu"` y el clic derecho de una computadora no lo abren.
 
+## Import
+
+```js
+import HoldMenu from "telar/components/HoldMenu.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, `openLabel`, `copyLabel`, `shareLabel`, `copiedLabel` y `copyFailedLabel`.
+
+Va una sola vez en la raíz de la app, no en cada enlace: atiende cualquier enlace de la página que sale de la app (otro sitio, `tel:` o `mailto:`) cuando se mantiene con el dedo medio segundo sin moverlo. Marca la pieza con su presionado (`is-active`) y abre junto a ella el mismo menú de `Menu`, que se mueve y se coloca igual: abajo o arriba según quepa sobre las barras fijas, pegado al borde derecho de la pieza o al margen izquierdo de la pantalla si así no cabe, llega entero desplazándose 8 px y se va por el mismo camino, más rápido; con un teclado se recorre con las flechas, Inicio, Fin y la primera letra; con Abrir, Copiar enlace y Compartir, cada una con su ícono; Abrir sigue el propio enlace, con su `target` y lo que el producto escuche en él. Copiar enlace copia su dirección (de un `tel:` o un `mailto:`, el número o el correo, sin el esquema) y lo dice con un `Toast`. Un toque fuera del menú solo lo cierra, sin llegar a lo que hay debajo; Escape y el desplazamiento de la página también lo cierran; un dedo que arrastra sobre el menú no mueve la página de atrás. Un toque corto lleva al enlace, un dedo que se mueve desplaza la página, y un enlace de la app, uno con `data-hold="menu"` y el clic derecho de una computadora no lo abren. Sin `HoldMenu`, ningún enlace abre menú al mantenerlo.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `openLabel` | `string` | obligatorio | La opción que lleva a donde va el enlace. |
 | `copyLabel` | `string` | obligatorio | La opción que copia la dirección del enlace. |
-| `shareLabel` | `string` | obligatorio | La opción que abre la hoja de compartir del teléfono; no se muestra en uno que no la tiene. |
+| `shareLabel` | `string` | obligatorio | La opción que abre la hoja de compartir del teléfono con la dirección; no se muestra en uno que no la tiene. |
 | `label` | `string` | obligatorio | El nombre del menú para el lector de pantalla. |
 | `copiedLabel` | `string` | obligatorio | Lo que dice el aviso cuando la dirección quedó copiada. |
 | `copyFailedLabel` | `string` | obligatorio | Lo que dice el aviso cuando el teléfono no dejó copiarla. |

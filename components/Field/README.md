@@ -6,28 +6,50 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`, `pref
 
 Si le pasas `oninputcapture`, corren los dos: primero el de la pieza y luego el tuyo. No llames `event.stopPropagation()` ahí: el campo dejaría de tomar lo que se escribe.
 
+## Import
+
+```js
+import Field from "telar/components/Field.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y, si los lleva, `help`, `optional` y `count`: `count={(n, max) => `${n} de ${max}`}`. Es un texto corto, como «5 de 20»: uno largo le quita el lugar a la ayuda en un teléfono angosto.
+
+Trae su nombre, su ayuda y su respuesta: el producto no escribe `t-field` ni `t-label` alrededor. Lo que abre un panel o dibuja su propio control es otra pieza: `TextArea`, `CodeInput`, `Stepper`, `RangeField`.
+
+El espacio del ícono o del prefijo se ajusta a su ancho, y el botón de `action` mide 44.
+
+En `number`, `money` y `percent`, `value` es un número (15 es 15 %) y el campo no acepta letras ni cambia con la rueda del mouse. Se puede pegar «$1,250»: los espacios de las orillas, el `%` y el signo de la moneda se quitan. Un espacio entre los dígitos vale solo en los miles, como una coma: «1 250» es 1250, y «12 50» no se lee. Una coma escrita fuera de los miles, como «12,50», no se lee: `value` es `null`. Con `name`, el formulario recibe el número sin formato, en un campo oculto, o lo escrito si no se pudo leer. Para vaciar el campo después de guardar, pon `value` en `undefined` o reinicia su formulario: el campo queda como si nadie lo hubiera tocado. `null` también lo vacía, salvo cuando ya era `null` porque lo escrito no se pudo leer: ahí Svelte no avisa de ningún cambio. Los números van en español de México: comas en los miles y punto en los decimales. `maxlength` cuenta lo que la persona escribe, sin las comas ni los ceros finales del formato. El formato se pone al salir del campo, nunca mientras se escribe, y un monto completa sus centavos.
+
+Un número con más decimales de los que admite (`decimals`), fuera de `min` o `max`, o que no se puede leer, nunca se redondea ni se cambia: al salir, el campo lo dice como error. Un valor que el producto calcula, como `0.1 + 0.2`, se muestra con todos sus decimales y da ese mismo error: redondéalo antes de darlo. Mientras tanto `value` trae el número como se escribió, o `null` si no se pudo leer o tiene más cifras de las que un número guarda sin cambiarlas (unas 15). Al enviar su formulario, el campo lo muestra, sin la burbuja del navegador, y el foco va al primer campo mal lleno. El `error` del producto no detiene el envío. Con `novalidate` el formulario sale y el producto revisa con `form.checkValidity()`. Si el producto lo llama mientras la persona escribe, como para habilitar su botón, el foco no se mueve y el campo donde escribe no muestra su error, pero los demás sí; para solo preguntar, usa `form.matches(':valid')`. Un error que el producto revisa al recibir el envío sale hasta el segundo intento, cuando el número ya está bien, salvo que el campo tenga `required`. Si el producto cambia `value` y envía en el mismo turno, espera antes a `tick()`: la validez del campo todavía es la del valor anterior.
+
+Lo que responde lo escribe el producto y ocupa el lugar de la ayuda, con el símbolo y el tono de su estado; un lector de pantalla lo oye. Si hay varias respuestas, gana `error`, luego `checking` («Revisando el código…», con el símbolo «En curso» girando) y luego `success`. El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve: un campo bien llenado no se pone verde. Al volver a escribir, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`.
+
+El botón que borra una búsqueda sale solo cuando tiene texto, y el ojo de una contraseña dibuja lo que hará al tocarlo; el cursor conserva su lugar. La contraseña vuelve a ocultarse al enviar el formulario o con `submitted`. Esos botones van en lugar de `action`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `type` | `'text' \| 'email' \| 'url' \| 'tel' \| 'number' \| 'money' \| 'percent' \| 'password' \| 'search'` | `'text'` | trae el teclado, el formato y lo que va dentro |
 | `value` | `number \| null` en `number`, `money` y `percent`; `string \| null` en los demás | | enlazable; al vaciarse es `null`, y puede empezar en `undefined` |
-| `label` | `string` | obligatorio | |
+| `label` | `string` | obligatorio | el nombre, siempre |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `count` | `(written: number, max: number \| undefined) => string` | | cuántos caracteres van, a partir de los escritos y de `maxlength` |
-| `error` | `string` | | sale al salir del campo o al enviar su formulario |
+| `error` | `string` | | sale al salir del campo (tocar su botón no es salir), con Enter o al enviar su formulario |
 | `checking` | `string` | | |
 | `success` | `string` | | se quita al volver a escribir |
-| `submitted` | `boolean` | `false` | |
-| `decimals` | `number` | `0`; en `money`, los de su moneda | |
-| `min` | `number` | | con uno bajo cero, el campo acepta el signo menos y abre el teclado completo |
+| `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
+| `decimals` | `number` | `0`; en `money`, los de su moneda | cuántos admite |
+| `min` | `number` | | solo con uno bajo cero, el campo acepta el signo menos y abre el teclado completo, porque el de números del iPhone no trae el signo |
 | `max` | `number` | | |
 | `invalidText` | `(why: 'format' \| 'decimals' \| 'min' \| 'max') => string` | | qué tiene de malo un número que el campo no puede tomar, dicho por el producto; gana sobre `error`, y mientras tanto su formulario no sale |
-| `currency` | `string` | `'MXN'` | |
-| `showCurrency` | `boolean` | `false` | escribe la clave de la moneda al final |
+| `currency` | `string` | `'MXN'` | un monto lleva el signo de su moneda |
+| `showCurrency` | `boolean` | `false` | donde hay más de una moneda, escribe su clave al final |
 | `icon` | `string` | | el dibujo de un ícono al inicio |
-| `prefix` | `string` | | un texto al inicio, en lugar del ícono |
+| `prefix` | `string` | | un texto al inicio, en lugar del ícono, como `+52` |
 | `suffix` | `string` | | una unidad al final |
 | `action` | `{ icon: string; label: string; onclick: () => void }` | | un solo botón al final, en lugar de la unidad |
 | `clearLabel` | `string` | `'Borrar'` | el nombre del botón que borra una búsqueda |

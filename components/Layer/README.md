@@ -6,6 +6,20 @@ Mientras hay una capa abierta, la página de atrás queda quieta: el `body` se f
 
 Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta (`aria-modal`, o un `role="dialog"` del producto) en esa dirección. En el velo, en una cabecera o en una lista que ya llegó a su fin, se cancela. El eje sale del primer paso, así que una fila que se desliza de lado sigue deslizándose arriba de su hoja, también en una página de derecha a izquierda. De lado sobre un campo el dedo mueve su cursor, su selección o el control de un rango. Un pellizco no se toca, y el dedo que queda al terminar se lee desde donde está.
 
+## Import
+
+```js
+import Layer from "telar/components/Layer.svelte";
+```
+
+## Use
+
+No trae texto. Con `label` o `labelledby` el producto nombra el diálogo.
+
+Al abrirse enfoca su primer control (el que lleva `data-initial`, o el primero que se pueda enfocar); si se abrió con el dedo o el mouse, o ya estaba abierta al cargar la página, lo enfoca sin el anillo de foco, y el anillo aparece con la primera tecla que se use. Abierta con teclado, lo muestra desde que abre. Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo: Safari del iPhone, al enfocar un campo que está debajo de la pantalla, la desplaza y la hoja queda fuera de la vista con el teclado abierto.
+
+Una capa que el producto escribe por su cuenta se queda donde se escribió: sus campos siguen dentro del `<form>` que la rodea y sus eventos suben por sus ancestros. Solo una capa que se abre dentro de otra (la sección de un `MultiChoice` en una hoja, una hoja o un `ActionSheet` abiertos desde un diálogo o desde otra hoja) se dibuja al final del `.telar` más externo de la página (o del body si no hay), porque la capa de abajo se mueve con `transform` y una capa fija dentro de ella quedaría colocada y recortada por esa capa, fuera de la pantalla. Esa capa anidada queda siempre una posición por encima de la capa de la que salió, toma el tema (`data-theme`), `dir`, `lang` y las propiedades personalizadas (`--accent`…) que heredaba, y se va junto con ella cuando el producto la cierra. Al dejar de ser descendiente en el DOM, sus campos con `name` ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros; `MultiChoice` no lo sufre porque su valor se enlaza con `bind:value`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -27,7 +41,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; el contenido |
 
 ## Events
 

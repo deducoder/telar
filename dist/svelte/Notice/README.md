@@ -2,6 +2,18 @@
 
 Aviso que la persona debe saber mientras siga así: su tono, su título y qué hacer. Con una acción, todo el aviso la lleva, con la flecha al final: un enlace cuando lleva a otra página y un botón cuando hace algo ahí mismo, como pedir un permiso. Los dos se ven y responden igual; mientras el botón espera, se ve a la mitad con el cursor de espera y un toque no hace nada.
 
+## Import
+
+```js
+import Notice from "telar/components/Notice.svelte";
+```
+
+## Use
+
+Textos del producto: `title` y `text`, o sus hijos.
+
+Es el mismo aviso `t-notice`, no una pieza nueva; con una acción lleva `t-notice--action`. El enlace y el botón se ven igual, de ancho completo y con el texto a la izquierda, y toman el mismo presionado y el mismo anillo de foco.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
@@ -13,8 +25,8 @@ Aviso que la persona debe saber mientras siga así: su tono, su título y qué h
 | `href` | `string` | | una acción que lleva a otra página: el aviso es un enlace |
 | `target` | `string` | | dónde se abre el enlace; con `_blank` la otra página se abre en otra pestaña, sin acceso a esta ni a su dirección |
 | `onactivate` | `() => void` | | una acción que hace algo en la página: el aviso es un botón. Con `href` sigue siendo un enlace y se llama al usarlo, sin detenerlo |
-| `busy` | `boolean` | `false` | mientras la acción del botón espera: un toque no hace nada y conserva el foco, con `aria-busy` y `aria-disabled` |
-| `disabled` | `boolean` | `false` | la acción del botón no se puede usar ahora |
+| `busy` | `boolean` | `false` | mientras la acción del botón espera: un toque no hace nada y conserva el foco, con `aria-busy` y `aria-disabled`, en lugar de `disabled` |
+| `disabled` | `boolean` | `false` | la acción del botón no se puede usar ahora: se ve a la mitad con el cursor de espera y un toque no hace nada |
 
 Sin acción es un `div` con `role="status"`, o `role="alert"` en danger. Cuándo deja de mostrarse después de su acción lo decide el producto.
 

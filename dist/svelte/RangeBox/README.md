@@ -2,6 +2,12 @@
 
 Base de `RangeField`: una de sus dos cajas. Le dice a la pieza que lleva dentro que no dibuje su nombre ni su error, porque los dice el rango una sola vez, y avisa cuándo la persona sale de ella. El producto usa `RangeField` y no esta.
 
+## Import
+
+```js
+import RangeBox from "telar/components/RangeBox.svelte";
+```
+
 ## Props
 
 | Prop | Tipo | Por omisión | |

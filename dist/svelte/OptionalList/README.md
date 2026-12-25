@@ -2,20 +2,32 @@
 
 Lista opcional al final de una hoja, que se pliega y dice en palabras lo elegido.
 
+## Import
+
+```js
+import OptionalList from "telar/components/OptionalList.svelte";
+```
+
+## Use
+
+Textos del producto: `title` y `summary`.
+
+Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo que se puede quitar (todo incluido) o los extras (todo en 0). Empieza abierta. Lo obligatorio nunca se pliega.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `title` | `string` | obligatorio | |
-| `summary` | `string` | obligatorio | |
-| `folded` | `boolean` | `false` | |
-| `id` | `string` | | |
+| `title` | `string` | obligatorio | nombra lo que contiene la lista, como "Ingredientes" |
+| `summary` | `string` | obligatorio | lo elegido en palabras: "Todos" si nada cambió, "Sin uno" o "Sin dos" si se quitaron; nunca una cuenta en dígitos |
+| `folded` | `boolean` | `false` | la deja plegada, y el producto decide cuándo (por ejemplo, con un interruptor del dueño, que no es de Telar) |
+| `id` | `string` | | con `id` recuerda abierto o plegado mientras la persona siga en la pantalla |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; la lista |
 
 ## Internal pieces
 

@@ -1,8 +1,20 @@
 # PasswordField
 
-Campo de contraseña con un botón para mostrarla u ocultarla y el error que da el producto. Deprecado: usa `Field` con `type="password"`; se quita en v0.16.0.
+Campo de contraseña con un botón para mostrarla u ocultarla y el error que da el producto. Deprecado: usa `Field` con `type="password"`; se quita en v0.16.0. Mientras tanto funciona igual.
 
 Además acepta los atributos de `<input>`, menos `value`, `type`, `class`.
+
+## Import
+
+```js
+import PasswordField from "telar/components/PasswordField.svelte";
+```
+
+## Use
+
+Textos del producto: `showLabel` y `hideLabel` (el botón de mostrar u ocultar).
+
+Los caracteres ocultos se escriben en la fuente del sistema, que trae su punto: Safari del iPhone lo toma solo de la fuente del campo, y la del texto puede no traerlo. El placeholder y la contraseña visible van en la del texto.
 
 ## Props
 
@@ -11,7 +23,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`.
 | `value` | `string` | `''` | enlazable |
 | `showLabel` | `string` | obligatorio | |
 | `hideLabel` | `string` | obligatorio | |
-| `error` | `string` | `''` | |
+| `error` | `string` | `''` | lo que está mal, dicho por el producto; se muestra al salir del campo o cuando `submitted` es verdadero |
 | `submitted` | `boolean` | `false` | |
 
 ## Internal pieces

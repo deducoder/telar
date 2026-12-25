@@ -4,16 +4,36 @@ El campo para elegir un solo día: en un teléfono con el calendario del disposi
 
 El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda en la misma columna, entero y pegado a la orilla de la ventana, aunque tape parte del campo. Dentro de una hoja, un panel o un diálogo sale encima, y lo que lo contiene no cambia de tamaño ni se desplaza.
 
+## Import
+
+```js
+import DatePicker from "telar/components/DatePicker.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y, si los lleva, `help`, `optional` y `error`, que se ven y funcionan como en `Field`.
+
+Un periodo lo pide `RangeField`.
+
+En un teléfono abre el calendario del dispositivo y la fecha se ve con su formato. En una tableta o una computadora aparece el calendario de Telar encima del contenido, a 8 del campo y desde su borde izquierdo, sin empujar lo demás. Tocar un día lo elige, cierra el calendario y regresa el foco al campo; también uno del mes de al lado, que sale en gris.
+
+El nombre del mes lleva a otro año: al tocarlo salen 20 años, al elegir uno sus 12 meses, y al elegir el mes vuelven los días. Tocarlo otra vez regresa a los días sin cambiar nada. Las flechas mueven lo que dice el título: un mes, un año o 20 años. Elegir un año o un mes solo cambia lo que se ve.
+
+Con el teclado, las flechas mueven por día y por semana, Inicio y Fin van a los extremos de la semana, y Re Pág y Av Pág cambian de mes, o de año con Mayúsculas; Enter elige y Escape cierra sin cambiar nada.
+
+Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno así, o el calendario del dispositivo lo deja elegir, no se cambia: al salir, el campo lo dice como error.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `value` | `string \| null` | | `YYYY-MM-DD`; enlazable, y al vaciarse es `null` |
-| `label` | `string` | obligatorio | |
+| `label` | `string` | obligatorio | el nombre, siempre |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |
-| `submitted` | `boolean` | `false` | |
+| `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
 | `min` | `string` | | el primer día que se puede elegir, `YYYY-MM-DD` |
 | `max` | `string` | | el último día que se puede elegir, `YYYY-MM-DD` |
 | `invalidText` | `(why: 'min' \| 'max') => string` | | qué tiene de malo un día fuera de `min` o `max`, dicho por el producto; gana sobre `error`, y mientras tanto su formulario no sale |
@@ -24,11 +44,11 @@ El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe; si no
 | `required` | `boolean` | `false` | |
 | `disabled` | `boolean` | `false` | |
 | `placeholder` | `string` | `'Elige un día'` | lo que dice el campo sin un día |
-| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío; solo lo tiene el que lleva `optional` |
+| `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío; solo lo tiene el que lleva `optional`, al final del campo y mientras tiene un día |
 | `locale` | `string` | `'es-MX'` | el idioma de los nombres de los meses y los días |
 | `yearsLabel` | `string` | `'Elegir año'` | lo que hace el nombre del mes al tocarlo, para un lector de pantalla |
-| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes anterior'`, `'Año anterior'` o `'20 años antes'` | el nombre de la flecha izquierda, según lo que mueve |
-| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes siguiente'`, `'Año siguiente'` o `'20 años después'` | el nombre de la flecha derecha |
+| `prevLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes anterior'`, `'Año anterior'` o `'20 años antes'` | el nombre de la flecha izquierda, según lo que mueve: recibe `month`, `year` o `years` |
+| `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | `'Mes siguiente'`, `'Año siguiente'` o `'20 años después'` | el nombre de la flecha derecha, según lo que mueve |
 
 ## Internal pieces
 

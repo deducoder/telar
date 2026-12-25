@@ -5,6 +5,16 @@ Se abre encima de la página para una sola cosa: preguntar algo que hay que cont
 - Sin `children` pregunta: lleva `message` y sus respuestas, y un lector de pantalla lo anuncia como alerta.
 - Con `children` guarda una tarea: lleva cabecera, contenido y pie, y un lector de pantalla lo anuncia como diálogo, con su título.
 
+## Import
+
+```js
+import Dialog from "telar/components/Dialog.svelte";
+```
+
+## Use
+
+Textos del producto: `title`; en una pregunta, `message`, `confirmLabel` y `cancelLabel`; en una tarea, `closeLabel`.
+
 En una tarea:
 
 - El producto pone lo que quiera en cada zona. El pie es libre: cuántos botones lleva, en qué orden y con qué jerarquía. Sin `footer` no queda su espacio.
@@ -19,12 +29,35 @@ En una tarea:
 - Enter en un campo de una línea hace lo mismo que el primer botón `type="submit"` sin `formaction`, el que guarda, nunca lo que hace uno que elimina. Si ese botón no está o no se puede usar, no envía nada.
 - `Dialog` no cambia de forma por el ancho de la ventana: para una tarea en el teléfono, el producto usa `Sheet`.
 
+```svelte
+<Dialog bind:open title="Editar sección" closeLabel="Cerrar" onsubmit={save}>
+	<Field label="Nombre" name="name" bind:value={name} />
+	{#snippet footer()}
+		<Button type="submit">Guardar</Button>
+	{/snippet}
+</Dialog>
+```
+
+Sin `children`, es una pregunta que bloquea. Sus respuestas son el par de decisiones (`t-decide`): del mismo ancho, la otra a la izquierda y la que confirma a la derecha, apiladas a todo el ancho con la que confirma arriba si sus etiquetas no caben lado a lado. `onconfirm` y `oncancel` resuelven la pregunta. Así cambian también las confirmaciones de `Sheet` y `SidePanel`, que usan `Dialog`.
+
 En una pregunta, con `formaction`, confirmar envía un formulario, también en una página sin JavaScript:
 
 - Va escrito dentro de la hoja, porque su respuesta envía el formulario en el que está. En una hoja sin check no hay formulario: con JavaScript sale un envío vacío a esa dirección, y sin JavaScript no se envía nada.
-- El botón que pregunta lleva `popovertarget` con el mismo `id`. Con JavaScript se abre el diálogo de siempre; sin él, la misma caja como popover del navegador.
+- Con JavaScript, el botón que pregunta abre el diálogo de siempre; sin él, la misma caja como popover del navegador.
 - Con `onconfirm` y `formaction` juntos, una página con JavaScript llama a `onconfirm` y no envía el formulario; una página sin JavaScript sí lo envía.
 - Mientras una hoja con check está guardando (`busy`), confirmar envía igual.
+
+Para eliminar desde una hoja, el botón y su diálogo van en la zona baja de la `Sheet`:
+
+```svelte
+<Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" formaction="/secciones/1" formmethod="post">
+	<Field label="Nombre" name="nombre" />
+	{#snippet actions()}
+		<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
+		<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
+	{/snippet}
+</Sheet>
+```
 
 ## Props
 
@@ -34,11 +67,11 @@ En una pregunta, con `formaction`, confirmar envía un formulario, también en u
 | `label` | `string` | obligatorio con `children` | cómo lo llama un lector de pantalla; no se dibuja: el título que se ve va en `header` |
 | `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | `alertdialog` para lo que hay que contestar antes de seguir: un lector de pantalla lo anuncia como alerta, con su contenido |
 | `width` | `number` | `432` | su ancho en px; nunca más que la ventana menos 24 de cada lado |
-| `title` | `string` | obligatorio en una pregunta | |
-| `message` | `string \| Snippet` | obligatorio en una pregunta | |
-| `confirmLabel` | `string` | obligatorio en una pregunta | |
-| `cancelLabel` | `string` | | sin ella, una sola respuesta a todo el ancho |
-| `destructive` | `boolean` | `false` | |
+| `title` | `string` | obligatorio en la forma de pregunta | lo que pregunta, y su nombre para un lector de pantalla |
+| `message` | `string \| Snippet` | obligatorio en la forma de pregunta | un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo |
+| `confirmLabel` | `string` | obligatorio en la forma de pregunta | el texto de la respuesta que confirma |
+| `cancelLabel` | `string` | | el texto de la otra respuesta; sin ella, una sola a todo el ancho, y Escape y el velo siguen cancelando |
+| `destructive` | `boolean` | `false` | pone la que confirma en el color de peligro, con la otra como secundaria |
 | `id` | `string` | | el nombre que el botón que pregunta lleva en `popovertarget`; solo con `formaction` |
 | `formaction` | `string` | | en una pregunta, a dónde envía, al confirmar, los campos del formulario en el que está escrita, sin revisarlos |
 | `formmethod` | `'get' \| 'post'` | `'post'` | |

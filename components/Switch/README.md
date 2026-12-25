@@ -4,14 +4,26 @@ Una línea con su nombre y un interruptor que aplica al tocarlo. Va dentro de un
 
 Además acepta los atributos de `<input>`, menos `type`, `role`, `class`.
 
+## Import
+
+```js
+import Switch from "telar/components/Switch.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y, si hace falta, `detail` y `error`.
+
+Enciende o apaga algo y aplica al tocarlo; si algo espera a que se envíe un formulario, es `Checkbox`. Es una línea (`t-line`) con su nombre a la izquierda y el interruptor a la derecha, y va dentro de un `t-group`, solo o con otros. Si no se pudo aplicar, lo dice `error` (`t-line-error`); nada va debajo del grupo. Acepta los atributos de `<input>`, como `name` y `onchange`: con `name`, su formulario lo envía mientras está encendido, también sin JavaScript.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `label` | `string` | obligatorio | |
+| `label` | `string` | obligatorio | su nombre |
 | `detail` | `string` | | una segunda línea: qué hace, o por qué no se puede tocar |
 | `checked` | `boolean` | `false` | enlazable |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | con `disabled` se ve apagado y no responde |
 | `error` | `string` | | sale de inmediato en su línea, debajo de `detail`; quitarlo lo retira. Mientras alguien presiona, espera a que suelte |
 
 Su ayuda es `detail`: no hay un texto aparte debajo. Un lector de pantalla oye `label` como su nombre, y `detail` y `error` como su descripción.

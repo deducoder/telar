@@ -2,21 +2,37 @@
 
 Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 
+## Import
+
+```js
+import Upload from "telar/components/Upload.svelte";
+```
+
+## Use
+
+Textos del producto: `label` y `disabledReason` (en un formulario), `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
+
+`round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre. Con `name`, la foto viaja con el formulario que lo contiene, también sin JavaScript: el cuadro es la etiqueta de su campo de archivo, la foto elegida se queda en ese campo; con JavaScript, un archivo rechazado no viaja y la foto que se ve vuelve a su campo, y si el producto dice con `error` que la subida falló, el campo se vacía para elegir la misma foto otra vez. Sin JavaScript solo filtra `accept`: `maxBytes` lo revisa el servidor; con foto, tocar el cuadro elige otra, sin menú, y su campo se llama `editAriaLabel`. Con `name` el campo se dibuja entero y centrado, como el logotipo: `label` arriba, que también nombra su campo de archivo, el cuadro y la ayuda. La cámara de una carga con foto va sobre el contorno de su esquina, a 45°, y no tapa la ayuda. En un formulario la foto se reemplaza, no se quita.
+
+Con `round` y `crop`, la hoja lleva el marco de `CropFrame`, donde la persona mueve y acerca la foto. Al cerrar esa hoja sin confirmar no se llama `onselect` y la carga conserva lo que tenía. En un formulario (`name`) el archivo encuadrado toma el lugar del original en el campo, así viaja con el formulario; confirmar no envía el formulario de la página. Una imagen cuadrada pasa por la hoja igual que cualquier otra.
+
+El archivo encuadrado mide hasta 1024 de lado. En un teléfono la hoja se abre entera, para que el marco y sus botones quepan en una pantalla corta. Mientras el archivo se prepara la hoja espera y el check responde una sola vez. Con `maxBytes`, el archivo encuadrado se hace más ligero hasta caber: primero un JPEG con menos calidad y luego con menos lado. Si el navegador no puede dibujar el archivo como imagen, o el archivo encuadrado no cabe en `maxBytes` ni con 64 de lado, la hoja se cierra y la carga dice `rejectedText`, como con cualquier archivo que no acepta. Dentro de una `Sheet`, el marco se abre como una pantalla más de esa hoja (una sección, con su flecha de regresar), no como otra hoja: la hoja sigue abierta con lo que tenía escrito.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `image` | `string` | | |
-| `progress` | `number` | | |
-| `error` | `string` | `''` | |
-| `centered` | `boolean` | `false` | |
+| `image` | `string` | | la imagen elegida |
+| `progress` | `number` | | va de 0 a 100 mientras el producto sube |
+| `error` | `string` | `''` | dice qué falló |
+| `centered` | `boolean` | `false` | lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario |
 | `round` | `boolean` | `false` | |
 | `large` | `boolean` | `false` | la foto principal de algo que se vende: un cuadro de 160, centrado, con su ayuda debajo |
 | `href` | `string` | | con foto, la página del producto donde se cambia: el cuadro es un enlace a ella, también sin JavaScript, en vez de abrir el menú. Con foto, fuera de un formulario y dentro de él, una cámara en la esquina del cuadro dice que se puede cambiar: es solo una señal |
 | `retryLabel` | `string` | | |
 | `hint` | `string` | | |
 | `accept` | `string` | obligatorio | |
-| `maxBytes` | `number` | `Infinity` | |
+| `maxBytes` | `number` | `Infinity` | limita el tamaño |
 | `emptyLabel` | `string` | obligatorio | |
 | `emptyAriaLabel` | `string` | | lo que dice el lector de pantalla de la caja vacía, como «Agregar logotipo», cuando la caja dice solo `emptyLabel` |
 | `editLabel` | `string` | obligatorio | |
@@ -27,16 +43,16 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 | `rejectedText` | `string` | obligatorio | |
 | `name` | `string` | | |
 | `label` | `string` | | |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | lo deshabilita en un formulario: va a la mitad, no abre el selector y `disabledReason` dice por qué en lugar de la ayuda |
 | `disabledReason` | `string` | | |
-| `crop` | `{ title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string }` | | para una foto redonda: al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Son los textos de esa hoja. El archivo es JPEG, o PNG si tiene algo transparente, sea cual sea `accept`. Sin JavaScript la foto viaja entera; en un cuadro que no es redondo no hace nada |
+| `crop` | `{ title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string }` | | para una foto redonda: al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Son los textos de esa hoja: `doneLabel` nombra el check y `frameLabel` es lo que el lector de pantalla dice del marco. El archivo es JPEG, o PNG si tiene algo transparente, sea cual sea `accept`. Sin JavaScript la foto viaja entera; en un cuadro que no es redondo no hace nada |
 
 ## Events
 
 | Evento | Firma |
 |---|---|
-| `onselect` | `(file: File) => void` |
-| `onremove` | `() => void` |
+| `onselect` | `(file: File) => void`: recibe el archivo |
+| `onremove` | `() => void`: quita la imagen |
 
 ## Internal pieces
 

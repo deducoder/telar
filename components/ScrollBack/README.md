@@ -2,25 +2,35 @@
 
 Botón o encabezado de regreso que aparece cuando el de la página sale de la pantalla.
 
+## Import
+
+```js
+import ScrollBack from "telar/components/ScrollBack.svelte";
+```
+
+## Use
+
+Texto del producto: `backLabel`.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
-| `target` | `HTMLElement` | | |
+| `target` | `HTMLElement` | | el elemento cuya salida de pantalla hace aparecer el flotante |
 | `backLabel` | `string` | obligatorio | |
-| `title` | `string` | | |
+| `title` | `string` | | con `title` el flotante es un encabezado; sin él, solo el botón |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `end` | opcional |
+| `end` | opcional; acciones al final del encabezado |
 
 ## Events
 
 | Evento | Firma |
 |---|---|
-| `onback` | `() => void` |
+| `onback` | `() => void`: regresa |
 
 ## Internal pieces
 
