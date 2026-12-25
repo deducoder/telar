@@ -658,8 +658,8 @@ describe('The README of check says how a product checks its code before it upgra
 	});
 });
 
-describe('README says how a product tests its screens with telar/testing', () => {
-	const text = () => section(readFileSync(join(root, 'README.md'), 'utf8'), 'Test your product');
+describe('The README of testing says how a product tests its screens with telar/testing', () => {
+	const text = () => section(readFileSync(join(root, 'testing/README.md'), 'utf8'), 'Test your product');
 
 	it('says what a product tests and what it leaves to Telar', () => {
 		for (const one of ['su lógica', 'sus textos', 'una prueba de humo por pantalla', 'colores', 'medidas', 'movimiento']) expect(text(), one).toContain(one);
