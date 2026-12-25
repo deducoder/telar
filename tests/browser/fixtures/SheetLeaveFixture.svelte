@@ -3,8 +3,9 @@
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	// What the product hears before a sheet closes. `stays`: the screens that say no, `sheet`, `one` or `two`, and `ask` for a sheet that opens a
-	// question. `free`: the product draws the heads. `saving`: the sheet is busy.
-	let { theme = 'light', stays = '', free = '', saving = '', size: start = 'half' }: { theme?: string; stays?: string; free?: string; saving?: string; size?: 'half' | 'full' } = $props();
+	// question. `free`: the product draws the heads. `saving`: the sheet is busy. `lines`: how much text goes
+	// before a last field.
+	let { theme = 'light', stays = '', free = '', saving = '', lines = '0', size: start = 'half' }: { theme?: string; stays?: string; free?: string; saving?: string; lines?: string; size?: 'half' | 'full' } = $props();
 	let open = $state(false);
 	let one = $state(false);
 	let two = $state(false);
@@ -27,6 +28,10 @@
 	<Sheet bind:open bind:size {...head as { title: string; closeLabel: string }} header={free ? top : undefined} busy={!!saving} beforeclose={before('sheet')} onclose={() => closed++}>
 		<input id="name" class="t-input" aria-label="Nombre" />
 		<button type="button" id="to-one" onclick={() => (one = true)}>Detalles</button>
+		{#if Number(lines)}
+			{#each Array.from({ length: Number(lines) }, (_, i) => i) as line (line)}<p style="margin:0">Línea {line + 1}</p>{/each}
+			<input id="last" class="t-input" aria-label="Nota" />
+		{/if}
 		<Sheet bind:open={one} title="Detalles" closeLabel="Cerrar" beforeclose={before('one')}>
 			<input id="note" class="t-input" aria-label="Nota" />
 			<button type="button" id="to-two" onclick={() => (two = true)}>Más</button>

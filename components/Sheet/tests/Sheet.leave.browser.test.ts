@@ -99,6 +99,96 @@ describe('what the product hears before a sheet closes', () => {
 	}, 60_000);
 });
 
+describe('keeping on writing after the question of the product', () => {
+	const seen = (page: Page) =>
+		page.raw.evaluate(() => {
+			const field = document.querySelector('#last')!.getBoundingClientRect();
+			const body = document.querySelector('.t-sheet .body')!.getBoundingClientRect();
+			return { focus: document.activeElement?.id, shows: field.top >= body.top && field.bottom <= innerHeight, top: Math.round(document.querySelector('.t-sheet')!.getBoundingClientRect().top) };
+		});
+	/** A sheet at medium height whose last field was tapped: it grew for the keyboard. */
+	async function typing(free: string): Promise<Page> {
+		const page = await openFixture('SheetLeaveFixture', { width: 390, height: 800, touch: true, props: { stays: 'ask', lines: '30', free } });
+		page.raw.setDefaultTimeout(5000);
+		await page.raw.click('#open');
+		await page.raw.waitForSelector('.t-sheet');
+		await settle(page);
+		await page.raw.evaluate(() => {
+			const body = document.querySelector('.t-sheet .body')!;
+			body.scrollTop = body.scrollHeight;
+		});
+		await page.raw.locator('#last').tap();
+		await page.raw.keyboard.type('Escrito');
+		await settle(page);
+		expect(await seen(page)).toEqual({ focus: 'last', shows: true, top: 24 });
+		return page;
+	}
+	const stay = async (page: Page) => {
+		await page.raw.locator('#stay').tap();
+		await page.raw.locator('.t-dialog').waitFor({ state: 'detached' });
+		await page.raw.waitForTimeout(100);
+		await settle(page);
+	};
+
+	for (const free of ['', 'yes']) {
+		for (const [name, go] of Object.entries({
+			'a tap out of it': ways.veil,
+			Escape: ways.escape,
+			'a click out of it that takes its time': async (page: Page) => {
+				await page.raw.mouse.move(195, 10);
+				await page.raw.mouse.down();
+				await page.raw.waitForTimeout(150);
+				await page.raw.mouse.up();
+			}
+		})) {
+			it(`leaves the sheet as it was, with the field in sight, after ${name} (${free ? 'the head of the product' : 'the head of Telar'})`, async () => {
+				const page = await typing(free);
+				try {
+					await (name === 'a tap out of it' ? page.raw.touchscreen.tap(195, 10) : go(page));
+					await page.raw.locator('.t-dialog').waitFor();
+					await settle(page);
+					expect((await seen(page)).top).toBe(24);
+					await stay(page);
+					expect(await seen(page)).toEqual({ focus: 'last', shows: true, top: 24 });
+					expect(await page.raw.inputValue('#last')).toBe('Escrito');
+				} finally {
+					await page.close();
+				}
+			});
+		}
+
+		it(`shows the field after a pull down (${free ? 'the head of the product' : 'the head of Telar'})`, async () => {
+			const page = await typing(free);
+			try {
+				// The first one takes it back to medium and the second one asks to close it
+				await ways.drag(page);
+				await settle(page);
+				const { top } = await seen(page);
+				expect(top).toBeGreaterThan(200);
+				await ways.drag(page);
+				await page.raw.locator('.t-dialog').waitFor();
+				await stay(page);
+				expect(await seen(page)).toEqual({ focus: 'last', shows: true, top });
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('goes back to medium once the person leaves the field for something else of the sheet', async () => {
+		const page = await typing('');
+		try {
+			await page.raw.keyboard.press('Escape');
+			await page.raw.locator('.t-dialog').waitFor();
+			await stay(page);
+			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#last')!.blur());
+			await expect.poll(async () => (await seen(page)).top).toBeGreaterThan(200);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('what the product hears before a person leaves a section', () => {
 	for (const by of ['escape', 'close']) {
 		it(`asks only the section that shows with ${by}, and goes back one step`, async () => {

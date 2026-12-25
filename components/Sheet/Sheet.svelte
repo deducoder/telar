@@ -946,23 +946,51 @@
 		const panel = sheetPanel;
 		if (!panel || section) return;
 		let look = 0;
+		// A press out of the sheet takes the focus away before the veil is told, and what it opens takes it after: nothing is decided until
+		// it is let go. `putOff` says that a look waits for it.
+		let outside = false;
+		let putOff = false;
+		// The focus is in a layer over the sheet, as a question of the product: the person has not left the field.
+		let over = false;
 		// The focus that leaves a field may be on its way to another one: it is looked at in the next frame.
 		const leave = () => {
 			cancelAnimationFrame(look);
 			look = requestAnimationFrame(() => {
+				putOff = outside;
+				if (outside) return;
 				const now = document.activeElement;
 				if (now && panel.contains(now) && typed(now)) return;
+				const layer = now?.closest('[aria-modal="true"],dialog,[role="dialog"],[role="alertdialog"]');
+				over = !!layer && !panel.contains(layer) && !layer.contains(panel);
+				// The sheet keeps its height; the next tap on the field is the first one again, as its keyboard went
+				if (over) return void (tappedField = undefined);
 				if (grewForTyping) size = 'half';
 				forget();
 			});
 		};
-		const enter = () => cancelAnimationFrame(look);
+		const enter = (event: FocusEvent) => {
+			cancelAnimationFrame(look);
+			const field = over ? typed(event.target) : undefined;
+			over = false;
+			if (field) requestAnimationFrame(() => !covered && field.scrollIntoView({ block: 'nearest' }));
+		};
+		const press = (event: PointerEvent) => (outside = !panel.contains(event.target as Node));
+		const lifted = () => {
+			outside = false;
+			if (putOff) leave();
+		};
 		panel.addEventListener('focusin', enter);
 		panel.addEventListener('focusout', leave);
+		document.addEventListener('pointerdown', press, true);
+		document.addEventListener('pointerup', lifted, true);
+		document.addEventListener('pointercancel', lifted, true);
 		return () => {
 			cancelAnimationFrame(look);
 			panel.removeEventListener('focusin', enter);
 			panel.removeEventListener('focusout', leave);
+			document.removeEventListener('pointerdown', press, true);
+			document.removeEventListener('pointerup', lifted, true);
+			document.removeEventListener('pointercancel', lifted, true);
 			forget();
 		};
 	});
