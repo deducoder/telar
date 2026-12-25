@@ -12,7 +12,7 @@ import Stepper from "telar/components/Stepper.svelte";
 
 Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText`.
 
-`min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. El normal con `label` también dibuja su nombre arriba; en el pequeño, que vive en una línea con su nombre, solo lo oye un lector de pantalla. `help`, `optional`, `error`, `checking` y `success` se ven como en `Field`, y la respuesta sale de inmediato: primero la respuesta, luego `rangeText` y al final `help`. Al cambiar el número, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`, "Quitar" si no se pasa) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar.
+`min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. `help`, `optional`, `error`, `checking` y `success` se ven como en `Field`: primero la respuesta, luego `rangeText` y al final `help`. Al cambiar el número, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar.
 
 Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
 
@@ -30,7 +30,7 @@ Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro d
 | `increaseLabel` | `string` | obligatorio | |
 | `removeLabel` | `string` | `'Quitar'` | solo con `onremove` |
 | `maxText` | `string` | `''` | como "Máximo 2" |
-| `label` | `string` | `''` | se dibuja sobre el control; en el chico solo lo oye un lector de pantalla |
+| `label` | `string` | `''` | se dibuja sobre el control; en el chico, que vive en una línea con su nombre, solo lo oye un lector de pantalla |
 | `rangeText` | `string` | `''` | sale en el máximo y, como error, con un número fuera del rango |
 | `help` | `string` | | |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |

@@ -26,7 +26,7 @@ El botón de copiar deja en el portapapeles el código de la pestaña elegida, s
 | `kind` | `string` | | el tipo, si lo hay ("Componente OptionGroup", "Solo clases") |
 | `label` | `string` | obligatorio | el nombre del código para un lector de pantalla |
 | `copyLabel` | `string` | obligatorio | |
-| `copiedLabel` | `string` | obligatorio | lo que dice la cabecera 2 s después de copiar |
+| `copiedLabel` | `string` | obligatorio | lo que dice la cabecera al copiar |
 | `compact` | `boolean` | `false` | con `compact` (en el teléfono; el ancho en que se compacta lo decide quien lo usa) no muestra el tipo y estrecha los números de línea |
 | `tab` | `Version` | `'svelte'` | `'svelte'` o `'html'`; enlazable |
 
