@@ -28,6 +28,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | `title` | `string` | obligatorio en la forma fija | |
 | `time` | `string` | | |
 | `label` | `string` | obligatorio | |
+| `width` | `number` | | su ancho en px, mientras quepa junto a la página; sin él mide 400, y 360 en una ventana de menos de 1280 |
 | `optionsLabel` | `string` | obligatorio en la forma fija | |
 | `viewLabel` | `string` | obligatorio en la forma fija | |
 | `panelLabel` | `string` | `viewLabel` | |
@@ -72,7 +73,7 @@ Mientras el panel está abierto la `SideNav` se pliega, aunque la persona puede 
 | `tests/SidePanel.svelte.test.ts` | el panel, la hoja y las opciones (jsdom) |
 | `tests/SidePanel.view.svelte.test.ts` | el cambio de modo de vista (jsdom) |
 | `tests/SidePanel.zones.svelte.test.ts` | el panel con zonas: solo lo que puso el producto y ningún botón propio, el mismo panel a cualquier ancho, y que `open` lo abre y lo cierra (jsdom) |
-| `tests/SidePanel.zones.browser.test.ts` | el panel con zonas: cada una en su lugar, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
+| `tests/SidePanel.zones.browser.test.ts` | el panel con zonas: cada una en su lugar, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, el ancho que elige el producto, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
 | `tests/SidePanel.browser.test.ts` | las medidas del panel y la hoja por debajo de 1024, y el estado sin relleno bajo el título |
 | `tests/SidePanel.confirm.browser.test.ts` | la confirmación sobre el panel, la hoja y el diálogo |
 | `tests/SidePanel.head.browser.test.ts` | la cabecera de la hoja y del escritorio |

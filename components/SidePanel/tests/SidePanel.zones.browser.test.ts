@@ -125,3 +125,30 @@ describe('the content of a SidePanel that scrolls', () => {
 		}
 	});
 });
+
+describe('the width of a SidePanel with zones', () => {
+	it.each([
+		['the one the product chooses', '520', 1440, 520],
+		['the one the product chooses', '520', 1024, 520],
+		['400 when the product chooses none', '', 1440, 400],
+		['360 when the product chooses none in a window under 1280', '', 1024, 360]
+	])('is %s (%s at %s)', async (_, chosen, width, wide) => {
+		const page = await detail(chosen ? { width: chosen } : {}, { width });
+		try {
+			expect(Math.round((await page.rect(PANEL)).width)).toBe(wide);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('gives way before leaving the window when it does not fit beside the navigation', async () => {
+		const page = await detail({ width: '1200' }, { width: 1024 });
+		try {
+			expect((await page.rect(PANEL)).right).toBeLessThanOrEqual(1024 - 16);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+});

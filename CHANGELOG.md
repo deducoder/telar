@@ -44,6 +44,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog` con `width`: su ancho en px, sin pasar de la ventana. Sin él mide 432, como siempre.
 - `Dialog` con `beforeclose`: avisa antes de que Escape (`escape`) o tocar fuera (`veil`) lo cierre; `false` lo deja abierto.
 - `SidePanel` con `header`, `children` y `footer`: un panel con cabecera, contenido y pie libres, para armar un detalle en computadora. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `open` lo abre y lo cierra, y es el mismo panel a cualquier ancho: en tableta y teléfono el producto usa `Dialog` o `Sheet`.
+- `SidePanel` con `width`: su ancho en px. Sin él mide 400, y 360 en una ventana de menos de 1280, como siempre.
 - `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
