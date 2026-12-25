@@ -7,13 +7,15 @@
 
 	let open = $state(false);
 	let asking = $state(false);
-	let saved = $state({ name: 'Elemento uno', note: '' });
+	let savedName = $state('Elemento uno');
+	let savedNote = $state('');
 	let name = $state<string | null>('');
 	let note = $state<string | null>('');
-	const changed = $derived((name ?? '') !== saved.name || (note ?? '') !== saved.note);
+	const changed = $derived((name ?? '') !== savedName || (note ?? '') !== savedNote);
 
 	function edit() {
-		({ name, note } = saved);
+		name = savedName;
+		note = savedNote;
 		open = true;
 	}
 	/** Whether the sheet can close: with something not saved, the example asks first. */
@@ -23,13 +25,14 @@
 	}
 	function save(event: SubmitEvent) {
 		event.preventDefault();
-		saved = { name: name ?? '', note: note ?? '' };
+		savedName = name ?? '';
+		savedNote = note ?? '';
 		open = false;
 	}
 </script>
 
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
-	<span>{saved.name}</span>
+	<span>{savedName}</span>
 	<Button variant="secondary" onclick={edit}>Editar elemento</Button>
 </div>
 <Sheet bind:open label="Editar elemento" beforeclose={leave}>

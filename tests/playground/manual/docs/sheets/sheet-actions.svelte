@@ -7,15 +7,20 @@
 	let asking = $state(false);
 	let answer = $state('');
 
-	const actions = [
-		{ name: 'Duplicar', icon: 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z' },
-		{ name: 'Compartir', icon: 'M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h120v80H240v400h480v-400H600v-80h120q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm200-240v-447l-64 64-56-57 160-160 160 160-56 57-64-64v447h-80Z' }
-	];
 	function choose(name: string) {
 		answer = `Elegiste ${name}.`;
 		open = false;
 	}
 </script>
+
+{#snippet action(name: string, icon: string)}
+	<li>
+		<button type="button" class="row" onclick={() => choose(name)}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
+			{name}
+		</button>
+	</li>
+{/snippet}
 
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
 	<Button variant="secondary" onclick={() => (open = true)}>Ver acciones</Button>
@@ -31,14 +36,8 @@
 		</div>
 	{/snippet}
 	<ul>
-		{#each actions as { name, icon } (name)}
-			<li>
-				<button type="button" class="row" onclick={() => choose(name)}>
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon} /></svg>
-					{name}
-				</button>
-			</li>
-		{/each}
+		{@render action('Duplicar', 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z')}
+		{@render action('Compartir', 'M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h120v80H240v400h480v-400H600v-80h120q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm200-240v-447l-64 64-56-57 160-160 160 160-56 57-64-64v447h-80Z')}
 	</ul>
 	{#snippet footer()}<Button block variant="text" danger onclick={() => (asking = true)}>Eliminar</Button>{/snippet}
 </Sheet>
