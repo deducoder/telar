@@ -157,6 +157,26 @@ describe('the box of a dialog with zones', () => {
 		}
 	});
 
+	it('breaks a long word of its content and its foot inside it, and no button', async () => {
+		const page = await openFixture('DialogZonesFixture', { width: 320, height: 800, props: { word: 'Supercalifragilisticoespialidosamente' } });
+		try {
+			const over = await page.evaluate(() => {
+				const right = document.querySelector('.t-dialog--zones')!.getBoundingClientRect().right - 24;
+				const text = (query: string) => {
+					const range = document.createRange();
+					range.selectNodeContents(document.querySelector(query)!);
+					return range.getBoundingClientRect().right <= right + 0.5;
+				};
+				const body = document.querySelector('.t-dialog-body')!;
+				return { word: text('#word'), cell: text('#cell'), foot: text('#footword'), sideways: body.scrollWidth > body.clientWidth };
+			});
+			expect(over).toEqual({ word: true, cell: true, foot: true, sideways: false });
+			expect(await page.raw.locator('#row .t-btn').evaluateAll((all) => all.map((one) => { const range = document.createRange(); range.selectNodeContents(one); return range.getClientRects().length; }))).toEqual([1, 1]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('leaves what the product writes in it with its own voice, and a question in it with the one of a question', async () => {
 		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 800, props: { asks: 'yes' } });
 		try {
