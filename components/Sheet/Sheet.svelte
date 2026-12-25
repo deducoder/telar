@@ -2,7 +2,7 @@
 	import '../shared/hold.js';
 	import { getContext, setContext, tick, untrack, type Snippet } from 'svelte';
 	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
-	import { deck, full, register, sections, type Hand } from './sections.svelte';
+	import { deck, full, register, sections, type Hand, type LeavesBy } from './sections.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { shape } from './morph';
@@ -29,6 +29,8 @@
 		discardMessage?: string;
 		discardLabel?: string;
 		keepLabel?: string;
+		/** Before the person closes it or goes back from a section, with how: Escape, a tap out of it, a pull down, or the close or the arrow that Telar draws; `false` keeps it open. A tap out or a pull down asks each section that is open too, the one on top first. It does not hear what the product closes. */
+		beforeclose?: (by: 'escape' | 'veil' | 'drag' | 'close') => boolean | void;
 		onclose?: () => void;
 		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
 		doneLabel?: string;
@@ -66,6 +68,7 @@
 		discardMessage = 'Los cambios que no guardaste se perderán.',
 		discardLabel = 'Descartar',
 		keepLabel = 'Seguir editando',
+		beforeclose,
 		onclose,
 		onsubmit,
 		formaction,
@@ -153,7 +156,8 @@
 		get body() {
 			return scroller;
 		},
-		back: () => attempt(),
+		may: (by) => may(by),
+		back: (by) => attempt(by),
 		close: () => finish(true)
 	};
 	$effect.pre(() => {
@@ -677,17 +681,18 @@
 	}
 
 	/** The arrow and Escape: with a section on top they go back one step, otherwise the sheet closes. */
-	function dismiss() {
-		if (top) top.back();
-		else attempt();
+	function dismiss(by: LeavesBy) {
+		if (top) top.back(by);
+		else attempt(by);
 	}
 
-	/** A pull down and the veil hide: the whole sheet closes from any section, unless it or a section is busy, and asks first when
-	 * it or a section has unsaved changes. Says whether it closes. */
+	/** A pull down and the veil hide: the whole sheet closes from any section, unless it or a section is busy. The product
+	 * is asked for each screen, the one on top first, and unsaved changes after that. Says whether it closes. */
 	const sectionBusy = () => held.some((one) => one.busy);
 	const unsaved = $derived(dirty || held.some((one) => one.dirty));
-	function hide() {
+	function hide(by: LeavesBy) {
 		if (busy || sectionBusy()) return false;
+		if (![...held].reverse().every((one) => one.may(by)) || !may(by)) return false;
 		if (unsaved) {
 			confirming = true;
 			return false;
@@ -730,8 +735,10 @@
 		for (const one of above.slice(0, at)) one.close();
 	}
 
-	function attempt() {
-		if (busy) return;
+	const may = (by: LeavesBy) => beforeclose?.(by) !== false;
+
+	function attempt(by: LeavesBy) {
+		if (busy || !may(by)) return;
 		if (dirty) confirming = true;
 		else finish();
 	}
@@ -763,8 +770,8 @@
 		if (size === 'half') {
 			const verdict = release(delta, window.innerHeight * (2 / 3), elapsed);
 			if (verdict === 'close') {
-				// It leaves from where it was let go, unless it stays: for a question or a save.
-				if (!hide()) shift = undefined;
+				// It leaves from where it was let go, unless it stays: for a question, a save or the product.
+				if (!hide('drag')) shift = undefined;
 				return;
 			}
 			shift = undefined;
@@ -1261,11 +1268,11 @@
 		// With a section on top, Escape does what the arrow does and goes back one step; the veil closes the whole sheet, as a pull
 		// down does: it asks first when something is unsaved and waits while something is saved.
 		if (top) {
-			if (by === 'veil') hide();
-			else dismiss();
+			if (by === 'veil') hide(by);
+			else dismiss(by);
 			return false;
 		}
-		if (busy) return false;
+		if (busy || !may(by)) return false;
 		if (!dirty) return true;
 		confirming = true;
 		return false;
@@ -1276,7 +1283,7 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up}></span>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up}>
-		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={dismiss}>
+		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={() => dismiss('close')}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>
 		<div bind:this={titles}>

@@ -17,6 +17,8 @@ interface Props {
     discardMessage?: string;
     discardLabel?: string;
     keepLabel?: string;
+    /** Before the person closes it or goes back from a section, with how: Escape, a tap out of it, a pull down, or the close or the arrow that Telar draws; `false` keeps it open. A tap out or a pull down asks each section that is open too, the one on top first. It does not hear what the product closes. */
+    beforeclose?: (by: 'escape' | 'veil' | 'drag' | 'close') => boolean | void;
     onclose?: () => void;
     /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
     doneLabel?: string;

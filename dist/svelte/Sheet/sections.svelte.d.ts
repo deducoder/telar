@@ -1,3 +1,5 @@
+/** How a person leaves a sheet: Escape, a tap out of it, a pull down, or the close or the arrow that Telar draws. */
+export type LeavesBy = 'escape' | 'veil' | 'drag' | 'close';
 /** What the sheets that are open need to know about each other: which are sections and how many. */
 export interface Live {
     section: boolean;
@@ -48,8 +50,10 @@ export interface Hand {
     readonly pane?: HTMLElement;
     /** The part of the pane that scrolls. */
     readonly body?: HTMLElement;
-    /** The arrow of the head, the veil and Escape: it asks first when there are unsaved changes. */
-    back: () => void;
+    /** Asks the product whether the person may leave this screen. */
+    may: (by: LeavesBy) => boolean;
+    /** The arrow of the head and Escape: it asks first. */
+    back: (by: LeavesBy) => void;
     /** Leaves without asking, even when the section is busy: the sheet under it is closing. */
     close: () => void;
 }
