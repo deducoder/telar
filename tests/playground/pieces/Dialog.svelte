@@ -9,7 +9,9 @@
 			'One answer',
 			'Long message',
 			'Task',
-			'Long task'
+			'Long task',
+			'Question',
+			'Wide detail'
 		],
 		checks: {
 			'Confirmation': '.t-dialog[role="alertdialog"] .t-decide > .t-btn--secondary + .t-btn--primary[data-initial]',
@@ -18,7 +20,9 @@
 			'One answer': '.t-dialog .t-decide > .t-btn--primary:only-child',
 			'Long message': '.t-dialog p',
 			'Task': '.t-dialog--zones[role="dialog"] .t-dialog-foot .t-btn--primary:only-child',
-			'Long task': '.t-dialog--zones .t-dialog-foot .t-btn--text + .t-btn--primary'
+			'Long task': '.t-dialog--zones .t-dialog-foot .t-btn--text + .t-btn--primary',
+			'Question': '.t-dialog--zones[role="alertdialog"] .t-decide > .t-btn--text[data-initial] + .t-btn--destructive',
+			'Wide detail': '.t-dialog--zones .t-dialog-head + .t-dialog-body:last-child'
 		},
 		opens: {
 			'Confirmation': 'button',
@@ -27,7 +31,9 @@
 			'One answer': 'button',
 			'Long message': 'button',
 			'Task': 'button',
-			'Long task': 'button'
+			'Long task': 'button',
+			'Question': 'button',
+			'Wide detail': 'button'
 		}
 	};
 </script>
@@ -37,6 +43,8 @@
 	import Button from '../../../components/Button/Button.svelte';
 	import DatePicker from '../../../components/DatePicker/DatePicker.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from '../manual/docs/dialog/dialog.svelte';
+	import Detail from '../manual/docs/dialog/dialog-detail.svelte';
 	import Field from '../../../components/Field/Field.svelte';
 	let o1 = $state(false);
 	let o2 = $state(false);
@@ -69,3 +77,5 @@
 	</div>
 	{#snippet footer()}<div style="display:flex;justify-content:flex-end;gap:8px"><Button variant="text" danger onclick={() => (o7 = false)}>Eliminar</Button><Button onclick={() => (o7 = false)}>Guardar</Button></div>{/snippet}
 </Dialog></State>
+<State name="Question"><Question /></State>
+<State name="Wide detail"><Detail /></State>

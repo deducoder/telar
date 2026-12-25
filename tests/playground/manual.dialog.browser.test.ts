@@ -26,6 +26,49 @@ describe('the page of Dialog in the manual', () => {
 		}
 	}, 60000);
 
+	for (const width of [390, 834, 1280]) {
+		it(`lets a person answer a question at ${width}: it is told as an alert, and either answer closes it`, async () => {
+			const page = await openManual('components/dialog', { width, height: 800 });
+			page.raw.setDefaultTimeout(5000);
+			try {
+				const button = page.raw.locator('[data-demo="dialog"] [data-stage] button').first();
+				for (const answer of ['Cancelar', 'Eliminar']) {
+					await button.click();
+					const question = page.raw.getByRole('alertdialog', { name: '¿Eliminar este elemento?' });
+					await question.waitFor();
+					// The safe answer has the focus, and the title is centered by the example
+					expect(await page.raw.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Cancelar');
+					expect(await question.locator('h2').evaluate((node) => getComputedStyle(node).textAlign)).toBe('center');
+					await question.getByRole('button', { name: answer }).click();
+					await question.waitFor({ state: 'detached' });
+				}
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
+		it(`lets a person see a wide detail at ${width}, in two columns where they fit, with no foot`, async () => {
+			const page = await openManual('components/dialog', { width, height: 800 });
+			page.raw.setDefaultTimeout(5000);
+			try {
+				await page.raw.locator('[data-demo="dialog-detail"] [data-stage] button').first().click();
+				const detail = page.raw.getByRole('dialog', { name: 'Elemento uno' });
+				await detail.waitFor();
+				await page.raw.waitForFunction(() => document.querySelector('.t-dialog')!.getAnimations().length === 0);
+				expect(Math.round((await detail.boundingBox())!.width)).toBe(Math.min(1024, width - 48));
+				expect(await detail.locator('.t-dialog-foot').count()).toBe(0);
+				const [text, facts] = [(await detail.locator('section').boundingBox())!, (await detail.locator('aside').boundingBox())!];
+				if (width === 390) expect(facts.y).toBeGreaterThanOrEqual(text.y + text.height);
+				else expect([facts.y, facts.x > text.x + text.width]).toEqual([text.y, true]);
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+				await detail.getByRole('button', { name: 'Cerrar' }).click();
+				await detail.waitFor({ state: 'detached' });
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
+
 	it('says when a dialog goes, when a sheet and when a side panel, and that the product chooses', async () => {
 		const page = await openManual('components/dialog', { width: 1280, height: 800 });
 		try {
@@ -34,7 +77,8 @@ describe('the page of Dialog in the manual', () => {
 				['Una tarea corta con campos, en el teléfono', 'Sheet'],
 				['Una tarea corta con campos, en tableta y computadora', 'Dialog'],
 				['Confirmar una pérdida o una decisión que no se deshace', 'Dialog'],
-				['El detalle de un elemento, en computadora', 'Side panel']
+				['El detalle de un elemento, en computadora', 'Side panel'],
+				['Un detalle ancho, a varias columnas, en computadora', 'Dialog']
 			]);
 			const text = await page.raw.locator('main').innerText();
 			expect(text).toContain('El producto elige cuál muestra');

@@ -19,7 +19,7 @@
 	<span>{saved}</span>
 	<Button variant="secondary" onclick={() => (open = true)}>Editar elemento</Button>
 </div>
-<Dialog bind:open label="Editar elemento" width={560}>
+<Dialog bind:open label="Editar elemento">
 	{#snippet header()}
 		<div class="head">
 			<h2>Editar elemento</h2>

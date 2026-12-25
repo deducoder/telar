@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Button from '../../../components/Button/Button.svelte';
 	import CodeBlock from '../../../components/CodeBlock/CodeBlock.svelte';
 	import CommandPalette from '../../../components/CommandPalette/CommandPalette.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
@@ -76,8 +77,13 @@
 	storageKey="telar-manual-recent"
 />
 <Toast {toast} ondismiss={(id) => toast?.id === id && (toast = null)} />
-<Dialog bind:open={byHand} title="Copia el comando a mano" confirmLabel="Intentar de nuevo" cancelLabel="Cerrar" onconfirm={copy}>
-	{#snippet message()}
-		<CodeBlock svelte={command} file="Terminal" label="Comando de instalación" copyLabel="Copiar comando" copiedLabel="Copiado" compact />
+<Dialog bind:open={byHand} role="alertdialog" label="Copia el comando a mano">
+	{#snippet header()}<h2 style="text-align:center">Copia el comando a mano</h2>{/snippet}
+	<CodeBlock svelte={command} file="Terminal" label="Comando de instalación" copyLabel="Copiar comando" copiedLabel="Copiado" compact />
+	{#snippet footer()}
+		<div class="t-decide">
+			<Button variant="text" onclick={() => (byHand = false)}>Cerrar</Button>
+			<Button data-initial onclick={() => ((byHand = false), copy())}>Intentar de nuevo</Button>
+		</div>
 	{/snippet}
 </Dialog>
