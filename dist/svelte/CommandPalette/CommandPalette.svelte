@@ -22,7 +22,8 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { tick, untrack } from 'svelte';
-	import { find, mark } from './command-palette';
+	import { mark } from '../shared/search';
+	import { find } from './command-palette';
 	import Layer, { layerIsOpen } from '../Layer/Layer.svelte';
 
 	interface Props {

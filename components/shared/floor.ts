@@ -2,8 +2,8 @@
 // measures the room it has down to the first of them under it, or to the bottom of the screen.
 const BARS = '.t-tabbar,.t-sumbar-wrap';
 
-export function floor(from: number): number {
-	let line = window.innerHeight;
+export function floor(from: number, end = window.innerHeight): number {
+	let line = end;
 	for (const bar of document.querySelectorAll(BARS)) {
 		if (getComputedStyle(bar).position !== 'fixed') continue;
 		const top = bar.getBoundingClientRect().top;

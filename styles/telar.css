@@ -1776,6 +1776,26 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
    A drag that starts on it is its own and not of the sheet under it */
 .t-menu-wrap[popover]{position:fixed;inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:visible;touch-action:none}
 
+/* The list of a field that finds its options as a person types: a menu as wide as its field. Five whole rows are seen, and its scroll
+   stops in a whole one, so none is ever cut; every row is one line, and a longer name ends in «…». One row is marked at a time, the one
+   Enter chooses: a pointer moves that mark, and draws none of its own */
+.t-autocomplete{position:relative}
+.t-autocomplete .t-menu{min-width:0;max-width:none}
+.t-autocomplete-list{position:relative;max-height:220px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory}
+.t-autocomplete-list>button{width:100%;height:44px;scroll-snap-align:start}
+.t-autocomplete-list>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-autocomplete-list mark{background:none;color:inherit;font-weight:500}
+.t-autocomplete-list>[aria-selected="true"]{background:color-mix(in srgb,var(--text) 6%,transparent)}
+@media (hover:hover){.t-autocomplete-list>button:not([aria-selected="true"],:active):hover{background:none}}
+.t-autocomplete-none{margin:0;padding:12px;font:400 15px/22px var(--font-text);color:var(--text-muted);overflow-wrap:anywhere}
+/* Without a script the browser gives its own list in the place of the field that finds. With one, that list is never seen, not even before
+   the field works */
+.t-autocomplete-native{display:none}
+@media (scripting:none){.t-autocomplete-native{display:block}.t-autocomplete-native~:is(.t-input,.t-fieldbtn){display:none}
+.t-autocomplete-native{-webkit-appearance:none;appearance:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Its arrow, of Telar as the magnifier on the other side. It is of its box: a select draws nothing before or after it */
+.t-affix:has(>.t-autocomplete-native)::after{content:"";position:absolute;right:16px;top:16px;width:20px;height:20px;background:var(--text-muted);pointer-events:none;--ico-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico-down) center/20px 20px no-repeat;mask:var(--ico-down) center/20px 20px no-repeat}}
+
 /* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
 .t-date{cursor:pointer;text-align:left}
 /* A day longer than its field ends in «…» where the text of an input is cut, inside its padding: nobody typed it, so a letter cut in half reads as an error */

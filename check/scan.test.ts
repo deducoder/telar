@@ -209,6 +209,11 @@ describe('telar-check finds fields inside a group', () => {
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:7 Field ${GROUPED}`, `a.svelte:8 CodeInput ${GROUPED}`, `a.svelte:9 TextArea ${GROUPED}`]);
 	});
 
+	it('takes an Autocomplete, which draws its own field', async () => {
+		const page = "<script>\n\timport Autocomplete from 'telar/components/Autocomplete.svelte';\n</script>\n<div class=\"t-group\">\n\t<Autocomplete label=\"Ciudad\" {options} />\n</div>";
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 Autocomplete ${GROUPED}`]);
+	});
+
 	it('takes a Choice and a Checkbox, which draw their own field, and not a Switch, which is a line of the group', async () => {
 		const page = [
 			'<script>',

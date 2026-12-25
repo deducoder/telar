@@ -20,8 +20,10 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * a status with fill in the head of a card (v0.15.0), which is for a short text: a longer one is cut, so the badge keeps its shape
  * and never covers the title or leaves the card; and
  * the day of a date field (v0.15.0), which is chosen and not typed, so a letter cut in half would read as an error;
- * and the text of a time field (v0.15.0), in a place narrower than what it says, while nobody writes in it; and a status with
- * fill in a row, a data row or a line (v0.15.0), at its end or in its second line, for the same reason as in a card.
+ * and the text of a time field (v0.15.0), in a place narrower than what it says, while nobody writes in it; a status with
+ * fill in a row, a data row or a line (v0.15.0), at its end or in its second line, for the same reason as in a card;
+ * and a name in the list of a field (v0.15.0), which shows five whole rows of the same height and stops in a whole one as it scrolls;
+ * and what is chosen in that field without a script (v0.15.0), a select, which has one line and ends before its arrow.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -47,7 +49,9 @@ const toastText = new RegExp(
 			'\\.t-date\\s*>\\s*span',
 			'\\.t-time\\s*>\\s*\\.t-affix\\s*>\\s*\\.t-input\\[type="text"\\]',
 			'\\.t-(row|dl-row|line)\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)',
-			'\\.t-(row:not\\(\\.t-row--fixed\\)|dl-row|line)\\s+small\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)'
+			'\\.t-(row:not\\(\\.t-row--fixed\\)|dl-row|line)\\s+small\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)',
+			'\\.t-autocomplete-list\\s*>\\s*button\\s*>\\s*span',
+			'\\.t-autocomplete-native'
 		].join('|') +
 		')$'
 );

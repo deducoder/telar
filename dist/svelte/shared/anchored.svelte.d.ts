@@ -14,6 +14,11 @@ interface Piece {
     readonly start?: boolean;
     /** Always whole in the window, even over part of its trigger, and drawn over the box that holds it (a sheet, a panel, a dialog), which would cut it or scroll. The page is no such box. */
     readonly over?: boolean;
+    /**
+     * For a panel of `over` that can be shorter: takes the size that suits the room over and under its trigger, and says whether it goes
+     * over it. `up` is where it is now, when it is already open.
+     */
+    readonly fit?: (above: number, below: number, up?: boolean) => boolean;
     open: boolean;
 }
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */
@@ -24,6 +29,7 @@ export declare function anchored(piece: Piece): {
     readonly top: number | undefined;
     close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
+    look: () => void;
     onescape: (event: KeyboardEvent) => void;
 };
 export {};
