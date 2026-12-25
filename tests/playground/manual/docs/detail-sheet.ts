@@ -2,7 +2,6 @@ import type { Docs } from './types';
 
 /** The page of the board 09b Detail sheet: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import SidePanel from 'telar/components/SidePanel.svelte';",
 	sections: [
 		{
 			id: "states",
@@ -70,7 +69,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "7 · Options from the card",
 			blocks: [
-				{ type: 'text', text: "La hoja de detalle no tiene menú. Las opciones del elemento se abren desde el ⋮ de su tarjeta, como hoja de acciones; lo destructivo va al final y pide confirmar. Una tarjeta sin opciones no lleva ⋮." },
+				{ type: 'text', text: "La hoja de detalle no tiene menú. Las opciones del elemento se abren desde el ⋮ de su tarjeta, en una <code>Sheet</code> con las acciones; lo destructivo va al final y pide confirmar. Una tarjeta sin opciones no lleva ⋮." },
 				{ type: 'demo', id: "7-options-from-the-card", piece: "SidePanel", flush: true },
 			]
 		},

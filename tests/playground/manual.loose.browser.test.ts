@@ -38,7 +38,7 @@ for (const theme of behaviorThemes) {
 				await demo.scrollIntoViewIfNeeded();
 				const trigger = demo.locator('[data-stage] button').first();
 				await trigger.click();
-				const layer = demo.locator('.t-dialog, .t-sheet, .t-actsheet').first();
+				const layer = demo.locator('.t-dialog, .t-sheet').first();
 				await layer.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(500);
 				// A real layer covers the screen as in a product, and the page does not go sideways
@@ -50,23 +50,59 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('enables the check of the sheet that saves nothing yet once its name changes', async () => {
+		it.each([390, 1280])('lets the actions of an element be tried in a Sheet at %s, with Eliminar last and apart', async (width) => {
+			const page = await openManual('components/menus-and-dialogs', { width, height: 844, touch: width === 390, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="action-sheet"]');
+				await demo.scrollIntoViewIfNeeded();
+				await demo.getByRole('button', { name: 'Opciones de Elemento uno' }).click();
+				const sheet = demo.locator('.t-sheet');
+				await sheet.waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(500);
+				expect(await sheet.locator('h4').textContent()).toBe('Elemento uno');
+				expect(await sheet.locator('.t-sheet-head button').getAttribute('aria-label')).toBe('Cerrar');
+				expect((await sheet.locator('.t-row-open, .t-btn--danger').allTextContents()).map((text) => text.trim())).toEqual(['Editar', 'Duplicar', 'Compartir', 'Eliminar']);
+				expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Editar');
+				const [last, eliminate] = await Promise.all([sheet.locator('.t-row').last().boundingBox(), sheet.locator('.t-btn--danger').boundingBox()]);
+				expect(Math.round(eliminate!.y - (last!.y + last!.height))).toBeGreaterThan(8);
+				await sheet.locator('.t-row-open', { hasText: 'Duplicar' }).click();
+				await sheet.waitFor({ state: 'detached' });
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+
+		it('puts the focus in the first action of the options of a page on a phone', async () => {
+			const page = await openManual('components/navigation', { width: 390, height: 844, touch: true, theme });
+			try {
+				const demo = page.raw.locator('[data-demo="header-open"]');
+				await demo.scrollIntoViewIfNeeded();
+				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
+				await demo.locator('.t-sheet').waitFor({ state: 'visible' });
+				await page.raw.waitForTimeout(500);
+				expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Pausar solicitudes');
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+
+		it('enables the button of the sheet that saves nothing yet once its name changes', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
 				const demo = page.raw.locator('[data-demo="nothing-to-save"]');
 				await demo.scrollIntoViewIfNeeded();
 				await demo.locator('[data-stage] button').first().click();
-				const check = demo.locator('.t-sheet-head .t-iconbtn--primary');
+				const check = demo.locator('.t-sheet-foot .t-btn--primary');
 				await check.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(500);
-				expect(await check.getAttribute('aria-disabled')).toBe('true');
+				expect(await check.isDisabled()).toBe(true);
 				const name = demo.locator('.t-sheet .t-input');
 				const saved = await name.inputValue();
 				await name.fill(`${saved} bis`);
-				await expect.poll(() => check.getAttribute('aria-disabled')).toBeNull();
+				await expect.poll(() => check.isDisabled()).toBe(false);
 				// Back to what is saved there is nothing to save again
 				await name.fill(saved);
-				await expect.poll(() => check.getAttribute('aria-disabled')).toBe('true');
+				await expect.poll(() => check.isDisabled()).toBe(true);
 				await name.fill(`${saved} bis`);
 				await check.click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
@@ -74,7 +110,7 @@ for (const theme of behaviorThemes) {
 				await demo.locator('[data-stage] button').first().click();
 				await check.waitFor({ state: 'visible' });
 				expect(await name.inputValue()).toBe(`${saved} bis`);
-				expect(await check.getAttribute('aria-disabled')).toBe('true');
+				expect(await check.isDisabled()).toBe(true);
 			} finally {
 				await page.close();
 			}
@@ -86,7 +122,7 @@ for (const theme of behaviorThemes) {
 				const demo = page.raw.locator('[data-demo="head-action"]');
 				await demo.scrollIntoViewIfNeeded();
 				await demo.locator('[data-stage] button').first().click();
-				const action = demo.locator('.t-sheet-head [aria-label="Compartir"]');
+				const action = demo.locator('.t-sheet-header [aria-label="Compartir"]');
 				await action.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(500);
 				const answer = demo.locator('.t-sheet [role="status"]');
@@ -94,7 +130,7 @@ for (const theme of behaviorThemes) {
 				await action.tap();
 				await expect.poll(async () => (await answer.textContent())!.trim()).toBe('Aquí el producto comparte el elemento.');
 				// Closed and opened again, it starts without an answer
-				await demo.locator('.t-sheet-head [aria-label="Cerrar"]').click();
+				await demo.locator('.t-sheet-header [aria-label="Cerrar"]').click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
 				await demo.locator('[data-stage] button').first().click();
 				await action.waitFor({ state: 'visible' });

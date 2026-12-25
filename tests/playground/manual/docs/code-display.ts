@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 07b Code display variants: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import CodeDisplay from 'telar/components/CodeDisplay.svelte';",
 	sections: [
 		{
 			id: "code-display",
 			level: 2,
 			title: "Code display",
+			components: ["CodeDisplay"],
 			blocks: [
 				{ type: 'text', text: "Un código corto que la persona muestra, dicta, copia o deja escanear para identificar algo. Se ve igual en cualquier etapa: lo que cambia es el título de arriba, no la pieza. El QR es ilustrativo." },
 				{ type: 'text', text: "<code>CodeDisplay</code> se quita en la v0.16.0: usa <code>QrCode</code> y <code>CopyButton</code>, que tienen su página. Mientras tanto funciona igual." },
@@ -52,6 +52,7 @@ export const docs: Docs = {
 			id: "without-a-code",
 			level: 3,
 			title: "Without a code",
+			components: ["StampCard"],
 			blocks: [
 				{ type: 'text', text: "Donde no hay nada que escanear, la misma caja va sin QR y sin código (<code>StampCard</code>): el título, el avance y los sellos, para leer cómo va la tarjeta, o cómo será antes de tenerla. Se ve igual que la otra y cierra a 24 de los sellos. Donde la persona muestra su código, va la tarjeta con el QR y el código; nunca las dos juntas." },
 				{ type: 'text', text: "El logotipo del negocio va arriba del título, en un círculo de 48 que llena; sin él, la tarjeta va igual. Donde el logotipo es transparente se ve el fondo de la página, así el círculo se lee sobre la tarjeta. <code>alt</code> es el nombre del negocio: el título es el del premio, y sin él un lector de pantalla no diría de quién es la tarjeta. La tarjeta con código (<code>CodeDisplay</code>) lo lleva igual." },
@@ -63,6 +64,7 @@ export const docs: Docs = {
 			id: "wallet-button",
 			level: 3,
 			title: "Wallet button",
+			components: ["WalletButton"],
 			blocks: [
 				{ type: 'text', text: "WalletButton: la acción secundaria de la tarjeta cuando el producto la guarda en Google Wallet. Es una excepción con nombre, como las marcas de redes: va el botón oficial de Google tal cual (forma, color, logotipo y texto en el idioma de la persona), nunca un t-btn ni el acento. Telar no trae los archivos de Google: el producto pasa la imagen oficial, clara y oscura, por idioma, y el componente elige según el tema y el idioma. Enlace de 48 de alto, ancho según su imagen, centrado a 16 bajo la caja; su nombre accesible es el texto del botón. Mientras la función esté apagada en el producto (por ejemplo, sin verificar con Google), no se pinta y no deja hueco. Solo donde Google Wallet existe." },
 				{ type: 'text', text: "<code>WalletButton</code> se quita en la v0.16.0. Mientras tanto funciona igual." },

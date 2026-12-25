@@ -224,11 +224,14 @@
 		scroll-margin-top: 80px;
 	}
 	.withrow .main :global(h2),
-	.withrow .main :global(h3) {
+	.withrow .main :global(h3),
+	/* A page with props always has that bar, which is drawn after the address of the page is looked for */
+	.main :global([data-api] h4) {
 		scroll-margin-top: 144px;
 	}
 	.narrow .main :global(h2),
-	.narrow .main :global(h3) {
+	.narrow .main :global(h3),
+	.narrow .main :global([data-api] h4) {
 		scroll-margin-top: 136px;
 	}
 	/* The bar stays right under the top bar while the page goes by, so it always says where the person is */

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of OnThisPage, a piece of the board 10 Docs: the variant with progress is not on the canvas, so this is its source. */
 export const docs: Docs = {
-	import: "import OnThisPage from 'telar/components/OnThisPage.svelte';",
 	sections: [
 		{
 			id: "progress-bar",
 			level: 2,
 			title: "Bar with progress",
+			components: ["OnThisPage"],
 			blocks: [
 				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba. Se elige con <code>progress</code> y necesita <code>position</code>. Solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila. Con <code>breadcrumbs</code>, los niveles de la página, <code>breadcrumbsLabel</code>, el nombre de esa ruta para un lector de pantalla, y <code>title</code>, el <code>id</code> de su título, la barra dice la ruta antes de la posición cuando el título pasa bajo la barra de arriba, como en este manual. Desde 1024 cada nivel de arriba es un enlace; en un teléfono la ruta es texto." },
 				{ type: 'demo', id: "bar", piece: "OnThisPage", flush: true, caption: "Desplaza el recuadro: la barra dice en qué sección vas." },
@@ -26,6 +26,7 @@ export const docs: Docs = {
 			id: "contents",
 			level: 2,
 			title: "Contents",
+			components: ["Contents"],
 			blocks: [
 				{ type: 'text', text: "La lista de contenido de un sitio de documentación, ayuda o legales largos, junto a la página: <code>Contents</code> con la pieza <code>t-contents</code>. No lleva caja, para no competir con lo que se lee. Cada sección pliega sus páginas, que cuelgan de una línea guía bajo la etiqueta de su familia, y sus encabezados siguen a la vista mientras la lista se desplaza. La página abierta va en una píldora del acento y su sección está abierta. Una sección con su propia página lleva a ella con su nombre y se pliega con su flecha. No es la navegación de una app: para eso está la navegación lateral de Desktop." },
 				{ type: 'demo', id: "contents", piece: "Contents", caption: "Desplaza la lista, pliega una sección o abre Instalar con su flecha." },

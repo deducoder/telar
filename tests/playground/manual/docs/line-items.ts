@@ -2,7 +2,6 @@ import type { Docs } from './types';
 
 /** The page of the board 04b Line items: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import 'telar/styles/telar.css';",
 	sections: [
 		{
 			id: "line-items",
@@ -43,6 +42,7 @@ export const docs: Docs = {
 			id: "slide-to-remove",
 			level: 3,
 			title: "Slide to remove",
+			components: ["SwipeRemove"],
 			blocks: [
 				{ type: 'text', text: "Al deslizar una línea a la izquierda (<code>SwipeRemove</code>), la tarjeta entera se recorre y la acción de quitar crece a su lado en el espacio que deja, del alto de la tarjeta y con sus esquinas, a 8 de ella: solo el ícono del bote, sin texto, que entra chico y tenue; las demás líneas no se mueven. Pasada la acción la tarjeta sigue al dedo con resistencia. Al soltarla antes de la mitad de la acción regresa; pasada esa mitad se queda abierta, para tocar el bote; y más allá de la mitad de la tarjeta se quita. Las que ya no se pueden pedir se deslizan igual." },
 				{ type: 'demo', id: "slide-to-remove", piece: "SwipeRemove" },

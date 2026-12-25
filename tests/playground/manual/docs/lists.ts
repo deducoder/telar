@@ -2,7 +2,6 @@ import type { Docs } from './types';
 
 /** The page of the board 04 Lists: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Sortable from 'telar/components/Sortable.svelte';",
 	sections: [
 		{
 			id: "row",
@@ -127,6 +126,7 @@ export const docs: Docs = {
 			id: "removed-place",
 			level: 2,
 			title: "Removed place",
+			components: ["RemovedPlace"],
 			blocks: [
 				{ type: 'text', text: "Lo que se quita de una lista o de una cuadrícula deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
 				{ type: 'text', text: "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual." },
@@ -148,6 +148,7 @@ export const docs: Docs = {
 			id: "sortable",
 			level: 2,
 			title: "Sortable",
+			components: ["Sortable"],
 			blocks: [
 				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y los demás se recorren para abrirle espacio donde caerá (--motion-base, ease-out); al soltarlo llega a ese espacio con --spring. Con el teclado las filas también se deslizan; con menos movimiento cambian de lugar sin deslizarse." },
 				{ type: 'demo', id: "sortable", piece: "Sortable" },

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Cards: the cards of the board 05 Surfaces, which also held the menu and the action sheet of Menus and the dialog of Dialog: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Card from 'telar/components/Card.svelte';",
 	sections: [
 		{
 			id: "card",
 			level: 2,
 			title: "Card",
+			components: ["Card"],
 			blocks: [
 				{ type: 'text', text: "Una caja para un tema, con tres partes que siempre van en el mismo orden: cabecera (<code>title</code>, <code>detail</code>, <code>status</code> y <code>options</code>), contenido, lo que el producto escriba dentro, y acciones (<code>actions</code>). Cada parte es opcional." },
 				{ type: 'demo', id: "card", piece: "Card", caption: "Quita y pon sus partes." },
@@ -58,6 +58,7 @@ export const docs: Docs = {
 			id: "overview-card",
 			level: 2,
 			title: "Overview card",
+			components: ["OverviewCard"],
 			blocks: [
 				{ type: 'text', text: "Dice cómo va algo que la persona tiene funcionando (<code>OverviewCard</code>, o las clases <code>t-card--overview</code> y <code>t-figs</code>): en la cabeza, su nombre y, en la línea de detalle, su estado con símbolo y nombre y su regla; al final de la cabeza, sus ajustes; abajo, tres cifras de cómo va, cada una con su etiqueta." },
 				{ type: 'text', text: "<code>OverviewCard</code> se quita en la v0.16.0: usa <code>Card</code> y <code>Figures</code>, que tienen su página. Mientras tanto funciona igual." },

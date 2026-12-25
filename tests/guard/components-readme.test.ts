@@ -242,7 +242,8 @@ describe('what the README of each component says', () => {
 
 	it('Sheet: the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
 		expect(said('Sheet')).toContain('`t-row t-row--open`');
-		expect(said('Sheet')).toContain('`ActionSheet`');
+		expect(said('Sheet')).toContain('`Menu`');
+		expect(said('Sheet')).not.toContain('`ActionSheet`');
 		expect(said('Sheet')).toContain('`Dialog` con `role="alertdialog"`');
 		expect(said('Sheet')).toContain('agregar otro va al final de la lista');
 		expect(said('Sheet')).toContain('`ItemRows`');

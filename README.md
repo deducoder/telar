@@ -6,6 +6,8 @@ Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app s
 
 Telar reúne las piezas y reglas ya decididas (tokens, estilos y componentes de Svelte, en modo claro y oscuro). Con ellas, quien desarrolla empieza un producto o una pantalla con el diseño resuelto, sin rediseñar ni reprogramar lo que ya funcionó. Antes, cada producto resolvía su interfaz por su cuenta, y corregir una pieza inconsistente costaba sesiones de diseño, rediseño y programación.
 
+Es una librería pública de componentes: cualquiera la puede instalar y usar, sin pedir acceso.
+
 ## Origin
 
 Un telar empieza con hilos tensos que no se mueven: la urdimbre. En la tela terminada casi no se ven, pero sostienen todo lo que se teje encima.
@@ -72,3 +74,7 @@ Cada componente se lee en su README, `components/<Nombre>/README.md` (en el paqu
 ## Contributing
 
 Por ahora Telar no recibe contribuciones de código.
+
+## License
+
+Telar tiene licencia MIT: la puedes usar, cambiar y compartir, también en un producto que se vende, si conservas su aviso. El texto completo está en [LICENSE](LICENSE).

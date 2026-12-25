@@ -2,7 +2,6 @@ import type { Docs } from './types';
 
 /** The page of the board 05d Photo cards: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import 'telar/styles/telar.css';",
 	sections: [
 		{
 			id: "grid",
@@ -18,6 +17,7 @@ export const docs: Docs = {
 			id: "featured-row",
 			level: 2,
 			title: "Featured row",
+			components: ["CardRow"],
 			blocks: [
 				{ type: 'text', text: "De 2 a 6 elementos que el negocio quiere empujar, en su propia sección antes de la base. La tarjeta destacada mide una vez y media la de la cuadrícula, con foto 1:1, y va en una fila que se desliza: la siguiente asoma para decir que hay más, se detiene en cada tarjeta y no avanza sola." },
 				{ type: 'text', text: "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual." },
@@ -56,6 +56,7 @@ export const docs: Docs = {
 			id: "position-dots",
 			level: 2,
 			title: "Position dots",
+			components: ["PageDots"],
 			blocks: [
 				{ type: 'text', text: "Solo en una fila que se desliza de una en una a todo el ancho, como la de las horizontales destacadas: una fila así no deja ver cuántas hay ni en cuál se está. Debajo, centrados, van los puntos (PageDots): uno por tarjeta, y el de la tarjeta en pantalla es más largo y del color del texto. Siguen a la fila solos; no son botones, se cambia deslizando. Con una sola tarjeta no hay puntos, y la fila de destacados, donde asoma la siguiente, no los lleva." },
 				{ type: 'text', text: "La fila de estos ejemplos (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan y van bajo lo que se desliza de lado de una en una. Mientras tanto funciona igual." },
@@ -78,6 +79,7 @@ export const docs: Docs = {
 			id: "marks",
 			level: 2,
 			title: "Marks",
+			components: ["TimeLeft"],
 			blocks: [
 				{ type: 'text', text: "Sobre la foto va, en la esquina de arriba al inicio y a 8 en todos los tamaños, una sola marca (t-card-tag): lo que cambia de un elemento a otro y no merece su propia sección, que es el tiempo que le queda y su descuento. Antes de empezar, el estado Programado (Badge con status scheduled) con su reloj y su hora de inicio, sin agregar y con el precio apagado (is-off). En curso, TimeLeft: una insignia neutral con reloj que dice hasta cuándo y que el lector de pantalla trata como temporizador; al llegar al umbral del producto pasa a aviso y se anuncia una sola vez. Terminado, la insignia queda apagada y sin ícono, sin agregar y con el precio apagado. Con descuento, una insignia de acento sin ícono con su valor, y el precio anterior tachado (s) cuando lo hay. Con tiempo y descuento a la vez se marca el tiempo, y el descuento se lee en el precio tachado. Toda marca es sólida sobre la foto y su texto tiene contraste AA sobre su fondo, en tema claro y oscuro." },
 				{ type: 'demo', id: "marks", piece: "CardSell" },

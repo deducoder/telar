@@ -4,7 +4,7 @@ Las piezas que se usan solo con sus clases, y las reglas de `telar.css` que vale
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Meter (`Meter`) y Lower zone of a sheet (`Sheet`); de esas nueve, aquí van sus clases.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Public page header (`PubHead`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |
@@ -13,7 +13,6 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Add button | `t-add` |
 | Bottom action | `t-actionbar` |
 | Decision pair | `t-decide` |
-| Lower zone of a sheet | `t-sheet-actions` |
 | Place | `t-place`, `t-place-text` |
 | Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
 | Link | `t-link`, `t-link--inline` |
@@ -75,7 +74,7 @@ El par de decisiones (`t-decide`, 01 Buttons, "Decision pair") cierra una hoja o
 
 ### Lower zone of a sheet
 
-Eliminar va al final del cuerpo de una hoja, en su zona baja (`t-sheet-actions`): un `div.t-sheet-actions` como lo último del cuerpo, con un `t-btn t-btn--text t-btn--danger t-btn--block` 24 debajo de lo de arriba, y que abre la confirmación. Si no se puede eliminar, el botón lleva `disabled`, queda a la mitad y va en un `div.t-btn-reason`, con su razón debajo en una `t-help` centrada, ligada con `aria-describedby`. `t-sheet-delete` hace lo mismo con los dos y está deprecada: se quita en v0.16.0.
+Eliminar va al final del cuerpo de una hoja: un `t-btn t-btn--text t-btn--danger t-btn--block` como lo último del cuerpo, que abre la confirmación. Si no se puede eliminar, el botón lleva `disabled`, queda a la mitad y va en un `div.t-btn-reason`, con su razón debajo en una `t-help` centrada, ligada con `aria-describedby`. `t-sheet-delete` hace lo mismo con los dos y está deprecada: se quita en v0.16.0.
 
 ### Place
 
@@ -99,7 +98,7 @@ La tarjeta compacta (`t-card t-card--compact`) agrupa un conjunto de campos que 
 
 ### Row that opens its item
 
-La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto es el disparador de un `ActionSheet`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
+La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto abre una `Sheet` con las acciones del elemento o es el disparador de un `Menu`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
 
 ### Line items
 
@@ -107,7 +106,7 @@ Una línea de un pedido que ya no se puede pedir (`t-li t-li--edit is-off`) se v
 
 ### Page head
 
-Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (`t-headpill`, 06 Navigation, "Header actions"): un `div.t-headpill` con `role="group"` y sus dos `button.t-iconbtn.t-iconbtn--plain`, sin línea en medio: la pastilla pone el fondo y cada mitad, sin fondo propio, mide 48 × 44. A la izquierda va lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página (el disparador de `ActionSheet`, con `triggerClass="t-iconbtn t-iconbtn--plain"`: en el teléfono abre la hoja desde abajo y en una pantalla ancha, un menú), buscar o los ajustes de la página. Cada mitad responde sola al pasar y al tocar, como un botón de ícono suelto. El componente `HeadPill` dibuja este marcado con el nombre del grupo y sus acciones. Con una sola acción, el botón va solo, sin pastilla. Dónde van los ajustes se decide al diseñar la página: si la cosa puede ser varias, sus ajustes van en cada una desde la primera, y la cabecera es para lo de la página. Un título largo se corta con «…» antes de que la pastilla se mueva o se encoja.
+Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (`t-headpill`, 06 Navigation, "Header actions"): un `div.t-headpill` con `role="group"` y sus dos `button.t-iconbtn.t-iconbtn--plain`, sin línea en medio: la pastilla pone el fondo y cada mitad, sin fondo propio, mide 48 × 44. A la izquierda va lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página (en el teléfono abre desde abajo una `Sheet` con las acciones y en una pantalla ancha, un `Menu`: el producto elige cuál monta), buscar o los ajustes de la página. Cada mitad responde sola al pasar y al tocar, como un botón de ícono suelto. El componente `HeadPill` dibuja este marcado con el nombre del grupo y sus acciones. Con una sola acción, el botón va solo, sin pastilla. Dónde van los ajustes se decide al diseñar la página: si la cosa puede ser varias, sus ajustes van en cada una desde la primera, y la cabecera es para lo de la página. Un título largo se corta con «…» antes de que la pastilla se mueva o se encoja.
 
 ### Tab screen
 

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of DatePicker: the field for a single day. The canvas does not draw it; here it has its own page. */
 export const docs: Docs = {
-	import: "import DatePicker from 'telar/components/DatePicker.svelte';",
 	sections: [
 		{
 			id: "date-picker",
 			level: 2,
 			title: "DatePicker",
+			components: ["DatePicker"],
 			blocks: [
 				{ type: 'text', text: "Un campo que se toca y abre un calendario. En una tableta o una computadora el calendario aparece encima del contenido, a 8 del campo, sin empujar lo demás. Dentro de una hoja, un panel o un diálogo sale encima, sin moverlos. En un teléfono se abre el del dispositivo, que la persona ya conoce. Al tocar un día, el campo lo muestra y el calendario se cierra." },
 				{ type: 'demo', id: "date-picker", piece: "DatePicker" },

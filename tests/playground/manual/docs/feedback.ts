@@ -2,13 +2,13 @@ import type { Docs } from './types';
 
 /** The page of the board 07 Feedback: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import 'telar/styles/telar.css';",
 	sections: [
 
 		{
 			id: "notice",
 			level: 2,
 			title: "Notice",
+			components: ["Notice"],
 			blocks: [
 				{ type: 'text', text: "Un mensaje en la página que se queda hasta que la situación cambia. Cuatro tonos y una versión que se toca: un enlace cuando lleva a otra página, y un botón cuando hace algo ahí mismo, como pedir un permiso. Toca el último para verlo esperar." },
 				{ type: 'demo', id: "notice", piece: "Notice" },

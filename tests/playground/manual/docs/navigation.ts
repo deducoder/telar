@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 06 Navigation: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import PubHead from 'telar/components/PubHead.svelte';",
 	sections: [
 		{
 			id: "header",
 			level: 2,
 			title: "Header",
+			components: ["PubHead"],
 			blocks: [
 				{ type: 'text', text: "Una pantalla que no es destino de la barra de pestañas abre con regresar y su título. El título grande es del contenido; la barra fija solo aparece al desplazar." },
 				{ type: 'text', text: "<code>PubHead</code> se quita en la v0.16.0. Mientras tanto funciona igual." },
@@ -18,12 +18,13 @@ export const docs: Docs = {
 			id: "header-actions",
 			level: 3,
 			title: "Header actions",
+			components: ["HeadPill"],
 			blocks: [
 				{ type: 'text', text: "Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (<code>t-headpill</code>), sin línea en medio. Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página. Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola. El componente <code>HeadPill</code> la dibuja: recibe el nombre del grupo y sus acciones, y una acción con <code>href</code> es un enlace que funciona sin JavaScript. Una acción con <code>menu</code>, como el ⋮, abre sus opciones." },
 				{ type: 'demo', id: "header-pill", piece: "PageHead", caption: "Leer código y ⋮; crear y buscar." },
 				{ type: 'text', text: "Si no hay alternativa, la acción va sola, sin pastilla." },
 				{ type: 'demo', id: "header-one", piece: "PageHead" },
-				{ type: 'text', text: "En el teléfono, la ⋮ abre la hoja de acciones desde abajo, a la mano del pulgar; en una pantalla ancha, un menú bajo ella. Es el disparador de <code>ActionSheet</code>, con <code>triggerClass=\"t-iconbtn t-iconbtn--plain\"</code>." },
+				{ type: 'text', text: "En el teléfono, la ⋮ abre desde abajo una <code>Sheet</code> con las acciones, a la mano del pulgar; en una pantalla ancha, un <code>Menu</code> bajo ella. El producto elige cuál monta, y en los dos casos la ⋮ es un botón de icono (<code>t-iconbtn t-iconbtn--plain</code>)." },
 				{ type: 'demo', id: "header-open", piece: "PageHead", caption: "Toca ⋮." },
 				{ type: 'text', text: "En un teléfono angosto, de 320 de ancho, un título largo se corta con «…» antes de que la pastilla se mueva o se encoja." },
 				{ type: 'demo', id: "header-long", piece: "PageHead" },
@@ -35,6 +36,7 @@ export const docs: Docs = {
 			id: "tab-bar",
 			level: 2,
 			title: "Tab bar",
+			components: ["TabBar"],
 			blocks: [
 				{ type: 'text', text: "Nivel 2: se queda abajo mientras la lista pasa por debajo. De tres a cinco destinos, cada uno con icono y nombre. El indicador se desliza al cambiar." },
 				{ type: 'demo', id: "tab-bar", piece: "TabBar", screen: 120 },
@@ -44,6 +46,7 @@ export const docs: Docs = {
 			id: "link-selector",
 			level: 2,
 			title: "Link selector",
+			components: ["LinkSelector"],
 			blocks: [
 				{ type: 'text', text: "Cambia entre páginas hermanas de una misma sección con un control segmentado de enlaces. El indicador marca la página que se ve y se desliza al elegir otra, aunque cada página tenga su propio selector. Si los textos no caben, se leen completos y el selector se desplaza de lado." },
 				{ type: 'demo', id: "link-selector", piece: "LinkSelector" },
@@ -54,6 +57,7 @@ export const docs: Docs = {
 			id: "summary-bar",
 			level: 2,
 			title: "Summary bar",
+			components: ["SummaryBar"],
 			blocks: [
 				{ type: 'text', text: "Resume una selección en curso sobre una lista y lleva al siguiente paso. Flota en nivel 2, como la tab bar: cuenta y total a la izquierda, un solo botón primario a la derecha. Solo aparece cuando hay algo elegido." },
 				{ type: 'demo', id: "summary-bar", piece: "PageHead" },

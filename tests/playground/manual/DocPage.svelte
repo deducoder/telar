@@ -1,67 +1,50 @@
 <script lang="ts">
 	import DocDemo from './docs/DocDemo.svelte';
-	import Device from './Device.svelte';
 	import type { LoadedDocs } from './documents';
-	import { icons } from '../icons';
-	import { REPOSITORY } from './install';
-	import { version, type ManualPage } from './pages';
+	import ImportLine from './ImportLine.svelte';
+	import type { ManualPage } from './pages';
 
-	/** A page of components written from its board: the header of the canvas (its lead and its import), its sections with their examples, Which one and Rules. */
+	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
 	let { page, docs, mode }: { page: ManualPage; docs: LoadedDocs; mode: 'light' | 'dark' } = $props();
 
-	/**
-	 * What the import line opens on GitHub, at the tag of the version the manual shows: the folder of the component it imports
-	 * (`telar/components/Button.svelte` is `components/Button`), or the file itself when it is no component (`styles/telar.css`).
-	 */
-	const source = $derived.by(() => {
-		const from = docs.import.match(/'telar\/([^']+)'/)?.[1] ?? '';
-		const component = from.match(/^components\/(\w+)\.svelte$/)?.[1];
-		return component
-			? { name: component, href: `${REPOSITORY}/tree/v${version}/components/${component}` }
-			: { name: from.split('/').pop()!, href: `${REPOSITORY}/blob/v${version}/${from}` };
-	});
-
-	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
-	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-	let copied = $state(false);
-	async function copy() {
-		try {
-			await navigator.clipboard.writeText(docs.import);
-		} catch {
-			// The clipboard is not available here: the line stays selectable
-		}
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
-	}
+	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
+	const endingAt = (index: number) =>
+		docs.sections.flatMap(({ components, level }, at) => {
+			const next = docs.sections.findIndex((other, place) => place > at && other.level <= level);
+			return components && index === (next < 0 ? docs.sections.length : next) - 1 ? components.map((name) => ({ name, level, title: (part: string) => (components.length > 1 ? `${name} ${part.toLowerCase()}` : part) })) : [];
+		});
+	/** `RangeField` is `range-field`, as an address names it. */
+	const kebab = (name: string) => name.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
 </script>
 
 <header>
 	<p class="lead" data-description>{page.description}</p>
-	<div class="import" data-import>
-		<code>{docs.import}</code>
-		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={copied ? 'Copiado' : 'Copiar'} onclick={copy}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
-		</button>
-		<a class="t-iconbtn t-iconbtn--plain" href={source.href} target="_blank" rel="noopener" aria-label="{source.name} en GitHub">
-			<svg class="t-ico" viewBox="0 0 16 16" aria-hidden="true"><path d={icons.github} /></svg>
-		</a>
-	</div>
 </header>
 
-{#each docs.sections as section (section.id)}
+{#snippet grid(head: string[], rows: string[][])}
+	<div class="scroll"><table><thead><tr>{#each head as cell}<th>{@html cell}</th>{/each}</tr></thead><tbody>{#each rows as row}<tr>{#each row as cell}<td>{@html cell}</td>{/each}</tr>{/each}</tbody></table></div>
+{/snippet}
+
+{#each docs.sections as section, index (section.id)}
 	<section data-section={section.id}>
 		<svelte:element this={`h${section.level}`} id={section.id}>
 			{section.title}
 			<a class="anchor" href="#{section.id}" aria-label="Enlace a {section.title}">#</a>
 		</svelte:element>
+		{#if section.components}
+			<div class="imports">{#each section.components as name (name)}<ImportLine {name} />{/each}</div>
+		{/if}
 		{#each section.blocks as block, at (at)}
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} path={page.path} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
+				<DocDemo id={block.id} demo={docs.demos[block.id]} caption={block.caption} screen={block.screen} flush={block.flush} />
 			{:else if block.type === 'device'}
-				<figure class="phone" data-device-block={block.screen}>
-					<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />
+				<!-- Only the page that shows a phone asks for its frame, which keeps its height while it comes -->
+				<figure class="phone" data-device-block={block.screen} style:min-height="{block.height}px">
+					{#await import('./Device.svelte') then { default: Device }}
+						<Device fixture="ManualScreen" screen={block.screen} {mode} title={block.title} width={block.width} height={block.height} lazy />
+					{/await}
 					{#if block.caption}<figcaption class="t-help">{block.caption}</figcaption>{/if}
 				</figure>
 			{:else if block.type === 'rules'}
@@ -71,6 +54,18 @@
 			{/if}
 		{/each}
 	</section>
+	{#each endingAt(index) as { name, level, title } (name)}
+		<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
+		<section data-api={name}>
+			{#each docs.apis[name] as { heading, blocks } (heading)}
+				{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
+				<h4 {id} class:sub={level === 3} aria-level={level + 1}>{title(heading)} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>
+				{#each blocks as block}
+					{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
+				{/each}
+			{/each}
+		</section>
+	{/each}
 {/each}
 
 {#if docs.which}
@@ -113,22 +108,11 @@
 		font: 400 18px/28px var(--font-title);
 		color: var(--text-muted);
 	}
-	.import {
-		display: flex;
-		align-items: center;
+	.imports {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 8px;
-		align-self: stretch;
-		padding: 8px 8px 8px 20px;
-		border-radius: 16px;
-		background: var(--surface-alt);
-	}
-	.import code {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-		font: 400 13px/20px var(--font-mono);
+		margin: 12px 0 16px;
 	}
 	section {
 		min-width: 0;
@@ -140,12 +124,16 @@
 		margin: 64px 0 8px;
 		font: 400 30px/38px var(--font-title);
 	}
-	section > :global(h3) {
+	section > :global(h3),
+	h4 {
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
 		margin: 40px 0 8px;
 		font: 400 22px/28px var(--font-title);
+	}
+	h4.sub {
+		font: 400 18px/24px var(--font-title);
 	}
 	.anchor {
 		color: var(--text-muted);
@@ -157,6 +145,9 @@
 		margin: 0 0 20px;
 		max-width: 720px;
 		font: 400 16px/24px var(--font-text);
+	}
+	.note {
+		margin: 16px 0 0;
 	}
 	.scroll {
 		overflow-x: auto;
@@ -173,6 +164,12 @@
 		text-align: left;
 		vertical-align: top;
 		border-bottom: 1px solid var(--line);
+	}
+	/* On a phone the table slides: what a prop does keeps a width to be read in, so its rows are not as tall as a column of single words */
+	@media (max-width: 719px) {
+		[data-api] td:nth-child(4) {
+			min-width: 240px;
+		}
 	}
 	th {
 		font-weight: 500;

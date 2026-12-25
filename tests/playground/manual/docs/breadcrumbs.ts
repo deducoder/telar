@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Breadcrumbs: where a page is in the product, on a wide screen. The canvas does not draw it, so this is its source. */
 export const docs: Docs = {
-	import: "import Breadcrumbs from 'telar/components/Breadcrumbs.svelte';",
 	sections: [
 		{
 			id: "route",
 			level: 2,
 			title: "Route",
+			components: ["Breadcrumbs"],
 			blocks: [
 				{ type: 'text', text: "Arriba del título de una página, en una pantalla ancha. El producto da todos los niveles (<code>items</code>), cada uno con su nombre (<code>label</code>) y su enlace (<code>href</code>); el último es la página actual. Telar muestra los últimos cuatro. Al subir, el nivel que había salido regresa." },
 				{ type: 'demo', id: "route", piece: "Breadcrumbs", caption: "Entra a un nivel con el botón y sube con la ruta. En un teléfono la ruta no sale: la cabecera ya trae su flecha para regresar." },

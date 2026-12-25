@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 04c Disclosure: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Disclosure from 'telar/components/Disclosure.svelte';",
 	sections: [
 		{
 			id: "disclosure",
 			level: 2,
 			title: "Disclosure",
+			components: ["Disclosure"],
 			blocks: [
 				{ type: 'text', text: "El título de la sección es el botón: título en sans 500, el conteo en muted y el chevron plain a la derecha. Teléfonos a tamaño real (360 × 760), con la barra de pestañas." },
 			]

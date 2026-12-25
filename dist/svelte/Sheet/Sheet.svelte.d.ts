@@ -3,9 +3,15 @@ import { type Snippet } from 'svelte';
 interface Props {
     open?: boolean;
     size?: 'half' | 'full';
-    title: string;
+    /** What a screen reader calls it. It is not drawn. Without it, the title. */
+    label?: string;
+    /** Over the content, always in sight, in place of the head that Telar draws. It is dragged as that one. */
+    header?: Snippet;
+    /** Under the content, always in sight; the keyboard of a phone covers it. */
+    footer?: Snippet;
+    title?: string;
     subtitle?: string;
-    closeLabel: string;
+    closeLabel?: string;
     /** The name of the back arrow of a section. */
     backLabel?: string;
     /** One more screen of the sheet that is open. A sheet written in the content of another is one by default. */
@@ -17,6 +23,8 @@ interface Props {
     discardMessage?: string;
     discardLabel?: string;
     keepLabel?: string;
+    /** Before the person closes it or goes back from a section, with how: Escape, a tap out of it, a pull down, or the close or the arrow that Telar draws; `false` keeps it open. A tap out or a pull down asks each section that is open too, the one on top first. It does not hear what the product closes. */
+    beforeclose?: (by: 'escape' | 'veil' | 'drag' | 'close') => boolean | void;
     onclose?: () => void;
     /** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
     doneLabel?: string;
@@ -41,10 +49,25 @@ interface Props {
     internalHeadStatus?: Snippet;
     /** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
     internalDetail?: boolean;
-    /** The lower zone: the actions over the whole of what the sheet shows, as deleting it. The last of the content, it scrolls with it. */
-    actions?: Snippet;
+    /** @internal Only for Choice, OneChoice, MultiChoice and Upload, whose check is of Telar: the product that uses them is not told that the check leaves. Not public API. */
+    internalHead?: boolean;
+    /** What scrolls when it does not fit. */
     children: Snippet;
 }
-declare const Sheet: import("svelte").Component<Props, {}, "open" | "size">;
+/** What only the head that Telar draws has: next to one of the product it would be ignored, so it is not taken. */
+type Drawn = 'title' | 'closeLabel' | 'subtitle' | 'doneLabel' | 'doneName' | 'doneDisabled' | 'onsubmit' | 'formaction' | 'formmethod' | 'headAction' | 'dirty' | 'discardTitle' | 'discardMessage' | 'discardLabel' | 'keepLabel';
+/** A sheet has the head of the product and a name, or the title and the close that Telar draws. */
+type Kind = ({
+    header: Snippet;
+    label: string;
+} & {
+    [Name in Drawn]?: undefined;
+}) | {
+    header?: undefined;
+    title: string;
+    closeLabel: string;
+};
+type $$ComponentProps = Props & Kind;
+declare const Sheet: import("svelte").Component<$$ComponentProps, {}, "open" | "size">;
 type Sheet = ReturnType<typeof Sheet>;
 export default Sheet;

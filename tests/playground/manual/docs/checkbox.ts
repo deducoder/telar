@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Checkbox: to accept one thing in a form. The canvas draws the check inside its board of selection; here the component has its own page. */
 export const docs: Docs = {
-	import: "import Checkbox from 'telar/components/Checkbox.svelte';",
 	sections: [
 		{
 			id: "checkbox",
 			level: 2,
 			title: "Checkbox",
+			components: ["Checkbox"],
 			blocks: [
 				{ type: 'text', text: "Una casilla con su nombre al lado; toda la línea se toca. Puede llevar una segunda línea (<code>detail</code>), que dice qué hace o por qué no se puede tocar." },
 				{ type: 'demo', id: "checkbox", piece: "Checkbox" },

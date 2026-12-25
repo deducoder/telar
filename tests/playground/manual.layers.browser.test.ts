@@ -107,7 +107,7 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
 				const demo = await openLayer(page.raw, 'delete');
-				const remove = demo.locator('.t-sheet .body .t-sheet-actions > .t-btn--danger');
+				const remove = demo.locator('.t-sheet .body .t-btn--danger');
 				expect(await remove.isEnabled()).toBe(true);
 				// It is asked over the sheet: Cancel leaves the sheet as it was, and only the other answer ends it
 				const asked = page.raw.locator('.t-dialog:not([popover]):not([data-demo] .t-dialog)');
@@ -119,8 +119,8 @@ for (const theme of behaviorThemes) {
 				await asked.locator('.t-decide > .t-btn--destructive').click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
 				const off = await openLayer(page.raw, 'delete-disabled');
-				expect(await off.locator('.t-sheet-actions > .t-btn-reason > .t-btn--danger').isDisabled()).toBe(true);
-				expect(await off.locator('.t-sheet-actions > .t-btn-reason > .t-help').textContent()).toContain('Muévelos');
+				expect(await off.locator('.t-sheet .body .t-btn-reason > .t-btn--danger').isDisabled()).toBe(true);
+				expect(await off.locator('.t-sheet .body .t-btn-reason > .t-help').textContent()).toContain('Muévelos');
 				await page.raw.keyboard.press('Escape');
 				await off.locator('.t-sheet').waitFor({ state: 'detached' });
 				expect(await page.raw.locator('[data-demo="delete-confirm"] .t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');
@@ -169,8 +169,6 @@ for (const theme of behaviorThemes) {
 
 			it(`draws nothing over a dialog, an action sheet or a palette at ${width}`, async () => {
 				for (const [doc, id] of [['dialog', 'dialog'], ['menus-and-dialogs', 'action-sheet'], ['command-palette', 'palette']]) {
-					// On desktop an action sheet is a menu, with no veil
-					if (width === 1280 && id === 'action-sheet') continue;
 					const page = await openManual(`components/${doc}`, { width, height: 750, touch: width === 390, theme });
 					try {
 						await openLayer(page.raw, id);
@@ -183,11 +181,11 @@ for (const theme of behaviorThemes) {
 		}
 
 		it('shows every option of the menu an example opens on desktop', async () => {
-			const page = await openManual('components/menus-and-dialogs', { width: 1280, height: 750, theme });
+			const page = await openManual('components/navigation', { width: 1280, height: 750, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="action-sheet"]');
+				const demo = page.raw.locator('[data-demo="header-open"]');
 				await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-				await demo.locator('[data-stage] button').first().click();
+				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 				const menu = demo.locator('.t-menu-wrap:not(.is-closed) > .t-menu');
 				await menu.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(600);
@@ -195,7 +193,7 @@ for (const theme of behaviorThemes) {
 					const box = item.getBoundingClientRect();
 					return [item.textContent!.trim(), item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))];
 				}));
-				expect(options).toEqual([['Editar', true], ['Duplicar', true], ['Compartir', true], ['Eliminar', true]]);
+				expect(options).toEqual([['Pausar solicitudes', true], ['Horario de atención', true], ['Ajustes de solicitudes', true]]);
 			} finally {
 				await page.close();
 			}

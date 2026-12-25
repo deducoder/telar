@@ -316,7 +316,7 @@
 {/snippet}
 
 {#if framing && crop}
-	<Sheet bind:open={sheet} size="full" busy={cutting} title={crop.title} closeLabel={crop.closeLabel} doneLabel={crop.doneLabel} doneDisabled={!frameReady} onsubmit={confirm} onclose={unframe}>
+	<Sheet bind:open={sheet} size="full" busy={cutting} title={crop.title} closeLabel={crop.closeLabel} doneLabel={crop.doneLabel} internalHead doneDisabled={!frameReady} onsubmit={confirm} onclose={unframe}>
 		<CropFrame bind:this={frame} bind:ready={frameReady} file={framing} label={crop.frameLabel} zoomInLabel={crop.zoomInLabel} zoomOutLabel={crop.zoomOutLabel} onerror={unfit} />
 	</Sheet>
 {/if}

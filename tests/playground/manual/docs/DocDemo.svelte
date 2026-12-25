@@ -5,19 +5,14 @@
 	import { copyText } from '../../../../components/shared/clipboard';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import { stayInPlace } from '../place';
-	import { icons } from '../../icons';
-	import { REPOSITORY } from '../install';
-	import { version } from '../pages';
 
 	/** An example of a page of components: its stage, its caption and, under it, the bar with its code. */
-	let { id, path, demo, caption, screen, flush }: { id: string; path: string; demo: { component: Component; source: () => Promise<string> }; caption?: string; screen?: number; flush?: boolean } = $props();
+	let { id, demo, caption, screen, flush }: { id: string; demo: { component: Component; source: () => Promise<string> }; caption?: string; screen?: number; flush?: boolean } = $props();
 
 	const uid = $props.id();
 	const Demo = $derived(demo.component);
 	const narrow = new MediaQuery('max-width: 719px');
 	let source = $state<string>();
-	// The file of the example in the repository, at the tag of the version the manual shows: its folder is the board of the page
-	const onGitHub = $derived(`${REPOSITORY}/blob/v${version}/tests/playground/manual/docs/${path.split('/').pop()}/${id}.svelte`);
 	const file = $derived(`${id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`);
 	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, file));
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
@@ -86,9 +81,6 @@
 		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={() => turn++}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
 		</button>
-		<a class="t-iconbtn t-iconbtn--plain" href={onGitHub} target="_blank" rel="noopener" aria-label="Ver en GitHub">
-			<svg class="t-ico" viewBox="0 0 16 16" aria-hidden="true"><path d={icons.github} /></svg>
-		</a>
 	</div>
 	<div id="{uid}-code" data-code hidden={!open}>
 		{#if open && example}

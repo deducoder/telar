@@ -2,6 +2,8 @@
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import { escapes, opens } from '../shared/over-layer';
+	import { boxesOf, outOf, raise, scaleOf, settle, wholeIn } from '../shared/top-layer';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'aria-label'> {
 		/** The name of the button: its `aria-label` and the text of its tooltip. */
@@ -23,6 +25,8 @@
 	let open = $state(false);
 	let side = $state<'start' | 'end' | undefined>();
 	let below = $state(false);
+	// Where it is from the window, once it is over a box that holds it and would cut it
+	let over = $state<{ left: number; top: number }>();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function later(ms: number, action: () => void) {
@@ -30,20 +34,45 @@
 		timer = setTimeout(action, ms);
 	}
 
+	/** Next to its button, on the side where it stays in the window: which side that is, and where from the window. */
+	function place(button: HTMLElement, tip: HTMLElement) {
+		const anchor = button.getBoundingClientRect();
+		const { width, height } = tip.getBoundingClientRect();
+		const middle = (anchor.left + anchor.right) / 2;
+		const side: 'start' | 'end' | undefined = middle - width / 2 < 0 ? 'start' : middle + width / 2 > window.innerWidth ? 'end' : undefined;
+		const by = scaleOf(tip);
+		const gap = GAP * by;
+		const below = anchor.top - gap - height < 0;
+		const left = side === 'start' ? anchor.left : side === 'end' ? anchor.right - width : middle - width / 2;
+		const top = below ? anchor.bottom + gap : anchor.top - gap - height;
+		// `over` is the same place as its style writes it once it is over its box
+		return { side, below, left, top, right: left + width, bottom: top + height, over: { left: left / by, top: top / by } };
+	}
+
+	/** In the same place, but over the box that cuts it, or could once it scrolls. */
+	function lift(button: HTMLElement, tip: HTMLElement) {
+		const at = place(button, tip);
+		const boxes = boxesOf(button);
+		if ((boxes.scrolls || !wholeIn(at, boxes)) && raise(tip)) over = place(button, tip).over;
+		return at;
+	}
+
 	function show() {
 		clearTimeout(timer);
 		if (button && tip) {
-			const anchor = button.getBoundingClientRect();
-			const box = tip.getBoundingClientRect();
-			const middle = (anchor.left + anchor.right) / 2;
-			side = middle - box.width / 2 < 0 ? 'start' : middle + box.width / 2 > window.innerWidth ? 'end' : undefined;
-			below = anchor.top - GAP - box.height < 0;
+			if (!open) {
+				settle(tip);
+				over = undefined;
+			}
+			({ side, below } = lift(button, tip));
 		}
 		open = true;
 	}
 
 	function hide() {
 		clearTimeout(timer);
+		// Over a layer that is leaving, which draws nothing in it again from its state: the tip is told here to leave too
+		if (over && button?.closest('[inert]')) Object.assign(tip!.style, { opacity: '0', visibility: 'hidden', transition: '', pointerEvents: 'none' });
 		open = false;
 	}
 
@@ -59,10 +88,35 @@
 	}
 
 	$effect(() => {
-		if (!open) return;
-		const onkey = (event: KeyboardEvent) => event.key === 'Escape' && hide();
+		if (!open || !button) return;
+		const piece = button;
+		// The layer that holds it hears the same key, before or after: it closes only the tooltip
+		const onkey = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return;
+			escapes(event, piece);
+			hide();
+		};
+		const closed = opens({ piece, close: hide, pressed: false });
 		document.addEventListener('keydown', onkey);
-		return () => document.removeEventListener('keydown', onkey);
+		return () => {
+			closed();
+			document.removeEventListener('keydown', onkey);
+		};
+	});
+
+	// Over its box, it does not move with its button: it is looked at in every frame while it is open, and goes when its button does. One
+	// shown by the focus as its layer arrives was placed before the layer was, so it is looked at too until a box cuts it
+	$effect(() => {
+		if (!open) return;
+		let frame = requestAnimationFrame(function look() {
+			if (!button || !tip) return;
+			if (over && (button.closest('[inert]') || outOf(button.getBoundingClientRect(), boxesOf(button)))) return hide();
+			const was = over;
+			const now = (was ? place(button, tip) : lift(button, tip)).over;
+			if (was && (now.left !== was.left || now.top !== was.top)) over = now;
+			frame = requestAnimationFrame(look);
+		});
+		return () => cancelAnimationFrame(frame);
 	});
 
 	$effect(() => () => clearTimeout(timer));
@@ -116,8 +170,9 @@
 		style:visibility={open ? 'visible' : 'hidden'}
 		style:transition={open ? 'opacity var(--motion-fast) var(--ease-out)' : undefined}
 		style:pointer-events={open ? 'auto' : 'none'}
-		style:bottom={below ? 'auto' : undefined}
-		style:top={below ? `calc(100% + ${GAP}px)` : undefined}
+		style:left={over ? `${over.left}px` : undefined}
+		style:bottom={below || over ? 'auto' : undefined}
+		style:top={over ? `${over.top}px` : below ? `calc(100% + ${GAP}px)` : undefined}
 		onpointerenter={() => clearTimeout(timer)}
 		onpointerleave={() => later(LEAVE, hide)}
 	>

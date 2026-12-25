@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of TimePicker: the field for a single time. The canvas does not draw it; here it has its own page. */
 export const docs: Docs = {
-	import: "import TimePicker from 'telar/components/TimePicker.svelte';",
 	sections: [
 		{
 			id: "time-picker",
 			level: 2,
 			title: "TimePicker",
+			components: ["TimePicker"],
 			blocks: [
 				{ type: 'text', text: "Un campo que se toca y abre dos columnas, hora y minuto. Se deslizan con el dedo o con la rueda del mouse, y lo que queda en la banda del centro es lo elegido: el campo cambia al mismo tiempo. Un número que se toca va al centro. En una tableta o una computadora el panel aparece encima del contenido, a 8 del campo y con su mismo ancho. En un teléfono se abre el reloj del dispositivo, que la persona ya conoce." },
 				{ type: 'demo', id: "time-picker", piece: "TimePicker" },

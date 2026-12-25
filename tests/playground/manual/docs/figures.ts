@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Figures: a few numbers with their names. The canvas draws them only inside the overview card; here they have their own page. */
 export const docs: Docs = {
-	import: "import Figures from 'telar/components/Figures.svelte';",
 	sections: [
 		{
 			id: "figures",
 			level: 2,
 			title: "Figures",
+			components: ["Figures"],
 			blocks: [
 				{ type: 'text', text: "Cada cifra lleva su nombre arriba y su valor abajo (<code>items</code>). Hasta tres van en una línea; cuatro van de dos en dos hasta que caben en una. No hay que decir cuántas columnas: se acomodan por el ancho de su lugar." },
 				{ type: 'demo', id: "figures", piece: "Figures", caption: "Cambia cuántas son, alarga sus valores o muestra cómo cambiaron." },

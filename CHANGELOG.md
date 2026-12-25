@@ -12,6 +12,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- El paquete instalado trae este `CHANGELOG.md` y los README de `check`, `styles`, `testing` y `tokens`, los que enlaza su README.
+- Telar tiene licencia MIT: el paquete trae su archivo `LICENSE` y `package.json` la declara.
 - `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
 - `Notice` con `tone` `success` y `danger`, los mismos nombres de tono que un estado.
 - `Toast` con `tone` `success`, `danger` y `warning`. El de aviso es nuevo: dice que algo salió, pero hay que ponerle cuidado.
@@ -38,14 +40,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `t-stepper is-error` y `t-stepper is-ok`: el borde de un `Stepper` con error y el de uno que ya se comprobó.
 - `Button` con `disabled`, y con `disabledReason` si va a todo el ancho (`block`): la razón se lee debajo del botón y un lector de pantalla la oye junto con él.
 - `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
-- `Sheet` con `actions`: una zona baja para sus acciones, como Eliminar. Va al final del contenido, se desplaza con él y acepta varias.
 - `Dialog` con `id`, `formaction` y `formmethod`: escrito dentro de una hoja, confirmar envía sus campos a esa dirección sin revisarlos, también en una página sin JavaScript. El botón que pregunta lleva `popovertarget` con el mismo `id`.
 - `Dialog` con `header`, `children` y `footer`: una superficie con cabecera, contenido y pie libres, para armar una pregunta, una tarea o un detalle. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `label` es su nombre para un lector de pantalla y `role="alertdialog"` lo anuncia como alerta.
 - `Dialog` con `width`: su ancho en px, sin pasar de la ventana. Sin él mide 432, como siempre.
 - `Dialog` con `beforeclose`: avisa antes de que Escape (`escape`) o tocar fuera (`veil`) lo cierre; `false` lo deja abierto.
+- `Sheet` con `header`, `children` y `footer`: una superficie con cabecera, contenido y pie libres, para armar una tarea, una lista de acciones o un detalle. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido, la hoja se arrastra también desde su cabecera y el teclado del teléfono tapa el pie. En una ventana de 440 de alto o menos se abre completa, sin media altura. `label` es su nombre para un lector de pantalla. Sus secciones las aceptan igual.
+- `Sheet` con `beforeclose`: avisa antes de que la persona la cierre con Escape (`escape`), tocando fuera (`veil`), arrastrándola (`drag`) o con la X o la flecha de Telar (`close`); `false` la deja abierta con lo escrito.
 - `SidePanel` con `header`, `children` y `footer`: un panel con cabecera, contenido y pie libres, para armar un detalle en computadora. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `open` lo abre y lo cierra, y es el mismo panel a cualquier ancho: en tableta y teléfono el producto usa `Dialog` o `Sheet`.
 - `SidePanel` con `width`: su ancho en px. Sin él mide 400, y 360 en una ventana de menos de 1280, como siempre.
-- `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
 - `DatePicker` con `min`, `max` e `invalidText`: un día fuera de rango no se puede elegir, y si ya venía así se dice como error al salir del campo y detiene el envío de su formulario.
@@ -86,6 +88,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Instalar Telar ya no pide una llave: el repositorio es público.
+  - Antes: en CI se cargaba la deploy key de solo lectura, guardada en el secret `TELAR_DEPLOY_KEY`, antes de `npm ci`.
+  - Después: `npm install` y `npm ci` leen el repositorio sin llave, con la misma dirección `git+ssh` de siempre.
+  - Revisa: quita de tu workflow el paso que carga la llave (`webfactory/ssh-agent` o `ssh-add`) y borra el secret.
 - `t-sheet-sub`: el subtítulo de una hoja de detalle que no cabe en una línea ya no empieza la segunda con un punto suelto.
   - Antes: el estado quedaba arriba y el resto abajo, empezando con «·».
   - Después: el estado queda solo en su línea y el resto baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-sheet-sub-sep`, que `Sheet` y `SidePanel` ya escriben.
@@ -258,6 +264,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la pieza ponía los suyos en lugar de los del producto, que nunca se llamaban: `onpointerenter`, `onpointerleave`, `onpointerdown`, `onpointerup`, `onpointercancel`, `onfocus` y `onblur`.
   - Después: corren los dos, primero el de la pieza y luego el del producto, y la ayuda se muestra y se oculta como antes.
   - Revisa: un manejador de esos que ya le pasabas a `Tooltip` y no hacía nada; ahora corre.
+- `Menu` y `Tooltip` se ven enteros dentro de algo que se desplaza o que los cortaba, como el contenido de un `SidePanel` o la cabecera de un `Dialog`.
+  - Antes: se cortaban en la orilla de esa caja, y a veces la hacían crecer o desplazarse.
+  - Después: se dibujan encima de ella, junto a su botón, con `popover="manual"`. Al desplazar siguen a su botón y se cierran cuando deja de verse. Donde ya se veían enteros quedan en el mismo lugar. Un menú más alto que la ventana deja 16 arriba y abajo y se desplaza por dentro, también al girar el teléfono con el menú abierto.
+  - Revisa: un `overflow` o un `z-index` que hayas puesto para que un menú o una ayuda no se cortara; ya no hace falta. Una prueba tuya que los busque por su posición dentro de la caja puede cambiar.
 - `LazyImage` corre su `onload` y su `onerror` junto con los del producto.
   - Antes: un `onload` o un `onerror` del producto reemplazaba el de la pieza, y la imagen no salía de su estado de carga o no mostraba que falló.
   - Después: corren los dos, primero el de la pieza y luego el del producto.
@@ -338,6 +348,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la navegación se abría con un panel a la vista, y después ya no se plegaba con ninguno.
   - Después: sigue plegada mientras haya un panel abierto y vuelve a como estaba al cerrar el último.
   - Revisa: nada.
+- Todas las piezas con los colores forzados del sistema (`forced-colors`, el contraste alto de Windows).
+  - Antes: lo que se dibujaba solo con un fondo o una sombra desaparecía: no se veían un `Switch`, el avance de `Meter`, `Progress` y `Steps`, los colores de `t-swatch` ni la hora elegida en `TimePicker`, ni el marco de `Scanner` antes de la imagen de la cámara; una casilla marcada se veía sin marcar, y no se notaban la opción elegida, el error, la respuesta correcta ni el foco de varios campos y filas.
+  - Después: cada pieza conserva su forma con un borde, lo elegido y lo avanzado van con el color de selección del sistema, lo deshabilitado con su gris, un error con el borde más grueso, una respuesta correcta con el borde doble, y un ícono toma el color de su texto. Sin colores forzados nada cambia.
+  - Revisa: si tu CSS cambia el fondo de lo elegido en una pieza, mírala con colores forzados: ahí mandan los del sistema.
+- Lo que está abierto encima de un diálogo o de una hoja se cierra primero y solo.
+  - Antes: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto, tocar el velo cerraba también la capa. Lo mismo Escape con un `Tooltip` a la vista.
+  - Después: el primer toque o el primer Escape cierra solo lo de encima, sin llamar a `beforeclose`, y el siguiente cierra la capa.
+  - Revisa: si una prueba tuya cierra la capa con un solo toque o un solo Escape mientras hay algo abierto encima, ahora son dos.
 
 ### Breaking
 
@@ -423,8 +441,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tracker`: usa `Steps`; se quita en v0.16.0, con sus clases `t-tracker`, `t-tracker-t` y `t-tracker-r`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `OverviewCard`: usa `Card` y `Figures`; se quita en v0.16.0, con su clase `t-card--overview`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `SecondLanguageList`: usa `Field`; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
-- `SheetDelete`: usa `Sheet` con `actions`, `Button` y `Dialog`; se quita en v0.16.0. El botón lleva `block`, `variant="text"`, `danger` y `disabledReason`; la confirmación, `destructive` y, si elimina sin JavaScript, `formaction`. Mientras tanto se ve igual y avisa una vez en desarrollo.
-- `t-sheet-delete`: usa `t-sheet-actions t-btn-reason`, la primera en la zona baja de la hoja y la segunda, dentro de ella, en el botón que lleva su razón; se quita en v0.16.0. Mientras tanto se ve igual.
+- `SheetDelete`: usa `Sheet`, con un `Button` al final de su contenido, y `Dialog`; se quita en v0.16.0, con su clase `t-sheet-delete`. El botón lleva `block`, `variant="text"`, `danger` y `disabledReason`; la confirmación, `destructive` y, si elimina sin JavaScript, `formaction`. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `Scanner`: se quita en v0.16.0, con sus clases `t-scanner`, `t-scanner-top`, `t-scanner-mid`, `t-scanner-vf`, `t-scanner-hint` y `t-scanner-bot`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `StampCard`: se quita en v0.16.0, con sus clases `t-code--card`, `t-code-head`, `t-code-logo`, `t-stamps`, `t-stamp` y `t-stamp--gift`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo. También usa `t-code`, que se quita con `CodeDisplay`.
 - `WalletButton`: se quita en v0.16.0, con su clase `t-wallet`. Nada la reemplaza: cópiala a tu código antes de subir. Mientras tanto se ve igual y avisa una vez en desarrollo.
@@ -477,6 +494,21 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
 - `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
 - `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
+- `ActionSheet`: usa `Sheet`; se quita en v0.16.0, con `t-actsheet`. Monta la `Sheet` con tu botón y pon las acciones como filas en su contenido, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`; donde quieras un menú, como en una ventana ancha, usa `Menu`: tú eliges cuál montas. `HeadPill` se ve y funciona igual y no avisa. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Sheet.doneLabel`: usa `header`, `children` y `footer`, con tu formulario en el contenido y su botón en la cabecera o en el pie; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con el check se van los seis nombres que siguen.
+- `Sheet.doneName`: usa el `aria-label` de tu botón; se quita en v0.16.0.
+- `Sheet.doneDisabled`: usa el `disabled` de tu botón; se quita en v0.16.0.
+- `Sheet.onsubmit`: usa el `onsubmit` de tu formulario; se quita en v0.16.0.
+- `Sheet.formaction`: usa el `action` de tu formulario; se quita en v0.16.0.
+- `Sheet.formmethod`: usa el `method` de tu formulario, con `enctype="multipart/form-data"` si lleva una foto; se quita en v0.16.0.
+- `Sheet.internalHead`: no es API pública; se va con el check; se quita en v0.16.0.
+- `Sheet.headAction`: usa `header`, con tu botón en ella; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Sheet.subtitle`: usa `header`, con tu texto bajo el título; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `Sheet.dirty`: usa `beforeclose`, que con `false` deja la hoja abierta, y `Dialog` para preguntar; se quita en v0.16.0. Mientras tanto pregunta igual y avisa una vez en desarrollo.
+- `Sheet.discardTitle`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.discardMessage`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.discardLabel`: usa `Dialog`; se quita en v0.16.0.
+- `Sheet.keepLabel`: usa `Dialog`; se quita en v0.16.0.
 - `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. En desarrollo avisa una vez de cada forma que dibuja: el panel nombra las tres zonas; la hoja bajo 1024, `Sheet` para el teléfono y `Dialog` para la tableta; el diálogo centrado, `Dialog`. En producción no avisa. `telar-check` señala `title`.
 - `SidePanel.time`: usa `header`; se quita en v0.16.0.
 - `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.

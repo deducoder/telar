@@ -73,8 +73,17 @@ describe('README presents Telar by its origin', () => {
 describe('README is the short page of the repository', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
-	it('has only what Telar is, its name, how it is installed, used and upgraded, where a component is read and who may contribute', () => {
-		expect([...readme.matchAll(/^#{2,} (.+)$/gm)].map((found) => found[1])).toEqual(['What it is', 'Origin', 'Install', 'Use', 'Upgrade', 'Components', 'Contributing']);
+	it('has only what Telar is, its name, how it is installed, used and upgraded, where a component is read, who may contribute and its license', () => {
+		expect([...readme.matchAll(/^#{2,} (.+)$/gm)].map((found) => found[1])).toEqual(['What it is', 'Origin', 'Install', 'Use', 'Upgrade', 'Components', 'Contributing', 'License']);
+	});
+
+	it('presents Telar as a public library of components and never says it is private or asks for a key', () => {
+		expect(section(readme, 'What it is')).toContain('Es una librería pública de componentes: cualquiera la puede instalar y usar, sin pedir acceso.');
+		expect(readme).not.toMatch(/privad[oa]|deploy key|llave|TELAR_DEPLOY_KEY|ssh-agent/i);
+	});
+
+	it('names its license and links its file', () => {
+		expect(section(readme, 'License')).toMatch(/licencia MIT[^\n]*\]\(LICENSE\)/);
 	});
 
 	it('shows a component inside an element with the class telar, imported by its public path', () => {
@@ -97,34 +106,16 @@ describe('README is the short page of the repository', () => {
 describe('README says how a product installs and uses Telar', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const install = section(readme, 'Install');
-	const key = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Install with a key');
 	const usage = section(readme, 'Use');
 	const attributes = section(readFileSync(join(root, 'tokens/README.md'), 'utf8'), 'Accent, type pair and mode');
 
-	it('installs by Git tag with the read-only deploy key and its GitHub Actions secret', () => {
+	it('installs by Git tag, with the tag that is current', () => {
 		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
-		expect(key).toMatch(/deploy key de solo lectura/i);
-		expect(key).toMatch(/secret de GitHub Actions/i);
-		expect(key).toMatch(/TELAR_DEPLOY_KEY/);
-	});
-
-	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
 		expect(install).toContain('telar.git#v0.14.0');
-		expect(key).toMatch(/webfactory\/ssh-agent@/);
-		expect(key).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
-		const workflow = key.slice(key.indexOf('webfactory/ssh-agent@'));
-		expect(workflow.indexOf('ssh-private-key')).toBeLessThan(workflow.indexOf('npm ci'));
 	});
 
-	it('says how to load the key by hand with ssh-agent when the action is not used', () => {
-		expect(key).toMatch(/ssh-agent -s/);
-		expect(key).toMatch(/ssh-add/);
-		expect(key).toMatch(/github\.com/);
-	});
-
-	it('says the deploy key is read-only and one key reads the repository for every product', () => {
-		expect(key).toMatch(/solo lectura/i);
-		expect(key).toMatch(/llave privada/i);
+	it('asks for no key: no README of the repository or of a folder speaks of a deploy key or an SSH key', () => {
+		for (const path of readmes(root)) expect(readFileSync(join(root, path), 'utf8'), path).not.toMatch(/deploy key|TELAR_DEPLOY_KEY|llave (SSH|privada|pública)|ssh-agent/i);
 	});
 
 	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
@@ -198,8 +189,10 @@ describe('Each README names only what the repository has', () => {
 		const dir = scratchDir('readmes');
 		try {
 			mkdirSync(join(dir, 'check'));
+			// What a product installs is not of the repository
+			mkdirSync(join(dir, 'node_modules'));
 			writeFileSync(join(dir, 'check/README.md'), '## One heading\n');
-			writeFileSync(join(dir, 'README.md'), '[a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
+			writeFileSync(join(dir, 'README.md'), '`node_modules/telar/gone.js` [a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
 			expect(brokenLinks(dir, ['README.md'])).toEqual(['README.md: check/README.md#other', 'README.md: gone.md', 'README.md: https://github.com/deducoder/telar/blob/develop/gone.md']);
 			expect(missingPaths(dir, ['README.md'])).toEqual(['README.md: check/gone.js']);
 		} finally {
@@ -626,10 +619,14 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 		expect(pieces).not.toContain('está en el canvas de Telar');
 	});
 
-	it('names the pieces of the table that also have a component, which exists', () => {
-		expect(pieces).toContain('No tienen componente, salvo Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Public page header (`PubHead`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Meter (`Meter`) y Lower zone of a sheet (`Sheet`); de esas nueve, aquí van sus clases.');
-		expect(pieces).not.toContain('contenedores: no tienen componente');
-		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(['Button.svelte', 'AddButton.svelte', 'PubHead.svelte', 'Card.svelte', 'OverviewCard.svelte', 'Figures.svelte', 'Meter.svelte', 'Sheet.svelte']));
+	it('names the pieces of the table that also have a component, which exists, and counts them', () => {
+		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Public page header (`PubHead`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.';
+		expect(pieces).toContain(sentence);
+		const named = [...sentence.matchAll(/\(`(\w+)`\)/g)].map((found) => found[1]);
+		expect(named.length).toBe(19);
+		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(named.map((name) => `${name}.svelte`)));
+		const rows = pieces.split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|')[1].trim());
+		for (const piece of sentence.split(': ').slice(1).join(': ').split(' (`').slice(0, -1).map((part) => part.replace(/^.*`\)(, | y )/, ''))) expect(rows, piece).toContain(piece);
 	});
 
 	it('draws every class of the table in one of those places', () => {

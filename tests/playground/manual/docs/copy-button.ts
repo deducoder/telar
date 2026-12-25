@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of CopyButton: the one button that copies a text. The canvas does not draw it. */
 export const docs: Docs = {
-	import: "import CopyButton from 'telar/components/CopyButton.svelte';",
 	sections: [
 		{
 			id: "copy-button",
 			level: 2,
 			title: "Copy button",
+			components: ["CopyButton"],
 			blocks: [
 				{ type: 'text', text: "Tócalo y el texto (<code>value</code>) queda listo para pegarse. El ícono cambia por una palomita y el botón dice «Copiado» durante 2 segundos; un lector de pantalla también lo oye. Su ancho no cambia, así que no mueve lo que tiene al lado." },
 				{ type: 'demo', id: "copy-button", piece: "CopyButton", caption: "Toca uno y pega el texto en el campo de abajo." },
