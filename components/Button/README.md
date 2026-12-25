@@ -4,24 +4,40 @@ Botón del sistema en sus variantes, con un estado de ocupado mientras la acció
 
 Además acepta los atributos de `<button>`, menos `class`, `children`.
 
+## Import
+
+```js
+import Button from "telar/components/Button.svelte";
+```
+
+## Use
+
+Texto del producto: el `children`, `busyLabel` y `disabledReason`.
+
+Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`, `secondary`, `destructive` o `text`, según `variant`, y `block`, `small`). Si la espera de `busy` pasa de 300 ms, y solo entonces, lleva `is-busy` con el `t-spin` antes de la etiqueta y `aria-busy`; la etiqueta pasa a `busyLabel` (sin ella se queda la normal, nunca el spinner solo). Una espera más corta nunca lo muestra. Al volver `busy` a `false`, por éxito o por error, regresa de inmediato a su verbo. Conserva relleno, color y alto del reposo: no se atenúa. El `t-spin` da una vuelta en `--motion-spin` (800 ms) y el esqueleto `t-skel` late en `--motion-pulse` (1600 ms); con menos movimiento los dos quedan quietos, porque nada se repite.
+
+A todo el ancho (`block`), `disabledReason` dice por qué: va centrada debajo del botón, a 8 y de su ancho (`t-btn-reason`), y un lector de pantalla la lee junto con él. Un botón que no va a todo el ancho no lleva razón, tampoco los de un par de decisiones: se ignora y en desarrollo la consola lo avisa.
+
+Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado y, al mantenerlo, no abre el menú del navegador: ver [Held links](https://github.com/deducoder/telar#held-links).
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
 |---|---|---|---|
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | |
-| `danger` | `boolean` | `false` | el texto en el color de peligro; solo con `variant="text"`: el relleno es `destructive` |
+| `danger` | `boolean` | `false` | el texto en el color de peligro (`t-btn--danger`), como Eliminar al final de una hoja; solo con `variant="text"`: el relleno es `destructive` |
 | `block` | `boolean` | `false` | |
 | `small` | `boolean` | `false` | |
-| `busy` | `boolean` | `false` | |
-| `busyLabel` | `string` | | |
-| `disabled` | `boolean` | `false` | no responde; mientras espera al servidor va `busy`, que conserva el foco |
+| `busy` | `boolean` | `false` | con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable |
+| `busyLabel` | `string` | | el verbo en gerundio ("Guardando") |
+| `disabled` | `boolean` | `false` | el botón queda a la mitad y no responde; mientras espera al servidor va `busy`, que conserva el foco |
 | `disabledReason` | `string` | | por qué no se puede usar, debajo del botón; solo con `block` y `disabled` |
 
 ## Snippets
 
 | Snippet | |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; la etiqueta |
 
 ## Internal pieces
 

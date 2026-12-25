@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
-import { formProblems, listed, propDifferences } from './components-readme';
+import { formProblems, listed, propDifferences, told } from './components-readme';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -51,6 +51,15 @@ describe('the README of each component', () => {
 
 	it('lists the pieces it is made of: what it imports from components/, and no other', () => {
 		for (const name of names) expect(listed(readme(name), ['Internal pieces']).sort(), name).toEqual(pieces(read(name, `${name}.svelte`)));
+	});
+});
+
+describe('what the README of each component says', () => {
+	const said = (name: string) => told(readme(name));
+
+	it('Button: the spin and the skeleton take their times from tokens and stand still with less motion', () => {
+		expect(said('Button')).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
+		expect(said('Button')).not.toMatch(/pulsa en opacidad/);
 	});
 });
 

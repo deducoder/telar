@@ -932,14 +932,6 @@ describe('the Sortable entry', () => {
 	});
 });
 
-describe('the busy button entry', () => {
-	it('says the spin and the skeleton take their times from tokens and stand still with less motion', () => {
-		const text = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
-		expect(text).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
-		expect(text).not.toMatch(/pulsa en opacidad/);
-	});
-});
-
 describe('README says how a list of contents draws the name of a group and its pages', () => {
 	const text = readFileSync(join(root, 'README.md'), 'utf8');
 
