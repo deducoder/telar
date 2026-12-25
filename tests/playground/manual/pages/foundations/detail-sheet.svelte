@@ -26,7 +26,7 @@
 		<ul class="rules">
 			<li><b>Una pieza por tamaño.</b> El detalle de un elemento va en una <code>Sheet</code> en el teléfono, en un <code>Dialog</code> en tableta y en un <code>SidePanel</code> en computadora, con el mismo contenido y las mismas acciones.</li>
 			<li><b>Solo se lee.</b> La hoja de detalle no edita nada, así que no lleva check: cierra con la X, deslizando hacia abajo o con Escape.</li>
-			<li><b>Un botón a la derecha, cuando mucho.</b> A la derecha de la cabecera va a lo más un botón. El modo de vista (<code>open_in_full</code>) es del panel, en computadora.</li>
+			<li><b>Un botón a la derecha, cuando mucho.</b> A la derecha de la cabecera va a lo más un botón; en el teléfono, ninguno además de la X. El modo de vista (<code>open_in_full</code>) es del panel, en computadora.</li>
 			<li><b>El estado, en la cabeza.</b> El estado va bajo el título: primero en la línea de detalle y centrado con ella, con su símbolo y su nombre, en su tono y sin relleno. Nunca suelto arriba del contenido ni encima de las decisiones: la cabeza dice qué es y en qué va. Si la línea no cabe, el estado queda solo y lo demás baja, sin el punto.</li>
 			<li><b>El mismo aire arriba y abajo.</b> 24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones (<code>t-sheet--detail</code>): nunca más aire abajo que arriba, o el contenido se ve apilado arriba.</li>
 			<li><b>Sin menú propio.</b> Las opciones del elemento viven en el ⋮ de su tarjeta o fila; en escritorio el panel conserva su botón de opciones.</li>

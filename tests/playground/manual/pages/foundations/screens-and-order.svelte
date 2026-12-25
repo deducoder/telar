@@ -27,10 +27,10 @@
 	<section data-section="rows">
 		<h2>A row opens a sheet</h2>
 		<ul class="rules">
-			<li><b>Siempre una hoja.</b> Una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar.</li>
+			<li><b>Siempre una hoja.</b> En el teléfono, una fila siempre abre una hoja, nunca una página: la página es un lugar principal, y lo que se abre desde una fila es una tarea sobre ese lugar.</li>
 			<li><b>El detalle, según el tamaño.</b> El detalle de un elemento va en hoja en el teléfono, en diálogo en tableta y en panel lateral en computadora.</li>
 			<li><b>Hasta tres secciones.</b> Lo que sigue dentro de la hoja son secciones, hasta tres niveles debajo de la hoja, con una confirmación encima si hace falta. Una cuarta sección no se abre: las tres siguen como estaban.</li>
-			<li><b>Lo que abre su propia sección.</b> Recortar una foto o elegir de una lista de más de seis opciones abre su propia sección, así que va en la hoja o, a lo más, en su segunda sección.</li>
+			<li><b>Lo que abre su propia sección.</b> Lo que abre su propia sección, como recortar una foto o elegir de una lista de más de seis opciones, va en la hoja o, a lo más, en su segunda sección.</li>
 			<li><b>Cómo se sale de cada una.</b> La hoja lleva su X. Cada sección lleva su flecha, y su subtítulo dice de dónde viene. Todas tienen la altura de la hoja.</li>
 		</ul>
 	</section>
@@ -66,7 +66,7 @@
 			<li><b>Terciaria.</b> Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.</li>
 			<li><b>De ícono, en la cabecera.</b> Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.</li>
 			<li><b>De ícono, en una tarjeta.</b> Una: los ajustes de la cosa misma (tarjeta de resumen).</li>
-			<li><b>En una hoja con decisiones.</b> Una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.</li>
+			<li><b>En una hoja con decisiones.</b> Por ejemplo, una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.</li>
 			<li><b>Juntos, iguales.</b> Botones juntos siempre miden lo mismo.</li>
 		</ul>
 	</section>
