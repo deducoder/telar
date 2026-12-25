@@ -1164,7 +1164,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - Un control que es un enlace ya no abre el menú del navegador al mantenerlo presionado.
   - Antes: mantener presionado un botón o una pestaña con `href` abría el menú del navegador y, en el iPhone, una vista previa.
-  - Después: los controles de la app que son enlaces no lo abren al tacto, y en Chrome y Safari tampoco se arrastran con el ratón. Los enlaces de texto, las filas y tarjetas de un elemento y las filas anchas lo conservan, y el clic derecho de una computadora sigue funcionando. La lista completa está en «Held links» del README.
+  - Después: los controles de la app que son enlaces no lo abren al tacto, y en Chrome y Safari tampoco se arrastran con el ratón. Los enlaces de texto, las filas y tarjetas de un elemento y las filas anchas lo conservan, y el clic derecho de una computadora sigue funcionando. La lista completa está en «Held links» de `styles/README.md`.
   - Revisa: si en alguno de esos controles se debe poder copiar o abrir aparte el enlace, ponle `data-hold="menu"` o el prop `hold`. Si usas solo las clases, carga `telar/hold.js` para Chrome en Android.
 - La fila de resumen de un `MultiChoice` con más de seis opciones es un botón.
   - Antes: era un enlace `a.t-dl-row` con `href="#"` y `role="button"`.

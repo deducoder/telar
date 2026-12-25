@@ -18,7 +18,7 @@ Pinta el mismo marcado que el uso solo con clases (`t-btn` más `t-btn--primary`
 
 A todo el ancho (`block`), `disabledReason` dice por qué: va centrada debajo del botón, a 8 y de su ancho (`t-btn-reason`), y un lector de pantalla la lee junto con él. Un botón que no va a todo el ancho no lleva razón, tampoco los de un par de decisiones: se ignora y en desarrollo la consola lo avisa.
 
-Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado y, al mantenerlo, no abre el menú del navegador: ver [Held links](https://github.com/deducoder/telar#held-links).
+Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) solo muestra su presionado y, al mantenerlo, no abre el menú del navegador: ver [Held links](https://github.com/deducoder/telar/blob/develop/styles/README.md#held-links).
 
 ## Props
 
