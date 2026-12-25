@@ -234,6 +234,20 @@
 	.narrow .main :global([data-api] h4) {
 		scroll-margin-top: 136px;
 	}
+	/* The address of an example leaves it whole under those two bars too, and the one of a state leaves its pill 13 further down, where its strip puts it.
+	   As the props, they do not wait for the bar of "En esta página", which is drawn after the address of the page is looked for */
+	.main :global([data-demo]) {
+		scroll-margin-top: 144px;
+	}
+	.main :global([data-states] .t-pill) {
+		scroll-margin-top: 157px;
+	}
+	.narrow .main :global([data-demo]) {
+		scroll-margin-top: 136px;
+	}
+	.narrow .main :global([data-states] .t-pill) {
+		scroll-margin-top: 149px;
+	}
 	/* The bar stays right under the top bar while the page goes by, so it always says where the person is */
 	.tocrow {
 		position: sticky;

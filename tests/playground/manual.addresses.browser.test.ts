@@ -148,3 +148,26 @@ describe('the address of the motion family that was called Ya está', () => {
 		}, 90000);
 	}
 });
+
+describe('the addresses of the examples that the Summary bar drew apart', () => {
+	it.each([['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const)('open the example that gathers its states, whole under the bars and in the state each one drew, also from a screen of their own, on %s', async (_, size) => {
+		const page = await openManual('start', { ...size, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			for (const [old, pill] of [['summary-bar', 'Normal'], ['summary-bar-2', 'Normal'], ['summary-bar-3', 'Normal'], ['summary-bar-4', 'En computadora']])
+				for (const address of [`?doc=components/navigation#demo-${old}`, ...(old === 'summary-bar' ? [] : [`?screen=components/navigation/${old}`])]) {
+					await page.raw.goto('about:blank');
+					await page.raw.goto(new URL(address, home).href);
+					const demo = page.raw.locator('[data-demo="summary-bar-states"]');
+					await demo.locator('[data-states] [aria-pressed="true"]', { hasText: pill }).waitFor();
+					await expect.poll(() => demo.evaluate((node) => {
+						const bars = [...document.querySelectorAll('.t-topbar, .tocrow')].map((bar) => bar.getBoundingClientRect()).filter((bar) => bar.height);
+						const { top, bottom } = node.getBoundingClientRect();
+						return top >= Math.max(...bars.map((bar) => bar.bottom)) && bottom <= innerHeight;
+					}), { message: address }).toBe(true);
+				}
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});

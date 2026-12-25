@@ -61,13 +61,13 @@ export const docs: Docs = {
 			components: ["SummaryBar"],
 			blocks: [
 				{ type: 'text', text: "Resume una selección en curso sobre una lista y lleva al siguiente paso. Flota en nivel 2, como la tab bar: cuenta y total a la izquierda, un solo botón primario a la derecha. Solo aparece cuando hay algo elegido." },
-				{ type: 'demo', id: "summary-bar", piece: "PageHead" },
+				{ type: 'states', id: "summary-bar-states", piece: "SummaryBar", states: [
+					{ id: "summary-bar", name: "Normal", text: "Cuenta arriba, total abajo en cifras tabulares; un verbo a la derecha." },
+					{ id: "summary-bar-disabled", name: "Deshabilitada", text: "El resumen se queda; la línea pequeña dice por qué no se puede seguir." },
+					{ id: "summary-bar-large-figures", name: "Cifras grandes", text: "Solo número y unidad, nunca nombres: así cabe sin cortarse y el botón no se encoge." },
+					{ id: "summary-bar-desktop", name: "En computadora", text: "Centrada, máximo 560 de ancho y 24 sobre el borde inferior." },
+				] },
 				{ type: 'text', text: "Con tab bar, la barra de resumen va 16 arriba de ella. Las dos flotan; dentro de una pantalla de pestaña (Tab screen) el marco reserva el espacio y el último elemento se detiene 24 arriba de la barra de resumen." },
-				{ type: 'demo', id: "summary-bar-2", piece: "PageHead" },
-				{ type: 'text', text: "Estados." },
-				{ type: 'demo', id: "summary-bar-3", piece: "PageHead" },
-				{ type: 'text', text: "Desktop: centrada, máximo 560 de ancho y 24 sobre el borde inferior." },
-				{ type: 'demo', id: "summary-bar-4", piece: "PageHead" },
 			]
 		},
 		{

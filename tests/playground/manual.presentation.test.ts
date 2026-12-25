@@ -6,6 +6,7 @@ import { listed } from '../guard/components-readme';
 import { apiOf } from './manual/api';
 import { examplesOf } from './drawn';
 import type { Docs } from './manual/docs/types';
+import { renamedSections } from './manual/routes';
 
 const pages = Object.entries(import.meta.glob<Docs>('./manual/docs/*.ts', { eager: true, import: 'docs' }))
 	.filter(([, docs]) => docs)
@@ -86,17 +87,48 @@ describe('the examples of the pages of components', () => {
 		}
 	});
 
+	it('that moved into the one that gathers its states have an address that leads there', () => {
+		const led = Object.entries(renamedSections).flatMap(([path, moved]) => Object.entries(moved).flatMap(([old, now]) => (now.startsWith('#demo-') ? [{ name: path.replace(/^components\//, ''), old, now }] : [])));
+		expect(led.length).toBeGreaterThan(0);
+		for (const { name, old, now } of led) {
+			const blocks = pages.find((page) => page.name === name)!.docs.sections.flatMap((section) => section.blocks);
+			const ids = blocks.flatMap((block) => (block.type === 'states' ? [block.id, ...examplesOf(block)] : examplesOf(block)));
+			expect(ids, old).toContain(now.replace('#demo-', ''));
+			expect(ids, old).not.toContain(old.replace(/^#(demo-)?/, ''));
+		}
+	});
+
+	it('gather the states of one screen in a single example, with their pills in this order, and draw none of them apart', () => {
+		const blocks = pages.flatMap(({ name, docs }) => docs.sections.flatMap((section) => section.blocks.map((block) => ({ name, block }))));
+		const gathered = blocks.flatMap(({ name, block }) => (block.type === 'states' ? [[`${name}/${block.id}`, block.states.map((one) => one.name)]] : []));
+		expect(Object.fromEntries(gathered)).toEqual({
+			'buttons/bottom-action-states': ['Normal', 'Quieta', 'Esperando', 'Deshabilitada'],
+			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
+			'inputs/editable-list-states': ['Con filas', 'Con error', 'Sin filas'],
+			'navigation/summary-bar-states': ['Normal', 'Deshabilitada', 'Cifras grandes', 'En computadora'],
+			'photo-cards/position-dots-states': ['Primera', 'Última'],
+			'sheets/save-photo-states': ['Lista', 'Guardando', 'Rechazada'],
+			'sheets/delete-states': ['Se puede', 'No se puede'],
+			'tab-screen/tab-screen-states': ['Al desplazar', 'Con resumen', 'Al final']
+		});
+		// Nor does a section draw the same example twice
+		for (const { name, docs } of pages) for (const section of docs.sections) {
+			const drawn = section.blocks.flatMap(examplesOf).map((id) => sources[`./manual/docs/${name}/${id}.svelte`]);
+			expect(new Set(drawn).size, `${name}#${section.id}`).toBe(drawn.length);
+		}
+	});
+
 	it('draw their piece open when all they have is the button that opens it', () => {
 		const opened = pages.flatMap(({ name, docs }) =>
 			docs.sections.flatMap((section) => section.blocks).flatMap((block) =>
 				block.type !== 'demo' && block.type !== 'states' ? [] : examplesOf(block).flatMap((id) => {
 					const markup = sources[`./manual/docs/${name}/${id}.svelte`].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
-					return /<(Sheet|Dialog|CommandPalette)\b[^>]*bind:open/.test(markup) ? [{ at: `${name}/${id}`, drawn: block.drawn !== undefined }] : [];
+					return /<Menu\b|<(Sheet|Dialog|CommandPalette)\b[^>]*bind:open/.test(markup) ? [{ at: `${name}/${id}`, drawn: block.drawn !== undefined }] : [];
 				})
 			)
 		);
 		expect(opened.length).toBeGreaterThan(15);
-		// The options of a page live in its header, which is what the example shows: they open over the page
-		expect(opened.filter((one) => !one.drawn).map((one) => one.at)).toEqual(['navigation/header-open']);
+		// These show something of their own, with a menu in it: a header, a card, or what is removed from a list
+		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['lists/removed-place', 'navigation/header-open', 'surfaces/card', 'surfaces/card-with-actions']);
 	});
 });
