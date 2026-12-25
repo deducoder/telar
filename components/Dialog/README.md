@@ -121,7 +121,7 @@ No son API pública.
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa, el velo y el foco
 - `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
-- `keep-place`: conserva lo que la persona leía, y el campo donde está, cuando la ventana baja o recupera su alto
+- `shared/keep-place`: conserva lo que la persona leía, y el campo donde está, cuando la ventana baja o recupera su alto
 - `shared/deprecated`: avisa en desarrollo que la forma de pregunta se quita
 
 ## Tests

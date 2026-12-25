@@ -74,3 +74,34 @@ describe('a SidePanel with zones in a window with room', () => {
 		}
 	});
 });
+
+describe('a SidePanel with zones whose window gets low or gets room again', () => {
+	const ROOM = { width: 1024, height: 700 };
+	const BODY = '.t-sidepanel-body';
+	const resize = async (page: Page, height: number) => {
+		await page.raw.setViewportSize({ width: 1024, height });
+		await page.raw.waitForTimeout(150);
+	};
+	/** The line of text at the top of what scrolls. */
+	const line = (page: Page, query: string) =>
+		page.raw.evaluate((query) => {
+			const top = document.querySelector(query)!.getBoundingClientRect().top;
+			return [...document.querySelectorAll('.line')].findIndex((one) => one.getBoundingClientRect().bottom > top + 1);
+		}, query);
+
+	it('keeps the text the person was reading, there and back', async () => {
+		const page = await detail(ROOM, { lines: '60' });
+		try {
+			await page.raw.locator(BODY).evaluate((body) => (body.scrollTop = 24 * 20 + 8));
+			await page.raw.waitForTimeout(100);
+			const before = await line(page, BODY);
+			expect(before).toBeGreaterThan(15);
+			await resize(page, 400);
+			expect(await line(page, PANEL)).toBe(before);
+			await resize(page, 700);
+			expect(await line(page, BODY)).toBe(before);
+		} finally {
+			await page.close();
+		}
+	});
+});

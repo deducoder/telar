@@ -4,7 +4,7 @@
 	import Layer from '../Layer/Layer.svelte';
 	import { deprecated } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
-	import { keepPlace } from './keep-place';
+	import { keepPlace } from '../shared/keep-place';
 
 	interface Props {
 		open?: boolean;

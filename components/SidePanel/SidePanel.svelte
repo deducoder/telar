@@ -7,6 +7,7 @@
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { deprecated } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
+	import { keepPlace } from '../shared/keep-place';
 	import { count } from '../shared/desktop-state.svelte';
 
 	type Mode = 'panel' | 'dialog';
@@ -242,6 +243,7 @@
 				aria-label={content.scrolls ? label : undefined}
 				tabindex={content.scrolls ? 0 : undefined}
 				{@attach content.attach}
+				{@attach keepPlace}
 			>
 				{@render children()}
 			</div>
