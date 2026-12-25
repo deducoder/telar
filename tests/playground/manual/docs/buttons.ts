@@ -23,17 +23,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "how-many",
-			level: 2,
-			title: "How many",
-			blocks: [
-				{ type: 'text', text: "Cuántos botones de cada tipo lleva una pantalla u hoja, y para qué." },
-				{ type: 'table', head: ["Tipo", "Cuántos, por pantalla u hoja", "Para qué"], rows: [["Primaria", "Una, como máximo", "El siguiente paso. Si no hay uno claro, no hay primaria."], ["Secundaria", "Una, como máximo, y solo junto a la primaria", "La otra respuesta de la misma decisión: forman el par."], ["Terciaria", "Las que hagan falta, de dos en dos como máximo por fila", "Acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú."], ["De ícono, en la cabecera", "Una sola, o una pastilla de dos", "A la izquierda, lo de más valor; a la derecha, la alternativa."], ["De ícono, en una tarjeta", "Una", "Los ajustes de la cosa misma (tarjeta de resumen)."]] },
-				{ type: 'text', text: "Una hoja que la cumple: una primaria y una secundaria en sus decisiones, y un par de terciarias para actuar sobre el lugar. Botones juntos siempre miden lo mismo." },
-				{ type: 'demo', id: "how-many", piece: "Button", flush: true },
-			]
-		},
-		{
 			id: "states",
 			level: 2,
 			title: "States",
@@ -76,15 +65,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "create-in-the-header",
-			level: 2,
-			title: "Create in the header",
-			blocks: [
-				{ type: 'text', text: "Crear va en la cabecera de la pestaña, a la izquierda de la pastilla (<code>t-headpill</code>), o solo si no hay alternativa: en <code>TabScreen</code>, con <code>actions</code>." },
-				{ type: 'demo', id: "create-in-the-header", piece: "PageHead", caption: "Crear y buscar en la cabecera." },
-			]
-		},
-		{
 			id: "bottom-action",
 			level: 2,
 			title: "Bottom action",
@@ -109,7 +89,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Dos respuestas que pesan lo mismo cierran una hoja o una pantalla de flujo (<code>t-decide</code>): primero la otra respuesta, como secundaria con su contorno, y al final el siguiente paso, como primaria, o destructiva si quita algo. Van lado a lado en columnas iguales, a 8, mientras cada etiqueta con 16 de cada lado cabe en media fila; si alguna no cabe, se apilan a todo el ancho con el siguiente paso arriba. Lo decide lo que dice cada botón, no el ancho de la pantalla. Una sola respuesta ocupa toda la fila." },
 				{ type: 'demo', id: "decision-pair", piece: "Button" },
-				{ type: 'text', text: "En una hoja de detalle, el par cierra el contenido y se desplaza con él; nada queda fijo abajo." },
+				{ type: 'text', text: "En una hoja de detalle, el par cierra el contenido. El producto elige si se desplaza con él o se queda fijo en el pie." },
 				{ type: 'demo', id: "decision-pair-in-a-sheet", piece: "Button", screen: 420 },
 				{ type: 'text', text: "En una pantalla de flujo, el par va en la zona de abajo, en el lugar de la acción principal." },
 				{ type: 'demo', id: "decision-pair-in-a-flow", piece: "FlowScreen", flush: true },

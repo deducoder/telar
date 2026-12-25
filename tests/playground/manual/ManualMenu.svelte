@@ -15,7 +15,7 @@
 
 	type Section = keyof typeof families;
 	const link = (one: ManualPage) => ({ title: one.title, href: address(one.path, view) });
-	// Start on its own, then Foundations and Components, each with its pages under the label of their family
+	// Start on its own, then Components and Foundations, each with its pages under the label of their family
 	const items = $derived<ContentsItem[]>([
 		link(pages.find((one) => one.path === home)!),
 		...(Object.keys(families) as Section[]).map((section) => ({

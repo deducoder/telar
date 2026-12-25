@@ -45,14 +45,14 @@ async function press(page: FixturePage, place: Place, section: Section): Promise
 
 for (const place of ['phone', 'desktop'] as const) {
 	describe(`the folding sections of the menu of the manual on a ${place}`, () => {
-		it('says Foundations and Components with how many pages each has, and only the section of the page is open', async () => {
+		it('says Components and Foundations with how many pages each has, and only the section of the page is open', async () => {
 			for (const [path, open] of [['foundations/motion', 'Foundations'], ['components/selection', 'Components']] as const) {
 				const page = await openMenu(path, place);
 				try {
-					expect(await headers(page), path).toEqual([['Foundations 20', open === 'Foundations'], ['Components 44', open === 'Components']]);
+					expect(await headers(page), path).toEqual([['Components 43', open === 'Components'], ['Foundations 21', open === 'Foundations']]);
 					const links = await seen(page);
 					expect(links[0], path).toBe('Start');
-					expect(links.length, path).toBe(1 + (open === 'Foundations' ? 20 : 44));
+					expect(links.length, path).toBe(1 + (open === 'Foundations' ? 21 : 43));
 					expect(links, path).toContain(open === 'Foundations' ? 'Motion' : 'Selection');
 				} finally {
 					await page.close();
@@ -60,14 +60,14 @@ for (const place of ['phone', 'desktop'] as const) {
 			}
 		}, 60000);
 
-		it('has Foundations open on the page Start, with Start as a link above the sections', async () => {
+		it('has Components open on the page Start, with Start as a link above the sections', async () => {
 			const page = await openMenu('start', place);
 			try {
-				expect(await headers(page)).toEqual([['Foundations 20', true], ['Components 44', false]]);
+				expect(await headers(page)).toEqual([['Components 43', true], ['Foundations 21', false]]);
 				const start = page.raw.locator(`${menu} > a`).first();
 				expect(await start.textContent()).toBe('Start');
 				expect(await start.getAttribute('aria-current')).toBe('page');
-				expect((await start.boundingBox())!.y).toBeLessThan((await header(page, 'Foundations').boundingBox())!.y);
+				expect((await start.boundingBox())!.y).toBeLessThan((await header(page, 'Components').boundingBox())!.y);
 			} finally {
 				await page.close();
 			}
@@ -76,18 +76,18 @@ for (const place of ['phone', 'desktop'] as const) {
 		it('opens a closed section with a press and closes the other, and closes the open one with another press', async () => {
 			const page = await openMenu('start', place);
 			try {
-				await press(page, place, 'Components');
-				expect(await headers(page)).toEqual([['Foundations 20', false], ['Components 44', true]]);
-				let links = await seen(page);
-				expect(links).toContain('Buttons');
-				expect(links).not.toContain('Motion');
 				await press(page, place, 'Foundations');
-				expect(await headers(page)).toEqual([['Foundations 20', true], ['Components 44', false]]);
-				links = await seen(page);
+				expect(await headers(page)).toEqual([['Components 43', false], ['Foundations 21', true]]);
+				let links = await seen(page);
 				expect(links).toContain('Motion');
 				expect(links).not.toContain('Buttons');
-				await press(page, place, 'Foundations');
-				expect(await headers(page)).toEqual([['Foundations 20', false], ['Components 44', false]]);
+				await press(page, place, 'Components');
+				expect(await headers(page)).toEqual([['Components 43', true], ['Foundations 21', false]]);
+				links = await seen(page);
+				expect(links).toContain('Buttons');
+				expect(links).not.toContain('Motion');
+				await press(page, place, 'Components');
+				expect(await headers(page)).toEqual([['Components 43', false], ['Foundations 21', false]]);
 				expect(await seen(page)).toEqual(['Start']);
 			} finally {
 				await page.close();
@@ -105,7 +105,7 @@ describe('the sheet of the menu, opened again', () => {
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			await page.raw.locator('button[aria-label="Menú"]').tap();
 			await still(page);
-			expect(await headers(page)).toEqual([['Foundations 20', false], ['Components 44', true]]);
+			expect(await headers(page)).toEqual([['Components 43', true], ['Foundations 21', false]]);
 		} finally {
 			await page.close();
 		}
@@ -188,22 +188,22 @@ describe('the headers of the two sections, always in view', () => {
 	for (const theme of behaviorThemes) {
 		for (const { place, width, height, touch } of screens) {
 			it(`stay whole, with nothing over or beside them, at every place the menu is scrolled to, with either section open (${width}, ${theme})`, async () => {
-				for (const [path, open] of [['start', 'Foundations'], ['components/selection', 'Components']] as const) {
+				for (const [path, open] of [['start', 'Components'], ['foundations/radius', 'Foundations']] as const) {
 					const page = await openMenu(path, place, { width, height, touch, theme });
 					try {
 						const seen = await walk(page);
 						expect(seen.end, open).toBeGreaterThan(100);
 						expect(seen.wrong, open).toEqual([]);
-						// Foundations ends at the top of the box and never goes past it
+						// Components ends at the top of the box and never goes past it
 						expect(seen.last[0], open).toBeCloseTo(0, 0);
 						expect(Math.min(...seen.tops), open).toBeGreaterThanOrEqual(-0.5);
-						// Components never covers Foundations
+						// Foundations never covers Components
 						expect(Math.min(...seen.under), open).toBeGreaterThanOrEqual(-0.5);
-						if (open === 'Foundations') {
-							// Not reached yet, Components waits at the bottom of the box
+						if (open === 'Components') {
+							// Not reached yet, Foundations waits at the bottom of the box
 							expect(seen.first[2], open).toBeCloseTo(0, 0);
 						} else {
-							// Reached, it stays right under Foundations
+							// Reached, it stays right under Components
 							expect(seen.last[1], open).toBeCloseTo(0, 0);
 						}
 						const colors = await backgrounds(page);
@@ -256,8 +256,8 @@ for (const place of ['phone', 'desktop'] as const) {
 		it('does not leave behind a header the link that takes the focus', async () => {
 			const page = await openMenu('components/selection', place);
 			try {
-				// A link inside what scrolls but wholly behind a header: behind the two of the top, and behind Components at the bottom
-				for (const [section, label, behind] of [['Components', 'Lists', 'top'], ['Foundations', 'Desktop screens', 'bottom']] as const) {
+				// A link inside what scrolls but wholly behind a header: behind the two of the top, and behind Foundations at the bottom
+				for (const [section, label, behind] of [['Foundations', 'UI neutrals', 'top'], ['Components', 'Tabs', 'bottom']] as const) {
 					if ((await header(page, section).getAttribute('aria-expanded')) !== 'true') await press(page, place, section);
 					const link = page.raw.locator(`${menu} a`, { hasText: new RegExp(`^${label}$`) });
 					await link.evaluate((one, { menu, behind }) => {
@@ -289,14 +289,14 @@ describe('the open section of the menu, read', () => {
 			'# Color', 'Brand palette', 'UI neutrals', 'Color roles', 'Accent palette',
 			'# Tipografía', 'Typography', 'Type scale',
 			'# Forma y movimiento', 'Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses',
-			'# Pantallas y accesibilidad', 'Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens',
+			'# Pantallas y accesibilidad', 'Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens', 'Detail sheet',
 			'# Contrato', 'Public API', 'Changes', 'Testing', 'Migration'
 		],
 		Components: [
 			'# Acciones y entrada', 'Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs', 'Scanner',
 			'# Contenido', 'Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'QR code', 'Tracker compact', 'Figures', 'Meter',
 			'# Avisos', 'Toast', 'Feedback', 'Progress',
-			'# Superficies', 'Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Detail sheet', 'Disclosure', 'Command palette',
+			'# Superficies', 'Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette',
 			'# Navegación', 'Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page',
 			'# Estructura', 'Desktop', 'Footer'
 		]

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -19,53 +19,6 @@ describe('the Buttons page of the manual says when a button is 48 and when 40', 
 		const demo = readFileSync(file('sizes'), 'utf8');
 		expect(demo).toContain('48 de alto · la acción principal de una vista');
 		expect(demo).toContain('40 de alto · dentro de una tarjeta o de una sección');
-	});
-});
-
-describe('the Buttons page of the manual says how many buttons of each hierarchy a screen or sheet carries', () => {
-	it('has a section «How many» right after «Hierarchies»', () => {
-		const ids = docs.sections.map((one) => one.id);
-		expect(ids[ids.indexOf('hierarchies') + 1]).toBe('how-many');
-		expect(section('how-many')).toMatchObject({ level: 2, title: 'How many' });
-	});
-
-	it('tells, for each type, how many go in a screen or sheet and what for', () => {
-		const table = section('how-many')!.blocks.find((block) => block.type === 'table');
-		expect(table).toEqual({
-			type: 'table',
-			head: ['Tipo', 'Cuántos, por pantalla u hoja', 'Para qué'],
-			rows: [
-				['Primaria', 'Una, como máximo', 'El siguiente paso. Si no hay uno claro, no hay primaria.'],
-				['Secundaria', 'Una, como máximo, y solo junto a la primaria', 'La otra respuesta de la misma decisión: forman el par.'],
-				['Terciaria', 'Las que hagan falta, de dos en dos como máximo por fila', 'Acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.'],
-				['De ícono, en la cabecera', 'Una sola, o una pastilla de dos', 'A la izquierda, lo de más valor; a la derecha, la alternativa.'],
-				['De ícono, en una tarjeta', 'Una', 'Los ajustes de la cosa misma (tarjeta de resumen).']
-			]
-		});
-	});
-
-	it('says that without a clear next step there is no primary, and that more than two tertiaries together are a list of actions or a menu', () => {
-		const text = JSON.stringify(section('how-many')!.blocks);
-		expect(text).toContain('Si no hay uno claro, no hay primaria.');
-		expect(text).toContain('Con más de dos juntas, una lista de acciones o un menú.');
-	});
-});
-
-describe('the Buttons page of the manual shows a sheet that follows the rule of how many buttons', () => {
-	it('draws the sheet in the section «How many» and says that buttons shown together measure the same', () => {
-		const blocks = section('how-many')!.blocks;
-		expect(blocks.some((block) => block.type === 'demo' && block.id === 'how-many' && block.piece === 'Button')).toBe(true);
-		expect(JSON.stringify(blocks)).toContain('Botones juntos siempre miden lo mismo.');
-	});
-
-	it('carries one primary, one secondary and a pair of small tertiaries', () => {
-		expect(existsSync(file('how-many'))).toBe(true);
-		const code = readFileSync(file('how-many'), 'utf8');
-		expect(code).toMatch(/<div class="t-sheet t-sheet--detail">/);
-		expect(code.match(/class="t-btn t-btn--primary/g)).toHaveLength(1);
-		expect(code.match(/class="t-btn t-btn--secondary/g)).toHaveLength(1);
-		expect(code.match(/class="t-btn t-btn--text t-btn--small"/g)).toHaveLength(2);
-		expect(code.match(/class="t-btn /g)).toHaveLength(4);
 	});
 });
 
@@ -91,9 +44,9 @@ describe('the Buttons page of the manual shows the add button', () => {
 describe('the Buttons page of the manual shows the bottom action', () => {
 	const states = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
 
-	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after create in the header', () => {
+	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the icon button', () => {
 		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
-		expect(ids[ids.indexOf('create-in-the-header') + 1]).toBe('bottom-action');
+		expect(ids[ids.indexOf('icon-button') + 1]).toBe('bottom-action');
 		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
 		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'demo' ? [block] : []));
 		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
@@ -119,16 +72,6 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 });
 
 describe('the Buttons page of the manual says create lives in the header', () => {
-	it('has a section «Create in the header» that says where it goes and shows it, with no floating button', () => {
-		expect(section('create-in-the-header')).toMatchObject({ level: 2, title: 'Create in the header' });
-		const [first, second] = section('create-in-the-header')!.blocks;
-		expect(first).toMatchObject({ type: 'text' });
-		for (const said of ['cabecera de la pestaña', 't-headpill', 'TabScreen', 'actions']) expect(JSON.stringify(first)).toContain(said);
-		expect(second).toMatchObject({ type: 'demo', id: 'create-in-the-header' });
-		const code = readFileSync(file('create-in-the-header'), 'utf8');
-		expect(code).toMatch(/<header class="t-pagehead t-pagehead--tab">[\s\S]*<div class="t-headpill"[\s\S]*aria-label="Crear elemento"/);
-	});
-
 	it('shows nothing of the floating button, neither in its texts, in the code of its examples nor in Navigation', () => {
 		const demos = docs.sections.flatMap((one) => one.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []));
 		const sources = [JSON.stringify(docs), JSON.stringify(navigation), ...demos.map((id) => readFileSync(file(id), 'utf8'))];

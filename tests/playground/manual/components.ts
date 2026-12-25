@@ -27,7 +27,6 @@ export const boards: Board[] = [
 	{ board: '07c Toast', path: 'components/toast' },
 	{ board: '08 Images', path: 'components/images' },
 	{ board: '09 Desktop', path: 'components/desktop' },
-	{ board: '09b Detail sheet', path: 'components/detail-sheet' },
 	{ board: '10 Docs', path: 'components/on-this-page' }
 ];
 
@@ -58,6 +57,6 @@ export const offCanvas: Board[] = [
 	{ board: 'Switch', path: 'components/switch' }
 ];
 
-/** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow): they have a page of their own in Foundations, not in Components. */
-export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows'];
+/** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow, the place of a detail): they have a page of their own in Foundations, not in Components. */
+export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows', '09b Detail sheet'];
 

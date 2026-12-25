@@ -4,11 +4,11 @@
 	import type { LoadedDocs } from './documents';
 
 	/** The page of a component: what its board of the canvas says (`docs/<board>.ts`), with its examples drawn live. A board with no file of its own yet shows only what it is. */
-	let { page, mode, docs }: { page: ManualPage; mode: 'light' | 'dark'; docs?: LoadedDocs } = $props();
+	let { page, docs }: { page: ManualPage; docs?: LoadedDocs } = $props();
 </script>
 
 {#if docs}
-	<DocPage {page} {docs} {mode} />
+	<DocPage {page} {docs} />
 {:else}
 	<header>
 		<p class="lead" data-description>{page.description}</p>

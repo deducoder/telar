@@ -21,10 +21,15 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Lo que se ve cuando no hay nada. Centrado porque es un bloque solo (10 Layout). Dice qué falta y ofrece el primer paso." },
 				{ type: 'demo', id: "empty-state", piece: "Empty" },
-				{ type: 'text', text: "En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo." },
-				{ type: 'demo', id: "empty-tab-screen", piece: "Empty", flush: true },
-				{ type: 'device', screen: "empty", title: "Pantalla de pestaña con una lista vacía en un teléfono bajo", width: 375, height: 548, caption: "En un teléfono bajo se compacta: sin ícono y con menos aire, el mensaje y el botón a la vista." },
-				{ type: 'rules', items: ["El vacío de una lista se centra solo en el espacio libre de su pantalla: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.", "Su botón es la única primaria de la pantalla: crear en la cabecera va como botón de ícono.", "En un teléfono bajo donde no cabe centrado, se va el ícono antes que el botón: nunca el botón tapado por la barra."] },
+			]
+		},
+		{
+			id: "state-head",
+			level: 2,
+			title: "State head",
+			blocks: [
+				{ type: 'text', text: "Lo primero de una pantalla que dice en qué va algo (<code>t-statehead</code>): su símbolo en un círculo de 48, un título y una línea. El círculo va en acento. Para un estado, lleva el símbolo de su badge y su tono: <code>t-statehead--muted</code>, <code>--info</code>, <code>--warning</code>, <code>--success</code> o <code>--danger</code>." },
+				{ type: 'demo', id: "state-head", piece: "FlowScreen", caption: "En acento, y en el tono de su estado." },
 			]
 		},
 		{

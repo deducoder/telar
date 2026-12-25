@@ -9,7 +9,3 @@
 		<path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" />
 	</svg>
 </a>
-<div class="t-empty" style="margin-top:56px">
-	<h4>Aún no recibes solicitudes</h4>
-	<p>Con Plus, aparecen aquí en cuanto llegan.</p>
-</div>

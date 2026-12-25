@@ -1,21 +1,81 @@
-/** The groups of the menu, in the order the canvas gives them. */
-export type Group = 'Start' | 'Foundations' | 'Components';
-export const groups: Group[] = ['Start', 'Foundations', 'Components'];
+/** The groups of the menu, in its order: what a product uses, and then the documentation of the system. */
+export type Group = 'Start' | 'Components' | 'Foundations';
+export const groups: Group[] = ['Start', 'Components', 'Foundations'];
 
 /** The families the pages of a group are read in, in the order of the menu: this is the only list of them. A page names its own in `family`. */
 export const families: Record<Exclude<Group, 'Start'>, string[]> = {
-	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad', 'Contrato'],
-	Components: ['Acciones y entrada', 'Contenido', 'Avisos', 'Superficies', 'Navegación', 'Estructura']
+	Components: ['Acciones y entrada', 'Contenido', 'Avisos', 'Superficies', 'Navegación', 'Estructura'],
+	Foundations: ['Color', 'Tipografía', 'Forma y movimiento', 'Pantallas y accesibilidad', 'Contrato']
 };
 
 /** The page the manual opens with. */
 export const home = 'start';
 
-/** The sections that changed their name, by their page: the address each one had leads to the one it has now. */
-export const renamedSections: Record<string, Record<string, string>> = { 'foundations/motion': { '#ya-esta': '#en-su-lugar' } };
+/** The pages that are now in another place: the address each one had leads to the one it has now. */
+export const movedPages: Record<string, string> = { 'components/detail-sheet': 'foundations/detail-sheet' };
+
+/**
+ * The sections that changed their name or are now a part of another, by the page they are or were in: the address each one had leads
+ * to the one it has now, in the same page (`#section`) or in another (`page#section`).
+ */
+export const renamedSections: Record<string, Record<string, string>> = {
+	'components/buttons': {
+		'#how-many': 'foundations/screens-and-order#how-many-buttons',
+		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header'
+	},
+	'components/locked-row': {
+		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
+		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
+	},
+	'components/photo-cards': { '#in-a-screen': 'foundations/screens-and-order#photo-cards-in-a-screen' },
+	'components/sheets': {
+		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
+		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',
+		'#where-each-action-goes': 'foundations/screens-and-order#where-each-action-goes'
+	},
+	'foundations/detail-sheet': {
+		'#1-medium': '#states',
+		'#2-long': '#states',
+		'#3-busy': '#states',
+		'#4-confirm-reject': '#states',
+		'#5-decided': '#states',
+		'#6-one-action': '#states',
+		'#7-options-from-the-card': '#states'
+	},
+	'foundations/motion': { '#ya-esta': '#en-su-lugar' },
+	'foundations/screen-flows': {
+		'#with-subtitle': '#title-and-subtitle',
+		'#title-only': '#title-and-subtitle',
+		'#with-notice': '#title-and-subtitle',
+		'#high-line-112': '#three-content-lines',
+		'#middle-line-176': '#three-content-lines',
+		'#low-line-240': '#three-content-lines',
+		'#waiting': '#status-in-its-tone',
+		'#needs-attention': '#status-in-its-tone',
+		'#done': '#status-in-its-tone',
+		'#failed': '#status-in-its-tone',
+		'#terms-screen': '#legal-and-what-s-new',
+		'#what-s-new-sheet': '#legal-and-what-s-new'
+	}
+};
 
 /**
  * The address of a page of the manual: the links of the menu and of the pages are all made here. It carries the mode only while the
  * address of the view asked for one (`view`); otherwise the page opens in the saved choice or the system, as the person left it.
  */
 export const address = (path: string, view?: 'light' | 'dark') => `?doc=${path}${view ? `&theme=${view}` : ''}`;
+
+/** The address something of the manual has now, when the one given (`href`) is of a page or a section that moved; nothing when it did not. The rest of it, as the mode, stays. */
+export function addressNow(href: string): string | undefined {
+	const url = new URL(href);
+	const doc = url.searchParams.get('doc') ?? home;
+	const page = movedPages[doc] ?? doc;
+	const section = renamedSections[page]?.[url.hash];
+	if (page === doc && !section) return;
+	const [path, hash] = (section ?? url.hash).split('#');
+	url.searchParams.set('doc', path || page);
+	// As `address` writes it, with the bar of the path as it is
+	url.search = url.search.replaceAll('%2F', '/');
+	url.hash = hash ?? '';
+	return url.href;
+}

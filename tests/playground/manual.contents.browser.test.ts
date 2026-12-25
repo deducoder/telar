@@ -19,7 +19,7 @@ const yOf = (page: FixturePage, id: string, margin: number) => page.raw.evaluate
 for (const theme of behaviorThemes) {
 	describe(`On this page in the manual on a desktop (${theme})`, () => {
 		it('is the rail at the right, 224 wide, with a link for each h2 and h3 of the page', async () => {
-			const page = await openManual('foundations/screen-flows', { width: 1440, height: 900, theme });
+			const page = await openManual('foundations/motion', { width: 1440, height: 900, theme });
 			try {
 				const headings = await own(page);
 				expect(headings.length).toBeGreaterThan(8);
