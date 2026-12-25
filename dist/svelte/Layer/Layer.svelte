@@ -33,6 +33,7 @@
 	// a drag on the veil still moves the page, and with the keyboard open it pans the screen over the page to show the field.
 	// With nothing to scroll there is nothing to pan. When the last layer closes the page returns to the same place.
 	const PINNED = ['overflow', 'position', 'top', 'left', 'right'] as const;
+	const PAGE_BAR = '--t-page-bar';
 	let saved: Record<(typeof PINNED)[number], string> | undefined;
 	let pinnedAt = { left: 0, top: 0 };
 	let pinnedHref = '';
@@ -43,7 +44,16 @@
 		saved = Object.fromEntries(PINNED.map((name) => [name, style[name]])) as typeof saved;
 		pinnedAt = { left: window.scrollX, top: window.scrollY };
 		pinnedHref = location.href;
+		const root = document.documentElement;
+		const width = root.clientWidth;
 		Object.assign(style, { overflow: 'hidden', position: 'fixed', top: `-${pinnedAt.top}px`, left: `-${pinnedAt.left}px`, right: '0px' });
+		// With nothing to scroll the page loses its scroll bar, and where the bar takes width (a computer) the page would grow into
+		// its place and move everything sideways. It keeps the width it had, and what telar.css fixes to the screen reads --t-page-bar.
+		const bar = Math.max(0, root.clientWidth - width);
+		if (bar) {
+			style.right = `${bar}px`;
+			root.style.setProperty(PAGE_BAR, `${bar}px`);
+		}
 		document.addEventListener('touchstart', press, { passive: true });
 		document.addEventListener('touchmove', drag, { passive: false });
 		document.addEventListener('touchend', press, { passive: true });
@@ -103,6 +113,7 @@
 		document.removeEventListener('touchmove', drag);
 		document.removeEventListener('touchend', press);
 		Object.assign(document.body.style, saved);
+		document.documentElement.style.removeProperty(PAGE_BAR);
 		saved = undefined;
 		// A link of the layer to a place of the page (a shortcut of the palette) went there while the body was fixed: the page
 		// goes to that place. Otherwise it returns where it was; `instant`, or a page with `scroll-behavior: smooth` shows the trip.

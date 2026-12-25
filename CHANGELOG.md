@@ -89,6 +89,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Las capas (`Sheet`, `Dialog`, `SidePanel`, `CommandPalette`, `ActionSheet`): la página de atrás ya no se recorre a los lados al abrirlas ni al cerrarlas.
+  - Antes: en una computadora con la barra de desplazamiento a la vista, la barra desaparecía, la página se ensanchaba y todo se movía.
+  - Después: la página, `t-tabbar-wrap`, `t-sumbar-wrap`, `t-actionbar` y `Toast` se quedan en su lugar. En un teléfono nada cambia.
+  - Revisa: si tu producto fija algo a la derecha de la pantalla con `right`, súmale `var(--t-page-bar, 0px)`: mientras hay una capa abierta vale el ancho de la barra. Si ya corregías ese salto por tu cuenta, quítalo.
 - Instalar Telar ya no pide una llave: el repositorio es público.
   - Antes: en CI se cargaba la deploy key de solo lectura, guardada en el secret `TELAR_DEPLOY_KEY`, antes de `npm ci`.
   - Después: `npm install` y `npm ci` leen el repositorio sin llave, con la misma dirección `git+ssh` de siempre.

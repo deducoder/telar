@@ -390,7 +390,7 @@
 	const place = $derived(
 		lifted
 			? `position:absolute;left:${lifted.left}px;top:${lifted.top}px;max-width:${lifted.most}px`
-			: `position:fixed;left:50%;transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));max-width:${wide.current ? '432px' : 'calc(100% - 32px)'}`
+			: `position:fixed;left:calc(50% - var(--t-page-bar,0px) / 2);transform:translateX(-50%);top:calc(${gap}px + env(safe-area-inset-top,0px));max-width:${wide.current ? '432px' : 'calc(100% - 32px - var(--t-page-bar,0px))'}`
 	);
 </script>
 

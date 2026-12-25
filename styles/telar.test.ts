@@ -107,14 +107,14 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('keeps the bars of a tab screen 24 from the bottom, just above the home bar of an iPhone, and 24 above the toolbar of Safari on the iPhone', () => {
-		expect(css).toContain('.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));');
+		expect(css).toContain('.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px));');
 		expect(css).toContain('.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}');
 		expect(css).toContain('calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))');
 		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
 	});
 
 	it('keeps the summary bar of a screen with no tabs on the line of the tab bar, in Safari on the iPhone too', () => {
-		expect(css).toContain('.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
 	});
 
@@ -280,7 +280,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('has what the canvas added in v115: the summary bar placement and the screen-reader-only class', () => {
 		for (const piece of ['t-sumbar-wrap', 't-sumbar-wrap--tabs', 't-vh']) expect(expected, piece).toContain(piece);
-		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:calc(16px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}');
 	});

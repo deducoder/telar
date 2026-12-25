@@ -1326,9 +1326,12 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-sumbar .t-btn{min-height:48px;padding:0 20px;flex:none;margin:0;width:auto;align-self:center}
 .t-sumbar--wide{max-width:560px;margin-inline:auto}
 /* Placement, as on 06 Navigation: 24 from the bottom like the tab bar; with a tab bar, 16 above it (24 + 64 + 16 = 104). Tablet adds .t-sumbar--wide to the bar */
-.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+/* While a layer is open the page has no scroll bar; where the bar takes width, Layer leaves in --t-page-bar how much, and what is fixed to
+   the screen keeps the place it had. Inside a layer nothing is fixed to the page. */
+[aria-modal="true"]{--t-page-bar:0px}
+.t-sumbar-wrap{position:fixed;left:16px;right:calc(16px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-@media (min-width:1024px){.t-sumbar-wrap{left:48px;right:48px}}
+@media (min-width:1024px){.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px))}}
 /* Tab screen: a column up to 480, centered, that scrolls with the page. Its body keeps clear of what is fixed below it, read from
    what the screen holds: with the tab bar, the last element stops 24 above it (24 + 64 + 24); with a summary bar over the tabs, 24
    above that one (104 + 64 + 24). What the summary bar carries counts too (--t-above): the tracker, 64 and the 8 between them; CSS cannot
@@ -1345,7 +1348,7 @@ html:has(.t-screen>.t-sumbar-wrap>:not([hidden])~.t-sumbar),.t-screen:has(>.t-su
 html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
-.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
+.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
 /* The change between tabs (telar/page-change.js), only while data-t-change is on <html>: the body of the screen steps to the side of the
    tapped tab or only fades, never over the old one; the tab bar stays and its mark slides live; the rest of the page does not move */
 html[data-t-change] .t-screen-body{view-transition-name:t-page}
@@ -1392,7 +1395,7 @@ html[data-t-theme]::view-transition-old(*.t-act):only-child{animation:t-act-out 
 html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in var(--motion-base) var(--ease-out) var(--motion-stagger) both}
 /* With less motion the page only fades, shortly, and the pill and its icons are the new ones at once, with no spring */
 @media (prefers-reduced-motion:reduce){html[data-t-change]::view-transition-old(t-page){animation:t-page-out var(--motion-fast) var(--ease-in) both}html[data-t-change]::view-transition-new(t-page){animation:t-page-in var(--motion-fast) var(--ease-out) both}html[data-t-change]::view-transition-group(t-headpill),html[data-t-change]::view-transition-old(t-headpill),html[data-t-change]::view-transition-new(t-headpill){animation-duration:0s;animation-delay:0s}html[data-t-change]::view-transition-group(*.t-act),html[data-t-change]::view-transition-old(*.t-act),html[data-t-change]::view-transition-new(*.t-act),html[data-t-change]::view-transition-old(*.t-act):only-child,html[data-t-change]::view-transition-new(*.t-act):only-child{animation-duration:0s;animation-delay:0s}}
-.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px))}
 .t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}
 /* Safari on the iPhone keeps its own toolbar about 16 below the page: 8 leaves the bars about 24 above it, with the toolbar open or collapsed */
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}}}
@@ -1402,7 +1405,7 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
    area), a block primary centered up to 432 with its shadow. Never 16 from the bottom, never on a band that reaches the edge, which
    tints the bar of Safari. Quiet looks disabled and still responds: a closed place that still lets see what was chosen. The screen
    keeps the last element 24 above it (48 + 24) */
-.t-actionbar{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar);padding:0 16px;pointer-events:none}
+.t-actionbar{position:fixed;left:0;right:var(--t-page-bar,0px);bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar);padding:0 16px;pointer-events:none}
 .t-actionbar>.t-btn{pointer-events:auto;box-shadow:var(--elevation)}
 .t-actionbar>.t-btn:is(:disabled,.is-disabled,.is-quiet){box-shadow:none}
 .t-actionbar>.t-btn.is-quiet{opacity:.5}
@@ -2016,7 +2019,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
 .t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
 .t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico{margin-left:-4px}
-.t-screen.t-app>.t-sumbar-wrap{left:48px;right:48px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.t-screen.t-app>.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
 }
 .t-sidenav{flex:none;width:248px;box-sizing:border-box;padding:12px;border-radius:var(--radius-block);background:var(--surface-alt);display:flex;flex-direction:column;gap:2px;overflow:hidden;white-space:nowrap}

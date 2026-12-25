@@ -4,6 +4,8 @@ Base de las capas sobre la página: las apila, atrapa el foco, cierra con Escape
 
 Mientras hay una capa abierta, la página de atrás queda quieta: el `body` se fija donde estaba (`position: fixed` con `top` y `left` en menos lo desplazado), así Safari del iPhone tampoco la mueve con el teclado abierto. Al cerrar la última capa, la página vuelve al mismo lugar, o al ancla a la que la llevó un enlace de la capa, como un atajo de la paleta. Mientras tanto `scrollY` y `scrollX` valen 0: lo que mida dónde está la página lee el `body`.
 
+Donde la barra de desplazamiento ocupa ancho, como en una computadora, desaparece mientras hay una capa abierta y el velo cubre su lugar. La página conserva el ancho que tenía, así que nada se recorre a los lados. Lo que Telar fija a la pantalla (`t-tabbar-wrap`, `t-sumbar-wrap`, `t-actionbar`, `Toast`) tampoco se mueve. Lo que el producto fija por su cuenta con `right` suma `var(--t-page-bar, 0px)`, que vale ese ancho mientras hay una capa abierta.
+
 Lo que está encima se cierra primero y solo: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto dentro de la capa, tocar el velo o Escape lo cierra, y el siguiente cierra la capa. Con un `Tooltip` a la vista, lo mismo con Escape. Mientras solo se cierra lo de encima, `beforeclose` no se llama.
 
 Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta (`aria-modal`, o un `role="dialog"` del producto) en esa dirección. En el velo, en una cabecera o en una lista que ya llegó a su fin, se cancela. El eje sale del primer paso, así que una fila que se desliza de lado sigue deslizándose arriba de su hoja, también en una página de derecha a izquierda. De lado sobre un campo el dedo mueve su cursor, su selección o el control de un rango. Un pellizco no se toca, y el dedo que queda al terminar se lee desde donde está.
@@ -65,6 +67,7 @@ Una capa que el producto escribe por su cuenta se queda donde se escribió: sus 
 |---|---|
 | `tests/Layer.svelte.test.ts` | abrir, cerrar, el foco y dónde empieza, el bloqueo del scroll, la página fija donde estaba hasta que cierra la última capa, el dedo que solo desplaza lo que puede moverse dentro de la capa y su rol (jsdom) |
 | `tests/Layer.browser.test.ts` | las capas en una página desplazada, que queda en su lugar al abrir y al cerrar, y unas sobre otras |
+| `tests/Layer.bar.browser.test.ts` | con una barra de desplazamiento que ocupa ancho, la página y lo que está fijo a la pantalla no se mueven a los lados al abrir ni al cerrar |
 | `tests/Layer.focus.browser.test.ts` | el foco y su anillo según cómo se abrió; con el foco en su título, Tab y Mayús+Tab no se salen de la capa |
 | `tests/Layer.motion.browser.test.ts` | el movimiento de cada tipo de capa y la preferencia de menos movimiento |
 | `tests/Layer.mount.browser.test.ts` | las capas que ya están abiertas al montar la página; las escritas una dentro de otra, con la más honda arriba, con el foco y la primera que responde a Escape, y el foco pasa a la de abajo al cerrarla |
