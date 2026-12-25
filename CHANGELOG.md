@@ -12,6 +12,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- El paquete instalado trae este `CHANGELOG.md` y los README de `check`, `styles`, `testing` y `tokens`, los que enlaza su README.
+- Telar tiene licencia MIT: el paquete trae su archivo `LICENSE` y `package.json` la declara.
 - `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
 - `Notice` con `tone` `success` y `danger`, los mismos nombres de tono que un estado.
 - `Toast` con `tone` `success`, `danger` y `warning`. El de aviso es nuevo: dice que algo salió, pero hay que ponerle cuidado.
@@ -86,6 +88,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- Instalar Telar ya no pide una llave: el repositorio es público.
+  - Antes: en CI se cargaba la deploy key de solo lectura, guardada en el secret `TELAR_DEPLOY_KEY`, antes de `npm ci`.
+  - Después: `npm install` y `npm ci` leen el repositorio sin llave, con la misma dirección `git+ssh` de siempre.
+  - Revisa: quita de tu workflow el paso que carga la llave (`webfactory/ssh-agent` o `ssh-add`) y borra el secret.
 - `t-sheet-sub`: el subtítulo de una hoja de detalle que no cabe en una línea ya no empieza la segunda con un punto suelto.
   - Antes: el estado quedaba arriba y el resto abajo, empezando con «·».
   - Después: el estado queda solo en su línea y el resto baja completo, sin punto. En una línea se ve como antes. El punto lo dibuja el `span.t-sheet-sub-sep`, que `Sheet` y `SidePanel` ya escriben.

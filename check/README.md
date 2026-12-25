@@ -38,30 +38,3 @@ Del `tone` en el mensaje de un `Toast` tampoco ve:
 El paquete publica solo siete entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/page-change.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla.
 
 Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usan solo `CodeDisplay` y `QrCode` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
-
-## Install with a key
-
-En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
-
-En CI se necesita la deploy key de solo lectura de `deducoder/telar`. Su llave privada se guarda como secret de GitHub Actions en el repositorio del producto, con el nombre `TELAR_DEPLOY_KEY`; la llave pública ya está en `deducoder/telar` y no se copia a los productos. Antes de `npm ci`, el workflow carga la llave privada en el agente SSH. Con `webfactory/ssh-agent`:
-
-```yaml
-steps:
-  - uses: actions/checkout@v4
-  - uses: webfactory/ssh-agent@v0.9.0
-    with:
-      ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}
-  - run: npm ci
-```
-
-Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de `npm ci`:
-
-```yaml
-- env:
-    TELAR_DEPLOY_KEY: ${{ secrets.TELAR_DEPLOY_KEY }}
-  run: |
-    eval "$(ssh-agent -s)"
-    ssh-add - <<< "$TELAR_DEPLOY_KEY"
-    mkdir -p ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
-    npm ci
-```
