@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Meter: how much there is of a total. The canvas draws it inside its board of feedback; here it has its own page. */
 export const docs: Docs = {
-	import: "import Meter from 'telar/components/Meter.svelte';",
 	sections: [
 		{
 			id: "meter",
 			level: 2,
 			title: "Meter",
+			components: ["Meter"],
 			blocks: [
 				{ type: 'text', text: "Dice qué se mide (<code>label</code>), cuánto hay (<code>value</code>) de cuánto (<code>max</code>) y cómo se lee (<code>valueLabel</code>). Sube y baja: no avanza hacia un final." },
 				{ type: 'demo', id: "meter", piece: "Meter", caption: "Llénalo y mira que no cambia de color." },

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of QrCode: a text or a link as a QR, on its own. The canvas draws it only inside Code display; here it has its own page. */
 export const docs: Docs = {
-	import: "import QrCode from 'telar/components/QrCode.svelte';",
 	sections: [
 		{
 			id: "qr-code",
 			level: 2,
 			title: "QR code",
+			components: ["QrCode"],
 			blocks: [
 				{ type: 'text', text: "Convierte un texto o un enlace (<code>value</code>) en un QR que se puede escanear. Lee bien los acentos, la ñ y los emojis. Sin nada que mostrar, no dibuja nada." },
 				{ type: 'demo', id: "qr-code", piece: "QrCode", caption: "Escribe otro texto, cambia la corrección o el tamaño. El campo recorta lo que pasa de las letras de Long texts." },

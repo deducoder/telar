@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Pagination: the pages of a long list. The canvas does not draw it. */
 export const docs: Docs = {
-	import: "import Pagination from 'telar/components/Pagination.svelte';",
 	sections: [
 		{
 			id: "pagination",
 			level: 2,
 			title: "Pagination",
+			components: ["Pagination"],
 			blocks: [
 				{ type: 'text', text: "Hasta 7 páginas se ven todas. Con más, se ven la primera, la última, la que está abierta y las de sus lados; los puntos dicen que ahí hay más. Las flechas no cambian de lugar, así que puedes avanzar varias veces sin mover el cursor. Tú dices cuál está abierta (<code>page</code>), cuántas hay (<code>pages</code>) y la dirección de cada una (<code>href</code>)." },
 				{ type: 'demo', id: "pagination", piece: "Pagination", flush: true, caption: "Avanza, regresa o toca un número. En una pantalla angosta los números no caben y se ve como el ejemplo de abajo." },

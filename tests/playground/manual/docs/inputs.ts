@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 03 Inputs: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import CodeInput from 'telar/components/CodeInput.svelte';",
 	sections: [
 		{
 			id: "text-area",
 			level: 2,
 			title: "Text area",
+			components: ["TextArea"],
 			blocks: [
 				{ type: 'text', text: "Para un texto de varias líneas (<code>TextArea</code>). Su nombre, su ayuda, su contador y su respuesta son los de Field, y crece solo con lo escrito, desde 104." },
 				{ type: 'demo', id: "text-area", piece: "TextArea" },
@@ -17,6 +17,7 @@ export const docs: Docs = {
 			id: "number-range-and-upload",
 			level: 2,
 			title: "Number, range and upload",
+			components: ["Stepper"],
 			blocks: [
 				{ type: 'demo', id: "number-range-and-upload", piece: "CodeInput" },
 			]
@@ -25,6 +26,7 @@ export const docs: Docs = {
 			id: "editable-list",
 			level: 2,
 			title: "Editable list",
+			components: ["EditableList", "SecondLanguageList"],
 			blocks: [
 				{ type: 'text', text: "Una lista de filas de campos que se agregan, se quitan y se ordenan (<code>EditableList</code>): un nombre y, si se pide, un monto. Con <code>names</code>, cada campo de cada fila viaja con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas. Con <code>headers</code> lleva encabezados de columna: cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo. El botón de agregar va centrado bajo la lista." },
 				{ type: 'demo', id: "editable-list", piece: "EditableList", caption: "Con encabezados, dentro de un formulario." },
@@ -51,6 +53,7 @@ export const docs: Docs = {
 			id: "upload-form",
 			level: 2,
 			title: "Upload in a form",
+			components: ["Upload"],
 			blocks: [
 				{ type: 'text', text: "Con <code>name</code>, <code>Upload</code> es un campo de su formulario: la foto elegida viaja con él, también sin JavaScript. Con JavaScript, un archivo rechazado no viaja y la foto que se ve se queda; sin JavaScript solo filtra <code>accept</code> y el tamaño lo revisa el servidor. Va centrado, con su etiqueta (<code>label</code>) arriba y su ayuda abajo, como el logotipo. Vacío, subiendo o con error, el cuadro es el mismo que fuera de un formulario." },
 				{ type: 'demo', id: "upload-form", piece: "Upload", caption: "Vacío, subiendo y con error." },
@@ -65,6 +68,7 @@ export const docs: Docs = {
 			id: "upload-crop",
 			level: 2,
 			title: "Framing a round photo",
+			components: ["CropFrame"],
 			blocks: [
 				{ type: 'text', text: "Una foto redonda se recorta por sus lados para llenar el círculo. Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre una hoja con el marco, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo. La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño. Nunca queda un hueco dentro del círculo." },
 				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco de la hoja: el círculo es lo que se usa." },
@@ -75,6 +79,7 @@ export const docs: Docs = {
 			id: "code-field",
 			level: 2,
 			title: "Code field",
+			components: ["CodeInput"],
 			blocks: [
 				{ type: 'text', text: "Para un código de largo fijo: una caja por carácter, centradas como bloque (<code>CodeInput</code>). La etiqueta y la ayuda se quedan a la izquierda. Su respuesta sale de inmediato, porque el código se revisa sin salir del campo." },
 				{ type: 'demo', id: "code-field", piece: "CodeInput" },

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 05c Scanner: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Scanner from 'telar/components/Scanner.svelte';",
 	sections: [
 		{
 			id: "scanner",
 			level: 2,
 			title: "Scanner",
+			components: ["Scanner"],
 			blocks: [
 				{ type: 'text', text: "Leer un código con la cámara para encontrar algo. Escribir el código siempre es el respaldo. Teléfonos a tamaño real (360 × 760); la imagen de la cámara es ilustrativa." },
 				{ type: 'text', text: "<code>Scanner</code> se quita en la v0.16.0. Mientras tanto funciona igual." },

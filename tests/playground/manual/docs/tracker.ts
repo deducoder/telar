@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 06c Tracker compact: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import SummaryBar from 'telar/components/SummaryBar.svelte';",
 	sections: [
 		{
 			id: "tracker-compact",
 			level: 2,
 			title: "Tracker compact",
+			components: ["Tracker"],
 			blocks: [
 				{ type: 'text', text: "Un proceso en curso (algo que la persona mandó y que otra persona atiende) se sigue sin salir de la página: una pastilla abajo, de la familia de la barra de resumen. Toda la pastilla es el toque y abre la pantalla del proceso." },
 				{ type: 'text', text: "<code>Tracker</code> se quita en la v0.16.0: usa <code>Steps</code>, que tiene su página. Mientras tanto funciona igual." },

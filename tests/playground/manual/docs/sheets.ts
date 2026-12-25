@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of the board 05b Sheets: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import Sheet from 'telar/components/Sheet.svelte';",
 	sections: [
 		{
 			id: "sheet",
 			level: 2,
 			title: "Sheet",
+			components: ["Sheet"],
 			blocks: [
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene tres zonas: cabecera (<code>header</code>), contenido y pie (<code>footer</code>). Telar pone cómo sube, se arrastra, se desplaza y se cierra; lo que va en cada zona lo pone el producto. La cabecera y el pie siguen a la vista, y la zona que no se escribe no deja su espacio." },
 				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual." },

@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Steps: where a process that moves on by itself is. The canvas draws an older one inside its board of navigation; here it has its own page. */
 export const docs: Docs = {
-	import: "import Steps from 'telar/components/Steps.svelte';",
 	sections: [
 		{
 			id: "vertical",
 			level: 2,
 			title: "Vertical",
+			components: ["Steps"],
 			blocks: [
 				{ type: 'text', text: "En la pantalla del proceso, bajo el título que dice cómo va. El producto escribe el nombre de cada paso (<code>name</code>), un detalle si hace falta (<code>detail</code>) y elige su estado (<code>status</code>). Telar pone el símbolo y el color, y mueve la pieza cuando un paso cambia." },
 				{ type: 'demo', id: "vertical", piece: "Steps", caption: "Avanza hasta el final, o prueba qué pasa si el paso se detiene." },

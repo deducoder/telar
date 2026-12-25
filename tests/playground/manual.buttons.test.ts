@@ -243,3 +243,11 @@ describe('the Buttons page of the manual shows a button that cannot be used and 
 		expect(readFileSync(file('disabled-with-its-reason'), 'utf8')).toMatch(/<Button block disabled disabledReason="/);
 	});
 });
+
+describe('the examples of the Buttons manual say the piece they show', () => {
+	it('is BottomAction in «Bottom action» and AddButton in «Add button», which are components of their own, and not Button', () => {
+		const pieces = (id: string) => [...new Set(section(id)!.blocks.flatMap((block) => (block.type === 'demo' ? [block.piece] : [])))];
+		expect(pieces('bottom-action')).toEqual(['BottomAction']);
+		expect(pieces('add-button')).toEqual(['AddButton']);
+	});
+});

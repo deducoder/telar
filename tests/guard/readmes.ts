@@ -33,7 +33,7 @@ const WRITTEN_BY_A_SCRIPT = ['tests/visual/differences/'];
 
 /** The paths in backticks of those pages that start at a folder of the repository and are not there, with the page. One with a part to fill in (`<Nombre>`, `*`) is not looked at. */
 export function missingPaths(root: string, paths: string[]): string[] {
-	const folders = readdirSync(root, { withFileTypes: true }).filter((one) => one.isDirectory()).map((one) => one.name);
+	const folders = readdirSync(root, { withFileTypes: true }).filter((one) => one.isDirectory() && one.name !== 'node_modules').map((one) => one.name);
 	return paths.flatMap((path) =>
 		[...readFileSync(join(root, path), 'utf8').matchAll(/(?<!`)`([\w.-]+\/[\w./-]*)`(?!`)/g)]
 			.map((found) => found[1])

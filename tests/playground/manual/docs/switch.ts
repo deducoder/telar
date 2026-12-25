@@ -2,12 +2,12 @@ import type { Docs } from './types';
 
 /** The page of Switch: something that turns on or off when it is touched. The canvas draws it inside its board of selection; here the component has its own page. */
 export const docs: Docs = {
-	import: "import Switch from 'telar/components/Switch.svelte';",
 	sections: [
 		{
 			id: "switch",
 			level: 2,
 			title: "Switch",
+			components: ["Switch"],
 			blocks: [
 				{ type: 'text', text: "Va en una línea dentro de un grupo (<code>t-group</code>), solo o con otros. Toda la línea se toca y el cambio aplica en el momento. Su ayuda es la segunda línea (<code>detail</code>): dice qué hace o por qué no se puede tocar." },
 				{ type: 'demo', id: "switch", piece: "Switch" },

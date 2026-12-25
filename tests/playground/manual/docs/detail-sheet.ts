@@ -2,7 +2,6 @@ import type { Docs } from './types';
 
 /** The page of the board 09b Detail sheet: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import SidePanel from 'telar/components/SidePanel.svelte';",
 	sections: [
 		{
 			id: "states",
