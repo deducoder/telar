@@ -356,10 +356,14 @@
 	// A sheet that rises starts below the screen, and Safari of an iPhone scrolls to a field focused there to show it, which
 	// leaves the sheet out of sight behind the keyboard. A field is focused with the panel where it ends: an `!important`
 	// declaration wins over the entrance, and it is taken out in the same task, so no frame is drawn without it.
+	// A dialog that does not fit opens from its start: a button that takes the focus does not scroll it, and a field shows itself.
 	function focusFirst(first: HTMLElement) {
-		if (!panel || !first.matches(TYPED)) return first.focus();
+		const dialog = motion === 'panel';
+		const field = first.matches('input, select, textarea');
+		if (!panel || (dialog ? !field : !first.matches(TYPED))) return first.focus({ preventScroll: dialog });
 		panel.style.setProperty('translate', 'none', 'important');
 		first.focus({ preventScroll: true });
+		if (dialog) first.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
 		panel.style.removeProperty('translate');
 	}
 

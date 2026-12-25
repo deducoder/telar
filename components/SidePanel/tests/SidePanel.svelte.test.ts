@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import SidePanel from '../SidePanel.svelte';
 import SideNav from '../../SideNav/SideNav.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 const text = (tag: string, cls: string, content: string) => createRawSnippet(() => ({ render: () => `<${tag} class="${cls}">${content}</${tag}>` }));
 const body = text('p', 'content', 'Body');
@@ -121,12 +122,14 @@ describe('SidePanel below 1024', () => {
 });
 
 describe('SidePanel options handler', () => {
+	/** What the console says of the options, apart from the fixed form that leaves. */
+	const said = (warn: { mock: { calls: unknown[][] } }) => warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('onoptions'));
+
 	it('warns once while developing when onoptions is given and the sheet is drawn, since the sheet has no options button', () => {
 		viewport(false);
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		show();
-		expect(warn).toHaveBeenCalledTimes(1);
-		expect(String(warn.mock.calls[0][0])).toContain('onoptions');
+		expect(said(warn)).toHaveLength(1);
 		warn.mockRestore();
 	});
 
@@ -137,7 +140,50 @@ describe('SidePanel options handler', () => {
 		document.body.innerHTML = '';
 		viewport(false);
 		show({ onoptions: undefined });
-		expect(warn).not.toHaveBeenCalled();
+		expect(said(warn)).toEqual([]);
 		warn.mockRestore();
+	});
+});
+
+describe('the fixed form of SidePanel, which leaves in v0.16.0', () => {
+	let warn = vi.spyOn(console, 'warn');
+	const development = mode.development;
+	beforeEach(() => {
+		forgetDeprecations();
+		mode.development = true;
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		mode.development = development;
+		warn.mockRestore();
+	});
+
+	it.each([
+		['the panel', true, 'aside.t-sidepanel'],
+		['the sheet', false, '.t-sheet']
+	])('works in %s and says once, in development, that the three zones take its place', (_, wide, drawn) => {
+		viewport(wide);
+		const calls = show({ onoptions: undefined });
+		show({ onoptions: undefined });
+		const own = warn.mock.calls.map(([text]) => String(text)).filter((text) => text.startsWith('SidePanel'));
+		expect(own).toEqual(['SidePanel: `title` is deprecated, use `header`, `children` and `footer`; it is removed in v0.16.0.']);
+		expect(document.querySelectorAll(drawn).length).toBeGreaterThan(0);
+		document.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
+		flushSync();
+		expect(calls.onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it('says nothing in production', () => {
+		mode.development = false;
+		show();
+		expect(document.querySelector('aside.t-sidepanel')).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('says nothing with zones, with a head or without one', () => {
+		for (const header of [body, undefined]) mounted.push(mount(SidePanel, { target: document.body, props: { label: 'Detail', header, children: body } }));
+		flushSync();
+		expect(document.querySelectorAll('.t-sidepanel--zones').length).toBe(2);
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

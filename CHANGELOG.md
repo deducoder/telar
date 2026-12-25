@@ -44,6 +44,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog` con `beforeclose`: avisa antes de que Escape (`escape`) o tocar fuera (`veil`) lo cierre; `false` lo deja abierto.
 - `Sheet` con `header`, `children` y `footer`: una superficie con cabecera, contenido y pie libres, para armar una tarea, una lista de acciones o un detalle. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido, la hoja se arrastra también desde su cabecera y el teclado del teléfono tapa el pie. `label` es su nombre para un lector de pantalla. Sus secciones las aceptan igual.
 - `Sheet` con `beforeclose`: avisa antes de que la persona la cierre con Escape (`escape`), tocando fuera (`veil`), arrastrándola (`drag`) o con la X o la flecha de Telar (`close`); `false` la deja abierta con lo escrito.
+- `SidePanel` con `header`, `children` y `footer`: un panel con cabecera, contenido y pie libres, para armar un detalle en computadora. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `open` lo abre y lo cierra, y es el mismo panel a cualquier ancho: en tableta y teléfono el producto usa `Dialog` o `Sheet`.
+- `SidePanel` con `width`: su ancho en px. Sin él mide 400, y 360 en una ventana de menos de 1280, como siempre.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
 - `DatePicker` con `min`, `max` e `invalidText`: un día fuera de rango no se puede elegir, y si ya venía así se dice como error al salir del campo y detiene el envío de su formulario.
@@ -324,6 +326,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no tenía cómo recibir el nombre del periodo y no decía nada.
   - Después: se ve y funciona igual, y el aviso pide el nombre, para que lo oiga un lector de pantalla.
   - Revisa: dale `label` y quita la etiqueta que escribiste alrededor, o deja la tuya y pasa su `id` en `labelledby`.
+- El par de decisiones (`t-decide`) con una respuesta más larga que toda la fila, como en un diálogo a 320.
+  - Antes: el botón se salía de la fila y del diálogo.
+  - Después: mide lo que la fila y su texto pasa a otra línea, centrado. Las respuestas que caben en una línea se ven igual.
+  - Revisa: nada, salvo que hayas puesto tu propio `white-space` o `min-width` a esos botones para evitarlo.
+- `Dialog` que pregunta y `t-dialog`, también como popover, en una ventana de 440 de alto o menos, como un teléfono acostado o un zoom de 400 %.
+  - Antes: si no cabían, se salían por arriba y por abajo, y sus respuestas podían quedar fuera de la ventana.
+  - Después: miden a lo más la ventana menos 24 arriba y abajo, y se desplazan por dentro. Los que caben, y toda ventana más alta, se ven igual.
+  - Revisa: si pones algo en `t-dialog` que se dibuja fuera de su caja, en esas ventanas se corta en su borde.
+- `SidePanel` y `SideNav`, cuando un panel se cierra y otro se abre en el mismo cambio.
+  - Antes: la navegación se abría con un panel a la vista, y después ya no se plegaba con ninguno.
+  - Después: sigue plegada mientras haya un panel abierto y vuelve a como estaba al cerrar el último.
+  - Revisa: nada.
 
 ### Breaking
 
@@ -476,6 +490,21 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Sheet.discardMessage`: usa `Dialog`; se quita en v0.16.0.
 - `Sheet.discardLabel`: usa `Dialog`; se quita en v0.16.0.
 - `Sheet.keepLabel`: usa `Dialog`; se quita en v0.16.0.
+- `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. `telar-check` señala `title`.
+- `SidePanel.time`: usa `header`; se quita en v0.16.0.
+- `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.
+- `SidePanel.viewLabel`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
+- `SidePanel.panelLabel`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
+- `SidePanel.closeLabel`: usa `header`, con tu botón de cerrar; se quita en v0.16.0.
+- `SidePanel.status`: usa `header`, o escríbelo en `children`; se quita en v0.16.0.
+- `SidePanel.actions`: usa `footer`, con tus botones en un `t-decide`; se quita en v0.16.0.
+- `SidePanel.busy`: no cierres el panel mientras tu acción corre: ya solo lo cierra el producto; se quita en v0.16.0.
+- `SidePanel.view`: usa un `Dialog` con `width` para un detalle ancho; se quita en v0.16.0.
+- `SidePanel.viewKey`: guarda la elección en el producto, si la ofreces; se quita en v0.16.0.
+- `SidePanel.confirmation`: usa un `Dialog` con `role="alertdialog"`; se quita en v0.16.0.
+- `SidePanel.onoptions`: usa el `onclick` de tu botón; se quita en v0.16.0.
+- `SidePanel.onview`: usa el `onclick` de tu botón; se quita en v0.16.0.
+- `SidePanel.onclose`: usa el `onclick` de tu botón; se quita en v0.16.0.
 
 ## v0.14.0
 

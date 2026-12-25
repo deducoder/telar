@@ -10,9 +10,9 @@ import Dialog from "telar/components/Dialog.svelte";
 
 ## Use
 
-Telar pone el velo, el movimiento, el foco, que no sale del diálogo y al cerrar regresa a quien lo abrió, y el cierre con Escape o tocando fuera. Si el contenido no cabe en la ventana, se desplaza solo él; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas.
+Telar pone el velo, el movimiento, el foco, que no sale del diálogo y al cerrar regresa a quien lo abrió, y el cierre con Escape o tocando fuera. Si el contenido no cabe en la ventana, se desplaza solo él; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. En una ventana de 440 de alto o menos, como un teléfono acostado o un zoom grande, se desplaza el diálogo entero, con su cabecera y su pie. Si la ventana cambia mientras está abierto, la persona sigue en lo que leía y en el campo donde estaba.
 
-El producto pone lo demás: los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. El foco empieza en el primer botón o campo, o en el que lleve `data-initial`.
+El producto pone lo demás: los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. El foco empieza en el primer botón o campo, o en el que lleve `data-initial`. Si no cabe en la ventana, abre desde arriba, y solo un campo con el foco se desplaza hasta verse.
 
 `Dialog` no se vuelve hoja en un teléfono: ahí, para una tarea, el producto usa `Sheet`.
 
@@ -96,9 +96,9 @@ Con ella se van `id`, `formaction` y `formmethod`, que eliminan desde una hoja t
 
 | Snippet | |
 |---|---|
-| `header` | la cabecera, siempre a la vista |
-| `children` | el contenido, lo único que se desplaza |
-| `footer` | el pie, siempre a la vista |
+| `header` | la cabecera, a la vista mientras el contenido se desplaza, salvo en una ventana baja |
+| `children` | el contenido, lo único que se desplaza, salvo en una ventana baja |
+| `footer` | el pie, a la vista mientras el contenido se desplaza, salvo en una ventana baja |
 
 ## Events
 
@@ -121,6 +121,7 @@ No son API pública.
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Layer`: la capa, el velo y el foco
 - `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
+- `keep-place`: conserva lo que la persona leía, y el campo donde está, cuando la ventana baja o recupera su alto
 - `shared/deprecated`: avisa en desarrollo que la forma de pregunta se quita
 
 ## Tests
@@ -131,6 +132,7 @@ No son API pública.
 | `tests/Dialog.asks.browser.test.ts` | el diálogo que pregunta: sus cajas a 320, 390 y 1280, en claro y en oscuro, cómo lo anuncia un lector de pantalla, dónde empieza el foco y que Escape, el velo y su botón lo cancelan una vez y regresan el foco a quien lo abrió |
 | `tests/Dialog.browser.test.ts` | las respuestas del mismo ancho, apiladas con la que confirma arriba cuando no caben, una sola a todo el ancho y 24 bajo el mensaje |
 | `tests/Dialog.zones.browser.test.ts` | un diálogo con sus zonas: cada una con lo que puso el producto y donde lo puso, sin cabecera o sin pie, el ancho que elige el producto y hasta dónde llega, con un contenido más alto que la ventana, cómo lo anuncia un lector de pantalla, dónde empieza y a dónde regresa el foco, que Tab no se sale, lo que el producto oye antes de que se cierre y cómo lo detiene, y el calendario y las horas que se abren encima |
+| `tests/Dialog.low.browser.test.ts` | en una ventana baja, que nada sale de la caja y que todo se lee y se usa, también con el teclado y en la forma de pregunta; que abre desde arriba, o en el campo donde empieza el foco; con lugar, la cabecera y el pie quietos; y al girar el teléfono o abrir su teclado, lo que se leía y el campo donde estaba la persona siguen a la vista |
 | `tests/Dialog.reach.browser.test.ts` | dónde empieza el foco y que Tab da la vuelta cuando lo primero o lo último es algo que nadie puede enfocar; con un diálogo que pregunta antes de cerrar otro, el foco regresa a quien abrió la tarea o a la tarea, escrito antes, dentro o después de ella; al tocar fuera de uno que sigue abierto, el foco vuelve al campo donde estaba la persona; y el contenido que se desplaza sin nada que enfocar, que se alcanza con Tab y se mueve con las flechas |
 | `tests/Dialog.form.browser.test.ts` | un formulario del producto en el contenido, enviado con un botón del pie: con un campo mal sigue abierto y el foco va a él; bien, llega con sus campos, también con Enter y sin JavaScript |
 | `tests/Dialog.server.test.ts` | con `formaction`, el popover que dibuja el servidor, su respuesta y dónde empieza el foco |

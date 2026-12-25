@@ -14,15 +14,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "side-panel",
-			level: 2,
-			title: "Side panel",
-			blocks: [
-				{ type: 'text', text: "El detalle de lo que se tocó. Bloque surface-alt de radio 28, a la altura de la navegación. Encabezado: título y hora, opciones, modo de vista y cerrar. Acciones abajo en dos columnas." },
-				{ type: 'demo', id: "side-panel", piece: "WeekView" },
-			]
-		},
-		{
 			id: "view-dialog",
 			level: 2,
 			title: "View dialog",
