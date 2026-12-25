@@ -56,6 +56,8 @@ describe('the README of each component', () => {
 
 describe('what the README of each component says', () => {
 	const said = (name: string) => told(readme(name));
+	/** The row of one of its props. */
+	const row = (name: string, prop: string) => readme(name).split('\n').find((line) => line.startsWith(`| \`${prop}\` |`)) ?? '';
 
 	it('Button: the spin and the skeleton take their times from tokens and stand still with less motion', () => {
 		expect(said('Button')).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
@@ -65,6 +67,19 @@ describe('what the README of each component says', () => {
 	it('Stepper: the small one removes, with the place it leaves', () => {
 		expect(said('Stepper')).toMatch(/onremove/);
 		expect(said('Stepper')).toMatch(/RemovedPlace/);
+	});
+
+	it('EditableList and SortableLinks: which text is a function, and what it receives', () => {
+		expect(row('EditableList', 'announce')).toContain('una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla');
+		expect(row('SortableLinks', 'announce')).toContain('una función que recibe el elemento, su posición y el total y arma la frase que se lee tras moverlo, como "Elemento uno, posición 3 de 8"');
+	});
+
+	it('Sortable: the others make room for the row being dragged and it lands with the spring, with no line', () => {
+		const text = said('Sortable');
+		expect(text).toMatch(/los demás elementos se recorren para abrirle espacio donde caerá/);
+		expect(text).toMatch(/llega a ese espacio con `--spring` en `--motion-slide`, también si se suelta en su mismo lugar/);
+		expect(text).toMatch(/Con movimiento reducido cambian de lugar sin deslizarse/);
+		expect(text).not.toMatch(/línea de acento/);
 	});
 });
 

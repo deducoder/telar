@@ -791,9 +791,7 @@ describe('README describes the component texts and functions as they are', () =>
 		expect(components).not.toMatch(/no lleva `action`|`action` guarda/);
 	});
 
-	it('says which texts of EditableList, SortableLinks and TimeLeft are functions, and what each one receives', () => {
-		expect(components).toContain('`announce` (una función que recibe la fila, su posición y el total y arma la frase que se lee tras moverla)');
-		expect(components).toContain('`announce` (una función que recibe el elemento, su posición y el total y arma la frase que se lee tras moverlo, como "Elemento uno, posición 3 de 8")');
+	it('says which texts of TimeLeft are functions, and what each one receives', () => {
 		expect(components).toContain('`label` (una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min")');
 		expect(components).toContain('`announce`, opcional, otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
 	});
@@ -916,17 +914,6 @@ describe('README says how a product tests its screens with telar/testing', () =>
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from 'telar/testing'");
 		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
-	});
-});
-
-describe('the Sortable entry', () => {
-	it('says the others make room for the row being dragged and it lands with the spring, with no line', () => {
-		const text = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
-		const entry = text.slice(text.indexOf('### Sortable\n'), text.indexOf('\n### ', text.indexOf('### Sortable\n') + 5));
-		expect(entry).toMatch(/los demás elementos se recorren para abrirle espacio donde caerá/);
-		expect(entry).toMatch(/llega a ese espacio con `--spring` en `--motion-slide`, también si se suelta en su mismo lugar/);
-		expect(entry).toMatch(/Con movimiento reducido cambian de lugar sin deslizarse/);
-		expect(entry).not.toMatch(/línea de acento/);
 	});
 });
 

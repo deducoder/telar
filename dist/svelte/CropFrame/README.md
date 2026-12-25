@@ -2,6 +2,20 @@
 
 Marco para encuadrar una imagen dentro del círculo en que se va a mostrar: la persona la mueve y la acerca, y lo que queda fuera se ve bajo el velo. Entrega lo de adentro como un archivo cuadrado.
 
+## Import
+
+```js
+import CropFrame from "telar/components/CropFrame.svelte";
+```
+
+## Use
+
+Textos del producto: `label`, `zoomInLabel` y `zoomOutLabel`.
+
+Es un cuadro de hasta 328 con el círculo a 24 de su borde y el velo (`--veil`) sobre lo que queda fuera. La imagen llega centrada y llenando el círculo; se mueve arrastrándola o, con el foco en el marco, con las flechas, y cambia de tamaño con dos dedos o con los botones de alejar y acercar, entre llenar el círculo y cuatro veces ese tamaño. Al arrastrarla más allá del borde del círculo se resiste a un cuarto de lo que va el dedo y, al soltarla, se acomoda con `--spring` en `--motion-slide` (`is-settling`; con movimiento reducido, con `--ease-out` y sin rebote): nunca queda un hueco dentro del círculo, y el archivo que da `crop` se hace desde donde se acomoda. En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar. Los botones cambian el tamaño con una transición, que no hay con movimiento reducido.
+
+Con `bind:this`, `crop(maxBytes)` hace el archivo más ligero hasta caber en esos bytes (un JPEG con menos calidad, luego la mitad del lado, hasta 64; ahí entrega lo que haya). Sin límite, `crop()` devuelve una promesa con lo que se ve dentro del círculo como un archivo cuadrado: de hasta 1024 de lado, PNG si algo de lo que quedó dentro es transparente, para que lo siga siendo, y JPEG si no, que pesa mucho menos. Si el navegador no puede dibujar el archivo como imagen llama `onerror`, y `crop()` rechaza su promesa si no puede entregarlo. Cuando el marco cambia de tamaño la imagen conserva su lugar en él. `Upload` con `round` y `crop` lo abre en una hoja por su cuenta; se usa suelto solo cuando el producto arma su propio paso.
+
 ## Props
 
 | Prop | Tipo | Por omisión | |
