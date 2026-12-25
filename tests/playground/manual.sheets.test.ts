@@ -68,7 +68,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	it('says that pulling a sheet down hides it from any section, and that the arrow, the veil and Escape go back one step', () => {
 		const text = rules.join('\n');
 		expect(text).toMatch(/La flecha \(o la X\) y Escape: en la hoja cierran, en una sección regresan un paso/);
-		expect(text).toMatch(/Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo\. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes \(<code>beforeclose<\/code>\), y no cierra mientras guarda/);
+		expect(text).toMatch(/Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo\. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes \(<code>beforeclose<\/code>\). Mientras guarda, la hoja no cierra/);
 		expect(text).not.toMatch(/el velo y Escape: en la hoja cierran, en una sección regresan/);
 		expect(text).toMatch(/Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección: el gesto oculta, no regresa\. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes \(<code>beforeclose<\/code>\)/);
 		expect(text).toMatch(/A altura completa, jalarla hacia abajo la baja a media altura/);

@@ -202,7 +202,8 @@ export const docs: Docs = {
 			title: "Sortable",
 			components: ["Sortable"],
 			blocks: [
-				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y los demás se recorren para abrirle espacio donde caerá (--motion-base, ease-out); al soltarlo llega a ese espacio con --spring." },
+				{ type: 'text', text: "Se ordena con el asa. El elemento que se arrastra sube al nivel 2 y los demás se recorren para abrirle espacio donde caerá; al soltarlo llega a ese espacio." },
+				{ type: 'table', head: ["Movimiento", "Tiempo"], rows: [["Los demás se recorren", "<code>--motion-base</code>, ease-out"], ["Lo soltado llega a su espacio", "<code>--spring</code>"]] },
 				{ type: 'rules', items: [
 					"<b>También con el teclado.</b> Con el teclado las filas también se deslizan; con menos movimiento cambian de lugar sin deslizarse."
 				] },

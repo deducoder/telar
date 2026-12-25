@@ -146,7 +146,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'rules', items: [
 					"<b>Salir, paso a paso.</b> La flecha (o la X) y Escape: en la hoja cierran, en una sección regresan un paso.",
-					"<b>El velo cierra toda la hoja.</b> Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes (<code>beforeclose</code>), y no cierra mientras guarda.",
+					"<b>El velo cierra toda la hoja.</b> Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes (<code>beforeclose</code>). Mientras guarda, la hoja no cierra.",
 					"<b>Jalar cierra, no regresa.</b> Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección: el gesto oculta, no regresa. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes (<code>beforeclose</code>).",
 					"<b>Desde completa, primero baja.</b> A altura completa, jalarla hacia abajo la baja a media altura, y al regresar a la pantalla anterior conserva esa altura.",
 					"<b>Regresar no borra nada.</b> Regresar de una sección conserva lo que se eligió o escribió, y la altura a la que quedó la hoja.",
