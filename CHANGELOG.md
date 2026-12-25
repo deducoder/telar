@@ -48,6 +48,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `DatePicker` con `min`, `max` e `invalidText`: un día fuera de rango no se puede elegir, y si ya venía así se dice como error al salir del campo y detiene el envío de su formulario.
 - El calendario de `DatePicker` llega a otro año desde el nombre del mes: 20 años a la vez y luego los 12 meses del que se toca.
 - `TimePicker`: el campo para elegir una sola hora. En un teléfono abre el reloj del dispositivo; en una tableta o una computadora, dos columnas que se deslizan, encima del contenido, y también se escribe. `hourCycle` elige entre 24 y 12 horas. `value` es texto `HH:MM`, se liga con `bind:value` y vacío es `null`; `min` y `max` son la primera y la última hora, también de un horario que cruza la medianoche, como de `18:00` a `02:00`, y `step`, cada cuántos minutos se puede elegir. El campo dice cuáles van si se escribe otra, y `invalidText` cambia ese texto.
+- `RangeField` con `label`, `help` y `optional`: su nombre, su ayuda y su error salen una sola vez para las dos cajas, y un lector de pantalla oye el nombre de cada una. Si el nombre lo dibuja el producto, va su `id` en `labelledby`.
+- `RangeField` con `type` `number`, `money` o `percent`: cada caja es un `Field`, con su signo y su formato, y acepta `min`, `max`, `invalidText`, `decimals`, `currency` y `showCurrency`. También acepta `form`, `required` y `disabled`.
+- `RangeField` con `type="date"`: cada caja es un `DatePicker`, con su ícono. En una tableta o una computadora abre el calendario de Telar encima del contenido, bajo su caja; en un teléfono, el del dispositivo, y en uno de 320 va sin ícono para que la fecha quepa. Con `optional`, el botón que vacía una caja sale solo donde el calendario es el de Telar.
+- `RangeField` con `type="time"`: cada caja es un `TimePicker`, con su ícono, y acepta `step` y `hourCycle`. En una tableta o una computadora abre el panel de Telar bajo su caja y con su mismo ancho; en un teléfono, el reloj del dispositivo. Un periodo de horas no cruza la medianoche.
+- `RangeField` con `type="quantity"`: cada caja es un `Stepper` con forma de campo, con el menos y el más adentro (`decreaseLabel`, `increaseLabel`, `step`). Se apaga el botón que pasaría el inicio del final, o un número de `min` o `max`. También se escribe.
 - `CopyButton`: un botón que copia un texto (`value`) con un toque, también donde el navegador no da el portapapeles. Dice «Copiado» (`copiedLabel`) o «No se copió» (`errorLabel`) durante 2 segundos, y un lector de pantalla lo oye. Con `value` vacío no copia nada. Con `iconOnly` lleva solo su ícono.
 - `QrCode`: un texto o un enlace (`value`) como un QR que lee cualquier cámara, también con acentos, sobre una placa blanca en los dos modos. `label` es lo que oye un lector de pantalla, `correction` cuánto puede estar rayado sin dejar de leerse y `size` si mide 200 o 160 (`small`). Con un valor vacío, o que no cabe en un QR, no dibuja nada. Solo dibuja el QR: el código escrito y el botón de copiar van aparte.
 - `Figures`: unas cuantas cifras con su nombre (`items`), acomodadas por el ancho de su lugar. El valor sale como lo escribe el producto, y `change` dice con palabras cómo cambió; los nombres, los valores y los cambios de un renglón empiezan a la misma altura. `label` dice de qué son a un lector de pantalla.
@@ -297,6 +302,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se salía de la fila; al final de ella dejaba al nombre sin ancho, y en la segunda línea lo que seguía bajaba empezando con «·».
   - Después: se parte dentro de la fila y el nombre conserva su palabra más larga. En la segunda línea, lo que sigue al estado se queda a un lado de él; en una fila de datos, cuando va en su propio `span`. En la fila fija (`t-row--fixed`), la segunda línea sigue siendo una: el estado largo termina en «…» y lo que sigue se queda a un lado. Un estado que cabía se ve como antes.
   - Revisa: en la segunda línea de una fila, si el estado y lo que sigue no cabían juntos, ahora van lado a lado en lugar de uno debajo del otro.
+- `RangeField` con `type="time"`: la hora que se escribe en una tableta o una computadora llega al producto cuando está lista.
+  - Antes: llegaba mientras se escribía, y una hora con segundos, como `09:00:00`, se enviaba con ellos.
+  - Después: llega al salir de la caja o con Enter. El formulario envía lo que se está escribiendo, si ya es una hora, y siempre sin segundos: `09:00`.
+  - Revisa: lo que en tu producto cambie mientras se escribe la hora, y lo que lea la hora enviada y espere segundos.
+- `RangeField` con `type="date"`: una fecha con hora, como `2026-12-14T00:00:00`, se ve vacía y se envía vacía.
+  - Antes: se le daba tal cual al `input` del navegador.
+  - Después: solo toma `AAAA-MM-DD`; tu variable no cambia hasta que se elige un día.
+  - Revisa: si tu fecha viene con hora, dale solo los primeros diez caracteres.
+- `RangeField`: el error de un final antes del inicio sale en más momentos.
+  - Antes: solo al salir de la segunda caja o con `submitted`, y desde ahí volvía con cada cambio.
+  - Después: sale también al salir de la primera si se cambió, con Enter y al enviar el formulario. Una vez corregido, espera a que se salga otra vez.
+  - Revisa: tus pruebas que cuentan con que el error no salga al salir del inicio.
+- `RangeField`: una variable en `undefined` ligada a `start` o `end` se queda así hasta que se edita su caja.
+  - Antes: pasaba a `''` al dibujarse.
+  - Después: pasa a tener un valor solo cuando la persona cambia la caja. El formulario envía la caja vacía, como antes.
+  - Revisa: si tu código compara con `''`, empieza la variable en `''`.
+- `RangeField` sin `label` ni `labelledby` avisa una vez en desarrollo.
+  - Antes: no tenía cómo recibir el nombre del periodo y no decía nada.
+  - Después: se ve y funciona igual, y el aviso pide el nombre, para que lo oiga un lector de pantalla.
+  - Revisa: dale `label` y quita la etiqueta que escribiste alrededor, o deja la tuya y pasa su `id` en `labelledby`.
 
 ### Breaking
 
@@ -348,6 +373,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el lugar fijo, abajo a la derecha, del botón flotante.
   - Después: la clase no existe; crear vive en la cabecera de la pestaña, con `actions` de `TabScreen`.
   - Revisa: quita `t-fab-wrap` de tu marcado y de tu CSS; `telar-check` la encuentra.
+- `RangeField.type`: dice qué dato piden las dos cajas.
+  - Antes: el `type` de un `input`, que el producto acompañaba con su ícono.
+  - Después: `quantity`, `number`, `money`, `percent`, `date` o `time`, y cada caja trae su ícono o su signo, su formato y lo que abre. Los demás tipos siguen hasta la v0.16.0.
+  - Revisa: tus pruebas que buscan un `input` por su `type`: en `number` ahora es de texto, y en `date` y `time` lo que se toca en una computadora es lo de Telar.
+- `RangeField.start`: es un número en los tipos que piden un número.
+  - Antes: siempre un texto.
+  - Después: un número en `quantity`, `number`, `money` y `percent`, donde vacío es `null`; un texto en `date` y `time`, donde vacío es `''`.
+  - Revisa: con `type="number"`, liga un número. Un texto sigue funcionando hasta la v0.16.0 y vuelve como texto.
+- `RangeField.end`: es un número en los tipos que piden un número.
+  - Antes: siempre un texto.
+  - Después: igual que `start`.
+  - Revisa: lo mismo que en `start`.
 
 ### Deprecated
 
@@ -409,6 +446,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `OneChoice`: usa `Choice`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null`, y `placeholder`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `MultiChoice`: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. En `Choice` el nombre del grupo se ve encima, y `summary`, `count`, `doneLabel` y `closeLabel` son opcionales; `section` ya no existe, porque su hoja siempre es una sección.
 - `OptionGroup.kind.rows`: usa `Choice` en lugar de `kind="rows"`; se quita en v0.16.0. Mientras tanto funciona igual y avisa una vez en desarrollo. Los otros `kind` se quedan. En `Choice` nada va a la derecha de una opción más que su círculo: lo que decía `trailing` va en `detail`, su segunda línea, y en una opción que no se puede elegir ahí va lo que decía `reason`.
+- `RangeField.type.text`: usa `type.quantity`, `type.number`, `type.money`, `type.percent`, `type.date` o `type.time`, o sea el dato que pides en `type`; se quita en v0.16.0. También se quitan los demás tipos de un `input` y no dar `type`, que `telar-check` no ve. Mientras tanto se ve igual y avisa una vez en desarrollo.
+- `RangeField.icon`: se quita en v0.16.0. Cada tipo trae el suyo, así que ya no se dibuja en `number`, `date` ni `time`; quítalo. Avisa una vez en desarrollo.
+- Un texto en `start` o `end` de un `RangeField` con `type="number"`: usa un número, o `null` si está vacío; se quita en v0.16.0. Mientras tanto vuelve como texto y avisa una vez en desarrollo.
 - `t-card-clip`: se quita en v0.16.0 con `t-card--fixed`; solo la usa la tarjeta de alto fijo. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
 
 ## v0.14.0

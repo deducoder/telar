@@ -6,14 +6,10 @@ afterAll(closeHarness);
 const pad = (page: Awaited<ReturnType<typeof openFixture>>, selector: string) => page.style(selector, ['paddingLeft', 'paddingRight']);
 
 describe('range field of times on a 320 px phone', () => {
-	it('gives the time of a field without icon the same space on both sides, so the whole time shows', async () => {
-		const page = await openFixture('RangeFieldFixture', { width: 320, height: 600 });
+	it('shows the whole time next to its icon, which each box brings', async () => {
+		const page = await openFixture('RangeFieldFixture', { width: 320, height: 600, touch: true });
 		try {
-			for (const label of ['From', 'To']) {
-				const { paddingLeft, paddingRight } = await pad(page, `#plain input[aria-label="${label}"]`);
-				expect(paddingLeft).toBe('16px');
-				expect(paddingRight).toBe('16px');
-			}
+			for (const at of [1, 2]) expect(await pad(page, `#plain .t-range > div:nth-of-type(${at}) input`)).toEqual({ paddingLeft: '44px', paddingRight: '16px' });
 			if (page.engine === 'chromium') {
 				// WebKit keeps slack inside its time value, so scrollWidth says nothing there; the padding above is what it needs
 				const cut = await page.raw.locator('#plain input').evaluateAll((all) => all.map((i) => (i as HTMLInputElement).scrollWidth - (i as HTMLInputElement).clientWidth));
@@ -23,28 +19,19 @@ describe('range field of times on a 320 px phone', () => {
 			await page.close();
 		}
 	});
-
-	it('keeps the space of the icon on a field that has one', async () => {
-		const page = await openFixture('RangeFieldFixture', { width: 320, height: 600 });
-		try {
-			for (const label of ['From with icon', 'To with icon']) {
-				expect((await pad(page, `#icon input[aria-label="${label}"]`)).paddingLeft).toBe('44px');
-			}
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('range field of dates', () => {
 	const look = ['height', 'paddingLeft', 'paddingRight', 'textAlign', 'display', 'alignItems', 'maxWidth'];
+	/** The field of the device in a box, from 1. */
+	const box = (id: string, at: number) => `#${id} .t-range > div:nth-of-type(${at}) input`;
 
 	it('draws a date with its icon like a time with its icon, and a date alone with its icon like one end of the range', async () => {
-		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900 });
+		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900, touch: true });
 		try {
-			const time = await page.style('#icon input[aria-label="From with icon"]', look);
+			const time = await page.style(box('icon', 1), look);
 			expect(time).toMatchObject({ height: '52px', paddingLeft: '44px', textAlign: 'left', maxWidth: '100%' });
-			for (const label of ['From date', 'To date']) expect(await page.style(`#dates input[aria-label="${label}"]`, look), label).toEqual(time);
+			for (const id of ['dates', 'dates-plain']) for (const at of [1, 2]) expect(await page.style(box(id, at), look), `${id} ${at}`).toEqual(time);
 			const single = await page.style('#single input', look);
 			expect({ ...single, maxWidth: time.maxWidth }).toEqual(time);
 		} finally {
@@ -53,13 +40,13 @@ describe('range field of dates', () => {
 	});
 
 	it('fits the whole date on a 320 px phone without the icon, with the same space on both sides', async () => {
-		const page = await openFixture('RangeFieldFixture', { width: 320, height: 900 });
+		const page = await openFixture('RangeFieldFixture', { width: 320, height: 900, touch: true });
 		try {
 			const range = await page.rect('#dates-plain .t-range');
-			for (const label of ['From plain date', 'To plain date']) {
-				const selector = `#dates-plain input[aria-label="${label}"]`;
-				expect(await pad(page, selector), label).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
-				expect((await page.rect(selector)).right, label).toBeLessThanOrEqual(range.right + 0.5);
+			for (const at of [1, 2]) {
+				const selector = box('dates-plain', at);
+				expect(await pad(page, selector), selector).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
+				expect((await page.rect(selector)).right, selector).toBeLessThanOrEqual(range.right + 0.5);
 			}
 			// The date as the system writes it fits inside the padding. Chromium also draws its own picker icon after the date, which is left out at this width: a phone has none
 			const room = await page.raw.locator('#dates-plain input').evaluateAll((all) => {
@@ -74,6 +61,73 @@ describe('range field of dates', () => {
 				});
 			});
 			for (const free of room) expect(free).toBeGreaterThanOrEqual(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('range field of numbers', () => {
+	it.each([
+		['money', 'number:150', 'number:12500', ['150.00', '12,500.00']],
+		['percent', 'number:10', 'number:25', ['10', '25']],
+		['number', 'number:1000', 'number:12500', ['1,000', '12,500']]
+	])('fits the whole %s with its sign on a 320 px phone, in two boxes of 52 with the same width', async (type, start, end, seen) => {
+		const page = await openFixture('RangeTypesFixture', { width: 320, height: 600, touch: true, props: { type, start, end } });
+		try {
+			const boxes = await page.raw.locator('.t-range .t-input').evaluateAll((all) =>
+				all.map((one) => {
+					const input = one as HTMLInputElement;
+					const { width, height } = input.getBoundingClientRect();
+					return { value: input.value, width, height, cut: input.scrollWidth - input.clientWidth };
+				})
+			);
+			expect(boxes.map((one) => [one.value, one.height, one.cut])).toEqual(seen.map((value) => [value, 52, 0]));
+			expect(boxes[0].width).toBeCloseTo(boxes[1].width, 1);
+			const said = page.raw.locator('.t-help');
+			expect(await said.count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('lets the click that leaves a box reach its button before its error moves it', async () => {
+		const page = await openFixture('RangeTypesFixture', { width: 390, height: 700, props: { type: 'number', start: 'number:9', end: 'number:12', help: '' } });
+		try {
+			await page.raw.evaluate(() => document.querySelector('#next')!.addEventListener('click', () => (document.querySelector('#after')!.textContent = 'Clic')));
+			await page.raw.getByLabel('Hasta').fill('4');
+			await page.raw.click('#next');
+			await page.raw.getByText('El final no puede ser menor que el inicio.').waitFor();
+			expect(await page.raw.textContent('#after')).toBe('Clic');
+			expect(await page.raw.locator('.t-range [aria-invalid="true"]').count()).toBe(2);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('range field of quantities', () => {
+	it.each([390, 320])('draws each box as a field of 52 with less and more inside, at %i', async (width) => {
+		const page = await openFixture('RangeTypesFixture', { width, height: 600, touch: true, props: { type: 'quantity', start: 'number:2', end: 'number:8', min: 'number:1', max: 'number:200' } });
+		try {
+			const boxes = await page.raw.locator('.t-stepper--field').evaluateAll((all) =>
+				all.map((one) => {
+					const box = one.getBoundingClientRect();
+					const inside = [...one.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+					const input = one.querySelector('input')!;
+					input.value = '200';
+					return {
+						height: box.height,
+						radius: getComputedStyle(one).borderRadius,
+						weight: getComputedStyle(input).fontWeight,
+						buttons: inside.map(({ width, height }) => [width, height]),
+						within: inside[0].left >= box.left && inside[1].right <= box.right,
+						cut: input.scrollWidth - input.clientWidth
+					};
+				})
+			);
+			const box = { height: 52, radius: '16px', weight: '400', buttons: [[44, 44], [44, 44]], within: true, cut: 0 };
+			expect(boxes).toEqual([box, box]);
 		} finally {
 			await page.close();
 		}

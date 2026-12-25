@@ -542,46 +542,6 @@ describe('the Pills of On this page in the manual', () => {
 	}, 60000);
 });
 
-describe('the Range field of Inputs in the manual', () => {
-	it('shows a schedule, a range of dates, the same error reversed, an amount, a date alone and, at 320, the dates without the icon', async () => {
-		const page = await openManual('components/inputs', PHONE);
-		try {
-			await page.raw.locator('[data-demo="range-field"]').scrollIntoViewIfNeeded();
-			const ranges = await page.raw.locator('[data-demo="range-field"] [data-range]').evaluateAll((all) =>
-				all.map((field) => ({
-					range: field.getAttribute('data-range'),
-					type: field.querySelector('.t-range input')!.getAttribute('type'),
-					icons: field.querySelectorAll('.t-range .t-ico').length,
-					error: !!field.querySelector('.t-help--error')
-				}))
-			);
-			expect(ranges).toEqual([
-				{ range: 'time', type: 'time', icons: 2, error: false },
-				{ range: 'date', type: 'date', icons: 2, error: false },
-				{ range: 'reversed', type: 'date', icons: 2, error: true },
-				{ range: 'number', type: 'number', icons: 0, error: false },
-				{ range: 'narrow', type: 'date', icons: 0, error: false }
-			]);
-			expect(await page.raw.locator('[data-demo="range-field"] [data-single] .t-affix > .t-ico + input.t-input[type="date"]').count()).toBe(1);
-			// In the width of a 320 phone, both ends of the dates without the icon stay inside the range
-			const narrow = await page.raw.locator('[data-demo="range-field"] [data-narrow] .t-range').evaluate((range) => {
-				const box = range.getBoundingClientRect();
-				return { width: box.width, inside: [...range.querySelectorAll('input')].every((input) => input.getBoundingClientRect().right <= box.right + 0.5) };
-			});
-			expect(narrow.width).toBeLessThanOrEqual(288);
-			expect(narrow.inside).toBe(true);
-			const text = await page.raw.locator('#range-field').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
-			expect(text).toContain('RangeField');
-			expect(text).toContain('320');
-			expect(text).toContain('No hay DateField');
-			expect(text).toContain('solo marca un fin antes del inicio');
-			expect(text).toContain('la valida él');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-});
-
 describe('the Overview card of Cards in the manual', () => {
 	it('shows a thing active, paused, scheduled, finished and with a long name, each with its settings in its head, and says the settings go in the card', async () => {
 		const page = await openManual('components/surfaces', PHONE);

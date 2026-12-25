@@ -589,6 +589,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-affix--fit:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
 .t-affix--fit:has(>.pre) .t-input{padding-left:max(44px,calc(var(--pre,16px) + 28px))}
 .t-affix--fit:has(>.suf) .t-input{padding-right:max(44px,calc(var(--suf,16px) + 28px))}
+/* Half the width of a field: the sign of an amount leaves 6 to its number */
+.t-range .t-affix:has(>.pre) .t-input{padding-left:max(32px,calc(var(--pre,10px) + 22px))}
 .t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-text)}
 @media (hover:hover){.t-fieldbtn:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
 /* An action comes in and out of its place (12 Motion): it fades with a short scale, faster out than in. In t-swap, two icons share one place and the one that comes waits for the other to go */
@@ -616,11 +618,18 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper.is-ok{box-shadow:inset 0 0 0 1px var(--success)}
 .t-field>.t-stepper[aria-labelledby]:has(+.t-field-foot){align-self:flex-start}
 .t-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
-.t-range>.t-affix{min-width:0}
+.t-range>div{position:relative;min-width:0}
+/* A quantity is one more box of the range: its number weighs what the others do, and an off one looks as an off field */
+.t-range .t-stepper--field input{font-weight:400}
+.t-range .t-stepper--field:has(>input:disabled){background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.t-range .t-stepper--field>input:disabled{color:var(--text-muted)}
 .t-range>span{font:400 15px/22px var(--font-text);color:var(--text-muted)}
 /* Safari on the iPhone draws a time or a date field with a size and a centered value of its own: it is drawn like the other fields so the two ends and the "a" fit the line. */
 .t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}
 .t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}
+/* On a phone, where the day is the one of the device, a day and its icon do not fit in half the width of a phone of 320 */
+@media (pointer:coarse) and (max-width:599px){.t-range{container-type:inline-size}}
+@container (max-width:319.98px){.t-range .t-affix:has(>.t-input[type="date"])>.t-ico{display:none}.t-range .t-affix:has(>.t-input[type="date"])>.t-input{padding-left:16px}}
 /* Safari on the iPhone paints the value of a date or a time field at the top of it: it is drawn like the other fields, centered on the line of the field. */
 .t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}
 .t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}
@@ -1778,6 +1787,8 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-picker-native{position:absolute;inset:0;opacity:0;pointer-events:none}
 /* A field of a time: its box is as wide as such a short thing asks, and what it says over and under it uses all the room */
 .t-time{position:relative;max-width:176px;outline:none}
+/* In a range it is as wide as its box */
+.t-range .t-time{max-width:none}
 /* What does not fit ends in «…» while nobody writes in it, as the day of a calendar */
 .t-time>.t-affix>.t-input[type="text"]{overflow:hidden;text-overflow:ellipsis}
 .t-time>.t-affix>.t-input[aria-expanded="true"]:not(.is-error){border-color:var(--accent)}

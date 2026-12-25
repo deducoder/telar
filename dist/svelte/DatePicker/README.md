@@ -38,6 +38,7 @@ El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe; si no
 - `shared/dates`: lee el día y lo escribe en un idioma
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
 - `Calendar`: el mes
+- `shared/range-box`: dice si es la caja de un `RangeField`, donde el día va corto y el calendario de la segunda termina en su borde derecho
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 
 ## Tests

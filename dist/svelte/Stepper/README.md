@@ -34,6 +34,7 @@ Control para subir o bajar un número, en sus variantes normal, chica y de campo
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/range-box`: en una caja de `RangeField`, dónde paran sus botones, si está apagado y qué dice de un número que no toma
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 
 ## Tests

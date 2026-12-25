@@ -16,6 +16,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import '../shared/hold.js';
+	import { takeBox } from '../shared/range-box';
 	import { STATUS_SYMBOLS, symbolMarkup, type Status } from '../shared/status';
 
 	interface Props {
@@ -40,6 +41,9 @@
 	let { label, for: field, optional, help, count, error, checking, success, children }: Props = $props();
 
 	const uid = $props.id();
+	/** In a box of a range, the range says what this frame would. */
+	const box = takeBox();
+	$effect(() => box?.tell(error));
 	const ANSWERS: Record<Answer, { status: Status; tone: string }> = {
 		error: { status: 'failed', tone: 't-help--error' },
 		checking: { status: 'running', tone: 't-help--info' },
@@ -58,10 +62,10 @@
 		stale = true;
 	}
 
-	const answer = $derived<Answer | undefined>(error ? 'error' : checking ? 'checking' : success && !stale ? 'success' : undefined);
+	const answer = $derived<Answer | undefined>(error || box?.wrong ? 'error' : checking ? 'checking' : success && !stale ? 'success' : undefined);
 	/** What the field says under it: its answer goes in the place of the help. */
 	const says = $derived(answer && !(answer === 'error' && error === true) ? { text: { error, checking, success }[answer], ...ANSWERS[answer] } : undefined);
-	const describedby = $derived([(says || help) && `${uid}-says`, count && `${uid}-count`].filter(Boolean).join(' ') || undefined);
+	const describedby = $derived(box ? box.describedby : [(says || help) && `${uid}-says`, count && `${uid}-count`].filter(Boolean).join(' ') || undefined);
 </script>
 
 {#snippet name()}{label}{#if optional}{' '}<span class="t-label-opt">({optional})</span>{/if}{/snippet}
@@ -74,7 +78,10 @@
 	</div>
 {/snippet}
 
-{#if label !== undefined}
+{#if box}
+	{#if field}<label class="t-label t-vh" id="{uid}-label" for={field}>{label}</label>{:else}<span class="t-vh" id="{uid}-label">{label}</span>{/if}
+	{@render children({ answer, labelledby: `${uid}-label`, describedby })}
+{:else if label !== undefined}
 	<div class="t-field">
 		{#if field}<label class="t-label" id="{uid}-label" for={field}>{@render name()}</label>{:else}<span class="t-label" id="{uid}-label">{@render name()}</span>{/if}
 		{@render body()}

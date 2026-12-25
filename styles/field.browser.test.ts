@@ -63,7 +63,8 @@ describe('a prefix in a range', () => {
 		const page = await openFixture('FieldStyleFixture');
 		try {
 			const padding = await page.raw.locator('#range .t-input').evaluateAll((inputs) => inputs.map((one) => getComputedStyle(one).paddingLeft));
-			expect(padding).toEqual(['44px', '58px']);
+			// The sign starts at 16, and 6 stay between it and what is typed
+			expect(padding).toEqual(['32px', '52px']);
 		} finally {
 			await page.close();
 		}

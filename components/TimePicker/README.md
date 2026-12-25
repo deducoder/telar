@@ -33,6 +33,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 - `shared/anchored`: el panel sobre el contenido, junto a su campo: dónde va, cuándo se ve y qué lo cierra
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
 - `shared/own-panel`: dice si el panel es el de Telar o el del dispositivo
+- `shared/range-box`: dice si es la caja de un `RangeField`, donde en un teléfono no lleva el botón que la vacía
 - `shared/deprecated`: avisa una vez, en desarrollo, de un `value` que no es una hora
 - `shared/times`: lee, escribe y limita una hora
 - `shared/form`: olvida lo escrito cuando su formulario se reinicia

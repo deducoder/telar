@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { flushSync } from 'svelte';
+	import { rangeBox } from '../shared/range-box';
 	import type { ClassValue } from 'svelte/elements';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	interface Props {
@@ -56,6 +57,7 @@
 	const { help, optional, error, checking, success } = $derived(given);
 
 	const uid = $props.id();
+	const box = rangeBox();
 	const FIRST = 400;
 	const EVERY = 100;
 
@@ -66,7 +68,8 @@
 
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	let draft = $state<string | undefined>();
-	let invalid = $state(false);
+	/** Why what was written is not taken. */
+	let invalid = $state<'format' | 'min' | 'max'>();
 	let delay: ReturnType<typeof setTimeout> | undefined;
 	let repeat: ReturnType<typeof setInterval> | undefined;
 	let pressed = false;
@@ -83,7 +86,12 @@
 	const removing = $derived(small && lo > 0 && value <= lo && onremove !== undefined);
 	const atMax = $derived(value >= hi);
 	const atMin = $derived(value <= lo);
-	const wrong = $derived(error || (invalid && (rangeText || true)));
+	/** Where the button of more and the one of less stop. */
+	const top = $derived(box?.most ?? Infinity);
+	const bottom = $derived(box?.least ?? -Infinity);
+	const moreOff = $derived(atMax || value >= top || !!box?.disabled);
+	const lessOff = $derived(atMin || value <= bottom || !!box?.disabled);
+	const wrong = $derived(error || (invalid && ((box ? box.why(invalid) : rangeText) || true)));
 	const says = $derived(atMax && rangeText ? rangeText : help);
 
 	function target(by: number) {
@@ -93,13 +101,15 @@
 	}
 
 	function step(by: number) {
-		const next = Math.min(hi, Math.max(lo, target(by)));
+		const within = Math.min(hi, Math.max(lo, target(by)));
+		// Each button only minds the end it goes to: a start over its end comes down one step at a time
+		const next = by > 0 ? Math.min(top, within) : Math.max(bottom, within);
 		if (next !== value) {
 			frame?.typed();
 			value = next;
 		}
 		draft = undefined;
-		invalid = false;
+		invalid = undefined;
 	}
 
 	function stop() {
@@ -136,13 +146,10 @@
 		if (draft === undefined) return;
 		const text = draft.trim();
 		const number = Number(text);
-		if (text === '' || !Number.isInteger(number) || number < lo || number > hi) {
-			invalid = true;
-			return;
-		}
+		invalid = text === '' || !Number.isInteger(number) ? 'format' : number < lo ? 'min' : number > hi ? 'max' : undefined;
+		if (invalid) return;
 		value = number;
 		draft = undefined;
-		invalid = false;
 	}
 
 	// Enter submits the form before the field loses the focus: what was typed is taken first, and the hidden input carries it
@@ -154,7 +161,7 @@
 	}
 
 	$effect(() => {
-		if (atMax || atMin) stop();
+		if (moreOff || lessOff) stop();
 	});
 
 	$effect(() => stop);
@@ -164,7 +171,7 @@
 	<button
 		type="button"
 		aria-label={removing ? removeLabel : decreaseLabel}
-		disabled={!removing && atMin}
+		disabled={!removing && lessOff}
 		onpointerdown={() => press(-1)}
 		onpointerup={release}
 		onpointerleave={release}
@@ -179,7 +186,7 @@
 	<button
 		type="button"
 		aria-label={increaseLabel}
-		disabled={atMax}
+		disabled={moreOff}
 		onpointerdown={() => press(1)}
 		onpointerup={release}
 		onpointerleave={release}
@@ -190,7 +197,7 @@
 	</button>
 {/snippet}
 
-{#snippet counter(tone: ClassValue = undefined, labelledby: string | undefined = undefined, describedby: string | undefined = undefined)}
+{#snippet counter(tone: ClassValue | undefined = undefined, labelledby: string | undefined = undefined, describedby: string | undefined = undefined)}
 	<div
 		class={['t-stepper', small && 't-stepper--small', tone]}
 		role={label ? 'group' : undefined}
@@ -204,7 +211,7 @@
 	</div>
 {/snippet}
 
-{#if name}<input type="hidden" {name} value={value} />{/if}
+{#if name}<input type="hidden" {name} value={value} form={box?.form} disabled={box?.disabled} />{/if}
 {#if framed}
 	<FieldFrame bind:this={frame} label={field || (!small && label) ? label : undefined} for={field ? `${uid}-input` : undefined} {optional} help={says} error={wrong} {checking} {success}>
 		{#snippet children({ answer, labelledby, describedby })}
@@ -216,6 +223,7 @@
 						id="{uid}-input"
 						type="text"
 						inputmode="numeric"
+						disabled={box?.disabled}
 						value={draft ?? String(value)}
 						aria-invalid={answer === 'error'}
 						aria-describedby={describedby}

@@ -10,6 +10,7 @@
 	import { answers } from '../shared/answers.svelte';
 	import { LAST, readDay, writer } from '../shared/dates';
 	import { ownPanel } from '../shared/own-panel.svelte';
+	import { rangeBox } from '../shared/range-box';
 	import Calendar from '../Calendar/Calendar.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
@@ -59,6 +60,8 @@
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	const uid = $props.id();
+	/** A box of a range is half as wide: its day is short, and on a phone the calendar of the device empties it. */
+	const box = rangeBox();
 	const id = $derived(given ?? uid);
 
 	let wrap = $state<HTMLElement>();
@@ -77,15 +80,16 @@
 		}
 	});
 	const own = $derived(panels.own);
+	const clears = $derived(!!optional && (!box || own));
 
 	const day = $derived(readDay(value));
-	const written = $derived(writer(locale, { dateStyle: 'long' }));
+	const written = $derived(writer(locale, { dateStyle: box ? 'medium' : 'long' }));
 
 	let open = $state(false);
 	/** The calendar is in the page only from when it opens to when it has gone: closed, it would still make the page longer. */
 	let drawn = $state(false);
 	const place = anchored({
-		start: true,
+		start: !box?.last,
 		over: true,
 		get wrap() {
 			return wrap;
@@ -202,8 +206,8 @@
 	{#snippet children({ answer: said, labelledby, describedby })}
 		<!-- It takes the focus of a press that lands on no button, and in Safari of any press, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
-		<div bind:this={wrap} style="position:relative;outline:none" tabindex={own ? -1 : undefined} onkeydown={place.onescape} onfocusout={away}>
-			<div class={['t-affix', optional && 't-affix--end']}>
+		<div bind:this={wrap} style="position:relative;outline:none" tabindex={own && !box?.disabled ? -1 : undefined} onkeydown={place.onescape} onfocusout={away}>
+			<div class={['t-affix', clears && 't-affix--end']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CALENDAR} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the calendar of the device; with the calendar
 				     of Telar it stays under its button, where nobody reaches it -->
@@ -240,7 +244,7 @@
 						onclick={toggle}><span id="{uid}-day">{day ? written(day) : placeholder}</span></button
 					>
 				{/if}
-				{#if optional}
+				{#if clears}
 					<button type="button" class={['t-fieldbtn', (!day || disabled) && 'is-out']} aria-label={clearLabel} onclick={clear}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
 				{/if}
 			</div>
