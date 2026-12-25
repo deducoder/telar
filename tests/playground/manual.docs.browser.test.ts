@@ -59,7 +59,7 @@ for (const theme of behaviorThemes) {
 					'Dos y tres opciones en un formulario.',
 					'Al inicio, deslizada hasta el final y como filtro debajo de un segmentado.',
 					'Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos.',
-					'Una casilla marcada con sus campos, que se guardan con el check de la hoja.',
+					'Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja.',
 					'Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan.',
 					'Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta.'
 				]);

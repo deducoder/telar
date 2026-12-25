@@ -28,7 +28,10 @@ export const docs: Docs = {
 			level: 2,
 			title: "State head",
 			blocks: [
-				{ type: 'text', text: "Lo primero de una pantalla que dice en qué va algo (<code>t-statehead</code>): su símbolo en un círculo de 48, un título y una línea. El círculo va en acento. Para un estado, lleva el símbolo de su badge y su tono: <code>t-statehead--muted</code>, <code>--info</code>, <code>--warning</code>, <code>--success</code> o <code>--danger</code>." },
+				{ type: 'text', text: "Lo primero de una pantalla que dice en qué va algo (<code>t-statehead</code>): su símbolo en un círculo de 48, un título y una línea." },
+				{ type: 'rules', items: [
+					"<b>El tono es el del estado.</b> El círculo va en acento. Para un estado, lleva el símbolo de su badge y su tono: <code>t-statehead--muted</code>, <code>--info</code>, <code>--warning</code>, <code>--success</code> o <code>--danger</code>."
+				] },
 				{ type: 'demo', id: "state-head", piece: "FlowScreen", caption: "En acento, y en el tono de su estado." },
 			]
 		},
@@ -43,5 +46,11 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Situation", "Use"], rows: [["El estado de un elemento: solo el símbolo en una lista, con su nombre donde se lee", "Badge"], ["Un código que se muestra, dicta o escanea", "Code display; compact en una fila o tarjeta"], ["En qué paso va un proceso que avanza solo", "Steps; en compact fuera de la pantalla del proceso"], ["Cuánto falta para que algo termine", "Progress"], ["Algo que la persona debe saber mientras siga así", "Notice"], ["Confirmar que una acción terminó", "Toast"], ["Un error al guardar que se puede reintentar", "Notice danger con la acción, o Toast si se reintenta solo"], ["Una lista vacía", "Empty state"], ["Contenido que tarda menos de un segundo", "Nada"], ["Contenido que tarda más", "Skeleton"]] },
-	rules: ["Cada tono lleva icono y palabra, no solo color (14 Accessibility).", "Notice y toast success, warning y danger llevan el mismo símbolo que el badge de hecho, requiere atención y falló; info conserva el suyo.", "Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón que se ve igual que el que lleva a otra página: ancho completo, texto a la izquierda y la flecha al final. Mientras espera se ve a la mitad, con el cursor de espera, y un toque no hace nada. Cuándo deja de mostrarse lo decide el producto.", "El texto de un mensaje dice qué pasó y qué hacer, en ese orden.", "El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."]
+	rules: [
+		"<b>El color no basta.</b> Cada tono lleva icono y palabra, no solo color (14 Accessibility).",
+		"<b>El mismo símbolo en todos.</b> Notice y toast success, warning y danger llevan el mismo símbolo que el badge de hecho, requiere atención y falló; info conserva el suyo.",
+		"<b>Lo que actúa, igual al enlace.</b> Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón que se ve igual que el que lleva a otra página: ancho completo, texto a la izquierda y la flecha al final. Mientras espera se ve a la mitad, con el cursor de espera, y un toque no hace nada. Cuándo deja de mostrarse lo decide el producto.",
+		"<b>Primero lo que pasó.</b> El texto de un mensaje dice qué pasó y qué hacer, en ese orden.",
+		"<b>El icono sigue al título.</b> El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."
+	]
 };

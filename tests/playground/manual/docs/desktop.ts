@@ -9,7 +9,12 @@ export const docs: Docs = {
 			title: "Side navigation",
 			components: ["SideNav"],
 			blocks: [
-				{ type: 'text', text: "Abierta (248) y recogida (72) tienen las mismas filas en el mismo lugar; recogida solo esconde el texto. El nombre del grupo pasa a una línea, la cuenta pasa a una marca sobre el ícono y Tu cuenta se queda abajo. El botón de arriba usa left_panel_close y left_panel_open." },
+				{ type: 'text', text: "La navegación de escritorio, abierta o recogida: tienen las mismas filas en el mismo lugar y recogida solo esconde el texto." },
+				{ type: 'table', head: ["Navegación", "Ancho"], rows: [["Abierta", "248"], ["Recogida", "72"]] },
+				{ type: 'rules', items: [
+					"<b>Recogida dice lo mismo.</b> El nombre del grupo pasa a una línea, la cuenta pasa a una marca sobre el ícono y Tu cuenta se queda abajo.",
+					"<b>El ícono dice qué hará.</b> El botón de arriba usa left_panel_close y left_panel_open."
+				] },
 				{ type: 'demo', id: "side-navigation", piece: "WeekView" },
 			]
 		},
@@ -18,7 +23,12 @@ export const docs: Docs = {
 			level: 2,
 			title: "View dialog",
 			blocks: [
-				{ type: 'text', text: "El mismo contenido en un diálogo centrado de 560 con velo (mostrado a 80 %). close_fullscreen lo regresa al panel; las acciones van abajo a la derecha, como en todo diálogo." },
+				{ type: 'text', text: "El mismo contenido en un diálogo centrado con velo." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Ancho", "560"], ["Tamaño al que se muestra aquí", "80 %"]] },
+				{ type: 'rules', items: [
+					"<b>Se puede volver al panel.</b> close_fullscreen lo regresa al panel.",
+					"<b>El pie es del producto.</b> Las acciones van en el pie y el producto las acomoda."
+				] },
 				{ type: 'demo', id: "view-dialog", piece: "WeekView" },
 			]
 		},

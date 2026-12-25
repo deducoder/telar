@@ -16,7 +16,9 @@ export type Block =
 	| ({ type: 'demo'; id: string; /** The piece of the playground that holds the full gallery of states. */ piece: string; /** The sentence under the example. */ caption?: string } & Stage)
 	/** One screen in several states, in a single example with a pill for each state: a state is a file as the one of an example. For the same screen in which one thing changes; its `id` is not the one of any of its states. */
 	| ({ type: 'states'; id: string; piece: string; states: State[] } & Stage)
+	/** Rules in bullets: each one starts with its idea in bold, `<b>Idea.</b> rule`. */
 	| { type: 'rules'; items: string[] }
+	/** Sizes, or what happens in each case; its cells may carry `<code>`. */
 	| { type: 'table'; head: string[]; rows: string[][] };
 
 export interface State {

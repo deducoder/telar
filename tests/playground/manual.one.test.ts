@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/selection';
+import { said } from './written';
 
 const example = (id: string) => fileURLToPath(new URL(`./manual/docs/selection/${id}.svelte`, import.meta.url));
 const section = docs.sections.find((one) => one.id === 'one-in-a-group');
@@ -16,7 +17,7 @@ describe('the Selection page of the manual shows how to choose one option of a l
 		expect(section).toBeDefined();
 		const ids = docs.sections.map((one) => one.id);
 		expect(ids.indexOf('one-in-a-group')).toBe(ids.indexOf('several-in-a-group') + 1);
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = said(section!.blocks).join('\n');
 		expect(text).toMatch(/<code>OneChoice<\/code> se quita en la v0\.16\.0: usa <code>Choice<\/code>/);
 		expect(text).toMatch(/filas de un grupo/);
 		expect(text).toMatch(/círculo a la derecha/);

@@ -3,12 +3,13 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/selection';
 import { docs as lists } from './manual/docs/lists';
+import { rule, said } from './written';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const example = (id: string) => read(`./manual/docs/selection/${id}.svelte`);
 const section = docs.sections.find((one) => one.id === 'fields-that-open');
-const rulesOf = (one: typeof section) => one!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
-const textOf = (one: typeof section) => one!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join(' ');
+const rulesOf = (one: typeof section) => one!.blocks.flatMap((block) => (block.type === 'rules' ? block.items.map(rule) : []));
+const textOf = (one: typeof section) => said(one!.blocks).join(' ');
 
 describe('the Selection page of the manual shows the fields that open', () => {
 	it('has a section after the choice row with an option and a checkbox, each with its fields in its card', () => {
@@ -40,8 +41,8 @@ describe('the Selection page of the manual shows the fields that open', () => {
 			'Los interruptores que solo se encienden o apagan pueden compartir grupo.',
 			'Nunca dos bordes del acento uno dentro de otro.',
 			'Nunca los campos debajo de toda la lista de opciones: no se sabe cuál opción los pidió.',
-			'Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al check.',
-			'Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo; el check de la hoja guarda solo los campos.'
+			'Un interruptor aplica al tocarlo, siempre: nunca va en la tarjeta que abre campos, que espera al botón de guardar.',
+			'Los campos de un interruptor se muestran mientras está encendido y los guarda el botón de guardar de la hoja, que no toca al interruptor.'
 		])
 			expect(rules).toContain(rule);
 		expect(rules).not.toContain('Nunca un interruptor con campos dentro del grupo de otros interruptores.');
@@ -68,7 +69,7 @@ describe('the Lists page of the manual says how to list what turns on and has a 
 			'Cada cosa es una fila con flecha que abre su detalle; la lista no lleva interruptores.',
 			'Las activas van arriba y las inactivas abajo, cada grupo con su título; un grupo vacío no se dibuja.',
 			'En el detalle, el interruptor va hasta arriba, en su grupo, y aplica al tocarlo.',
-			'Sus campos van sueltos debajo y se guardan con el check; sin campos, el detalle no lleva check.',
+			'Sus campos van sueltos debajo y se guardan con el botón de guardar; sin campos, el detalle no lo lleva.',
 			'El menú de tres puntos de una fila es solo para opciones generales, nunca para encender o apagar.'
 		])
 			expect(rules).toContain(rule);

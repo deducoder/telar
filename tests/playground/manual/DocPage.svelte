@@ -44,7 +44,7 @@
 			{:else if block.type === 'rules'}
 				<ul class="rules" data-rules>{#each block.items as item}<li>{@html item}</li>{/each}</ul>
 			{:else if block.type === 'table'}
-				<div class="scroll"><table><thead><tr>{#each block.head as cell}<th>{cell}</th>{/each}</tr></thead><tbody>{#each block.rows as row}<tr>{#each row as cell}<td>{cell}</td>{/each}</tr>{/each}</tbody></table></div>
+				{@render grid(block.head, block.rows)}
 			{/if}
 		{/each}
 	</section>
@@ -175,5 +175,9 @@
 		display: grid;
 		gap: 8px;
 		font: 400 15px/24px var(--font-text);
+	}
+	/* What follows a table or a list of the same section goes as far from it as from a paragraph */
+	section > :is(.scroll, .rules) + :global(:is(.scroll, .rules, .text, [data-demo])) {
+		margin-top: 20px;
 	}
 </style>

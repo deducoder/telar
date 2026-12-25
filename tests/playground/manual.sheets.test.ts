@@ -2,16 +2,17 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { examplesOf, textsOf } from './drawn';
+import { examplesOf } from './drawn';
 import { docs } from './manual/docs/sheets';
+import { rule, said as saidIn } from './written';
 
 const dir = fileURLToPath(new URL('./manual/docs/sheets/', import.meta.url));
 const examples = readdirSync(dir).map((file) => ({ id: file.replace('.svelte', ''), code: readFileSync(join(dir, file), 'utf8') }));
 const blocks = docs.sections.flatMap((section) => section.blocks);
-const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
+const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items.map(rule) : []));
 const rows = blocks.flatMap((block) => (block.type === 'table' ? block.rows : []));
 /** Everything the page says: its paragraphs, its rules and its rows, one by one. */
-const said = [...blocks.flatMap(textsOf), ...rules, ...rows.map((row) => row.join(' | '))];
+const said = saidIn(blocks);
 /** The heads of the sheets an example draws by hand. */
 const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
 
@@ -45,7 +46,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	});
 
 	it('deletes from the end of the content with a Button and a Dialog, says why when it cannot, and no longer with SheetDelete', () => {
-		const text = docs.sections.find((one) => one.id === 'delete-from-a-sheet')!.blocks.flatMap(textsOf).join('\n');
+		const text = saidIn(docs.sections.find((one) => one.id === 'delete-from-a-sheet')!.blocks).join('\n');
 		for (const name of ['Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
 		expect(text).toMatch(/se desplaza con él/);
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
@@ -57,7 +58,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 
 	it('says in the states of a sheet that scrolling its content does not expand it, and when its height changes', () => {
 		const states = docs.sections.filter((section) => ['1-medium', '2-expanded'].includes(section.id)).flatMap((section) => section.blocks);
-		const text = states.flatMap(textsOf).join('\n');
+		const text = saidIn(states).join('\n');
 		expect(text).toMatch(/Desplazar el contenido no la extiende/);
 		expect(text).toMatch(/jalar hacia arriba el indicador o la cabecera/);
 		expect(text).toMatch(/Tocar un campo que abre el teclado también la extiende/);
@@ -68,9 +69,9 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	it('says that pulling a sheet down hides it from any section, and that the arrow, the veil and Escape go back one step', () => {
 		const text = rules.join('\n');
 		expect(text).toMatch(/La flecha \(o la X\) y Escape: en la hoja cierran, en una sección regresan un paso/);
-		expect(text).toMatch(/Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar, y no cierra mientras guarda/);
+		expect(text).toMatch(/Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo\. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes \(<code>beforeclose<\/code>\). Mientras guarda, la hoja no cierra/);
 		expect(text).not.toMatch(/el velo y Escape: en la hoja cierran, en una sección regresan/);
-		expect(text).toMatch(/Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar/);
+		expect(text).toMatch(/Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección: el gesto oculta, no regresa\. Si ella o una sección tienen cambios sin guardar, el producto pregunta antes \(<code>beforeclose<\/code>\)/);
 		expect(text).toMatch(/A altura completa, jalarla hacia abajo la baja a media altura/);
 		for (const one of said) expect(one).not.toMatch(/también regresa un paso en vez de cerrar/);
 	});
@@ -113,7 +114,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		const sheet = docs.sections.find((section) => section.id === 'task')!.blocks;
 		const ids = sheet.flatMap(examplesOf);
 		expect(ids).toEqual(expect.arrayContaining(['save-photo', 'save-photo-busy', 'save-photo-rejected']));
-		const text = sheet.flatMap(textsOf).join('\n');
+		const text = saidIn(sheet).join('\n');
 		expect(text).toMatch(/formulario nativo completo/);
 		expect(text).toMatch(/en un solo envío, también sin JavaScript/);
 		expect(text).toMatch(/mejora ese mismo envío con <code>onsubmit<\/code>/);

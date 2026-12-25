@@ -11,7 +11,11 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Arriba del título de una página, en una pantalla ancha. El producto da todos los niveles (<code>items</code>), cada uno con su nombre (<code>label</code>) y su enlace (<code>href</code>); el último es la página actual. Telar muestra los últimos cuatro. Al subir, el nivel que había salido regresa." },
 				{ type: 'demo', id: "route", piece: "Breadcrumbs", caption: "Entra a un nivel con el botón y sube con la ruta. En un teléfono la ruta no sale: la cabecera ya trae su flecha para regresar." },
-				{ type: 'rules', items: ["El inicio puede salir de la ruta, porque la navegación del producto ya lleva a él.", "La página actual no es enlace: ya estás ahí.", "Los niveles se separan con «/». La flecha «›» dice en Telar que una fila abre algo."] },
+				{ type: 'rules', items: [
+					"<b>El inicio es opcional.</b> El inicio puede salir de la ruta, porque la navegación del producto ya lleva a él.",
+					"<b>La actual no se toca.</b> La página actual no es enlace: ya estás ahí.",
+					"<b>La flecha es de las filas.</b> Los niveles se separan con «/». La flecha «›» dice en Telar que una fila abre algo."
+				] },
 			]
 		},
 		{
@@ -21,7 +25,9 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La ruta va siempre en una línea. Si no cabe, solo se corta el nombre de la página actual, que se lee completo en su título." },
 				{ type: 'demo', id: "long-name", piece: "Breadcrumbs", caption: "Solo se corta la página actual. Se ve desde 1024 de ancho." },
-				{ type: 'rules', items: ["Los nombres de los niveles de arriba no se cortan: que sean cortos. Si juntos ocupan más que la página, el final de la ruta no se ve."] },
+				{ type: 'rules', items: [
+					"<b>Nombres cortos arriba.</b> Los nombres de los niveles de arriba no se cortan: que sean cortos. Si juntos ocupan más que la página, el final de la ruta no se ve."
+				] },
 			]
 		},
 		{
@@ -29,16 +35,20 @@ export const docs: Docs = {
 			level: 2,
 			title: "On this page",
 			blocks: [
-				{ type: 'text', text: "La barra con avance de «En esta página» también dice la ruta cuando el título de la página ya no se ve, como en este manual. Recibe los mismos niveles en <code>breadcrumbs</code> y el nombre de la ruta en <code>breadcrumbsLabel</code>. Desde 1024 son enlaces; en un teléfono, texto." },
+				{ type: 'text', text: "La barra con avance de «En esta página» también dice la ruta cuando el título de la página ya no se ve, como en este manual." },
+				{ type: 'rules', items: [
+					"<b>Los mismos niveles.</b> Recibe los mismos niveles en <code>breadcrumbs</code> y el nombre de la ruta en <code>breadcrumbsLabel</code>.",
+					"<b>Enlaces solo en pantalla ancha.</b> Desde 1024 son enlaces; en un teléfono, texto."
+				] },
 			]
 		},
 	],
 	which: { head: ["Necesidad", "Uso"], rows: [["Decir en qué parte del producto está una página y subir de nivel, en una pantalla ancha", "Breadcrumbs"], ["Regresar al nivel de arriba en un teléfono", "La flecha de la cabecera"], ["Cambiar entre páginas hermanas", "Link selector"], ["Ir a los lugares principales del producto", "La navegación lateral o la tab bar"], ["Ir a una sección de la misma página", "On this page"]] },
 	rules: [
-		"La ruta dice cómo está hecho el producto, nunca el camino que siguió la persona: es la misma si llegó por un enlace directo o por la búsqueda.",
-		"Da siempre todos los niveles. Telar elige cuáles se ven: no los recortes tú.",
-		"Una ruta por página, arriba de su título.",
-		"<code>label</code> es el nombre de la ruta para un lector de pantalla, como «Dónde estás». Las «/» no se oyen.",
-		"Si el producto cambia de página sin recargar, los niveles cambian en dos tiempos: primero se va lo que sale y después la ruta se acomoda. Con movimiento reducido no se desliza."
+		"<b>Una página, siempre su ruta.</b> La ruta dice cómo está hecho el producto, nunca el camino que siguió la persona: es la misma si llegó por un enlace directo o por la búsqueda.",
+		"<b>Completa, sin recortes.</b> Da siempre todos los niveles. Telar elige cuáles se ven: no los recortes tú.",
+		"<b>Una ruta por página.</b> Arriba de su título.",
+		"<b>También se oye.</b> <code>label</code> es el nombre de la ruta para un lector de pantalla, como «Dónde estás». Las «/» no se oyen.",
+		"<b>Cambia en dos tiempos.</b> Si el producto cambia de página sin recargar, los niveles cambian en dos tiempos: primero se va lo que sale y después la ruta se acomoda. Con movimiento reducido no se desliza."
 	]
 };

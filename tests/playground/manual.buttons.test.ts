@@ -2,9 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { examplesOf, textsOf } from './drawn';
+import { examplesOf } from './drawn';
 import { docs } from './manual/docs/buttons';
 import { docs as navigation } from './manual/docs/navigation';
+import { said } from './written';
 
 const file = (id: string) => fileURLToPath(new URL(`./manual/docs/buttons/${id}.svelte`, import.meta.url));
 
@@ -12,9 +13,9 @@ const section = (id: string) => docs.sections.find((one) => one.id === id);
 
 describe('the Buttons page of the manual says when a button is 48 and when 40', () => {
 	it('tells in «Sizes» that the main action of a view is 48 and that inside a card or a section goes the one of 40, touched in 44', () => {
-		const text = section('sizes')!.blocks.flatMap(textsOf).join(' ');
-		expect(text).toContain('48 es el de la acción principal de una vista.');
-		expect(text).toContain('40 (<code>t-btn--small</code>) va dentro de una tarjeta o de una sección');
+		const text = said(section('sizes')!.blocks).join(' ');
+		expect(text).toContain('48 | La acción principal de una vista');
+		expect(text).toContain('40 (<code>t-btn--small</code>) | Dentro de una tarjeta o de una sección');
 		expect(text).toContain('en el pie de una tarjeta ya mide 40 sin escribir nada');
 		expect(text).toContain('se toca en 44');
 		const demo = readFileSync(file('sizes'), 'utf8');
@@ -83,7 +84,7 @@ describe('the Buttons page of the manual says create lives in the header', () =>
 		const create = docs.which!.rows.find((row) => row[0].startsWith('Crear'))!;
 		expect(create[1]).toContain('cabecera');
 		expect(create[2]).toBe('Un botón que flota sobre la lista');
-		expect(docs.rules).toContain('Crear nunca flota sobre la lista: va en la cabecera de la pestaña.');
+		expect(docs.rules).toContain('<b>Crear nunca flota sobre la lista.</b> Va en la cabecera de la pestaña.');
 	});
 });
 
@@ -126,7 +127,7 @@ describe('the Buttons page of the manual says when a text button lines up with i
 describe('the decision pair of the Buttons manual answers with a primary and a secondary', () => {
 	const section = docs.sections.find((one) => one.id === 'decision-pair')!;
 	const rules = section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []));
-	const text = section.blocks.flatMap(textsOf).join('\n');
+	const text = said(section.blocks).join('\n');
 
 	it('says its answers are a primary, or a destructive, and a secondary, and never a tertiary', () => {
 		expect(text).toMatch(/como secundaria con su contorno, y al final el siguiente paso, como primaria, o destructiva/);
@@ -141,7 +142,7 @@ describe('the decision pair of the Buttons manual answers with a primary and a s
 	});
 
 	it('says as a Not this that postponing is not an answer of the pair, but a centered text button under one primary', () => {
-		const not = rules.find((rule) => rule.startsWith('Not this'));
+		const not = rules.find((rule) => rule.startsWith('<b>Not this'));
 		expect(not).toMatch(/posponer o saltar/);
 		expect(not).toMatch(/centrado \(<code>t-btn--center<\/code>\) debajo de una sola primaria/);
 	});
@@ -149,7 +150,7 @@ describe('the decision pair of the Buttons manual answers with a primary and a s
 
 
 describe('the Buttons page of the manual says a button does not repeat what its place already names', () => {
-	const rule = docs.rules!.find((one) => one.includes('nombra solo la acción'));
+	const rule = docs.rules!.join('\n');
 
 	it('names only the action when its title, its section or its row already name what it acts on, with what to do and what not', () => {
 		expect(rule).toMatch(/su título, su sección o su fila ya nombran sobre qué actúa/);
@@ -180,7 +181,7 @@ describe('the Buttons page of the manual shows a button that cannot be used and 
 	it('in its states, with the prop that says it, and that a pair does not carry one', () => {
 		const states = docs.sections.find((one) => one.id === 'states')!.blocks;
 		expect(states.flatMap(examplesOf)).toContain('disabled-with-its-reason');
-		const text = states.flatMap(textsOf).join('\n');
+		const text = said(states).join('\n');
 		expect(text).toMatch(/<code>disabledReason<\/code>/);
 		expect(text).toMatch(/un lector de pantalla/);
 		expect(text).toMatch(/par de decisiones[^.]*no/);

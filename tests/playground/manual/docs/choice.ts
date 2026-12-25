@@ -29,7 +29,11 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Una opción que pide más datos los lleva en <code>fields</code>. Se abren dentro del grupo, debajo de su fila, cuando se elige, y se cierran al elegir otra. Lo que queda cerrado no se envía." },
 				{ type: 'demo', id: "fields", piece: "Choice", caption: "Cambia de opción y mira cómo se abren unos campos y se cierran los otros." },
-				{ type: 'rules', items: ["Pide solo lo que esa opción necesita: uno a tres campos.", "Los campos no llevan contorno ni otra marca: el círculo ya dice cuál opción los pidió.", "Con campos, las opciones siempre se quedan a la vista, aunque sean más de seis."] },
+				{ type: 'rules', items: [
+					"<b>Pocos campos.</b> Pide solo lo que esa opción necesita: uno a tres campos.",
+					"<b>Un círculo basta.</b> Los campos no llevan contorno ni otra marca: el círculo ya dice cuál opción los pidió.",
+					"<b>Más de seis también se ven.</b> Con campos, las opciones siempre se quedan a la vista, aunque sean más de seis."
+				] },
 			]
 		},
 		{
@@ -52,5 +56,10 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Need", "Use"], rows: [["Elegir una opción de una lista en un formulario", "Choice"], ["Elegir varias opciones de una lista en un formulario", "Choice con multiple"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Aceptar una sola cosa, como unos términos", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"]] },
-	rules: ["Lo elegido espera a Guardar. Si aplica al tocarlo, es Switch.", "Una opción que no se puede elegir se queda a la vista, apagada, y su segunda línea dice por qué.", "Nada va a la derecha de una opción más que su círculo o su cuadro: un precio o un plazo va en la segunda línea.", "Pon primero la opción que más se elige."]
+	rules: [
+		"<b>Lo elegido espera a Guardar.</b> Si aplica al tocarlo, es Switch.",
+		"<b>Se explica, no se esconde.</b> Una opción que no se puede elegir se queda a la vista, apagada, y su segunda línea dice por qué.",
+		"<b>El precio, en la segunda línea.</b> Nada va a la derecha de una opción más que su círculo o su cuadro: un precio o un plazo va en la segunda línea.",
+		"<b>La más elegida, primero.</b> Pon primero la opción que más se elige."
+	]
 };

@@ -33,5 +33,9 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Need", "Use"], rows: [["Aceptar una sola cosa y enviarla con un formulario", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Elegir varias opciones de una lista", "Choice con multiple"]] },
-	rules: ["El texto dice qué se acepta al marcarla, en afirmativo: «Quiero recibir el resumen», nunca «No quiero recibirlo».", "Nunca la marques por la persona cuando acepta algo.", "Varias casillas de un mismo tema son un Choice con multiple, con su nombre arriba."]
+	rules: [
+		"<b>Sin negaciones.</b> El texto dice qué se acepta al marcarla, en afirmativo: «Quiero recibir el resumen», nunca «No quiero recibirlo».",
+		"<b>La persona decide.</b> Nunca la marques por la persona cuando acepta algo.",
+		"<b>Varias, en un solo grupo.</b> Varias casillas de un mismo tema son un Choice con multiple, con su nombre arriba."
+	]
 };
