@@ -273,8 +273,8 @@ describe('The README of tests/browser lists the scenarios to review on the iPhon
 	});
 });
 
-describe('README says when the captures are compared', () => {
-	const captures = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Capturas');
+describe('The README of tests/visual says when the captures are compared', () => {
+	const captures = section(readFileSync(join(root, 'tests/visual/README.md'), 'utf8'), 'Capturas');
 
 	it('says the Visual workflow is launched by hand on develop before each release, which does not go on when it fails', () => {
 		expect(captures).toMatch(/a mano el workflow `Visual`/);
