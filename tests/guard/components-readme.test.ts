@@ -3,11 +3,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
-import { listed, PROP_SECTIONS, propDifferences } from './components-readme';
+import { formProblems, listed, propDifferences } from './components-readme';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const SECTIONS = [...PROP_SECTIONS, 'Internal pieces', 'Tests'];
 
 const names = components(root).map(({ name }) => name);
 
@@ -33,14 +32,8 @@ describe('the README of each component', () => {
 		}
 	});
 
-	it('has only the sections of its API, its pieces and its tests, in that order, and no use, states or examples', () => {
-		for (const name of names) {
-			const text = readme(name);
-			const headings = [...text.matchAll(/^## (.+)$/gm)].map((found) => found[1]);
-			expect(headings, name).toEqual(SECTIONS.filter((section) => headings.includes(section)));
-			expect(headings, name).toContain('Tests');
-			expect(text, name).not.toMatch(/^```|^###/m);
-		}
+	it('has only the sections of its import, its use, its API, its pieces and its tests, in that order, with code only in the first two', () => {
+		for (const name of names) expect(formProblems(name, readme(name)), name).toEqual([]);
 	});
 
 	it('says what each of its test files checks, and names no other', () => {
@@ -58,6 +51,31 @@ describe('the README of each component', () => {
 
 	it('lists the pieces it is made of: what it imports from components/, and no other', () => {
 		for (const name of names) expect(listed(readme(name), ['Internal pieces']).sort(), name).toEqual(pieces(read(name, `${name}.svelte`)));
+	});
+});
+
+describe('the form of the README of a component', () => {
+	const shown = '## Import\n\n```js\nimport Probe from "telar/components/Probe.svelte";\n```\n\n';
+	const probed = (body: string) => formProblems('Probe', `# Probe\n\nWhat it is.\n\n${body}`);
+	const tests = '## Tests\n\n| Archivo | |\n|---|---|\n';
+
+	it('takes how the component is imported and used, with its examples, before its tables', () => {
+		expect(probed(`${shown}## Use\n\nA rule.\n\n\`\`\`svelte\n<Probe />\n\`\`\`\n\n## Props\n\n${tests}`)).toEqual([]);
+	});
+
+	it('fails with a section it may not have, or out of its order', () => {
+		expect(probed(`## States\n\n${tests}`)).toEqual(['Probe: `States` is not a section of a README', 'Probe: its sections are not in order: States, Tests']);
+		expect(probed(`## Props\n\n## Use\n\n${tests}`)).toEqual(['Probe: its sections are not in order: Props, Use, Tests']);
+	});
+
+	it('fails with code in its tables, or a heading under a section', () => {
+		expect(probed(`## Props\n\n\`\`\`js\none();\n\`\`\`\n\n${tests}`)).toEqual(['Probe: it has code out of Import and Use']);
+		expect(probed(`## Use\n\n### One\n\n${tests}`)).toEqual(['Probe: it has a heading under a section']);
+	});
+
+	it('fails with an import that is not the public path of the component, and with no tests', () => {
+		expect(probed(`${shown.replace('telar/components/Probe', './Probe')}${tests}`)).toEqual(['Probe: its Import is not its public path']);
+		expect(probed(shown)).toEqual(['Probe: it does not say its tests']);
 	});
 });
 
