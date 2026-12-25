@@ -12,6 +12,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- El paquete instalado trae los README de `check`, `styles`, `testing` y `tokens`, los que enlaza su README.
 - Telar tiene licencia MIT: el paquete trae su archivo `LICENSE` y `package.json` la declara.
 - `t-badge--info` y `t-statehead--info`: el tono de información, en azul, para algo que está pasando ahora.
 - `Notice` con `tone` `success` y `danger`, los mismos nombres de tono que un estado.

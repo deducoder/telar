@@ -7,12 +7,16 @@
 	"files": [
 		"dist/tokens.css",
 		"dist/svelte",
+		"styles/README.md",
 		"styles/telar.css",
 		"styles/pieces.json",
 		"styles/deprecated.json",
+		"tokens/README.md",
 		"tokens/deprecated.json",
+		"check/README.md",
 		"check/*.js",
 		"check/removed.json",
+		"testing/README.md",
 		"testing/*.js",
 		"testing/index.d.ts"
 	],

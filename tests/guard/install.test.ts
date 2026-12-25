@@ -67,6 +67,12 @@ describe('a product that installs Telar by its tag', () => {
 		expect(JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages[''].license).toBe('MIT');
 	});
 
+	it('carries every README of a folder that its README links to', () => {
+		const linked = [...readFileSync(join(installed, 'README.md'), 'utf8').matchAll(/\]\((\w+\/README\.md)\)/g)].map((found) => found[1]);
+		expect(new Set(linked)).toEqual(new Set(['check/README.md', 'styles/README.md', 'testing/README.md', 'tokens/README.md']));
+		expect(linked.filter((path) => !existsSync(join(installed, path)))).toEqual([]);
+	});
+
 	it('finds no other file of Telar published', () => {
 		for (const specifier of ['tokens/tokens.json', 'tokens/css.ts', 'styles/pieces.json', 'dist/tokens.css', 'styles/telar.css']) {
 			expect(() => resolveFromProduct(`${pkg.name}/${specifier}`), specifier).toThrow();
@@ -77,15 +83,18 @@ describe('a product that installs Telar by its tag', () => {
 			.sort();
 		const published = files.filter((file) => !['package.json', 'README.md', 'LICENSE'].includes(file));
 		expect(published.filter((file) => !file.startsWith('dist/svelte/'))).toEqual([
+			'check/README.md',
 			'check/names.js',
 			'check/props.js',
 			'check/removed.json',
 			'check/scan.js',
 			'check/telar-check.js',
 			'dist/tokens.css',
+			'styles/README.md',
 			'styles/deprecated.json',
 			'styles/pieces.json',
 			'styles/telar.css',
+			'testing/README.md',
 			'testing/index.d.ts',
 			'testing/index.js',
 			'testing/menu.js',
@@ -93,10 +102,11 @@ describe('a product that installs Telar by its tag', () => {
 			'testing/still.js',
 			'testing/tab-bar.js',
 			'testing/toast.js',
+			'tokens/README.md',
 			'tokens/deprecated.json'
 		]);
 		expect(published.some((file) => file.includes('.test.'))).toBe(false);
-		expect(readdirSync(join(installed, 'tokens'))).toEqual(['deprecated.json']);
+		expect(readdirSync(join(installed, 'tokens')).sort()).toEqual(['README.md', 'deprecated.json']);
 	});
 
 	it('imports the helpers of its tests from telar/testing, with their types', () => {
