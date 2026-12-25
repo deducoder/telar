@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
 import { declaredProps, explains, formProblems, listed, propDifferences, told } from './components-readme';
+import { readmes } from './readmes';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,8 +64,8 @@ describe('the README of each component', () => {
 
 describe('what the README of each component says', () => {
 	const said = (name: string) => told(readme(name));
-	/** The README of Telar and the one of every component, for what none of them says any more. */
-	const everywhere = [readFileSync(join(root, 'README.md'), 'utf8'), ...names.map(readme)].join('\n');
+	/** The README of Telar, the one of each folder and the one of every component, for what none of them says any more. */
+	const everywhere = [...readmes(root).map((path) => readFileSync(join(root, path), 'utf8')), ...names.map(readme)].join('\n');
 	/** Its section `Use` alone. */
 	const use = (name: string) => readme(name).split('\n## Use\n')[1]?.split('\n## ')[0] ?? '';
 	/** The row of one of its props. */

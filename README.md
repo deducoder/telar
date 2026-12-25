@@ -24,42 +24,13 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 
 ## Install
 
-Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio privado `deducoder/telar`.
+Telar se instala por tag de Git, no por npm. Cada versión es un tag `vX.Y.Z` del repositorio `deducoder/telar`.
 
 ```sh
 npm install "git+ssh://git@github.com/deducoder/telar.git#v0.14.0"
 ```
 
-En tu máquina basta con tu llave SSH de GitHub con acceso a `deducoder/telar`.
-
-En CI se necesita la deploy key de solo lectura de `deducoder/telar`. Su llave privada se guarda como secret de GitHub Actions en el repositorio del producto, con el nombre `TELAR_DEPLOY_KEY`; la llave pública ya está en `deducoder/telar` y no se copia a los productos. Antes de `npm ci`, el workflow carga la llave privada en el agente SSH. Con `webfactory/ssh-agent`:
-
-```yaml
-steps:
-  - uses: actions/checkout@v4
-  - uses: webfactory/ssh-agent@v0.9.0
-    with:
-      ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}
-  - run: npm ci
-```
-
-Si no usas esa acción, carga la llave a mano con `ssh-agent`, también antes de `npm ci`:
-
-```yaml
-- env:
-    TELAR_DEPLOY_KEY: ${{ secrets.TELAR_DEPLOY_KEY }}
-  run: |
-    eval "$(ssh-agent -s)"
-    ssh-add - <<< "$TELAR_DEPLOY_KEY"
-    mkdir -p ~/.ssh && ssh-keyscan github.com >> ~/.ssh/known_hosts
-    npm ci
-```
-
-La dependencia del producto es la misma de arriba, con el tag de la versión que usa: `"telar": "git+ssh://git@github.com/deducoder/telar.git#v0.14.0"`.
-
-El paquete publica solo siete entradas: `telar/tokens.css`, `telar/telar.css`, `telar/theme-boot.js`, `telar/hold.js`, `telar/page-change.js`, `telar/testing` y `telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla. Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
-
-Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usan solo `CodeDisplay` y `QrCode` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
+Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 
 ## Use
 
@@ -134,40 +105,11 @@ Cada componente se lee en su README, `components/<Nombre>/README.md` (en el paqu
 
 `styles/pieces.json` dice de cada clase `t-*` de `telar.css` si es `public` o `internal`. Pública es la que un producto escribe en su marcado, tal como la muestran los ejemplos del manual y este README; interna es la que solo dibujan los componentes o sus propias piezas, y no se usa en el marcado ni en las pruebas del producto. Telar solo promete mantener lo público: lo interno puede cambiar o desaparecer sin migración. Una clase de `telar.css` que falte en `pieces.json` o no diga cuál es hace fallar `npm test` y la nombra. Un producto puede personalizar los tokens (las variables de `tokens.css`) y los niveles de las capas (`--z-bar`, `--z-sheet`, `--z-dialog` y `--z-toast`; subir solo `--z-sheet` basta, porque el diálogo y la paleta quedan un nivel arriba de la hoja y el Toast, otro más arriba, y `--z-dialog` o `--z-toast` solo se definen para fijar un nivel propio); todo lo demás puede cambiar sin migración. El manual lo muestra en Foundations, Public API, que lee `pieces.json` y los tokens al construirse.
 
-Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual, que se dibuja de ese mismo archivo. Antes de subir de versión, lee sus listas Changed, Breaking y Deprecated: cada cambio de Changed y de Breaking dice `Antes:`, `Después:` y `Revisa:`. `tests/guard/changelog.test.ts` falla si a una versión le falta una de las cuatro listas, si un cambio no dice las tres cosas o si la versión de `package.json` no tiene su sección; al publicar una versión, `## Unreleased` pasa a ser su `## vX.Y.Z`.
+`tests/guard/changelog.test.ts` falla si a una versión le falta una de las cuatro listas, si un cambio no dice las tres cosas o si la versión de `package.json` no tiene su sección; al publicar una versión, `## Unreleased` pasa a ser su `## vX.Y.Z`.
 
 Telar no publica un cambio que rompe sin anunciarlo. `tests/guard/api.test.ts` compara lo público de `develop` con el último tag (clases públicas, tokens, props de cada componente con su tipo, exports de `package.json` e ids de acento y de par tipográfico) y falla, nombrando lo que cambió, si algo se quitó o cambió de tipo y no está en la lista Breaking del `CHANGELOG.md` de la versión (`## Unreleased` o una versión posterior al tag), o si se quitó sin haber estado antes en Deprecated de una versión ya publicada. Una clase también cuenta como anunciada cuando se va con su componente: su entrada de `check/removed.json` dice cuál en `with` (`"t-fab": { …, "with": "Fab" }`), ese componente está en Deprecated de una versión ya publicada, se quita en este mismo cambio y en el último tag la clase era solo suya (su `.svelte` la nombra y ninguno de los componentes que se quedan). Sigue necesitando su propio elemento en Breaking. Agregar algo público, o cambiar algo interno, no falla. Cada elemento de esas listas empieza con el nombre en comillas invertidas: `t-btn`, `--surface`, `Sheet.onsubmit`, `./hold.js`, `accent:jade` o `pair:sobria`. Una clase que pasa de pública a interna cuenta como quitada. Las pruebas necesitan los tags (`git fetch --tags`); el workflow `Deploy` trae toda la historia.
 
 Un nombre público se depreca en una versión y se quita en la siguiente, salvo que Daniel decida lo contrario. Mientras está deprecado sigue funcionando: un prop de un componente lo declara con `deprecated({ component, name, replacement, removedIn })` de `components/shared/deprecated.ts` dentro de un `$effect` cuando el producto lo usa, y avisa una sola vez en consola, solo en desarrollo, con su reemplazo y la versión que lo quita (`Sheet: \`action\` is deprecated, use \`headAction\`; it is removed in v0.10.0.`); en producción no avisa. `replacement` es un nombre, una lista de nombres que se usan juntos (`['QrCode', 'CopyButton']`) o no va, cuando nada lo reemplaza. Un componente completo se declara igual, con su propio nombre en `name`. Una clase deprecada se anota en `styles/deprecated.json` (`{ "t-old": { "replacedBy": "t-new", "removedIn": "0.10.0" } }`) y, cuando su reemplazo es otra clase, comparte cada regla de `telar.css` con ella (`.t-old,.t-new{…}`), así que se ve igual; sin reemplazo no lleva `replacedBy` y conserva sus reglas. Una clase que se va con su componente dice cuál en `with`, y el CHANGELOG la nombra en la línea de ese componente. Un token deprecado se anota igual en `tokens/deprecated.json` y `tokens.css` lo escribe como `--old:var(--new)`, en claro y en oscuro. `tests/guard/deprecation.test.ts` falla, nombrándolo, si un nombre deprecado no está en Deprecated del `CHANGELOG.md` con su reemplazo y la versión que lo quita (la siguiente a la que lo depreca), si una clase deprecada se quedó sin reglas o si una que otra clase reemplaza tiene una regla que esa no comparte.
-
-## Check before you upgrade
-
-`telar-check` lista lo que el código de un producto tiene que cambiar para una versión de Telar. Se corre con la versión nueva ya instalada, sobre las carpetas de código y de pruebas:
-
-```sh
-npx telar-check src tests
-```
-
-Por cada uso dice el archivo, la línea, el nombre y qué usar en su lugar: clases, tokens, props y sus valores, ids de acento y de par tipográfico y archivos del paquete que Telar quitó o deprecó, y las piezas internas que el producto usa en su marcado, su CSS o sus pruebas. Una pieza interna no tiene reemplazo: se quita. Lee los archivos `.svelte`, `.html`, `.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.postcss`, `.styl`, `.js`, `.ts`, `.jsx`, `.tsx`, `.vue`, `.astro`, `.svx` y `.mdx`, también en carpetas enlazadas; no entra a `node_modules`, `.svelte-kit` ni `.git`, ni a las carpetas `dist` y `build` que estén junto a un `package.json`; y no cambia ningún archivo.
-
-También dice cada campo que está dentro de un grupo (`t-field` dentro de `t-group`, o un componente de Telar que dibuja un campo, como `PasswordField`), en los `.svelte` y los `.html`: un campo va suelto o en una tarjeta (`t-card`). Ese estilo se quitó en v0.11.0.
-
-| Termina con | Cuando |
-| --- | --- |
-| `0` | no hay nada que cambiar |
-| `1` | hay usos que cambiar, así que un CI se detiene |
-| `2` | no pudo revisar: no se le dijo qué, una ruta no existe o no se puede leer un `.svelte`, o un archivo de código que parece llevar un valor quitado en un mensaje |
-
-No ve las props que viajan en `{...props}`, los nombres que el código arma al vuelo (`` `t-btn--${variant}` ``) ni las props que pasan por un componente propio que envuelve al de Telar. Las props solo se buscan en los `.svelte` que importan el componente desde `telar/components/`. Tampoco ve un valor que se quita, como `ok` en el `tone` de un `Notice` o en el mensaje de un `Toast`, si llega de una variable o de una función: solo si está escrito ahí mismo, también dentro de una condición. En el mensaje de un `Toast` lo busca en los `.svelte`, `.js` y `.ts` (con `.mjs`, `.cjs`, `.mts` y `.cts`), no en los demás archivos. Un mensaje no dice para qué componente es: cualquier objeto o tipo tuyo con `tone` y `text` cuenta como el de un `Toast`, así que uno que no lo es también aparece si su `tone` es `ok` o `error`. Un campo cuenta como agrupado solo si es hijo del grupo, también a través de `{#if}`, `{#each}`, `{#key}` y `{#await}`; no ve el grupo que da una expresión o `class:t-group={x}`, y un archivo con grupo que no se puede leer como Svelte (una plantilla de otra herramienta) no se revisa por campos, aunque sí por lo demás. Como compara texto, un comentario que nombra una clase también aparece. Lo quitado está en `check/removed.json`; una prueba falla si algo de Breaking del `CHANGELOG.md` no está ahí. Un prop que solo cambia de tipo se anota con `{ "retyped": true }`, y un nombre que sigue existiendo y solo cambia lo que hace, con la versión que lo cambió (`{ "changed": "unreleased" }`, que toma su número al publicar): ninguno de los dos se lista, porque sigue ahí, y la marca de un cambio solo vale para el Breaking de su versión.
-
-Del `tone` en el mensaje de un `Toast` tampoco ve:
-
-- el que se asigna después: `message.tone = 'ok'`;
-- el que llega de una constante: `const tone = 'ok'` y luego `{ tone, text }`;
-- el de un alias de tipo: `type Tone = 'ok' | 'info'`;
-- el valor por defecto al desestructurar: `{ tone = 'ok' }`;
-- el de una llave calculada: `{ ['tone']: 'ok' }`;
-- el de un objeto sin `text` propio: `{ ...base, tone: 'ok' }`.
 
 ## Test your product
 

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { componentSources, components as componentsOf } from './components';
+import { readmes } from './readmes';
 import { INLINE_PIECES } from '../playground/inline';
 import { offCanvas } from '../playground/manual/components';
 
@@ -71,32 +72,33 @@ describe('README presents Telar by its origin', () => {
 describe('README says how a product installs and uses Telar', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const install = section(readme, 'Install');
+	const key = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Install with a key');
 	const usage = section(readme, 'Use');
 
 	it('installs by Git tag with the read-only deploy key and its GitHub Actions secret', () => {
 		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
-		expect(install).toMatch(/deploy key de solo lectura/i);
-		expect(install).toMatch(/secret de GitHub Actions/i);
-		expect(install).toMatch(/TELAR_DEPLOY_KEY/);
+		expect(key).toMatch(/deploy key de solo lectura/i);
+		expect(key).toMatch(/secret de GitHub Actions/i);
+		expect(key).toMatch(/TELAR_DEPLOY_KEY/);
 	});
 
 	it('shows the install of the tag that is current and how a CI loads the deploy key before npm ci', () => {
 		expect(install).toContain('telar.git#v0.14.0');
-		expect(install).toMatch(/webfactory\/ssh-agent@/);
-		expect(install).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
-		const workflow = install.slice(install.indexOf('webfactory/ssh-agent@'));
+		expect(key).toMatch(/webfactory\/ssh-agent@/);
+		expect(key).toContain('ssh-private-key: ${{ secrets.TELAR_DEPLOY_KEY }}');
+		const workflow = key.slice(key.indexOf('webfactory/ssh-agent@'));
 		expect(workflow.indexOf('ssh-private-key')).toBeLessThan(workflow.indexOf('npm ci'));
 	});
 
 	it('says how to load the key by hand with ssh-agent when the action is not used', () => {
-		expect(install).toMatch(/ssh-agent -s/);
-		expect(install).toMatch(/ssh-add/);
-		expect(install).toMatch(/github\.com/);
+		expect(key).toMatch(/ssh-agent -s/);
+		expect(key).toMatch(/ssh-add/);
+		expect(key).toMatch(/github\.com/);
 	});
 
 	it('says the deploy key is read-only and one key reads the repository for every product', () => {
-		expect(install).toMatch(/solo lectura/i);
-		expect(install).toMatch(/llave privada/i);
+		expect(key).toMatch(/solo lectura/i);
+		expect(key).toMatch(/llave privada/i);
 	});
 
 	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
@@ -546,8 +548,10 @@ describe('README says how the menu of the manual is made', () => {
 
 describe('README sets every heading apart', () => {
 	it('leaves a blank line before each one', () => {
-		const lines = readFileSync(join(root, 'README.md'), 'utf8').split('\n');
-		expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== '')).toEqual([]);
+		for (const path of readmes(root)) {
+			const lines = readFileSync(join(root, path), 'utf8').split('\n');
+			expect(lines.filter((line, at) => at > 0 && /^#{2,3} /.test(line) && lines[at - 1] !== ''), path).toEqual([]);
+		}
 	});
 });
 
@@ -624,19 +628,20 @@ describe('README says a public name is deprecated for one version before it is r
 	});
 });
 
-describe('README says where a product reads what a version changes', () => {
-	const text = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of check says where a product reads what a version changes', () => {
+	const text = readFileSync(join(root, 'check/README.md'), 'utf8');
+	const guard = readFileSync(join(root, 'README.md'), 'utf8');
 
 	it('names the changelog, the page of the manual and what each change says', () => {
 		expect(text).toContain('Qué cambia en cada versión está en `CHANGELOG.md` y en la página Changes del manual');
 		expect(text).toContain('`Antes:`, `Después:` y `Revisa:`');
-		expect(text).toContain('`tests/guard/changelog.test.ts`');
+		expect(guard).toContain('`tests/guard/changelog.test.ts`');
 	});
 });
 
 
-describe('README says how a product checks its code before it upgrades', () => {
-	const text = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Check before you upgrade');
+describe('The README of check says how a product checks its code before it upgrades', () => {
+	const text = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Check before you upgrade');
 
 	it('says how to run telar-check, with the new version installed', () => {
 		expect(text).toContain('npx telar-check src tests');
@@ -661,7 +666,7 @@ describe('README says how a product tests its screens with telar/testing', () =>
 	});
 
 	it('counts telar/testing among what the package publishes', () => {
-		const readme = readFileSync(join(root, 'README.md'), 'utf8');
+		const readme = readFileSync(join(root, 'check/README.md'), 'utf8');
 		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/siete entradas.*`telar\/page-change.js`.*`telar\/testing`/);
 	});
 
