@@ -171,3 +171,18 @@ describe('the addresses of the examples that the Summary bar drew apart', () => 
 		}
 	}, 90000);
 });
+
+describe('the address the states of the sheet had with a number', () => {
+	it('leads to the one each has now, in the page and on a screen of its own', async () => {
+		const page = await openManual('start', { width: 1440, height: 900 });
+		try {
+			for (const [old, now] of [['?doc=components/sheets#2-expanded', '#expanded'], ['?doc=components/sheets#demo-3-section', '#demo-section'], ['?screen=components/sheets/1-medium', '#medium']]) {
+				await page.raw.goto(new URL(old, page.raw.url()).href);
+				await page.raw.waitForFunction((now) => location.hash === now && !!document.querySelector(now), now, { timeout: 10000 });
+				expect(await page.raw.evaluate(() => location.search), old).toBe('?doc=components/sheets');
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

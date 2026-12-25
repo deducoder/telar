@@ -67,9 +67,9 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "1-medium",
+			id: "medium",
 			level: 3,
-			title: "1 · Medium",
+			title: "Medium",
 			blocks: [
 				{ type: 'text', text: "Una hoja tiene dos alturas: dos tercios de la pantalla y completa (<code>size</code> <code>half</code> o <code>full</code>)." },
 				{ type: 'rules', items: [
@@ -77,13 +77,13 @@ export const docs: Docs = {
 					"<b>El contexto sigue a la vista.</b> A dos tercios se sigue viendo la pantalla de abajo, que es el contexto.",
 					"<b>Completa si falta alto.</b> En una pantalla baja, como un teléfono de lado, la hoja con <code>header</code> o <code>footer</code> se abre completa, para dejarle lugar al contenido."
 				] },
-				{ type: 'demo', id: "1-medium", piece: "Sheet", screen: 600 },
+				{ type: 'demo', id: "medium", piece: "Sheet", screen: 600 },
 			]
 		},
 		{
-			id: "2-expanded",
+			id: "expanded",
 			level: 3,
-			title: "2 · Expanded",
+			title: "Expanded",
 			blocks: [
 				{ type: 'text', text: "Al jalar hacia arriba el indicador o la cabecera, la hoja sube hasta dejar 24 arriba." },
 				{ type: 'rules', items: [
@@ -93,13 +93,13 @@ export const docs: Docs = {
 					"<b>El teclado sí la sube.</b> Tocar un campo que abre el teclado también la extiende, para que lo escrito tenga espacio.",
 					"<b>Después, como estaba.</b> Al salir del campo recupera la altura que tenía, salvo que la persona la haya cambiado con el indicador o la cabecera mientras escribía: entonces se queda en esa."
 				] },
-				{ type: 'demo', id: "2-expanded", piece: "Sheet", screen: 600 },
+				{ type: 'demo', id: "expanded", piece: "Sheet", screen: 600 },
 			]
 		},
 		{
-			id: "3-section",
+			id: "section",
 			level: 3,
-			title: "3 · Section",
+			title: "Section",
 			blocks: [
 				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera, el contenido y el pie." },
 				{ type: 'rules', items: [
@@ -108,7 +108,7 @@ export const docs: Docs = {
 					"<b>La hoja espera como estaba.</b> La hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra.",
 					"<b>Listo regresa, Guardar termina.</b> En la cabecera que dibuja Telar, el check de la sección, Listo, vuelve a la hoja con lo elegido, y el de la hoja, Guardar, guarda todo."
 				] },
-				{ type: 'demo', id: "3-section", piece: "Sheet", screen: 600 },
+				{ type: 'demo', id: "section", piece: "Sheet", screen: 600 },
 			]
 		},
 		{

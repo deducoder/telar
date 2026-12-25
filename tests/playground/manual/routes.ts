@@ -40,7 +40,14 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/sheets': {
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
 		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',
-		'#where-each-action-goes': 'foundations/screens-and-order#where-each-action-goes'
+		'#where-each-action-goes': 'foundations/screens-and-order#where-each-action-goes',
+		// The states of the sheet had a number in their title
+		'#1-medium': '#medium',
+		'#demo-1-medium': '#demo-medium',
+		'#2-expanded': '#expanded',
+		'#demo-2-expanded': '#demo-expanded',
+		'#3-section': '#section',
+		'#demo-3-section': '#demo-section'
 	},
 	'foundations/detail-sheet': {
 		'#1-medium': '#states',
