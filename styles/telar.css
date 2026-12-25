@@ -1916,12 +1916,13 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-sidenav.is-collapsed .t-badge{position:absolute;left:26px;top:4px;height:18px;min-width:18px;padding:0 5px;justify-content:center;font-size:11px;background:var(--accent);color:var(--on-accent)}
 .t-sidepanel{flex:none;width:400px;container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px;border-radius:var(--radius-block);background:var(--surface-alt);overflow:auto}
 @media (max-width:1279px){.t-sidepanel{width:360px}}
-.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
-.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (max-width:340px){.t-sidepanel-head h2{font-size:20px;line-height:28px}}
-.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
+/* The fixed form of a side panel: none of it reaches the zones of one, which are of the product */
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
 /* The decisions of a detail are the decision pair (t-decide); the desktop panel keeps its own air above them. */
 .t-sidepanel>.t-sidepanel-acts{padding-top:0}
 :is(.t-sidepanel,.t-dialog--view)>.t-badge{align-self:flex-start}

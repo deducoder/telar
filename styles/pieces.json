@@ -325,6 +325,7 @@
 	"t-sidenav-group": "public",
 	"t-sidenav-id": "public",
 	"t-sidepanel": "public",
+	"t-sidepanel--zones": "internal",
 	"t-sidepanel-acts": "public",
 	"t-sidepanel-body": "public",
 	"t-sidepanel-head": "public",
