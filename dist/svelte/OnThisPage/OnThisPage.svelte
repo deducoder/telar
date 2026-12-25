@@ -292,7 +292,7 @@
 	{@render list(false)}
 {/if}
 {#if sheeted}
-	<Sheet bind:open title={label} {closeLabel}>
+	<Sheet bind:open title={label} {closeLabel} internalHead>
 		{@render list(true)}
 	</Sheet>
 {/if}
