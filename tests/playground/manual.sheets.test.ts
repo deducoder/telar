@@ -15,9 +15,17 @@ const said = [...blocks.flatMap((block) => (block.type === 'text' ? [block.text]
 const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
 
 describe('the Sheets page of the manual documents the sheet as it behaves', () => {
-	it('puts the action that ends a sheet in the check of its head, and never at the bottom', () => {
+	it('lets the product decide with zones what goes in the foot, and gives the check only to the head that Telar draws', () => {
+		expect(rules.join('\n')).toMatch(/Con <code>header<\/code> y <code>footer<\/code>, el producto decide qué acciones lleva la hoja y dónde van/);
+		expect(rows.map((row) => row[0])).toContain('En el pie');
+		expect(rows.find((row) => row[0] === 'Al final del contenido')?.[1]).toMatch(/la que debe verse siempre va en el pie/);
+		for (const one of said) expect(one).not.toMatch(/nunca quedan fijas|La acción que termina la hoja es el check de su cabecera/);
+		expect(rows.find((row) => row[0] === 'Arriba a la derecha, check')?.[1]).toMatch(/^Solo en la cabecera que dibuja Telar, hasta la v0\.16\.0/);
+		expect(rules.filter((one) => /es el check|a lo más un botón|junto al check/.test(one)).every((one) => /cabecera que dibuja Telar/.test(one))).toBe(true);
+	});
+
+	it('names the check of the heads that Telar draws in its examples, and has no action that ends a sheet as a block button by hand', () => {
 		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
-		expect(rows.map((row) => row[0])).toContain('Arriba a la derecha, check');
 		for (const { id, code } of examples) {
 			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
 			for (const head of heads(code)) expect(head, id).toMatch(/class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);

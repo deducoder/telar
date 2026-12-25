@@ -64,6 +64,27 @@ describe('the sheets with zones of the manual', () => {
 		}, 60000);
 	}
 
+	it('puts Delete last in the content, 24 under what is over it and at full width', async () => {
+		for (const id of ['delete', 'delete-disabled']) {
+			const page = await open(id, 390);
+			try {
+				await page.raw.locator('.t-sheet').last().waitFor();
+				await settled(page);
+				const [group, button] = await page.raw.evaluate(() => {
+					const body = [...document.querySelectorAll('.t-sheet[aria-modal] .body')].at(-1)!;
+					return [body.querySelector('.t-group')!, body.querySelector('.t-btn--danger')!].map((one) => {
+						const { top, bottom, width } = one.getBoundingClientRect();
+						return { top, bottom, width };
+					});
+				});
+				expect([Math.round(button.top - group.bottom), Math.round(group.width - button.width)], id).toEqual([24, 0]);
+				expect(await page.raw.evaluate(() => [...document.querySelectorAll('.t-sheet[aria-modal] .body')].at(-1)!.lastElementChild!.querySelector('.t-btn--danger') !== null), id).toBe(true);
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+
 	it('gives the focus back to the field that the server rejected', async () => {
 		const page = await open('save-photo-rejected', 390);
 		try {
