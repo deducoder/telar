@@ -328,6 +328,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el botón se salía de la fila y del diálogo.
   - Después: mide lo que la fila y su texto pasa a otra línea, centrado. Las respuestas que caben en una línea se ven igual.
   - Revisa: nada, salvo que hayas puesto tu propio `white-space` o `min-width` a esos botones para evitarlo.
+- `Dialog` que pregunta y `t-dialog`, también como popover, en una ventana de 440 de alto o menos, como un teléfono acostado o un zoom de 400 %.
+  - Antes: si no cabían, se salían por arriba y por abajo, y sus respuestas podían quedar fuera de la ventana.
+  - Después: miden a lo más la ventana menos 24 arriba y abajo, y se desplazan por dentro. Los que caben, y toda ventana más alta, se ven igual.
+  - Revisa: si pones algo en `t-dialog` que se dibuja fuera de su caja, en esas ventanas se corta en su borde.
 
 ### Breaking
 

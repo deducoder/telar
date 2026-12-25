@@ -72,4 +72,20 @@ describe('a confirmation dialog as a popover, without JavaScript', () => {
 			}
 		}, 60000);
 	}
+
+	it('stays in a low window, where it scrolls to its answers', async () => {
+		const { page, context } = await open('light');
+		try {
+			await page.setViewportSize({ width: 320, height: 200 });
+			await page.click('#ask');
+			const found = await page.locator('#confirm').evaluate((dialog) => {
+				dialog.scrollTop = 1e6;
+				const [box, answer] = [dialog.getBoundingClientRect(), dialog.querySelector('.t-btn--destructive')!.getBoundingClientRect()];
+				return { top: Math.round(box.top), bottom: Math.round(innerHeight - box.bottom), answer: answer.top >= box.top && answer.bottom <= box.bottom, sideways: dialog.scrollWidth > dialog.clientWidth };
+			});
+			expect(found).toEqual({ top: 24, bottom: 24, answer: true, sideways: false });
+		} finally {
+			await context.close();
+		}
+	}, 60000);
 });
