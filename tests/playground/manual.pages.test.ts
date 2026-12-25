@@ -58,7 +58,7 @@ describe('the page files of the manual', () => {
 					['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs', 'Scanner']],
 					['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'QR code', 'Tracker compact', 'Figures', 'Meter']],
 					['Avisos', ['Toast', 'Feedback', 'Progress']],
-					['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Detail sheet', 'Disclosure', 'Command palette']],
+					['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
 					['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
 					['Estructura', ['Desktop', 'Footer']]
 				]
@@ -69,7 +69,7 @@ describe('the page files of the manual', () => {
 					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
 					['Tipografía', ['Typography', 'Type scale']],
 					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
-					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']],
+					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens', 'Detail sheet']],
 					['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
 				]
 			]

@@ -13,7 +13,6 @@ const pages = readdirSync(fileURLToPath(new URL('./manual/docs/', import.meta.ur
 const SCREENS: Record<string, string[]> = {
 	navigation: ['tab-bar'],
 	sheets: ['1-medium', '2-expanded', '3-section', '4-options-live-in-the-row', 'delete-confirm'],
-	'detail-sheet': ['1-medium', '2-long', '3-busy', '4-confirm-reject', '5-decided', '6-one-action', '7-options-from-the-card'],
 	scanner: ['buscando', 'encontrado', 'no-se-puede-completar', 'no-encontrado', 'a-mano', 'sin-permiso'],
 	'on-this-page': ['bar', 'pills']
 };
@@ -117,12 +116,12 @@ describe('the boxes of the examples of the manual', () => {
 	}
 
 	it('keeps the frame of an example on its screen of its own, as it was', async () => {
-		const page = await openManual('components/detail-sheet', { width: 1280, height: 844 });
+		const page = await openManual('components/sheets', { width: 1280, height: 844 });
 		try {
 			const address = new URL(page.raw.url());
-			address.search = '?screen=components/detail-sheet/1-medium';
+			address.search = '?screen=components/sheets/delete-confirm';
 			await page.raw.goto(address.href);
-			const box = page.raw.locator('[data-screen="1-medium"] .box');
+			const box = page.raw.locator('[data-screen="delete-confirm"] .box');
 			await box.waitFor();
 			// There it fills the screen but for the padding of 16 at each side, with its own frame
 			expect(await box.evaluate((el) => [Math.round(el.getBoundingClientRect().width), getComputedStyle(el).boxShadow.includes('0px 0px 0px 1px')])).toEqual([1280 - 32, true]);

@@ -25,6 +25,57 @@ describe('the address of a page of Components that existed before the six famili
 	}, 180000);
 });
 
+// What moved to Foundations keeps the address it had in Components: it was given out, in a link or a bookmark
+describe('the address Detail sheet had in Components', () => {
+	const at = (page: Awaited<ReturnType<typeof openManual>>) => page.raw.evaluate(() => location.search + location.hash);
+	const title = (page: Awaited<ReturnType<typeof openManual>>, text: string) => page.raw.waitForFunction((text) => document.querySelector('h1')?.textContent === text, text, { timeout: 10000 });
+
+	it('opens its page in Foundations, under the address it has now and in the mode that was asked for', async () => {
+		const page = await openManual('components/detail-sheet', { width: 1440, height: 900, theme: 'dark' });
+		try {
+			await title(page, 'Detail sheet');
+			expect(await at(page)).toBe('?doc=foundations/detail-sheet&theme=dark');
+			expect(await page.raw.locator('nav a[aria-current="page"]').first().textContent()).toContain('Detail sheet');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leads the examples it drew, in the page and on a screen of their own, to the section that keeps their rules', async () => {
+		const page = await openManual('start', { width: 1440, height: 900 });
+		try {
+			for (const old of ['?doc=components/detail-sheet#3-busy', '?screen=components/detail-sheet/3-busy']) {
+				await page.raw.goto(new URL(old, page.raw.url()).href);
+				await title(page, 'Detail sheet');
+				expect(await at(page), old).toBe('?doc=foundations/detail-sheet#states');
+			}
+			await page.raw.goto(new URL('?doc=components/detail-sheet#rules', page.raw.url()).href);
+			await title(page, 'Detail sheet');
+			expect(await at(page)).toBe('?doc=foundations/detail-sheet#rules');
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+
+	it('leads there from a link of a page that is open too, and Back returns to that page', async () => {
+		const page = await openManual('components/sheets', { width: 1440, height: 900 });
+		try {
+			await page.raw.evaluate(() => {
+				const link = document.createElement('a');
+				link.href = '?doc=components/detail-sheet';
+				document.querySelector('.main')!.append(link);
+				link.click();
+			});
+			await title(page, 'Detail sheet');
+			await page.raw.waitForFunction(() => location.search === '?doc=foundations/detail-sheet', undefined, { timeout: 10000 });
+			await page.raw.goBack();
+			await title(page, 'Sheets');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
 // A section that changed its name keeps the address it had: it was given out, in a link or a bookmark
 describe('the addresses of the examples that Screen flows drew', () => {
 	it('open the page at the section that keeps their rules, under its address', async () => {

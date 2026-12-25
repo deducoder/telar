@@ -113,6 +113,29 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Una columna.', 'con el control segmentado.'],
 			['El detalle, en un diálogo.', 'Qué lleva su pie, y si las decisiones se quedan fijas ahí, lo decide cada producto.']
 		]
+	},
+	'foundations/detail-sheet': {
+		states: [
+			['Al abrir.', 'Abre a dos tercios, con la tarjeta marcada detrás. Cabecera: X, título y hora; sin check y sin menú. Rechazar y Aceptar van en dos columnas; una solicitud corta las muestra sin desplazar.'],
+			['Si es largo.', 'Si el contenido no cabe, se desplaza dentro de la hoja, y la persona puede subirla a altura completa, como cualquier hoja. Unas decisiones al final del contenido aparecen al terminar de leer.'],
+			['Mientras espera.', 'Al tocar Aceptar la hoja deja de responder al instante; pasados 300 ms, Aceptar muestra el indicador y "Aceptando" (Buttons). Mientras tanto, Rechazar y la X no responden.'],
+			['Al rechazar.', 'Rechazar pide confirmar con un Dialog encima de la hoja. Volver regresa a la hoja como estaba.'],
+			['Al decidir.', 'La hoja se cierra, la tarjeta sale de su columna y un toast lo confirma (Toast).'],
+			['Con una sola acción.', 'Un elemento con una sola acción la lleva al final a todo el ancho. Sin acciones, el contenido termina sin botones.'],
+			['Las opciones, desde la tarjeta.', 'La hoja de detalle no tiene menú. Las opciones del elemento se abren desde el ⋮ de su tarjeta, en una Sheet con las acciones; lo destructivo va al final y pide confirmar. Una tarjeta sin opciones no lleva ⋮.']
+		],
+		rules: [
+			['Una pieza por tamaño.', 'El detalle de un elemento va en una Sheet en el teléfono, en un Dialog en tableta y en un SidePanel en computadora, con el mismo contenido y las mismas acciones.'],
+			['Solo se lee.', 'La hoja de detalle no edita nada, así que no lleva check: cierra con la X, deslizando hacia abajo o con Escape.'],
+			['Un botón a la derecha, cuando mucho.', 'A la derecha de la cabecera va a lo más un botón. El modo de vista (open_in_full) es del panel, en computadora.'],
+			['El estado, en la cabeza.', 'El estado va bajo el título: primero en la línea de detalle y centrado con ella, con su símbolo y su nombre, en su tono y sin relleno. Nunca suelto arriba del contenido ni encima de las decisiones: la cabeza dice qué es y en qué va. Si la línea no cabe, el estado queda solo y lo demás baja, sin el punto.'],
+			['El mismo aire arriba y abajo.', '24 bajo la cabeza, 16 entre bloques y 24 antes de las decisiones (t-sheet--detail): nunca más aire abajo que arriba, o el contenido se ve apilado arriba.'],
+			['Sin menú propio.', 'Las opciones del elemento viven en el ⋮ de su tarjeta o fila; en escritorio el panel conserva su botón de opciones.'],
+			['Las decisiones, al final.', 'Dos van en dos columnas, la secundaria a la izquierda y la principal a la derecha; una sola, a todo el ancho. El producto elige si se desplazan con el contenido o se quedan fijas en el pie.'],
+			['También en la tarjeta.', 'Las mismas decisiones siguen en la tarjeta, para decidir sin abrir el detalle.'],
+			['El lugar se lee.', 'El lugar se lee como información, en pequeño y sin enlaces: dirección, referencia y número; la línea que falta no se escribe, nunca «Sin referencia». Llamar y Ver ubicación van debajo como un par de terciarias del mismo ancho, porque la hoja ya tiene su primaria y su secundaria en sus decisiones; si solo hay una, va a todo el ancho, y sin ninguna queda la información (t-place).'],
+			['Una decisión a la vez.', 'Ocupada una decisión, la otra y la X no responden hasta que termina. Lo que no se deshace se confirma con un diálogo encima de la hoja, uno a la vez.']
+		]
 	}
 };
 

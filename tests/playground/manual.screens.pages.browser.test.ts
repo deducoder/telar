@@ -28,7 +28,12 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 };
 
 /** The pages of written rules, with their title: `manual.screens.rules.test.ts` reads what each one says. */
-const written: Record<string, string> = { 'screens-and-order': 'Screens and order', 'screen-flows': 'Screen flows', 'desktop-screens': 'Desktop screens' };
+const written: Record<string, string> = {
+	'screens-and-order': 'Screens and order',
+	'screen-flows': 'Screen flows',
+	'desktop-screens': 'Desktop screens',
+	'detail-sheet': 'Detail sheet'
+};
 
 describe('a page of written rules', () => {
 	for (const [path, title] of Object.entries(written)) {

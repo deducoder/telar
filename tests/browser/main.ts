@@ -3,7 +3,7 @@ import '../../dist/tokens.css';
 import '../../styles/telar.css';
 import type { Scenario } from '../playground/ScenarioPage.svelte';
 import type { Piece } from '../playground/PiecePage.svelte';
-import { home } from '../playground/manual/routes';
+import { address, addressNow, home } from '../playground/manual/routes';
 
 // Mounts the fixture named in the address (`?fixture=Probe&theme=dark`) the way a product mounts a component.
 const fixtures = import.meta.glob<{ default: Component<Record<string, string>> }>(['./fixtures/*.svelte', './scenarios/*.svelte']);
@@ -17,7 +17,11 @@ const target = document.getElementById('app')!;
 const piecePath = (name: string) => `../playground/pieces/${name}.svelte`;
 
 // A page of the manual (`?doc=components/selection`); the root opens its start, the same page as `?doc=start`. The manual is loaded only for these addresses
-async function mountManual(path: string) {
+async function mountManual() {
+	// What moved is written as it is now, before anything looks for the page or the section it names
+	const now = addressNow(location.href);
+	if (now) history.replaceState(history.state, '', now);
+	const path = new URL(location.href).searchParams.get('doc') ?? home;
 	const [{ default: ManualPage }, { version }, { openPage }] = await Promise.all([import('../playground/manual/ManualPage.svelte'), import('../playground/manual/pages'), import('../playground/manual/open')]);
 	mount(ManualPage, { target, props: { ...(await openPage(path)), version } });
 	// The page draws after the address is read, so the browser has no section to jump to yet: the one the address names (`#demo-switch`) is shown now
@@ -33,14 +37,22 @@ if (params.has('fixture')) {
 	if (drawn) target.innerHTML = drawn;
 	(drawn ? hydrate : mount)(Fixture, { target, props: { ...Object.fromEntries(params), theme: params.get('theme') ?? 'light' } });
 } else if (params.has('doc')) {
-	await mountManual(params.get('doc')!);
+	await mountManual();
 } else if (params.has('screen')) {
 	// An example of a page of components on a screen of its own: `?screen=components/selection/switch`
 	const [{ default: ScreenPage }, { find }, { docsOf }] = await Promise.all([import('../playground/manual/ScreenPage.svelte'), import('../playground/manual/pages'), import('../playground/manual/documents')]);
-	const [, path, id] = /^(.*)\/([^/]+)$/.exec(params.get('screen')!) ?? [];
-	const page = find(path ?? '');
+	const [, path = '', id = ''] = /^(.*)\/([^/]+)$/.exec(params.get('screen')!) ?? [];
+	const page = find(path);
 	const docs = page ? await docsOf(page.path) : undefined;
-	mount(ScreenPage, { target, props: { path: path ?? '', id: id ?? '', demo: docs?.demos[id ?? '']?.component } });
+	const demo = docs?.demos[id]?.component;
+	// An example that is no longer drawn leads to the section that keeps its rules
+	const section = new URL(address(path, (params.get('theme') as 'light' | 'dark' | null) ?? undefined), location.href);
+	section.hash = id;
+	const now = demo ? undefined : addressNow(section.href);
+	if (now) {
+		history.replaceState(history.state, '', now);
+		await mountManual();
+	} else mount(ScreenPage, { target, props: { path, id, demo } });
 } else if (params.has('piece')) {
 	const name = params.get('piece')!;
 	const load = galleries[piecePath(name)];
@@ -54,6 +66,6 @@ if (params.has('fixture')) {
 	mount(ScenarioPage, { target, props: { name, scenario: scenario && { name, ...scenario } } });
 } else {
 	// The root is the start of the manual, drawn in place: the address stays the root, and its `?theme=` is read as on any page
-	await mountManual(home);
+	await mountManual();
 }
 document.documentElement.dataset.ready = '1';

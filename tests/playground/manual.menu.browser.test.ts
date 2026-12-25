@@ -49,10 +49,10 @@ for (const place of ['phone', 'desktop'] as const) {
 			for (const [path, open] of [['foundations/motion', 'Foundations'], ['components/selection', 'Components']] as const) {
 				const page = await openMenu(path, place);
 				try {
-					expect(await headers(page), path).toEqual([['Components 44', open === 'Components'], ['Foundations 20', open === 'Foundations']]);
+					expect(await headers(page), path).toEqual([['Components 43', open === 'Components'], ['Foundations 21', open === 'Foundations']]);
 					const links = await seen(page);
 					expect(links[0], path).toBe('Start');
-					expect(links.length, path).toBe(1 + (open === 'Foundations' ? 20 : 44));
+					expect(links.length, path).toBe(1 + (open === 'Foundations' ? 21 : 43));
 					expect(links, path).toContain(open === 'Foundations' ? 'Motion' : 'Selection');
 				} finally {
 					await page.close();
@@ -63,7 +63,7 @@ for (const place of ['phone', 'desktop'] as const) {
 		it('has Components open on the page Start, with Start as a link above the sections', async () => {
 			const page = await openMenu('start', place);
 			try {
-				expect(await headers(page)).toEqual([['Components 44', true], ['Foundations 20', false]]);
+				expect(await headers(page)).toEqual([['Components 43', true], ['Foundations 21', false]]);
 				const start = page.raw.locator(`${menu} > a`).first();
 				expect(await start.textContent()).toBe('Start');
 				expect(await start.getAttribute('aria-current')).toBe('page');
@@ -77,17 +77,17 @@ for (const place of ['phone', 'desktop'] as const) {
 			const page = await openMenu('start', place);
 			try {
 				await press(page, place, 'Foundations');
-				expect(await headers(page)).toEqual([['Components 44', false], ['Foundations 20', true]]);
+				expect(await headers(page)).toEqual([['Components 43', false], ['Foundations 21', true]]);
 				let links = await seen(page);
 				expect(links).toContain('Motion');
 				expect(links).not.toContain('Buttons');
 				await press(page, place, 'Components');
-				expect(await headers(page)).toEqual([['Components 44', true], ['Foundations 20', false]]);
+				expect(await headers(page)).toEqual([['Components 43', true], ['Foundations 21', false]]);
 				links = await seen(page);
 				expect(links).toContain('Buttons');
 				expect(links).not.toContain('Motion');
 				await press(page, place, 'Components');
-				expect(await headers(page)).toEqual([['Components 44', false], ['Foundations 20', false]]);
+				expect(await headers(page)).toEqual([['Components 43', false], ['Foundations 21', false]]);
 				expect(await seen(page)).toEqual(['Start']);
 			} finally {
 				await page.close();
@@ -105,7 +105,7 @@ describe('the sheet of the menu, opened again', () => {
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			await page.raw.locator('button[aria-label="Menú"]').tap();
 			await still(page);
-			expect(await headers(page)).toEqual([['Components 44', true], ['Foundations 20', false]]);
+			expect(await headers(page)).toEqual([['Components 43', true], ['Foundations 21', false]]);
 		} finally {
 			await page.close();
 		}
@@ -289,14 +289,14 @@ describe('the open section of the menu, read', () => {
 			'# Color', 'Brand palette', 'UI neutrals', 'Color roles', 'Accent palette',
 			'# Tipografía', 'Typography', 'Type scale',
 			'# Forma y movimiento', 'Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses',
-			'# Pantallas y accesibilidad', 'Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens',
+			'# Pantallas y accesibilidad', 'Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens', 'Detail sheet',
 			'# Contrato', 'Public API', 'Changes', 'Testing', 'Migration'
 		],
 		Components: [
 			'# Acciones y entrada', 'Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs', 'Scanner',
 			'# Contenido', 'Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'QR code', 'Tracker compact', 'Figures', 'Meter',
 			'# Avisos', 'Toast', 'Feedback', 'Progress',
-			'# Superficies', 'Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Detail sheet', 'Disclosure', 'Command palette',
+			'# Superficies', 'Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette',
 			'# Navegación', 'Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page',
 			'# Estructura', 'Desktop', 'Footer'
 		]

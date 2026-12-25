@@ -472,7 +472,7 @@ describe('The README of tests/playground says each component page of the manual 
 	const text = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
 	it('says there is a page per board, written in docs/<board>.ts with an example file for each demo', () => {
-		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09b Detail sheet, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/playground/manual/components.ts`');
+		expect(text).toContain('Cada tablero de componentes del canvas (01 Buttons a 09 Desktop, y 10 Docs, el marco del manual, por su pieza On this page) tiene su página en `components/`, y la lista está en `tests/playground/manual/components.ts`');
 		expect(text).toContain('La página de un tablero se escribe en `tests/playground/manual/docs/<tablero>.ts`');
 		expect(text).toContain('cada ejemplo es un archivo `docs/<tablero>/<ejemplo>.svelte`, que es el código que un producto pega tal cual');
 		expect(text).toContain('La página termina con Which one y Rules cuando el tablero los tiene');

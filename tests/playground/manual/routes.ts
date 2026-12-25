@@ -11,8 +11,23 @@ export const families: Record<Exclude<Group, 'Start'>, string[]> = {
 /** The page the manual opens with. */
 export const home = 'start';
 
-/** The sections that changed their name or are now a part of another, by their page: the address each one had leads to the one it has now. */
+/** The pages that are now in another place: the address each one had leads to the one it has now. */
+export const movedPages: Record<string, string> = { 'components/detail-sheet': 'foundations/detail-sheet' };
+
+/**
+ * The sections that changed their name or are now a part of another, by the page they are or were in: the address each one had leads
+ * to the one it has now, in the same page (`#section`) or in another (`page#section`).
+ */
 export const renamedSections: Record<string, Record<string, string>> = {
+	'foundations/detail-sheet': {
+		'#1-medium': '#states',
+		'#2-long': '#states',
+		'#3-busy': '#states',
+		'#4-confirm-reject': '#states',
+		'#5-decided': '#states',
+		'#6-one-action': '#states',
+		'#7-options-from-the-card': '#states'
+	},
 	'foundations/motion': { '#ya-esta': '#en-su-lugar' },
 	'foundations/screen-flows': {
 		'#with-subtitle': '#title-and-subtitle',
@@ -35,3 +50,18 @@ export const renamedSections: Record<string, Record<string, string>> = {
  * address of the view asked for one (`view`); otherwise the page opens in the saved choice or the system, as the person left it.
  */
 export const address = (path: string, view?: 'light' | 'dark') => `?doc=${path}${view ? `&theme=${view}` : ''}`;
+
+/** The address something of the manual has now, when the one given (`href`) is of a page or a section that moved; nothing when it did not. The rest of it, as the mode, stays. */
+export function addressNow(href: string): string | undefined {
+	const url = new URL(href);
+	const doc = url.searchParams.get('doc') ?? home;
+	const page = movedPages[doc] ?? doc;
+	const section = renamedSections[page]?.[url.hash];
+	if (page === doc && !section) return;
+	const [path, hash] = (section ?? url.hash).split('#');
+	url.searchParams.set('doc', path || page);
+	// As `address` writes it, with the bar of the path as it is
+	url.search = url.search.replaceAll('%2F', '/');
+	url.hash = hash ?? '';
+	return url.href;
+}
