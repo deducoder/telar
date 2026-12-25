@@ -1183,6 +1183,8 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:5;white-space:nowrap;padding:6px 10px;border-radius:8px;background:var(--surface-raised);color:var(--text);font:500 13px/18px var(--font-text);box-shadow:0 0 0 1px var(--line),var(--shadow-float);opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 .t-tip--end{left:auto;right:0;transform:none}
 .t-tip--start{left:0;transform:none}
+/* Over the box that would cut it: in the top layer of the browser, placed from the window, without what a browser gives a popover */
+.t-tip[popover]{position:fixed;right:auto;width:auto;height:auto;margin:0;border:0;overflow:visible;transform:none}
 @media (hover:hover){.t-tipwrap:hover>.t-tip{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--motion-fast) var(--ease-out) 500ms,visibility 0s linear 500ms}}
 .t-tipwrap:has(>:focus-visible)>.t-tip,.t-tip.is-on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--motion-fast) var(--ease-out)}
 
