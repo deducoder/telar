@@ -3,8 +3,8 @@
 	import Field from '../../../components/Field/Field.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
-	// A Sheet with the head, the content and the foot of the product. `head`: `none` leaves the title and the close of Telar. `foot`: `none`, or
-	// `three` decisions. `fields`: `none` leaves only text. `lines`: how much text goes after them. `one` and `two`: the sections, one written in the
+	// A Sheet with the head, the content and the foot of the product. `head`: `none` leaves the title and the close of Telar. `foot`: `none` leaves
+	// it out. `fields`: `none` leaves only text. `lines`: how much text goes after them. `one` and `two`: the sections, one written in the
 	// other, each `free` or `plain`, and with a foot when it says `foot`. `size`: how tall it opens. `word`: a word that does not fit.
 	let { theme = 'light', head = '', foot = '', fields = '', lines = '0', one = 'plain', two = 'plain', size: start = 'half', word = '' }: { theme?: string; head?: string; foot?: string; fields?: string; lines?: string; one?: string; two?: string; size?: 'half' | 'full'; word?: string } = $props();
 	let open = $state(false);
@@ -25,10 +25,7 @@
 {#snippet oneTop()}{@render bar('one-head', 'Detalles', 'Volver', () => (first = false))}{/snippet}
 {#snippet twoTop()}{@render bar('two-head', 'Más', 'Atrás', () => (second = false))}{/snippet}
 {#snippet buttons()}
-	<div id="foot" style="display:flex;flex-direction:column;gap:8px">
-		{#if foot === 'three'}<Button block variant="secondary">Duplicar</Button><Button block variant="text" danger>Eliminar</Button>{/if}
-		<Button block type="submit" form="edit" id="save">Guardar</Button>
-	</div>
+	<div id="foot"><Button block type="submit" form="edit" id="save">Guardar</Button></div>
 {/snippet}
 {#snippet oneFoot()}<Button block id="one-foot" onclick={() => (first = false)}>Aplicar</Button>{/snippet}
 {#snippet twoFoot()}<Button block id="two-foot" onclick={() => (second = false)}>Aplicar</Button>{/snippet}
