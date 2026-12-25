@@ -241,7 +241,7 @@ export type MotionFamily = { id: MotionKind; name: string; what: string; rules: 
 export const motionFamilies: MotionFamily[] = [
 	{
 		id: 'already-there',
-		name: 'Ya está',
+		name: 'En su lugar',
 		what: 'No aparece: ya está en la pantalla. Solo se mueve en sus momentos de toque y de arrastre.',
 		rules: [['Sin entrada ni salida', 'No tiene entrada ni salida propias: lo que hace lo dicen sus momentos.']],
 		pieces: [
@@ -352,7 +352,7 @@ export const motionMoments: { id: MotionKind; name: MotionMoment; what: string; 
 	{
 		id: 'drag',
 		name: 'Arrastre',
-		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea ya está, y las tres se arrastran igual.',
+		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea está en su lugar, y las tres se arrastran igual.',
 		rules: [
 			['Va con el dedo', 'Con el dedo abajo va 1:1 con él, sin transición.'],
 			['Se resiste en el límite', 'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, como la hoja de acciones hacia arriba, no se mueve.'],
