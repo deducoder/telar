@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { buildTokensCss } from '../../tokens/css';
 import { declaredProps } from './components-readme';
 
@@ -10,12 +10,12 @@ export interface Tree {
 	read(path: string): string | undefined;
 }
 
+/** The files of the repository as they are on disk, committed or not. Git says which: reading the folders would also read what it ignores. */
 export const worktree = (root: string): Tree => ({
 	files: () =>
-		readdirSync(root, { recursive: true, withFileTypes: true })
-			.filter((entry) => entry.isFile())
-			.map((entry) => relative(root, join(entry.parentPath, entry.name)))
-			.filter((path) => !path.startsWith('node_modules/') && !path.startsWith('dist/') && !path.startsWith('.git/')),
+		execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 })
+			.split('\0')
+			.filter((path) => path && !path.startsWith('dist/') && lstatSync(join(root, path), { throwIfNoEntry: false })?.isFile()),
 	read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : undefined)
 });
 

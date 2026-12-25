@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { breaks, classesLeaving, lastTag, publicApi, readChangelog, tagged, unannounced, worktree, type Tree } from './api';
+import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -238,6 +240,26 @@ describe('the changelog of a version', () => {
 	it('asks a changed type for Breaking only, because the name stays', () => {
 		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], readChangelog('## Unreleased\n### Breaking\n- `Sheet.size`\n'), '0.8.0')).toEqual([]);
 		expect(unannounced([{ name: 'Sheet.size', kind: 'retyped' }], log, '0.8.0')).toEqual(['`Sheet.size` is retyped and the changelog does not list it under Breaking']);
+	});
+});
+
+describe('the files of the working tree', () => {
+	it('are those of the repository, committed or not: none that Git ignores and none that is gone from the disk', () => {
+		const dir = scratchDir('tree');
+		const write = (path: string) => {
+			mkdirSync(dirname(join(dir, path)), { recursive: true });
+			writeFileSync(join(dir, path), path === '.gitignore' ? '.claude/worktrees/\n.svelte-kit/\n' : '');
+		};
+		try {
+			execFileSync('git', ['init', '--quiet'], { cwd: dir });
+			['.gitignore', 'components/Añil/Añil.svelte', 'components/Gone/Gone.svelte'].forEach(write);
+			execFileSync('git', ['add', '.'], { cwd: dir });
+			['components/New/New.svelte', '.claude/worktrees/other/components/Other/Other.svelte', '.svelte-kit/temporary.js'].forEach(write);
+			rmSync(join(dir, 'components/Gone/Gone.svelte'));
+			expect(worktree(dir).files().sort()).toEqual(['.gitignore', 'components/Añil/Añil.svelte', 'components/New/New.svelte']);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
 
