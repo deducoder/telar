@@ -5,7 +5,7 @@
 	import { pages, type ManualPage } from './pages';
 	import type { LoadedDocs } from './documents';
 	import { openPage, type OpenPage } from './open';
-	import { address, home } from './routes';
+	import { address, home, renamedSections } from './routes';
 	import { PAGE_TITLE } from './ManualFrame.svelte';
 
 	/** The page the address names, already loaded: `main.ts` waits for it before it says the page is ready. */
@@ -20,6 +20,14 @@
 	$effect(() => {
 		document.title = page?.path === home ? 'Telar' : `${page?.title ?? 'Not found'} · Telar`;
 	});
+
+	/** Writes the address of a section that changed its name as it is now, before anything looks for the section it names. */
+	function rename() {
+		const now = renamedSections[new URL(location.href).searchParams.get('doc') ?? home]?.[location.hash];
+		if (now) history.replaceState(history.state, '', location.pathname + location.search + now);
+	}
+	// At once: the bar of the sections goes to the one of the address as soon as it has read the page
+	rename();
 
 	/** The levels of a page: its group, which has no page of its own and leads to its first one, and the page. */
 	const levelsOf = (one: ManualPage, view?: 'light' | 'dark') => [
@@ -88,6 +96,7 @@
 
 	/** Back or Forward: the page of the address, at the place it was left, or its section. */
 	async function back() {
+		rename();
 		const href = location.href;
 		asked = href;
 		const doc = new URL(href).searchParams.get('doc') ?? home;

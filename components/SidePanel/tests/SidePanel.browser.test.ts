@@ -88,3 +88,39 @@ describe('the status of a detail view', () => {
 		});
 	}
 });
+
+describe('what an open SidePanel of the fixed form says while developing', () => {
+	const said = ['SidePanel: `title` is deprecated', 'SidePanel: the sheet', 'SidePanel: the centered dialog'];
+
+	async function open(width: number) {
+		const told: string[] = [];
+		const page = await openFixture('SidePanelFixture', { width, height: 800, prepare: async (raw) => void raw.on('console', (message) => message.type() === 'warning' && said.some((start) => message.text().startsWith(start)) && told.push(message.text().split(' is deprecated')[0])) });
+		return { page, told };
+	}
+
+	it.each([
+		[1023, '.t-sheet', 'SidePanel: the sheet it draws below 1024 with `title`'],
+		[1024, 'aside.t-sidepanel', 'SidePanel: `title`']
+	])('speaks at %s only of what it draws', async (width, drawn, told) => {
+		const fixture = await open(width);
+		try {
+			await fixture.page.raw.locator(drawn).waitFor();
+			await expect.poll(() => fixture.told).toEqual([told]);
+		} finally {
+			await fixture.page.close();
+		}
+	});
+
+	it('says each once when the window changes of width with the detail open', async () => {
+		const { page, told } = await open(1440);
+		try {
+			for (const width of [1023, 1024, 390, 1440]) {
+				await page.raw.setViewportSize({ width, height: 800 });
+				await page.raw.locator(width < 1024 ? '.t-sheet' : 'aside.t-sidepanel').waitFor();
+			}
+			await expect.poll(() => told).toEqual(['SidePanel: `title`', 'SidePanel: the sheet it draws below 1024 with `title`']);
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import ActionSheet from '../ActionSheet.svelte';
+import HeadPill from '../../HeadPill/HeadPill.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 const trigger = createRawSnippet(() => ({ render: () => '<span>More</span>' }));
 const actions = [
@@ -211,5 +213,43 @@ describe('ActionSheet with an option that does not apply now', () => {
 		del.click();
 		flushSync();
 		expect(onselect).not.toHaveBeenCalled();
+	});
+});
+
+describe('ActionSheet, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		mode.development = true;
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+
+	it('warns once in development that it is removed in v0.16.0 and to use Sheet, and works the same', async () => {
+		const { onselect } = setup();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		setup({ onselect });
+		expect(warn.mock.calls).toEqual([['ActionSheet: `ActionSheet` is deprecated, use `Sheet`; it is removed in v0.16.0.']]);
+		await openSheet();
+		picks()[0].click();
+		expect(onselect).toHaveBeenCalledWith('edit');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup();
+		expect(opener()).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+		mode.development = true;
+	});
+
+	it('does not tell the product that uses a HeadPill, which draws it inside', () => {
+		mounted = mount(HeadPill, {
+			target: document.body,
+			props: { label: 'Page', actions: [{ label: 'More', icon: 'M0 0h10v10z', menu: { title: 'Page', closeLabel: 'Close', actions } }] }
+		});
+		flushSync();
+		expect(opener()).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

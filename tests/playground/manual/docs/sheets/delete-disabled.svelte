@@ -10,7 +10,7 @@
 	<div class="t-group">
 		<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
 	</div>
-	{#snippet actions()}
+	<div style="display:flex;flex-direction:column;align-items:center;padding-top:8px">
 		<Button block variant="text" danger aria-label="Eliminar sección" disabled disabledReason="Tiene 3 elementos. Muévelos a otra sección para poder eliminarla.">Eliminar</Button>
-	{/snippet}
+	</div>
 </Sheet>

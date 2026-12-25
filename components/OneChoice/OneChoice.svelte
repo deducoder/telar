@@ -66,7 +66,7 @@
 			</button>
 		</div>
 	</div>
-	<Sheet bind:open {section} size="full" title={label} {closeLabel} {doneLabel} onsubmit={() => (open = false)}>
+	<Sheet bind:open {section} size="full" title={label} {closeLabel} {doneLabel} internalHead onsubmit={() => (open = false)}>
 		{@render rows()}
 	</Sheet>
 {:else}

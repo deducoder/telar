@@ -39,7 +39,7 @@
 <div class="t-headpill" role="group" aria-label={label}>
 	{#each actions as action}
 		{#if action.menu && !action.disabled}
-			<ActionSheet actions={action.menu.actions} title={action.menu.title} closeLabel={action.menu.closeLabel} label={action.label} triggerClass={look} onselect={action.menu.onselect}>
+			<ActionSheet internalUse actions={action.menu.actions} title={action.menu.title} closeLabel={action.menu.closeLabel} label={action.label} triggerClass={look} onselect={action.menu.onselect}>
 				{#snippet trigger()}{@render glyph(action.icon)}{/snippet}
 			</ActionSheet>
 		{:else if action.href && !action.disabled}
