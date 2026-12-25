@@ -234,4 +234,18 @@ describe('the box of a dialog with zones', () => {
 			await page.close();
 		}
 	});
+
+	it('still break a word of a button that is longer than the dialog', async () => {
+		const page = await openFixture('DialogZonesFixture', { width: 1280, height: 800 });
+		try {
+			const over = await page.raw.evaluate((word) => {
+				document.querySelector('.t-dialog-foot')!.innerHTML = `<button type="button">${word}</button>`;
+				const foot = document.querySelector('.t-dialog-foot')!;
+				return foot.scrollWidth - foot.clientWidth;
+			}, 'Supercalifragilisticoespialidosamente'.repeat(3));
+			expect(over).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
 });

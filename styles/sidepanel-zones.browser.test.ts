@@ -128,7 +128,7 @@ describe('the zones of a side panel', () => {
 	it('still break a word of a button that is longer than the panel', async () => {
 		const page = await openFixture('SidePanelZonesFixture', { width: 1440, height: 800 });
 		try {
-			const over = await page.evaluate((word) => {
+			const over = await page.raw.evaluate((word) => {
 				document.querySelector('.t-sidepanel-foot')!.innerHTML = `<button type="button">${word}</button>`;
 				const foot = document.querySelector('.t-sidepanel-foot')!;
 				return foot.scrollWidth - foot.clientWidth;
