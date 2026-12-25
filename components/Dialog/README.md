@@ -7,7 +7,7 @@ Con `formaction`, confirmar envía un formulario, también en una página sin Ja
 - Va escrito dentro de la hoja, porque su respuesta envía el formulario en el que está. En una hoja sin check no hay formulario: con JavaScript sale un envío vacío a esa dirección, y sin JavaScript no se envía nada.
 - El botón que pregunta lleva `popovertarget` con el mismo `id`. Con JavaScript se abre el diálogo de siempre; sin él, la misma caja como popover del navegador.
 - Con `onconfirm` y `formaction` juntos, una página con JavaScript llama a `onconfirm` y no envía el formulario; una página sin JavaScript sí lo envía.
-- Mientras una hoja con check está guardando (`busy`), confirmar cierra la pregunta y no envía nada.
+- Mientras una hoja con check está guardando (`busy`), confirmar envía igual.
 
 ## Props
 
@@ -42,4 +42,4 @@ Con `formaction`, confirmar envía un formulario, también en una página sin Ja
 | `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta (jsdom) |
 | `tests/Dialog.browser.test.ts` | las respuestas del mismo ancho, apiladas con la que confirma arriba cuando no caben, una sola a todo el ancho y 24 bajo el mensaje |
 | `tests/Dialog.server.test.ts` | con `formaction`, el popover que dibuja el servidor, su respuesta y dónde empieza el foco |
-| `tests/Dialog.formaction.browser.test.ts` | con `formaction`, dentro de una hoja: se abre sobre ella, envía sus campos sin revisarlos y sin guardar, también en una sección, con `onsubmit` o sin check; cancelar, también con Escape, la deja como estaba, con su desplazamiento, su altura, lo escrito y el foco; Enter en un campo guarda y no pregunta, también en una sección; Tab no se sale de ella, y lo mismo en una página sin JavaScript |
+| `tests/Dialog.formaction.browser.test.ts` | con `formaction`, dentro de una hoja: se abre sobre ella, envía sus campos sin revisarlos y sin guardar, también en una sección, con `onsubmit` o sin check, y también mientras la hoja guarda, con la petición del guardado aún sin respuesta y con una respuesta no destructiva, sin que su check envíe, también en una sección abierta desde la hoja; cancelar, también con Escape, la deja como estaba, con su desplazamiento, su altura, lo escrito y el foco; Enter en un campo guarda y no pregunta, también en una sección; Tab no se sale de ella, y lo mismo en una página sin JavaScript |

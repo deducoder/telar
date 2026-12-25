@@ -171,6 +171,19 @@ describe('Sheet', () => {
 		expect(onsubmit).toHaveBeenCalledTimes(1);
 	});
 
+	it('does not send with a button of the body that has its own formaction while it saves: nobody confirmed it', () => {
+		const own = createRawSnippet(() => ({ render: () => '<button type="submit" class="own" formaction="/remove">Remove</button>' }));
+		show({ doneLabel: 'Save', onsubmit: vi.fn(), busy: true, children: own });
+		const form = sheet().querySelector('form')!;
+		let prevented: boolean | undefined;
+		form.addEventListener('submit', (event) => {
+			prevented = event.defaultPrevented;
+			event.preventDefault();
+		});
+		form.requestSubmit(sheet().querySelector('.own') as HTMLButtonElement);
+		expect(prevented).toBe(true);
+	});
+
 	it('closes with the X and with Escape', () => {
 		const { onclose } = show();
 		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();

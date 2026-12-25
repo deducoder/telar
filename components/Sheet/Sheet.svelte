@@ -373,6 +373,10 @@
 		return () => clearTimeout(timer);
 	});
 
+	// While it saves the check does not answer, by tap or by Enter: a second submit never goes out. Only an answer already
+	// confirmed in a Dialog does.
+	const waits = (event: SubmitEvent) => busy && !event.submitter?.closest('.t-dialog[popover]');
+
 	// Only a script can enable the check again, so what the server draws, and a page whose script never runs, keeps it enabled
 	// and sending.
 	let scripted = $state(false);
@@ -1234,8 +1238,7 @@
 			out:keep|global
 			onsubmit={(event) => {
 				event.stopPropagation();
-				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
-				if (busy) return event.preventDefault();
+				if (waits(event)) return event.preventDefault();
 				// A button with its own formaction (delete) goes where it says, as in the sheet under it.
 				if (event.submitter?.hasAttribute('formaction')) return;
 				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
@@ -1322,8 +1325,7 @@
 			onsubmit={(event) => {
 				// A sheet drawn inside another one (or inside a form of the page) sits in its form: this submit is only this sheet's.
 				event.stopPropagation();
-				// While it saves the check does not answer, by tap or by Enter: a second submit never goes out.
-				if (busy) return event.preventDefault();
+				if (waits(event)) return event.preventDefault();
 				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
 				if (section && !event.submitter?.hasAttribute('formaction')) {
 					event.preventDefault();
