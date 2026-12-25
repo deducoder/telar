@@ -14,7 +14,7 @@ Telar pone el velo, el movimiento, las dos alturas, el arrastre, el foco, que no
 
 El producto pone lo demás: los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. La hoja se arrastra también desde la cabecera.
 
-`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro.
+`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro. Desde 1024 de ancho la hoja se dibuja centrada: esa forma se quita en v0.16.0. Mientras tanto funciona igual y, en desarrollo, avisa una vez cuando se dibuja así.
 
 Una tarea, con el formulario en el contenido y el botón que lo envía en el pie:
 
@@ -128,7 +128,7 @@ No son API pública.
 | `internalHeadEnd` | `SidePanel` |
 | `internalHeadStatus` | `SidePanel` |
 | `internalDetail` | `SidePanel` |
-| `internalHead` | `Choice`, `OneChoice`, `MultiChoice` y `Upload`, para que el check de Telar no avise |
+| `internalHead` | `Choice`, `OneChoice`, `MultiChoice`, `Upload` y `OnThisPage`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
 
 ## Internal pieces
 
@@ -156,7 +156,8 @@ No son API pública.
 | `tests/Sheet.rejected.browser.test.ts` | un guardado que el servidor rechaza por un día o por una hora: el foco va al campo que la persona alcanza |
 | `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono, llegar al contenido con Tab, y un gesto que toma el navegador, que deja la hoja donde estaba |
 | `tests/Sheet.low.browser.test.ts` | en una ventana baja, la hoja con zonas se abre completa, sin media altura, también con una sección; sin zonas no cambia, y con lugar regresa a su altura |
-| `tests/Sheet.leaving.svelte.test.ts` | lo que se quita en v0.16.0 funciona igual y avisa una vez en desarrollo, y nunca en producción (jsdom) |
+| `tests/Sheet.leaving.svelte.test.ts` | lo que se quita en v0.16.0, también la forma centrada, funciona igual y avisa una vez en desarrollo, nunca en producción ni por una hoja que es de Telar (jsdom) |
+| `tests/Sheet.centered.browser.test.ts` | el aviso de que la forma centrada se quita: a 1023 no, a 1024 sí, una sola vez al cambiar el ancho con la hoja abierta, y nunca por la hoja de `Upload` ni la de `SidePanel` |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito, también con una pregunta encima: el campo sigue a la vista |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento; la tercera sección entra y se va como la segunda, a la misma altura |
