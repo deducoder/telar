@@ -5,7 +5,7 @@ Barra de herramientas de escritorio con búsqueda, cambio de vista y píldoras.
 ## Import
 
 ```js
-import Toolbar from "telar/components/Toolbar.svelte";
+import Toolbar from "@deducoder/telar/components/Toolbar.svelte";
 ```
 
 ## Use

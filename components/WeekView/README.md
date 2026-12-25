@@ -5,7 +5,7 @@ Semana en columnas de día, con las horas, los eventos y una barra para moverse 
 ## Import
 
 ```js
-import WeekView from "telar/components/WeekView.svelte";
+import WeekView from "@deducoder/telar/components/WeekView.svelte";
 ```
 
 ## Use

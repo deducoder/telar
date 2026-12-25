@@ -7,7 +7,7 @@ Además acepta los atributos de `<input>`, menos `type`, `class`.
 ## Import
 
 ```js
-import Checkbox from "telar/components/Checkbox.svelte";
+import Checkbox from "@deducoder/telar/components/Checkbox.svelte";
 ```
 
 ## Use

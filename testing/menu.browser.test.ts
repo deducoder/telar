@@ -4,7 +4,7 @@ import { actionSheet, menu } from './index.js';
 
 afterAll(closeHarness);
 
-describe('the menu helper of telar/testing', () => {
+describe('the menu helper of @deducoder/telar/testing', () => {
 	it('opens it from its trigger, and comes back with the menu where it stays', async () => {
 		const page = await openFixture('MenuFixture');
 		const more = menu(page.raw, 'More');
@@ -50,7 +50,7 @@ describe('the menu helper of telar/testing', () => {
 	});
 });
 
-describe('the action sheet helper of telar/testing', () => {
+describe('the action sheet helper of @deducoder/telar/testing', () => {
 	it('opens it again right after a choice, while the one before is still leaving', async () => {
 		const page = await openFixture('ActionSheetFixture', { props: { closed: '1' } });
 		const actions = actionSheet(page.raw, 'Actions', { timeout: 1500 });

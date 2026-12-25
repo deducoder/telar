@@ -5,7 +5,7 @@ Elegir una o varias opciones de una lista, con filas de un grupo que llevan su n
 ## Import
 
 ```js
-import Choice from "telar/components/Choice.svelte";
+import Choice from "@deducoder/telar/components/Choice.svelte";
 ```
 
 ## Use

@@ -5,7 +5,7 @@ El menú de Telar que se abre al mantener con el dedo un enlace que sale de la a
 ## Import
 
 ```js
-import HoldMenu from "telar/components/HoldMenu.svelte";
+import HoldMenu from "@deducoder/telar/components/HoldMenu.svelte";
 ```
 
 ## Use

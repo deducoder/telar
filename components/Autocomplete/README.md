@@ -7,7 +7,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 ## Import
 
 ```js
-import Autocomplete from "telar/components/Autocomplete.svelte";
+import Autocomplete from "@deducoder/telar/components/Autocomplete.svelte";
 ```
 
 ## Use

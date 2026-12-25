@@ -5,7 +5,7 @@
 ## Import
 
 ```js
-import OnThisPage from "telar/components/OnThisPage.svelte";
+import OnThisPage from "@deducoder/telar/components/OnThisPage.svelte";
 ```
 
 ## Use

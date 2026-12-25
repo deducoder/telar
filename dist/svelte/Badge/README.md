@@ -5,7 +5,7 @@ Insignia de estado: con un `status` lleva el símbolo de ese estado en contorno 
 ## Import
 
 ```js
-import Badge from "telar/components/Badge.svelte";
+import Badge from "@deducoder/telar/components/Badge.svelte";
 ```
 
 ## Use

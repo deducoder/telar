@@ -172,13 +172,13 @@ Ningún control que se toca selecciona su texto al mantenerlo presionado: un bot
 
 Para cambiar un enlace, sin tocar los demás: `data-hold="menu"` conserva el menú y `data-hold="none"` lo quita, como ya lo hacen todos. En los componentes es `hold` (`'menu'` o `'none'`) en cada elemento de `TabBar`, `SideNav` (la cuenta también), `SortableLinks`, `WideRows`, `CommandPalette` y `Menu`; `hold` en `Tracker` y `WalletButton`; `triggerHold` en `Menu`; `langHold` y `historyHold` en `PubHead`, y `closeHold` en `Scanner`. Los enlaces de `OnThisPage` no se cambian.
 
-En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android necesita además `telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un enlace de la app. `hold.js` también hace que el iPhone muestre el estado presionado de cada control: Safari solo pinta `:active` bajo un elemento que escucha `touchstart`, y el script lo escucha en todo el documento, sin frenar el desplazamiento. Cada componente ya lo trae. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
+En Safari del iPhone basta con `telar.css` para el menú. Chrome en Android necesita además `@deducoder/telar/hold.js`, un script sin dependencias que cancela ese menú solo cuando se pide con el dedo sobre un enlace de la app. `hold.js` también hace que el iPhone muestre el estado presionado de cada control: Safari solo pinta `:active` bajo un elemento que escucha `touchstart`, y el script lo escucha en todo el documento, sin frenar el desplazamiento. Cada componente ya lo trae. Un producto que usa solo las clases lo carga una vez, como `theme-boot.js`:
 
 ```html
 <script src="/hold.js" defer></script>
 ```
 
-Cópialo desde `node_modules/telar/dist/svelte/shared/hold.js`, o impórtalo con `telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
+Cópialo desde `node_modules/@deducoder/telar/dist/svelte/shared/hold.js`, o impórtalo con `@deducoder/telar/hold.js` desde tu empaquetador. Firefox para Android no está cubierto.
 
 `hold.js` también deja fuera del formulario los campos cerrados de una tarjeta que abre campos (`t-opens`): deshabilita su `fieldset` mientras su opción o su casilla está sin elegir. Sin JavaScript los campos se ocultan igual, pero el navegador los envía.
 

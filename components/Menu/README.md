@@ -5,7 +5,7 @@ Menú anclado al botón que lo abre, con acciones y enlaces.
 ## Import
 
 ```js
-import Menu from "telar/components/Menu.svelte";
+import Menu from "@deducoder/telar/components/Menu.svelte";
 ```
 
 ## Use

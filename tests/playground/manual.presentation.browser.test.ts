@@ -7,7 +7,7 @@ afterAll(closeHarness);
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844, touch: true };
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
-const importOf = (name: string) => `import ${name} from 'telar/components/${name}.svelte';`;
+const importOf = (name: string) => `import ${name} from '@deducoder/telar/components/${name}.svelte';`;
 
 /** The import lines of a page, in order: the section each one is in, what it says, and where it goes on GitHub. */
 const lines = (page: FixturePage) =>

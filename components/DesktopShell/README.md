@@ -5,7 +5,7 @@ Marco de una pantalla de escritorio, desde 1024 de ancho: navegación, bloque pr
 ## Import
 
 ```js
-import DesktopShell from "telar/components/DesktopShell.svelte";
+import DesktopShell from "@deducoder/telar/components/DesktopShell.svelte";
 ```
 
 ## Use

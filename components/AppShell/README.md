@@ -5,7 +5,7 @@ El marco de una pantalla que va en teléfono y en escritorio: con menos de 1024 
 ## Import
 
 ```js
-import AppShell from "telar/components/AppShell.svelte";
+import AppShell from "@deducoder/telar/components/AppShell.svelte";
 ```
 
 ## Use

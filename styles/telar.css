@@ -1349,7 +1349,7 @@ html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-ab
 html:has(.t-screen>.t-tabbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
 html:has(.t-screen>.t-tabbar-wrap):has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(200px + var(--t-above,0px) + max(24px,env(safe-area-inset-bottom,0px)))}
 .t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar)}
-/* The change between tabs (telar/page-change.js), only while data-t-change is on <html>: the body of the screen steps to the side of the
+/* The change between tabs (@deducoder/telar/page-change.js), only while data-t-change is on <html>: the body of the screen steps to the side of the
    tapped tab or only fades, never over the old one; the tab bar stays and its mark slides live; the rest of the page does not move */
 html[data-t-change] .t-screen-body{view-transition-name:t-page}
 html[data-t-change] .t-tabbar-wrap{view-transition-name:t-tabbar}
@@ -1458,7 +1458,7 @@ input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-stron
 .telar,.telar *{-webkit-tap-highlight-color:transparent}
 /* No link is held with the menu or the preview of the browser, of the app or one that leaves it: what the browser marks is the lines of its
    text with corners of its own, never the shape of a piece, and its preview is not of Telar (checked on an iPhone). Held and scrolled, iOS
-   also paints a plate around the text of a link: both are needed to stop it, one alone does not. `--t-hold` is what telar/hold.js reads
+   also paints a plate around the text of a link: both are needed to stop it, one alone does not. `--t-hold` is what @deducoder/telar/hold.js reads
    for the browsers that have no such property; `data-hold="menu"` is the choice of a product to keep them on one link */
 a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
 /* On a touch screen Safari lifts a link that can be dragged with a plate of its own when it is held, so a link held without its menu is not

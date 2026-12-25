@@ -5,7 +5,7 @@ Base de los campos de hora: dos columnas, hora y minuto, donde lo que queda en l
 ## Import
 
 ```js
-import TimeColumns from "telar/components/TimeColumns.svelte";
+import TimeColumns from "@deducoder/telar/components/TimeColumns.svelte";
 ```
 
 ## Props

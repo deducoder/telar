@@ -5,7 +5,7 @@ Navegación lateral de escritorio, que se pliega a una columna de iconos y recue
 ## Import
 
 ```js
-import SideNav from "telar/components/SideNav.svelte";
+import SideNav from "@deducoder/telar/components/SideNav.svelte";
 ```
 
 ## Use

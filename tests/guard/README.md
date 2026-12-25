@@ -2,6 +2,12 @@
 
 Las pruebas que cuidan el repositorio y lo que Telar promete a quien lo usa.
 
+## Publish
+
+El workflow `Publish` (`.github/workflows/publish.yml`) publica `@deducoder/telar` en npm con cada tag `vX.Y.Z`, si el tag es la versión de `package.json`. Usa el secreto `NPM_TOKEN` del repositorio. Lanzado a mano (Actions > Publish > Run workflow) solo dice si npm acepta el token: no publica.
+
+Para publicar a mano, entra con `npm login`, ponte en el tag (`git switch --detach vX.Y.Z`) y corre `npm publish`. Sale el mismo paquete, porque todo lo que lleva ya está construido en Git. `tests/guard/publish.test.ts` cuida las dos cosas.
+
 ## Changes of the public API
 
 `tests/guard/changelog.test.ts` falla si a una versión le falta una de sus cuatro listas (Added, Changed, Breaking y Deprecated), si un cambio de Changed o de Breaking no dice `Antes:`, `Después:` y `Revisa:`, o si la versión de `package.json` no tiene su sección; al publicar una versión, `## Unreleased` pasa a ser su `## vX.Y.Z`.

@@ -5,7 +5,7 @@ Una superficie que sube desde abajo en el teléfono, con tres zonas libres: cabe
 ## Import
 
 ```js
-import Sheet from "telar/components/Sheet.svelte";
+import Sheet from "@deducoder/telar/components/Sheet.svelte";
 ```
 
 ## Use

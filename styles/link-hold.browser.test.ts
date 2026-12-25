@@ -20,7 +20,7 @@ const held = (page: Page, mark: 'data-control' | 'data-content') =>
 			return {
 				of: one.getAttribute(attribute)!,
 				ios: rules.some((rule) => link.matches(rule)),
-				// What telar/hold.js reads to stop the menu of a browser that has no such property
+				// What @deducoder/telar/hold.js reads to stop the menu of a browser that has no such property
 				read: getComputedStyle(link).getPropertyValue('--t-hold').trim() === 'none'
 			};
 		});

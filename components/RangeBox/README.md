@@ -5,7 +5,7 @@ Base de `RangeField`: una de sus dos cajas. Le dice a la pieza que lleva dentro 
 ## Import
 
 ```js
-import RangeBox from "telar/components/RangeBox.svelte";
+import RangeBox from "@deducoder/telar/components/RangeBox.svelte";
 ```
 
 ## Props

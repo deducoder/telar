@@ -5,7 +5,7 @@ Base de los campos: lo que va arriba y abajo de un control (su nombre, si es opc
 ## Import
 
 ```js
-import FieldFrame from "telar/components/FieldFrame.svelte";
+import FieldFrame from "@deducoder/telar/components/FieldFrame.svelte";
 ```
 
 ## Props

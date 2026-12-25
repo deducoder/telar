@@ -5,7 +5,7 @@ Eliminar desde el final de una hoja: la acción de texto de peligro a todo el an
 ## Import
 
 ```js
-import SheetDelete from "telar/components/SheetDelete.svelte";
+import SheetDelete from "@deducoder/telar/components/SheetDelete.svelte";
 ```
 
 ## Use

@@ -110,7 +110,7 @@ describe('a product that installs Telar by its tag', () => {
 		expect(readdirSync(join(installed, 'tokens')).sort()).toEqual(['README.md', 'deprecated.json']);
 	});
 
-	it('imports the helpers of its tests from telar/testing, with their types', () => {
+	it('imports the helpers of its tests from @deducoder/telar/testing, with their types', () => {
 		const run = execFileSync(process.execPath, ['--input-type=module', '-e', `import * as testing from '${pkg.name}/testing'; console.log(Object.keys(testing).join())`], { cwd: consumer, encoding: 'utf8' });
 		expect(run.trim().split(',').sort()).toEqual(['actionSheet', 'menu', 'sheet', 'tabBar', 'toast']);
 		// The Playwright a product has: the types of the helpers speak of its pages
@@ -125,7 +125,7 @@ describe('a product that installs Telar by its tag', () => {
 		// The Svelte a product has: telar-check reads its pages with that compiler
 		symlinkSync(join(root, 'node_modules', 'svelte'), join(consumer, 'node_modules', 'svelte'), 'dir');
 		mkdirSync(join(consumer, 'src'));
-		writeFileSync(join(consumer, 'src', 'page.svelte'), "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n<Sheet headerEnd={x} />\n");
+		writeFileSync(join(consumer, 'src', 'page.svelte'), "<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n</script>\n<Sheet headerEnd={x} />\n");
 		const check = () => spawnSync('npx', ['--no-install', 'telar-check', 'src'], { cwd: consumer, encoding: 'utf8' });
 		const used = check();
 		expect(used.stdout, used.stderr).toContain('src/page.svelte:4  Sheet.headerEnd is removed in v0.7.0');

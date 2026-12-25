@@ -235,7 +235,7 @@ describe('what the search of the manual offers before anything is written', () =
 
 describe('copying the install command from the search of the manual', () => {
 	const { version } = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8')) as { version: string };
-	const command = `npm install "git+ssh://git@github.com/deducoder/telar.git#v${version}"`;
+	const command = `npm install @deducoder/telar@${version}`;
 
 	/** The clipboard of the page, which a test cannot read in WebKit: it records what is written, or refuses to write. */
 	const choose = async (page: Awaited<ReturnType<typeof openManual>>, works: boolean) => {

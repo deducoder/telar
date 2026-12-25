@@ -5,7 +5,7 @@ Pestañas que cambian el contenido dentro de la misma página, con el dibujo del
 ## Import
 
 ```js
-import Tabs from "telar/components/Tabs.svelte";
+import Tabs from "@deducoder/telar/components/Tabs.svelte";
 ```
 
 ## Use

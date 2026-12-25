@@ -5,7 +5,7 @@ Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro
 ## Import
 
 ```js
-import MultiChoice from "telar/components/MultiChoice.svelte";
+import MultiChoice from "@deducoder/telar/components/MultiChoice.svelte";
 ```
 
 ## Use

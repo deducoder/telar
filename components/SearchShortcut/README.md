@@ -5,7 +5,7 @@ Dice las teclas que abren la búsqueda con el nombre que les da el sistema de qu
 ## Import
 
 ```js
-import SearchShortcut from "telar/components/SearchShortcut.svelte";
+import SearchShortcut from "@deducoder/telar/components/SearchShortcut.svelte";
 ```
 
 ## Use

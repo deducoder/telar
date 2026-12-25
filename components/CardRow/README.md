@@ -5,7 +5,7 @@ Fila de tarjetas destacadas que se desliza en horizontal y se detiene en cada un
 ## Import
 
 ```js
-import CardRow from "telar/components/CardRow.svelte";
+import CardRow from "@deducoder/telar/components/CardRow.svelte";
 ```
 
 ## Use

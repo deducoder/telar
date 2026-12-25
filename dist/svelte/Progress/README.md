@@ -5,7 +5,7 @@ Cuánto falta para que algo termine: una barra que avanza hacia su final, con el
 ## Import
 
 ```js
-import Progress from "telar/components/Progress.svelte";
+import Progress from "@deducoder/telar/components/Progress.svelte";
 ```
 
 ## Use

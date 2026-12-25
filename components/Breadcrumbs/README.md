@@ -5,7 +5,7 @@ La ruta de una página (`t-crumbs`): en qué parte del producto está y un enlac
 ## Import
 
 ```js
-import Breadcrumbs from "telar/components/Breadcrumbs.svelte";
+import Breadcrumbs from "@deducoder/telar/components/Breadcrumbs.svelte";
 ```
 
 ## Use

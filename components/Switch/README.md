@@ -7,7 +7,7 @@ Además acepta los atributos de `<input>`, menos `type`, `role`, `class`.
 ## Import
 
 ```js
-import Switch from "telar/components/Switch.svelte";
+import Switch from "@deducoder/telar/components/Switch.svelte";
 ```
 
 ## Use

@@ -5,7 +5,7 @@ Recorre una lista larga por páginas. Cada página es un enlace.
 ## Import
 
 ```js
-import Pagination from "telar/components/Pagination.svelte";
+import Pagination from "@deducoder/telar/components/Pagination.svelte";
 ```
 
 ## Use

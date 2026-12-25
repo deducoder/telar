@@ -72,7 +72,7 @@ describe('what the README of each component says', () => {
 	const row = (name: string, prop: string) => readme(name).split('\n').find((line) => line.startsWith(`| \`${prop}\` |`)) ?? '';
 
 	it('shows how to import each one by the public path of the package', () => {
-		for (const name of names) expect(readme(name), name).toContain(`## Import\n\n\`\`\`js\nimport ${name} from "telar/components/${name}.svelte";\n\`\`\``);
+		for (const name of names) expect(readme(name), name).toContain(`## Import\n\n\`\`\`js\nimport ${name} from "@deducoder/telar/components/${name}.svelte";\n\`\`\``);
 	});
 
 	it('explains every prop that the product has to pass to each one, in its cell or in Use', () => {
@@ -352,7 +352,7 @@ describe('a prop explained in a README', () => {
 });
 
 describe('the form of the README of a component', () => {
-	const shown = '## Import\n\n```js\nimport Probe from "telar/components/Probe.svelte";\n```\n\n';
+	const shown = '## Import\n\n```js\nimport Probe from "@deducoder/telar/components/Probe.svelte";\n```\n\n';
 	const probed = (body: string) => formProblems('Probe', `# Probe\n\nWhat it is.\n\n${body}`);
 	const tests = '## Tests\n\n| Archivo | |\n|---|---|\n';
 
@@ -371,7 +371,7 @@ describe('the form of the README of a component', () => {
 	});
 
 	it('fails with an import that is not the public path of the component, with none, and with no tests', () => {
-		expect(probed(`${shown.replace('telar/components/Probe', './Probe')}${tests}`)).toEqual(['Probe: its Import is not its public path']);
+		expect(probed(`${shown.replace('@deducoder/telar/components/Probe', './Probe')}${tests}`)).toEqual(['Probe: its Import is not its public path']);
 		expect(probed(shown)).toEqual(['Probe: it does not say its tests']);
 		expect(probed(tests)).toEqual(['Probe: it does not say how it is imported']);
 	});

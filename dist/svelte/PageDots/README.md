@@ -5,7 +5,7 @@ Los puntos de posición bajo una fila que se desliza de una en una: uno por tarj
 ## Import
 
 ```js
-import PageDots from "telar/components/PageDots.svelte";
+import PageDots from "@deducoder/telar/components/PageDots.svelte";
 ```
 
 ## Use

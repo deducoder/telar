@@ -5,7 +5,7 @@ Base de los campos de fecha: un mes con su título, sus flechas y sus días. La 
 ## Import
 
 ```js
-import Calendar from "telar/components/Calendar.svelte";
+import Calendar from "@deducoder/telar/components/Calendar.svelte";
 ```
 
 ## Use

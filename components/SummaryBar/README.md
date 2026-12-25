@@ -5,7 +5,7 @@ Barra inferior que resume una selección y ofrece una sola acción.
 ## Import
 
 ```js
-import SummaryBar from "telar/components/SummaryBar.svelte";
+import SummaryBar from "@deducoder/telar/components/SummaryBar.svelte";
 ```
 
 ## Use

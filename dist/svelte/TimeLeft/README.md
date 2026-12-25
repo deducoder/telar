@@ -5,7 +5,7 @@ Insignia del tiempo que queda para atender algo, con aviso al acercarse el final
 ## Import
 
 ```js
-import TimeLeft from "telar/components/TimeLeft.svelte";
+import TimeLeft from "@deducoder/telar/components/TimeLeft.svelte";
 ```
 
 ## Use

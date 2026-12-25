@@ -5,7 +5,7 @@ Lista de acciones que en una pantalla chica sube como hoja desde abajo y desde 1
 ## Import
 
 ```js
-import ActionSheet from "telar/components/ActionSheet.svelte";
+import ActionSheet from "@deducoder/telar/components/ActionSheet.svelte";
 ```
 
 ## Use

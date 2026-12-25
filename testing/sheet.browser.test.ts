@@ -12,7 +12,7 @@ const drawn = (page: Awaited<ReturnType<typeof openFixture>>) =>
 		return { x, y, width, height, clip: getComputedStyle(el).clipPath };
 	});
 
-describe('the sheet helper of telar/testing', () => {
+describe('the sheet helper of @deducoder/telar/testing', () => {
 	for (const width of [360, 1280]) {
 		it(`comes back from opened() with the sheet where it stays, ${width} px wide`, async () => {
 			const page = await openFixture('SheetMotionFixture', { width });
@@ -129,7 +129,7 @@ describe('the sheet helper of telar/testing', () => {
 	it('says what did not happen when a piece never comes to rest', async () => {
 		const page = await openFixture('SheetFormFixture');
 		await page.raw.locator('.t-sheet').evaluate((el) => el.animate({ opacity: [1, 0.9] }, { duration: 60000 }));
-		await expect(sheet(page.raw, 'Title', { timeout: 600 }).opened()).rejects.toThrow('telar/testing: the sheet did not come to rest');
+		await expect(sheet(page.raw, 'Title', { timeout: 600 }).opened()).rejects.toThrow('@deducoder/telar/testing: the sheet did not come to rest');
 		await page.close();
 	});
 
@@ -143,7 +143,7 @@ describe('the sheet helper of telar/testing', () => {
 			let looks = 0;
 			return { evaluate: (...[run, arg, options]: Parameters<typeof moving.evaluate>) => (++looks > seen ? nothing.evaluate(run, arg, { timeout: 1 }) : moving.evaluate(run, arg, options)) } as unknown as typeof moving;
 		};
-		await expect(still(late(1), { timeout: 600, what: 'the piece' })).rejects.toThrow('telar/testing: the piece did not come to rest in 600 ms');
+		await expect(still(late(1), { timeout: 600, what: 'the piece' })).rejects.toThrow('@deducoder/telar/testing: the piece did not come to rest in 600 ms');
 		await expect(still(late(0), { timeout: 600, what: 'the piece' })).rejects.toThrow('locator.evaluate: Timeout 1ms exceeded');
 		await page.close();
 	});

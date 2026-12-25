@@ -22,7 +22,7 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 
 	it('imports a component by the path a product uses, and names what the example is', () => {
 		const example = exampleOf(read('OptionGroup'), 'Segmented')!;
-		expect(example.svelte.startsWith("<script>\n  import OptionGroup from 'telar/components/OptionGroup.svelte';\n</script>\n\n<OptionGroup kind=\"segmented\"")).toBe(true);
+		expect(example.svelte.startsWith("<script>\n  import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';\n</script>\n\n<OptionGroup kind=\"segmented\"")).toBe(true);
 		expect(example).toMatchObject({ file: 'Segmented.svelte', kind: 'Componente OptionGroup', scripted: true });
 		expect(example.svelte).not.toContain('..');
 		expect(example.svelte).not.toContain('State');
@@ -45,7 +45,7 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 			'<State name="Two"><p>Hola</p></State>'
 		].join('\n');
 		expect(exampleOf(source, 'One')!.svelte).toBe(
-			["<script>", "  import Thing from 'telar/components/Thing.svelte';", '', "  const base = 'a';", '  const full = `${base}b`;', '  let on = $state(false);', '</script>', '', '<Thing label={full} bind:checked={on} />'].join('\n')
+			["<script>", "  import Thing from '@deducoder/telar/components/Thing.svelte';", '', "  const base = 'a';", '  const full = `${base}b`;', '  let on = $state(false);', '</script>', '', '<Thing label={full} bind:checked={on} />'].join('\n')
 		);
 		expect(exampleOf(source, 'Two')!.svelte).toBe('<p>Hola</p>');
 		expect(exampleOf(source, 'Missing')).toBeUndefined();
@@ -72,7 +72,7 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 				const example = exampleOf(source, state);
 				expect(example?.svelte.trim(), `${file} · ${state}`).toBeTruthy();
 				expect(example!.svelte, `${file} · ${state}`).not.toMatch(/\.\.\/|<State|State\.svelte/);
-				for (const line of example!.svelte.split('\n')) if (line.startsWith('  import ')) expect(line, `${file} · ${state}`).toMatch(/^  import \w+ from 'telar\/components\/\w+\.svelte';$/);
+				for (const line of example!.svelte.split('\n')) if (line.startsWith('  import ')) expect(line, `${file} · ${state}`).toMatch(/^  import \w+ from '@deducoder\/telar\/components\/\w+\.svelte';$/);
 			}
 		}
 	});

@@ -7,7 +7,7 @@ Además acepta los atributos de `<textarea>`, menos `value`, `class`.
 ## Import
 
 ```js
-import TextArea from "telar/components/TextArea.svelte";
+import TextArea from "@deducoder/telar/components/TextArea.svelte";
 ```
 
 ## Use

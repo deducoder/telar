@@ -5,7 +5,7 @@ Botón o encabezado de regreso que aparece cuando el de la página sale de la pa
 ## Import
 
 ```js
-import ScrollBack from "telar/components/ScrollBack.svelte";
+import ScrollBack from "@deducoder/telar/components/ScrollBack.svelte";
 ```
 
 ## Use

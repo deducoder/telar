@@ -5,7 +5,7 @@ Una tarjeta que se desliza a la izquierda para dejar ver su acción de quitar, d
 ## Import
 
 ```js
-import SwipeRemove from "telar/components/SwipeRemove.svelte";
+import SwipeRemove from "@deducoder/telar/components/SwipeRemove.svelte";
 ```
 
 ## Use

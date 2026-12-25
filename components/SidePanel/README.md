@@ -5,7 +5,7 @@ El detalle de un elemento junto a la página, en computadora, con tres zonas lib
 ## Import
 
 ```js
-import SidePanel from "telar/components/SidePanel.svelte";
+import SidePanel from "@deducoder/telar/components/SidePanel.svelte";
 ```
 
 ## Use

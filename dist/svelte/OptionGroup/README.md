@@ -5,7 +5,7 @@ Grupo para elegir una opción, como control segmentado, muestras de color, mosai
 ## Import
 
 ```js
-import OptionGroup from "telar/components/OptionGroup.svelte";
+import OptionGroup from "@deducoder/telar/components/OptionGroup.svelte";
 ```
 
 ## Use

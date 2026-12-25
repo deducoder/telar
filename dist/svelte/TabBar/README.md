@@ -5,7 +5,7 @@ Barra de pestañas de la navegación principal.
 ## Import
 
 ```js
-import TabBar from "telar/components/TabBar.svelte";
+import TabBar from "@deducoder/telar/components/TabBar.svelte";
 ```
 
 ## Use

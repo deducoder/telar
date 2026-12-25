@@ -5,7 +5,7 @@ Dos campos numéricos que forman un solo dato, donde el primero limita al segund
 ## Import
 
 ```js
-import NumberPair from "telar/components/NumberPair.svelte";
+import NumberPair from "@deducoder/telar/components/NumberPair.svelte";
 ```
 
 ## Use

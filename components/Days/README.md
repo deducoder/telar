@@ -5,7 +5,7 @@ Campo para elegir días de la semana, con una ayuda que dice en palabras lo eleg
 ## Import
 
 ```js
-import Days from "telar/components/Days.svelte";
+import Days from "@deducoder/telar/components/Days.svelte";
 ```
 
 ## Use

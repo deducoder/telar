@@ -7,7 +7,7 @@ import { product } from './product';
 
 const old = (name: string, replacedBy: string, state: 'removed' | 'deprecated' = 'removed') => ({ name, replacedBy, state, removedIn: '0.10.0' });
 const names = {
-	gone: [old('t-old', 't-new'), old('t-soft', 't-firm', 'deprecated'), old('--old-ink', '--ink'), old('accent:mar', 'anil'), old('pair:vieja', 'sobria'), old('./old.js', 'telar/hold.js')],
+	gone: [old('t-old', 't-new'), old('t-soft', 't-firm', 'deprecated'), old('--old-ink', '--ink'), old('accent:mar', 'anil'), old('pair:vieja', 'sobria'), old('./old.js', '@deducoder/telar/hold.js')],
 	internal: [] as string[]
 };
 
@@ -42,15 +42,22 @@ describe('telar-check finds what is removed or deprecated', () => {
 		expect(
 			await found({
 				'app.html': '<body class="telar" data-accent="mar" data-type="vieja">\n',
-				'theme.ts': "root.setAttribute('data-accent', 'mar');\nconst brand = { accent: 'mar' };\nconst sea = 'mar';\nimport 'telar/old.js';\n"
+				'theme.ts': "root.setAttribute('data-accent', 'mar');\nconst brand = { accent: 'mar' };\nconst sea = 'mar';\nimport '@deducoder/telar/old.js';\n"
 			})
 		).toEqual([
 			'app.html:1 accent:mar is removed in v0.10.0: use anil',
 			'app.html:1 pair:vieja is removed in v0.10.0: use sobria',
 			'theme.ts:1 accent:mar is removed in v0.10.0: use anil',
 			'theme.ts:2 accent:mar is removed in v0.10.0: use anil',
-			'theme.ts:4 ./old.js is removed in v0.10.0: use telar/hold.js'
+			'theme.ts:4 ./old.js is removed in v0.10.0: use @deducoder/telar/hold.js'
 		]);
+	});
+
+	it('reads the package by its name in npm and by `telar`, the one an alias keeps, and no other', async () => {
+		for (const name of ['@deducoder/telar', 'telar']) expect(await found({ 'theme.ts': `import '${name}/old.js';\n` }), name).toEqual(['theme.ts:1 ./old.js is removed in v0.10.0: use @deducoder/telar/hold.js']);
+		expect(await found({ 'theme.ts': "import 'my-telar/old.js';\n" })).toEqual([]);
+		const page = (name: string) => ({ 'a.svelte': `<script>\n\timport Sheet from '${name}/components/Sheet.svelte';\n</script>\n<Sheet action={x} />\n` });
+		for (const [name, times] of [['@deducoder/telar', 1], ['telar', 1], ['@other/telar', 0]] as const) expect((await scan([product(page(name))], props)).uses, name).toHaveLength(times);
 	});
 
 	it('leaves out what a product does not write, and reads a file it is given by itself', async () => {
@@ -75,7 +82,7 @@ describe('telar-check finds the props a product passes', () => {
 	it('finds each way of passing a prop to a component of Telar, with its line', async () => {
 		const page = [
 			'<script lang="ts">',
-			"	import Panel from 'telar/components/Sheet.svelte';",
+			"	import Panel from '@deducoder/telar/components/Sheet.svelte';",
 			'	let open: boolean = $state(false);',
 			'</script>',
 			'<Panel',
@@ -100,7 +107,7 @@ describe('telar-check finds the props a product passes', () => {
 	});
 
 	it('does not take a name that only starts like one that is gone, `actions`, for the `action` a sheet had', async () => {
-		const page = "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n<Sheet title=\"x\">\n\t{#snippet actions()}<b>1</b>{/snippet}\n</Sheet>\n<Sheet actions={zone} />\n";
+		const page = "<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n</script>\n<Sheet title=\"x\">\n\t{#snippet actions()}<b>1</b>{/snippet}\n</Sheet>\n<Sheet actions={zone} />\n";
 		expect(await found({ 'a.svelte': page }, loadNames(join(import.meta.dirname, '..')))).toEqual([]);
 	});
 
@@ -139,7 +146,7 @@ describe('telar-check finds fields inside a group', () => {
 		expect(
 			await found(
 				{
-					'src/a.svelte': "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<div class=\"t-field\"><input class=\"t-input\" /></div>\n\t<div class=\"t-field\">\n\t\t<input class=\"t-input\" />\n\t</div>\n\t<PasswordField label=\"Clave\" />\n</div>\n",
+					'src/a.svelte': "<script>\n\timport PasswordField from '@deducoder/telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<div class=\"t-field\"><input class=\"t-input\" /></div>\n\t<div class=\"t-field\">\n\t\t<input class=\"t-input\" />\n\t</div>\n\t<PasswordField label=\"Clave\" />\n</div>\n",
 					'b.html': '<section class="t-section"><div class="box t-group"><div class="t-field is-error"></div></div></section>\n'
 				},
 				none
@@ -161,8 +168,8 @@ describe('telar-check finds fields inside a group', () => {
 	it('takes only a field that is a child of the group, through the blocks of Svelte', async () => {
 		const page = [
 			'<script>',
-			"	import Sheet from 'telar/components/Sheet.svelte';",
-			"	import PasswordField from 'telar/components/PasswordField.svelte';",
+			"	import Sheet from '@deducoder/telar/components/Sheet.svelte';",
+			"	import PasswordField from '@deducoder/telar/components/PasswordField.svelte';",
 			'</script>',
 			'<div class="t-group">',
 			'	<div class="t-line"><span>Cuenta</span></div>',
@@ -188,16 +195,16 @@ describe('telar-check finds fields inside a group', () => {
 	});
 
 	it('takes a field drawn by svelte:component or svelte:element', async () => {
-		const page = "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<svelte:component this={PasswordField} label=\"Clave\" />\n\t<svelte:element this={tag} class=\"t-field\"></svelte:element>\n</div>\n<svelte:element this={tag} class=\"t-group\"><div class=\"t-field\"></div></svelte:element>\n";
+		const page = "<script>\n\timport PasswordField from '@deducoder/telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<svelte:component this={PasswordField} label=\"Clave\" />\n\t<svelte:element this={tag} class=\"t-field\"></svelte:element>\n</div>\n<svelte:element this={tag} class=\"t-group\"><div class=\"t-field\"></div></svelte:element>\n";
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 PasswordField ${GROUPED}`, `a.svelte:6 t-field ${GROUPED}`, `a.svelte:8 t-field ${GROUPED}`]);
 	});
 
 	it('takes the components that draw their own field, and a TextArea only with its name', async () => {
 		const page = [
 			'<script>',
-			"	import Field from 'telar/components/Field.svelte';",
-			"	import CodeInput from 'telar/components/CodeInput.svelte';",
-			"	import TextArea from 'telar/components/TextArea.svelte';",
+			"	import Field from '@deducoder/telar/components/Field.svelte';",
+			"	import CodeInput from '@deducoder/telar/components/CodeInput.svelte';",
+			"	import TextArea from '@deducoder/telar/components/TextArea.svelte';",
 			'</script>',
 			'<div class="t-group">',
 			'	<Field label="Nombre" />',
@@ -210,16 +217,16 @@ describe('telar-check finds fields inside a group', () => {
 	});
 
 	it('takes an Autocomplete, which draws its own field', async () => {
-		const page = "<script>\n\timport Autocomplete from 'telar/components/Autocomplete.svelte';\n</script>\n<div class=\"t-group\">\n\t<Autocomplete label=\"Ciudad\" {options} />\n</div>";
+		const page = "<script>\n\timport Autocomplete from '@deducoder/telar/components/Autocomplete.svelte';\n</script>\n<div class=\"t-group\">\n\t<Autocomplete label=\"Ciudad\" {options} />\n</div>";
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 Autocomplete ${GROUPED}`]);
 	});
 
 	it('takes a Choice and a Checkbox, which draw their own field, and not a Switch, which is a line of the group', async () => {
 		const page = [
 			'<script>',
-			"	import Choice from 'telar/components/Choice.svelte';",
-			"	import Checkbox from 'telar/components/Checkbox.svelte';",
-			"	import Switch from 'telar/components/Switch.svelte';",
+			"	import Choice from '@deducoder/telar/components/Choice.svelte';",
+			"	import Checkbox from '@deducoder/telar/components/Checkbox.svelte';",
+			"	import Switch from '@deducoder/telar/components/Switch.svelte';",
 			'</script>',
 			'<div class="t-group">',
 			'	<Choice label="Entrega" {options} />',
@@ -274,7 +281,7 @@ describe('telar-check finds the undo of a toast, removed in v0.13.0', () => {
 	it('finds the action of the toast helper in the tests of a product, and not an action of its own', async () => {
 		const uses = await found(
 			{
-				'tests/a.test.ts': "import { toast } from 'telar/testing';\nconst told = toast(page);\nawait told.shown();\nawait told.action();\nawait toast(page).action();\n",
+				'tests/a.test.ts': "import { toast } from '@deducoder/telar/testing';\nconst told = toast(page);\nawait told.shown();\nawait told.action();\nawait toast(page).action();\n",
 				'tests/b.test.ts': "import { menu } from './menu';\nawait menu(page).action();\n"
 			},
 			telar()
@@ -285,7 +292,7 @@ describe('telar-check finds the undo of a toast, removed in v0.13.0', () => {
 
 describe('telar-check finds the names that the tones of a notice and a toast had, deprecated in v0.15.0', () => {
 	const telar = () => loadNames(join(import.meta.dirname, '..'));
-	const script = "<script>\n\timport Notice from 'telar/components/Notice.svelte';\n</script>\n";
+	const script = "<script>\n\timport Notice from '@deducoder/telar/components/Notice.svelte';\n</script>\n";
 
 	it('finds ok and error in the tone of a Notice, written or chosen, with its line, and says what to use', async () => {
 		const page = `${script}<Notice tone="ok" title="x" />\n<Notice\n\ttitle="x"\n\ttone={'error'} />\n<Notice tone={done ? 'ok' : 'info'} title="x" />\n`;
@@ -340,7 +347,7 @@ describe('telar-check finds the names that the tones of a notice and a toast had
 	});
 
 	it('finds the tone of a toast in the markup of a page, with its line', async () => {
-		const page = "<script>\n\timport Toast from 'telar/components/Toast.svelte';\n</script>\n\n<Toast toast={{ id: 1, tone: 'ok', text: 'Guardado' }} />\n";
+		const page = "<script>\n\timport Toast from '@deducoder/telar/components/Toast.svelte';\n</script>\n\n<Toast toast={{ id: 1, tone: 'ok', text: 'Guardado' }} />\n";
 		expect(await found({ 'src/a.svelte': page }, telar())).toEqual(['src/a.svelte:5 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success']);
 	});
 
@@ -377,8 +384,8 @@ describe('telar-check finds a component that is going, deprecated in v0.15.0', (
 		expect(
 			await found(
 				{
-					'src/login.svelte': "<script>\n\timport PasswordField from 'telar/components/PasswordField.svelte';\n</script>\n<PasswordField showLabel=\"Mostrar\" hideLabel=\"Ocultar\" />\n",
-					'src/lazy.ts': "const field = () => import('telar/components/PasswordField.svelte');\n",
+					'src/login.svelte': "<script>\n\timport PasswordField from '@deducoder/telar/components/PasswordField.svelte';\n</script>\n<PasswordField showLabel=\"Mostrar\" hideLabel=\"Ocultar\" />\n",
+					'src/lazy.ts': "const field = () => import('@deducoder/telar/components/PasswordField.svelte');\n",
 					'src/own.svelte': "<script>\n\timport PasswordField from '$lib/PasswordField.svelte';\n</script>\n<PasswordField />\n"
 				},
 				{ ...telar, internal: [] }
@@ -392,9 +399,9 @@ describe('telar-check finds the pieces that Choice replaces, deprecated in v0.15
 		const telar = loadNames(join(import.meta.dirname, '..'));
 		const page = [
 			'<script>',
-			"\timport MultiChoice from 'telar/components/MultiChoice.svelte';",
-			"\timport OneChoice from 'telar/components/OneChoice.svelte';",
-			"\timport OptionGroup from 'telar/components/OptionGroup.svelte';",
+			"\timport MultiChoice from '@deducoder/telar/components/MultiChoice.svelte';",
+			"\timport OneChoice from '@deducoder/telar/components/OneChoice.svelte';",
+			"\timport OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';",
 			'</script>',
 			'<OptionGroup kind="rows" label="Plan" {options} bind:value={plan} />',
 			'<OptionGroup kind="tiles" label="Letra" {options} bind:value={font} />',
@@ -411,7 +418,7 @@ describe('telar-check finds the floating button, removed in v0.15.0', () => {
 		expect(
 			await found(
 				{
-					'src/list.svelte': "<script>\n\timport Fab from 'telar/components/Fab.svelte';\n</script>\n<Fab label=\"Crear\" icon=\"M0 0\" />\n",
+					'src/list.svelte': "<script>\n\timport Fab from '@deducoder/telar/components/Fab.svelte';\n</script>\n<Fab label=\"Crear\" icon=\"M0 0\" />\n",
 					'src/own.svelte': '<button class="t-btn t-fab">Crear</button>\n'
 				},
 				{ ...telar, internal: [] }
@@ -436,7 +443,7 @@ describe('telar-check reads a deprecation with one replacement, with several or 
 			'dist/svelte/Three/Three.svelte': call('Three', "replacement: ['Uno', 'Dos', 'Tres'], "),
 			'dist/svelte/None/None.svelte': call('None', '')
 		});
-		const page = ['One', 'Two', 'Three', 'None'].map((name) => `import ${name} from 'telar/components/${name}.svelte';\n`).join('') + '<p class="t-old t-tile"></p>\n';
+		const page = ['One', 'Two', 'Three', 'None'].map((name) => `import ${name} from '@deducoder/telar/components/${name}.svelte';\n`).join('') + '<p class="t-old t-tile"></p>\n';
 		expect(await found({ 'a.svelte': page }, loadNames(root))).toEqual([
 			'a.svelte:1 One is deprecated and removed in v0.16.0: use Uno',
 			'a.svelte:2 Two is deprecated and removed in v0.16.0: use Uno and Dos',

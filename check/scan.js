@@ -2,7 +2,7 @@
 // JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { groupedFields, messageValues, passedProps, readCode, readSvelte } from './props.js';
+import { PACKAGE, groupedFields, messageValues, passedProps, readCode, readSvelte } from './props.js';
 
 /**
  * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
@@ -61,8 +61,8 @@ function written(name) {
 		return new RegExp(`${key}["'\\]]*(?:${given}|${chosen})`);
 	}
 	// A component of Telar is used where it is imported; another one with its name is of the product
-	if (COMPONENT.test(name)) return new RegExp(`(?<![\\w-])telar/components/${name}\\.svelte(?![\\w-])`);
-	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])telar/${literal(name.slice(2))}(?![\\w-])`);
+	if (COMPONENT.test(name)) return new RegExp(`(?<![\\w-])${PACKAGE}/components/${name}\\.svelte(?![\\w-])`);
+	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])${PACKAGE}/${literal(name.slice(2))}(?![\\w-])`);
 	return new RegExp(`(?<![\\w-])${literal(name)}(?![\\w-])`);
 }
 
@@ -71,7 +71,7 @@ const PROP = /^[A-Z]\w*\.\w+$/;
 /** One of the values of a prop: `Notice.tone.ok` is `tone="ok"` of a Notice. */
 const VALUE = /^([A-Z]\w*)\.(\w+)\.(\w+)$/;
 
-/** A helper of `telar/testing` and its method: `ToastHelper.action` is the `action()` of what `toast(page)` gives. */
+/** A helper of `@deducoder/telar/testing` and its method: `ToastHelper.action` is the `action()` of what `toast(page)` gives. */
 const HELPER = /^([A-Z]\w*)Helper\.(\w+)$/;
 
 /** A component that takes its texts in one object, and the key that tells that object apart: a Toast gets `{ id, tone, text }`. */
@@ -105,12 +105,12 @@ function fieldOf(component, field) {
 	return { mark: new RegExp(`(?<![\\w$.])${MESSAGE[component]}\\s*:`), key: new RegExp(`(?<![\\w$.'"-])${literal(field)}\\s*:(?!:)`, 'g') };
 }
 
-/** How a method of a helper of `telar/testing` is called: the function that makes the helper, and the method. */
+/** How a method of a helper of `@deducoder/telar/testing` is called: the function that makes the helper, and the method. */
 function callOf(helper, method) {
 	return { factory: new RegExp(`(?<![\\w$.])${helper[0].toLowerCase() + helper.slice(1)}\\(`), call: new RegExp(`\\.${literal(method)}\\(`, 'g') };
 }
 
-const TESTING = /from\s*['"]telar\/testing['"]/;
+const TESTING = new RegExp(`from\\s*['"]${PACKAGE}/testing['"]`);
 
 const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
 

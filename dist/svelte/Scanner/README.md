@@ -5,7 +5,7 @@ Pantalla completa que lee un QR con la cámara trasera, con una salida para escr
 ## Import
 
 ```js
-import Scanner from "telar/components/Scanner.svelte";
+import Scanner from "@deducoder/telar/components/Scanner.svelte";
 ```
 
 ## Use

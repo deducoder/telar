@@ -5,7 +5,7 @@ La única primaria de una pantalla, fija al pie: una primaria de bloque centrada
 ## Import
 
 ```js
-import BottomAction from "telar/components/BottomAction.svelte";
+import BottomAction from "@deducoder/telar/components/BottomAction.svelte";
 ```
 
 ## Use
