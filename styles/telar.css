@@ -1930,7 +1930,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-dialog--view{max-width:560px;padding:24px 24px 24px 32px;gap:16px;text-align:left}
 .t-dialog--view .t-btn{align-self:auto}
 .t-dialog--view .t-sidepanel-acts{display:flex;justify-content:flex-end;margin-top:8px;padding-top:0}
-.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto;flex:none}
+.t-dialog--view .t-sidepanel-acts>.t-btn{width:auto;flex:0 1 auto}
 .t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
 .t-board--one{grid-template-columns:minmax(0,1fr)}
 .t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}
