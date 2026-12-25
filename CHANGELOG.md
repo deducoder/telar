@@ -40,8 +40,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Button` de texto con `danger`: en el color de peligro, como Eliminar al final de una hoja.
 - `Sheet` con `actions`: una zona baja para sus acciones, como Eliminar. Va al final del contenido, se desplaza con él y acepta varias.
 - `Dialog` con `id`, `formaction` y `formmethod`: escrito dentro de una hoja, confirmar envía sus campos a esa dirección sin revisarlos, también en una página sin JavaScript. El botón que pregunta lleva `popovertarget` con el mismo `id`.
-- `Dialog` con `children`: guarda una tarea en tableta y computadora, con cabecera (`header`), contenido y pie (`footer`) del producto. Solo se desplaza el contenido, el pie lleva las decisiones de la tarea, en una línea a la derecha o, si no caben, todas apiladas a todo el ancho (`t-dialog-foot--stack`), y un lector de pantalla lo anuncia como diálogo. `closeLabel` pone la X y `onclose` dice que se cerró. Sin `children` pregunta, como antes.
-- `Dialog` con `onsubmit`, o con `formaction` en una tarea: sus campos se revisan y se envían como los de un formulario. Con uno mal sigue abierto y el foco va a él. `busy` lo deja abierto mientras guarda.
+- `Dialog` con `header`, `children` y `footer`: una superficie con cabecera, contenido y pie libres, para armar una pregunta, una tarea o un detalle. En cada zona se ve solo lo que pone el producto, y la que no se escribe no deja su espacio. Solo se desplaza el contenido. `label` es su nombre para un lector de pantalla y `role="alertdialog"` lo anuncia como alerta.
+- `Dialog` con `width`: su ancho en px, sin pasar de la ventana. Sin él mide 432, como siempre.
+- `Dialog` con `beforeclose`: avisa antes de que Escape (`escape`) o tocar fuera (`veil`) lo cierre; `false` lo deja abierto.
 - `t-sheet-actions`: la zona baja de una hoja.
 - `t-btn-reason`: un botón a todo el ancho con su razón debajo.
 - `DatePicker`: el campo para elegir un solo día. En un teléfono abre el calendario del dispositivo; en una tableta o una computadora, el de Telar, encima del contenido y también de la hoja, el panel o el diálogo que lo contiene. Abre debajo de su campo, o arriba si abajo no cabe; si no cabe en ninguno de los dos, queda entero en la misma columna, pegado a la orilla de la ventana. `value` es texto `YYYY-MM-DD`, se liga con `bind:value` y vacío es `null`.
@@ -451,6 +452,17 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `RangeField.icon`: se quita en v0.16.0. Cada tipo trae el suyo, así que ya no se dibuja en `number`, `date` ni `time`; quítalo. Avisa una vez en desarrollo.
 - Un texto en `start` o `end` de un `RangeField` con `type="number"`: usa un número, o `null` si está vacío; se quita en v0.16.0. Mientras tanto vuelve como texto y avisa una vez en desarrollo.
 - `t-card-clip`: se quita en v0.16.0 con `t-card--fixed`; solo la usa la tarjeta de alto fijo. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `Dialog.message`: usa `header`, `children` y `footer`, y arma la pregunta en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con ella se va toda la forma de pregunta, los nombres que siguen; `telar-check` señala `message`.
+- `Dialog.title`: usa `header` para el título que se ve y `label` para su nombre; se quita en v0.16.0.
+- `Dialog.confirmLabel`: usa `footer`, con tus botones en un `t-decide`; se quita en v0.16.0.
+- `Dialog.cancelLabel`: usa `footer`; se quita en v0.16.0.
+- `Dialog.destructive`: usa `footer`, con un `Button` `variant="destructive"`, y `role="alertdialog"`; se quita en v0.16.0.
+- `Dialog.onconfirm`: usa el `onclick` de tu botón; se quita en v0.16.0.
+- `Dialog.oncancel`: usa el `onclick` de tu botón y `beforeclose` para Escape y tocar fuera; se quita en v0.16.0.
+- `Dialog.id`: lo reemplaza un popover con la clase `t-dialog`, solo para una página sin JavaScript; se quita en v0.16.0.
+- `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
+- `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
+- `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
 
 ## v0.14.0
 

@@ -982,24 +982,23 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-menu-two{display:flex;flex-direction:column}
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
-.t-dialog:where(:not(.t-dialog--task)) h4,.t-dialog-head h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-dialog:where(:not(.t-dialog--task)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+.t-dialog:where(:not(.t-dialog--zones)) h4{margin:0;font:400 22px/28px var(--font-title)}
+.t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-dialog>.t-btn{align-self:center}
 .t-dialog>.t-decide{padding-top:0}
-/* A dialog that holds a task: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its
-   bottom when it has no foot. The buttons of the foot go in a line at the right; when they do not fit, `t-dialog-foot--stack` puts
-   them all in a column at the full width, the last one on top: CSS cannot know that they do not fit, so `Dialog` measures it. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
-.t-dialog--task{max-width:560px;max-height:calc(100dvh - 48px);padding:24px;gap:16px;text-align:left}
-.t-dialog-head{display:flex;align-items:flex-start;gap:8px;flex:none}
-.t-dialog-head>div{flex:1;min-width:0}
-.t-dialog-head h4{overflow-wrap:anywhere}
-.t-dialog-head>.t-iconbtn{margin-block:-8px}
-.t-dialog-body{flex:0 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;margin:-4px -24px;padding:4px 24px}
-.t-dialog-body>*{flex-shrink:0}
+/* A dialog with zones: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its top or its
+   bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice, with no
+   weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
+.t-dialog--zones{max-height:calc(100dvh - 48px);padding:24px;gap:16px;font:400 16px/24px var(--font-text);text-align:start;overflow-wrap:anywhere}
+.t-dialog-head,.t-dialog-foot{flex:none}
+:where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
+.t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
+.t-dialog-body:first-child{margin-top:-24px;padding-top:24px;border-radius:var(--radius-block) var(--radius-block) 0 0}
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
-.t-dialog-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:none}
-.t-dialog-foot--stack{flex-flow:column-reverse}
-.t-dialog-foot>.t-decide{flex:1 1 100%;padding-top:0}
+.t-dialog-body:only-child{border-radius:var(--radius-block)}
+/* It goes from side to side of the dialog, so its ring goes inside, in the room it keeps */
+.t-dialog-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-dialog-foot>.t-decide{padding-top:0}
 /* A confirmation that opens without JavaScript: a popover with the box of the dialog, over the veil */
 .t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
 .t-dialog[popover]:not(:popover-open){display:none}

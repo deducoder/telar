@@ -14,6 +14,11 @@ describe('what a person reaches with the keyboard inside a layer', () => {
 		expect(focusable(document.querySelector('#in')!).map((one) => one.id)).toEqual(['a', 'b']);
 	});
 
+	it('leaves out a field with no box and what its group turns off', () => {
+		document.body.innerHTML = '<div id="in"><input type="hidden" /><button id="a"></button><fieldset disabled><input /><button></button></fieldset><input type="hidden" /></div>';
+		expect(focusable(document.querySelector('#in')!).map((one) => one.id)).toEqual(['a']);
+	});
+
 	it('is told from the layer inwards: one that is inert for now has the same', () => {
 		document.body.innerHTML = '<div inert><div id="in" inert><button id="a"></button></div></div>';
 		expect(focusable(document.querySelector('#in')!).map((one) => one.id)).toEqual(['a']);

@@ -184,6 +184,7 @@
 {#snippet confirmDialog()}
 	{#if confirmation}
 		<Dialog
+			internalQuestion
 			open
 			title={confirmation.title}
 			message={confirmation.message}

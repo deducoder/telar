@@ -3,6 +3,28 @@
 	// The open layers, the one on top last: it is the one that answers to the keyboard and takes the focus
 	// `wants` is what gives it the focus it did not take when it opened, under a layer that opened with it
 	const stack: { id: symbol; within: symbol[]; wants?: () => void }[] = [];
+	// Where the person was when they tapped the veil of a layer that stays open. The tap takes the focus away before the layer is
+	// told, so a layer that opens from there would not know what to give it back to
+	let left: HTMLElement | null = null;
+
+	// What opened each layer that is on its way out, by its panel, which is still drawn while it leaves: the focus never stays in one
+	const leaving = new WeakMap<Element, HTMLElement | null>();
+	const isLeaving = (el?: Element | null) => !!el && leaving.has(el);
+
+	/** Where the focus goes back to: what opened a layer or, when that was in a layer that is gone too, what opened that one. */
+	function origin(opener: HTMLElement | null): HTMLElement | null {
+		let back = opener;
+		// Each panel once: two that opened each other would go round for ever
+		const seen = new Set<Element>();
+		for (;;) {
+			const panel = back?.closest('[aria-modal="true"]');
+			if (!panel || !leaving.has(panel)) return back;
+			if (seen.has(panel)) return null;
+			seen.add(panel);
+			back = leaving.get(panel) ?? null;
+		}
+	}
+
 	// The keys a layer already answered: the one under it may hear the same key with the answering one already gone, as when
 	// layers that opened together started to listen from the inner one
 	const answered = new WeakSet<KeyboardEvent>();
@@ -141,6 +163,8 @@
 		label?: string;
 		labelledby?: string;
 		describedby?: string;
+		/** The id of the panel, for what takes its name from it. */
+		id?: string;
 		class?: string;
 		style?: string;
 		/** The style of the veil, to follow the visible screen like the panel does. */
@@ -159,8 +183,6 @@
 		 * as a dialog does. Without it the layer just appears.
 		 */
 		motion?: 'sheet' | 'panel';
-		/** What takes the first focus when nothing in it has `data-initial`, asked once it is drawn; without it, its first control. */
-		initial?: () => HTMLElement | undefined;
 		children: Snippet;
 	}
 
@@ -171,6 +193,7 @@
 		label,
 		labelledby,
 		describedby,
+		id: panelId,
 		class: className = '',
 		style,
 		veilStyle,
@@ -178,7 +201,6 @@
 		beforeclose,
 		from,
 		motion,
-		initial,
 		children
 	}: Props = $props();
 
@@ -262,14 +284,41 @@
 		return () => node.remove();
 	}
 
+	// What had the focus in this layer when its veil was pressed
+	let pressed: HTMLElement | null = null;
+	function pressVeil() {
+		const now = document.activeElement as HTMLElement | null;
+		pressed = now && panel?.contains(now) ? now : null;
+	}
+
+	// The layer stays open after a tap on its veil. A question that opens there takes the focus and gives it back to the field when it
+	// closes; the field does not take it before, or a phone would show its keyboard under the question. With no question it goes on in the field.
+	async function stay(field: HTMLElement) {
+		left = field;
+		await tick();
+		left = null;
+		if (open && stack[stack.length - 1]?.id === id && document.activeElement === document.body) field.focus({ preventScroll: true });
+	}
+
 	function close(by: 'veil' | 'escape') {
-		if (beforeclose && beforeclose(by) === false) return;
+		const from = by === 'veil' ? pressed : null;
+		pressed = null;
+		if (beforeclose && beforeclose(by) === false) {
+			if (from) void stay(from);
+			return;
+		}
 		open = false;
 		onclose?.();
 	}
 
 	function focusables(): HTMLElement[] {
 		return panel ? focusable(panel) : [];
+	}
+
+	// A place that is a stop only to be scrolled (`data-scrolls`) takes the first focus when there is no control
+	function firstControl(): HTMLElement | undefined {
+		const items = focusables();
+		return items.find((one) => !one.hasAttribute('data-scrolls')) ?? items[0];
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -316,14 +365,17 @@
 
 	$effect(() => {
 		if (!open) return;
-		const opener = document.activeElement as HTMLElement | null;
+		const now = document.activeElement as HTMLElement | null;
+		const opener = left && now === document.body ? left : now;
+		// Opened again before it was gone
+		if (panel) leaving.delete(panel);
 		lock();
 		// A layer written in this one that opened with it is already there: it stays above
 		const inside = stack.findIndex((one) => one.within.includes(id));
 		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [] };
 		stack.splice(inside < 0 ? stack.length : inside, 0, entry);
 		const enter = () => {
-			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? initial?.() ?? focusables()[0] ?? panel;
+			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? firstControl() ?? panel;
 			if (first) focusFirst(first);
 			if (!keyboard) first?.setAttribute('data-quiet', '');
 		};
@@ -337,14 +389,15 @@
 			stack.splice(stack.findIndex((one) => one.id === id), 1);
 			unlock();
 			const closing = panel;
+			if (closing) leaving.set(closing, opener);
 			tick().then(() => {
 				// A layer that opened as this one closed keeps the focus it took
 				const holds = document.activeElement?.closest('[aria-modal="true"]');
-				if (holds && holds !== closing && !holds.contains(opener)) return;
+				if (holds && !isLeaving(holds) && !holds.contains(opener)) return;
 				// Giving the focus back does not move the page: it may have gone to another place of it meanwhile
 				// A focus that code gave to something outside the layer while it closed (a field a dialog takes the person back to) stays.
 				const now = document.activeElement;
-				if (now && now !== document.body && !closing?.contains(now)) return;
+				if (now && now !== document.body && !isLeaving(holds)) return;
 				// A layer that opened under this one has no control that opened this one: it takes the focus now
 				const under = stack[stack.length - 1];
 				if (under?.wants) {
@@ -352,7 +405,7 @@
 					under.wants = undefined;
 					return;
 				}
-				opener?.focus({ preventScroll: true });
+				origin(opener)?.focus({ preventScroll: true });
 			});
 		};
 	});
@@ -360,10 +413,11 @@
 
 {#snippet layer()}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onclick={() => close('veil')}></div>
+	<div class="t-veil" style={veilStyle} in:veilIn|global out:veilOut|global onpointerdown={pressVeil} onclick={() => close('veil')}></div>
 	{#if floor}<div aria-hidden="true" style={FLOOR}></div>{/if}
 	<div
 		bind:this={panel}
+		id={panelId}
 		class={className}
 		in:enter|global
 		out:leave|global

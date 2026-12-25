@@ -1346,6 +1346,7 @@
 
 {#if unsaved}
 	<Dialog
+		internalQuestion
 		bind:open={confirming}
 		destructive
 		title={discardTitle}

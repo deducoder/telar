@@ -133,14 +133,14 @@
 	section {
 		min-width: 0;
 	}
-	section :global(h2) {
+	section > :global(h2) {
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
 		margin: 64px 0 8px;
 		font: 400 30px/38px var(--font-title);
 	}
-	section :global(h3) {
+	section > :global(h3) {
 		display: flex;
 		align-items: baseline;
 		gap: 8px;

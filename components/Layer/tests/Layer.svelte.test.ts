@@ -10,7 +10,7 @@ const content = createRawSnippet(() => ({
 let mounted: Record<string, unknown> | undefined;
 let opener: HTMLButtonElement;
 
-function setup(props: { open: boolean; onclose?: () => void; initial?: () => HTMLElement | undefined }) {
+function setup(props: { open: boolean; onclose?: () => void }) {
 	opener = document.createElement('button');
 	document.body.append(opener);
 	opener.focus();
@@ -25,7 +25,6 @@ function setup(props: { open: boolean; onclose?: () => void; initial?: () => HTM
 				state.open = value;
 			},
 			onclose: props.onclose,
-			initial: props.initial,
 			label: 'Layer',
 			children: content
 		}
@@ -49,15 +48,6 @@ describe('Layer', () => {
 		setup({ open: false });
 		expect(document.querySelector('.t-veil')).toBeNull();
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
-	});
-
-	it.each([
-		['what `initial` gives', 'last', 'last'],
-		['its first control when it gives nothing', 'none', 'first']
-	])('starts the focus on %s', async (_, asks, id) => {
-		setup({ open: true, initial: () => document.getElementById(asks) ?? undefined });
-		await tick();
-		expect(document.activeElement!.id).toBe(id);
 	});
 
 	it('closes on Escape', () => {

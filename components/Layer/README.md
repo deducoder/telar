@@ -16,7 +16,7 @@ import Layer from "telar/components/Layer.svelte";
 
 No trae texto. Con `label` o `labelledby` el producto nombra el diálogo.
 
-Al abrirse enfoca su primer control (el que lleva `data-initial`, o el primero que se pueda enfocar); si se abrió con el dedo o el mouse, o ya estaba abierta al cargar la página, lo enfoca sin el anillo de foco, y el anillo aparece con la primera tecla que se use. Abierta con teclado, lo muestra desde que abre. Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo: Safari del iPhone, al enfocar un campo que está debajo de la pantalla, la desplaza y la hoja queda fuera de la vista con el teclado abierto.
+Al abrirse enfoca su primer control (el que lleva `data-initial`, o el primero que se pueda enfocar; lo que solo se enfoca para desplazarse, con `data-scrolls`, va después de los controles); si se abrió con el dedo o el mouse, o ya estaba abierta al cargar la página, lo enfoca sin el anillo de foco, y el anillo aparece con la primera tecla que se use. Abierta con teclado, lo muestra desde que abre. Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pantalla, aunque la hoja todavía venga subiendo: Safari del iPhone, al enfocar un campo que está debajo de la pantalla, la desplaza y la hoja queda fuera de la vista con el teclado abierto.
 
 Una capa que el producto escribe por su cuenta se queda donde se escribió: sus campos siguen dentro del `<form>` que la rodea y sus eventos suben por sus ancestros. Solo una capa que se abre dentro de otra (la sección de un `MultiChoice` en una hoja, una hoja o un `ActionSheet` abiertos desde un diálogo o desde otra hoja) se dibuja al final del `.telar` más externo de la página (o del body si no hay), porque la capa de abajo se mueve con `transform` y una capa fija dentro de ella quedaría colocada y recortada por esa capa, fuera de la pantalla. Esa capa anidada queda siempre una posición por encima de la capa de la que salió, toma el tema (`data-theme`), `dir`, `lang` y las propiedades personalizadas (`--accent`…) que heredaba, y se va junto con ella cuando el producto la cierra. Al dejar de ser descendiente en el DOM, sus campos con `name` ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros; `MultiChoice` no lo sufre porque su valor se enlaza con `bind:value`.
 
@@ -29,6 +29,7 @@ Una capa que el producto escribe por su cuenta se queda donde se escribió: sus 
 | `label` | `string` | | |
 | `labelledby` | `string` | | |
 | `describedby` | `string` | | |
+| `id` | `string` | | el `id` del panel, para lo que toma su nombre de él |
 | `class` | `string` | `''` | |
 | `style` | `string` | | |
 | `veilStyle` | `string` | | |
@@ -36,7 +37,6 @@ Una capa que el producto escribe por su cuenta se queda donde se escribió: sus 
 | `beforeclose` | `(by: 'veil' \| 'escape') => boolean` | | dice si el cierre viene de tocar el velo o de Escape; `false` deja la capa abierta |
 | `from` | `'right'` | | |
 | `motion` | `'sheet' \| 'panel'` | | |
-| `initial` | `() => HTMLElement \| undefined` | | lo que toma el foco al abrir cuando nada dentro lleva `data-initial`; sin ella, su primer control |
 
 ## Snippets
 

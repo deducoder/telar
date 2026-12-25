@@ -174,8 +174,8 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 
 	it('tells the dialog on a page of its own, with its rule', () => {
 		expect(pageFile('components/dialog')).toContain("title: 'Dialog'");
-		expect(titles(dialog)).toEqual(['Dialog', 'Task']);
-		expect(dialog.which?.rows.map((row) => row[1])).toEqual(['Sheet', 'Dialog', 'Dialog', 'Side panel']);
+		expect(titles(dialog)).toEqual(['Question', 'Task', 'Detail']);
+		expect(dialog.which?.rows.map((row) => row[1])).toEqual(['Sheet', 'Dialog', 'Dialog', 'Side panel', 'Dialog']);
 		expect((dialog.rules ?? []).join(' ')).toContain('título en pregunta');
 		expect((menus.rules ?? []).join(' ')).not.toContain('título en pregunta');
 	});

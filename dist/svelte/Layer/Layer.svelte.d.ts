@@ -11,6 +11,8 @@ interface Props {
     label?: string;
     labelledby?: string;
     describedby?: string;
+    /** The id of the panel, for what takes its name from it. */
+    id?: string;
     class?: string;
     style?: string;
     /** The style of the veil, to follow the visible screen like the panel does. */
@@ -29,8 +31,6 @@ interface Props {
      * as a dialog does. Without it the layer just appears.
      */
     motion?: 'sheet' | 'panel';
-    /** What takes the first focus when nothing in it has `data-initial`, asked once it is drawn; without it, its first control. */
-    initial?: () => HTMLElement | undefined;
     children: Snippet;
 }
 declare const Layer: import("svelte").Component<Props, {}, "open">;
