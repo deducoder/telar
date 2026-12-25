@@ -452,6 +452,17 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `RangeField.icon`: se quita en v0.16.0. Cada tipo trae el suyo, así que ya no se dibuja en `number`, `date` ni `time`; quítalo. Avisa una vez en desarrollo.
 - Un texto en `start` o `end` de un `RangeField` con `type="number"`: usa un número, o `null` si está vacío; se quita en v0.16.0. Mientras tanto vuelve como texto y avisa una vez en desarrollo.
 - `t-card-clip`: se quita en v0.16.0 con `t-card--fixed`; solo la usa la tarjeta de alto fijo. Nada la reemplaza: copia sus reglas a tu código antes de subir. Mientras tanto se ve igual.
+- `Dialog.message`: usa `header`, `children` y `footer`, y arma la pregunta en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con ella se va toda la forma de pregunta, los nombres que siguen; `telar-check` señala `message`.
+- `Dialog.title`: usa `header` para el título que se ve y `label` para su nombre; se quita en v0.16.0.
+- `Dialog.confirmLabel`: usa `footer`, con tus botones en un `t-decide`; se quita en v0.16.0.
+- `Dialog.cancelLabel`: usa `footer`; se quita en v0.16.0.
+- `Dialog.destructive`: usa `footer`, con un `Button` `variant="destructive"`, y `role="alertdialog"`; se quita en v0.16.0.
+- `Dialog.onconfirm`: usa el `onclick` de tu botón; se quita en v0.16.0.
+- `Dialog.oncancel`: usa el `onclick` de tu botón y `beforeclose` para Escape y tocar fuera; se quita en v0.16.0.
+- `Dialog.id`: lo reemplaza un popover con la clase `t-dialog`, solo para una página sin JavaScript; se quita en v0.16.0.
+- `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
+- `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
+- `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
 
 ## v0.14.0
 

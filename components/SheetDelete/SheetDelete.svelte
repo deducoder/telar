@@ -82,4 +82,4 @@
 	{/if}
 </div>
 
-<Dialog bind:open title={confirm.title} message={confirm.message} confirmLabel={confirm.confirmLabel} {cancelLabel} destructive onconfirm={remove} />
+<Dialog internalQuestion bind:open title={confirm.title} message={confirm.message} confirmLabel={confirm.confirmLabel} {cancelLabel} destructive onconfirm={remove} />

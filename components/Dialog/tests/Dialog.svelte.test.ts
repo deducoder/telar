@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import Dialog from '../Dialog.svelte';
 import Layer from '../../Layer/Layer.svelte';
+import Sheet from '../../Sheet/Sheet.svelte';
+import SidePanel from '../../SidePanel/SidePanel.svelte';
+import SheetDelete from '../../SheetDelete/SheetDelete.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import { createRawSnippet } from 'svelte';
 
 let mounted: Record<string, unknown>[] = [];
@@ -167,5 +171,61 @@ describe('Dialog with its zones', () => {
 
 	it('draws no head without `header` and no foot without `footer`', () => {
 		expect([...zones({}).children].map((zone) => zone.className)).toEqual(['t-dialog-body']);
+	});
+});
+
+describe('the question form of Dialog, which leaves in v0.16.0', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+		vi.unstubAllGlobals();
+	});
+	const content = createRawSnippet(() => ({ render: () => '<p>Content</p>' }));
+	const draw = (piece: unknown, props: Record<string, unknown>) => {
+		mounted.push(mount(piece as typeof Dialog, { target: document.body, props: props as never }));
+		flushSync();
+	};
+	const said = () => warn.mock.calls.map(([text]) => text as string).filter((text) => text.startsWith('Dialog'));
+
+	it('works and says once, in development, that it leaves and that the three zones take its place', () => {
+		const { onconfirm } = show();
+		show();
+		expect(warn.mock.calls).toEqual([['Dialog: `message` is deprecated, use `header`, `children` and `footer`; it is removed in v0.16.0.']]);
+		buttons()[1].click();
+		expect(onconfirm).toHaveBeenCalledTimes(1);
+	});
+
+	it('says nothing in production', () => {
+		mode.development = false;
+		show();
+		expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('says nothing with zones', () => {
+		draw(Dialog, { open: true, label: 'Edit', children: content });
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['Sheet', Sheet, { open: true, title: 'Sheet', closeLabel: 'Close', dirty: true, children: content }],
+		['SidePanel', SidePanel, { title: 'Detail', label: 'Detail', optionsLabel: 'Options', viewLabel: 'View', closeLabel: 'Close', children: content, confirmation: { title: 'Reject?', message: 'Sure?', confirmLabel: 'Reject', cancelLabel: 'Back' } }],
+		['SheetDelete', SheetDelete, { label: 'Delete', confirm: { title: 'Delete?', message: 'Gone.', confirmLabel: 'Delete' }, onconfirm: () => {} }]
+	])('says nothing to a product whose %s asks', async (name, piece, props) => {
+		vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('min-width'), media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+		draw(piece, props);
+		if (name === 'Sheet') document.querySelector<HTMLElement>('.t-sheet-head button')!.click();
+		if (name === 'SheetDelete') document.querySelector<HTMLElement>('.t-sheet-delete button')!.click();
+		flushSync();
+		await tick();
+		expect(document.querySelector('.t-dialog[role="alertdialog"]')).not.toBeNull();
+		expect(said()).toEqual([]);
+		// A question the product writes beside it still says it
+		show();
+		expect(said()).toHaveLength(1);
 	});
 });
