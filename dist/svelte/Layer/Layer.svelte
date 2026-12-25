@@ -3,6 +3,24 @@
 	// The open layers, the one on top last: it is the one that answers to the keyboard and takes the focus
 	// `wants` is what gives it the focus it did not take when it opened, under a layer that opened with it
 	const stack: { id: symbol; within: symbol[]; wants?: () => void }[] = [];
+	// What opened each layer that is on its way out, by its panel, which is still drawn while it leaves: the focus never stays in one
+	const leaving = new WeakMap<Element, HTMLElement | null>();
+	const isLeaving = (el?: Element | null) => !!el && leaving.has(el);
+
+	/** Where the focus goes back to: what opened a layer or, when that was in a layer that is gone too, what opened that one. */
+	function origin(opener: HTMLElement | null): HTMLElement | null {
+		let back = opener;
+		// Each panel once: two that opened each other would go round for ever
+		const seen = new Set<Element>();
+		for (;;) {
+			const panel = back?.closest('[aria-modal="true"]');
+			if (!panel || !leaving.has(panel)) return back;
+			if (seen.has(panel)) return null;
+			seen.add(panel);
+			back = leaving.get(panel) ?? null;
+		}
+	}
+
 	// The keys a layer already answered: the one under it may hear the same key with the answering one already gone, as when
 	// layers that opened together started to listen from the inner one
 	const answered = new WeakSet<KeyboardEvent>();
@@ -314,6 +332,8 @@
 	$effect(() => {
 		if (!open) return;
 		const opener = document.activeElement as HTMLElement | null;
+		// Opened again before it was gone
+		if (panel) leaving.delete(panel);
 		lock();
 		// A layer written in this one that opened with it is already there: it stays above
 		const inside = stack.findIndex((one) => one.within.includes(id));
@@ -334,14 +354,15 @@
 			stack.splice(stack.findIndex((one) => one.id === id), 1);
 			unlock();
 			const closing = panel;
+			if (closing) leaving.set(closing, opener);
 			tick().then(() => {
 				// A layer that opened as this one closed keeps the focus it took
 				const holds = document.activeElement?.closest('[aria-modal="true"]');
-				if (holds && holds !== closing && !holds.contains(opener)) return;
+				if (holds && !isLeaving(holds) && !holds.contains(opener)) return;
 				// Giving the focus back does not move the page: it may have gone to another place of it meanwhile
 				// A focus that code gave to something outside the layer while it closed (a field a dialog takes the person back to) stays.
 				const now = document.activeElement;
-				if (now && now !== document.body && !closing?.contains(now)) return;
+				if (now && now !== document.body && !isLeaving(holds)) return;
 				// A layer that opened under this one has no control that opened this one: it takes the focus now
 				const under = stack[stack.length - 1];
 				if (under?.wants) {
@@ -349,7 +370,7 @@
 					under.wants = undefined;
 					return;
 				}
-				opener?.focus({ preventScroll: true });
+				origin(opener)?.focus({ preventScroll: true });
 			});
 		};
 	});

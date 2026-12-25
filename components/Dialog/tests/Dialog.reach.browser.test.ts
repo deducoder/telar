@@ -47,3 +47,42 @@ describe('the focus of a Dialog with something a person cannot reach', () => {
 		});
 	}
 });
+
+describe('a Dialog that asks before it closes, with another one', () => {
+	for (const place of ['before', 'after', 'inside']) {
+		for (const order of ['question', 'task', 'later']) {
+			it(`gives the focus back to what opened the task when both close: question ${place}, ${order} first`, async () => {
+				const page = await opened('DialogLeaveFixture', { place, order });
+				try {
+					await expect.poll(() => focused(page)).toBe('name');
+					await page.raw.keyboard.press('Escape');
+					await still(page, 2);
+					await expect.poll(() => focused(page)).toBe('stay');
+					await page.raw.keyboard.press('Tab');
+					await page.raw.keyboard.press('Enter');
+					await still(page, 0);
+					expect(await focused(page)).toBe('open');
+				} finally {
+					await page.close();
+				}
+			});
+		}
+
+		it(`goes back to the task when the person stays: question ${place}`, async () => {
+			const page = await opened('DialogLeaveFixture', { place });
+			try {
+				await expect.poll(() => focused(page)).toBe('name');
+				await page.raw.keyboard.press('Escape');
+				await still(page, 2);
+				// Written before the task, the question is under it
+				const box = await page.rect('#says');
+				expect(await page.raw.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[role="alertdialog"]'), [box.left + 4, box.top + 4])).toBe(place !== 'before');
+				await page.raw.keyboard.press('Enter');
+				await still(page, 1);
+				expect(await focused(page)).toBe('name');
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});
