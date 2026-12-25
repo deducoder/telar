@@ -477,6 +477,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Dialog.formaction`: usa un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog`; se quita en v0.16.0.
 - `Dialog.formmethod`: usa el `formmethod` de tu botón; se quita en v0.16.0.
 - `Dialog.internalQuestion`: no es API pública; se va con la forma de pregunta; se quita en v0.16.0.
+- `ActionSheet`: usa `Sheet`; se quita en v0.16.0, con `t-actsheet`. Monta la `Sheet` con tu botón y pon las acciones como filas en su contenido, con Eliminar al final y separada; donde quieras un menú, como en una ventana ancha, usa `Menu`: tú eliges cuál montas. `HeadPill` se ve y funciona igual y no avisa. Mientras tanto se ve igual y avisa una vez en desarrollo.
 - `SidePanel.title`: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas; se quita en v0.16.0. Mientras tanto se ve igual y avisa una vez en desarrollo. Con él se va toda la forma fija, los nombres que siguen, y también su hoja y su diálogo: el panel es de la computadora, y en tableta y teléfono el producto usa `Dialog` o `Sheet`. `telar-check` señala `title`.
 - `SidePanel.time`: usa `header`; se quita en v0.16.0.
 - `SidePanel.optionsLabel`: usa `header`, con tu botón de opciones; se quita en v0.16.0.
