@@ -200,8 +200,8 @@ describe('README says where each component is read', () => {
 	});
 });
 
-describe('README says how to run only the browser tests', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/browser says how to run only the browser tests', () => {
+	const readme = readFileSync(join(root, 'tests/browser/README.md'), 'utf8');
 	const tests = section(readme, 'Tests');
 	const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
 
@@ -231,8 +231,8 @@ describe('README says how to run only the browser tests', () => {
 	});
 });
 
-describe('README lists the scenarios to review on the iPhone before a release', () => {
-	const readme = readFileSync(join(root, 'README.md'), 'utf8');
+describe('The README of tests/browser lists the scenarios to review on the iPhone before a release', () => {
+	const readme = readFileSync(join(root, 'tests/browser/README.md'), 'utf8');
 	const checklist = section(readme, 'Release checklist on the iPhone');
 	const dir = join(root, 'tests', 'browser', 'scenarios');
 
@@ -592,8 +592,8 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 	});
 });
 
-describe('README says where the tests of a component live', () => {
-	const tests = section(readFileSync(join(root, 'README.md'), 'utf8'), 'Tests');
+describe('The README of tests/browser says where the tests of a component live', () => {
+	const tests = section(readFileSync(join(root, 'tests/browser/README.md'), 'utf8'), 'Tests');
 
 	it('in the tests/ folder of the component, or of shared', () => {
 		expect(tests).toContain('`components/<Nombre>/tests/`');
