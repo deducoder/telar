@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { componentSources, components as componentsOf } from './components';
-import { declaredProps } from './components-readme';
 import { INLINE_PIECES } from '../playground/inline';
 import { offCanvas } from '../playground/manual/components';
 
@@ -157,50 +156,26 @@ describe('README names the files of the package where they are', () => {
 	});
 });
 
-describe('README says how to import each component and which texts the product passes', () => {
+describe('README says where each component is read', () => {
 	const readme = readFileSync(join(root, 'README.md'), 'utf8');
 	const components = section(readme, 'Components');
-	const files = new Map(componentsOf(root).map(({ name, path }) => [name, path]));
-	const names = [...files.keys()].sort();
 
-	/** The props of a component that the product has to pass: the ones with no `?`, children aside. */
-	function requiredProps(name: string): string[] {
-		const source = readFileSync(join(root, 'components', files.get(name)!), 'utf8');
-		return declaredProps(source)
-			.filter((prop) => !prop.optional && prop.name !== 'children')
-			.map((prop) => prop.name);
-	}
-
-	/** The text of one component: from its `### Name` to the next heading. */
-	function entry(name: string): string {
-		const start = components.indexOf(`\n### ${name}\n`);
-		if (start === -1) return '';
-		const rest = components.slice(start + name.length + 6);
-		const end = rest.search(/\n##+ /);
-		return end === -1 ? rest : rest.slice(0, end);
-	}
-
-	it('has its own section', () => {
-		expect(components).not.toBe('');
+	it('has its own section, one paragraph with no entry per component', () => {
+		expect(components.trim()).not.toBe('');
+		expect(components.trim()).not.toContain('\n');
+		for (const { name } of componentsOf(root)) expect(readme, name).not.toContain(`\n### ${name}\n`);
 	});
 
-	it('has an entry for every component of the package', () => {
-		expect(names.length).toBeGreaterThan(0);
-		for (const name of names) expect(entry(name), name).not.toBe('');
+	it('says each one is read in its README, also in the installed package, and seen in the manual', () => {
+		expect(components).toContain('`components/<Nombre>/README.md`');
+		expect(components).toContain('`dist/svelte/<Nombre>/README.md`');
+		expect(components).toContain('el manual, https://telar.deducoder.com');
 	});
 
-	it('shows how to import each one by the public path of the package', () => {
-		for (const name of names) expect(entry(name), name).toContain(`import ${name} from "telar/components/${name}.svelte";`);
-	});
-
-	it('names every prop that the product has to pass to each one', () => {
-		for (const name of names) for (const prop of requiredProps(name)) expect(entry(name), `${name}.${prop}`).toContain(`\`${prop}\``);
-	});
-
-	it('says that what is read comes from the product, and names the only components that bring a text by default', () => {
+	it('says that what is read comes from the product, and where the texts a component brings by default are', () => {
 		expect(components).not.toMatch(/ningún componente trae texto propio/i);
 		expect(components).toContain('Lo que se lee llega del producto por una prop o un snippet');
-		expect(components).toContain('Solo diez traen algún texto por omisión, en español, que el producto puede cambiar: `Choice` (`placeholder`, `count`, `doneLabel` y `closeLabel`), `CopyButton` (`copiedLabel` y `errorLabel`), `DatePicker` (`placeholder`, `refusedText`, `clearLabel`, `yearsLabel`, `prevLabel` y `nextLabel`), `Field` (`clearLabel`, `showLabel` y `hideLabel`), `RangeField` (los de `DatePicker` y `TimePicker`), `Sheet` (`backLabel`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`), `Scanner` (`label`), `Stepper` (`removeLabel`), `Steps` (`statusLabels`, `heldLabel` y `countLabel`) y `TimePicker` (`placeholder`, `clearLabel`, `hourLabel`, `minuteLabel` y lo que dice de una hora que no toma, que cambia con `invalidText`).');
+		expect(components).toContain('el texto que un componente trae por omisión, en español, está en la tabla de su README, y el producto lo puede cambiar');
 	});
 
 	it('says the CSS-only pieces are used with their t-* classes and have no component', () => {

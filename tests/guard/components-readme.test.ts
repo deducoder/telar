@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
-import { formProblems, listed, propDifferences, told } from './components-readme';
+import { declaredProps, formProblems, listed, propDifferences, told } from './components-readme';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -36,6 +36,13 @@ describe('the README of each component', () => {
 		for (const name of names) expect(formProblems(name, readme(name)), name).toEqual([]);
 	});
 
+	it('leaves a blank line before each heading', () => {
+		for (const name of names) {
+			const lines = readme(name).split('\n');
+			expect(lines.filter((line, at) => at > 0 && /^## /.test(line) && lines[at - 1] !== ''), name).toEqual([]);
+		}
+	});
+
 	it('says what each of its test files checks, and names no other', () => {
 		for (const name of names) {
 			const files = readdirSync(join(root, 'components', name, 'tests')).map((file) => `tests/${file}`);
@@ -60,6 +67,42 @@ describe('what the README of each component says', () => {
 	const use = (name: string) => readme(name).split('\n## Use\n')[1]?.split('\n## ')[0] ?? '';
 	/** The row of one of its props. */
 	const row = (name: string, prop: string) => readme(name).split('\n').find((line) => line.startsWith(`| \`${prop}\` |`)) ?? '';
+
+	it('shows how to import each one by the public path of the package', () => {
+		for (const name of names) expect(readme(name), name).toContain(`## Import\n\n\`\`\`js\nimport ${name} from "telar/components/${name}.svelte";\n\`\`\``);
+	});
+
+	it('names every prop that the product has to pass to each one', () => {
+		for (const name of names) for (const prop of declaredProps(read(name, `${name}.svelte`)).filter((one) => !one.optional && one.name !== 'children')) expect(said(name), `${name}.${prop.name}`).toContain(`\`${prop.name}\``);
+	});
+
+	it('says every text that a component brings by default, in Spanish, in the row of the prop that changes it', () => {
+		const texts = (name: string) =>
+			listed(readme(name), ['Props']).filter((prop) => {
+				const byDefault = row(name, prop).split(/(?<!\\)\|/)[3].trim();
+				return /(label|labels|text|title|message|placeholder|count)$/i.test(prop) && !['', "`''`"].includes(byDefault) && !byDefault.startsWith('obligatorio');
+			});
+		expect(Object.fromEntries(names.map((name) => [name, texts(name)] as const).filter(([, found]) => found.length > 0))).toEqual({
+			Choice: ['placeholder', 'count', 'doneLabel', 'closeLabel'],
+			// Not a text of Telar: the name of the section, that the product gives
+			Contents: ['openLabel'],
+			CopyButton: ['copiedLabel', 'errorLabel'],
+			DatePicker: ['refusedText', 'placeholder', 'clearLabel', 'yearsLabel', 'prevLabel', 'nextLabel'],
+			Field: ['clearLabel', 'showLabel', 'hideLabel'],
+			OverviewCard: ['settingsLabel'],
+			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
+			Scanner: ['label'],
+			Sheet: ['backLabel', 'discardTitle', 'discardMessage', 'discardLabel', 'keepLabel'],
+			// Not a text of Telar either: its `viewLabel`
+			SidePanel: ['panelLabel'],
+			Stepper: ['removeLabel'],
+			Steps: ['statusLabels', 'heldLabel', 'countLabel'],
+			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']
+		});
+		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');
+		expect(row('SheetDelete', 'confirm')).toContain('`cancelLabel` es "Cancelar" por omisión');
+		expect(row('TimePicker', 'invalidText')).toContain('Sin él lo dice Telar');
+	});
 
 	it('Button: the spin and the skeleton take their times from tokens and stand still with less motion', () => {
 		expect(said('Button')).toMatch(/El `t-spin` da una vuelta en `--motion-spin` \(800 ms\) y el esqueleto `t-skel` late en `--motion-pulse` \(1600 ms\); con menos movimiento los dos quedan quietos/);
@@ -290,18 +333,19 @@ describe('the form of the README of a component', () => {
 	});
 
 	it('fails with a section it may not have, or out of its order', () => {
-		expect(probed(`## States\n\n${tests}`)).toEqual(['Probe: `States` is not a section of a README', 'Probe: its sections are not in order: States, Tests']);
-		expect(probed(`## Props\n\n## Use\n\n${tests}`)).toEqual(['Probe: its sections are not in order: Props, Use, Tests']);
+		expect(probed(`${shown}## States\n\n${tests}`)).toEqual(['Probe: `States` is not a section of a README', 'Probe: its sections are not in order: Import, States, Tests']);
+		expect(probed(`${shown}## Props\n\n## Use\n\n${tests}`)).toEqual(['Probe: its sections are not in order: Import, Props, Use, Tests']);
 	});
 
 	it('fails with code in its tables, or a heading under a section', () => {
-		expect(probed(`## Props\n\n\`\`\`js\none();\n\`\`\`\n\n${tests}`)).toEqual(['Probe: it has code out of Import and Use']);
-		expect(probed(`## Use\n\n### One\n\n${tests}`)).toEqual(['Probe: it has a heading under a section']);
+		expect(probed(`${shown}## Props\n\n\`\`\`js\none();\n\`\`\`\n\n${tests}`)).toEqual(['Probe: it has code out of Import and Use']);
+		expect(probed(`${shown}## Use\n\n### One\n\n${tests}`)).toEqual(['Probe: it has a heading under a section']);
 	});
 
-	it('fails with an import that is not the public path of the component, and with no tests', () => {
+	it('fails with an import that is not the public path of the component, with none, and with no tests', () => {
 		expect(probed(`${shown.replace('telar/components/Probe', './Probe')}${tests}`)).toEqual(['Probe: its Import is not its public path']);
 		expect(probed(shown)).toEqual(['Probe: it does not say its tests']);
+		expect(probed(tests)).toEqual(['Probe: it does not say how it is imported']);
 	});
 });
 
