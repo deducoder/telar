@@ -39,5 +39,12 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Toda imagen con significado lleva texto alternativo; la decorativa lleva alt vacío.", "No se pone texto sobre una foto. Si hace falta, va debajo o en una pieza aparte.", "Un botón sobre una foto sube al nivel 2 (float) para leerse sobre cualquier imagen.", "Una imagen nunca es la única forma de entender algo: el título dice lo mismo en palabras.", "El relleno de ejemplo de Telar son los tintes de marca; un producto muestra sus propias fotos.", "Para subir una imagen se usa Upload, en 03 Inputs."]
+	rules: [
+		"<b>Toda imagen con significado lleva texto alternativo.</b> La decorativa lleva alt vacío.",
+		"<b>No se pone texto sobre una foto.</b> Si hace falta, va debajo o en una pieza aparte.",
+		"<b>Los botones suben un nivel.</b> Un botón sobre una foto sube al nivel 2 (float) para leerse sobre cualquier imagen.",
+		"<b>También en palabras.</b> Una imagen nunca es la única forma de entender algo: el título dice lo mismo en palabras.",
+		"<b>Los tintes son de ejemplo.</b> El relleno de ejemplo de Telar son los tintes de marca; un producto muestra sus propias fotos.",
+		"<b>Subir es otra pieza.</b> Para subir una imagen se usa Upload, en 03 Inputs."
+	]
 };

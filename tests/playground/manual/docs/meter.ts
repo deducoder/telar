@@ -11,7 +11,10 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Dice qué se mide (<code>label</code>), cuánto hay (<code>value</code>) de cuánto (<code>max</code>) y cómo se lee (<code>valueLabel</code>). Sube y baja: no avanza hacia un final." },
 				{ type: 'demo', id: "meter", piece: "Meter", caption: "Llénalo y mira que no cambia de color." },
-				{ type: 'rules', items: ["El valor se lee completo, con su total: «32 de 50». La barra sola no dice cuánto.", "Cuando se llena, dilo también con palabras: «50 de 50 · lleno»."] },
+				{ type: 'rules', items: [
+					"<b>La barra necesita su número.</b> El valor se lee completo, con su total: «32 de 50». La barra sola no dice cuánto.",
+					"<b>Que se lea que está lleno.</b> Cuando se llena, dilo también con palabras: «50 de 50 · lleno»."
+				] },
 			]
 		},
 		{
@@ -25,5 +28,8 @@ export const docs: Docs = {
 		},
 	],
 	which: { head: ["Need", "Use"], rows: [["Decir cuánto hay de un total que no termina", "Meter"], ["Decir cuánto falta para que algo termine", "Progress"], ["Mostrar cifras que no tienen un total", "Figures"]] },
-	rules: ["Lleno es un límite, no un éxito: la barra conserva su color y nunca va en verde. Lo que cambia es su número, que sale más fuerte.", "Si la persona necesita más espacio, dile qué puede hacer junto al medidor: quitar algo o cambiar de plan."]
+	rules: [
+		"<b>Lleno es un límite.</b> No un éxito: la barra conserva su color y nunca va en verde. Lo que cambia es su número, que sale más fuerte.",
+		"<b>Di cómo tener más.</b> Si la persona necesita más espacio, dile qué puede hacer junto al medidor: quitar algo o cambiar de plan."
+	]
 };

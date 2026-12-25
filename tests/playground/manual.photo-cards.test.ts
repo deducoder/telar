@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/photo-cards';
+import { rule, said } from './written';
 
 const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/photo-cards/${id}.svelte`, import.meta.url)), 'utf8');
 const section = docs.sections.find((one) => one.id === 'position-dots');
@@ -20,7 +21,7 @@ describe('the Photo cards page of the manual shows the position dots', () => {
 	});
 
 	it('says when the dots are used and how the current one looks', () => {
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = said(section!.blocks).join('\n');
 		expect(text).toMatch(/Solo en una fila que se desliza de una en una a todo el ancho/);
 		expect(text).toMatch(/la fila de destacados, donde asoma la siguiente, no los lleva/);
 		expect(docs.rules.join('\n')).toMatch(/Nunca el punto actual del mismo tamaño, solo más oscuro: depende solo del color y casi no se nota el movimiento/);
@@ -29,7 +30,9 @@ describe('the Photo cards page of the manual shows the position dots', () => {
 
 const demos = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
 const tables = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'table' ? [block] : []));
-const texts = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+/** The rules of the page, each one without its idea. */
+const written = docs.rules.map(rule);
+const texts = (id: string) => said(docs.sections.find((one) => one.id === id)!.blocks).join('\n');
 
 describe('the Photo cards page of the manual shows the five sizes of the selling cards', () => {
 	it('goes from the grid to the large card, the horizontals, the dots and then when to use each, the price of the detail and the text limits', () => {
@@ -94,7 +97,7 @@ describe('the Photo cards page of the manual shows the five sizes of the selling
 			'Nunca la acción con texto en la destacada o en la grande: se amontona y agrupa la descripción en un bloque.',
 			'Nunca una descripción que pasa por encima de la acción: deja un espacio negativo extraño junto al botón.'
 		])
-			expect(docs.rules).toContain(rule);
+			expect(written).toContain(rule);
 	});
 });
 
@@ -115,12 +118,12 @@ describe('the Photo cards page of the manual shows the one mark over the photo',
 		const text = texts('marks');
 		expect(text).toMatch(/el tiempo que le queda y su descuento/);
 		expect(text).toMatch(/destacados, favoritos, temporada, nuevos/);
+		expect(docs.rules.join('\n')).toContain('<b>Una marca por tarjeta como máximo.</b>');
 		for (const rule of [
-			'Una marca por tarjeta como máximo.',
 			'Nunca el descuento en lugar del tiempo cuando hay los dos: nada avisaría que se acaba.',
 			'Nunca una pieza nueva ni colores fuera de los tokens para las marcas; nunca el descuento en verde, que ya dice «Hecho», ni el tiempo en añil, que se confunde con la acción.'
 		])
-			expect(docs.rules).toContain(rule);
+			expect(written).toContain(rule);
 	});
 
 	it('never marks the time in the accent in any example', () => {
@@ -141,7 +144,7 @@ describe('the Photo cards page of the manual shows the price of a detail', () =>
 	});
 
 	it('says how the price reads with and without its discount', () => {
-		const text = price!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = said(price!.blocks).join('\n');
 		expect(text).toMatch(/Sin descuento va solo/);
 		expect(text).toMatch(/el precio anterior tachado/);
 		expect(text).toMatch(/la etiqueta baja/);

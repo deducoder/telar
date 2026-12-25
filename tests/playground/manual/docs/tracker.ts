@@ -46,5 +46,14 @@ export const docs: Docs = {
 			]
 		},
 	],
-	rules: ["Pastilla de 64 sobre surface-raised, con línea y elevación 2, como la barra de resumen (06 Navigation). Relleno 0 12 0 20.", "Adentro, un renglón con el estado (15/20, 500) y el código (mono 15, muted, espaciado .12em); debajo, a 8, Steps compact (07 Feedback). Chevron simple a la derecha.", "Toda la pastilla es el toque y abre la pantalla del proceso. No lleva botones adentro.", "Listo: solo cambia el texto del estado; mismo color, sin icono, mismo tamaño y lugar.", "Dos o más en curso: un renglón con cuántos (\"2 en curso\") y debajo cuántos están listos, en small muted. Abre el historial.", "Con barra de resumen: la barra va abajo y el tracker encima, a 8. Son una sola zona; el contenido reserva las dos alturas + 24.", "Sale cuando el proceso termina (entregado o cancelado). Nunca sobre la pantalla del proceso ni bajo una hoja.", "Code display compact no lo sustituye: su QR sirve al cobrar, no mientras se recorre la página, y no dice cómo va el proceso."]
+	rules: [
+		"<b>De la familia del resumen.</b> Pastilla de 64 sobre surface-raised, con línea y elevación 2, como la barra de resumen (06 Navigation). Relleno 0 12 0 20.",
+		"<b>Estado, código y pasos.</b> Adentro, un renglón con el estado (15/20, 500) y el código (mono 15, muted, espaciado .12em); debajo, a 8, Steps compact (07 Feedback). Chevron simple a la derecha.",
+		"<b>Toda la pastilla es el toque.</b> Abre la pantalla del proceso. No lleva botones adentro.",
+		"<b>Al estar listo, igual.</b> Listo: solo cambia el texto del estado; mismo color, sin icono, mismo tamaño y lugar.",
+		"<b>Varios, en una sola.</b> Dos o más en curso: un renglón con cuántos (\"2 en curso\") y debajo cuántos están listos, en small muted. Abre el historial.",
+		"<b>Encima de la barra.</b> Con barra de resumen: la barra va abajo y el tracker encima, a 8. Son una sola zona; el contenido reserva las dos alturas + 24.",
+		"<b>Se va al terminar.</b> Sale cuando el proceso termina (entregado o cancelado). Nunca sobre la pantalla del proceso ni bajo una hoja.",
+		"<b>Otra pieza no la sustituye.</b> Code display compact no lo sustituye: su QR sirve al cobrar, no mientras se recorre la página, y no dice cómo va el proceso."
+	]
 };
