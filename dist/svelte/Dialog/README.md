@@ -98,9 +98,9 @@ Con ella se van `id`, `formaction` y `formmethod`, que eliminan desde una hoja t
 
 | Snippet | |
 |---|---|
-| `header` | la cabecera, siempre a la vista |
-| `children` | el contenido, lo único que se desplaza |
-| `footer` | el pie, siempre a la vista |
+| `header` | la cabecera, a la vista mientras el contenido se desplaza, salvo en una ventana baja |
+| `children` | el contenido, lo único que se desplaza, salvo en una ventana baja |
+| `footer` | el pie, a la vista mientras el contenido se desplaza, salvo en una ventana baja |
 
 ## Events
 
