@@ -90,7 +90,7 @@ describe('the bottom action in Buttons of the manual', () => {
 /** The drawn screens that have no bottom action, by page: a layer over its box, or a screen of its own at the width of the piece. */
 const LAYERS = {
 	buttons: ['decision-pair-in-a-sheet'],
-	sheets: ['1-medium', '2-expanded', '3-section']
+	sheets: ['medium', 'expanded', 'section']
 };
 const SCREENS = {
 	'tab-screen': ['tab-screen', 'tab-screen-summary', 'tab-screen-end', 'tab-screen-no-tabs']

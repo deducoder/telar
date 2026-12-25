@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renamedSections } from './manual/routes';
 import { describe, expect, it } from 'vitest';
 import { examplesOf } from './drawn';
 import { docs } from './manual/docs/sheets';
@@ -56,8 +57,19 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of [...said, ...examples.map(({ code }) => code)]) expect(one).not.toMatch(/SheetDelete|t-sheet-delete/);
 	});
 
+	it('names the states of a sheet without a number, one level under Sheet states, and leads there from the address each one had', () => {
+		const from = docs.sections.findIndex(({ id }) => id === 'sheet-states');
+		const states = docs.sections.slice(from + 1, from + 4);
+		expect(states.map(({ id, level, title }) => [id, level, title])).toEqual([['medium', 3, 'Medium'], ['expanded', 3, 'Expanded'], ['section', 3, 'Section']]);
+		expect(docs.sections[from].level).toBe(2);
+		const moved = renamedSections['components/sheets'];
+		for (const [old, now] of [['1-medium', 'medium'], ['2-expanded', 'expanded'], ['3-section', 'section']]) {
+			expect([moved[`#${old}`], moved[`#demo-${old}`]]).toEqual([`#${now}`, `#demo-${now}`]);
+		}
+	});
+
 	it('says in the states of a sheet that scrolling its content does not expand it, and when its height changes', () => {
-		const states = docs.sections.filter((section) => ['1-medium', '2-expanded'].includes(section.id)).flatMap((section) => section.blocks);
+		const states = docs.sections.filter((section) => ['medium', 'expanded'].includes(section.id)).flatMap((section) => section.blocks);
 		const text = saidIn(states).join('\n');
 		expect(text).toMatch(/Desplazar el contenido no la extiende/);
 		expect(text).toMatch(/jalar hacia arriba el indicador o la cabecera/);
