@@ -5,7 +5,7 @@ Agregar a lo que crece: «Agregar…» como terciaria chica con el «+», centra
 ## Import
 
 ```js
-import AddButton from "telar/components/AddButton.svelte";
+import AddButton from "@deducoder/telar/components/AddButton.svelte";
 ```
 
 ## Use

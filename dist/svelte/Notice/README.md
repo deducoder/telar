@@ -5,7 +5,7 @@ Aviso que la persona debe saber mientras siga así: su tono, su título y qué h
 ## Import
 
 ```js
-import Notice from "telar/components/Notice.svelte";
+import Notice from "@deducoder/telar/components/Notice.svelte";
 ```
 
 ## Use

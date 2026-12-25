@@ -5,7 +5,7 @@ El campo para elegir una sola hora: en un teléfono, con el reloj del dispositiv
 ## Import
 
 ```js
-import TimePicker from "telar/components/TimePicker.svelte";
+import TimePicker from "@deducoder/telar/components/TimePicker.svelte";
 ```
 
 ## Use

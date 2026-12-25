@@ -8,7 +8,7 @@ import { product } from './product';
 const command = fileURLToPath(new URL('./telar-check.js', import.meta.url));
 const run = (cwd: string, ...args: string[]) => spawnSync(process.execPath, [command, ...args], { cwd, encoding: 'utf8' });
 
-const OLD = "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n<Sheet action={x} />\n";
+const OLD = "<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n</script>\n<Sheet action={x} />\n";
 
 describe('the telar-check command', () => {
 	it('says there is nothing to change and ends without error', () => {

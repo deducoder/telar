@@ -145,7 +145,7 @@ describe('the import line of a page of components', () => {
 	}, 60000);
 
 	it.each([
-		['copies it with the old command and says "Copiado" when the browser does not give the clipboard', true, 'Copiado', "import OptionGroup from 'telar/components/OptionGroup.svelte';"],
+		['copies it with the old command and says "Copiado" when the browser does not give the clipboard', true, 'Copiado', "import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';"],
 		['does not say "Copiado" when nothing was copied', false, 'Copiar', '']
 	])('%s', async (_, old, says, text) => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });

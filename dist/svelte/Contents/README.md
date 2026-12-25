@@ -5,7 +5,7 @@ La lista de contenido de un sitio de documentación junto a su página (`t-conte
 ## Import
 
 ```js
-import Contents from "telar/components/Contents.svelte";
+import Contents from "@deducoder/telar/components/Contents.svelte";
 ```
 
 ## Use

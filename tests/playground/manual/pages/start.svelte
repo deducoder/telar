@@ -20,14 +20,14 @@
 </p>
 
 <h2>Install</h2>
-<p>Telar se instala por tag de Git, no por npm. Cada versión es un tag <code>vX.Y.Z</code> del repositorio <code>deducoder/telar</code>.</p>
+<p>Telar se instala desde npm, con el nombre <code>@deducoder/telar</code>.</p>
 <pre><code>{installCommand(pkg.version)}</code></pre>
 
 <h2>Use</h2>
 <p>Carga los dos archivos una vez, en este orden, porque <code>telar.css</code> usa las variables de <code>tokens.css</code>:</p>
-<pre><code>@import "telar/tokens.css";
-@import "telar/telar.css";</code></pre>
-<p>Los componentes se importan uno por uno, por ejemplo <code>import OptionGroup from 'telar/components/OptionGroup.svelte'</code>. Los fundamentos y los componentes están en el menú.</p>
+<pre><code>@import "@deducoder/telar/tokens.css";
+@import "@deducoder/telar/telar.css";</code></pre>
+<p>Los componentes se importan uno por uno, por ejemplo <code>import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte'</code>. Los fundamentos y los componentes están en el menú.</p>
 
 <style>
 	.lead {

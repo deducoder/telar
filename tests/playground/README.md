@@ -18,6 +18,7 @@ Para abrir el harness local en un teléfono de la misma red, corre `npm run play
 
 Lo que se prepara a mano una sola vez, antes del primer lanzamiento del workflow `Deploy`:
 
+- El secreto `NPM_TOKEN`, de la organización `deducoder` de npm, que usa el workflow `Publish` (ver "Publish" en [tests/guard/README.md](../guard/README.md)).
 - Los secretos `CLOUDFLARE_API_TOKEN` (un token propio de Telar, hecho con la plantilla Edit Cloudflare Workers y limitado a la cuenta y a la zona `deducoder.com`) y `CLOUDFLARE_ACCOUNT_ID` en el repositorio `deducoder/telar`.
 
 El sitio es el Worker `telar` de `wrangler.jsonc`: sirve como archivos estáticos la carpeta `playground-dist` y tiene `telar.deducoder.com` como dominio propio, así que Cloudflare crea el registro DNS y el certificado en el primer `wrangler deploy`.

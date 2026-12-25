@@ -7,7 +7,7 @@ Además acepta los atributos de `<button>`, menos `class`, `disabled`, `children
 ## Import
 
 ```js
-import CopyButton from "telar/components/CopyButton.svelte";
+import CopyButton from "@deducoder/telar/components/CopyButton.svelte";
 ```
 
 ## Use

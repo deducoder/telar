@@ -5,7 +5,7 @@ Panel de búsqueda que encuentra elementos, acciones y destinos al escribir, y s
 ## Import
 
 ```js
-import CommandPalette from "telar/components/CommandPalette.svelte";
+import CommandPalette from "@deducoder/telar/components/CommandPalette.svelte";
 ```
 
 ## Use

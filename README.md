@@ -18,10 +18,10 @@ Así, quien abre una pantalla por primera vez ya sabe dónde mirar y qué tocar.
 
 ## Install
 
-Telar todavía no está en el registro de npm: se instala desde GitHub, por tag de Git. Cada versión es un tag `vX.Y.Z` del repositorio `deducoder/telar`.
+Telar se instala desde npm, con el nombre `@deducoder/telar`:
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#v0.14.0"
+npm install @deducoder/telar
 ```
 
 Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
@@ -31,15 +31,15 @@ Los componentes necesitan Svelte 5 (`svelte` es peer dependency del producto).
 Carga los dos archivos una vez, en este orden, porque `telar.css` usa las variables de `tokens.css`:
 
 ```css
-@import "telar/tokens.css";
-@import "telar/telar.css";
+@import "@deducoder/telar/tokens.css";
+@import "@deducoder/telar/telar.css";
 ```
 
 Después importa cada componente y ponlo dentro de un elemento con la clase `telar`:
 
 ```svelte
 <script>
-  import Button from "telar/components/Button.svelte";
+  import Button from "@deducoder/telar/components/Button.svelte";
 </script>
 
 <main class="telar">
@@ -53,10 +53,10 @@ El color de acento, el par tipográfico y el modo claro u oscuro se eligen con t
 
 ## Upgrade
 
-Lee primero en [CHANGELOG.md](CHANGELOG.md) qué cambia. Después instala el tag de la versión nueva:
+Lee primero en [CHANGELOG.md](CHANGELOG.md) qué cambia. Después instala la versión nueva:
 
 ```sh
-npm install "git+ssh://git@github.com/deducoder/telar.git#vX.Y.Z"
+npm install @deducoder/telar@X.Y.Z
 ```
 
 Con la versión nueva ya instalada, revisa tus carpetas de código y de pruebas:

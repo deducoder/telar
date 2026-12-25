@@ -5,7 +5,7 @@ Enlace con el botón oficial de Google para agregar una tarjeta a Google Wallet.
 ## Import
 
 ```js
-import WalletButton from "telar/components/WalletButton.svelte";
+import WalletButton from "@deducoder/telar/components/WalletButton.svelte";
 ```
 
 ## Use

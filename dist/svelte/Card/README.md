@@ -7,7 +7,7 @@ El estado con relleno, al final de la cabecera de una tarjeta escrita a mano (`t
 ## Import
 
 ```js
-import Card from "telar/components/Card.svelte";
+import Card from "@deducoder/telar/components/Card.svelte";
 ```
 
 ## Use

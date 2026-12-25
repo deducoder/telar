@@ -56,5 +56,5 @@ export async function still(locator, { timeout, what }) {
 		} else last = box === null ? null : { ...box, frames: 1 };
 		await new Promise((resolve) => setTimeout(resolve, BETWEEN));
 	} while (Date.now() < until);
-	throw new Error(`telar/testing: ${what} did not come to rest in ${timeout} ms`);
+	throw new Error(`@deducoder/telar/testing: ${what} did not come to rest in ${timeout} ms`);
 }

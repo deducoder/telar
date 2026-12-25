@@ -5,7 +5,7 @@ Lista opcional al final de una hoja, que se pliega y dice en palabras lo elegido
 ## Import
 
 ```js
-import OptionalList from "telar/components/OptionalList.svelte";
+import OptionalList from "@deducoder/telar/components/OptionalList.svelte";
 ```
 
 ## Use

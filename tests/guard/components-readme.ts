@@ -58,7 +58,7 @@ export function formProblems(component: string, readme: string): string[] {
 		...(outside.some((text) => /^```/m.test(text)) ? [`${component}: it has code out of Import and Use`] : []),
 		...(/^###/m.test(readme) ? [`${component}: it has a heading under a section`] : []),
 		...(shown ? [] : [`${component}: it does not say how it is imported`]),
-		...(shown && shown.text !== `\`\`\`js\nimport ${component} from "telar/components/${component}.svelte";\n\`\`\`` ? [`${component}: its Import is not its public path`] : [])
+		...(shown && shown.text !== `\`\`\`js\nimport ${component} from "@deducoder/telar/components/${component}.svelte";\n\`\`\`` ? [`${component}: its Import is not its public path`] : [])
 	];
 }
 

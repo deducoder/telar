@@ -5,7 +5,7 @@ Identidad centrada de un negocio: foto redonda, nombre y una línea que lo descr
 ## Import
 
 ```js
-import Identity from "telar/components/Identity.svelte";
+import Identity from "@deducoder/telar/components/Identity.svelte";
 ```
 
 ## Use

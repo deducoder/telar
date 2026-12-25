@@ -5,7 +5,7 @@ Encabezado de la página pública, con el botón de idioma y, si lo hay, el de h
 ## Import
 
 ```js
-import PubHead from "telar/components/PubHead.svelte";
+import PubHead from "@deducoder/telar/components/PubHead.svelte";
 ```
 
 ## Use

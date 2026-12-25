@@ -5,7 +5,7 @@ Muestra un código con su QR, dibujado en el navegador, para leerlo o copiarlo. 
 ## Import
 
 ```js
-import CodeDisplay from "telar/components/CodeDisplay.svelte";
+import CodeDisplay from "@deducoder/telar/components/CodeDisplay.svelte";
 ```
 
 ## Use

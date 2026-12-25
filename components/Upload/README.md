@@ -5,7 +5,7 @@ Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 ## Import
 
 ```js
-import Upload from "telar/components/Upload.svelte";
+import Upload from "@deducoder/telar/components/Upload.svelte";
 ```
 
 ## Use

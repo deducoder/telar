@@ -1,7 +1,15 @@
 {
-	"name": "telar",
+	"name": "@deducoder/telar",
 	"version": "0.14.0",
-	"private": true,
+	"description": "Sistema de diseño: tokens, estilos y componentes de Svelte 5, en modo claro y oscuro.",
+	"homepage": "https://telar.deducoder.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/deducoder/telar.git"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
 	"license": "MIT",
 	"type": "module",
 	"files": [

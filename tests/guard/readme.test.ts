@@ -87,12 +87,12 @@ describe('README is the short page of the repository', () => {
 	});
 
 	it('shows a component inside an element with the class telar, imported by its public path', () => {
-		expect(section(readme, 'Use')).toMatch(/import Button from "telar\/components\/Button\.svelte";[\s\S]*class="telar"[\s\S]*<Button>/);
+		expect(section(readme, 'Use')).toMatch(/import Button from "@deducoder\/telar\/components\/Button\.svelte";[\s\S]*class="telar"[\s\S]*<Button>/);
 	});
 
-	it('says how to upgrade: read the changelog, install the new tag and run telar-check', () => {
+	it('says how to upgrade: read the changelog, install the new version and run telar-check', () => {
 		const upgrade = section(readme, 'Upgrade');
-		const steps = ['(CHANGELOG.md)', 'telar.git#vX.Y.Z', 'npx telar-check src tests'].map((step) => upgrade.indexOf(step));
+		const steps = ['(CHANGELOG.md)', 'npm install @deducoder/telar@X.Y.Z', 'npx telar-check src tests'].map((step) => upgrade.indexOf(step));
 		expect(steps).not.toContain(-1);
 		expect(steps).toEqual([...steps].sort((a, b) => a - b));
 	});
@@ -109,9 +109,9 @@ describe('README says how a product installs and uses Telar', () => {
 	const usage = section(readme, 'Use');
 	const attributes = section(readFileSync(join(root, 'tokens/README.md'), 'utf8'), 'Accent, type pair and mode');
 
-	it('installs by Git tag, with the tag that is current', () => {
-		expect(install).toMatch(/git\+ssh:\/\/git@github\.com\/deducoder\/telar\.git#v\d+\.\d+\.\d+/);
-		expect(install).toContain('telar.git#v0.14.0');
+	it('installs from npm by the name of the package, and not by a Git tag', () => {
+		expect(install).toContain('npm install @deducoder/telar\n');
+		expect(readme).not.toMatch(/git\+ssh|tag de Git/);
 	});
 
 	it('asks for no key: no README of the repository or of a folder speaks of a deploy key or an SSH key', () => {
@@ -119,8 +119,8 @@ describe('README says how a product installs and uses Telar', () => {
 	});
 
 	it('says how to load tokens.css, telar.css and the fonts of the pairs in use', () => {
-		expect(usage).toMatch(/telar\/tokens\.css/);
-		expect(usage).toMatch(/telar\/telar\.css/);
+		expect(usage).toMatch(/@deducoder\/telar\/tokens\.css/);
+		expect(usage).toMatch(/@deducoder\/telar\/telar\.css/);
 		expect(usage).toMatch(/fuentes de los pares que usa/i);
 		expect(usage).toMatch(/solo nombra las familias/i);
 	});
@@ -153,7 +153,7 @@ describe('The README of Theme says how to set the mode before the first paint', 
 	const usage = section(readme, 'Use');
 
 	it('says how to include theme-boot.js in the head, before the style sheets', () => {
-		expect(usage).toMatch(/telar\/theme-boot\.js/);
+		expect(usage).toMatch(/@deducoder\/telar\/theme-boot\.js/);
 		expect(usage).toMatch(/<script [^>]*data-storage-key="/);
 		expect(usage).toMatch(/<head>[\s\S]*theme-boot[\s\S]*<link/);
 	});
@@ -168,8 +168,8 @@ describe('The README of Theme says how to set the mode before the first paint', 
 describe('Each README names the files of the package where they are', () => {
 	const readme = [...readmes(root), 'components/Theme/README.md'].map((path) => readFileSync(join(root, path), 'utf8')).join('\n');
 
-	it('has every file it tells a product to copy from node_modules/telar', () => {
-		const paths = [...readme.matchAll(/node_modules\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
+	it('has every file it tells a product to copy from node_modules/@deducoder/telar', () => {
+		const paths = [...readme.matchAll(/node_modules\/@deducoder\/telar\/([\w./-]+\w)/g)].map((found) => found[1]);
 		expect(paths.length).toBeGreaterThanOrEqual(2);
 		expect(paths.filter((path) => !existsSync(join(root, path)))).toEqual([]);
 	});
@@ -192,7 +192,7 @@ describe('Each README names only what the repository has', () => {
 			// What a product installs is not of the repository
 			mkdirSync(join(dir, 'node_modules'));
 			writeFileSync(join(dir, 'check/README.md'), '## One heading\n');
-			writeFileSync(join(dir, 'README.md'), '`node_modules/telar/gone.js` [a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
+			writeFileSync(join(dir, 'README.md'), '`node_modules/@deducoder/telar/gone.js` [a](check/README.md#one-heading) [b](check/README.md#other) [c](gone.md) [d](https://github.com/deducoder/telar/blob/develop/gone.md) [e](https://example.com/gone.md)\n`check/README.md` `check/gone.js` `check/<Nombre>.js` `telar/check/gone.js` `npm test`\n');
 			expect(brokenLinks(dir, ['README.md'])).toEqual(['README.md: check/README.md#other', 'README.md: gone.md', 'README.md: https://github.com/deducoder/telar/blob/develop/gone.md']);
 			expect(missingPaths(dir, ['README.md'])).toEqual(['README.md: check/gone.js']);
 		} finally {
@@ -710,20 +710,20 @@ describe('The README of check says how a product checks its code before it upgra
 	});
 });
 
-describe('The README of testing says how a product tests its screens with telar/testing', () => {
+describe('The README of testing says how a product tests its screens with @deducoder/telar/testing', () => {
 	const text = () => section(readFileSync(join(root, 'testing/README.md'), 'utf8'), 'Test your product');
 
 	it('says what a product tests and what it leaves to Telar', () => {
 		for (const one of ['su lógica', 'sus textos', 'una prueba de humo por pantalla', 'colores', 'medidas', 'movimiento']) expect(text(), one).toContain(one);
 	});
 
-	it('counts telar/testing among what the package publishes', () => {
+	it('counts @deducoder/telar/testing among what the package publishes', () => {
 		const readme = readFileSync(join(root, 'check/README.md'), 'utf8');
-		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/siete entradas.*`telar\/page-change.js`.*`telar\/testing`/);
+		expect(readme.split('\n').find((line) => line.startsWith('El paquete publica solo'))).toMatch(/siete entradas.*`@deducoder\/telar\/page-change.js`.*`@deducoder\/telar\/testing`/);
 	});
 
 	it('shows the import and names every helper', () => {
-		expect(text()).toContain("from 'telar/testing'");
+		expect(text()).toContain("from '@deducoder/telar/testing'");
 		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });

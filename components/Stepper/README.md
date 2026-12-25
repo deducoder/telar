@@ -5,7 +5,7 @@ Control para subir o bajar un número, en sus variantes normal, chica y de campo
 ## Import
 
 ```js
-import Stepper from "telar/components/Stepper.svelte";
+import Stepper from "@deducoder/telar/components/Stepper.svelte";
 ```
 
 ## Use

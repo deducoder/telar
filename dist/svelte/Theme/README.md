@@ -7,7 +7,7 @@ Además acepta los atributos de `<div>`, menos `class`, `children`.
 ## Import
 
 ```js
-import Theme from "telar/components/Theme.svelte";
+import Theme from "@deducoder/telar/components/Theme.svelte";
 ```
 
 ## Use
@@ -16,9 +16,9 @@ Texto del producto: `storageKey`.
 
 Sin elección no pone `data-theme`: el modo lo deciden el ancestro más cercano que lo tenga o, si ninguno, `prefers-color-scheme`. Los demás atributos, como `data-accent` y `data-type`, pasan a la raíz.
 
-Para que el cambio de modo no sea un salto, el producto lo hace dentro de `changeTheme` (se importa junto con `Theme`: `import Theme, { changeTheme } from "telar/components/Theme.svelte"`): `changeTheme(() => { choice = "dark"; flushSync(); }, button)`. La página de antes se desvanece sobre la nueva en 90 ms con `--ease-in`, el mismo fundido del cambio de pestaña, sin una duración nueva; `button` (opcional) es el botón que cambia de modo, y su ícono se encoge y se desvanece al irse mientras el nuevo crece en su lugar, como los íconos de la píldora de acciones. `apply` debe dejar la página ya dibujada en el modo nuevo (en Svelte, con `flushSync`). Sin transiciones de vista, o con movimiento reducido, llama a `apply` y el modo cambia al instante, y la elección se guarda como siempre.
+Para que el cambio de modo no sea un salto, el producto lo hace dentro de `changeTheme` (se importa junto con `Theme`: `import Theme, { changeTheme } from "@deducoder/telar/components/Theme.svelte"`): `changeTheme(() => { choice = "dark"; flushSync(); }, button)`. La página de antes se desvanece sobre la nueva en 90 ms con `--ease-in`, el mismo fundido del cambio de pestaña, sin una duración nueva; `button` (opcional) es el botón que cambia de modo, y su ícono se encoge y se desvanece al irse mientras el nuevo crece en su lugar, como los íconos de la píldora de acciones. `apply` debe dejar la página ya dibujada en el modo nuevo (en Svelte, con `flushSync`). Sin transiciones de vista, o con movimiento reducido, llama a `apply` y el modo cambia al instante, y la elección se guarda como siempre.
 
-`Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
+`Theme` guarda la elección en `localStorage`, pero el producto no la conoce hasta que carga Svelte, y hasta entonces se vería el modo del sistema. `@deducoder/telar/theme-boot.js` es un script común, sin dependencias, que la lee antes del primer pintado: si el valor guardado es claro u oscuro, pone ese `data-theme` en `<html>`; con cualquier otro valor, sin valor o sin `localStorage`, no pone nada y no lanza error. Va en el `<head>`, antes de las hojas de estilo, y su `data-storage-key` debe ser la misma `storageKey` que se le pasa a `Theme`:
 
 ```html
 <head>
@@ -27,7 +27,7 @@ Para que el cambio de modo no sea un salto, el producto lo hace dentro de `chang
 </head>
 ```
 
-Cópialo desde `node_modules/telar/dist/svelte/shared/theme-boot.js` al servir tu producto, o impórtalo con `telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
+Cópialo desde `node_modules/@deducoder/telar/dist/svelte/shared/theme-boot.js` al servir tu producto, o impórtalo con `@deducoder/telar/theme-boot.js` desde tu empaquetador, y sírvelo como archivo propio, no dentro del paquete JavaScript, para que corra sin esperar a nada.
 
 ## Props
 

@@ -5,7 +5,7 @@ Tarjeta de resumen de algo que la persona tiene funcionando: su nombre, su estad
 ## Import
 
 ```js
-import OverviewCard from "telar/components/OverviewCard.svelte";
+import OverviewCard from "@deducoder/telar/components/OverviewCard.svelte";
 ```
 
 ## Use

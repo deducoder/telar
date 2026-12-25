@@ -5,7 +5,7 @@ Lista ancha de escritorio en filas alineadas en columnas, donde cada fila es un 
 ## Import
 
 ```js
-import WideRows from "telar/components/WideRows.svelte";
+import WideRows from "@deducoder/telar/components/WideRows.svelte";
 ```
 
 ## Use

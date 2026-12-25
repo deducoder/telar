@@ -5,7 +5,7 @@ Tarjeta de recompensa sin código: una caja con su título, su línea de avance 
 ## Import
 
 ```js
-import StampCard from "telar/components/StampCard.svelte";
+import StampCard from "@deducoder/telar/components/StampCard.svelte";
 ```
 
 ## Use

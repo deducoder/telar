@@ -7,7 +7,7 @@ El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe; si no
 ## Import
 
 ```js
-import DatePicker from "telar/components/DatePicker.svelte";
+import DatePicker from "@deducoder/telar/components/DatePicker.svelte";
 ```
 
 ## Use

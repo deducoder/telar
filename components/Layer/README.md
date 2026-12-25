@@ -13,7 +13,7 @@ Un arrastre de un dedo solo mueve lo que se desplaza dentro de una capa abierta 
 ## Import
 
 ```js
-import Layer from "telar/components/Layer.svelte";
+import Layer from "@deducoder/telar/components/Layer.svelte";
 ```
 
 ## Use

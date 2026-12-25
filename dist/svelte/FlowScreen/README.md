@@ -5,7 +5,7 @@ Pantalla de un flujo (acceso, pasos) en tres zonas fijas, para que el título y 
 ## Import
 
 ```js
-import FlowScreen from "telar/components/FlowScreen.svelte";
+import FlowScreen from "@deducoder/telar/components/FlowScreen.svelte";
 ```
 
 ## Use

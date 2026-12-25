@@ -5,7 +5,7 @@ Lista de filas que abren su detalle y que también se ordenan.
 ## Import
 
 ```js
-import SortableLinks from "telar/components/SortableLinks.svelte";
+import SortableLinks from "@deducoder/telar/components/SortableLinks.svelte";
 ```
 
 ## Use

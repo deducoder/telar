@@ -5,7 +5,7 @@ Selector de enlaces con su indicador incluido, para cambiar entre páginas.
 ## Import
 
 ```js
-import LinkSelector from "telar/components/LinkSelector.svelte";
+import LinkSelector from "@deducoder/telar/components/LinkSelector.svelte";
 ```
 
 ## Use

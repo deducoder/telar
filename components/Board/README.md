@@ -5,7 +5,7 @@ Tablero de escritorio en columnas de tarjetas. Cuando no caben, muestra una colu
 ## Import
 
 ```js
-import Board from "telar/components/Board.svelte";
+import Board from "@deducoder/telar/components/Board.svelte";
 ```
 
 ## Use

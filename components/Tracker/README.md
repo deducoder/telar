@@ -5,7 +5,7 @@ Pastilla para seguir desde otra pantalla un proceso en curso, o varios. Deprecad
 ## Import
 
 ```js
-import Tracker from "telar/components/Tracker.svelte";
+import Tracker from "@deducoder/telar/components/Tracker.svelte";
 ```
 
 ## Use

@@ -4,6 +4,7 @@
 	"t-iconbtn--solid": { "replacedBy": "t-iconbtn--primary t-iconbtn--large", "removedIn": "0.11.0" },
 	"t-group > t-field": { "replacedBy": "the field loose or in a card (t-card)", "removedIn": "0.11.0" },
 	"RangeField": { "changed": "0.11.0" },
+	"@deducoder/telar": { "changed": "unreleased" },
 	"FlowScreen": { "changed": "0.11.0" },
 	"Dialog.cancelLabel": { "retyped": true },
 	"RangeField.type": { "retyped": true },

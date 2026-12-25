@@ -31,7 +31,8 @@ Validator: `npm test`
 
 ## Release
 
-- Version: `version` in `package.json` and `package-lock.json`, the install tag in `README.md`, the checks of `tests/guard/layout.test.ts` and `tests/guard/readme.test.ts`, and the heading `## Unreleased` of `CHANGELOG.md`.
+- Version: `version` in `package.json` and `package-lock.json`, the checks of `tests/guard/layout.test.ts` and `tests/guard/readme.test.ts`, and the heading `## Unreleased` of `CHANGELOG.md`.
 - Bump: `chore(package): bump telar to vX.Y.Z`.
 - Tag: `vX.Y.Z`.
 - Deploy: `.github/workflows/deploy.yml`, on push to main.
+- Publish: `.github/workflows/publish.yml`, on push of the tag.

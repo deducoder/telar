@@ -7,7 +7,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class`.
 ## Import
 
 ```js
-import PasswordField from "telar/components/PasswordField.svelte";
+import PasswordField from "@deducoder/telar/components/PasswordField.svelte";
 ```
 
 ## Use

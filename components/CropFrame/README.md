@@ -5,7 +5,7 @@ Marco para encuadrar una imagen dentro del círculo en que se va a mostrar: la p
 ## Import
 
 ```js
-import CropFrame from "telar/components/CropFrame.svelte";
+import CropFrame from "@deducoder/telar/components/CropFrame.svelte";
 ```
 
 ## Use

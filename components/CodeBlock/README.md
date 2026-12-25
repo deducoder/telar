@@ -5,7 +5,7 @@ Bloque de código de un ejemplo, con pestañas de Svelte y HTML, números de lí
 ## Import
 
 ```js
-import CodeBlock from "telar/components/CodeBlock.svelte";
+import CodeBlock from "@deducoder/telar/components/CodeBlock.svelte";
 ```
 
 ## Use

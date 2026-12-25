@@ -5,7 +5,7 @@ Aviso breve que confirma lo que la persona acaba de hacer y se va solo a los 4 s
 ## Import
 
 ```js
-import Toast from "telar/components/Toast.svelte";
+import Toast from "@deducoder/telar/components/Toast.svelte";
 ```
 
 ## Use

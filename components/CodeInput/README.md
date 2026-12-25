@@ -5,7 +5,7 @@ Campo para un código corto, dibujado como cajas sobre un solo input.
 ## Import
 
 ```js
-import CodeInput from "telar/components/CodeInput.svelte";
+import CodeInput from "@deducoder/telar/components/CodeInput.svelte";
 ```
 
 ## Use

@@ -5,7 +5,7 @@ Selección de una opción: con seis o menos, filas de un grupo con el círculo a
 ## Import
 
 ```js
-import OneChoice from "telar/components/OneChoice.svelte";
+import OneChoice from "@deducoder/telar/components/OneChoice.svelte";
 ```
 
 ## Use

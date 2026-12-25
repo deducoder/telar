@@ -5,7 +5,7 @@ El campo para pedir un periodo: un inicio y un final en dos cajas, con su nombre
 ## Import
 
 ```js
-import RangeField from "telar/components/RangeField.svelte";
+import RangeField from "@deducoder/telar/components/RangeField.svelte";
 ```
 
 ## Use

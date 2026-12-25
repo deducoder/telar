@@ -9,7 +9,7 @@ Si le pasas un manejador de puntero o de foco (`onpointerenter`, `onpointerleave
 ## Import
 
 ```js
-import Tooltip from "telar/components/Tooltip.svelte";
+import Tooltip from "@deducoder/telar/components/Tooltip.svelte";
 ```
 
 ## Use

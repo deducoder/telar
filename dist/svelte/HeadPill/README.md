@@ -5,7 +5,7 @@ Los botones de ícono de la cabecera de una página, dos o más, juntos en la pa
 ## Import
 
 ```js
-import HeadPill from "telar/components/HeadPill.svelte";
+import HeadPill from "@deducoder/telar/components/HeadPill.svelte";
 ```
 
 ## Use

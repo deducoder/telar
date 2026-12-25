@@ -4,7 +4,7 @@ import { tabBar } from './index.js';
 
 afterAll(closeHarness);
 
-describe('the tab bar helper of telar/testing', () => {
+describe('the tab bar helper of @deducoder/telar/testing', () => {
 	for (const width of [360, 800]) {
 		it(`says which tab is the current one and goes to another by its name, ${width} px wide`, async () => {
 			const page = await openFixture('TabBarHelperFixture', { width });

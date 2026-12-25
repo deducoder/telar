@@ -5,7 +5,7 @@ Lista que se ordena arrastrando una fila por su asa o con el teclado.
 ## Import
 
 ```js
-import Sortable from "telar/components/Sortable.svelte";
+import Sortable from "@deducoder/telar/components/Sortable.svelte";
 ```
 
 ## Use

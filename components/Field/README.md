@@ -9,7 +9,7 @@ Si le pasas `oninputcapture`, corren los dos: primero el de la pieza y luego el 
 ## Import
 
 ```js
-import Field from "telar/components/Field.svelte";
+import Field from "@deducoder/telar/components/Field.svelte";
 ```
 
 ## Use

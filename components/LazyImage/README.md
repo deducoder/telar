@@ -9,7 +9,7 @@ Si le pasas `onload` u `onerror`, corren los dos: primero el de la pieza y luego
 ## Import
 
 ```js
-import LazyImage from "telar/components/LazyImage.svelte";
+import LazyImage from "@deducoder/telar/components/LazyImage.svelte";
 ```
 
 ## Use

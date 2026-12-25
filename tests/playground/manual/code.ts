@@ -4,7 +4,7 @@ export interface Example {
 	file: string;
 	/** What it is, in words: `Componente OptionGroup` or `Solo clases`. */
 	kind: string;
-	/** The Svelte of the example: its imports from `telar/components/…`, what it declares, and its markup. */
+	/** The Svelte of the example: its imports from `@deducoder/telar/components/…`, what it declares, and its markup. */
 	svelte: string;
 	/** Whether the Svelte is more than markup (it has a script), so the HTML it draws is another version of it and not the same text. */
 	scripted: boolean;
@@ -75,7 +75,7 @@ function build(source: string, body: string, file: string): Example {
 		}
 	}
 	const kept = all.filter((one) => used.has(one.text));
-	const imports = kept.filter((one) => one.import).map((one) => `import ${one.import!.name} from 'telar/components/${/([A-Za-z]+\.svelte)$/.exec(one.import!.from)![1]}';`);
+	const imports = kept.filter((one) => one.import).map((one) => `import ${one.import!.name} from '@deducoder/telar/components/${/([A-Za-z]+\.svelte)$/.exec(one.import!.from)![1]}';`);
 	const code = kept.filter((one) => !one.import).map((one) => dedent(one.text));
 	const lines = [...imports, ...(imports.length && code.length ? [''] : []), ...code.flatMap((text) => text.split('\n'))];
 	const typed = /\$state<|\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null)\b/.test(code.join('\n'));

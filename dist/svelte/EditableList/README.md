@@ -5,7 +5,7 @@ Lista de filas de campos que se agregan, se quitan y se ordenan: un nombre y, si
 ## Import
 
 ```js
-import EditableList from "telar/components/EditableList.svelte";
+import EditableList from "@deducoder/telar/components/EditableList.svelte";
 ```
 
 ## Use

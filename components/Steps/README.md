@@ -5,7 +5,7 @@ Los pasos de un proceso que avanza solo, cada uno con el símbolo y el tono de s
 ## Import
 
 ```js
-import Steps from "telar/components/Steps.svelte";
+import Steps from "@deducoder/telar/components/Steps.svelte";
 ```
 
 ## Use

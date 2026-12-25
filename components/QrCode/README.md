@@ -5,7 +5,7 @@ Un texto o un enlace como un QR, para escanearlo con cualquier cámara. Solo dib
 ## Import
 
 ```js
-import QrCode from "telar/components/QrCode.svelte";
+import QrCode from "@deducoder/telar/components/QrCode.svelte";
 ```
 
 ## Use

@@ -7,7 +7,7 @@ Además acepta los atributos de `<button>`, menos `class`, `type`, `aria-label`,
 ## Import
 
 ```js
-import Grip from "telar/components/Grip.svelte";
+import Grip from "@deducoder/telar/components/Grip.svelte";
 ```
 
 ## Use

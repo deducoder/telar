@@ -5,7 +5,7 @@ Cuánto hay de un total, como el espacio que se ha usado. No termina: lleno es u
 ## Import
 
 ```js
-import Meter from "telar/components/Meter.svelte";
+import Meter from "@deducoder/telar/components/Meter.svelte";
 ```
 
 ## Use

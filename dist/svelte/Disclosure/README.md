@@ -5,7 +5,7 @@ Sección que se pliega y se abre desde su título, con un conteo o un resumen a 
 ## Import
 
 ```js
-import Disclosure from "telar/components/Disclosure.svelte";
+import Disclosure from "@deducoder/telar/components/Disclosure.svelte";
 ```
 
 ## Use

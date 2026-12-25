@@ -5,7 +5,7 @@ Los nombres de una lista editable en un segundo idioma: un campo por fila de la 
 ## Import
 
 ```js
-import SecondLanguageList from "telar/components/SecondLanguageList.svelte";
+import SecondLanguageList from "@deducoder/telar/components/SecondLanguageList.svelte";
 ```
 
 ## Use

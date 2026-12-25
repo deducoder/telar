@@ -25,7 +25,7 @@ await page.locator('.t-sheet-head button[type="submit"]').click();
 await expect(page.locator('.t-sheet')).toHaveCount(0);
 await expect(page.locator('.t-tabbar a[aria-current="page"]')).toHaveText('Inicio');`;
 
-	const after = `import { sheet, tabBar } from 'telar/testing';
+	const after = `import { sheet, tabBar } from '@deducoder/telar/testing';
 
 await page.getByRole('button', { name: 'Editar' }).click();
 const edit = sheet(page, 'Editar');
@@ -35,7 +35,7 @@ await edit.closed();
 const tabs = tabBar(page, 'Secciones');
 expect(await tabs.current()).toBe('Inicio');`;
 
-	// What a test reads of a piece and the helper that says it; the test of this page fails when a helper of `telar/testing` has no row
+	// What a test reads of a piece and the helper that says it; the test of this page fails when a helper of `@deducoder/telar/testing` has no row
 	const moves = [
 		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, su check y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
 		['toast', 'El toast: que se ve, su texto, su acción y que se fue.', 'toast(page).shown(), text(), action(), gone()'],
@@ -72,7 +72,7 @@ expect(await tabs.current()).toBe('Inicio');`;
 
 	<section data-moves>
 		<h2>Internal pieces in tests</h2>
-		<p>Una prueba que lee el interior de una pieza de Telar se rompe cuando esa pieza cambia por dentro. <code>telar/testing</code> trae ayudas de Playwright que encuentran la pieza por su nombre accesible y esperan a que deje de moverse, así que sobran las esperas fijas. Cómo se usan está en <a class="t-link" href="?doc=foundations/testing">Testing</a>.</p>
+		<p>Una prueba que lee el interior de una pieza de Telar se rompe cuando esa pieza cambia por dentro. <code>@deducoder/telar/testing</code> trae ayudas de Playwright que encuentran la pieza por su nombre accesible y esperan a que deje de moverse, así que sobran las esperas fijas. Cómo se usan está en <a class="t-link" href="?doc=foundations/testing">Testing</a>.</p>
 		<p>Antes, la prueba lee las clases de la pieza y espera un tiempo fijo:</p>
 		<pre><code>{before}</code></pre>
 		<p>Después, pregunta lo mismo a la ayuda de cada pieza:</p>

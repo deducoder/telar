@@ -12,7 +12,7 @@ const lines = async (dir: string, path = dir) => {
 	expect(unreadable).toEqual([]);
 	return uses.map((use) => `${use.file.slice(dir.length + 1)}:${use.line} ${use.name}`);
 };
-const IMPORT = "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n</script>\n";
+const IMPORT = "<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n</script>\n";
 
 describe('telar-check never calls clean what it did not read', () => {
 	it('reads a route or a folder of the code called build or dist, and skips only what a package builds', async () => {
@@ -57,7 +57,7 @@ describe('telar-check never calls clean what it did not read', () => {
 	it('reads a file that names a style tag in a comment or in a string', async () => {
 		const dir = product({
 			'a.svelte': `${IMPORT}<!-- see <style> below -->\n<Sheet action={x} />\n<style>\n.a { }\n</style>\n`,
-			'b.svelte': "<script>\n\timport Sheet from 'telar/components/Sheet.svelte';\n\tconst css = '<style>';\n</script>\n<Sheet action={css} />\n<style>.a{}</style>\n"
+			'b.svelte': "<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n\tconst css = '<style>';\n</script>\n<Sheet action={css} />\n<style>.a{}</style>\n"
 		});
 		expect(await lines(dir)).toEqual(['a.svelte:5 Sheet.action', 'b.svelte:5 Sheet.action']);
 	});

@@ -5,7 +5,7 @@ El lugar que deja una fila, una tarjeta o una línea de un pedido quitada: su mi
 ## Import
 
 ```js
-import RemovedPlace from "telar/components/RemovedPlace.svelte";
+import RemovedPlace from "@deducoder/telar/components/RemovedPlace.svelte";
 ```
 
 ## Use

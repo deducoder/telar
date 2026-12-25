@@ -5,7 +5,7 @@ Una superficie que se abre encima de la página, con tres zonas libres: cabecera
 ## Import
 
 ```js
-import Dialog from "telar/components/Dialog.svelte";
+import Dialog from "@deducoder/telar/components/Dialog.svelte";
 ```
 
 ## Use

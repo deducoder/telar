@@ -5,7 +5,7 @@ Unas cuantas cifras, cada una con su nombre, acomodadas por el ancho de su lugar
 ## Import
 
 ```js
-import Figures from "telar/components/Figures.svelte";
+import Figures from "@deducoder/telar/components/Figures.svelte";
 ```
 
 ## Use

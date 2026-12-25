@@ -364,6 +364,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
+- `@deducoder/telar`: es el nombre de Telar, que ahora se instala desde npm.
+  - Antes: se instalaba por tag de Git y se importaba como `telar/…`.
+  - Después: `npm install @deducoder/telar`, y se importa como `@deducoder/telar/…`: componentes, `telar.css`, `tokens.css`, `testing` y los demás archivos.
+  - Revisa: quita `telar` de tu `package.json`, instala `@deducoder/telar` y cambia `telar/` por `@deducoder/telar/` en tus imports. Si prefieres no tocarlos todavía, instala `telar@npm:@deducoder/telar`. `telar-check` lee los dos nombres.
 - `CodeInput`: su nombre (`label`) se dibuja sobre las cajas.
   - Antes: `label` solo lo oía un lector de pantalla, y el producto escribía la etiqueta en un `t-field`.
   - Después: `CodeInput` dibuja su `t-field` con la etiqueta, la ayuda y la respuesta.

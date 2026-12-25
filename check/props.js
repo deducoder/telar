@@ -1,7 +1,9 @@
 // The props a product passes to the components of Telar, read from its Svelte with the compiler it already has. A prop that
 // travels in `{...props}`, or through a component of its own that wraps the one of Telar, is not seen.
 
-const PACKAGE = /^telar\/components\/(\w+)\.svelte$/;
+/** The name of the package as an import writes it: the one of npm, and `telar`, the one it had by tag of Git, which an alias can keep. */
+export const PACKAGE = '(?:@deducoder/)?telar';
+const COMPONENT = new RegExp(`^${PACKAGE}/components/(\\w+)\\.svelte$`);
 
 function walk(node, visit) {
 	if (Array.isArray(node)) for (const one of node) walk(one, visit);
@@ -27,7 +29,7 @@ export async function readSvelte(source) {
 	const imported = new Map();
 	walk([ast.module, ast.instance], (node) => {
 		if (node.type !== 'ImportDeclaration') return;
-		const component = PACKAGE.exec(node.source.value)?.[1];
+		const component = COMPONENT.exec(node.source.value)?.[1];
 		const local = node.specifiers.find((one) => one.type === 'ImportDefaultSpecifier')?.local.name;
 		if (component && local) imported.set(local, component);
 	});
