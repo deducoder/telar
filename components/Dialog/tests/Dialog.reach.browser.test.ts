@@ -239,4 +239,23 @@ describe('the content of a Dialog that scrolls', () => {
 			await page.close();
 		}
 	});
+
+	it('becomes a stop and stops being one without an error in the page', async () => {
+		const page = await opened('DialogReachFixture', { field: 'none' });
+		const errors: string[] = [];
+		page.raw.on('pageerror', (error) => errors.push(error.message));
+		try {
+			await page.raw.evaluate(() => document.getElementById('more')!.click());
+			await expect.poll(() => stop(page)).toBe('0');
+			await page.raw.setViewportSize({ width: 1280, height: 4000 });
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			await expect.poll(() => stop(page)).toBeNull();
+			await page.raw.setViewportSize({ width: 1280, height: 600 });
+			await expect.poll(() => stop(page)).toBe('0');
+			await page.raw.waitForTimeout(200);
+			expect(errors).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
 });

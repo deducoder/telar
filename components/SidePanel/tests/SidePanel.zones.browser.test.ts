@@ -124,6 +124,24 @@ describe('the content of a SidePanel that scrolls', () => {
 			await field.close();
 		}
 	});
+
+	it('becomes a stop and stops being one without an error in the page', async () => {
+		const page = await detail();
+		const errors: string[] = [];
+		page.raw.on('pageerror', (error) => errors.push(error.message));
+		try {
+			await page.raw.click('#more');
+			await expect.poll(() => stop(page)).toBe('0');
+			await page.raw.setViewportSize({ width: 1440, height: 4000 });
+			await expect.poll(() => stop(page)).toBeNull();
+			await page.raw.setViewportSize({ width: 1440, height: 800 });
+			await expect.poll(() => stop(page)).toBe('0');
+			await page.raw.waitForTimeout(200);
+			expect(errors).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('the width of a SidePanel with zones', () => {
