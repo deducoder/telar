@@ -11,7 +11,10 @@
 			'Section',
 			'Switches only',
 			'Delete at the end',
-			'Delete disabled with its reason'
+			'Delete disabled with its reason',
+			'Task',
+			'Long task',
+			'List of actions'
 		],
 		checks: {
 			'Half sheet': '.t-sheet',
@@ -22,7 +25,10 @@
 			'Section': '.t-sheet-head > .t-iconbtn--primary[aria-label="Listo"]',
 			'Switches only': '.t-sheet .t-switch',
 			'Delete at the end': '.t-sheet .body > :last-child > .t-btn--text.t-btn--danger.t-btn--block',
-			'Delete disabled with its reason': '.t-sheet .body > :last-child > .t-btn-reason > .t-btn--danger:disabled[aria-describedby] + .t-help'
+			'Delete disabled with its reason': '.t-sheet .body > :last-child > .t-btn-reason > .t-btn--danger:disabled[aria-describedby] + .t-help',
+			'Task': '.t-sheet > .t-sheet-header ~ .t-sheet-foot .t-btn--primary',
+			'Long task': '.t-sheet > .t-sheet-header ~ .t-sheet-foot .t-btn--primary',
+			'List of actions': '.t-sheet > .t-sheet-header ~ .t-sheet-foot .t-btn--danger'
 		},
 		opens: {
 			'Half sheet': 'button',
@@ -33,7 +39,10 @@
 			'Section': 'button',
 			'Switches only': 'button',
 			'Delete at the end': 'button',
-			'Delete disabled with its reason': 'button'
+			'Delete disabled with its reason': 'button',
+			'Task': 'button',
+			'Long task': 'button',
+			'List of actions': 'button'
 		}
 	};
 </script>
@@ -41,7 +50,10 @@
 <script lang="ts">
 	import State from '../State.svelte';
 	import Button from '../../../components/Button/Button.svelte';
+	import Field from '../../../components/Field/Field.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import Actions from '../manual/docs/sheets/sheet-actions.svelte';
+	import Task from '../manual/docs/sheets/sheet-task.svelte';
 	let s1 = $state(false);
 	let s2 = $state(false);
 	let s3 = $state(false);
@@ -51,6 +63,7 @@
 	let s7 = $state(false);
 	let s8 = $state(false);
 	let s9 = $state(false);
+	let s10 = $state(false);
 	let saving = $state(false);
 	let on = $state(true);
 
@@ -73,3 +86,12 @@
 <State name="Switches only"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s7 = true)}>Abrir hoja</button><Sheet bind:open={s7} title="Ajustes" subtitle="Elemento uno" closeLabel="Cerrar"><div class="t-group"><label class="t-line"><span>Recibir solicitudes<small>Si las pausas, nadie puede enviar nuevas.</small></span><input class="t-switch" type="checkbox" role="switch" bind:checked={on} /></label></div><span class="t-help">Los cambios se aplican al tocar.</span></Sheet></State>
 <State name="Delete at the end"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s8 = true)}>Abrir hoja</button><Sheet bind:open={s8} title="Editar sección" closeLabel="Cerrar"><div class="t-group"><label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label></div><div style="display:flex;flex-direction:column;align-items:center;padding-top:8px"><Button block variant="text" danger>Eliminar sección</Button></div></Sheet></State>
 <State name="Delete disabled with its reason"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s9 = true)}>Abrir hoja</button><Sheet bind:open={s9} title="Editar sección" closeLabel="Cerrar"><div class="t-group"><label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label></div><div style="display:flex;flex-direction:column;align-items:center;padding-top:8px"><Button block variant="text" danger disabled disabledReason="Tiene 3 elementos. Muévelos a otra sección para poder eliminarla.">Eliminar sección</Button></div></Sheet></State>
+<State name="Task"><Task /></State>
+<State name="Long task"><button type="button" class="t-btn t-btn--secondary" onclick={() => (s10 = true)}>Abrir tarea larga</button><Sheet bind:open={s10} label="Editar elemento">
+	{#snippet header()}<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;min-width:0">Editar elemento</h2><Button variant="text" onclick={() => (s10 = false)}>Cerrar</Button></div>{/snippet}
+	<div style="display:flex;flex-direction:column;gap:16px">
+		{#each ['Nombre', 'Descripción', 'Sección', 'Proveedor', 'Código', 'Medida', 'Color', 'Material', 'Lugar', 'Nota'] as label (label)}<Field {label} />{/each}
+	</div>
+	{#snippet footer()}<Button block onclick={() => (s10 = false)}>Guardar</Button>{/snippet}
+</Sheet></State>
+<State name="List of actions"><Actions /></State>

@@ -50,23 +50,23 @@ for (const theme of behaviorThemes) {
 			}
 		}, 90000);
 
-		it('enables the check of the sheet that saves nothing yet once its name changes', async () => {
+		it('enables the button of the sheet that saves nothing yet once its name changes', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 844, touch: true, theme });
 			try {
 				const demo = page.raw.locator('[data-demo="nothing-to-save"]');
 				await demo.scrollIntoViewIfNeeded();
 				await demo.locator('[data-stage] button').first().click();
-				const check = demo.locator('.t-sheet-head .t-iconbtn--primary');
+				const check = demo.locator('.t-sheet-foot .t-btn--primary');
 				await check.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(500);
-				expect(await check.getAttribute('aria-disabled')).toBe('true');
+				expect(await check.isDisabled()).toBe(true);
 				const name = demo.locator('.t-sheet .t-input');
 				const saved = await name.inputValue();
 				await name.fill(`${saved} bis`);
-				await expect.poll(() => check.getAttribute('aria-disabled')).toBeNull();
+				await expect.poll(() => check.isDisabled()).toBe(false);
 				// Back to what is saved there is nothing to save again
 				await name.fill(saved);
-				await expect.poll(() => check.getAttribute('aria-disabled')).toBe('true');
+				await expect.poll(() => check.isDisabled()).toBe(true);
 				await name.fill(`${saved} bis`);
 				await check.click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
@@ -74,7 +74,7 @@ for (const theme of behaviorThemes) {
 				await demo.locator('[data-stage] button').first().click();
 				await check.waitFor({ state: 'visible' });
 				expect(await name.inputValue()).toBe(`${saved} bis`);
-				expect(await check.getAttribute('aria-disabled')).toBe('true');
+				expect(await check.isDisabled()).toBe(true);
 			} finally {
 				await page.close();
 			}
@@ -86,7 +86,7 @@ for (const theme of behaviorThemes) {
 				const demo = page.raw.locator('[data-demo="head-action"]');
 				await demo.scrollIntoViewIfNeeded();
 				await demo.locator('[data-stage] button').first().click();
-				const action = demo.locator('.t-sheet-head [aria-label="Compartir"]');
+				const action = demo.locator('.t-sheet-header [aria-label="Compartir"]');
 				await action.waitFor({ state: 'visible' });
 				await page.raw.waitForTimeout(500);
 				const answer = demo.locator('.t-sheet [role="status"]');
@@ -94,7 +94,7 @@ for (const theme of behaviorThemes) {
 				await action.tap();
 				await expect.poll(async () => (await answer.textContent())!.trim()).toBe('Aquí el producto comparte el elemento.');
 				// Closed and opened again, it starts without an answer
-				await demo.locator('.t-sheet-head [aria-label="Cerrar"]').click();
+				await demo.locator('.t-sheet-header [aria-label="Cerrar"]').click();
 				await demo.locator('.t-sheet').waitFor({ state: 'detached' });
 				await demo.locator('[data-stage] button').first().click();
 				await action.waitFor({ state: 'visible' });

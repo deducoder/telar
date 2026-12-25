@@ -9,18 +9,45 @@ export const docs: Docs = {
 			level: 2,
 			title: "Sheet",
 			blocks: [
-				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene cerrar a la izquierda, título al centro y, a la derecha, el check que la termina." },
+				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene tres zonas: cabecera (<code>header</code>), contenido y pie (<code>footer</code>). Telar pone cómo sube, se arrastra, se desplaza y se cierra; lo que va en cada zona lo pone el producto. La cabecera y el pie siguen a la vista, y la zona que no se escribe no deja su espacio." },
+				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual." },
 				{ type: 'demo', id: "sheet", piece: "Sheet" },
-				{ type: 'text', text: "Mientras no hay nada que guardar, el check está deshabilitado y es un círculo gris. El producto lo pide con doneDisabled: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el check vuelve." },
+			]
+		},
+		{
+			id: "task",
+			level: 2,
+			title: "Task",
+			blocks: [
+				{ type: 'text', text: "Una tarea con campos, en el teléfono. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Enter en un campo de una línea también lo envía. El teclado del teléfono tapa el pie; al cerrarlo, el pie vuelve a verse." },
+				{ type: 'demo', id: "sheet-task", piece: "Sheet", caption: "Cambia el nombre y cierra: la hoja pregunta antes de perder lo escrito. Arrástrala también desde su cabecera." },
+				{ type: 'text', text: "Antes de que la persona cierre con Escape, tocando fuera o arrastrando, <code>beforeclose</code> le dice al producto cuál de las tres fue; si responde <code>false</code>, la hoja sigue abierta con lo escrito." },
+				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
 				{ type: 'demo', id: "nothing-to-save", piece: "Sheet" },
-				{ type: 'text', text: "Una hoja de consulta no tiene nada que guardar: sin check, a la derecha puede llevar una acción sobre lo que muestra, como Compartir. El producto la da con headAction, con su ícono, su nombre accesible y lo que hace." },
-				{ type: 'demo', id: "head-action", piece: "Sheet" },
-				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con formaction y formmethod=\"post\" envía todo lo escrito y la foto (Upload con name) en un solo envío, también sin JavaScript: el check es su botón de enviar. Con JavaScript, el producto mejora ese mismo envío con onsubmit y lee el mismo formulario, sin un segundo botón ni marcadores propios." },
+				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con <code>action</code> y <code>method=\"post\"</code> envía todo lo escrito y la foto (<code>Upload</code> con <code>name</code>) en un solo envío, también sin JavaScript. Con JavaScript, el producto mejora ese mismo envío con <code>onsubmit</code> y lee el mismo formulario, sin un segundo botón ni marcadores propios." },
 				{ type: 'demo', id: "save-photo", piece: "Sheet" },
-				{ type: 'text', text: "Mientras guarda, el producto pasa busy: el check muestra que guarda y no envía una segunda vez, ni al tocarlo ni con Enter." },
+				{ type: 'text', text: "Mientras guarda, el producto pasa <code>busy</code> al botón y a la hoja: el botón muestra que guarda y no envía una segunda vez, y la hoja no se cierra con Escape, tocando fuera ni arrastrando." },
 				{ type: 'demo', id: "save-photo-busy", piece: "Sheet" },
-				{ type: 'text', text: "Si el servidor rechaza el envío, la hoja o la sección se queda abierta, el error va bajo su campo, el foco vuelve a él y el check responde otra vez. El producto marca el campo con aria-invalid o t-input is-error y quita busy." },
+				{ type: 'text', text: "Si el servidor rechaza el envío, la hoja se queda abierta, el error va bajo su campo y el producto regresa el foco a él. El botón responde otra vez." },
 				{ type: 'demo', id: "save-photo-rejected", piece: "Sheet" },
+			]
+		},
+		{
+			id: "list-of-actions",
+			level: 2,
+			title: "List of actions",
+			blocks: [
+				{ type: 'text', text: "Lo que se puede hacer con un elemento, en el teléfono. Cada acción es una fila del producto en el contenido; Eliminar va aparte, en el pie." },
+				{ type: 'demo', id: "sheet-actions", piece: "Sheet" },
+			]
+		},
+		{
+			id: "detail",
+			level: 2,
+			title: "Detail",
+			blocks: [
+				{ type: 'text', text: "Una hoja de consulta no tiene nada que guardar y no lleva pie. En su cabecera puede ir una acción sobre lo que muestra, como Compartir." },
+				{ type: 'demo', id: "head-action", piece: "Sheet" },
 			]
 		},
 		{
@@ -114,7 +141,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Sheet rules",
 			blocks: [
-				{ type: 'rules', items: ["La flecha (o la X) y Escape: en la hoja cierran, en una sección regresan un paso. Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar, y no cierra mientras guarda.", "Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar: el gesto oculta, no regresa. A altura completa, jalarla hacia abajo la baja a media altura, y al regresar a la pantalla anterior conserva esa altura.", "Regresar de una sección conserva lo que se eligió o escribió, y la altura a la que quedó la hoja. Cerrar la hoja con cambios sin guardar pregunta con un diálogo. Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar (la visible primero), y le da el foco; en la pantalla visible el teléfono abre el teclado ahí. Si la pantalla más cercana con cambios no tiene un campo de texto escrito, la hoja se queda como estaba.", "Una sección puede abrir otra, hasta dos de profundidad; al regresar de la segunda se ve la primera. Si hace falta más, el flujo es una pantalla, no una hoja.", "La acción que termina la hoja es el check de su cabecera, y su nombre cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola. A la derecha de la cabecera de una sección solo está el check o la acción de la propia sección, nunca los de la hoja.", "Mientras no hay nada que guardar, el check está deshabilitado: un círculo gris con el ícono atenuado. Solo apaga el check; los demás botones de envío del cuerpo siguen funcionando.", "A la derecha de la cabecera va a lo más un botón, nunca un menú: las demás acciones del elemento están en el menú de su fila.", "Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra. Si la hoja lleva check, ahí solo está el check.", "Nunca un botón destructivo junto al check. Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella. En los dos lugares se confirma con el mismo diálogo.", "Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X.", "Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra.", "La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.", "El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.", "Mientras hay una capa abierta, la página de atrás queda quieta, también en el iPhone y con el teclado abierto: arrastrar sobre el velo o la cabeza no la mueve y el contenido de la hoja se desplaza solo dentro de ella. Al cerrar la última capa, la página queda donde estaba.", "En desktop la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador."] },
+				{ type: 'rules', items: ["La flecha (o la X) y Escape: en la hoja cierran, en una sección regresan un paso. Tocar el velo cierra la hoja completa desde cualquier sección, como jalarla hacia abajo: pregunta antes si ella o una sección tienen cambios sin guardar, y no cierra mientras guarda.", "Jalar la hoja hacia abajo a media altura la cierra desde cualquier sección, y pregunta antes si ella o una sección tienen cambios sin guardar: el gesto oculta, no regresa. A altura completa, jalarla hacia abajo la baja a media altura, y al regresar a la pantalla anterior conserva esa altura.", "Regresar de una sección conserva lo que se eligió o escribió, y la altura a la que quedó la hoja. Cerrar la hoja con cambios sin guardar pregunta con un diálogo. Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar (la visible primero), y le da el foco; en la pantalla visible el teléfono abre el teclado ahí. Si la pantalla más cercana con cambios no tiene un campo de texto escrito, la hoja se queda como estaba.", "Una sección puede abrir otra, hasta dos de profundidad; al regresar de la segunda se ve la primera. Si hace falta más, el flujo es una pantalla, no una hoja.", "La acción que termina la hoja es el check de su cabecera, y su nombre cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola. A la derecha de la cabecera de una sección solo está el check o la acción de la propia sección, nunca los de la hoja.", "Mientras no hay nada que guardar, el botón que guarda está deshabilitado.", "A la derecha de la cabecera va a lo más un botón, nunca un menú: las demás acciones del elemento están en el menú de su fila.", "Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra. Si la hoja lleva check, ahí solo está el check.", "Nunca un botón destructivo junto al check. Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella. En los dos lugares se confirma con el mismo diálogo.", "Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X.", "Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra.", "La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.", "El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.", "Mientras hay una capa abierta, la página de atrás queda quieta, también en el iPhone y con el teclado abierto: arrastrar sobre el velo o la cabeza no la mueve y el contenido de la hoja se desplaza solo dentro de ella. Al cerrar la última capa, la página queda donde estaba.", "En desktop la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador."] },
 			]
 		},
 	],
