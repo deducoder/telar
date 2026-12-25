@@ -89,6 +89,13 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(text).toMatch(/la visible primero/);
 	});
 
+	it('says the sheet is of the phone, and that on a computer it is centered only until v0.16.0, with Dialog in its place', () => {
+		expect(said[1]).toMatch(/^La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog<\/code>/);
+		const centered = said.filter((one) => /centrad[ao]/.test(one));
+		expect(centered).toHaveLength(2);
+		for (const one of centered) for (const name of ['v0.16.0', '<code>Dialog</code>']) expect(one).toContain(name);
+	});
+
 	it('says a sheet of only switches has no check', () => {
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});
