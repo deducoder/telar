@@ -82,9 +82,36 @@ export function anchored(piece) {
         const { start, end } = rooms(piece.trigger.getBoundingClientRect());
         return { left: 0, top: start, right: document.documentElement.clientWidth, bottom: end };
     }
+    /** Leaves a panel of `cut` its whole height, or the one of the window with its margins when it is taller: then it scrolls inside. Says which. */
+    function trim(window) {
+        const panel = piece.panel;
+        const by = scale();
+        const was = panel.classList.contains('is-tall');
+        // What scrolls inside is counted in whole px: one more keeps a panel that is just as tall as the window from changing in every frame
+        const whole = was ? panel.scrollHeight + panel.offsetHeight - panel.clientHeight + 1 : panel.getBoundingClientRect().height / by;
+        const room = (window.bottom - window.top - 2 * EDGE) / by;
+        const tall = whole > room;
+        const most = tall ? `${room}px` : '';
+        if (panel.style.maxHeight !== most) {
+            panel.classList.toggle('is-tall', tall);
+            panel.style.maxHeight = most;
+            // The option that has the focus stays in sight
+            if (tall && document.activeElement !== panel && panel.contains(document.activeElement))
+                document.activeElement.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+        return tall;
+    }
+    /** Gives a panel of `cut` back to the page: in its box, with all its height. */
+    function release() {
+        piece.panel.classList.remove('is-tall');
+        piece.panel.style.maxHeight = '';
+        settle(piece.panel.parentElement);
+        top = undefined;
+    }
     /** A panel of `cut` over its box: in the place it has in the page, at the other side when it is whole only there, and moved into the window when it is at neither. */
     function hold() {
         const window = pane();
+        const margin = trim(window) ? EDGE : GAP;
         // Only the height chooses the side: a width that does not fit is the same at both
         const fits = () => wholeIn({ ...natural(), left: 0, right: 0 }, window);
         if (!fits()) {
@@ -97,19 +124,21 @@ export function anchored(piece) {
         const within = (from, size, start, end, margin) => from >= start && from + size <= end ? from : Math.max(start + margin, Math.min(from, end - margin - size));
         const by = scale();
         left = within(place.left, width, window.left, window.right, EDGE) / by;
-        top = within(place.top, height, window.top, window.bottom, GAP) / by;
+        top = within(place.top, height, window.top, window.bottom, margin) / by;
     }
-    /** Lifts a panel of `cut` over its box when the box cuts it, or could once it scrolls. One taller than the window stays there: its box scrolls to all of it. */
+    /** Lifts a panel of `cut` over its box when the box cuts it, or could once it scrolls. */
     function liftCut() {
         const boxes = boxesOf(piece.wrap);
-        const window = pane();
-        const inBox = wholeIn(natural(), boxes);
-        const { height } = piece.panel.getBoundingClientRect();
-        if ((inBox && !boxes.scrolls) || height > window.bottom - window.top - 2 * GAP || !raise(piece.panel.parentElement))
+        const place = natural();
+        const inBox = wholeIn(place, boxes);
+        const whole = inBox && wholeIn(place, pane());
+        if ((inBox && !boxes.scrolls) || !raise(piece.panel.parentElement))
             return false;
         // Whole where the page puts it, it stays there; cut, it opens as in the page: under its button if it fits
-        if (!inBox || !wholeIn(natural(), window))
+        if (!whole)
             up = false;
+        free = lifted = true;
+        hold();
         return true;
     }
     /** Where the window starts and ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
@@ -161,14 +190,13 @@ export function anchored(piece) {
             }
             top = undefined;
         }
-        up = opensUp(trigger, piece.panel.getBoundingClientRect().height, GAP * scale(), around(piece.wrap));
         if (piece.over === 'cut') {
-            free = lifted = liftCut();
-            if (lifted)
-                return hold();
-            settle(piece.panel.parentElement);
-            top = undefined;
+            release();
+            free = lifted = false;
         }
+        up = opensUp(trigger, piece.panel.getBoundingClientRect().height, GAP * scale(), around(piece.wrap));
+        if (piece.over === 'cut' && liftCut())
+            return;
         side();
     }
     /** Where it starts, so it stays inside the screen. */
@@ -260,14 +288,17 @@ export function anchored(piece) {
         };
     });
     // Over its box, the panel does not move with what opens it, which goes away with a scroll, a sheet that is dragged or a keyboard
-    // that leaves: it is looked at in every frame while the panel is open
+    // that leaves: it is looked at in every frame while the panel is open. One of `cut` that is still in its box is looked at too: a window
+    // that changes, or a box that does, can come to cut it
     $effect(() => {
-        if (!piece.open || !lifted)
+        if (!piece.open || (!lifted && piece.over !== 'cut'))
             return;
         let frame = requestAnimationFrame(function look() {
             frame = requestAnimationFrame(look);
             if (!piece.trigger || !piece.panel)
                 return;
+            if (!lifted)
+                return void (piece.wrap.closest('[inert]') || liftCut());
             // The layer that holds it is leaving. Nothing in it is drawn again from its state, so the panel is told here to leave too
             if (piece.wrap.closest('[inert]')) {
                 cancelAnimationFrame(frame);

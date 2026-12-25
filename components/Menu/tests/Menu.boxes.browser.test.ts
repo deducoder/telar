@@ -283,6 +283,141 @@ describe('the menu of a held link that is an option of a menu over its box', () 
 	});
 });
 
+/** Every option brought into its menu one after the other, as the arrows do, and whether each one is then whole; and where the menu is. */
+const reachable = async (page: FixturePage) => {
+	const count = await page.raw.locator(`${MENU} [role="menuitem"]`).count();
+	await page.raw.keyboard.press('Home');
+	const all: boolean[] = [];
+	for (let i = 0; i < count; i++) {
+		all.push(
+			await page.raw.evaluate((menu) => {
+				const one = document.activeElement!;
+				const { left, right, top, bottom } = one.getBoundingClientRect();
+				return !!one.closest(menu) && [left + 6, right - 6].every((x) => [top + 4, bottom - 4].every((y) => one.contains(document.elementFromPoint(x, y))));
+			}, MENU)
+		);
+		await page.raw.keyboard.press('ArrowDown');
+	}
+	const { top, bottom } = await page.rect(MENU);
+	return { all, top, bottom };
+};
+const every = (count: number) => Array.from({ length: count }, () => true);
+
+describe('a menu taller than the window', () => {
+	it.each([
+		{ name: 'the head of a dialog', props: { box: 'head' }, width: 640, height: 320 },
+		{ name: 'the content of a sheet', props: { box: 'sheet', after: '900' }, width: 390, height: 320 },
+		{ name: 'a box with a zoom', props: { css: 'zoom:1.5;height:80px', side: 'right' }, width: 1024, height: 420 }
+	])('is over $name, 16 from both ends of the window, and scrolls inside to every option', async ({ props, width, height }) => {
+		const page = await openFixture('MenuBoxFixture', { width, height, props: { ...props, count: '10' } });
+		try {
+			await page.raw.waitForSelector(TRIGGER);
+			await page.raw.waitForTimeout(700);
+			await page.raw.locator(TRIGGER).scrollIntoViewIfNeeded();
+			await open(page);
+			const { all, top, bottom } = await reachable(page);
+			expect(all).toEqual(every(10));
+			expect([top, bottom]).toEqual([expect.closeTo(16, 0), expect.closeTo(height - 16, 0)]);
+			// It is seen as the others: its line and its fill, and nothing under its options
+			const look = await page.style(MENU, ['backgroundColor', 'borderTopWidth', 'borderTopLeftRadius']);
+			// In a zoom, 1 px is as wide as the screen can draw it
+			expect([Math.round(parseFloat(look.borderTopWidth)), look.borderTopLeftRadius]).toEqual([1, '16px']);
+			expect(look.backgroundColor).toBe((await page.style('.t-menu-fill', ['backgroundColor'])).backgroundColor);
+			await page.raw.locator(`${MENU} [role="menuitem"]`).last().click();
+			expect(await page.raw.textContent('#chosen')).toBe('Option 10');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.runIf(nativeTouch())('scrolls with a finger, and the sheet under it stays where it is', async () => {
+		const page = await openFixture('MenuBoxFixture', { width: 390, height: 320, touch: true, props: { box: 'sheet', after: '900', count: '12' } });
+		try {
+			await page.raw.waitForSelector(TRIGGER);
+			await still(page.raw, '.t-sheet');
+			await open(page);
+			const now = () => page.raw.evaluate((menu) => [document.querySelector(menu)!.scrollTop, document.querySelector('.t-sheet')!.getBoundingClientRect().top], MENU);
+			const [, sheet] = await now();
+			const { left } = await page.rect(MENU);
+			const drag = async (from: number, to: number) => {
+				const finger = await page.finger();
+				await finger.down({ x: left + 60, y: from });
+				for (let i = 1; i <= 8; i++) {
+					await finger.move({ x: left + 60, y: from + ((to - from) * i) / 8 });
+					await frames(page);
+				}
+				await finger.up();
+				await page.raw.waitForTimeout(400);
+			};
+			await drag(250, 90);
+			const [down, after] = await now();
+			expect(down).toBeGreaterThan(80);
+			expect(after).toBe(sheet);
+			await drag(90, 200);
+			const [back, last] = await now();
+			expect(back).toBeLessThan(down);
+			expect([last, await expanded(page)]).toEqual([sheet, 'true']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes where it goes in the page, and is not over it, where no box holds it', async () => {
+		const page = await openFixture('MenuBoxFixture', { width: 640, height: 320, props: { css: 'overflow:visible', count: '10' } });
+		try {
+			await page.raw.waitForSelector(TRIGGER);
+			await open(page);
+			expect(await page.attribute(WRAP, 'popover')).toBe(null);
+			expect((await between(page)).under).toBeCloseTo(8, 0);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('an open menu when the window or its box changes', () => {
+	it('is whole or scrolls to every option once the phone is turned, and is as it was when it is turned back', async () => {
+		const page = await openFixture('MenuBoxFixture', { width: 390, height: 844, props: { box: 'head', side: 'right', count: '8' } });
+		try {
+			await page.raw.waitForSelector(TRIGGER);
+			await still(page.raw, '.t-dialog');
+			await open(page);
+			const before = await between(page);
+			await page.raw.setViewportSize({ width: 844, height: 320 });
+			await page.raw.waitForTimeout(300);
+			const { all, top, bottom } = await reachable(page);
+			expect(all).toEqual(every(8));
+			expect([top, bottom]).toEqual([expect.closeTo(16, 0), expect.closeTo(304, 0)]);
+			await page.raw.setViewportSize({ width: 390, height: 844 });
+			await page.raw.waitForTimeout(300);
+			const after = await between(page);
+			expect([after.menu.top, after.menu.left, after.menu.width, after.menu.height]).toEqual([before.menu.top, before.menu.left, before.menu.width, before.menu.height].map((one) => expect.closeTo(one, 0)));
+			expect(await whole(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes over its box when that box comes to cut it, with its focus where it was', async () => {
+		const page = await openFixture('MenuBoxFixture', { width: 1024, height: 900, props: { side: 'right' } });
+		try {
+			await page.raw.waitForSelector(TRIGGER);
+			await open(page);
+			await page.raw.keyboard.press('ArrowDown');
+			expect(await page.attribute(WRAP, 'popover')).toBe(null);
+			const before = await between(page);
+			await page.raw.evaluate(() => void (document.querySelector<HTMLElement>('#zone')!.style.height = '60px'));
+			await frames(page);
+			expect(await whole(page)).toBe(true);
+			const after = await between(page);
+			expect([after.under, after.right]).toEqual([expect.closeTo(before.under, 1), expect.closeTo(before.right, 1)]);
+			expect(await page.raw.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Duplicate');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a menu inside what scrolls, in a browser without a top layer', () => {
 	it('stays in its box, which scrolls to all of it', async () => {
 		const page = await openFixture('MenuBoxFixture', {
