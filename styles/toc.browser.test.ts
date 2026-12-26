@@ -10,7 +10,7 @@ const backgroundOf = (variable: string) => `(() => { const p = document.createEl
 describe('On this page, the rail', () => {
 	for (const theme of behaviorThemes) {
 		for (const width of [390, 1440]) {
-			it(`draws the heading muted, the sections muted with a line at the left and the sub-sections indented, ${theme} at ${width}`, async () => {
+			it(`draws the heading muted, the sections muted with no line and the sub-sections indented, ${theme} at ${width}`, async () => {
 				const page = await openFixture('TocFixture', { theme, width });
 				try {
 					const heading = await page.style('#rail .t-toc-h', ['fontSize', 'lineHeight', 'fontWeight', 'color', 'marginBottom']);
@@ -19,7 +19,7 @@ describe('On this page, the rail', () => {
 					const link = await page.style('#rail a:first-of-type', ['fontSize', 'lineHeight', 'paddingLeft', 'paddingTop', 'borderLeftWidth', 'borderLeftColor', 'color', 'textDecorationLine']);
 					expect([link.fontSize, link.lineHeight, link.paddingLeft, link.paddingTop, link.borderLeftWidth, link.textDecorationLine]).toEqual(['14px', '20px', '12px', '6px', '2px', 'none']);
 					expect(link.color).toBe(await page.evaluate<string>(colorOf('--text-muted')));
-					expect(link.borderLeftColor).toBe(await page.evaluate<string>(colorOf('--line')));
+					expect(link.borderLeftColor).toBe('rgba(0, 0, 0, 0)');
 					expect((await page.style('#rail a.t-toc-sub', ['paddingLeft'])).paddingLeft).toBe('24px');
 					expect(await page.evaluate<number>(`document.querySelector('#rail a').getBoundingClientRect().height`)).toBe(32);
 				} finally {
@@ -47,6 +47,48 @@ describe('On this page, the rail', () => {
 				expect((await page.style('#rail a:first-of-type', ['color'])).color).toBe(await page.evaluate<string>(colorOf('--text')));
 				await page.raw.hover('#rail a[aria-current]');
 				expect((await page.style('#rail a[aria-current]', ['color'])).color).toBe(await page.evaluate<string>(colorOf('--accent')));
+			} finally {
+				await page.close();
+			}
+		});
+
+		it(`draws a line only in the current section, and none while it is pointed at or pressed, when any section is a round block and no text moves, ${theme}`, async () => {
+			const page = await openFixture('TocFixture', { theme, width: 1440 });
+			try {
+				const read = (list: string) =>
+					page.raw.$$eval(`${list} a`, (links) =>
+						links.map((link) => {
+							const { borderLeftColor, borderRadius } = getComputedStyle(link);
+							const text = document.createRange();
+							text.selectNodeContents(link);
+							return { line: borderLeftColor, corners: borderRadius, text: text.getBoundingClientRect().left };
+						})
+					);
+				const none = 'rgba(0, 0, 0, 0)';
+				const round = await page.evaluate<string>(`getComputedStyle(document.querySelector('.telar')).getPropertyValue('--radius-photo').trim()`);
+				const accent = await page.evaluate<string>(colorOf('--accent'));
+				for (const list of ['#rail', '#sheet']) {
+					const still = await read(list);
+					expect(still.map((one) => one.line), list).toEqual([none, none, accent]);
+					expect(still[2].corners, list).toBe(`0px ${round} ${round} 0px`);
+					for (const at of still.keys()) {
+						const link = page.raw.locator(`${list} a`).nth(at);
+						const wanted = still.map((one, i) => (i === at ? { ...one, line: none, corners: round } : one));
+						await link.hover();
+						expect(await read(list), `${list} ${at} pointed at`).toEqual(wanted);
+						await page.raw.mouse.down();
+						expect(await read(list), `${list} ${at} pressed`).toEqual(wanted);
+						// Let go out of it, so nothing is chosen
+						await page.raw.mouse.move(1200, 20);
+						await page.raw.mouse.up();
+						expect(await read(list), `${list} ${at} left`).toEqual(still);
+						for (const state of ['is-hover', 'is-active']) {
+							await link.evaluate((one, state) => one.classList.add(state), state);
+							expect(await read(list), `${list} ${at} ${state}`).toEqual(wanted);
+							await link.evaluate((one, state) => one.classList.remove(state), state);
+						}
+					}
+				}
 			} finally {
 				await page.close();
 			}

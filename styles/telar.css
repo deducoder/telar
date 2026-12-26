@@ -2252,17 +2252,20 @@ a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus
 @media (max-width:1023px){.t-crumbs{display:none}}
 .t-toc{display:flex;flex-direction:column;gap:2px}
 .t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
-.t-toc a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}
+.t-toc a{display:block;padding:6px 12px;border-left:2px solid transparent;color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}
 .t-toc a.t-toc-sub{padding-left:24px}
 @media (hover:hover){.t-toc a:hover{color:var(--text)}}
 .t-toc a[aria-current]{border-left-color:var(--accent);color:var(--accent);font-weight:500}
-@media (forced-colors:active){.t-toc a[aria-current]{border-left:4px solid Highlight}}
 .t-toc--sheet a{padding:12px 16px;font-size:15px;line-height:22px}
 .t-toc--sheet a.t-toc-sub{padding-left:32px}
 /* The mark of a link under a pointer and being pressed: rounded away from the line at its left, which stays straight */
-.t-toc a{border-radius:0 var(--radius-photo) var(--radius-photo) 0}
+/* Only the current section has a line, straight at its left. With a background, any section is one round block, and that line goes */
+.t-toc a{border-radius:var(--radius-photo)}
+.t-toc a[aria-current]{border-radius:0 var(--radius-photo) var(--radius-photo) 0}
 .t-toc a.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-toc a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-toc a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-toc a[aria-current]:is(:active,.is-hover,.is-active){border-left-color:transparent;border-radius:var(--radius-photo)}@media (hover:hover){.t-toc a[aria-current]:hover{border-left-color:transparent;border-radius:var(--radius-photo)}}
+@media (forced-colors:active){.t-toc a{border-left:4px solid Canvas}.t-toc a[aria-current]:is(*,:active){border-left-color:Highlight}}
 a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer}
 @media (forced-colors:active){.t-tocrow{border:1px solid}}

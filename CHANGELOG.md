@@ -239,6 +239,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se cortaban en la orilla de esa caja, y a veces la hacían crecer o desplazarse.
   - Después: se dibujan encima de ella, junto a su botón, con `popover="manual"`. Al desplazar siguen a su botón y se cierran cuando deja de verse. Donde ya se veían enteros quedan en el mismo lugar. Un menú más alto que la ventana deja 16 arriba y abajo y se desplaza por dentro, también al girar el teléfono con el menú abierto.
   - Revisa: un `overflow` o un `z-index` que hayas puesto para que un menú o una ayuda no se cortara; ya no hace falta. Una prueba tuya que los busque por su posición dentro de la caja puede cambiar.
+- `OnThisPage`: en su lista (`t-toc`), solo la sección actual lleva línea.
+  - Antes: cada sección llevaba su tramo de línea, que se veía también junto al fondo de la que se señalaba.
+  - Después: las demás no llevan ninguna, y la de la actual se quita mientras se señala o se presiona. El fondo lleva las cuatro esquinas redondas y el texto no se mueve.
+  - Revisa: nada, si usas `OnThisPage`. Si tus estilos pintan la línea de `t-toc a`, pinta solo la de `t-toc a[aria-current]`.
 - `t-qrtile`: la placa de un QR sigue blanca cuando el teléfono o la computadora usan alto contraste.
   - Antes: con alto contraste oscuro, la placa salía negra bajo un QR también oscuro, y no se veía.
   - Después: se ve igual que sin alto contraste.
