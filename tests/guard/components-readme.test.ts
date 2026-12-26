@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { components, relativeImports } from './components';
-import { declaredProps, explains, formProblems, listed, propDifferences, told } from './components-readme';
+import { TEMPLATE, contentProblems, declaredProps, exampleProblems, explains, formProblems, leaves, listed, propDifferences, told, untoldLeaving } from './components-readme';
+import { worktree } from './api';
+import { deprecatedNames, deprecationItems } from './deprecation';
 import { readmes } from './readmes';
 import { scratchDir } from './scratch';
 
@@ -35,6 +37,28 @@ describe('the README of each component', () => {
 
 	it('has only the sections of its import, its use, its API, its pieces and its tests, in that order, with code only in the first two', () => {
 		for (const name of names) expect(formProblems(name, readme(name)), name).toEqual([]);
+	});
+
+	it(`follows ${TEMPLATE} in what each part says: its heads, its descriptions, its topics, its first example and what leaves`, () => {
+		expect(names.flatMap((name) => contentProblems(name, readme(name))), `Follow ${TEMPLATE}`).toEqual([]);
+	});
+
+	it('shows examples that compile, with every prop a component asks for and none that leaves', () => {
+		const pieces = new Map(names.map((name) => [name, { source: read(name, `${name}.svelte`), readme: readme(name) }]));
+		expect(names.flatMap((name) => exampleProblems(name, readme(name), pieces)), `Follow ${TEMPLATE}`).toEqual([]);
+	});
+
+	it('says what leaves, what to use and the version that removes it, as its component and the changelog do', () => {
+		const props = new Map(names.map((name) => [name, declaredProps(read(name, `${name}.svelte`)).map((one) => one.name)]));
+		// The changelog also lists what a call does not name one by one; what is already gone is not asked for
+		const listedToo = deprecationItems(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'))
+			.filter(({ name }) => !name.includes('.internal') && props.get(name.split('.')[0])?.includes(name.split('.')[1]))
+			.map(({ name, text }) => ({ name, removedIn: text.match(/se quita en v([\d.]+\d)/)![1] }));
+		expect(names.flatMap((name) => untoldLeaving(name, readme(name), [...deprecatedNames(worktree(root)), ...listedToo])), `Follow ${TEMPLATE}`).toEqual([]);
+	});
+
+	it('has no Use only in the pieces that a product does not use', () => {
+		expect(names.filter((name) => !readme(name).includes('\n## Use\n'))).toEqual(['FieldFrame', 'RangeBox', 'TimeColumns']);
 	});
 
 	it('leaves a blank line before each heading', () => {
@@ -96,13 +120,13 @@ describe('what the README of each component says', () => {
 			OverviewCard: ['settingsLabel'],
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
 			Scanner: ['label'],
-			Sheet: ['backLabel', 'discardTitle', 'discardMessage', 'discardLabel', 'keepLabel'],
-			// Not a text of Telar either: its `viewLabel`
-			SidePanel: ['panelLabel'],
+			Sheet: ['backLabel'],
 			Stepper: ['removeLabel'],
 			Steps: ['statusLabels', 'heldLabel', 'countLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']
 		});
+		// The ones that leave have no row with their text: `Deprecated` says it
+		for (const text of ['¿Descartar los cambios?', 'Los cambios que no guardaste se perderán.', 'Descartar', 'Seguir editando']) expect(said('Sheet')).toContain(text);
 		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');
 		expect(row('SheetDelete', 'confirm')).toContain('`cancelLabel` es "Cancelar" por omisión');
 		expect(row('TimePicker', 'invalidText')).toContain('Sin él lo dice Telar');
@@ -339,7 +363,7 @@ describe('what the README of each component says', () => {
 
 describe('a prop explained in a README', () => {
 	const probed = (body: string) => `# Probe\n\nWhat it is.\n\n${body}`;
-	const cell = (text: string) => probed(`## Props\n\n| Prop | Tipo | Por omisión | |\n|---|---|---|---|\n| \`one\` | \`'a' \\| 'b'\` | obligatorio | ${text} |\n`);
+	const cell = (text: string) => probed(`## Props\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n| \`one\` | \`'a' \\| 'b'\` | obligatorio | ${text} |\n`);
 
 	it('has a text in its cell, or is named in Use', () => {
 		expect(explains(cell('enlazable; lo elegido'), 'one')).toBe(true);
@@ -354,7 +378,7 @@ describe('a prop explained in a README', () => {
 describe('the form of the README of a component', () => {
 	const shown = '## Import\n\n```js\nimport Probe from "@deducoder/telar/components/Probe.svelte";\n```\n\n';
 	const probed = (body: string) => formProblems('Probe', `# Probe\n\nWhat it is.\n\n${body}`);
-	const tests = '## Tests\n\n| Archivo | |\n|---|---|\n';
+	const tests = '## Tests\n\n| File | Description |\n|---|---|\n';
 
 	it('takes how the component is imported and used, with its examples, before its tables', () => {
 		expect(probed(`${shown}## Use\n\nA rule.\n\n\`\`\`svelte\n<Probe />\n\`\`\`\n\n## Props\n\n${tests}`)).toEqual([]);
@@ -365,15 +389,60 @@ describe('the form of the README of a component', () => {
 		expect(probed(`${shown}## Props\n\n## Use\n\n${tests}`)).toEqual(['Probe: its sections are not in order: Import, Props, Use, Tests']);
 	});
 
-	it('fails with code in its tables, or a heading under a section', () => {
+	it('fails with code in its tables, or a heading under a section other than Use', () => {
 		expect(probed(`${shown}## Props\n\n\`\`\`js\none();\n\`\`\`\n\n${tests}`)).toEqual(['Probe: it has code out of Import and Use']);
-		expect(probed(`${shown}## Use\n\n### One\n\n${tests}`)).toEqual(['Probe: it has a heading under a section']);
+		expect(probed(`${shown}## Props\n\n### One\n\n${tests}`)).toEqual(['Probe: it has a heading under a section other than Use']);
 	});
 
 	it('fails with an import that is not the public path of the component, with none, and with no tests', () => {
 		expect(probed(`${shown.replace('@deducoder/telar/components/Probe', './Probe')}${tests}`)).toEqual(['Probe: its Import is not its public path']);
 		expect(probed(shown)).toEqual(['Probe: it does not say its tests']);
 		expect(probed(tests)).toEqual(['Probe: it does not say how it is imported']);
+	});
+});
+
+describe('what each part of the README of a component says', () => {
+	const probed = (body: string, before = '') => contentProblems('Probe', `# Probe\n\n${before}What it is.\n\n${body}`);
+	const example = '```svelte\n<Probe />\n```\n\n';
+
+	it('takes a whole README with its example, its topics and what leaves', () => {
+		expect(probed(`## Use\n\n${example}Una regla.\n\n### Without JavaScript\n\nOtra.\n\n## Props\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n| \`one\` | \`'a' \\| 'b'\` | | qué es |\n\n## Deprecated\n\n| Name | Use instead | Removed in |\n|---|---|---|\n| \`two\` | \`one\` | v0.16.0 |\n`)).toEqual([]);
+		expect(probed('## Use\n\nUna regla.\n', '**Deprecated.** Usa `Other`. Se quita en v0.16.0.\n\n')).toEqual([]);
+	});
+
+	it('fails with a head that is not the one of the template, or a row with no description', () => {
+		expect(probed('## Snippets\n\n| Snippet | Para qué |\n|---|---|\n| `one` | qué es |\n')).toEqual(['Probe: the head of Snippets is `| Snippet | Para qué |`']);
+		expect(probed('## Snippets\n\n| Snippet | Description |\n|---|---|\n| `one` | obligatorio |\n')).toEqual(['Probe: the row `one` of Snippets has no description']);
+	});
+
+	it('fails with a topic that is not in English, one too long, and a Use that does not start with its example', () => {
+		expect(probed(`## Use\n\n${example}### Sin script\n\nUna regla.\n`)).toEqual(['Probe: `Sin script` is not in English']);
+		expect(probed(`## Use\n\n${example}${'regla '.repeat(161)}\n`)).toEqual(['Probe: `Use` has 161 words and 160 at most: it needs a subheading']);
+		expect(probed('## Use\n\nUna regla.\n')).toEqual(['Probe: its Use does not start with an example']);
+	});
+
+	it('fails with a version out of Deprecated, or another way to say that something leaves', () => {
+		expect(probed(`## Use\n\n${example}Sale en v0.16.0.\n`)).toEqual(['Probe: it names a version out of Deprecated: Sale en v0.16.0.']);
+		expect(probed(`## Use\n\n${example}Deprecado.\n`)).toEqual(['Probe: it says that something is deprecated in another form']);
+	});
+
+	it('fails when it does not say that a name leaves, what to use or in which version', () => {
+		const table = '# Probe\n\n## Deprecated\n\n| Name | Use instead | Removed in |\n|---|---|---|\n| `tone="ok"` | `tone="success"` | v0.16.0 |\n';
+		expect(untoldLeaving('Probe', table, [{ name: 'Probe.tone.ok', replacement: 'tone.success', removedIn: '0.16.0' }])).toEqual([]);
+		expect(untoldLeaving('Probe', table, [{ name: 'Probe.tone.ok', replacement: 'tone.info', removedIn: '0.17.0' }, { name: 'Probe.old', removedIn: '0.16.0' }])).toEqual([
+			'Probe.tone.ok: its README does not say to use `info`',
+			'Probe.tone.ok: its README does not say that v0.17.0 removes it',
+			'Probe.old: its README does not say that it leaves'
+		]);
+		expect(leaves('# Probe\n\n**Deprecated.** Nada lo reemplaza. Se quita en v0.16.0.\n')).toBe(true);
+	});
+
+	it('fails with an example that does not compile, or that gives a prop that leaves, that is not there or not all it asks for', () => {
+		const pieces = new Map([['Probe', { source: '<script lang="ts">\n\tinterface Props { label: string; old?: string }\n</script>\n', readme: '# Probe\n\n## Deprecated\n\n| Name | Use instead | Removed in |\n|---|---|---|\n| `old` | `label` | v0.16.0 |\n' }]]);
+		const shown = (code: string) => exampleProblems('Probe', `\`\`\`svelte\n${code}\n\`\`\`\n`, pieces);
+		expect(shown('<Probe label="Uno" />')).toEqual([]);
+		expect(shown('<Probe old="Uno" other />')).toEqual(['Probe: an example gives `Probe` the prop `old`, that leaves', 'Probe: an example gives `Probe` the prop `other`, that it does not have', 'Probe: an example does not give `Probe` its `label`']);
+		expect(shown('<Probe>')[0]).toMatch(/^Probe: an example does not compile/);
 	});
 });
 
@@ -395,14 +464,14 @@ function probe(props: string, text: string): string {
 	return dir;
 }
 
-const rows = (heading: string, ...names: string[]) => `## ${heading}\n\n| Nombre | |\n|---|---|\n${names.map((name) => `| \`${name}\` | |`).join('\n')}\n\n`;
+const rows = (heading: string, ...names: string[]) => `## ${heading}\n\n| Name | Description |\n|---|---|\n${names.map((name) => `| \`${name}\` | |`).join('\n')}\n\n`;
 
 describe('the props of each component and the rows of its README', () => {
 	it('are the same in the 52 of them', () => {
 		expect(propDifferences(root)).toEqual([]);
 	});
 
-	it('are read from the four tables of props, snippets, events and internal props, whatever shape each one has', () => {
+	it('are read from the tables of props, snippets, events and internal props, whatever shape each one has', () => {
 		const props = [
 			'\t\t/** A doc with a `fake: string` inside. */',
 			'\t\tlabel: string;',

@@ -10,49 +10,96 @@ import Upload from "@deducoder/telar/components/Upload.svelte";
 
 ## Use
 
+```svelte
+<Upload
+	{image}
+	{progress}
+	accept="image/jpeg,image/png"
+	maxBytes={5_000_000}
+	hint="JPG o PNG, hasta 5 MB."
+	emptyLabel="Agregar"
+	editLabel="Cambiar"
+	editAriaLabel="Cambiar foto"
+	chooseAnotherLabel="Elegir otra"
+	removeLabel="Quitar"
+	progressLabel="Subiendo foto"
+	rejectedText="Ese archivo no se puede usar."
+	onselect={upload}
+	onremove={remove}
+/>
+```
+
 Textos del producto: `label` y `disabledReason` (en un formulario), `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
 
-`round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo; vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada y a la izquierda. Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre. Con `name`, la foto viaja con el formulario que lo contiene, también sin JavaScript: el cuadro es la etiqueta de su campo de archivo, la foto elegida se queda en ese campo; con JavaScript, un archivo rechazado no viaja y la foto que se ve vuelve a su campo, y si el producto dice con `error` que la subida falló, el campo se vacía para elegir la misma foto otra vez. Sin JavaScript solo filtra `accept`: `maxBytes` lo revisa el servidor; con foto, tocar el cuadro elige otra, sin menú, y su campo se llama `editAriaLabel`. Con `name` el campo se dibuja entero y centrado, como el logotipo: `label` arriba, que también nombra su campo de archivo, el cuadro y la ayuda. La cámara de una carga con foto va sobre el contorno de su esquina, a 45°, y no tapa la ayuda. En un formulario la foto se reemplaza, no se quita.
+La cámara de una carga con foto va sobre el contorno de su esquina, a 45°, y no tapa la ayuda.
 
-Con `round` y `crop`, la hoja lleva el marco de `CropFrame`, donde la persona mueve y acerca la foto. Al cerrar esa hoja sin confirmar no se llama `onselect` y la carga conserva lo que tenía. En un formulario (`name`) el archivo encuadrado toma el lugar del original en el campo, así viaja con el formulario; confirmar no envía el formulario de la página. Una imagen cuadrada pasa por la hoja igual que cualquier otra.
+### Profile photo
 
-El archivo encuadrado mide hasta 1024 de lado. En un teléfono la hoja se abre entera, para que el marco y sus botones quepan en una pantalla corta. Mientras el archivo se prepara la hoja espera y el check responde una sola vez. Con `maxBytes`, el archivo encuadrado se hace más ligero hasta caber: primero un JPEG con menos calidad y luego con menos lado. Si el navegador no puede dibujar el archivo como imagen, o el archivo encuadrado no cabe en `maxBytes` ni con 64 de lado, la hoja se cierra y la carga dice `rejectedText`, como con cualquier archivo que no acepta. Dentro de una `Sheet`, el marco se abre como una pantalla más de esa hoja (una sección, con su flecha de regresar), no como otra hoja: la hoja sigue abierta con lo que tenía escrito.
+`round` es la foto de perfil: la misma caja de 120 con borde redondo (`t-upload--round`) y los mismos estados, centrada con su menú debajo. Vacía lleva el ícono add_a_photo y el `emptyLabel` ("Subir foto"), la barra de subida queda dentro del círculo y, si falla, `retryLabel` ("Reintentar") es el texto de reintentar; sin él dice `chooseAnotherLabel`. Solo para la foto de perfil: en cualquier otro lugar la carga sigue cuadrada.
+
+Una carga redonda no dibuja ayuda salvo que el producto pase `hint` (por ejemplo "Se ve en círculo"), para que dentro de `Identity` la foto y el nombre queden a 16: ahí no se pasa `hint`, y si el producto quiere una ayuda la pone fuera de la identidad, nunca entre la foto y el nombre; un error de la subida sí se dice siempre.
+
+### In a form
+
+Con `name`, la foto viaja con el formulario que lo contiene: el cuadro es la etiqueta de su campo de archivo y la foto elegida se queda en ese campo. Se dibuja entero y centrado, como el logotipo: `label` arriba, que también nombra su campo de archivo, el cuadro y la ayuda.
+
+Con foto, tocar el cuadro elige otra, sin menú: en un formulario la foto se reemplaza, no se quita. Sin `label`, su campo se llama `editAriaLabel`.
+
+Con JavaScript, un archivo rechazado no viaja y la foto que se ve vuelve a su campo. Si el producto dice con `error` que la subida falló, el campo se vacía para elegir la misma foto otra vez.
+
+### Without JavaScript
+
+Con `name`, la foto también viaja con su formulario. Solo filtra `accept`: `maxBytes` lo revisa el servidor.
+
+### Crop
+
+Con `round` y `crop`, la hoja lleva el marco de `CropFrame`, donde la persona mueve y acerca la foto. Al cerrar esa hoja sin confirmar no se llama `onselect` y la carga conserva lo que tenía. Una imagen cuadrada pasa por la hoja igual que cualquier otra.
+
+En un formulario (`name`) el archivo encuadrado toma el lugar del original en el campo, así viaja con el formulario; confirmar no envía el formulario de la página.
+
+En un teléfono la hoja se abre entera, para que el marco y sus botones quepan en una pantalla corta. Dentro de una `Sheet`, el marco se abre como una pantalla más de esa hoja (una sección, con su flecha de regresar), no como otra hoja: la hoja sigue abierta con lo que tenía escrito.
+
+### Cropped file
+
+Mide hasta 1024 de lado. Mientras se prepara, la hoja espera y el check responde una sola vez.
+
+Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calidad y luego con menos lado. Si el navegador no puede dibujar el archivo como imagen, o el encuadrado no cabe en `maxBytes` ni con 64 de lado, la hoja se cierra y la carga dice `rejectedText`, como con cualquier archivo que no acepta.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `image` | `string` | | la imagen elegida |
+| `image` | `string` | | la dirección de la imagen elegida; sin ella se ve la caja vacía |
 | `progress` | `number` | | va de 0 a 100 mientras el producto sube |
 | `error` | `string` | `''` | dice qué falló |
-| `centered` | `boolean` | `false` | lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, como en un formulario |
-| `round` | `boolean` | `false` | |
+| `centered` | `boolean` | `false` | lo muestra centrado, con su menú debajo, para la foto de un perfil; sin él va a la izquierda, salvo con `round`, `large` o `name`, que ya van centrados |
+| `round` | `boolean` | `false` | la foto de perfil: la caja es un círculo, centrado |
 | `large` | `boolean` | `false` | la foto principal de algo que se vende: un cuadro de 160, centrado, con su ayuda debajo |
 | `href` | `string` | | con foto, la página del producto donde se cambia: el cuadro es un enlace a ella, también sin JavaScript, en vez de abrir el menú. Con foto, fuera de un formulario y dentro de él, una cámara en la esquina del cuadro dice que se puede cambiar: es solo una señal |
-| `retryLabel` | `string` | | |
-| `hint` | `string` | | |
-| `accept` | `string` | obligatorio | |
-| `maxBytes` | `number` | `Infinity` | limita el tamaño |
-| `emptyLabel` | `string` | obligatorio | |
+| `retryLabel` | `string` | | lo que dice la caja vacía cuando algo falló, como "Reintentar"; sin él dice `chooseAnotherLabel` |
+| `hint` | `string` | | la ayuda bajo la caja, como los tipos y el tamaño que acepta; un error, o `disabledReason`, toma su lugar |
+| `accept` | `string` | obligatorio | los tipos que acepta, como el `accept` de un campo de archivo: "image/jpeg,image/png"; otro archivo se rechaza con `rejectedText` |
+| `maxBytes` | `number` | `Infinity` | lo más que puede pesar el archivo, en bytes |
+| `emptyLabel` | `string` | obligatorio | lo que dice la caja vacía, como "Agregar" |
 | `emptyAriaLabel` | `string` | | lo que dice el lector de pantalla de la caja vacía, como «Agregar logotipo», cuando la caja dice solo `emptyLabel` |
-| `editLabel` | `string` | obligatorio | |
-| `editAriaLabel` | `string` | obligatorio | |
-| `chooseAnotherLabel` | `string` | obligatorio | |
-| `removeLabel` | `string` | obligatorio | se usa solo con `onremove`: sin él, el menú de la foto solo ofrece elegir otra |
-| `progressLabel` | `string` | obligatorio | |
-| `rejectedText` | `string` | obligatorio | |
-| `name` | `string` | | |
-| `label` | `string` | | |
+| `editLabel` | `string` | obligatorio | lo que dice el aviso sobre la foto con un cursor encima, como "Cambiar"; en un formulario no sale |
+| `editAriaLabel` | `string` | obligatorio | lo que dice un lector de pantalla de la foto que se puede cambiar, como "Cambiar foto" |
+| `chooseAnotherLabel` | `string` | obligatorio | la opción del menú de la foto para elegir otra, y lo que dice la caja que falló sin `retryLabel` |
+| `removeLabel` | `string` | obligatorio | la opción del menú para quitar la foto; se usa solo con `onremove`: sin él, el menú solo ofrece elegir otra |
+| `progressLabel` | `string` | obligatorio | el nombre de la barra de subida para un lector de pantalla, como "Subiendo foto" |
+| `rejectedText` | `string` | obligatorio | lo que dice bajo la caja cuando el archivo no es de un tipo aceptado, pesa de más o no se puede encuadrar |
+| `name` | `string` | | el nombre con que la foto viaja en su formulario, también sin JavaScript |
+| `label` | `string` | | en un formulario (`name`), la etiqueta arriba de la caja, que también nombra su campo de archivo |
 | `disabled` | `boolean` | `false` | lo deshabilita en un formulario: va a la mitad, no abre el selector y `disabledReason` dice por qué en lugar de la ayuda |
-| `disabledReason` | `string` | | |
+| `disabledReason` | `string` | | en un formulario y con `disabled`, por qué no se puede cambiar, en lugar de la ayuda |
 | `crop` | `{ title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string }` | | para una foto redonda: al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Son los textos de esa hoja: `doneLabel` nombra el check y `frameLabel` es lo que el lector de pantalla dice del marco. El archivo es JPEG, o PNG si tiene algo transparente, sea cual sea `accept`. Sin JavaScript la foto viaja entera; en un cuadro que no es redondo no hace nada |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onselect` | `(file: File) => void`: recibe el archivo |
-| `onremove` | `() => void`: quita la imagen |
+| Event | Signature | Description |
+|---|---|---|
+| `onselect` | `(file: File) => void` | al elegir un archivo aceptado, o al confirmar el encuadre con `crop`; recibe el archivo |
+| `onremove` | `() => void` | al elegir quitar en el menú de la foto: el producto la quita |
 
 ## Internal pieces
 
@@ -64,7 +111,7 @@ El archivo encuadrado mide hasta 1024 de lado. En un teléfono la hoja se abre e
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Upload.svelte.test.ts` | los estados, el símbolo de su error, los archivos rechazados, el menú, la variante redonda, la grande, la foto que se cambia en una página del producto (`href`), el nombre para el lector de la caja vacía (`emptyAriaLabel`) y, en un formulario, deshabilitado con su razón y su campo marcado inválido con el `error` del producto, no con un archivo que rechaza él mismo (jsdom) |
 | `tests/Upload.browser.test.ts` | la posición de la foto de perfil, la carga grande de 160 centrada con su ayuda debajo y su cámara en la esquina, la foto con `href` que abre su página y mide lo mismo que la del menú, la cámara de la foto que abre su menú o su página, en la esquina del cuadro cuadrado, el redondo y el grande y bajo el menú abierto, el aviso bajo el cursor que sigue igual y la barra entera y sin cámara mientras sube |

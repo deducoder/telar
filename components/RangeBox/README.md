@@ -10,26 +10,26 @@ import RangeBox from "@deducoder/telar/components/RangeBox.svelte";
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `describedby` | `string` | | los `id` de lo que el rango dice debajo de sus cajas |
 | `wrong` | `boolean` | `false` | el periodo está mal, así que las dos cajas también |
 | `last` | `boolean` | `false` | es la segunda caja: lo que abre termina donde ella termina |
 | `least` | `number` | | en una cantidad, el otro extremo: ahí se apaga el menos |
 | `most` | `number` | | en una cantidad, el otro extremo: ahí se apaga el más |
-| `form` | `string` | | el formulario, para un `Stepper` |
-| `disabled` | `boolean` | `false` | para un `Stepper` |
+| `form` | `string` | | el `id` del formulario del rango, para un `Stepper` |
+| `disabled` | `boolean` | `false` | el rango está apagado, para un `Stepper` |
 | `invalidText` | `(why: 'format' \| 'min' \| 'max') => string` | | lo que dice el producto de una cantidad que la caja no toma |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `children` | obligatorio; la pieza del dato |
 
 ## Events
 
-| Evento | Firma | |
+| Event | Signature | Description |
 |---|---|---|
 | `ontell` | `(error: string \| boolean \| undefined) => void` | lo que está mal solo en esta caja; con `true` solo se dibuja su borde |
 | `onenter` | `() => void` | el foco llegó a la caja |
@@ -43,7 +43,7 @@ import RangeBox from "@deducoder/telar/components/RangeBox.svelte";
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/RangeBox.svelte.test.ts` | que solo la pieza de la caja sepa que está en un rango, y no un campo de lo que esa pieza abre (jsdom) |
 | `tests/Nested.test.svelte` | la caja de esa prueba, con una pieza que abre un campo propio |

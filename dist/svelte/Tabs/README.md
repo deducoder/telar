@@ -10,23 +10,49 @@ import Tabs from "@deducoder/telar/components/Tabs.svelte";
 
 ## Use
 
-Textos del producto: `label` y el `label` de cada una en `tabs`.
+```svelte
+<script lang="ts">
+	const tabs = [
+		{ label: "Resumen", content: summary },
+		{ label: "Notas", content: notes }
+	];
+</script>
 
-Con el teclado, las flechas izquierda y derecha, Inicio y Fin pasan de una pestaña a otra, y Tab entra a su contenido. Al cambiar, lo anterior sale y lo nuevo llega desde el lado de su pestaña; si el cambio lo hace el producto, solo funde. Tocar otra pestaña a medio cambio salta directo a esa. Las pestañas que no caben se quedan en una sola línea que se desplaza de lado, con la actual a la vista. Sin JavaScript se ve la pestaña actual con su contenido, pero no se puede pasar a otra. Para cambiar de página va `LinkSelector`, y para elegir un valor, `OptionGroup`.
+{#snippet summary()}<p>El resumen del elemento.</p>{/snippet}
+{#snippet notes()}<p>Las notas del elemento.</p>{/snippet}
+
+<Tabs {tabs} label="Detalle del elemento" />
+```
+
+Las pestañas que no caben se quedan en una sola línea que se desplaza de lado, con la actual a la vista. Para cambiar de página va `LinkSelector`, y para elegir un valor, `OptionGroup`.
+
+### Content
+
+Todos los contenidos se quedan en la página, así que lo escrito en uno no se pierde al ver otro.
+
+### Keyboard
+
+Las flechas izquierda y derecha, Inicio y Fin pasan de una pestaña a otra, y Tab entra a su contenido.
+
+### Motion
+
+Al cambiar, lo anterior sale y lo nuevo llega desde el lado de su pestaña; si el cambio lo hace el producto, solo funde. Tocar otra pestaña a medio cambio salta directo a esa.
+
+### Without JavaScript
+
+Se ve la pestaña actual con su contenido, pero no se puede pasar a otra.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `tabs` | `Tab[]` | obligatorio | |
+| `tabs` | `Tab[]` | obligatorio | las pestañas, en su orden; cada una lleva `label`, su texto, y `content`, el snippet que se ve mientras es la actual |
 | `current` | `number` | `0` | el índice de la que se ve; enlazable; si no es de ninguna pestaña, se ve la primera |
 | `label` | `string` | obligatorio | nombra las pestañas para un lector de pantalla |
 
-Cada pestaña de `tabs` lleva `label` y `content`, el snippet que se ve mientras es la actual. Todos los contenidos se quedan en la página, así que lo escrito en uno no se pierde al ver otro.
-
 ## Events
 
-| Evento | Firma | |
+| Event | Signature | Description |
 |---|---|---|
 | `onchange` | `(index: number) => void` | la persona pasó a otra pestaña; no suena al tocar la actual ni si el producto cambia `current` |
 
@@ -38,7 +64,7 @@ Cada pestaña de `tabs` lleva `label` y `content`, el snippet que se ve mientras
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Tabs.svelte.test.ts` | qué contenido se ve, qué pasa al tocar una pestaña, a quién se le avisa, que lo escrito se conserva y que cada pestaña está conectada a su contenido (jsdom) |
 | `tests/Tabs.server.test.ts` | la pestaña actual y su contenido, ya a la vista en lo que dibuja el servidor |

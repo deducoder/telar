@@ -10,23 +10,43 @@ import Board from "@deducoder/telar/components/Board.svelte";
 
 ## Use
 
-Textos del producto: `label` y el `title` de cada una de las `columns`.
+```svelte
+<script lang="ts">
+	const columns = [
+		{ key: "nuevos", title: "Nuevos", count: 3 },
+		{ key: "en-curso", title: "En curso", count: 2 },
+		{ key: "listos", title: "Listos", count: 5 }
+	];
+</script>
 
-El tablero de escritorio: tres columnas (`t-board-col`) de al menos 280 que se reparten el ancho (365 a 1440, 283 con el panel lateral abierto), cada una con su título, la cuenta de tarjetas (`count`) y las tarjetas que el snippet `column` dibuja para su `key`. Cuando tres de 280 con 16 entre ellas no caben en su contenedor (1024 con el panel abierto, una tableta) el tablero se vuelve `t-board--one`: el control segmentado del teléfono (`OptionGroup`, "Título · cuenta") y una sola columna, la de `value` (enlazable; sin él, la primera). Nunca hay desplazamiento horizontal ni una columna cortada.
+<Board {columns} label="Estado">
+	{#snippet column(key)}
+		{#each items.filter((item) => item.column === key) as item (item.id)}
+			<Card title={item.title} detail={item.detail} />
+		{/each}
+	{/snippet}
+</Board>
+```
+
+Son tres columnas (`t-board-col`) de al menos 280 que se reparten el ancho (365 a 1440, 283 con el panel lateral abierto), cada una con su título, la cuenta de tarjetas (`count`) y las tarjetas que el snippet `column` dibuja para su `key`.
+
+### One column
+
+Cuando tres de 280 con 16 entre ellas no caben en su contenedor (1024 con el panel abierto, una tableta) el tablero se vuelve `t-board--one`: el control segmentado del teléfono (`OptionGroup`, "Título · cuenta") y una sola columna, la de `value`. Nunca hay desplazamiento horizontal ni una columna cortada.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `columns` | `Column[]` | obligatorio | cada una con su `title`, su `key` y su `count` |
-| `label` | `string` | obligatorio | lo que dice el control segmentado |
-| `value` | `string` | | enlazable |
+| `columns` | `Column[]` | obligatorio | las columnas, en su orden, cada una con su `title`, su `key` y su `count`, cuántas tarjetas tiene |
+| `label` | `string` | obligatorio | el nombre del control segmentado para un lector de pantalla, cuando se ve una sola columna |
+| `value` | `string` | | enlazable; el `key` de la columna que se ve cuando solo cabe una; sin él, la primera |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
-| `column` | obligatorio; recibe `string`; el snippet que dibuja las tarjetas de una columna |
+| `column` | obligatorio; dibuja las tarjetas de una columna; recibe su `key`, un `string` |
 
 ## Internal pieces
 
@@ -35,7 +55,7 @@ El tablero de escritorio: tres columnas (`t-board-col`) de al menos 280 que se r
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Board.svelte.test.ts` | las columnas, sus títulos y cuentas, y cuándo hay control segmentado (jsdom) |
 | `tests/Board.browser.test.ts` | el ancho de las columnas y el cambio a una sola |

@@ -10,20 +10,55 @@ import HoldMenu from "@deducoder/telar/components/HoldMenu.svelte";
 
 ## Use
 
-Textos del producto: `label`, `openLabel`, `copyLabel`, `shareLabel`, `copiedLabel` y `copyFailedLabel`.
+```svelte
+<HoldMenu
+	label="Enlace"
+	openLabel="Abrir"
+	copyLabel="Copiar enlace"
+	shareLabel="Compartir"
+	copiedLabel="Enlace copiado"
+	copyFailedLabel="No se pudo copiar el enlace"
+/>
+```
 
-Va una sola vez en la raíz de la app, no en cada enlace: atiende cualquier enlace de la página que sale de la app (otro sitio, `tel:` o `mailto:`) cuando se mantiene con el dedo medio segundo sin moverlo. Marca la pieza con su presionado (`is-active`) y abre junto a ella el mismo menú de `Menu`, que se mueve y se coloca igual: abajo o arriba según quepa sobre las barras fijas, pegado al borde derecho de la pieza o al margen izquierdo de la pantalla si así no cabe, llega entero desplazándose 8 px y se va por el mismo camino, más rápido; con un teclado se recorre con las flechas, Inicio, Fin y la primera letra; con Abrir, Copiar enlace y Compartir, cada una con su ícono; Abrir sigue el propio enlace, con su `target` y lo que el producto escuche en él. Copiar enlace copia su dirección (de un `tel:` o un `mailto:`, el número o el correo, sin el esquema) y lo dice con un `Toast`. Un toque fuera del menú solo lo cierra, sin llegar a lo que hay debajo; Escape y el desplazamiento de la página también lo cierran; un dedo que arrastra sobre el menú no mueve la página de atrás. Un toque corto lleva al enlace, un dedo que se mueve desplaza la página, y un enlace de la app, uno con `data-hold="menu"` y el clic derecho de una computadora no lo abren. Sin `HoldMenu`, ningún enlace abre menú al mantenerlo.
+Va una sola vez en la raíz de la app, no en cada enlace. Sin `HoldMenu`, ningún enlace abre menú al mantenerlo.
+
+### Which links
+
+Atiende cualquier enlace de la página que sale de la app (otro sitio, `tel:` o `mailto:`) cuando se mantiene con el dedo medio segundo sin moverlo. Un toque corto lleva al enlace y un dedo que se mueve desplaza la página.
+
+Un enlace de la app, uno con `data-hold="menu"` y el clic derecho de una computadora no lo abren.
+
+### Options
+
+Son Abrir, Copiar enlace y Compartir, cada una con su ícono:
+
+- Abrir sigue el propio enlace, con su `target` y lo que el producto escuche en él.
+- Copiar enlace copia su dirección (de un `tel:` o un `mailto:`, el número o el correo, sin el esquema) y lo dice con un `Toast`.
+- Compartir abre la hoja de compartir del teléfono.
+
+### Place and motion
+
+Marca la pieza con su presionado (`is-active`) y abre junto a ella el mismo menú de `Menu`, que se mueve y se coloca igual: abajo o arriba según quepa sobre las barras fijas, pegado al borde derecho de la pieza o al margen izquierdo de la pantalla si así no cabe. Llega entero desplazándose 8 px y se va por el mismo camino, más rápido.
+
+### Closing
+
+Un toque fuera del menú solo lo cierra, sin llegar a lo que hay debajo; Escape y el desplazamiento de la página también lo cierran. Un dedo que arrastra sobre el menú no mueve la página de atrás.
+
+### Keyboard
+
+Con un teclado se recorre con las flechas, Inicio, Fin y la primera letra.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `openLabel` | `string` | obligatorio | La opción que lleva a donde va el enlace. |
-| `copyLabel` | `string` | obligatorio | La opción que copia la dirección del enlace. |
-| `shareLabel` | `string` | obligatorio | La opción que abre la hoja de compartir del teléfono con la dirección; no se muestra en uno que no la tiene. |
-| `label` | `string` | obligatorio | El nombre del menú para el lector de pantalla. |
-| `copiedLabel` | `string` | obligatorio | Lo que dice el aviso cuando la dirección quedó copiada. |
-| `copyFailedLabel` | `string` | obligatorio | Lo que dice el aviso cuando el teléfono no dejó copiarla. |
+| `openLabel` | `string` | obligatorio | el texto de la opción que lleva a donde va el enlace |
+| `copyLabel` | `string` | obligatorio | el texto de la opción que copia la dirección del enlace |
+| `shareLabel` | `string` | obligatorio | el texto de la opción que abre la hoja de compartir del teléfono con la dirección; no se muestra en uno que no la tiene |
+| `label` | `string` | obligatorio | el nombre del menú para un lector de pantalla |
+| `copiedLabel` | `string` | obligatorio | lo que dice el aviso cuando la dirección quedó copiada |
+| `copyFailedLabel` | `string` | obligatorio | lo que dice el aviso cuando el teléfono no dejó copiarla |
 
 ## Internal pieces
 
@@ -38,7 +73,7 @@ Va una sola vez en la raíz de la app, no en cada enlace: atiende cualquier enla
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/hold-menu.test.ts` | qué enlace sale de la app y qué se copia de un enlace, un teléfono y un correo (jsdom) |
 | `tests/HoldMenu.browser.test.ts` | que se abre junto a una fila, una tarjeta, un botón y un enlace de texto que salen de la app, con la pieza presionada y sin que el teléfono empiece a seleccionar texto mientras el dedo sigue ahí o el menú está abierto, y que un toque corto, un dedo que se mueve, un enlace de la app, uno que el producto dejó con el menú del navegador y el clic derecho no lo abren; que cada opción lleva su ícono, que Abrir sigue el enlace, también si el teléfono no manda clic al soltar el dedo, que Copiar enlace copia y avisa, también si el teléfono no da el portapapeles, o avisa que no pudo, que Compartir abre la hoja de compartir y no aparece sin ella, que un toque fuera solo lo cierra, sin tocar lo de abajo, y Escape y el desplazamiento de la página también, que un dedo que arrastra sobre el menú no mueve la página, que se abre sobre un diálogo o una hoja abiertos, que Escape solo lo cierra a él y que tras una pulsación sin clic al soltar el siguiente toque sí lleva al enlace |

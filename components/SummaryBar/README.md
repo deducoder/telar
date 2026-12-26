@@ -10,31 +10,37 @@ import SummaryBar from "@deducoder/telar/components/SummaryBar.svelte";
 
 ## Use
 
-Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReason`.
+```svelte
+<SummaryBar visible={count > 0} title="3 elementos" detail="Total $180" actionLabel="Ver selección" onaction={review} />
+```
+
+Los textos son del producto. Un lector de pantalla oye `title` y `detail` cuando la selección deja de cambiar, no en cada toque.
+
+En una pantalla con `TabScreen` o `AppShell` va en su snippet `summary`, que la coloca sola.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `visible` | `boolean` | obligatorio | la muestra solo si hay una selección |
-| `title` | `string` | obligatorio | |
-| `detail` | `string` | `''` | |
-| `actionLabel` | `string` | obligatorio | |
-| `disabled` | `boolean` | `false` | apaga la acción |
-| `disabledReason` | `string` | `''` | dice por qué |
-| `withTabBar` | `boolean` | `false` | la sube sobre la barra de pestañas |
+| `title` | `string` | obligatorio | lo elegido, como "3 elementos" |
+| `detail` | `string` | `''` | la línea bajo `title`, como un total |
+| `actionLabel` | `string` | obligatorio | el texto de la acción |
+| `disabled` | `boolean` | `false` | apaga la acción; el resumen sigue a la vista |
+| `disabledReason` | `string` | `''` | por qué la acción está apagada, en la línea bajo `title`, después de `detail`; solo con `disabled` |
+| `withTabBar` | `boolean` | `false` | la sube sobre la barra de pestañas; dentro de `TabScreen` no hace falta |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `above` | opcional; el lugar del seguimiento (`Tracker` con `inline`), que mide 64: el contenido de la pantalla termina arriba de él. Cualquier cosa que pongas ahí cuenta como 64 más los 8 que la separan de la barra, mida lo que mida |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onaction` | `() => void`: resuelve la acción |
+| Event | Signature | Description |
+|---|---|---|
+| `onaction` | `() => void` | al tocar la acción; el producto la resuelve |
 
 ## Internal pieces
 
@@ -42,6 +48,6 @@ Textos del producto: `title`, `actionLabel` y, si hay, `detail` y `disabledReaso
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/SummaryBar.svelte.test.ts` | el resumen, la acción, su aviso al lector de pantalla y su posición (jsdom) |

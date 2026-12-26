@@ -1,6 +1,8 @@
 # CardRow
 
-Fila de tarjetas destacadas que se desliza en horizontal y se detiene en cada una. Deprecado: se quita en v0.16.0 y nada lo reemplaza, ni a sus clases `t-cardrow`, `t-cardrow--full`, `t-cardrow--small` y `t-card--feature`. Mientras tanto funciona igual.
+**Deprecated.** Nada lo reemplaza. Se quita en v0.16.0.
+
+Fila de tarjetas destacadas que se desliza en horizontal y se detiene en cada una. Se va con sus clases `t-cardrow`, `t-cardrow--full`, `t-cardrow--small` y `t-card--feature`.
 
 ## Import
 
@@ -10,15 +12,25 @@ import CardRow from "@deducoder/telar/components/CardRow.svelte";
 
 ## Use
 
-Texto del producto: `label`.
+La fila de destacados (`t-cardrow`) pone las tarjetas de `children` (`t-card t-card--photo t-card--sell t-card--feature`) en una sola fila que se desliza en horizontal y se detiene en cada tarjeta, alineada al inicio, a 16 del borde. Ninguna fila avanza sola.
 
-La fila de destacados (`t-cardrow`, 05d Photo cards, "Featured row" e "In a screen"): las tarjetas de `children` (`t-card t-card--photo t-card--sell t-card--feature`) en una sola fila que se desliza en horizontal y se detiene en cada tarjeta, alineada al inicio, a 16 del borde. Llega hasta el borde de la pantalla (contrarresta con márgenes negativos el relleno de 16 de la pantalla), la tarjeta siguiente se asoma para decir que hay más y no se ve la barra de desplazamiento. Es para 2 a 6 elementos: el componente no los cuenta ni los limita, el producto decide cuáles destaca; con uno solo usa la tarjeta ancha, y con más de seis, la cuadrícula. Va bajo la tarjeta ancha y antes de las secciones. Ninguna fila avanza sola. Es un grupo con el nombre de `label` y entra en el orden del teclado, para moverlo con las flechas.
+Llega hasta el borde de la pantalla (contrarresta con márgenes negativos el relleno de 16 de la pantalla), la tarjeta siguiente se asoma para decir que hay más y no se ve la barra de desplazamiento.
 
-Con `full` van 32 entre las tarjetas, y la fila se detiene en cada una. Debajo llevan los puntos de posición (`t-dots`): uno por tarjeta, centrados y a 12; el de la tarjeta en pantalla (`aria-current="true"`) mide 20 y va en el color del texto, los demás miden 8 en un velo del texto. El actual cambia de forma, no solo de color, y con movimiento reducido cambia sin animación. Solo la fila completa los lleva: en la fila de destacados asoma la siguiente y eso ya dice que hay más.
+El texto de `label` es del producto. La fila es un grupo con ese nombre y entra en el orden del teclado, para moverla con las flechas.
+
+### How many
+
+Es para 2 a 6 elementos: el componente no los cuenta ni los limita, el producto decide cuáles destaca; con uno solo usa la tarjeta ancha, y con más de seis, la cuadrícula. Va bajo la tarjeta ancha y antes de las secciones.
+
+### One at a time
+
+Con `full` van 32 entre las tarjetas, y la fila se detiene en cada una. Debajo llevan los puntos de posición (`t-dots`): uno por tarjeta, centrados y a 12; el de la tarjeta en pantalla (`aria-current="true"`) mide 20 y va en el color del texto, los demás miden 8 en un velo del texto. El actual cambia de forma, no solo de color, y con movimiento reducido cambia sin animación.
+
+Solo la fila completa los lleva: en la fila de destacados asoma la siguiente y eso ya dice que hay más.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | obligatorio | lo que la fila es para un lector de pantalla ("Destacados") |
 | `full` | `boolean` | `false` | la fila de una en una, cada tarjeta a todo el ancho (`t-cardrow--full`); `PageDots` va justo después |
@@ -26,9 +38,9 @@ Con `full` van 32 entre las tarjetas, y la fila se detiene en cada una. Debajo l
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
-| `children` | obligatorio |
+| `children` | obligatorio; las tarjetas de la fila, en el orden en que se deslizan |
 
 ## Internal pieces
 
@@ -37,7 +49,7 @@ Con `full` van 32 entre las tarjetas, y la fila se detiene en cada una. Debajo l
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/CardRow.svelte.test.ts` | su marcado, `full`, `small`, su nombre accesible que no trae texto propio y el aviso de que se quita (jsdom) |
 | `tests/CardRow.browser.test.ts` | el deslizamiento, la alineación, que no avanza sola y la fila de tarjetas chicas de 144 que asoma la siguiente a 390 |

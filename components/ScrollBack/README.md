@@ -10,27 +10,32 @@ import ScrollBack from "@deducoder/telar/components/ScrollBack.svelte";
 
 ## Use
 
-Texto del producto: `backLabel`.
+```svelte
+<h1 bind:this={heading}>Elemento uno</h1>
+<ScrollBack target={heading} backLabel="Regresar" title="Elemento uno" onback={() => history.back()} />
+```
+
+Mientras `target` está en la pantalla, el flotante no se ve ni recibe el foco. Regresar lo hace el producto en `onback`.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `target` | `HTMLElement` | | el elemento cuya salida de pantalla hace aparecer el flotante |
-| `backLabel` | `string` | obligatorio | |
+| `target` | `HTMLElement` | | el elemento cuya salida de pantalla hace aparecer el flotante, como el botón de regresar o el título de la página; sin él no aparece |
+| `backLabel` | `string` | obligatorio | el nombre del botón de regresar para un lector de pantalla |
 | `title` | `string` | | con `title` el flotante es un encabezado; sin él, solo el botón |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
-| `end` | opcional; acciones al final del encabezado |
+| `end` | opcional; acciones al final del encabezado; solo con `title` |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onback` | `() => void`: regresa |
+| Event | Signature | Description |
+|---|---|---|
+| `onback` | `() => void` | al tocar el botón de regresar; el producto regresa a la pantalla anterior |
 
 ## Internal pieces
 
@@ -38,6 +43,6 @@ Texto del producto: `backLabel`.
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/ScrollBack.svelte.test.ts` | cuándo aparece, sus dos formas y el foco (jsdom) |

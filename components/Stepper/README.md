@@ -10,40 +10,60 @@ import Stepper from "@deducoder/telar/components/Stepper.svelte";
 
 ## Use
 
-Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText`.
+```svelte
+<Stepper variant="field" label="Personas" min={1} max={10} rangeText="De 1 a 10." decreaseLabel="Menos" increaseLabel="Más" bind:value />
+```
 
-`min` y `max` los pone el producto; en el máximo el más se apaga. En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. `help`, `optional`, `error`, `checking` y `success` se ven como en `Field`: primero la respuesta, luego `rangeText` y al final `help`. Al cambiar el número, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`. El pequeño, en el mínimo, cambia "menos" por quitar (`removeLabel`) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar.
+Textos del producto: `decreaseLabel` e `increaseLabel`, y `maxText`. `min` y `max` los pone el producto; en el máximo el más se apaga.
 
-Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`. En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia. Una línea de pedido sin `min` sigue empezando en 1 y quitando en el mínimo.
+### Field
+
+En `field` el número se escribe, y `label` y `rangeText` (como "De 1 a 10.") dan el nombre y la ayuda del rango. `help`, `optional`, `error`, `checking` y `success` se ven como en `Field`: primero la respuesta, luego `rangeText` y al final `help`.
+
+Al cambiar el número, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`.
+
+### Remove a line
+
+El chico, en el mínimo, cambia "menos" por quitar (`removeLabel`) y solo emite `onremove`: quitar la línea es al instante, sin diálogo, y el producto pone `RemovedPlace` en su lugar. Una línea de pedido sin `min` empieza en 1 y quita en el mínimo.
+
+```svelte
+<Stepper variant="small" label="Elemento uno" decreaseLabel="Menos" increaseLabel="Más" bind:value onremove={remove} />
+```
+
+### Extras from zero
+
+Para extras opcionales que empiezan en 0, pon el chico con `min={0}` dentro de una `t-line` con el nombre y el detalle del producto (como "+$12 · hasta 2"), sin precio de línea. En 0 el menos queda visible y apagado: nunca se vuelve quitar y nunca emite `onremove`.
+
+En el máximo el más se apaga y, si el producto da `maxText`, una región `aria-live` cortés lo anuncia.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` | `number` | obligatorio | enlazable; el número actual |
-| `min` | `number` | `1` | |
-| `max` | `number` | `Infinity` | |
+| `min` | `number` | `1` | el número más chico; ahí el menos se apaga o, en el chico, quita |
+| `max` | `number` | `Infinity` | el número más grande; ahí el más se apaga |
 | `step` | `number` | `1` | con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5) |
-| `values` | `number[]` | | menos y más recorren esa lista (como `[7, 14, 30]`), cuyos extremos son el mínimo y el máximo |
-| `variant` | `'default' \| 'small' \| 'field'` | `'default'` | |
-| `decreaseLabel` | `string` | obligatorio | |
-| `increaseLabel` | `string` | obligatorio | |
-| `removeLabel` | `string` | `'Quitar'` | solo con `onremove` |
-| `maxText` | `string` | `''` | como "Máximo 2" |
+| `values` | `number[]` | | menos y más recorren esa lista (como `[7, 14, 30]`), cuyos extremos son el mínimo y el máximo, en lugar de `min`, `max` y `step` |
+| `variant` | `'default' \| 'small' \| 'field'` | `'default'` | `default`, suelto; `small`, el chico de una línea, que puede quitarla; `field`, con forma de campo, donde el número también se escribe |
+| `decreaseLabel` | `string` | obligatorio | el nombre del botón de menos, que oye un lector de pantalla |
+| `increaseLabel` | `string` | obligatorio | el nombre del botón de más, que oye un lector de pantalla |
+| `removeLabel` | `string` | `'Quitar'` | el nombre del botón de quitar, que toma el lugar del menos; solo con `onremove` |
+| `maxText` | `string` | `''` | lo que oye un lector de pantalla al llegar al máximo, como "Máximo 2"; no se ve, y en `field` no se usa |
 | `label` | `string` | `''` | se dibuja sobre el control; en el chico, que vive en una línea con su nombre, solo lo oye un lector de pantalla |
 | `rangeText` | `string` | `''` | sale en el máximo y, como error, con un número fuera del rango |
-| `help` | `string` | | |
+| `help` | `string` | | la ayuda, debajo del control; la respuesta y `rangeText` toman su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
-| `error` | `string` | | sale de inmediato |
-| `checking` | `string` | | |
-| `success` | `string` | | se quita al cambiar el número |
-| `name` | `string` | | con `name`, un formulario sin script lleva el valor en un campo oculto |
+| `error` | `string` | | lo que está mal, dicho por el producto; sale de inmediato |
+| `checking` | `string` | | lo que dice mientras el producto revisa el número; el producto lo quita al terminar |
+| `success` | `string` | | lo que el producto comprobó; se quita al cambiar el número |
+| `name` | `string` | | el nombre con que su formulario envía el número, en un campo oculto; sin JavaScript va el número con el que llegó |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onremove` | `() => void` |
+| Event | Signature | Description |
+|---|---|---|
+| `onremove` | `() => void` | en el chico, al tocar quitar en el mínimo, si es mayor que 0; el número no cambia y el producto quita la línea |
 
 ## Internal pieces
 
@@ -53,7 +73,7 @@ Para extras opcionales que empiezan en 0, pon el pequeño con `min={0}` dentro d
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Stepper.svelte.test.ts` | las variantes, los límites (con y sin acción de quitar), los pasos, su nombre, su ayuda y sus respuestas como en `Field`, y el envío sin script (jsdom) |
 | `tests/Stepper.browser.test.ts` | la variante chica que empieza en 0 dentro de un renglón, el envío con Enter, y dónde van su nombre y su respuesta |

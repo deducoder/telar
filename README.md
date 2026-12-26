@@ -69,7 +69,7 @@ npx telar-check src tests
 
 ## Components
 
-Cada componente se lee en su README, `components/<Nombre>/README.md` (en el paquete instalado, `dist/svelte/<Nombre>/README.md`), y se ve en el manual, https://telar.deducoder.com. Su README dice cómo se importa, qué textos hay que pasar, cómo se usa y cada una de sus props. Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma; el texto que un componente trae por omisión, en español, está en la tabla de su README, y el producto lo puede cambiar. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, que están en [styles/README.md](styles/README.md) con sus excepciones.
+Cada componente se lee en su README, `components/<Nombre>/README.md` (en el paquete instalado, `dist/svelte/<Nombre>/README.md`), y se ve en el manual, https://telar.deducoder.com. Su README dice cómo se importa, qué textos hay que pasar, cómo se usa y cada una de sus props; todos siguen el mismo [template](https://github.com/deducoder/telar/blob/develop/.github/COMPONENT_README_TEMPLATE.md). Lo que se lee llega del producto por una prop o un snippet, así que el producto lo escribe en su idioma; el texto que un componente trae por omisión, en español, está en la tabla de su README, y el producto lo puede cambiar. Las piezas solo CSS no tienen componente: se usan con sus clases `t-*`, que están en [styles/README.md](styles/README.md) con sus excepciones.
 
 ## Contributing
 

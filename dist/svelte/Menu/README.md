@@ -10,33 +10,95 @@ import Menu from "@deducoder/telar/components/Menu.svelte";
 
 ## Use
 
-Textos del producto: `label` y el `label` de cada elemento en `items`.
+```svelte
+<Menu
+	label="Opciones de Elemento uno"
+	triggerClass="t-btn t-btn--secondary"
+	items={[
+		{ value: "edit", label: "Editar" },
+		{ value: "remove", label: "Eliminar", danger: true, separated: true }
+	]}
+	onselect={choose}
+>
+	{#snippet trigger()}Opciones{/snippet}
+</Menu>
+```
 
-Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` es el trazo de un icono de 960 unidades, igual que en la hoja de acciones). `off` muestra una opción que ahora no aplica: ícono y texto en muted, sin rojo aunque sea `danger`, sin hover ni presionado, y tocarla no hace nada. Sigue enfocable y se anuncia como deshabilitada (`aria-disabled`, no `disabled`). `href` y `target` hacen del elemento un enlace (`<a role="menuitem">`): tocarlo o Enter lo sigue y cierra el menú; con `target="_blank"` lleva `rel="noopener noreferrer"`, y un enlace `off` se queda como opción deshabilitada. El botón que lo abre sigue siendo el del snippet `trigger`; un enlace con apariencia de botón se logra con `triggerClass`. `reason` es por qué no aplica: va en una segunda línea de 13/18 muted, puede ocupar dos renglones y el menú crece hasta 296 como máximo, enlazada con `aria-describedby`; una opción que nunca aplica a ese elemento no se muestra. El menú no aparece de golpe: está siempre en la página (`t-menu-wrap` con su sombra `t-menu-shadow` y el menú `t-menu` con su relleno `t-menu-fill`, y `is-closed` mientras está cerrado) y aparece como un diálogo: llega entero, nunca cortado por un borde, bajando 8 px desde su botón en 200 ms con `--ease-out`, con su sombra desde el principio, y el texto nunca se escala. Al cerrar se va por el mismo camino, más rápido: sube 8 px y se desvanece en 150 ms con `--ease-in`. Si abrió hacia arriba, llega subiendo y se va bajando. Con menos movimiento solo aparece y desaparece en 120 ms. En la cabeza de una tarjeta (`t-card-head`), después del título, el botón con `triggerClass="t-iconbtn"` mide 40 y se desplaza como un `t-iconbtn` de la cabeza (`margin:-6px -10px 0 0`), y el título es solo el primer `div`. Escape con el menú abierto, con el foco en su botón o dentro de él, cierra solo el menú; dentro de una hoja o de un diálogo, el siguiente Escape es el que los cierra. Lo mismo al tocar el velo: el primer toque cierra solo el menú. Se pega al borde derecho de su botón (`t-menu-wrap--start` lo pega al margen izquierdo de la pantalla, 16, cuando desde ese borde cruzaría el margen; `t-menu-wrap--center` lo centra), y se abre hacia arriba (`t-menu-wrap--up`) si su alto más 8 no cabe debajo de su botón antes del borde de la pantalla o de una barra fija (`t-tabbar`, `t-sumbar-wrap`); conserva esa dirección mientras está abierto. Dentro de algo que se desplaza o que lo cortaría, como el contenido de un `SidePanel`, el de una hoja o la cabecera de un `Dialog` en una ventana baja, se dibuja encima de esa caja, en el mismo lugar junto a su botón, y se ve entero: si no cabe ni abajo ni arriba, se recorre lo necesario dentro de la ventana, aunque tape su botón. Al desplazar, sigue a su botón, cambia de lado solo si deja de caber, y se cierra cuando el botón deja de verse. Si es más alto que la ventana, deja 16 arriba y abajo y sus opciones se desplazan por dentro (`is-tall`); lo mismo si la ventana cambia mientras está abierto, como al girar el teléfono. En un navegador sin capa superior (`popover`) se queda dentro de su caja, que se desplaza hasta él. Mientras está abierto, su botón lleva `aria-expanded="true"` y se ve presionado como en 05 Interaction states (`.t-btn--primary`, `--secondary`, `--destructive`, `--text`, `.t-iconbtn` y sus variantes); al cerrarse vuelve a su estado normal.
+Los textos son del producto: `label` y el `label` de cada elemento en `items`. El botón que lo abre es el del snippet `trigger`.
+
+### Items
+
+Cada elemento lleva `value` y `label`, y si hace falta:
+
+- `danger`: una acción que quita algo, en rojo.
+- `separated`: una línea antes de él.
+- `icon`: el trazo de un icono de 960 unidades.
+- `off`: una opción que ahora no aplica, con ícono y texto en muted, sin rojo aunque sea `danger`, sin hover ni presionado. Tocarla no hace nada. Sigue enfocable y se anuncia como deshabilitada (`aria-disabled`, no `disabled`).
+- `reason`: por qué no aplica. Va en una segunda línea de 13/18 muted, puede ocupar dos renglones y el menú crece hasta 296 como máximo, enlazada con `aria-describedby`.
+
+Una opción que nunca aplica a ese elemento no se muestra.
+
+### Links
+
+`href` y `target` hacen del elemento un enlace (`<a role="menuitem">`): tocarlo o Enter lo sigue y cierra el menú. Con `target="_blank"` lleva `rel="noopener noreferrer"`, y un enlace `off` se queda como opción deshabilitada. `hold` dice qué hace al mantenerlo presionado, igual que `triggerHold` en el botón.
+
+Un enlace con apariencia de botón se logra con `triggerClass`.
+
+### Keyboard and closing
+
+Las flechas, Inicio, Fin y la primera letra mueven el foco entre las opciones; Enter o espacio elige y Tab cierra el menú.
+
+Escape con el menú abierto, con el foco en su botón o dentro de él, cierra solo el menú; dentro de una hoja o de un diálogo, el siguiente Escape es el que los cierra. Lo mismo al tocar el velo: el primer toque cierra solo el menú.
+
+### Trigger
+
+Mientras está abierto, su botón lleva `aria-expanded="true"` y se ve presionado (`.t-btn--primary`, `--secondary`, `--destructive`, `--text`, `.t-iconbtn` y sus variantes); al cerrarse vuelve a su estado normal.
+
+En la cabeza de una tarjeta (`t-card-head`), después del título, el botón con `triggerClass="t-iconbtn"` mide 40 y se desplaza como un `t-iconbtn` de la cabeza (`margin:-6px -10px 0 0`), y el título es solo el primer `div`.
+
+### Position
+
+Se pega al borde derecho de su botón. `t-menu-wrap--start` lo pega al margen izquierdo de la pantalla, 16, cuando desde ese borde cruzaría el margen; `t-menu-wrap--center` lo centra.
+
+Se abre hacia arriba (`t-menu-wrap--up`) si su alto más 8 no cabe debajo de su botón antes del borde de la pantalla o de una barra fija (`t-tabbar`, `t-sumbar-wrap`); conserva esa dirección mientras está abierto.
+
+Si es más alto que la ventana, deja 16 arriba y abajo y sus opciones se desplazan por dentro (`is-tall`); lo mismo si la ventana cambia mientras está abierto, como al girar el teléfono.
+
+### Inside a box that scrolls
+
+Dentro de algo que se desplaza o que lo cortaría, como el contenido de un `SidePanel`, el de una hoja o la cabecera de un `Dialog` en una ventana baja, se dibuja encima de esa caja, en el mismo lugar junto a su botón, y se ve entero: si no cabe ni abajo ni arriba, se recorre lo necesario dentro de la ventana, aunque tape su botón.
+
+Al desplazar, sigue a su botón, cambia de lado solo si deja de caber, y se cierra cuando el botón deja de verse. En un navegador sin capa superior (`popover`) se queda dentro de su caja, que se desplaza hasta él.
+
+### Motion
+
+Aparece como un diálogo: llega entero, nunca cortado por un borde, bajando 8 px desde su botón en 200 ms con `--ease-out`, con su sombra desde el principio, y el texto nunca se escala. Al cerrar se va por el mismo camino, más rápido: sube 8 px y se desvanece en 150 ms con `--ease-in`. Si abrió hacia arriba, llega subiendo y se va bajando. Con menos movimiento solo aparece y desaparece en 120 ms.
+
+Está siempre en la página: `t-menu-wrap` con su sombra `t-menu-shadow` y el menú `t-menu` con su relleno `t-menu-fill`, y `is-closed` mientras está cerrado.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `Item[]` | obligatorio | |
-| `label` | `string` | obligatorio | |
-| `triggerClass` | `string` | `''` | |
-| `triggerHref` | `string` | | hace del botón un enlace (`<a>`) que lleva a esa dirección (como `?whatsapp`) y funciona sin script; con script, tocarlo abre el menú y no navega |
+| `items` | `Item[]` | obligatorio | las opciones, en el orden en que se ven |
+| `label` | `string` | obligatorio | cómo llama un lector de pantalla al botón y al menú; no se ve |
+| `triggerClass` | `string` | `''` | las clases del botón que lo abre, como `t-iconbtn`; sin ellas no toma ningún estilo de Telar |
+| `triggerHref` | `string` | | hace del botón un enlace (`<a>`) que lleva a esa dirección (como `?opciones`) y funciona sin script; con script, tocarlo abre el menú y no navega |
 | `center` | `boolean` | `false` | lo abre centrado bajo su botón |
-| `open` | `boolean` | `false` | enlazable |
-| `triggerHold` | `'menu' \| 'none'` | | |
+| `open` | `boolean` | `false` | enlazable; si está abierto |
+| `triggerHold` | `'menu' \| 'none'` | | con `triggerHref`, qué pasa al mantener presionado el botón: `menu` deja que se abra el menú del navegador y `none` no; sin él tampoco se abre |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
-| `trigger` | obligatorio; el botón que lo abre |
+| `trigger` | obligatorio; lo que se ve dentro del botón que lo abre: un ícono o un texto |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onselect` | `(value: string) => void`: recibe el `value` |
+| Event | Signature | Description |
+|---|---|---|
+| `onselect` | `(value: string) => void` | al elegir una opción que no está `off`, también un enlace; recibe su `value` |
 
 ## Internal pieces
 
@@ -46,7 +108,7 @@ Cada elemento lleva `value`, `danger`, `separated` e `icon` opcionales (`icon` e
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Menu.svelte.test.ts` | la apertura, los iconos, las opciones que no aplican, los enlaces y el disparador enlace (jsdom) |
 | `tests/Menu.browser.test.ts` | dónde se coloca, la opción que no aplica y Escape dentro de una hoja |

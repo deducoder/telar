@@ -1,6 +1,8 @@
 # StampCard
 
-Tarjeta de recompensa sin código: una caja con su título, su línea de avance y sus sellos, para leer cómo va una tarjeta, o cómo será antes de tenerla, donde no hay nada que escanear. La misma caja que `CodeDisplay` dibuja con el QR y el código debajo. Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
+**Deprecated.** Nada lo reemplaza. Se quita en v0.16.0.
+
+Tarjeta de recompensa sin código: una caja con su título, su línea de avance y sus sellos, para leer cómo va una tarjeta, o cómo será antes de tenerla, donde no hay nada que escanear. La misma caja que `CodeDisplay` dibuja con el QR y el código debajo.
 
 ## Import
 
@@ -18,9 +20,9 @@ El logotipo va centrado (`t-code-logo`): lo que sobra se recorta y, donde es tra
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` | `string` | obligatorio | |
+| `title` | `string` | obligatorio | el nombre de la tarjeta de recompensa, en un `h3` arriba de los sellos |
 | `progress` | `string` | | la línea de avance bajo el título, como «4 de 10 · te faltan 6» |
 | `paused` | `boolean` | `false` | la tarjeta está en pausa: la línea de avance lo dice en el color del texto |
 | `stamps` | `{ total: number; earned: number; label: string }` | | lleva `total`, `earned` y `label`: `total` cuenta el último sello, que es el regalo; `label` es lo que oye un lector de pantalla por todo el grupo |
@@ -28,7 +30,7 @@ El logotipo va centrado (`t-code-logo`): lo que sobra se recorta y, donde es tra
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `children` | opcional; lo que va bajo los sellos dentro de la misma caja |
 
@@ -39,7 +41,7 @@ El logotipo va centrado (`t-code-logo`): lo que sobra se recorta y, donde es tra
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/StampCard.svelte.test.ts` | la caja con su título, su avance y sus sellos, sin QR, código ni botón; el nombre del grupo de sellos; los sellos sin ganar con el regalo al final, la pausa, y el logotipo antes del título con su nombre, y el aviso de que se quita (jsdom) |
 | `tests/StampCard.browser.test.ts` | que el título, el avance y cada sello se dibujan igual que en la tarjeta con código, que la caja cierra a 24 de los sellos, la pausa, los sellos sin ganar y el logotipo: 48, centrado, a 24 de arriba y 12 del título, llenando su círculo sobre el fondo de la página |

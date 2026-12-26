@@ -10,13 +10,19 @@ import AddButton from "@deducoder/telar/components/AddButton.svelte";
 
 ## Use
 
+```svelte
+<AddButton label="Agregar" name="Agregar elemento" onclick={add} />
+```
+
 Textos del producto: `label` y `name`.
 
-Agregar a una lista o a un grupo que crece (`t-add`): va debajo de lo que crece, como terciaria chica (`t-btn--text t-btn--small t-btn--icon`) con el «+», centrada. No es la primaria de la pantalla, y nunca es una secundaria a todo el ancho, que competiría con ella. Una etiqueta larga baja de línea y sigue centrada, con el «+» en la primera línea y dentro del botón, nunca corrido hacia fuera del contenido.
+Agregar a una lista o a un grupo que crece (`t-add`): va debajo de lo que crece, como terciaria chica (`t-btn--text t-btn--small t-btn--icon`) con el «+», centrada. No es la primaria de la pantalla, y nunca es una secundaria a todo el ancho, que competiría con ella.
+
+Una etiqueta larga baja de línea y sigue centrada, con el «+» en la primera línea y dentro del botón, nunca corrido hacia fuera del contenido.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | obligatorio | "Agregar", o "Agregar elemento" si su lugar no dice qué agrega |
 | `name` | `string` | | lo que oye un lector de pantalla cuando `label` dice solo la acción porque su lugar ya dice qué agrega: "Agregar elemento" para "Agregar" |
@@ -25,9 +31,9 @@ Agregar a una lista o a un grupo que crece (`t-add`): va debajo de lo que crece,
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onclick` | `(event: MouseEvent) => void`: agrega ahí mismo |
+| Event | Signature | Description |
+|---|---|---|
+| `onclick` | `(event: MouseEvent) => void` | al tocar el botón: agrega ahí mismo; con `href` no se llama |
 
 ## Internal pieces
 
@@ -35,7 +41,7 @@ Agregar a una lista o a un grupo que crece (`t-add`): va debajo de lo que crece,
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/AddButton.svelte.test.ts` | la terciaria chica con su «+», la acción al tocarla, el enlace con `href` y el botón deshabilitado, también con `href` (jsdom) |
 | `tests/AddButton.server.test.ts` | el enlace que dibuja el servidor, que lleva a agregar sin JavaScript |
