@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import SheetDelete from '../SheetDelete.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 let mounted: Record<string, unknown>[] = [];
 
@@ -98,5 +99,33 @@ describe('SheetDelete with a name for screen readers', () => {
 	it('has no name of its own without it, so screen readers hear its text', () => {
 		show();
 		expect(action().hasAttribute('aria-label')).toBe(false);
+	});
+});
+
+describe('SheetDelete, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0 and what to use, and works the same', () => {
+		show();
+		const { onconfirm } = show();
+		expect(warn.mock.calls).toEqual([['SheetDelete: `SheetDelete` is deprecated, use `Sheet`, `Button` and `Dialog`; it is removed in v0.16.0.']]);
+		tap(document.querySelectorAll<HTMLButtonElement>('.t-sheet-delete > button')[1]);
+		tap(dialog()!.querySelector<HTMLElement>('.t-decide > .t-btn--destructive')!);
+		expect(onconfirm).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		show();
+		expect(action().textContent).toBe('Delete section');
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

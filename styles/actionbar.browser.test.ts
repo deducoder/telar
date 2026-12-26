@@ -8,12 +8,12 @@ const phone = { width: 390, height: 844, touch: true } as const;
 
 for (const theme of behaviorThemes) {
 	describe(`the bottom action (${theme})`, () => {
-		it('is a block primary of 56, centered up to 432, resting 24 from the bottom on the line of the tab bar', async () => {
+		it('is a block primary of 48, centered up to 432, resting 24 from the bottom on the line of the tab bar', async () => {
 			for (const width of [390, 1024]) {
 				const page = await openFixture('ActionBarFixture', { ...phone, width, theme });
 				try {
 					const action = await page.rect('#action');
-					expect(Math.round(action.height)).toBe(56);
+					expect(Math.round(action.height)).toBe(48);
 					expect(Math.round(action.width)).toBe(Math.min(432, width - 32));
 					expect(Math.abs(action.left + action.width / 2 - width / 2)).toBeLessThanOrEqual(1);
 					expect(Math.round(844 - action.bottom)).toBe(24);

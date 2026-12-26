@@ -11,6 +11,8 @@ interface Props {
     label?: string;
     labelledby?: string;
     describedby?: string;
+    /** The id of the panel, for what takes its name from it. */
+    id?: string;
     class?: string;
     style?: string;
     /** The style of the veil, to follow the visible screen like the panel does. */

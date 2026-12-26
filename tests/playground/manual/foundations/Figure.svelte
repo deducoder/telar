@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { milliseconds, token } from '../../../../components/shared/motion';
-	import { GAP } from '../../../../components/shared/menu';
+	import { GAP } from '../../../../components/shared/anchored.svelte';
 	import type { MotionKind } from './foundations';
 
 	/**

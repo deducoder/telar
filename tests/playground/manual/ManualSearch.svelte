@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Button from '../../../components/Button/Button.svelte';
 	import CodeBlock from '../../../components/CodeBlock/CodeBlock.svelte';
 	import CommandPalette from '../../../components/CommandPalette/CommandPalette.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
@@ -35,7 +36,7 @@
 	];
 
 	const command = $derived(installCommand(version));
-	let toast = $state<{ id: number; tone: 'ok' | 'error'; text: string } | null>(null);
+	let toast = $state<{ id: number; tone: 'success' | 'danger'; text: string } | null>(null);
 	let byHand = $state(false);
 	let said = 0;
 
@@ -43,9 +44,9 @@
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(command);
-			toast = { id: ++said, tone: 'ok', text: 'Comando de instalación copiado' };
+			toast = { id: ++said, tone: 'success', text: 'Comando de instalación copiado' };
 		} catch {
-			toast = { id: ++said, tone: 'error', text: 'No se pudo copiar el comando' };
+			toast = { id: ++said, tone: 'danger', text: 'No se pudo copiar el comando' };
 			// A toast cuts a long text and leaves by itself: the command stays in a dialog until the person closes it
 			byHand = true;
 		}
@@ -76,8 +77,13 @@
 	storageKey="telar-manual-recent"
 />
 <Toast {toast} ondismiss={(id) => toast?.id === id && (toast = null)} />
-<Dialog bind:open={byHand} title="Copia el comando a mano" confirmLabel="Intentar de nuevo" cancelLabel="Cerrar" onconfirm={copy}>
-	{#snippet message()}
-		<CodeBlock svelte={command} file="Terminal" label="Comando de instalación" copyLabel="Copiar comando" copiedLabel="Copiado" compact />
+<Dialog bind:open={byHand} role="alertdialog" label="Copia el comando a mano">
+	{#snippet header()}<h2 style="text-align:center">Copia el comando a mano</h2>{/snippet}
+	<CodeBlock svelte={command} file="Terminal" label="Comando de instalación" copyLabel="Copiar comando" copiedLabel="Copiado" compact />
+	{#snippet footer()}
+		<div class="t-decide">
+			<Button variant="text" onclick={() => (byHand = false)}>Cerrar</Button>
+			<Button data-initial onclick={() => ((byHand = false), copy())}>Intentar de nuevo</Button>
+		</div>
 	{/snippet}
 </Dialog>

@@ -3,15 +3,22 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harn
 
 afterAll(closeHarness);
 
+/** The first family of the computed font of `selector` and the first one of `--font-text`, without quotes. */
+const families = (page: Awaited<ReturnType<typeof openFixture>>, selector: string) =>
+	page.raw.evaluate((one) => {
+		const first = (stack: string) => stack.split(',')[0].trim().replace(/^["']|["']$/g, '');
+		return [first(getComputedStyle(document.querySelector(one)!).fontFamily), first(getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--font-text'))];
+	}, selector);
+
 describe('terms, accept line and icon circle', () => {
 	for (const theme of behaviorThemes) {
-		it(`sets legal titles in serif 20/28, body in sans 15/24 and 24 between sections (${theme})`, async () => {
+		it(`sets legal titles in sans 500 18/26, body in sans 15/24 and 24 between sections (${theme})`, async () => {
 			const page = await openFixture('TermsFixture', { theme });
 			try {
-				const h = await page.style('#legal h3', ['fontSize', 'lineHeight', 'fontFamily']);
-				expect(h.fontSize).toBe('20px');
-				expect(h.lineHeight).toBe('28px');
-				expect(h.fontFamily).toContain('Serif');
+				const h = await page.style('#legal h3', ['fontSize', 'lineHeight', 'fontFamily', 'fontWeight']);
+				expect([h.fontSize, h.lineHeight, h.fontWeight]).toEqual(['18px', '26px', '500']);
+				const [family, text] = await families(page, '#legal h3');
+				expect(family).toBe(text);
 				const p = await page.style('#legal p', ['fontSize', 'lineHeight', 'fontFamily']);
 				expect(p.fontSize).toBe('15px');
 				expect(p.lineHeight).toBe('24px');

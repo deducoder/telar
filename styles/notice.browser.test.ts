@@ -123,3 +123,31 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('the tones of a notice', () => {
+	for (const theme of ['light', 'dark'] as const) {
+		it(`paints success and danger as ok and error, in the color of its tone over its tint (${theme})`, async () => {
+			const page = await openFixture('NoticeActionFixture', { theme, width: 390, height: 700 });
+			try {
+				const paint = (tone: string) =>
+					page.raw.evaluate((tone) => {
+						const holder = document.createElement('div');
+						holder.innerHTML = `<div class="t-notice t-notice--${tone}"><svg class="t-ico"></svg><span><b>Texto</b>Más</span></div><i style="color:var(--success)"></i><i style="color:var(--danger)"></i>`;
+						document.querySelector('.telar')!.append(holder);
+						const color = (selector: string) => getComputedStyle(holder.querySelector(selector)!).color;
+						const found = { fill: getComputedStyle(holder.querySelector('.t-notice')!).backgroundColor, icon: color('svg'), title: color('b'), success: color('i'), danger: color('i + i') };
+						holder.remove();
+						return found;
+					}, tone);
+				for (const [tone, old] of [['success', 'ok'], ['danger', 'error']] as const) {
+					const now = await paint(tone);
+					expect(now, tone).toEqual(await paint(old));
+					expect([now.icon, now.title], tone).toEqual([now[tone], now[tone]]);
+					expect(now.fill, tone).not.toBe('rgba(0, 0, 0, 0)');
+				}
+			} finally {
+				await page.close();
+			}
+		});
+	}
+});

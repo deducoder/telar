@@ -11,16 +11,15 @@ const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form',
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
-		it('opens with the route, the title, the lead and the import line with its Copy button, with no badges', async () => {
+		it('opens with the route, the title and the lead, with no badges and no import line', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect((await texts(page, '[data-crumb]'))[0]).toBe('Components / Selection');
 				expect(await page.raw.textContent('h1')).toBe('Selection');
 				expect((await texts(page, 'p[data-description]'))[0]).toContain('Lo que elige.');
-				// No badges of status, layer or board of the canvas: the lead and the import line are its whole header
+				// No badges of status, layer or board of the canvas: the lead is its whole header
 				expect(await page.raw.locator('main header .t-badge, [data-meta], [data-board]').count()).toBe(0);
-				expect((await texts(page, '[data-import] code'))[0]).toBe("import OptionGroup from 'telar/components/OptionGroup.svelte';");
-				expect(await page.raw.locator('[data-import]').getByRole('button', { name: 'Copiar' }).count()).toBe(1);
+				expect(await page.raw.locator('main header [data-import]').count()).toBe(0);
 				// What it shows is no longer the gallery of every state of every piece
 				expect(await page.raw.locator('[data-piece]').count()).toBe(0);
 			} finally {
@@ -60,7 +59,7 @@ for (const theme of behaviorThemes) {
 					'Dos y tres opciones en un formulario.',
 					'Al inicio, deslizada hasta el final y como filtro debajo de un segmentado.',
 					'Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos.',
-					'Una casilla marcada con sus campos, que se guardan con el check de la hoja.',
+					'Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja.',
 					'Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan.',
 					'Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta.'
 				]);
@@ -92,8 +91,12 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				expect(await texts(page, '[data-which] th')).toEqual(['Need', 'Use']);
-				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(10);
+				expect(await page.raw.locator('[data-which] tbody tr').count()).toBe(13);
 				expect((await texts(page, '[data-which] tbody tr'))[0].replace(/\s+/g, '')).toBe('Prender o apagar algo que aplica ya Switch'.replace(/\s+/g, ''));
+				// Segmented chooses a view and Tabs changes the content: the table tells them apart, one row each
+				const uses = await page.raw.locator('[data-which] tbody tr').evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent!.trim())));
+				expect(uses).toContainEqual(['Elegir una vista entre dos a cuatro fijas', 'Segmented']);
+				expect(uses).toContainEqual(['Cambiar el contenido dentro de la misma página', 'Tabs']);
 				// The Rules of the board are the last list of rules: a section may carry its own before them
 				const rules = page.raw.locator('[data-rules]').last().locator('li');
 				expect(await rules.count()).toBe(8);
@@ -127,21 +130,43 @@ describe('a page of components as the canvas documents it, on a phone', () => {
 
 describe('the import line of a page of components', () => {
 	const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
-	for (const [path, name, href] of [
-		['components/selection', 'OptionGroup en GitHub', `https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`],
-		['components/feedback', 'telar.css en GitHub', `https://github.com/deducoder/telar/blob/v${version}/styles/telar.css`]
-	] as const)
-		it(`brings beside Copiar a GitHub icon, "${name}", that opens in another tab what it imports at the tag of the version of the manual`, async () => {
-			const page = await openManual(path, { width: 1440, height: 900 });
-			try {
-				const line = page.raw.locator('[data-import]');
-				expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', name]);
-				const link = line.getByRole('link', { name });
-				expect(await link.getAttribute('href')).toBe(href);
-				expect(await link.getAttribute('target')).toBe('_blank');
-				expect(await link.getAttribute('rel')).toContain('noopener');
-			} finally {
-				await page.close();
-			}
-		}, 60000);
+	it('brings beside Copiar a GitHub icon, "OptionGroup en GitHub", that opens in another tab the folder of its component at the tag of the version of the manual', async () => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			const line = page.raw.locator('[data-section="pill-and-segmented"] [data-import]');
+			expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', 'OptionGroup en GitHub']);
+			const link = line.getByRole('link', { name: 'OptionGroup en GitHub' });
+			expect(await link.getAttribute('href')).toBe(`https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`);
+			expect(await link.getAttribute('target')).toBe('_blank');
+			expect(await link.getAttribute('rel')).toContain('noopener');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it.each([
+		['copies it with the old command and says "Copiado" when the browser does not give the clipboard', true, 'Copiado', "import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';"],
+		['does not say "Copiado" when nothing was copied', false, 'Copiar', '']
+	])('%s', async (_, old, says, text) => {
+		const page = await openManual('components/selection', { width: 1440, height: 900 });
+		try {
+			await page.raw.evaluate((old) => {
+				const w = window as unknown as { __copied: string; __asked: number };
+				w.__copied = '';
+				w.__asked = 0;
+				Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (w.__asked++, Promise.reject(new Error('refused'))) } });
+				document.execCommand = () => {
+					if (old) w.__copied = (document.activeElement as HTMLTextAreaElement).value;
+					return old;
+				};
+			}, old);
+			const button = page.raw.locator('[data-section="pill-and-segmented"] [data-import] button');
+			await button.click();
+			await page.raw.waitForFunction(() => (window as unknown as { __asked: number }).__asked === 1);
+			await page.raw.waitForTimeout(200);
+			expect([await button.getAttribute('aria-label'), await page.raw.evaluate(() => (window as unknown as { __copied: string }).__copied)]).toEqual([says, text]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

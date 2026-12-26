@@ -2,7 +2,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
+import { components } from './components';
 import { ENTRIES, componentsOutOfPlace, exportsOutsideEntries, helpersOutOfPlace, lowerDomainsUsingComponents, tokensUsingStyles, undefinedVariables, valuesWrittenByHand } from './layout';
+import { readmes } from './readmes';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -25,8 +27,8 @@ afterEach(() => {
 describe('package manifest', () => {
 	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-	it('declares version 0.14.0', () => {
-		expect(pkg.version).toBe('0.14.0');
+	it('declares version 0.15.0', () => {
+		expect(pkg.version).toBe('0.15.0');
 	});
 
 	it('exports only tokens.css, telar.css, the theme boot script and the Svelte components', () => {
@@ -41,10 +43,10 @@ describe('Drawer, which was never released, is not in Telar', () => {
 		for (const path of ['components/Drawer', 'dist/svelte/Drawer', 'tests/browser/fixtures/DrawerFixture.svelte']) expect(existsSync(join(root, path)), path).toBe(false);
 	});
 
-	it('has no class in the stylesheet or among the pieces, and no line in the CHANGELOG, the README or the manual', () => {
+	it('has no class in the stylesheet or among the pieces, and no line in the CHANGELOG, the README of the repository, of a folder or of a component or the manual', () => {
 		expect(read('styles/telar.css')).not.toMatch(/t-drawer/);
 		expect(Object.keys(JSON.parse(read('styles/pieces.json'))).filter((name) => name.startsWith('t-drawer'))).toEqual([]);
-		for (const path of ['CHANGELOG.md', 'README.md', 'tests/playground/manual/docs/on-this-page.ts', 'tests/playground/manual/ManualFrame.svelte']) expect(read(path), path).not.toMatch(/\bDrawer\b/);
+		for (const path of ['CHANGELOG.md', ...readmes(root), 'tests/playground/manual/docs/on-this-page.ts', 'tests/playground/manual/ManualFrame.svelte', ...components(root).map(({ name }) => `components/${name}/README.md`)]) expect(read(path), path).not.toMatch(/\bDrawer\b/);
 	});
 });
 
@@ -55,9 +57,8 @@ describe('OnThisPage has no rail, which was never released', () => {
 		for (const path of ['components/OnThisPage/OnThisPage.svelte', 'dist/svelte/OnThisPage/OnThisPage.svelte.d.ts']) expect(read(path), path).not.toMatch(/^\s*rail\?:/m);
 	});
 
-	it('names it nowhere in the CHANGELOG, its README, its section of the README or the manual', () => {
-		const section = read('README.md').split('### OnThisPage')[1].split(/\n##+ /)[0];
-		for (const [path, text] of [['CHANGELOG.md', read('CHANGELOG.md')], ['components/OnThisPage/README.md', read('components/OnThisPage/README.md')], ['README.md ### OnThisPage', section], ['docs/on-this-page.ts', read('tests/playground/manual/docs/on-this-page.ts')]]) expect(text, path).not.toMatch(/`rail`|<code>rail<\/code>/);
+	it('names it nowhere in the CHANGELOG, its README or the manual', () => {
+		for (const [path, text] of [['CHANGELOG.md', read('CHANGELOG.md')], ['components/OnThisPage/README.md', read('components/OnThisPage/README.md')], ['docs/on-this-page.ts', read('tests/playground/manual/docs/on-this-page.ts')]]) expect(text, path).not.toMatch(/`rail`|<code>rail<\/code>/);
 	});
 });
 

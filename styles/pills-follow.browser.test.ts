@@ -61,7 +61,7 @@ for (const theme of behaviorThemes) {
 					return color;
 				});
 				expect(pills.map((one) => one.line)).toEqual(['none', 'none']);
-				expect(pills.map((one) => one.height)).toEqual([44, 44]);
+				expect(pills.map((one) => one.height)).toEqual([40, 40]);
 				expect(pills[0].color).toBe(accent);
 				expect(pills[1].color).not.toBe(accent);
 			} finally {

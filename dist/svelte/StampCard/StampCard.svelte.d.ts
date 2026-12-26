@@ -1,5 +1,5 @@
 import '../shared/hold.js';
-import type { Snippet } from 'svelte';
+import { type Snippet } from 'svelte';
 interface Props {
     title: string;
     /** The progress line under the title, like "4 of 10 · 6 to go". */

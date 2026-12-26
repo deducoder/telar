@@ -37,15 +37,15 @@ for (const theme of behaviorThemes) {
 		it('does not paint a label longer than its button outside of it', async () => {
 			const page = await openFixture('CardFootFixture', { theme, width: 320, height: 600, props: { card: '280', no: 'Posponer entrega', yes: 'Confirmar pedido' } });
 			try {
-				const r = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.t-card-foot>.t-btn')).map((el) => getComputedStyle(el).overflow));
-				expect(r).toEqual(['hidden', 'hidden']);
+				const r = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.t-card-foot>.t-btn')).map((el) => getComputedStyle(el).overflowX));
+				expect(r).toEqual(['clip', 'clip']);
 			} finally {
 				await page.close();
 			}
 		});
 
 		it('keeps the foot as it is in wider cards', async () => {
-			// 326 is a phone and 288+ a desktop column: two equal columns of 8 between them with the buttons at 32 of padding.
+			// 326 is a phone and 288+ a desktop column: two equal columns of 8 between them with the buttons at 24 of padding.
 			for (const card of [326, 360, 432]) {
 				const m = await measure(card);
 				const inner = card - 40;

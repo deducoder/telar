@@ -66,8 +66,8 @@ describe('telar.css pieces from the canvas', () => {
 	it('puts the toast above every layer and the fixed bars below them, each on a level a product can change', () => {
 		expect(css).toContain(':root{--z-bar:2;--z-sheet:3}');
 		expect(css).toContain('.t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}');
-		expect(css).toContain('.t-float-in,.t-fab-wrap,.t-sumbar-wrap{z-index:var(--z-bar)}');
-		expect(css).not.toMatch(/\.t-(float-in|fab-wrap|sumbar-wrap)\{[^}]*z-index:\d/);
+		expect(css).toContain('.t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}');
+		expect(css).not.toMatch(/\.t-(float-in|sumbar-wrap)\{[^}]*z-index:\d/);
 	});
 
 	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
@@ -78,9 +78,9 @@ describe('telar.css pieces from the canvas', () => {
 
 	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
 	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline and the outlines of dialog and sheets', () => {
-		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none}';
-		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line)}';
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outlines of dialog and sheets and how the band of a time paints its numbers', () => {
+		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}';
+		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}';
 		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
 		expect(css).toContain(`.telar[data-theme="dark"]{${dark}`);
 		expect(css).toContain(`.telar[data-theme="light"]{${light}`);
@@ -88,6 +88,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain(`@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){${dark}}`);
 		expect(css).toContain(`[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){${light}`);
 		expect(css.match(/\.telar\[data-theme="dark"\][^{]*\{[^}]*\}/g)).toEqual([`.telar[data-theme="dark"]{${dark}`]);
+		expect(css).toContain('.t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}');
 		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
 		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
@@ -106,10 +107,22 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('keeps the bars of a tab screen 24 from the bottom, just above the home bar of an iPhone, and 24 above the toolbar of Safari on the iPhone', () => {
-		expect(css).toContain('.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:max(24px,env(safe-area-inset-bottom,0px));');
+		expect(css).toContain('.t-tabbar-wrap{position:fixed;left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px));');
 		expect(css).toContain('.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(24px,env(safe-area-inset-bottom,0px)))}');
 		expect(css).toContain('calc(var(--t-clear) + max(24px,env(safe-area-inset-bottom,0px)))');
 		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-tabbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}.t-screen:has(>.t-tabbar-wrap)>.t-sumbar-wrap{bottom:calc(80px + max(8px,env(safe-area-inset-bottom,0px)))}.t-screen-body{padding-bottom:calc(var(--t-clear) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
+	it('keeps the summary bar of a screen with no tabs on the line of the tab bar, in Safari on the iPhone too', () => {
+		expect(css).toContain('.t-screen>.t-sumbar-wrap{left:max(16px,calc(50% - 224px - var(--t-page-bar,0px) / 2));right:max(16px + var(--t-page-bar,0px),calc(50% - 224px + var(--t-page-bar,0px) / 2));bottom:max(24px,env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-screen>.t-sumbar-wrap{bottom:max(8px,env(safe-area-inset-bottom,0px))}html:has(.t-screen>.t-sumbar-wrap){scroll-padding-bottom:calc(120px + var(--t-above,0px) + max(8px,env(safe-area-inset-bottom,0px)))}}}');
+	});
+
+	it('counts what the summary bar carries in the room of the content and of the focus, in Safari on the iPhone too, and only on its own screen', () => {
+		expect(css).toContain('.t-screen{--t-clear:0px;--t-above:0px;');
+		expect(css).toContain('html:has(.t-screen>.t-sumbar-wrap>:not([hidden])~.t-sumbar),.t-screen:has(>.t-sumbar-wrap>:not([hidden])~.t-sumbar){--t-above:72px}');
+		// The four of the focus: with and without tabs, each with the 24 of the page and the 8 of Safari on the iPhone
+		for (const room of ['120px', '200px']) for (const foot of ['24px', '8px']) expect(css).toMatch(new RegExp(`html:has\\(\\.t-screen>\\.t-[a-z-]+\\)(?::has\\(\\.t-screen>\\.t-sumbar-wrap\\))?\\{scroll-padding-bottom:calc\\(${room} \\+ var\\(--t-above,0px\\) \\+ max\\(${foot},`));
 	});
 
 	it('slides a row of pills that do not fit from edge to edge, keeping the margin of the page for its first and last pills', () => {
@@ -146,7 +159,11 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('tints the circle of a status screen with the tone of its status', () => {
 		expect(css).toContain('.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}');
-		for (const tone of ['warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
+		for (const tone of ['info', 'warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
+	});
+
+	it('tints the badge of each tone, info too', () => {
+		for (const tone of ['success', 'info', 'warning', 'danger']) expect(css).toContain(`.t-badge--${tone}{background:color-mix(in srgb,var(--${tone}) 12%,var(--surface));color:var(--${tone})}`);
 	});
 
 	it('puts the status of a detail sheet in its head and frames its content with 24 above and below', () => {
@@ -155,8 +172,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
 	});
 
-	it('lines up a text button with the text of the block it acts on, with a touch area 44 high', () => {
-		expect(css).toContain('.t-btn--flush{width:fit-content;min-height:44px;padding-inline:20px;align-self:flex-start}');
+	it('lines up a text button with the text of the block it acts on, at the height of a button', () => {
+		expect(css).toContain('.t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}');
 	});
 
 	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
@@ -209,15 +226,18 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
 	});
 
-	it('draws the overview card with its name in sans and its three figures in equal columns, each under its label', () => {
+	it('draws the overview card with its name in sans and its figures sharing its width, each under its label and never narrower than what it says', () => {
 		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
-		expect(css).toContain('.t-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}');
+		expect(css).toContain('.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}');
+		expect(css).toContain('.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}');
 		expect(css).toContain('.t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');
 	});
 
 	it('draws the date and the time fields like any other input, which Safari on the iPhone does not do on its own', () => {
 		expect(css).toContain('.t-input[type="date"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
+		expect(css).toContain('.t-input[type="time"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}');
 		expect(css).toContain('.t-input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
+		expect(css).toContain('.t-input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 		expect(css).toContain('.t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}');
 		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 	});
@@ -260,15 +280,14 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('has what the canvas added in v115: the summary bar placement and the screen-reader-only class', () => {
 		for (const piece of ['t-sumbar-wrap', 't-sumbar-wrap--tabs', 't-vh']) expect(expected, piece).toContain(piece);
-		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
+		expect(css).toContain('.t-sumbar-wrap{position:fixed;left:16px;right:calc(16px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-sumbar-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
 		expect(css).toContain('.t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}');
 	});
 
-	it('has what the canvas added in v116: the floating action button placement', () => {
-		for (const piece of ['t-fab-wrap', 't-fab-wrap--tabs']) expect(expected, piece).toContain(piece);
-		expect(css).toContain('.t-fab-wrap{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}');
-		expect(css).toContain('.t-fab-wrap--tabs{bottom:calc(104px + env(safe-area-inset-bottom,0px))}');
+	it('has no floating button, removed in v0.15.0: create lives in the header', () => {
+		expect(css).not.toContain('t-fab');
+		expect(expected.filter((name) => name.startsWith('t-fab'))).toEqual([]);
 	});
 
 	it('has what the canvas added in v117: the failed image color and the skeleton that covers a loading image', () => {

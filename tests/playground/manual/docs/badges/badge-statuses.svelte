@@ -3,7 +3,7 @@
 
 	const statuses = [
 		{ status: 'done', label: 'Hecho', meaning: 'Terminó bien. Success.' },
-		{ status: 'running', label: 'En curso', meaning: 'Está pasando ahora. Warning.' },
+		{ status: 'running', label: 'En curso', meaning: 'Está pasando ahora. Info.' },
 		{ status: 'waiting', label: 'En espera', meaning: 'Aún no empieza; falta algo o alguien. Muted.' },
 		{ status: 'scheduled', label: 'Programado', meaning: 'Empezará solo, en una fecha. Muted.' },
 		{ status: 'paused', label: 'En pausa', meaning: 'Alguien lo detuvo y puede reanudarse. Muted.' },

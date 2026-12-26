@@ -37,13 +37,13 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('puts Call and See location under it as two tertiary buttons of the same width and 44 high, whose hover and press fill their column', async () => {
+		it('puts Call and See location under it as two tertiary buttons of the same width and 40 high, whose hover and press fill their column', async () => {
 			const page = await openFixture('PlaceFixture', { ...phone, theme });
 			try {
 				const place = await page.raw.evaluate(read, 'full');
 				expect(place.buttons).toHaveLength(2);
 				const [one, two] = place.buttons;
-				expect([one.height, two.height]).toEqual([44, 44]);
+				expect([one.height, two.height]).toEqual([40, 40]);
 				expect(one.width).toBe(two.width);
 				expect(one.left).toBe(0);
 				expect(two.left + two.width).toBe(place.width);
@@ -65,7 +65,7 @@ for (const theme of behaviorThemes) {
 				for (const id of ['locates', 'calls']) {
 					const place = await page.raw.evaluate(read, id);
 					expect(place.buttons).toHaveLength(1);
-					expect(place.buttons[0]).toMatchObject({ left: 0, width: place.width, height: 44 });
+					expect(place.buttons[0]).toMatchObject({ left: 0, width: place.width, height: 40 });
 				}
 			} finally {
 				await page.close();

@@ -21,7 +21,7 @@
 			'Danger': 'span.t-badge--danger',
 			'Muted': 'span.t-badge--muted',
 			'With icon': 'span.t-badge .t-ico',
-			'Status': 'span.t-badge--warning svg.t-ico circle',
+			'Status': 'span.t-badge--info svg.t-ico circle',
 			'Compact': 'span.t-badge--compact[role="img"][aria-label]'
 		}
 	};

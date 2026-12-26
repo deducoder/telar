@@ -201,7 +201,7 @@ describe('the families of the manual in its search', () => {
 			const palette = page.raw.locator('.t-palette');
 			await palette.locator('input').fill('superficies');
 			await palette.locator('[role="option"]').first().waitFor();
-			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']);
+			expect(await palette.locator('[role="option"] b').allTextContents()).toEqual(['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']);
 		} finally {
 			await page.close();
 		}
@@ -235,7 +235,7 @@ describe('what the search of the manual offers before anything is written', () =
 
 describe('copying the install command from the search of the manual', () => {
 	const { version } = JSON.parse(readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8')) as { version: string };
-	const command = `npm install "git+ssh://git@github.com/deducoder/telar.git#v${version}"`;
+	const command = `npm install @deducoder/telar@${version}`;
 
 	/** The clipboard of the page, which a test cannot read in WebKit: it records what is written, or refuses to write. */
 	const choose = async (page: Awaited<ReturnType<typeof openManual>>, works: boolean) => {

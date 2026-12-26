@@ -1,5 +1,5 @@
 <script module lang="ts">
-	export const page = { title: 'Testing', group: 'Foundations', family: 'Contrato', order: 18 };
+	export const page = { title: 'Testing', group: 'Foundations', family: 'Contrato', order: 19 };
 </script>
 
 <script lang="ts">
@@ -9,7 +9,7 @@
 
 	const narrow = new MediaQuery('max-width: 719px');
 
-	const example = `import { sheet } from 'telar/testing';
+	const example = `import { sheet } from '@deducoder/telar/testing';
 
 test('edita un elemento', async ({ page }) => {
   await page.goto('/elementos');
@@ -21,10 +21,9 @@ test('edita un elemento', async ({ page }) => {
   await edit.closed();
 });`;
 
-	// Each helper `telar/testing` exports; the test of this page fails when one is missing here
+	// Each helper `@deducoder/telar/testing` exports; the test of this page fails when one is missing here
 	const helpers = [
 		['sheet', 'sheet(page, title?)', 'La hoja: espera a que esté quieta, la cierra, toca su check y espera a que se vaya.'],
-		['fab', 'fab(page, label?)', 'El botón flotante: dice si está plegado, espera a que se pliegue o se extienda y lo toca.'],
 		['toast', 'toast(page)', 'El toast: espera a que se vea, lee su texto, toca su acción y espera a que se vaya.'],
 		['menu', 'menu(page, trigger)', 'El menú: lo abre, elige una opción por su texto y espera a que cierre.'],
 		['actionSheet', 'actionSheet(page, trigger)', 'La hoja de acciones, igual que el menú: es una hoja en el teléfono y un menú desde 1024 px.'],
@@ -50,7 +49,7 @@ test('edita un elemento', async ({ page }) => {
 
 	<section>
 		<h2>Testing helpers</h2>
-		<p><code>telar/testing</code> trae ayudas para usar las piezas en pruebas de Playwright. Reciben la <code>page</code> de la prueba y encuentran cada pieza por su nombre accesible, que es un texto del producto. Si una pieza cambia por dentro, cambia su ayuda y no tu prueba.</p>
+		<p><code>@deducoder/telar/testing</code> trae ayudas para usar las piezas en pruebas de Playwright. Reciben la <code>page</code> de la prueba y encuentran cada pieza por su nombre accesible, que es un texto del producto. Si una pieza cambia por dentro, cambia su ayuda y no tu prueba.</p>
 		<ul class="tiles">
 			{#each helpers as [name, call, does] (name)}
 				<li data-helper={name}>

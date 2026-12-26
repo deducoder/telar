@@ -29,8 +29,8 @@
 	</div>
 	<div class="t-group" id="symbols" style="width:328px">
 		<div class="t-dl">
-			<a class="t-dl-row" href="#opened" id="sym-one"><span>Pedido 7F3K</span><span class="t-badge t-badge--compact t-badge--success" role="img" aria-label="Hecho" id="sym-badge"><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /></svg></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a>
-			<a class="t-dl-row" href="#opened" id="sym-two"><span>Pedido 7F3J</span><span class="t-badge t-badge--compact t-badge--warning" role="img" aria-label="Requiere atención"><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /></svg></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a>
+			<a class="t-dl-row" href="#opened" id="sym-one"><span>Pedido 7F3K</span><span class="t-badge t-badge--compact t-badge--success" role="img" aria-label="Hecho" id="sym-badge"><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /></svg></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a>
+			<a class="t-dl-row" href="#opened" id="sym-two"><span>Pedido 7F3J</span><span class="t-badge t-badge--compact t-badge--warning" role="img" aria-label="Requiere atención"><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /></svg></span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a>
 		</div>
 	</div>
 	<div class="t-line" id="line-row" style="width:328px"><span>Línea</span><span class="t-badge t-badge--muted" id="line-badge">En espera</span></div>

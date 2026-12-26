@@ -26,7 +26,7 @@
 		sheet = true;
 		question = true;
 	});
-	const toast = { id: 1, tone: 'ok' as const, text: 'Elemento guardado' };
+	const toast = { id: 1, tone: 'success' as const, text: 'Elemento guardado' };
 	const tints = ['--tint-anil', '--tint-teja', '--tint-encino'];
 	const names = ['Elemento uno', 'Elemento dos', 'Elemento tres', 'Elemento cuatro', 'Elemento cinco', 'Elemento seis', 'Elemento siete', 'Elemento ocho'];
 	const list = Array.from({ length: 24 }, (_, i) => ({ id: i, name: names[i % names.length], price: 30 + ((i * 17) % 90) }));

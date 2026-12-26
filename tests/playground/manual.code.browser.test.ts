@@ -67,7 +67,7 @@ for (const theme of behaviorThemes) {
 					expect(await segmented.locator('.t-codeblock-file').textContent()).toBe('PillAndSegmented.svelte');
 					const svelte = await lines(segmented);
 					expect(await lines(segmented)).toBe(svelte);
-					expect(svelte).toContain("import OptionGroup from 'telar/components/OptionGroup.svelte';");
+					expect(svelte).toContain("import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';");
 					await press(segmented.locator('[role="tab"]', { hasText: 'HTML' }));
 					const html = await lines(segmented);
 					// It is the DOM of the example: the segments with their classes, and nothing of Svelte

@@ -2,13 +2,13 @@ import type { Docs } from './types';
 
 /** The page of the board 07 Feedback: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
 export const docs: Docs = {
-	import: "import 'telar/styles/telar.css';",
 	sections: [
 
 		{
 			id: "notice",
 			level: 2,
 			title: "Notice",
+			components: ["Notice"],
 			blocks: [
 				{ type: 'text', text: "Un mensaje en la página que se queda hasta que la situación cambia. Cuatro tonos y una versión que se toca: un enlace cuando lleva a otra página, y un botón cuando hace algo ahí mismo, como pedir un permiso. Toca el último para verlo esperar." },
 				{ type: 'demo', id: "notice", piece: "Notice" },
@@ -21,10 +21,18 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Lo que se ve cuando no hay nada. Centrado porque es un bloque solo (10 Layout). Dice qué falta y ofrece el primer paso." },
 				{ type: 'demo', id: "empty-state", piece: "Empty" },
-				{ type: 'text', text: "En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo." },
-				{ type: 'demo', id: "empty-tab-screen", piece: "Empty", flush: true },
-				{ type: 'device', screen: "empty", title: "Pantalla de pestaña con una lista vacía en un teléfono bajo", width: 375, height: 548, caption: "En un teléfono bajo se compacta: sin ícono y con menos aire, el mensaje y el botón a la vista." },
-				{ type: 'rules', items: ["El vacío de una lista se centra solo en el espacio libre de su pantalla: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.", "Su botón es la única primaria de la pantalla: crear en la cabecera va como botón de ícono.", "En un teléfono bajo donde no cabe centrado, se va el ícono antes que el botón: nunca el botón tapado por la barra."] },
+			]
+		},
+		{
+			id: "state-head",
+			level: 2,
+			title: "State head",
+			blocks: [
+				{ type: 'text', text: "Lo primero de una pantalla que dice en qué va algo (<code>t-statehead</code>): su símbolo en un círculo de 48, un título y una línea." },
+				{ type: 'rules', items: [
+					"<b>El tono es el del estado.</b> El círculo va en acento. Para un estado, lleva el símbolo de su badge y su tono: <code>t-statehead--muted</code>, <code>--info</code>, <code>--warning</code>, <code>--success</code> o <code>--danger</code>."
+				] },
+				{ type: 'demo', id: "state-head", piece: "FlowScreen", caption: "En acento, y en el tono de su estado." },
 			]
 		},
 		{
@@ -32,11 +40,17 @@ export const docs: Docs = {
 			level: 2,
 			title: "Loading and progress",
 			blocks: [
-				{ type: 'text', text: "El esqueleto respeta la forma de lo que viene. El medidor dice cuánto falta cuando se sabe." },
+				{ type: 'text', text: "El esqueleto respeta la forma de lo que viene. Lo que avanza hacia un final, como subir unas fotos, va con <code>Progress</code>, que tiene su página." },
 				{ type: 'demo', id: "loading-and-progress", piece: "Badge" },
 			]
 		},
 	],
-	which: { head: ["Situation", "Use"], rows: [["El estado de un elemento: solo el símbolo en una lista, con su nombre donde se lee", "Badge"], ["Un código que se muestra, dicta o escanea", "Code display; compact en una fila o tarjeta"], ["En qué paso va un proceso que avanza solo", "Steps; compact dentro de un notice fuera de su pantalla"], ["Algo que la persona debe saber mientras siga así", "Notice"], ["Confirmar que una acción terminó", "Toast"], ["Un error al guardar que se puede reintentar", "Notice error con la acción, o Toast si se reintenta solo"], ["Una lista vacía", "Empty state"], ["Contenido que tarda menos de un segundo", "Nada"], ["Contenido que tarda más", "Skeleton"]] },
-	rules: ["Cada tono lleva icono y palabra, no solo color (14 Accessibility).", "Notice y toast ok, warning y error llevan el mismo símbolo que el badge de ese estado; info conserva el suyo.", "Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón que se ve igual que el que lleva a otra página: ancho completo, texto a la izquierda y la flecha al final. Mientras espera se ve a la mitad, con el cursor de espera, y un toque no hace nada. Cuándo deja de mostrarse lo decide el producto.", "El texto de un mensaje dice qué pasó y qué hacer, en ese orden.", "El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."]
+	which: { head: ["Situation", "Use"], rows: [["El estado de un elemento: solo el símbolo en una lista, con su nombre donde se lee", "Badge"], ["Un código que se muestra, dicta o escanea", "Code display; compact en una fila o tarjeta"], ["En qué paso va un proceso que avanza solo", "Steps; en compact fuera de la pantalla del proceso"], ["Cuánto falta para que algo termine", "Progress"], ["Algo que la persona debe saber mientras siga así", "Notice"], ["Confirmar que una acción terminó", "Toast"], ["Un error al guardar que se puede reintentar", "Notice danger con la acción, o Toast si se reintenta solo"], ["Una lista vacía", "Empty state"], ["Contenido que tarda menos de un segundo", "Nada"], ["Contenido que tarda más", "Skeleton"]] },
+	rules: [
+		"<b>El color no basta.</b> Cada tono lleva icono y palabra, no solo color (14 Accessibility).",
+		"<b>El mismo símbolo en todos.</b> Notice y toast success, warning y danger llevan el mismo símbolo que el badge de hecho, requiere atención y falló; info conserva el suyo.",
+		"<b>Lo que actúa, igual al enlace.</b> Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón que se ve igual que el que lleva a otra página: ancho completo, texto a la izquierda y la flecha al final. Mientras espera se ve a la mitad, con el cursor de espera, y un toque no hace nada. Cuándo deja de mostrarse lo decide el producto.",
+		"<b>Primero lo que pasó.</b> El texto de un mensaje dice qué pasó y qué hacer, en ese orden.",
+		"<b>El icono sigue al título.</b> El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."
+	]
 };

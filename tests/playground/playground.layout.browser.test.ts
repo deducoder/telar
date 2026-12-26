@@ -12,7 +12,7 @@ afterAll(closeHarness);
 
 describe('the layout of the pieces in the playground, the way a product puts them', () => {
 	it('names the inline pieces explicitly, and every one of them is a piece of the playground', () => {
-		expect(INLINE_PIECES).toEqual(['Button', 'Pill', 'Badge', 'IconButton', 'Link', 'Switch']);
+		expect(INLINE_PIECES).toEqual(['Button', 'CopyButton', 'Pill', 'Badge', 'IconButton', 'Link', 'QrCode', 'Switch']);
 		for (const name of INLINE_PIECES) expect(pieces).toContain(name);
 	});
 
@@ -59,6 +59,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		const page = await openPiece('SidePanel', { width: 390, height: 844, touch: true });
 		try {
 			const expected: Record<string, { width: number; layout: string }> = {
+				'Zones': { width: 1024, layout: '.t-sidepanel--zones' },
 				'Panel': { width: 1024, layout: 'aside.t-sidepanel' },
 				'Dialog': { width: 720, layout: '.t-dialog--view' },
 				'With status': { width: 1024, layout: 'aside.t-sidepanel' },

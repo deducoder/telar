@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { travel } from '../shared/travel.svelte';
 	import { untrack } from 'svelte';
 
 	interface Link {
@@ -119,14 +120,7 @@
 		}
 	});
 
-	// Which way the indicator travels, set before --shown changes so its leading edge is the one that leaves first.
-	let last = untrack(() => shown);
-	let dir = $state<'r' | 'l'>('r');
-	$effect.pre(() => {
-		if (shown === undefined || shown === last) return;
-		if (last !== undefined) dir = shown > last ? 'r' : 'l';
-		last = shown;
-	});
+	const way = travel(() => shown);
 
 	// When the labels do not fit and the selector scrolls sideways, the marked link is brought into view, in the middle when it can be,
 	// from the first frame: the indicator slides to it over a selector that does not move. Its width is known once the fonts draw the
@@ -152,7 +146,7 @@
 </script>
 
 <nav class="t-seg-scroll" aria-label={label} data-link-selector={uid} bind:this={nav}>
-	<div class="t-seg" bind:this={seg} data-dir={dir} style="--segs:{links.length}{shown !== undefined ? `;--shown:${shown}` : ''}">
+	<div class="t-seg" bind:this={seg} data-dir={way.dir} style="--segs:{links.length}{shown !== undefined ? `;--shown:${shown}` : ''}">
 		{#if shown !== undefined}<span class="t-seg-ind"></span>{/if}
 		{#each links as link, i}
 			<a href={link.href} data-label={link.label} data-sveltekit-replacestate={replace ? '' : undefined} aria-current={i === marked ? 'page' : undefined} onclick={(event) => tap(event, i)}>{link.label}</a>

@@ -1,22 +1,10 @@
+<script lang="ts">
+	import Stepper from '../../../../../components/Stepper/Stepper.svelte';
+</script>
+
 <div style="display:flex;flex-direction:column;gap:20px">
-	<div class="t-field">
-		<label class="t-label">Cantidad</label>
-		<div style="display:flex;align-items:center">
-			<div class="t-stepper">
-				<button aria-label="Menos">
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-						<path d="M200-440v-80h560v80H200Z" />
-					</svg>
-				</button>
-				<output>2</output>
-				<button aria-label="Más">
-					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-						<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
-					</svg>
-				</button>
-			</div>
-		</div>
-	</div>
+	<Stepper value={2} min={1} max={10} label="Cantidad" help="Las que quieras llevar." rangeText="De 1 a 10." decreaseLabel="Menos" increaseLabel="Más" />
+	<Stepper value={6} min={1} max={10} label="Personas" error="Solo quedan 4 lugares." decreaseLabel="Menos" increaseLabel="Más" />
 	<div class="t-field">
 		<label class="t-label">Horario</label>
 		<div class="t-range">
@@ -52,7 +40,7 @@
 				</span>
 			</button>
 			<button class="t-upload is-error">
-				<span class="in"><svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm330.5-51.5Q520-263 520-280t-11.5-28.5Q497-320 480-320t-28.5 11.5Q440-297 440-280t11.5 28.5Q463-240 480-240t28.5-11.5ZM440-360h80v-200h-80v200Zm40-100Z"></path></svg>Reintentar</span>
+				<span class="in"><svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="m336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"></path></svg>Reintentar</span>
 			</button>
 		</div>
 		<span class="t-help">Empty · filled con hover o foco (dice Editar) · uploading · error</span>

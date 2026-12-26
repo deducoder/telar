@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import HeadPill from '../HeadPill.svelte';
+import Own from './Own.test.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 const CODE = 'M120-520v-320h320v320H120Zm80-80h160v-160H200v160Z';
 const MORE = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320Z';
@@ -12,6 +14,19 @@ function show(actions: Record<string, unknown>[]) {
 	mounted.push(mount(HeadPill, { target: document.body, props: { label: 'Acciones de la página', actions } as never }));
 	flushSync();
 }
+
+/** The pill with the buttons of the product: a link, a `Menu` and a button that opens a `Sheet` of its own. */
+function showOwn() {
+	mounted.push(mount(Own, { target: document.body }));
+	flushSync();
+	return document.querySelector<HTMLElement>('.t-headpill')!;
+}
+
+const named = (name: string) => document.querySelector<HTMLElement>(`.t-headpill .t-iconbtn[aria-label="${name}"]`)!;
+
+const width = (px: number) => {
+	window.matchMedia = ((query: string) => ({ matches: px >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+};
 
 afterEach(() => {
 	for (const m of mounted.reverse()) unmount(m);
@@ -113,5 +128,69 @@ describe('HeadPill', () => {
 		flushSync();
 		await new Promise((done) => setTimeout(done, 400));
 		expect(onselect).toHaveBeenCalledWith('combo');
+	});
+});
+
+describe('HeadPill with the buttons of the product', () => {
+	it('groups them in the pill in the order they are written, with the name of the group', () => {
+		const pill = showOwn();
+		expect([pill.getAttribute('role'), pill.getAttribute('aria-label')]).toEqual(['group', 'Acciones de la página']);
+		expect([...pill.querySelectorAll('.t-iconbtn')].map((one) => one.getAttribute('aria-label'))).toEqual(['Leer código', 'Crear', 'Filtrar']);
+		expect(named('Leer código').getAttribute('href')).toBe('/codigo');
+	});
+
+	it.each([390, 1280])('opens the Menu of the product at %i wide', (px) => {
+		width(px);
+		showOwn();
+		expect(named('Crear').getAttribute('aria-haspopup')).toBe('menu');
+		named('Crear').click();
+		flushSync();
+		expect(named('Crear').getAttribute('aria-expanded')).toBe('true');
+		expect(document.querySelectorAll('.t-menu-wrap:not(.is-closed) [role="menuitem"]')).toHaveLength(2);
+	});
+
+	it('opens nothing of its own: the button of the product opens its Sheet', () => {
+		width(390);
+		showOwn();
+		expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
+		named('Filtrar').click();
+		flushSync();
+		expect([...document.querySelectorAll('[role="dialog"]')].map((one) => one.getAttribute('aria-label'))).toEqual(['Filtros']);
+	});
+});
+
+describe('the actions of HeadPill, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	const actions = [{ label: 'Leer código', icon: CODE }, { label: 'Crear', icon: MORE, menu: { title: 'Crear', closeLabel: 'Cerrar', actions: [{ value: 'product', label: 'Producto' }] } }];
+	beforeEach(() => {
+		forgetDeprecations();
+		mode.development = true;
+		width(390);
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		mode.development = true;
+		warn.mockRestore();
+	});
+
+	it('warn once in development that they are removed in v0.16.0 and what to use, and work the same', () => {
+		show(actions);
+		show(actions);
+		expect(warn.mock.calls).toEqual([['HeadPill: `actions` is deprecated, use `children`; it is removed in v0.16.0.']]);
+		expect(document.querySelectorAll('.t-headpill > .t-iconbtn')).toHaveLength(4);
+	});
+
+	it('do not warn in production', () => {
+		mode.development = false;
+		show(actions);
+		expect(document.querySelectorAll('.t-headpill > .t-iconbtn')).toHaveLength(2);
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('do not warn a product that puts its own buttons', () => {
+		mounted.push(mount(HeadPill, { target: document.body, props: { label: 'Acciones de la página', children: createRawSnippet(() => ({ render: () => '<button type="button">Leer</button>' })) } }));
+		flushSync();
+		expect(document.querySelector('.t-headpill > button')!.textContent).toBe('Leer');
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

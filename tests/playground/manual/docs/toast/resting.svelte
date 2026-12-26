@@ -2,13 +2,13 @@
 	import { untrack } from 'svelte';
 	import Toast from '../../../../../components/Toast/Toast.svelte';
 
-	let toast = $state<{ id: number; tone: 'ok'; text: string } | null>(null);
+	let toast = $state<{ id: number; tone: 'success'; text: string } | null>(null);
 	let running = $state(true);
 	let count = 0;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	const show = () => {
-		toast = { id: ++count, tone: 'ok', text: 'Guardado' };
+		toast = { id: ++count, tone: 'success', text: 'Guardado' };
 	};
 	// It enters, rests its time, leaves by itself, waits a moment and comes back
 	const gone = () => {

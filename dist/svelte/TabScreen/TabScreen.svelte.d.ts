@@ -5,7 +5,7 @@ type Bar = ComponentProps<typeof TabBar>;
 interface Props {
     /** The name of the tab, the title of its header. */
     title: string;
-    /** A page opened from another one, as the sections of a business from its tab: the arrow back over the title, to `href`, read as `label`. The tab bar stays, with its tab marked. */
+    /** A page opened from another one, as the sections of a business from its tab: the arrow back over the title, to `href`, read as `label`. The tab bar, when there is one, stays with its tab marked. */
     back?: {
         href: string;
         label: string;
@@ -14,16 +14,24 @@ interface Props {
     actions?: Snippet;
     /** The content, under the header: 16 from the sides and 24 between blocks. */
     children: Snippet;
-    /** The summary bar of a selection in course (`SummaryBar`): it goes 16 above the tabs and the content stops 24 above it. */
+    /** The summary bar of a selection in course (`SummaryBar`): it goes 16 above the tabs, or on their line with no tabs, and the content stops 24 above it. */
     summary?: Snippet;
-    tabs: Bar['tabs'];
+    /** The tabs of the tab bar. With none, or an empty list, the screen has no tab bar. With them, `current` and `label` go too. */
+    tabs?: Bar['tabs'];
     /** Index of the tab where the person is. */
-    current: number;
+    current?: number;
     /** The name of the tab bar for a screen reader. */
-    label: string;
+    label?: string;
     onselect?: Bar['onselect'];
     onreselect?: Bar['onreselect'];
 }
-declare const TabScreen: import("svelte").Component<Props, {}, "">;
+type $$ComponentProps = Props & ({
+    tabs: Bar['tabs'];
+    current: number;
+    label: string;
+} | {
+    tabs?: undefined;
+});
+declare const TabScreen: import("svelte").Component<$$ComponentProps, {}, "">;
 type TabScreen = ReturnType<typeof TabScreen>;
 export default TabScreen;

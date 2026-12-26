@@ -53,7 +53,7 @@
 	let leaving = $state<Item>();
 	let asking = $state<string>();
 	let cancelling = $state<string>();
-	let toast = $state<{ id: number; tone: 'ok' | 'info' | 'error'; text: string } | null>(null);
+	let toast = $state<{ id: number; tone: 'success' | 'info' | 'danger'; text: string } | null>(null);
 	let column = $state('new');
 
 	const groups = [{ name: 'General', items: [{ href: '#a', label: 'Solicitudes', icon: 'M200-200h560v-560H200v560Z' }] }];
@@ -97,7 +97,7 @@
 	function leave(id: string, text: string) {
 		closeDetail(id);
 		items = items.filter((item) => item.id !== id);
-		toast = { id: Date.now(), tone: 'ok', text };
+		toast = { id: Date.now(), tone: 'success', text };
 	}
 
 	/** Accepting takes a moment; while it lasts that element answers to nothing else. */
@@ -111,7 +111,7 @@
 		if (item.column === 'new') {
 			closeDetail(item.id);
 			item.column = 'doing';
-			toast = { id: Date.now(), tone: 'ok', text: `Aceptaste la solicitud ${item.id}` };
+			toast = { id: Date.now(), tone: 'success', text: `Aceptaste la solicitud ${item.id}` };
 		} else leave(item.id, `Marcaste lista la solicitud ${item.id}`);
 	}
 

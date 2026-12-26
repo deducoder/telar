@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { renamedSections } from './manual/routes';
 
 afterAll(closeHarness);
 
@@ -7,7 +8,7 @@ afterAll(closeHarness);
 const BEFORE: [string, string][] = [
 	['buttons', 'Buttons'], ['selection', 'Selection'], ['inputs', 'Inputs'], ['lists', 'Lists'], ['line-items', 'Line items'], ['disclosure', 'Disclosure'],
 	['locked-row', 'Locked row'], ['surfaces', 'Cards'], ['photo-cards', 'Photo cards'], ['images', 'Images'], ['code-display', 'Code display'], ['tracker', 'Tracker compact'],
-	['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['toast', 'Toast'], ['feedback', 'Feedback'], ['scanner', 'Scanner'], ['navigation', 'Navigation'],
+	['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['toast', 'Toast'], ['feedback', 'Feedback'], ['scanner', 'Scanner'], ['navigation', 'Navigation'], ['steps', 'Steps'],
 	['footer', 'Footer'], ['desktop', 'Desktop'], ['on-this-page', 'On this page'], ['command-palette', 'Command palette']
 ];
 
@@ -22,4 +23,166 @@ describe('the address of a page of Components that existed before the six famili
 			}
 		}
 	}, 180000);
+});
+
+// What moved to Foundations keeps the address it had in Components: it was given out, in a link or a bookmark
+describe('the address Detail sheet had in Components', () => {
+	const at = (page: Awaited<ReturnType<typeof openManual>>) => page.raw.evaluate(() => location.search + location.hash);
+	const title = (page: Awaited<ReturnType<typeof openManual>>, text: string) => page.raw.waitForFunction((text) => document.querySelector('h1')?.textContent === text, text, { timeout: 10000 });
+
+	it('opens its page in Foundations, under the address it has now and in the mode that was asked for', async () => {
+		const page = await openManual('components/detail-sheet', { width: 1440, height: 900, theme: 'dark' });
+		try {
+			await title(page, 'Detail sheet');
+			expect(await at(page)).toBe('?doc=foundations/detail-sheet&theme=dark');
+			expect(await page.raw.locator('nav a[aria-current="page"]').first().textContent()).toContain('Detail sheet');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('leads the examples it drew, in the page and on a screen of their own, to the section that keeps their rules', async () => {
+		const page = await openManual('start', { width: 1440, height: 900 });
+		try {
+			for (const old of ['?doc=components/detail-sheet#3-busy', '?screen=components/detail-sheet/3-busy']) {
+				await page.raw.goto(new URL(old, page.raw.url()).href);
+				await title(page, 'Detail sheet');
+				expect(await at(page), old).toBe('?doc=foundations/detail-sheet#states');
+			}
+			await page.raw.goto(new URL('?doc=components/detail-sheet#rules', page.raw.url()).href);
+			await title(page, 'Detail sheet');
+			expect(await at(page)).toBe('?doc=foundations/detail-sheet#rules');
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+
+	it('leads there from a link of a page that is open too, and Back returns to that page', async () => {
+		const page = await openManual('components/sheets', { width: 1440, height: 900 });
+		try {
+			await page.raw.evaluate(() => {
+				const link = document.createElement('a');
+				link.href = '?doc=components/detail-sheet';
+				document.querySelector('.main')!.append(link);
+				link.click();
+			});
+			await title(page, 'Detail sheet');
+			await page.raw.waitForFunction(() => location.search === '?doc=foundations/detail-sheet', undefined, { timeout: 10000 });
+			await page.raw.goBack();
+			await title(page, 'Sheets');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the address of a section of Components that is now in Screens and order', () => {
+	const arrived = (page: Awaited<ReturnType<typeof openManual>>, id: string) =>
+		page.raw.waitForFunction((id) => {
+			const box = document.getElementById(id)?.getBoundingClientRect();
+			return location.search === '?doc=foundations/screens-and-order' && location.hash === `#${id}` && box && box.top >= 0 && box.bottom <= innerHeight;
+		}, id, { timeout: 10000 });
+
+	it('opens that page at the section, from an address and from one written in the page that is open', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		try {
+			await page.raw.goto(new URL('?doc=components/sheets#where-each-action-goes', page.raw.url()).href);
+			await arrived(page, 'where-each-action-goes');
+			await page.raw.goto(new URL('?doc=components/sheets', page.raw.url()).href);
+			await page.raw.waitForSelector('html[data-ready="1"]');
+			await page.raw.evaluate(() => (location.hash = 'a-row-opens-a-sheet'));
+			await arrived(page, 'a-row-opens-a-sheet');
+			expect(await page.raw.textContent('h1')).toBe('Screens and order');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+// A section that changed its name keeps the address it had: it was given out, in a link or a bookmark
+describe('the addresses of the examples that Screen flows drew', () => {
+	it('open the page at the section that keeps their rules, under its address', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		try {
+			const moved = Object.entries(renamedSections['foundations/screen-flows']);
+			expect(moved.length).toBe(12);
+			for (const [old, now] of moved) {
+				const url = new URL(page.raw.url());
+				url.search = '?doc=foundations/screen-flows';
+				url.hash = old;
+				await page.raw.goto('about:blank');
+				await page.raw.goto(url.href);
+				await page.raw.waitForFunction((hash) => {
+					const heading = document.getElementById(hash.slice(1));
+					return location.hash === hash && heading?.matches('h2') && heading.getBoundingClientRect().top >= 0 && heading.getBoundingClientRect().bottom <= innerHeight;
+				}, now, { timeout: 10000 });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});
+
+describe('the address of the motion family that was called Ya está', () => {
+	for (const [name, size] of [['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const) {
+		it(`opens the page at that family, under the address it has now, on ${name}`, async () => {
+			const page = await openManual('start', { ...size, reducedMotion: true });
+			const arrived = () =>
+				page.raw.waitForFunction(() => {
+					const box = document.getElementById('en-su-lugar')?.getBoundingClientRect();
+					return location.hash === '#en-su-lugar' && box && box.top >= 0 && box.top < 200;
+				}, undefined, { timeout: 10000 });
+			try {
+				const url = new URL(page.raw.url());
+				url.searchParams.set('doc', 'foundations/motion');
+				url.hash = 'ya-esta';
+				await page.raw.goto(url.href);
+				await arrived();
+				// Also written in the address of the page that is already open
+				await page.raw.evaluate(() => scrollTo(0, 0));
+				await page.raw.evaluate(() => (location.hash = 'ya-esta'));
+				await arrived();
+			} finally {
+				await page.close();
+			}
+		}, 90000);
+	}
+});
+
+describe('the addresses of the examples that the Summary bar drew apart', () => {
+	it.each([['a desktop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844, touch: true }]] as const)('open the example that gathers its states, whole under the bars and in the state each one drew, also from a screen of their own, on %s', async (_, size) => {
+		const page = await openManual('start', { ...size, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			for (const [old, pill] of [['summary-bar', 'Normal'], ['summary-bar-2', 'Normal'], ['summary-bar-3', 'Normal'], ['summary-bar-4', 'En computadora']])
+				for (const address of [`?doc=components/navigation#demo-${old}`, ...(old === 'summary-bar' ? [] : [`?screen=components/navigation/${old}`])]) {
+					await page.raw.goto('about:blank');
+					await page.raw.goto(new URL(address, home).href);
+					const demo = page.raw.locator('[data-demo="summary-bar-states"]');
+					await demo.locator('[data-states] [aria-pressed="true"]', { hasText: pill }).waitFor();
+					await expect.poll(() => demo.evaluate((node) => {
+						const bars = [...document.querySelectorAll('.t-topbar, .tocrow')].map((bar) => bar.getBoundingClientRect()).filter((bar) => bar.height);
+						const { top, bottom } = node.getBoundingClientRect();
+						return top >= Math.max(...bars.map((bar) => bar.bottom)) && bottom <= innerHeight;
+					}), { message: address }).toBe(true);
+				}
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});
+
+describe('the address the states of the sheet had with a number', () => {
+	it('leads to the one each has now, in the page and on a screen of its own', async () => {
+		const page = await openManual('start', { width: 1440, height: 900 });
+		try {
+			for (const [old, now] of [['?doc=components/sheets#2-expanded', '#expanded'], ['?doc=components/sheets#demo-3-section', '#demo-section'], ['?screen=components/sheets/1-medium', '#medium']]) {
+				await page.raw.goto(new URL(old, page.raw.url()).href);
+				await page.raw.waitForFunction((now) => location.hash === now && !!document.querySelector(now), now, { timeout: 10000 });
+				expect(await page.raw.evaluate(() => location.search), old).toBe('?doc=components/sheets');
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

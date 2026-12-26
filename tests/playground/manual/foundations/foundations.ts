@@ -241,17 +241,22 @@ export type MotionFamily = { id: MotionKind; name: string; what: string; rules: 
 export const motionFamilies: MotionFamily[] = [
 	{
 		id: 'already-there',
-		name: 'Ya está',
+		name: 'En su lugar',
 		what: 'No aparece: ya está en la pantalla. Solo se mueve en sus momentos de toque y de arrastre.',
 		rules: [['Sin entrada ni salida', 'No tiene entrada ni salida propias: lo que hace lo dicen sus momentos.']],
 		pieces: [
 			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
 			{ name: 'Botón de ícono', piece: 't-iconbtn', moments: ['Toque'] },
+			{ name: 'Botón que copia', piece: 'CopyButton', moments: ['Toque'], note: 'Su ícono sigue el patrón Entrada y salida de una acción, y su texto solo se desvanece.' },
+			{ name: 'Campo', piece: 'Field', moments: ['Toque'], note: 'Su botón de borrar y su ojo siguen el patrón Entrada y salida de una acción; su ayuda y su error cambian sin animación.' },
+			{ name: 'Calendario', piece: 'Calendar', moments: ['Toque'], note: 'Al ir a los años o a los meses cambia como las secciones de una hoja; a otro mes, solo se desplazan los días.' },
 			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
 			{ name: 'Opción', piece: 't-choice', moments: ['Toque'] },
 			{ name: 'Enlace', piece: 't-link', moments: ['Toque'] },
+			{ name: 'Páginas de una lista', piece: 'Pagination', moments: ['Toque'], note: 'Sus números cambian de lugar de una página a otra, así que ninguna marca viaja entre ellos.' },
 			{ name: 'Interruptor', piece: 't-switch', moments: ['Toque'] },
+			{ name: 'Ruta de la página', piece: 'Breadcrumbs', moments: ['Toque'], note: 'Al cambiar de nivel va en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo.' },
 			{ name: 'Cambio de modo', piece: 'Theme', moments: ['Toque'], note: 'El ícono del botón sigue el patrón Entrada y salida de una acción, y la página se desvanece en 90 ms, como en el cambio de pestaña.' },
 			{ name: 'Quitar deslizando', piece: 'SwipeRemove', moments: ['Toque', 'Arrastre'] },
 			{ name: 'Ordenar', piece: 'Sortable', moments: ['Toque', 'Arrastre'] },
@@ -272,6 +277,9 @@ export const motionFamilies: MotionFamily[] = [
 		pieces: [
 			{ name: 'Menú', piece: 'Menu', moments: ['Toque'] },
 			{ name: 'Menú al mantener', piece: 'HoldMenu', moments: ['Toque'] },
+			{ name: 'Fecha', piece: 'DatePicker', moments: ['Toque'], note: 'Su calendario llega como un menú.' },
+			{ name: 'Hora', piece: 'TimePicker', moments: ['Toque', 'Arrastre'], note: 'Su panel llega como un menú. Sus columnas se deslizan con el desplazamiento del dispositivo, sin tokens.' },
+			{ name: 'Lista de un campo', piece: 'Autocomplete', moments: ['Toque'], note: 'Llega como un menú. Cuando cambian sus opciones, la orilla de abajo va a su nuevo lugar en el tiempo de --motion-base; las opciones cambian sin animación.' },
 			{ name: 'Diálogo', piece: 'Dialog', moments: ['Toque'] },
 			{ name: 'Paleta de comandos', piece: 'CommandPalette', moments: ['Toque'] },
 			{ name: 'Hoja', piece: 'Sheet', moments: ['Toque', 'Arrastre'], note: 'Sus secciones cambian con los patrones de abajo.' },
@@ -279,6 +287,8 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Panel de escritorio', piece: 'Layer', moments: ['Toque'] },
 			{ name: 'Barra de resumen', piece: 'SummaryBar', moments: ['Toque'] },
 			{ name: 'Campos que abre una opción', piece: 't-opens', moments: [] },
+			{ name: 'Campos de una opción en su grupo', piece: 't-line-fields', moments: [], note: 'Primero se estira su lugar y luego aparecen; al cerrar, salen primero.' },
+			{ name: 'Error de un interruptor', piece: 't-line-error', moments: [], note: 'Igual que los campos de una opción, bajando 4 px.' },
 			{ name: 'Aviso de ayuda', piece: 'Tooltip', moments: [] },
 			{ name: 'Regreso flotante', piece: 'ScrollBack', moments: ['Toque'] }
 		]
@@ -298,8 +308,8 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Lugar de lo quitado', piece: 'RemovedPlace', moments: ['Toque'] },
 			{ name: 'Sección que se pliega', piece: 'Disclosure', moments: ['Toque'] },
 			{ name: 'Navegación lateral que se pliega', piece: 'SideNav', moments: ['Toque'] },
-			{ name: 'Puntos de posición', piece: 'PageDots', moments: [] },
-			{ name: 'Botón flotante', piece: 'Fab', moments: ['Toque'], note: 'Obsoleto.' }
+			{ name: 'Pasos de un proceso', piece: 'Steps', moments: [], note: 'Su símbolo sigue el patrón Entrada y salida de una acción; su línea se llena hacia el siguiente paso y, al terminar, el verde recorre los pasos en orden.' },
+			{ name: 'Puntos de posición', piece: 'PageDots', moments: [] }
 		]
 	},
 	{
@@ -309,6 +319,7 @@ export const motionFamilies: MotionFamily[] = [
 		rules: [['Se estira al viajar', 'El borde de adelante sale primero y el de atrás 60 ms después.'], ['Llega con el resorte', 'Llega con `--spring` en `--motion-slide`.'], ['Con menos movimiento, salta', 'Con movimiento reducido salta sin estirarse.']],
 		pieces: [
 			{ name: 'Pestañas', piece: 'TabBar', moments: ['Toque'] },
+			{ name: 'Pestañas con contenido', piece: 'Tabs', moments: ['Toque'], note: 'Lo que se ve debajo sigue el patrón Cambio de contenido.' },
 			{ name: 'Grupo de opciones', piece: 'OptionGroup', moments: ['Toque'] },
 			{ name: 'Selector de enlaces', piece: 'LinkSelector', moments: ['Toque'] }
 		]
@@ -317,10 +328,11 @@ export const motionFamilies: MotionFamily[] = [
 		id: 'waits',
 		name: 'Espera',
 		what: 'Aparece mientras algo carga y se repite mientras dura.',
-		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse` y el indicador da una vuelta en `--motion-spin`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
+		rules: [['Solo mientras espera', 'Solo mientras dura la espera: el esqueleto late en `--motion-pulse`, el indicador da una vuelta en `--motion-spin` y la barra de un avance que no sabe cuánto falta cruza su pista en `--motion-pulse`.'], ['Con menos movimiento, quieto', 'Con movimiento reducido no se repite nada.']],
 		pieces: [
 			{ name: 'Esqueleto', piece: 't-skel', moments: [] },
-			{ name: 'Indicador de carga', piece: 't-spin', moments: [] }
+			{ name: 'Indicador de carga', piece: 't-spin', moments: [] },
+			{ name: 'Avance', piece: 'Progress', moments: [], note: 'Solo se repite mientras no se sabe cuánto falta. Cuando se sabe, su barra avanza con un recorte, sin cambiar de tamaño.' }
 		]
 	}
 ];
@@ -340,7 +352,7 @@ export const motionMoments: { id: MotionKind; name: MotionMoment; what: string; 
 	{
 		id: 'drag',
 		name: 'Arrastre',
-		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea ya está, y las tres se arrastran igual.',
+		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea está en su lugar, y las tres se arrastran igual.',
 		rules: [
 			['Va con el dedo', 'Con el dedo abajo va 1:1 con él, sin transición.'],
 			['Se resiste en el límite', 'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, como la hoja de acciones hacia arriba, no se mueve.'],

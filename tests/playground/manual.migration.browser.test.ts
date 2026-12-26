@@ -60,7 +60,7 @@ describe('the page Migration of the manual', () => {
 		}
 	}, 90000);
 
-	it('says how to move a test that reads an internal piece to telar/testing, with helpers and methods that exist', async () => {
+	it('says how to move a test that reads an internal piece to @deducoder/telar/testing, with helpers and methods that exist', async () => {
 		const page = await openManual('foundations/migration');
 		try {
 			const section = page.raw.locator('[data-moves]');
@@ -69,11 +69,11 @@ describe('the page Migration of the manual', () => {
 
 			const [before, after] = await section.locator('pre').allInnerTexts();
 			expect(before).toContain('.t-');
-			expect(after).toContain("from 'telar/testing'");
+			expect(after).toContain("from '@deducoder/telar/testing'");
 			expect(after).not.toMatch(/\.t-|waitForTimeout/);
-			// Each helper the example imports is one of telar/testing, and each method it calls is one the helper has
+			// Each helper the example imports is one of @deducoder/telar/testing, and each method it calls is one the helper has
 			const anything: unknown = new Proxy(() => anything, { get: () => anything });
-			const imported = /import \{ ([^}]+) \} from 'telar\/testing'/.exec(after)![1].split(', ');
+			const imported = /import \{ ([^}]+) \} from '@deducoder\/telar\/testing'/.exec(after)![1].split(', ');
 			for (const name of imported) expect(Object.keys(helpers), name).toContain(name);
 			const made = [...after.matchAll(/const (\w+) = (\w+)\(page/g)];
 			expect(made.length).toBeGreaterThan(0);

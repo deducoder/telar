@@ -20,6 +20,8 @@ interface Props {
     triggerClass?: string;
     open?: boolean;
     onselect?: (value: string) => void;
+    /** @internal Only for HeadPill: the product that uses it is not told that ActionSheet leaves. Not public API. */
+    internalUse?: boolean;
 }
 declare const ActionSheet: import("svelte").Component<Props, {}, "open">;
 type ActionSheet = ReturnType<typeof ActionSheet>;

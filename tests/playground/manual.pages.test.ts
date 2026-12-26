@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('./manual/pages/', import.meta.url));
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : entry.name.endsWith('.svelte') ? [join(dir, entry.name)] : []));
 const pages = files(root).map((file) => {
 	const source = readFileSync(file, 'utf8');
-	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)'(?:, family: '([^']*)')?, order: (\d+)(?:, description: '([^']*)')? \};/);
+	const declared = source.match(/export const page = \{ title: '([^']*)', group: '([^']*)'(?:, family: '([^']*)')?, order: (\d+(?:\.\d+)?)(?:, description: '([^']*)')? \};/);
 	return { path: relative(root, file).replace(/\.svelte$/, ''), title: declared?.[1], group: declared?.[2], family: declared?.[3], order: declared ? Number(declared[4]) : undefined, description: declared?.[5] };
 });
 
@@ -40,7 +40,7 @@ describe('the page files of the manual', () => {
 		}
 	});
 
-	it('make the families of Foundations and of Components, each with its pages in its order', () => {
+	it('make the families of Components and, after them, of Foundations, each with its pages in its order', () => {
 		const menu = Object.entries(families).map(([group, names]) => [
 			group,
 			names.map((family) => [
@@ -53,24 +53,24 @@ describe('the page files of the manual', () => {
 		]);
 		expect(menu).toEqual([
 			[
+				'Components',
+				[
+					['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs', 'Scanner']],
+					['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'QR code', 'Tracker compact', 'Figures', 'Meter']],
+					['Avisos', ['Toast', 'Feedback', 'Progress']],
+					['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
+					['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
+					['Estructura', ['Desktop', 'Footer']]
+				]
+			],
+			[
 				'Foundations',
 				[
 					['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
 					['Tipografía', ['Typography', 'Type scale']],
-					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography']],
-					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens']],
+					['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
+					['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens', 'Detail sheet']],
 					['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
-				]
-			],
-			[
-				'Components',
-				[
-					['Acciones y entrada', ['Buttons', 'Selection', 'Inputs', 'Scanner']],
-					['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'Tracker compact']],
-					['Avisos', ['Toast', 'Feedback']],
-					['Superficies', ['Cards', 'Menus and dialogs', 'Sheets', 'Detail sheet', 'Disclosure', 'Command palette']],
-					['Navegación', ['Navigation', 'On this page']],
-					['Estructura', ['Desktop', 'Footer']]
 				]
 			]
 		]);

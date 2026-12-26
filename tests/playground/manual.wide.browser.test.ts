@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, nativeTouch, openManual } from '../browser/harness';
+import { exampleBox } from './drawn';
 
 afterAll(closeHarness);
 
@@ -252,7 +253,7 @@ describe('the States example of Buttons in the manual', () => {
 				if (found.past > 0.5) cut.push(`${key} ${found.name}: ${found.past}px`);
 			}
 			expect(new Set(reached).size).toBe(20);
-			expect(slides).toBeGreaterThanOrEqual(8);
+			expect(slides).toBeGreaterThanOrEqual(7);
 			expect(cut).toEqual([]);
 		} finally {
 			await page.close();
@@ -277,40 +278,12 @@ describe('the States example of Buttons in the manual', () => {
 					};
 				});
 			});
-			expect(places).toEqual([0, 88, 176, 264].map((title) => ({ title, left: 0, under: 10, apart: [10] })));
-			expect((await page.rect('[data-demo="states"] [data-stage]')).height).toBe(416);
+			expect(places).toEqual([0, 84, 168, 252].map((title) => ({ title, left: 0, under: 10, apart: [10] })));
+			expect((await page.rect('[data-demo="states"] [data-stage]')).height).toBe(400);
 		} finally {
 			await page.close();
 		}
 	}, 60000);
-});
-
-describe('the busy sheet example of Detail sheet in the manual', () => {
-	for (const width of [390, 360]) {
-		it(`does not slide sideways at ${width}, with its two decisions whole in equal columns`, async () => {
-			const page = await openManual('components/detail-sheet', { ...PHONE, width });
-			try {
-				const acts = page.raw.locator('[data-demo="3-busy"] .body > .t-decide');
-				await acts.scrollIntoViewIfNeeded();
-				const read = await acts.evaluate((acts) => {
-					const body = acts.closest('.body')!;
-					const row = acts.getBoundingClientRect();
-					return {
-						wider: body.scrollWidth - body.clientWidth,
-						buttons: [...acts.children].map((button) => {
-							const box = button.getBoundingClientRect();
-							return { width: box.width, inside: box.left >= row.left - 0.5 && box.right <= row.right + 0.5, cut: button.scrollWidth - button.clientWidth };
-						})
-					};
-				});
-				expect(read.wider).toBeLessThanOrEqual(0);
-				expect(read.buttons.map(({ inside, cut }) => ({ inside, whole: cut <= 0 }))).toEqual([0, 1].map(() => ({ inside: true, whole: true })));
-				expect(Math.abs(read.buttons[0].width - read.buttons[1].width)).toBeLessThanOrEqual(0.5);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
 });
 
 describe('the Decision pair of Buttons in the manual', () => {
@@ -347,29 +320,57 @@ describe('the Decision pair of Buttons in the manual', () => {
 	}, 60000);
 });
 
-describe('the Tab screen of Navigation in the manual', () => {
+describe('the Tab screen page of the manual', () => {
 	it('shows the screen with a list, with a summary bar and at the end of a long list, and says that create lives in the header', async () => {
-		const page = await openManual('components/navigation', PHONE);
+		const page = await openManual('components/tab-screen', PHONE);
 		try {
-			const read = (demo: string) =>
-				page.raw.locator(`[data-demo="${demo}"] .t-screen`).evaluate((screen) => {
+			const read = async (demo: string) =>
+				(await exampleBox(page.raw, demo)).locator('.t-screen').evaluate((screen) => {
 					const bar = screen.querySelector('.t-tabbar-wrap')!.getBoundingClientRect();
 					const summary = screen.querySelector('.t-sumbar-wrap')?.getBoundingClientRect();
 					const last = screen.querySelector('.t-row:last-child')!.getBoundingClientRect();
 					return {
 						summary: !!summary,
-						fab: screen.querySelectorAll('.t-fab').length,
+						// The controls that stay over the list on their own: neither of the header nor of the bars at the bottom
+						floating: [...screen.querySelectorAll('a, button')].filter((control) => {
+							if (control.closest('.t-pagehead, .t-tabbar-wrap, .t-sumbar-wrap')) return false;
+							for (let up: Element | null = control; up && up !== screen; up = up.parentElement) if (/fixed|absolute|sticky/.test(getComputedStyle(up).position)) return true;
+							return false;
+						}).length,
 						head: !!screen.querySelector('.t-pagehead--tab [aria-label="Crear elemento"]'),
 						clear: Math.round((summary ?? bar).top - last.bottom)
 					};
 				});
-			await page.raw.locator('[data-demo="tab-screen"]').scrollIntoViewIfNeeded();
-			expect(await read('tab-screen')).toMatchObject({ summary: false, fab: 0, head: true });
-			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, fab: 0, head: true });
-			expect(await read('tab-screen-end')).toEqual({ summary: false, fab: 0, head: true, clear: 24 });
+			await (await exampleBox(page.raw, 'tab-screen')).scrollIntoViewIfNeeded();
+			expect(await read('tab-screen')).toMatchObject({ summary: false, floating: 0, head: true });
+			expect(await read('tab-screen-summary')).toMatchObject({ summary: true, floating: 0, head: true });
+			expect(await read('tab-screen-end')).toEqual({ summary: false, floating: 0, head: true, clear: 24 });
 			const text = await page.raw.locator('#tab-screen').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
 			expect(text).toContain('Crear vive en la cabecera');
 			expect(text).toContain('no lleva botón flotante');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the screen with no tabs on the Tab screen page of the manual', () => {
+	it('shows it with and without tabs, the one without ending 24 above its summary bar, and says what changes', async () => {
+		const page = await openManual('components/tab-screen', PHONE);
+		try {
+			expect(await (await exampleBox(page.raw, 'tab-screen')).locator('.t-screen > .t-tabbar-wrap').count()).toBe(1);
+			const demo = page.raw.locator('[data-demo="tab-screen-no-tabs"]');
+			expect(await demo.count()).toBe(1);
+			await demo.scrollIntoViewIfNeeded();
+			expect(await demo.locator('.t-screen > .t-screen-body > .t-pagehead--tab').count()).toBe(1);
+			expect(await demo.locator('.t-tabbar-wrap, nav').count()).toBe(0);
+			const clear = await demo.locator('.scroll').evaluate((scroll) => {
+				scroll.scrollTop = scroll.scrollHeight;
+				return Math.round(scroll.querySelector('.t-sumbar-wrap')!.getBoundingClientRect().top - scroll.querySelector('.t-row:last-child')!.getBoundingClientRect().bottom);
+			});
+			expect(clear).toBe(24);
+			const text = await page.raw.locator('#tab-screen').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
+			expect(text).toContain('Sin pestañas es la misma pantalla sin la barra de abajo');
 		} finally {
 			await page.close();
 		}
@@ -458,7 +459,7 @@ describe('the Scrolling pills of Selection in the manual, before its styles lay 
 });
 
 describe('the Header actions of Navigation in the manual', () => {
-	it('shows the pill, one action alone, ⋮ that opens the action sheet from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
+	it('shows the pill, one action alone, ⋮ that opens the Sheet of actions from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
 		const page = await openManual('components/navigation', { ...PHONE, reducedMotion: true });
 		try {
 			const demo = (id: string) => page.raw.locator(`[data-demo="${id}"]`);
@@ -468,7 +469,7 @@ describe('the Header actions of Navigation in the manual', () => {
 			const open = demo('header-open');
 			await open.scrollIntoViewIfNeeded();
 			await open.getByRole('button', { name: 'Más opciones de solicitudes' }).tap();
-			const sheet = page.raw.locator('.t-actsheet', { hasText: 'Pausar solicitudes' });
+			const sheet = page.raw.locator('.t-sheet', { hasText: 'Pausar solicitudes' });
 			await sheet.waitFor();
 			await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(PHONE.height);
 			expect(await sheet.locator('button', { hasText: /^(Pausar solicitudes|Horario de atención|Ajustes de solicitudes)$/ }).count()).toBe(3);
@@ -508,46 +509,6 @@ describe('the Pills of On this page in the manual', () => {
 			expect(text).toContain('En esta página');
 			expect(text).toContain('teléfono');
 			expect(text).toContain('pills');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-});
-
-describe('the Range field of Inputs in the manual', () => {
-	it('shows a schedule, a range of dates, the same error reversed, an amount, a date alone and, at 320, the dates without the icon', async () => {
-		const page = await openManual('components/inputs', PHONE);
-		try {
-			await page.raw.locator('[data-demo="range-field"]').scrollIntoViewIfNeeded();
-			const ranges = await page.raw.locator('[data-demo="range-field"] [data-range]').evaluateAll((all) =>
-				all.map((field) => ({
-					range: field.getAttribute('data-range'),
-					type: field.querySelector('.t-range input')!.getAttribute('type'),
-					icons: field.querySelectorAll('.t-range .t-ico').length,
-					error: !!field.querySelector('.t-help--error')
-				}))
-			);
-			expect(ranges).toEqual([
-				{ range: 'time', type: 'time', icons: 2, error: false },
-				{ range: 'date', type: 'date', icons: 2, error: false },
-				{ range: 'reversed', type: 'date', icons: 2, error: true },
-				{ range: 'number', type: 'number', icons: 0, error: false },
-				{ range: 'narrow', type: 'date', icons: 0, error: false }
-			]);
-			expect(await page.raw.locator('[data-demo="range-field"] [data-single] .t-affix > .t-ico + input.t-input[type="date"]').count()).toBe(1);
-			// In the width of a 320 phone, both ends of the dates without the icon stay inside the range
-			const narrow = await page.raw.locator('[data-demo="range-field"] [data-narrow] .t-range').evaluate((range) => {
-				const box = range.getBoundingClientRect();
-				return { width: box.width, inside: [...range.querySelectorAll('input')].every((input) => input.getBoundingClientRect().right <= box.right + 0.5) };
-			});
-			expect(narrow.width).toBeLessThanOrEqual(288);
-			expect(narrow.inside).toBe(true);
-			const text = await page.raw.locator('#range-field').evaluate((heading) => heading.closest('section')?.textContent ?? heading.parentElement!.textContent!);
-			expect(text).toContain('RangeField');
-			expect(text).toContain('320');
-			expect(text).toContain('No hay DateField');
-			expect(text).toContain('solo marca un fin antes del inicio');
-			expect(text).toContain('la valida él');
 		} finally {
 			await page.close();
 		}

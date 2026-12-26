@@ -4,7 +4,7 @@ import { toast } from './index.js';
 
 afterAll(closeHarness);
 
-describe('the toast helper of telar/testing', () => {
+describe('the toast helper of @deducoder/telar/testing', () => {
 	it('reads the text of the one that shows, even while the one before leaves', async () => {
 		const page = await openFixture('ToastHelperFixture');
 		const told = toast(page.raw);

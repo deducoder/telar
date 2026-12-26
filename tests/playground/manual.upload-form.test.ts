@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/inputs';
+import { said } from './written';
 
 const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/inputs/${id}.svelte`, import.meta.url)), 'utf8');
 const section = docs.sections.find((one) => one.id === 'upload-form');
@@ -29,14 +30,14 @@ describe('the Inputs page of the manual shows Upload in a form', () => {
 	});
 
 	it('says that the photo travels with its form, that tapping the box chooses another, and that it is not removed there', () => {
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : block.type === 'rules' ? block.items : [])).join('\n');
+		const text = said(section!.blocks).join('\n');
 		expect(text).toMatch(/sin JavaScript/);
 		expect(text).toMatch(/cámara/);
 		expect(text).toMatch(/no se quita/);
 	});
 
 	it('says that a logo fills the round box, over the background of the cards, as in Identity', () => {
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = said(section!.blocks).join('\n');
 		expect(text).toMatch(/llena el círculo, centrada/);
 		expect(text).toMatch(/donde es transparente se ve el fondo de las tarjetas/);
 		expect(text).toMatch(/<code>Identity<\/code> con <code>logo<\/code>/);

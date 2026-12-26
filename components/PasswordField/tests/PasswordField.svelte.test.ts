@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import PasswordField from '../PasswordField.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -93,6 +94,15 @@ describe('PasswordField', () => {
 		expect(input().classList.contains('is-error')).toBe(true);
 	});
 
+	it('is described by its error first and then by what the product gives', () => {
+		render({ error: 'Too short', 'aria-describedby': 'rules' });
+		expect(input().getAttribute('aria-describedby')).toBe('rules');
+		input().focus();
+		input().blur();
+		flushSync();
+		expect(input().getAttribute('aria-describedby')).toBe(`${help()!.id} rules`);
+	});
+
 	it('shows the error when the product submits', () => {
 		const s = render({ error: 'Too short' });
 		expect(help()).toBeNull();
@@ -105,5 +115,33 @@ describe('PasswordField', () => {
 		render({ autocomplete: 'new-password', name: 'pw' });
 		expect(input().getAttribute('autocomplete')).toBe('new-password');
 		expect(input().name).toBe('pw');
+	});
+});
+
+describe('PasswordField, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that Field replaces it and when it is removed, and works the same', () => {
+		render();
+		unmount(cmp!);
+		render();
+		expect(warn.mock.calls).toEqual([['PasswordField: `PasswordField` is deprecated, use `Field`; it is removed in v0.16.0.']]);
+		button().click();
+		flushSync();
+		expect(input().type).toBe('text');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		render();
+		flushSync();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

@@ -2,12 +2,12 @@
 // JavaScript because it runs from `node_modules` of the product, where Node does not run TypeScript.
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { groupedFields, passedProps, readSvelte } from './props.js';
+import { PACKAGE, groupedFields, messageValues, passedProps, readCode, readSvelte } from './props.js';
 
 /**
  * A public name that is gone or is going: `t-x` a class, `--x` a token, `accent:x` and `pair:x` ids, `./x.js` a file of
- * the package and `Component.prop` a prop.
- * @typedef {{ name: string, replacedBy: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
+ * the package, `Component` a component, `Component.prop` a prop and `Component.prop.value` one of the values of a prop.
+ * @typedef {{ name: string, replacedBy?: string, removedIn: string, state: 'removed' | 'deprecated' }} Gone
  * @typedef {{ gone: Gone[], internal: string[] }} Names
  * @typedef {{ file: string, line: number, name: string, reason: string }} Use
  * @typedef {{ file: string, why: string }} Unreadable
@@ -43,6 +43,9 @@ async function filesOf(path, seen = new Set()) {
 	return found;
 }
 
+/** A whole component, which has the name of its file. */
+const COMPONENT = /^[A-Z]\w*$/;
+
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** How a product writes a name: whole, so a class of its own that only contains it does not count. */
@@ -57,17 +60,26 @@ function written(name) {
 		const chosen = `\\s*[=:,]\\s*\\{?[^;,{}\\n]*\\?[^;,}\\n]*["'\`]${value}`;
 		return new RegExp(`${key}["'\\]]*(?:${given}|${chosen})`);
 	}
-	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])telar/${literal(name.slice(2))}(?![\\w-])`);
+	// A component of Telar is used where it is imported; another one with its name is of the product
+	if (COMPONENT.test(name)) return new RegExp(`(?<![\\w-])${PACKAGE}/components/${name}\\.svelte(?![\\w-])`);
+	if (name.startsWith('./')) return new RegExp(`(?<![\\w-])${PACKAGE}/${literal(name.slice(2))}(?![\\w-])`);
 	return new RegExp(`(?<![\\w-])${literal(name)}(?![\\w-])`);
 }
 
 const PROP = /^[A-Z]\w*\.\w+$/;
 
-/** A helper of `telar/testing` and its method: `ToastHelper.action` is the `action()` of what `toast(page)` gives. */
+/** One of the values of a prop: `Notice.tone.ok` is `tone="ok"` of a Notice. */
+const VALUE = /^([A-Z]\w*)\.(\w+)\.(\w+)$/;
+
+/** A helper of `@deducoder/telar/testing` and its method: `ToastHelper.action` is the `action()` of what `toast(page)` gives. */
 const HELPER = /^([A-Z]\w*)Helper\.(\w+)$/;
 
 /** A component that takes its texts in one object, and the key that tells that object apart: a Toast gets `{ id, tone, text }`. */
 const MESSAGE = { Toast: 'tone' };
+
+/** The files of code that are read whole for the values of a message, and the ones of them that have types. */
+const CODE = /\.[cm]?[jt]s$/;
+const TYPED = /\.[cm]?ts$/;
 
 /** The line of a place in a source. */
 const lineAt = (source, index) => source.slice(0, index).split('\n').length;
@@ -93,18 +105,18 @@ function fieldOf(component, field) {
 	return { mark: new RegExp(`(?<![\\w$.])${MESSAGE[component]}\\s*:`), key: new RegExp(`(?<![\\w$.'"-])${literal(field)}\\s*:(?!:)`, 'g') };
 }
 
-/** How a method of a helper of `telar/testing` is called: the function that makes the helper, and the method. */
+/** How a method of a helper of `@deducoder/telar/testing` is called: the function that makes the helper, and the method. */
 function callOf(helper, method) {
 	return { factory: new RegExp(`(?<![\\w$.])${helper[0].toLowerCase() + helper.slice(1)}\\(`), call: new RegExp(`\\.${literal(method)}\\(`, 'g') };
 }
 
-const TESTING = /from\s*['"]telar\/testing['"]/;
+const TESTING = new RegExp(`from\\s*['"]${PACKAGE}/testing['"]`);
 
 const INTERNAL = 'is an internal piece of Telar: take it out of your markup, CSS and tests';
 
 const GROUPED = 'is a field inside a group: put it loose or in a Card (t-card); a field inside a group is removed in v0.11.0';
 
-const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}: use ${replacedBy}`;
+const reasonOf = ({ state, removedIn, replacedBy }) => `${state === 'removed' ? 'is removed' : 'is deprecated and removed'} in v${removedIn}${replacedBy ? `: use ${replacedBy}` : ''}`;
 
 /**
  * The uses in `paths` (files or folders) of what Telar removes or deprecates and of its internal pieces, and the files that
@@ -118,7 +130,7 @@ export async function scan(paths, names) {
 	// A class that is both internal and going is told once, as going: that one has a replacement
 	const going = new Set(names.gone.map((one) => one.name));
 	const wanted = [
-		...names.gone.filter((one) => !PROP.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one) })),
+		...names.gone.filter((one) => !PROP.test(one.name) && !VALUE.test(one.name)).map((one) => ({ name: one.name, reason: reasonOf(one) })),
 		...names.internal.filter((name) => !going.has(name)).map((name) => ({ name, reason: INTERNAL }))
 	].map((one) => ({ ...one, pattern: written(one.name) }));
 	// A field of the message of a component, and a method of a helper of the tests: written in code, not passed as a prop
@@ -130,6 +142,13 @@ export async function scan(paths, names) {
 		const helper = HELPER.exec(one.name);
 		if (helper) helpers.push({ name: one.name, reason: reasonOf(one), ...callOf(helper[1], helper[2]) });
 		else if (component in MESSAGE) fields.push({ name: one.name, reason: reasonOf(one), ...fieldOf(component, part) });
+		else props.set(one.name, reasonOf(one));
+	}
+	// A value of a field of a message is what its object gives, which only its syntax tells: it is not looked for as text
+	const values = [];
+	for (const one of names.gone.filter((one) => VALUE.test(one.name))) {
+		const [, component, field, value] = VALUE.exec(one.name);
+		if (component in MESSAGE) values.push({ name: one.name, reason: reasonOf(one), field, value, key: new RegExp(`(?<![\\w$.-])(["']?)${literal(field)}\\1\\s*\\??\\s*:`), quoted: new RegExp(`(["'\`])${literal(value)}\\1`) });
 		else props.set(one.name, reasonOf(one));
 	}
 	/** @type {Use[]} */
@@ -153,11 +172,19 @@ export async function scan(paths, names) {
 		// for fields, and what it is read for by line is checked all the same
 		const passing = props.size > 0 && file.endsWith('.svelte');
 		const grouping = /\.(svelte|html)$/.test(file) && /(?<![\w-])t-group(?![\w-])/.test(source);
-		if (passing || grouping) {
-			const svelte = await readSvelte(source).catch((error) => {
-				if (passing) unreadable.push({ file, why: error.message.split('\n')[0] });
+		// Code is only read whole when it writes the field as a key and the value between quotes: code of a product that the
+		// reader does not know has to stop the check only when it may give one of those values
+		const giving = values.length > 0 && (file.endsWith('.svelte') || (CODE.test(file) && values.some(({ key, quoted }) => key.test(source) && quoted.test(source))));
+		if (passing || grouping || giving) {
+			const svelte = await (CODE.test(file) ? readCode(source, TYPED.test(file)) : readSvelte(source)).catch((error) => {
+				if (passing || giving) unreadable.push({ file, why: error.message.split('\n')[0] });
 			});
-			if (svelte && passing) for (const { name, line } of passedProps(svelte)) if (props.has(name)) here.push({ file, line, name, reason: props.get(name) });
+			if (svelte && passing)
+				for (const { name: prop, line, values: texts = [] } of passedProps(svelte))
+					for (const name of [prop, ...texts.map((value) => `${prop}.${value}`)]) if (props.has(name)) here.push({ file, line, name, reason: props.get(name) });
+			if (svelte && giving)
+				for (const { name, reason, field, value } of values)
+					for (const given of messageValues(svelte, field)) if (given.value === value) here.push({ file, line: given.line, name, reason });
 			if (svelte && grouping) for (const { name, line } of groupedFields(svelte)) here.push({ file, line, name, reason: GROUPED });
 		}
 		uses.push(...here.sort((a, b) => a.line - b.line));

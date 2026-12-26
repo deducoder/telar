@@ -1,7 +1,18 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browser/harness';
+import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
+
+/** The color of the edge drawn inside a control, and the one a token gives. */
+const edge = async (page: FixturePage, selector: string) => (await page.style(selector, ['boxShadow'])).boxShadow.match(/^rgba?\([^)]*\)/)?.[0];
+const colorOf = (page: FixturePage, token: string) =>
+	page.raw.evaluate((name) => {
+		const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+		probe.style.color = `var(${name})`;
+		const { color } = getComputedStyle(probe);
+		probe.remove();
+		return color;
+	}, token);
 
 describe('small Stepper from 0 in a line', () => {
 	it('sits at the right of the line with less disabled at 0, in light and dark', async () => {
@@ -63,6 +74,47 @@ describe('a field Stepper with a name in a form', () => {
 			await page.raw.waitForSelector('.t-stepper.is-error');
 			expect(await page.raw.locator('#times').textContent()).toBe('0');
 			expect(await input.getAttribute('aria-invalid')).toBe('true');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a Stepper with its name', () => {
+	it('sits under its name from the left, as wide as itself, with its answer below, and its edge takes the tone of the answer', async () => {
+		const page = await openFixture('StepperFieldFixture');
+		try {
+			for (const [id, tone] of [['#ok', '--success'], ['#wrong', '--danger']] as const) {
+				const [name, control, foot, field] = await Promise.all(['.t-label', '.t-stepper', '.t-field-foot', '.t-field'].map((one) => page.rect(`${id} ${one}`)));
+				expect(control.top, id).toBeGreaterThanOrEqual(name.bottom);
+				expect(foot.top, id).toBeGreaterThanOrEqual(control.bottom);
+				expect(control.left, id).toBe(field.left);
+				expect(control.right, id).toBeLessThan(field.right);
+				expect(await edge(page, `${id} .t-stepper`), id).toBe(await colorOf(page, tone));
+			}
+			expect(await edge(page, '#field .t-stepper')).toBe(await colorOf(page, '--success'));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a Stepper of a product that passes nothing new', () => {
+	it('takes the width of the field that the product writes around it', async () => {
+		const page = await openFixture('StepperFieldFixture');
+		try {
+			expect((await page.rect('#mine .t-stepper')).width).toBe((await page.rect('#mine')).width);
+			expect((await page.rect('#ok .t-stepper')).width).toBeLessThan((await page.rect('#ok')).width);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('draws its field without a name too, with its range 8 under it', async () => {
+		const page = await openFixture('StepperFieldFixture');
+		try {
+			expect(await page.raw.locator('#unnamed > .t-field > label.t-label + .t-stepper--field').count()).toBe(1);
+			expect((await page.rect('#unnamed .t-help')).top - (await page.rect('#unnamed .t-stepper')).bottom).toBe(8);
 		} finally {
 			await page.close();
 		}

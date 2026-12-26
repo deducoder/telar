@@ -2,3 +2,5 @@
 export declare const desk: {
     panels: number;
 };
+/** A panel opens (1) or closes (-1). */
+export declare function count(by: 1 | -1): void;

@@ -80,13 +80,14 @@ describe('the theme of a component', () => {
 		try {
 			const light = await background(page, '.telar');
 			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('light');
+			// The mode changes inside the view transition, a moment after the click: each reading waits for it
 			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
-			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
+			await expect.poll(() => page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
 			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface').trim());
 			const dark = await surface('dark');
 			expect(dark).not.toBe('');
 			await page.raw.getByRole('button', { name: 'Usar tema claro' }).click();
-			expect(await surface('light')).not.toBe(dark);
+			await expect.poll(() => surface('light')).not.toBe(dark);
 			// The button's color travels with a transition: read it once it is at rest
 			await page.raw.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'));
 			expect(await background(page, '.telar')).toBe(light);

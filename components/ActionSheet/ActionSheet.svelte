@@ -5,6 +5,7 @@
 	import Layer from '../Layer/Layer.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { release } from '../shared/sheet-drag';
+	import { deprecated } from '../shared/deprecated';
 
 	interface Action {
 		value: string;
@@ -27,6 +28,8 @@
 		triggerClass?: string;
 		open?: boolean;
 		onselect?: (value: string) => void;
+		/** @internal Only for HeadPill: the product that uses it is not told that ActionSheet leaves. Not public API. */
+		internalUse?: boolean;
 	}
 
 	let {
@@ -37,8 +40,13 @@
 		trigger,
 		triggerClass = '',
 		open = $bindable(false),
-		onselect
+		onselect,
+		internalUse = false
 	}: Props = $props();
+
+	$effect(() => {
+		if (!internalUse) deprecated({ component: 'ActionSheet', name: 'ActionSheet', replacement: 'Sheet', removedIn: '0.16.0' });
+	});
 
 	const uid = $props.id();
 	const wide = new MediaQuery('min-width: 1024px');

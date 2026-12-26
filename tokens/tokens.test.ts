@@ -13,6 +13,11 @@ describe('tokens.json from the canvas', () => {
 		expect(tokens.version).toBe('0.1.0');
 	});
 
+	it('sets the height of the primary button at 48, under the 52 of a field', () => {
+		expect(tokens.size.buttonPrimary).toBe('48px');
+		expect(tokens.size.field).toBe('52px');
+	});
+
 	it('has a light and a dark theme', () => {
 		expect(tokens.color.themes.map((theme: { id: string }) => theme.id)).toEqual(['light', 'dark']);
 	});

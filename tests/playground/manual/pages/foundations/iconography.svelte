@@ -7,10 +7,6 @@
 	import See from '../../foundations/See.svelte';
 	import Modes from '../../Modes.svelte';
 	import { baseSet, brandMarks } from '../../icons/icons';
-	import { STATUS_SYMBOLS, type Status } from '../../../../../components/shared/status';
-
-	const statusNames: Record<Status, string> = { done: 'Hecho', running: 'En curso', waiting: 'En espera', scheduled: 'Programado', paused: 'En pausa', failed: 'Falló', attention: 'Requiere atención', disabled: 'Desactivado' };
-	const statuses = (Object.keys(STATUS_SYMBOLS) as Status[]).map((status) => ({ status, name: statusNames[status], ...STATUS_SYMBOLS[status] }));
 
 	// The sizes and where each goes are the canvas'
 	const sizes = [
@@ -24,7 +20,7 @@
 		{ key: 'back', meaning: 'Volver', symbols: ['arrow_back'] },
 		{ key: 'expand', meaning: 'Desplegar', symbols: ['expand_more'] },
 		{ key: 'close', meaning: 'Cerrar una hoja o un diálogo', symbols: ['close'] },
-		{ key: 'status', meaning: 'Éxito · información · advertencia · error', symbols: ['check_circle', 'info', 'warning', 'cancel'] }
+		{ key: 'status', meaning: 'Éxito · información · advertencia · error', symbols: ['check_circle', 'info', 'error', 'cancel'], note: 'Material Symbols llama error al círculo con «!». En Telar siempre es aviso; el error es el tache, cancel.' }
 	];
 	const path = (name: string) => baseSet.find((icon) => icon.name === name)!.d;
 </script>
@@ -97,27 +93,6 @@
 		</Modes>
 	</section>
 
-	<section data-section="status-symbols">
-		<h2>Status symbols</h2>
-		<p>Ocho estados con un símbolo en contorno, del mismo grosor: el del badge, el compacto y el del notice y el toast de ese estado. La forma dice el estado y el color lo refuerza. Cinco son Material Symbols; tres se dibujan con el mismo trazo porque Material no tiene una forma equivalente clara.</p>
-		<ul class="meanings">
-			{#each statuses as one (one.status)}
-				<li data-status={one.status} data-source={one.source}>
-					<span class="drawn">
-						<svg class="t-ico" viewBox={one.viewBox} aria-hidden="true">
-							{#each one.shapes as { tag, ...attrs }, at (at)}<svelte:element this={tag} {...attrs} />{/each}
-						</svg>
-					</span>
-					<span class="said">
-						<b>{one.name}</b>
-						<span class="names"><code>{one.form}</code></span>
-						<span class="note">{one.source === 'material' ? 'Material Symbols' : 'Dibujado con el mismo trazo'} · tono {one.tone}</span>
-					</span>
-				</li>
-			{/each}
-		</ul>
-	</section>
-
 	<section data-section="rules">
 		<h2>Rules</h2>
 		<ol class="rules">
@@ -128,18 +103,15 @@
 			<li><b>Estados de flujo</b><span>Estados de flujo: enviado <code>mark_email_read</code>, enlace vencido <code>link_off</code>, desactivado <code>block</code>, sin conexión <code>cloud_off</code>.</span></li>
 			<li><b>Historial y lealtad</b><span>Historial propio: <code>receipt_long</code>. Tarjeta de sellos: <code>loyalty</code>; su regalo: <code>redeem</code>. Promociones: <code>sell</code>.</span></li>
 		</ol>
-		<See items={[{ what: 'Un botón solo de icono: su nombre y su área', path: 'foundations/accessibility', where: 'Accessibility' }]} />
+		<See items={[{ what: 'Un botón solo de icono: su nombre y su área', path: 'foundations/accessibility', where: 'Accessibility' }, { what: 'Los ocho estados, su símbolo y su tono', path: 'foundations/statuses', where: 'Statuses' }]} />
 	</section>
 </FoundationPage>
 
 <style>
-	ul.icons,
-	.meanings {
+	.icons {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-	}
-	.icons {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 		gap: 8px;
@@ -168,41 +140,6 @@
 	}
 	.about {
 		--label: 64px;
-	}
-	.meanings li {
-		display: grid;
-		grid-template-columns: 72px minmax(0, 1fr);
-		gap: 12px;
-		padding: 12px 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.drawn {
-		display: flex;
-		flex-wrap: wrap;
-		place-content: center;
-		gap: 4px;
-		padding: 8px;
-		border-radius: var(--radius-card);
-		background: var(--surface-alt);
-	}
-	.said {
-		display: grid;
-		gap: 4px;
-		align-content: center;
-		min-width: 0;
-		font: 400 14px/20px var(--font-text);
-	}
-	.said b {
-		font-weight: 500;
-	}
-	.names {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 12px;
-	}
-	.names,
-	.note {
-		color: var(--text-muted);
 	}
 	.brands {
 		display: flex;

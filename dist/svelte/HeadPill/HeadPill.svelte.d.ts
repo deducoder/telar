@@ -1,4 +1,5 @@
 import '../shared/hold.js';
+import type { Snippet } from 'svelte';
 interface Action {
     /** The accessible name of the action: «Más opciones». */
     label: string;
@@ -29,9 +30,20 @@ interface Action {
 interface Props {
     /** The accessible name of the group: «Acciones de la página». */
     label: string;
-    /** The icon actions of the head, two or more, from left to right. */
-    actions: Action[];
+    /** The icon buttons of the product, two or more, from left to right. What each one opens is the product's too. */
+    children?: Snippet;
+    /** The same buttons as a list, which leaves in v0.16.0. */
+    actions?: Action[];
 }
-declare const HeadPill: import("svelte").Component<Props, {}, "">;
+/** The pill has the buttons of the product or the list, never both. */
+type Kind = {
+    children: Snippet;
+    actions?: undefined;
+} | {
+    actions: Action[];
+    children?: undefined;
+};
+type $$ComponentProps = Props & Kind;
+declare const HeadPill: import("svelte").Component<$$ComponentProps, {}, "">;
 type HeadPill = ReturnType<typeof HeadPill>;
 export default HeadPill;

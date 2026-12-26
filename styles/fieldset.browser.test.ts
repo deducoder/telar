@@ -5,7 +5,7 @@ afterAll(closeHarness);
 
 for (const theme of behaviorThemes) {
 	describe(`a group of options with its name and its help (${theme})`, () => {
-		it('titles the group in the type of titles with no border or padding of the browser, with its help under the name and before the options', async () => {
+		it('titles the group as a section is, with no border or padding of the browser, with its help under the name and before the options', async () => {
 			const page = await openFixture('FieldsetFixture', { theme, width: 390, height: 844 });
 			try {
 				const read = await page.raw.evaluate(() => {

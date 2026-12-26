@@ -25,7 +25,7 @@
 	import CodeBlock from '../../../components/CodeBlock/CodeBlock.svelte';
 
 	const svelte = `<script>
-  import OptionGroup from 'telar/components/OptionGroup.svelte';
+  import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';
 
   let vista = $state('dia');
 <\/script>

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import SidePanel from '../SidePanel.svelte';
 import SideNav from '../../SideNav/SideNav.svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 
 const text = (tag: string, cls: string, content: string) => createRawSnippet(() => ({ render: () => `<${tag} class="${cls}">${content}</${tag}>` }));
 const body = text('p', 'content', 'Body');
@@ -14,6 +15,16 @@ let mounted: Record<string, unknown>[] = [];
 function viewport(wide: boolean) {
 	window.matchMedia = ((query: string) => ({
 		matches: wide && query.includes('min-width: 1024px'),
+		media: query,
+		addEventListener() {},
+		removeEventListener() {}
+	})) as unknown as typeof window.matchMedia;
+}
+
+/** A window of that width, for the queries of a media. */
+function window_(width: number) {
+	window.matchMedia = ((query: string) => ({
+		matches: width >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity),
 		media: query,
 		addEventListener() {},
 		removeEventListener() {}
@@ -121,12 +132,17 @@ describe('SidePanel below 1024', () => {
 });
 
 describe('SidePanel options handler', () => {
+	/** What the console says of the options, apart from the fixed form that leaves. */
+	const said = (warn: { mock: { calls: unknown[][] } }) => warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('onoptions'));
+
+	beforeEach(forgetDeprecations);
+
 	it('warns once while developing when onoptions is given and the sheet is drawn, since the sheet has no options button', () => {
 		viewport(false);
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		show();
-		expect(warn).toHaveBeenCalledTimes(1);
-		expect(String(warn.mock.calls[0][0])).toContain('onoptions');
+		show();
+		expect(said(warn)).toHaveLength(1);
 		warn.mockRestore();
 	});
 
@@ -137,7 +153,84 @@ describe('SidePanel options handler', () => {
 		document.body.innerHTML = '';
 		viewport(false);
 		show({ onoptions: undefined });
-		expect(warn).not.toHaveBeenCalled();
+		expect(said(warn)).toEqual([]);
 		warn.mockRestore();
+	});
+});
+
+describe('the fixed form of SidePanel, which leaves in v0.16.0', () => {
+	let warn = vi.spyOn(console, 'warn');
+	const development = mode.development;
+	beforeEach(() => {
+		forgetDeprecations();
+		mode.development = true;
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		mode.development = development;
+		warn.mockRestore();
+	});
+
+	/** What the console says, apart from the options that are not called. */
+	const said = () => warn.mock.calls.map(([text]) => String(text)).filter((text) => !text.includes('onoptions'));
+	const close = () => {
+		document.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
+		flushSync();
+	};
+
+	const ZONES = 'SidePanel: `title` is deprecated, use `header`, `children` and `footer`; it is removed in v0.16.0.';
+	const SHEET = 'SidePanel: the sheet it draws below 1024 with `title` is deprecated, use `Sheet` on a phone and `Dialog` on a tablet; it is removed in v0.16.0.';
+	const DIALOG = 'SidePanel: the centered dialog it draws with `title` is deprecated, use `Dialog`; it is removed in v0.16.0.';
+
+	it.each([
+		['the panel beside the page, from 1024', 1024, 'panel', 'aside.t-sidepanel', ZONES],
+		['the sheet of a phone', 390, 'panel', '.t-sheet', SHEET],
+		['the sheet of a tablet, at 1023', 1023, 'panel', '.t-sheet', SHEET],
+		['the centered dialog of a computer', 1440, 'dialog', '.t-dialog--view', DIALOG],
+		['the centered dialog of a tablet', 834, 'dialog', '.t-dialog--view', DIALOG]
+	])('works as %s and says what takes its place once, however many times it opens', (_, width, view, drawn, told) => {
+		window_(width);
+		const calls = show({ view, onoptions: undefined });
+		show({ view, onoptions: undefined });
+		expect(document.querySelectorAll(drawn).length).toBeGreaterThan(0);
+		expect(said()).toEqual([told]);
+		close();
+		expect(calls.onclose).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		['sheet', 390, 'panel'],
+		['dialog', 1440, 'dialog']
+	])('says nothing of its %s while it is closed', (_, width, view) => {
+		window_(width);
+		show({ view, open: false });
+		expect(said()).toEqual([]);
+	});
+
+	it.each([
+		['panel', 1440, 'panel', 'aside.t-sidepanel'],
+		['sheet', 390, 'panel', '.t-sheet'],
+		['dialog', 1440, 'dialog', '.t-dialog--view']
+	])('says nothing in production as a %s, not even of the options', (_, width, view, drawn) => {
+		window_(width);
+		mode.development = false;
+		show({ view });
+		expect(document.querySelector(drawn)).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it.each([390, 1023, 1024, 1440])('says nothing with zones in a window of %s', (width) => {
+		window_(width);
+		mounted.push(mount(SidePanel, { target: document.body, props: { label: 'Detail', children: body } }));
+		flushSync();
+		expect(document.querySelector('aside.t-sidepanel--zones')).not.toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('says nothing with zones, with a head or without one', () => {
+		for (const header of [body, undefined]) mounted.push(mount(SidePanel, { target: document.body, props: { label: 'Detail', header, children: body } }));
+		flushSync();
+		expect(document.querySelectorAll('.t-sidepanel--zones').length).toBe(2);
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

@@ -35,6 +35,9 @@ export function currentEngine(): Engine {
 /** More switches for the Chromium of this worker, for what needs more of it than a test of behavior; set before its first page. */
 export const chromiumSwitches: string[] = [];
 
+/** The switches of Playwright this worker leaves out: without `--hide-scrollbars` a bar takes its width, as in a computer. Set before its first page. */
+export const chromiumWithout: string[] = [];
+
 /** The camera answers as when the person says no to it, from the next address that is opened. */
 export const refuseCamera = (target: Page | BrowserContext): Promise<void> =>
 	target.addInitScript(() => {
@@ -52,7 +55,7 @@ function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
 		engine === 'webkit'
 			? webkit.launch()
-			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...chromiumSwitches] });
+			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...chromiumSwitches], ignoreDefaultArgs: chromiumWithout });
 	return browsers[engine]!;
 }
 

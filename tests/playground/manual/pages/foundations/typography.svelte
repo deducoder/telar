@@ -11,15 +11,16 @@
 	// The roles, the uses and the rules are the canvas'; the families come from the tokens
 	type Voice = 'Voz' | 'Interfaz' | 'Code';
 	const uses: Record<string, { role: string; voice: Voice; use: string }> = {
-		'--font-title': { role: 'Voice', voice: 'Voz', use: 'Títulos, nombres y lectura. 400 e itálica 400.' },
-		'--font-text': { role: 'Interface', voice: 'Interfaz', use: 'Interfaz, botones, campos, tablas. 400; 500 para énfasis y cifras. No se usa 600 fuera de encabezados de tabla.' },
+		'--font-title': { role: 'Voice', voice: 'Voz', use: 'El título de la pantalla, la hoja, el diálogo o la pantalla vacía, y el nombre de la marca. 400 e itálica 400.' },
+		'--font-text': { role: 'Interface', voice: 'Interfaz', use: 'Títulos de adentro, párrafos, interfaz, botones, campos, tablas. 400; 500 para énfasis y cifras. No se usa 600 fuera de encabezados de tabla.' },
 		'--font-mono': { role: 'Code', voice: 'Code', use: 'Código, comandos y lo que se copia letra por letra.' }
 	};
 	const chosen: [string, Voice, string][] = [
-		['Título de pantalla, de hoja, de diálogo, de sección, de grupo y de tarjeta', 'Voz', 'Encabeza lo que estás viendo; se lee, no se toca.'],
+		['Título de pantalla, de hoja, de diálogo y de pantalla vacía; nombre de la marca', 'Voz', 'Dice dónde estás.'],
 		['Un nombre que encabeza su propia vista (el título de la hoja que edita ese elemento)', 'Voz', 'Ahí funciona como título.'],
 		['Nombres dentro de una lista, fila, grupo o elemento que se ordena', 'Interfaz', 'Se escanean, no se leen: en tamaño de fila la sans es más legible.'],
-		['Descripciones y párrafos de lectura', 'Voz', 'Lectura.'],
+		['Título de sección, de grupo, de tarjeta y de algo que se despliega', 'Interfaz', 'Va en peso 500 para distinguirse sin cambiar de letra.'],
+		['Descripciones y párrafos de lectura', 'Interfaz', 'Lectura en pantalla.'],
 		['Botones de todo tipo y enlaces de acción', 'Interfaz', 'Se toca.'],
 		['Barra de pestañas, título corto de una cabecera fija, navegación, migas', 'Interfaz', 'Navegar es operar. El título grande de la pantalla, en el contenido, sí es voz.'],
 		['Pastillas, segmentos, filtros', 'Interfaz', 'Se tocan.'],
@@ -34,7 +35,7 @@
 	const grouped = fonts.map(({ token }) => ({ token, voice: uses[token].voice, cases: chosen.filter((one) => one[1] === uses[token].voice) }));
 </script>
 
-<FoundationPage lede="IBM Plex en tres voces. La serif habla, la sans opera y la mono es solo para código. La regla corta: la serif encabeza y se lee; la sans opera, lista y dice lo del sistema.">
+<FoundationPage lede="IBM Plex en tres voces. La serif dice dónde estás, la sans es para todo lo demás y la mono es solo para código. La regla corta: la serif va solo en el título de la vista.">
 	<section>
 		<h2>Families</h2>
 		<div class="grid">
@@ -95,6 +96,7 @@
 	<section>
 		<h2>Rules</h2>
 		<ol class="rules">
+			<li><b>Una serif por vista</b><span>La serif va solo en el título de la vista; lo que se toca va en sans. Dos excepciones: el nombre de la marca y el título de una pantalla vacía dentro de una pantalla con título. Vale para las pantallas del producto: la escala editorial no cambia.</span></li>
 			<li><b>La interfaz es la base</b><span>La base de toda pantalla y componente es <code>--font-text</code>. La voz se pide explícitamente, nunca se hereda.</span></li>
 			<li><b>Un titular, un estilo</b><span>Un titular va completo en un estilo; nunca una palabra en itálica dentro de él.</span></li>
 			<li><b>Sin antetítulos</b><span>Sin etiquetas pequeñas en mayúsculas sobre los títulos.</span></li>

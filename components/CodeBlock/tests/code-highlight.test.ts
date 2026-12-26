@@ -6,7 +6,7 @@ const line = (code: string, index = 0) => highlight(code)[index].map(({ kind, te
 
 describe('highlight', () => {
 	it('gives one list of tokens per line and loses no character', () => {
-		const code = ['<script>', '  import Switch from \'telar/components/Switch.svelte\';', '', '  let on = $state(false);', '</script>', '', '<!-- Un switch -->', '<Switch bind:checked={on} label="Avisos" />', '{#if on}<p>{on ? \'Sí\' : "No"}</p>{/if}'].join('\n');
+		const code = ['<script>', '  import Switch from \'@deducoder/telar/components/Switch.svelte\';', '', '  let on = $state(false);', '</script>', '', '<!-- Un switch -->', '<Switch bind:checked={on} label="Avisos" />', '{#if on}<p>{on ? \'Sí\' : "No"}</p>{/if}'].join('\n');
 		const lines = highlight(code);
 		expect(lines).toHaveLength(code.split('\n').length);
 		expect(lines.map((tokens) => tokens.map(({ text }) => text).join('')).join('\n')).toBe(code);
@@ -20,7 +20,7 @@ describe('highlight', () => {
 	});
 
 	it('paints the keywords, the strings and the signs of a script', () => {
-		expect(line("<script>\n  import OptionGroup from 'telar/components/OptionGroup.svelte';", 1)).toEqual(['_:  ', 'kw:import', '_: OptionGroup ', 'kw:from', '_: ', "str:'telar/components/OptionGroup.svelte'", 'pun:;']);
+		expect(line("<script>\n  import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';", 1)).toEqual(['_:  ', 'kw:import', '_: OptionGroup ', 'kw:from', '_: ', "str:'@deducoder/telar/components/OptionGroup.svelte'", 'pun:;']);
 		expect(line("<script>\n  let vista = $state('dia');", 1)).toEqual(['_:  ', 'kw:let', '_: vista ', 'pun:=', '_: ', 'kw:$state', 'pun:(', "str:'dia'", 'pun:)', 'pun:;']);
 	});
 

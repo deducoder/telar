@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, beforeEach, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
+import CodeDisplay from '../../CodeDisplay/CodeDisplay.svelte';
 import StampCard from '../StampCard.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -67,5 +69,41 @@ describe('StampCard', () => {
 		expect(card.className).toBe('t-code t-code--card is-paused');
 		expect([...card.children].map((one) => one.className)).toEqual(['t-code-head']);
 		expect(card.querySelector('p')).toBeNull();
+	});
+});
+
+describe('StampCard, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		show({ title: 'Tu tarjeta' });
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		show({ title: 'Tu tarjeta' });
+		expect(warn.mock.calls).toEqual([['StampCard: `StampCard` is deprecated; it is removed in v0.16.0.']]);
+		expect(document.querySelector('.t-code--card h3')!.textContent).toBe('Tu tarjeta');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		show({ title: 'Tu tarjeta' });
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('still warns when it is drawn alone after a reward card, whose box stays quiet', () => {
+		const reward = mount(CodeDisplay, { target: document.body, props: { value: '7F3K', label: 'Your code', qrLabel: 'QR code', copyLabel: 'Copy code', title: 'Tu tarjeta' } });
+		flushSync();
+		unmount(reward);
+		document.body.innerHTML = '';
+		show({ title: 'Tu tarjeta' });
+		expect(warn.mock.calls.map(([text]) => String(text).split(':')[0])).toEqual(['CodeDisplay', 'StampCard']);
 	});
 });

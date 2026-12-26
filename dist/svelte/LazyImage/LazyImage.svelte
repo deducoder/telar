@@ -52,10 +52,16 @@
 			{alt}
 			loading={eager ? 'eager' : 'lazy'}
 			decoding="async"
-			onload={() => (state = 'loaded')}
-			onerror={() => (state = 'failed')}
 			use:check
 			{...rest}
+			onload={(event) => {
+				state = 'loaded';
+				rest.onload?.(event);
+			}}
+			onerror={(event) => {
+				state = 'failed';
+				rest.onerror?.(event);
+			}}
 		/>
 	</div>
 {/if}

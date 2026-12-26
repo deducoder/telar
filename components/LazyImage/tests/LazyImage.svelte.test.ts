@@ -119,4 +119,52 @@ describe('LazyImage', () => {
 		fire('error');
 		expect(empty()!.querySelector('.t-img-name')?.textContent).toBe('Café de olla');
 	});
+
+	it('calls the onload of the product and still leaves the loading state', () => {
+		const heard: boolean[] = [];
+		render({
+			onload: () => {
+				flushSync();
+				heard.push(!!skel());
+			}
+		});
+		fire('load');
+		// The piece goes first: the product already finds the image without its skeleton
+		expect(heard).toEqual([false]);
+		expect(skel()).toBeNull();
+	});
+
+	it('calls the onerror of the product and still shows that it failed', () => {
+		const heard: boolean[] = [];
+		render({
+			onerror: () => {
+				flushSync();
+				heard.push(!!empty());
+			}
+		});
+		fire('error');
+		expect(heard).toEqual([true]);
+		expect(empty()!.classList.contains('t-img--failed')).toBe(true);
+	});
+
+	it('tries again when the onerror of the product gives a fallback in src', () => {
+		const props = $state({ src: 'a.jpg' });
+		cmp = mount(LazyImage, {
+			target: document.body,
+			props: {
+				alt: 'x',
+				get src() {
+					return props.src;
+				},
+				onerror: () => (props.src = 'fallback.jpg')
+			} as never
+		});
+		flushSync();
+		fire('error');
+		expect(empty()).toBeNull();
+		expect(img()!.getAttribute('src')).toBe('fallback.jpg');
+		expect(skel()).toBeTruthy();
+		fire('load');
+		expect(skel()).toBeNull();
+	});
 });

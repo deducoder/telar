@@ -1,5 +1,8 @@
 import { untrack } from 'svelte';
 
+/** How a person leaves a sheet: Escape, a tap out of it, a pull down, or the close or the arrow that Telar draws. */
+export type LeavesBy = 'escape' | 'veil' | 'drag' | 'close';
+
 /** What the sheets that are open need to know about each other: which are sections and how many. */
 export interface Live {
 	section: boolean;
@@ -70,7 +73,12 @@ export interface Hand {
 	readonly open: boolean;
 	/** The section it is written in, if any. */
 	readonly host?: Hand;
-	readonly title: string;
+	/** What a screen reader calls the sheet while the section shows. */
+	readonly label: string;
+	/** The title that Telar draws in the head, when the head is not of the product. */
+	readonly title?: string;
+	/** The product draws its head: the one of Telar is not shown. */
+	readonly free: boolean;
 	readonly subtitle?: string;
 	readonly backLabel: string;
 	readonly doneLabel?: string;
@@ -90,8 +98,13 @@ export interface Hand {
 	readonly pane?: HTMLElement;
 	/** The part of the pane that scrolls. */
 	readonly body?: HTMLElement;
-	/** The arrow of the head, the veil and Escape: it asks first when there are unsaved changes. */
-	back: () => void;
+	/** What the product wrote over the content and under it, in the frame too. */
+	readonly header?: HTMLElement;
+	readonly foot?: HTMLElement;
+	/** Asks the product whether the person may leave this screen. */
+	may: (by: LeavesBy) => boolean;
+	/** The arrow of the head and Escape: it asks first. */
+	back: (by: LeavesBy) => void;
 	/** Leaves without asking, even when the section is busy: the sheet under it is closing. */
 	close: () => void;
 }

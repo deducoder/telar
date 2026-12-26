@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { openPieceOf } from './drawn';
 
 afterAll(closeHarness);
 
@@ -13,10 +14,9 @@ describe('the page of CommandPalette in the manual', () => {
 				for (const said of ['storageKey', 'shortcut', 'onselect', 'Rules']) expect(text, said).toContain(said);
 				// It has no board in the canvas, so it names none
 				expect(await page.raw.locator('main [data-board]').count()).toBe(0);
-				const demo = page.raw.locator('[data-demo="palette"]');
+				const { frame } = await openPieceOf(page.raw, 'palette');
 				const address = page.raw.url();
-				await demo.getByRole('button', { name: 'Abrir la paleta' }).click();
-				const palette = page.raw.locator('.t-palette[aria-label="Ejemplo de paleta"]');
+				const palette = frame.locator('.t-palette[aria-label="Ejemplo de paleta"]');
 				await palette.waitFor();
 				await palette.locator('input').fill('factu');
 				expect(await palette.locator('[role="option"] b').first().textContent()).toBe('Facturas');
@@ -24,9 +24,9 @@ describe('the page of CommandPalette in the manual', () => {
 				await palette.waitFor({ state: 'detached' });
 				// The example stays in its page, and what was chosen is now a recent
 				expect(page.raw.url()).toBe(address);
-				await demo.getByRole('button', { name: 'Abrir la paleta' }).click();
+				await frame.getByRole('button', { name: 'Abrir la paleta' }).click();
 				expect(await palette.locator('[role="group"]').first().getAttribute('aria-label')).toBe('Recientes');
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+				for (const one of [page.raw, frame]) expect(await one.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 			} finally {
 				await page.close();
 			}

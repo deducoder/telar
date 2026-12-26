@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './manual/foundations/foundations';
+import { breakpointOf, breakpoints, curves, durations, milliseconds, motionFamilies, motionMoments, motionRows, reduced, familyName, modes, proximity, nested, radii, phoneMax, sample, scales, sizeOf, steps, tokens, voices, type FoundationTokens } from './manual/foundations/foundations';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): FoundationTokens => JSON.parse(JSON.stringify(tokens));
@@ -27,7 +27,7 @@ describe('the type of the manual is the tokens of the repository', () => {
 
 	it('never writes a color or a font of its own: the pages and their pieces carry no hex literal and no family name in their code', () => {
 		const root = join(here, 'manual');
-		const files = ['foundations/TokenValue.svelte', 'foundations/FoundationPage.svelte', 'foundations/See.svelte', 'foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte', 'foundations/Moves.svelte', 'pages/foundations/motion.svelte', 'pages/foundations/accessibility.svelte', 'pages/foundations/screens-and-order.svelte', 'pages/foundations/screen-flows.svelte', 'pages/foundations/desktop-screens.svelte'];
+		const files = ['foundations/TokenValue.svelte', 'foundations/FoundationPage.svelte', 'foundations/See.svelte', 'foundations/Modes.svelte', 'foundations/foundations.ts', 'foundations/Sample.svelte', 'pages/foundations/typography.svelte', 'pages/foundations/type-scale.svelte', 'pages/foundations/space.svelte', 'pages/foundations/radius.svelte', 'foundations/Frame.svelte', 'pages/foundations/layout.svelte', 'foundations/Moves.svelte', 'pages/foundations/motion.svelte', 'pages/foundations/accessibility.svelte', 'pages/foundations/screens-and-order.svelte', 'pages/foundations/screen-flows.svelte', 'pages/foundations/desktop-screens.svelte', 'pages/foundations/statuses.svelte'];
 		for (const file of files.filter((one) => existsSync(join(root, one)))) {
 			const code = readFileSync(join(root, file), 'utf8').replace(/<\/?code>/g, '');
 			expect(code, file).not.toMatch(/#[0-9a-f]{6}\b/i);
@@ -166,8 +166,15 @@ describe('the motion of the manual is the tokens of the repository', () => {
 
 describe('the motion families of the manual', () => {
 	it('are the five decided, in their order, by how a piece appears, with no number, as no family comes before another', () => {
-		expect(motionFamilies.map((one) => one.name)).toEqual(['Ya está', 'Aparece', 'Se transforma', 'Señala', 'Espera']);
+		expect(motionFamilies.map((one) => one.name)).toEqual(['En su lugar', 'Aparece', 'Se transforma', 'Señala', 'Espera']);
 		expect(motionFamilies.every((one) => !('n' in one))).toBe(true);
+	});
+
+	it('are named the same way wherever the manual speaks of them, so the old name of the first one is nowhere', () => {
+		// «Ya está en la pantalla» is a plain sentence and stays; as a title, or said of what a piece does, it was the name
+		const written = JSON.stringify([motionFamilies, motionMoments]);
+		expect(written).not.toMatch(/"Ya está"|la línea ya está/);
+		expect(written).toMatch(/la línea está en su lugar/);
 	});
 
 	it('each says what it is, how it enters and leaves, and which pieces are in it', () => {

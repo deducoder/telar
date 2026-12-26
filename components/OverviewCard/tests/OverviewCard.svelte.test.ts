@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import OverviewCard from '../OverviewCard.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -102,5 +103,32 @@ describe('OverviewCard', () => {
 	it('names the settings Ajustes when the product gives no label', () => {
 		setup({ onsettings: () => {} });
 		expect(card().querySelector('button')!.getAttribute('aria-label')).toBe('Ajustes');
+	});
+});
+
+describe('OverviewCard, deprecated', () => {
+	let warn: ReturnType<typeof vi.spyOn>;
+	beforeEach(() => {
+		forgetDeprecations();
+		warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warn.mockRestore();
+		mode.development = true;
+	});
+
+	it('warns once in development that it is removed in v0.16.0, and works the same', () => {
+		setup();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		setup();
+		expect(warn.mock.calls).toEqual([['OverviewCard: `OverviewCard` is deprecated, use `Card` and `Figures`; it is removed in v0.16.0.']]);
+		expect(card().querySelector('h4')!.textContent).toBe('Proyecto uno');
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

@@ -8,14 +8,14 @@ const LONG = 'Agregar otro elemento con un nombre largo';
 
 for (const theme of behaviorThemes) {
 	describe(`the add button (${theme})`, () => {
-		it('goes centered under the list as a small tertiary of 44, with its «+» inside it at the left of the label', async () => {
+		it('goes centered under the list as a small tertiary of 40, with its «+» inside it at the left of the label', async () => {
 			const page = await openFixture('AddFixture', { width: 390, height: 844, touch: true, theme });
 			try {
 				const list = await page.rect('#list');
 				const add = await page.rect('#below .t-add > .t-btn');
 				const plus = await page.rect('#below .t-add > .t-btn > .t-ico');
 				expect(Math.abs(add.left + add.width / 2 - (list.left + list.width / 2))).toBeLessThanOrEqual(1);
-				expect(Math.round(add.height)).toBe(44);
+				expect(Math.round(add.height)).toBe(40);
 				const look = await page.style('#below .t-add > .t-btn', ['backgroundColor', 'borderTopColor']);
 				expect(look.backgroundColor).toBe('rgba(0, 0, 0, 0)');
 				expect(look.borderTopColor).toBe('rgba(0, 0, 0, 0)');
@@ -36,9 +36,9 @@ for (const theme of behaviorThemes) {
 				expect(add.right).toBeLessThanOrEqual(list.right + 0.5);
 				expect(Math.abs(add.left + add.width / 2 - (list.left + list.width / 2))).toBeLessThanOrEqual(1);
 				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#below .t-add > .t-btn')!).textAlign)).toBe('center');
-				expect(add.height).toBeGreaterThanOrEqual(64);
+				expect(add.height).toBeGreaterThanOrEqual(62);
 				// The «+» sits on the first line, not in the middle of the block
-				expect(Math.abs(plus.top + plus.height / 2 - (add.top + 10 + 12))).toBeLessThanOrEqual(1);
+				expect(Math.abs(plus.top + plus.height / 2 - (add.top + 9 + 10))).toBeLessThanOrEqual(1);
 				// and right before its first word, 8 from it, not at the edge of the button
 				const first = await page.evaluate(() => {
 					const text = [...document.querySelector('#below .t-add > .t-btn')!.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim())!;

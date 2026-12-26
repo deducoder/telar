@@ -21,6 +21,11 @@ describe('icon set', () => {
 		expect(base.map((icon) => icon.name)).toContain('photo_camera');
 	});
 
+	it('gives a warning the circle with an exclamation mark, which Material Symbols calls error, and an error the cross in a circle', () => {
+		expect([tokens.icons.meanings.warning, tokens.icons.meanings.error]).toEqual(['error', 'cancel']);
+		expect(base.map((icon) => icon.name)).toEqual(expect.arrayContaining(['error', 'cancel']));
+	});
+
 	it('has no icon twice and every icon has a path', () => {
 		const names = base.map((icon) => icon.name);
 		expect(new Set(names).size).toBe(names.length);

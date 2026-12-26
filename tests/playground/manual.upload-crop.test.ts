@@ -24,7 +24,7 @@ describe('the Inputs page of the manual shows how a round photo is framed', () =
 		expect(text).toMatch(/llega centrada y llenando el círculo/);
 		expect(text).toMatch(/entre llenar el círculo y cuatro veces/);
 		expect(text).toMatch(/Nunca queda un hueco dentro del círculo/);
-		expect(text).toMatch(/El check de la hoja usa la foto como se ve; cerrar la hoja conserva la que había/);
+		expect(text).toMatch(/El botón que guarda la hoja usa la foto como se ve; cerrar la hoja conserva la que había/);
 		expect(text).toMatch(/Sin JavaScript la foto viaja entera/);
 		expect(text).toMatch(/Solo para una foto que se muestra en un círculo/);
 	});

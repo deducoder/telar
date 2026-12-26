@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/line-items';
+import { said } from './written';
 
 const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/line-items/${id}.svelte`, import.meta.url)), 'utf8');
 
@@ -28,7 +29,7 @@ describe('the Line items page of the manual shows the lines that ran out', () =>
 	});
 
 	it('says how a line that ran out looks', () => {
-		const text = section!.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+		const text = said(section!.blocks).join('\n');
 		expect(text).toMatch(/en su propia sección, debajo/);
 		expect(text).toMatch(/a la mitad, con su stepper y la cantidad que tenía/);
 		expect(text).toMatch(/Se quita deslizando/);
@@ -37,7 +38,7 @@ describe('the Line items page of the manual shows the lines that ran out', () =>
 });
 
 describe('the Line items page of the manual shows each adjusted line as a card that slides to remove', () => {
-	const text = (id: string) => docs.sections.find((one) => one.id === id)!.blocks.flatMap((block) => (block.type === 'text' || block.type === 'rules' ? (block.type === 'text' ? [block.text] : block.items) : [])).join('\n');
+	const text = (id: string) => said(docs.sections.find((one) => one.id === id)!.blocks).join('\n');
 
 	it('draws the lines that are adjusted, and the ones that ran out, as cards that slide', () => {
 		for (const id of ['edit', 'not-available']) {
@@ -67,10 +68,10 @@ describe('the Line items page of the manual shows each adjusted line as a card t
 	it('says how a line slides and what each release does, and that a line to read stays in its group', () => {
 		const slide = text('slide-to-remove');
 		expect(slide).toMatch(/la tarjeta entera se recorre/);
-		expect(slide).toMatch(/antes de la mitad de la acción regresa/);
+		expect(slide).toMatch(/Antes de la mitad de la acción \| Regresa/);
 		expect(slide).toMatch(/solo el ícono del bote, sin texto/);
-		expect(slide).toMatch(/pasada esa mitad se queda abierta/);
-		expect(slide).toMatch(/más allá de la mitad de la tarjeta se quita/);
+		expect(slide).toMatch(/Pasada esa mitad \| Se queda abierta/);
+		expect(slide).toMatch(/Más allá de la mitad de la tarjeta \| Se quita/);
 		const rules = text('line-items-rules');
 		expect(rules).toMatch(/Para leer, las líneas van en un grupo/);
 		expect(rules).toMatch(/Para ajustar, cada línea es su propia tarjeta \(<code>t-li-cards<\/code>\), a 8 de la siguiente y sin línea entre ellas/);
@@ -82,7 +83,7 @@ describe('the Line items page of the manual shows each adjusted line as a card t
 
 describe('the Line items page of the manual shows a line slid away that leaves its removed place', () => {
 	const section = docs.sections.find((one) => one.id === 'slide-to-remove')!;
-	const words = section.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n');
+	const words = said(section.blocks).join('\n');
 	const rules = docs.sections.find((one) => one.id === 'line-items-rules')!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join('\n');
 
 	it('shows lines that slide away and leave their place with Deshacer, one at a time', () => {
@@ -99,7 +100,7 @@ describe('the Line items page of the manual shows a line slid away that leaves i
 		expect(words).toMatch(/pierde su color y se queda su línea punteada/);
 		expect(words).toMatch(/Deshacer va a la derecha, centrado en su alto, como en el lugar de una fila/);
 		expect(words).toMatch(/cada texto se corta a los renglones que tenía en la línea/);
-		expect(rules).toMatch(/Deslizar ya confirma: no pregunta, y la línea deja su lugar con Deshacer \(<code>RemovedPlace<\/code>\)/);
+		expect(rules).toMatch(/<b>Deslizar ya confirma\.<\/b> No pregunta, y la línea deja su lugar con Deshacer \(<code>RemovedPlace<\/code>\)/);
 		expect(rules).not.toMatch(/ni deja lugar/);
 	});
 });

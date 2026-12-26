@@ -96,7 +96,7 @@ describe('state head', () => {
 			const page = await openFixture('StateHeadFixture', { theme, width: 1440 });
 			try {
 				const heads = [];
-				for (const [status, tone] of [['waiting', 'muted'], ['attention', 'warning'], ['done', 'success'], ['failed', 'danger']]) {
+				for (const [status, tone] of [['waiting', 'muted'], ['running', 'info'], ['attention', 'warning'], ['done', 'success'], ['failed', 'danger']]) {
 					const head = await page.raw.evaluate(read, status);
 					expect(head, status).toMatchObject({ tone, color: true, fill: true, svg: true });
 					expect(head.contrast, status).toBeGreaterThanOrEqual(4.5);

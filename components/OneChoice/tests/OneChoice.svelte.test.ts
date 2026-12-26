@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations, mode } from '../../shared/deprecated';
 import OneChoice from '../OneChoice.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -77,5 +78,30 @@ describe('OneChoice with more than six options', () => {
 	it('shows the name of the chosen option on its row', () => {
 		setup(9, 'v7');
 		expect(document.querySelector('button.t-dl-row')!.textContent!.trim()).toBe('Siete');
+	});
+});
+
+describe('OneChoice, deprecated', () => {
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	beforeEach(() => {
+		forgetDeprecations();
+		warn.mockClear();
+	});
+	afterEach(() => {
+		mode.development = true;
+	});
+
+	it('warns once in development that Choice replaces it and when it is removed', () => {
+		setup(4, 'v2');
+		unmount(mounted!);
+		setup(4, 'v2');
+		expect(warn.mock.calls).toEqual([['OneChoice: `OneChoice` is deprecated, use `Choice`; it is removed in v0.16.0.']]);
+	});
+
+	it('does not warn in production', () => {
+		mode.development = false;
+		setup(4, 'v2');
+		flushSync();
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

@@ -21,6 +21,6 @@ interface Props {
     onsearch?: (value: string) => void;
     onview?: (value: string) => void;
 }
-declare const Toolbar: import("svelte").Component<Props, {}, "view" | "search">;
+declare const Toolbar: import("svelte").Component<Props, {}, "search" | "view">;
 type Toolbar = ReturnType<typeof Toolbar>;
 export default Toolbar;

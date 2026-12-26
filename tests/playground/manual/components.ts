@@ -27,17 +27,36 @@ export const boards: Board[] = [
 	{ board: '07c Toast', path: 'components/toast' },
 	{ board: '08 Images', path: 'components/images' },
 	{ board: '09 Desktop', path: 'components/desktop' },
-	{ board: '09b Detail sheet', path: 'components/detail-sheet' },
 	{ board: '10 Docs', path: 'components/on-this-page' }
 ];
 
 /** The pages of components the canvas does not draw: their pieces name them as a board, and their page names none of the canvas. */
 export const offCanvas: Board[] = [
 	{ board: 'Command palette', path: 'components/command-palette' },
+	{ board: 'Copy button', path: 'components/copy-button' },
+	{ board: 'Field', path: 'components/field' },
+	{ board: 'DatePicker', path: 'components/date-picker' },
+	{ board: 'TimePicker', path: 'components/time-picker' },
+	{ board: 'RangeField', path: 'components/range-field' },
+	{ board: 'Autocomplete', path: 'components/autocomplete' },
+	{ board: 'Figures', path: 'components/figures' },
 	{ board: 'Badges', path: 'components/badges' },
-	{ board: 'Menus and dialogs', path: 'components/menus-and-dialogs' }
+	{ board: 'QR code', path: 'components/qr-code' },
+	{ board: 'Menus', path: 'components/menus-and-dialogs' },
+	{ board: 'Dialog', path: 'components/dialog' },
+	{ board: 'Side panel', path: 'components/side-panel' },
+	{ board: 'Tab screen', path: 'components/tab-screen' },
+	{ board: 'Steps', path: 'components/steps' },
+	{ board: 'Tabs', path: 'components/tabs' },
+	{ board: 'Progress', path: 'components/progress' },
+	{ board: 'Meter', path: 'components/meter' },
+	{ board: 'Pagination', path: 'components/pagination' },
+	{ board: 'Breadcrumbs', path: 'components/breadcrumbs' },
+	{ board: 'Choice', path: 'components/choice' },
+	{ board: 'Checkbox', path: 'components/checkbox' },
+	{ board: 'Switch', path: 'components/switch' }
 ];
 
-/** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow): they have a page of their own in Foundations, not in Components. */
-export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows'];
+/** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow, the place of a detail): they have a page of their own in Foundations, not in Components. */
+export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows', '09b Detail sheet'];
 

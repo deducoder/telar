@@ -317,7 +317,7 @@ describe('a list of items with a sheet to edit them', () => {
 				await settled(page);
 			};
 			await choose();
-			expect(await page.raw.locator('.t-dialog h4').textContent()).toBe('¿Eliminar este elemento?');
+			expect(await page.raw.locator('.t-dialog').getByRole('heading').textContent()).toBe('¿Eliminar este elemento?');
 			expect(await rowsOf(page)).toBe(3);
 			await page.raw.getByRole('button', { name: 'Cancelar' }).tap();
 			await page.raw.waitForSelector('[role="alertdialog"]', { state: 'detached' });

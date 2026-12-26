@@ -90,8 +90,8 @@ describe('Toast at rest', () => {
 			const page = await openFixture('ToastFixture', { theme, width: 360, height: 400 });
 			try {
 				await page.raw.waitForSelector('.t-toast');
-				for (const tone of ['ok', 'info', 'error']) {
-					await page.raw.evaluate(`(() => { const t = document.querySelector('.t-toast'); t.classList.remove('t-notice--ok', 't-notice--info', 't-notice--error'); t.classList.add('t-notice--${tone}'); })()`);
+				for (const tone of ['success', 'info', 'warning', 'danger']) {
+					await page.raw.evaluate(`(() => { const t = document.querySelector('.t-toast'); t.classList.remove('t-notice--success', 't-notice--info', 't-notice--warning', 't-notice--danger'); t.classList.add('t-notice--${tone}'); })()`);
 					// Only its sharp line of 1 px, nothing blurred
 					expect(await page.raw.evaluate(rise), tone).toBeLessThanOrEqual(1);
 					const { shadow, line } = await page.raw.evaluate(`(() => {

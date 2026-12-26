@@ -1,7 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from '../browser/harness';
+import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 
 afterAll(closeHarness);
+
+/** Start has the pages of Components open: opens the ones of Foundations, as a person does before choosing one. */
+const unfold = (page: FixturePage, press: 'click' | 'tap') => page.raw.locator('nav[aria-label="Documentación"] button.t-contents-head', { hasText: 'Tipografía' })[press]();
 
 const DESKTOP = { width: 1440, height: 900 };
 
@@ -26,6 +29,7 @@ describe('a link of the manual opened with command or control', () => {
 		const page = await openManual('start', DESKTOP);
 		try {
 			const before = page.raw.url();
+			await unfold(page, 'click');
 			const link = page.raw.locator('.menu a', { hasText: 'Typography' });
 			const [tab] = await Promise.all([page.raw.context().waitForEvent('page'), link.click({ modifiers: ['ControlOrMeta'] })]);
 			await tab.waitForSelector('html[data-ready="1"]', { state: 'attached' });
@@ -43,6 +47,7 @@ describe('another page of the manual opened from a page whose address asks for a
 	it('keeps that theme and carries it in its address', async () => {
 		const page = await openManual('start', { ...DESKTOP, theme: 'dark' });
 		try {
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await page.raw.waitForURL(/doc=foundations\/typography/);
 			await page.raw.waitForFunction(() => document.querySelector('h1')?.textContent === 'Typography');
@@ -74,6 +79,7 @@ describe('another page of the manual', () => {
 		const page = await openManual('start', DESKTOP);
 		try {
 			await mark(page);
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await shows(page, 'Typography');
 			expect(await kept(page)).toEqual({ window: true, bar: true });
@@ -89,6 +95,7 @@ describe('another page of the manual', () => {
 		try {
 			await mark(page);
 			await page.raw.getByRole('button', { name: 'Menú' }).tap();
+			await unfold(page, 'tap');
 			const link = page.raw.locator('.sheetmenu a', { hasText: 'Typography' });
 			await link.waitFor();
 			await link.tap();
@@ -140,6 +147,7 @@ describe('another page of the manual that cannot be loaded in place', () => {
 			// The first request fails, as a file of a version that is gone; the browser's own load gets it
 			let gone = true;
 			await page.raw.route('**/pages/foundations/typography.svelte*', (route) => (gone ? ((gone = false), route.abort()) : route.continue()));
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await page.raw.waitForURL(/doc=foundations\/typography/);
 			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
@@ -156,6 +164,7 @@ describe('another page of the manual, once it has opened', () => {
 		try {
 			await page.raw.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
 			expect(await page.raw.evaluate(() => scrollY)).toBeGreaterThan(0);
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await shows(page, 'Typography');
 			await page.raw.waitForFunction(() => scrollY === 0);
@@ -202,6 +211,7 @@ describe('another page of the manual, once it has opened', () => {
 		const page = await openManual('start', PHONE);
 		try {
 			await page.raw.getByRole('button', { name: 'Menú' }).tap();
+			await unfold(page, 'tap');
 			await page.raw.locator('.sheetmenu a', { hasText: 'Typography' }).tap();
 			await shows(page, 'Typography');
 			await page.raw.waitForFunction(() => !document.querySelector('.sheetmenu'));
@@ -217,6 +227,7 @@ describe('the tab of the manual', () => {
 		const page = await openManual('start', DESKTOP);
 		try {
 			expect(await page.raw.title()).toBe('Telar');
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await shows(page, 'Typography');
 			await page.raw.waitForURL(/doc=foundations\/typography/);
@@ -237,6 +248,7 @@ describe('back and forward of the browser in the manual', () => {
 			await mark(page);
 			await page.raw.evaluate(() => scrollTo(0, 400));
 			await page.raw.waitForFunction(() => Math.round(scrollY) === 400);
+			await page.raw.locator('.menu button.t-contents-head', { hasText: 'Forma y movimiento' }).click();
 			await page.raw.locator('.menu a', { hasText: 'Radius' }).click();
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			await page.raw.goBack();
@@ -274,6 +286,7 @@ describe('back to a page of the manual that cannot be loaded in place', () => {
 	it('is loaded by the browser itself, so the address and the page say the same', async () => {
 		const page = await openManual('foundations/typography', DESKTOP);
 		try {
+			await page.raw.locator('.menu button.t-contents-head', { hasText: 'Forma y movimiento' }).click();
 			await page.raw.locator('.menu a', { hasText: 'Radius' }).click();
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			// A new document, where Typography was never loaded: its file fails once, as one of a version that is gone
@@ -295,6 +308,7 @@ describe('the focus when another page of the manual opens', () => {
 	it('goes to the start of the new page, its title, without moving the page', async () => {
 		const page = await openManual('start', DESKTOP);
 		try {
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await page.raw.waitForURL(/doc=foundations\/typography/);
 			expect(await page.raw.evaluate(() => [document.activeElement?.id, document.activeElement?.textContent, scrollY])).toEqual(['page-title', 'Typography', 0]);

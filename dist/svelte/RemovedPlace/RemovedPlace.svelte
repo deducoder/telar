@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { deprecated } from '../shared/deprecated';
 	import type { Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { byKeyboard } from '../Layer/Layer.svelte';
@@ -25,6 +26,11 @@
 	}
 
 	let { shape = 'row', swiped = false, undoLabel, undoName, removedLabel, onundo, onclose, children }: Props = $props();
+
+	// The shape of a card leaves; the row and the line of an order stay
+	$effect(() => {
+		if (shape === 'card') deprecated({ component: 'RemovedPlace', name: 'shape.card', removedIn: '0.16.0' });
+	});
 
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
 

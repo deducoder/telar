@@ -2,8 +2,8 @@ import type { Snippet } from 'svelte';
 import type { HTMLAnchorAttributes } from 'svelte/elements';
 import '../shared/hold.js';
 interface Props {
-    /** `info`, `ok`, `warning` or `error`: its tone and its icon. ok, warning and error carry the symbol of the badge of that state. */
-    tone: 'info' | 'ok' | 'warning' | 'error';
+    /** `info`, `success`, `warning` or `danger`: its tone and its icon. success, warning and danger carry the symbol of the badge of done, attention and failed. `ok` and `error` are the old names of success and danger, until v0.16.0. */
+    tone: 'info' | 'success' | 'warning' | 'danger' | 'ok' | 'error';
     /** What happened, in its title line. */
     title?: string;
     /** What to do, under the title. Or its children, for text with emphasis. */

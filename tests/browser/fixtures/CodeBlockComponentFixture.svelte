@@ -5,7 +5,7 @@
 	const on = (value: boolean | string) => value === true || value === 'true';
 
 	const svelte = `<script>
-  import OptionGroup from 'telar/components/OptionGroup.svelte';
+  import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';
 
   let vista = $state('dia');
 <\/script>

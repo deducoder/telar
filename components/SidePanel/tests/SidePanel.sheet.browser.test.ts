@@ -84,7 +84,7 @@ for (const theme of behaviorThemes) {
 						decide: Math.round(acts.querySelector('.t-btn')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom - margin(last, 'marginBottom'))
 					};
 				});
-				expect(read).toEqual({ detail: true, line: ['Needs attention', '· 10:43'], inBody: 0, head: 24, decide: 24 });
+				expect(read).toEqual({ detail: true, line: ['Needs attention', '', '10:43'], inBody: 0, head: 24, decide: 24 });
 			} finally {
 				await page.close();
 			}
@@ -97,6 +97,57 @@ for (const theme of behaviorThemes) {
 				expect(await page.evaluate(() => (document.querySelector('.t-sheet-head .t-sheet-sub') as HTMLElement).innerText.trim())).toBe('10:43');
 			} finally {
 				await page.close();
+			}
+		});
+
+		it('leaves the status alone on its line and the time below when they do not fit one', async () => {
+			const page = await openFixture('SidePanelFixture', { ...phone, theme, props: { time: 'In person · 10:42 · 12 min ago' } });
+			try {
+				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				const read = await page.evaluate(() => {
+					const line = document.querySelector('.t-sheet-head .t-sheet-sub')!;
+					const badge = line.querySelector(':scope > .t-badge')!.getBoundingClientRect();
+					const rest = line.querySelector(':scope > span:last-child')!;
+					return { height: line.getBoundingClientRect().height, below: rest.getBoundingClientRect().top - badge.top, rest: rest.textContent };
+				});
+				expect(read).toEqual({ height: 36, below: 18, rest: 'In person · 10:42 · 12 min ago' });
+				// Read aloud it is the status and the time: the dot between them is only drawn.
+				const heard = (await page.raw.locator('.t-sheet-head .t-sheet-sub').ariaSnapshot()).replace(/\s+/g, ' ');
+				expect(heard).toMatch(/Needs attention.*In person/);
+				expect(heard).not.toMatch(/·\s*In person/);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('starts no line with a dot when the time does not fit even a line of its own', async () => {
+			const long = 'At the branch · 10:42 · 12 min ago · 10:54 · counter 4 · 11:02 · table 12';
+			for (const width of [320, 340, 360, 390]) {
+				const page = await openFixture('SidePanelFixture', { ...phone, width, theme, props: { time: long } });
+				try {
+					await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+					const starts = await page.evaluate(() => {
+						const rest = document.querySelector('.t-sheet-head .t-sheet-sub > span:last-child')!;
+						const walker = document.createTreeWalker(rest, NodeFilter.SHOW_TEXT);
+						const range = document.createRange();
+						const lines = new Map<number, string>();
+						for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+							for (let at = 0; at < node.data.length; at++) {
+								if (!node.data[at].trim()) continue;
+								range.setStart(node, at);
+								range.setEnd(node, at + 1);
+								const box = range.getBoundingClientRect();
+								const line = Math.floor((box.top + box.height / 2 - rest.getBoundingClientRect().top) / 18);
+								if (!lines.has(line)) lines.set(line, node.data[at]);
+							}
+						}
+						return [...lines.values()];
+					});
+					expect(starts.length, `${width}`).toBeGreaterThan(1);
+					expect(starts, `${width}`).not.toContain('·');
+				} finally {
+					await page.close();
+				}
 			}
 		});
 

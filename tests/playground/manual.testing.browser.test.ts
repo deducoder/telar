@@ -21,7 +21,7 @@ describe('the Testing page of the manual', () => {
 		});
 	}
 
-	it('names every helper of telar/testing', async () => {
+	it('names every helper of @deducoder/telar/testing', async () => {
 		const page = await openManual('foundations/testing');
 		const named = await page.raw.locator('[data-helper]').evaluateAll((all) => all.map((one) => one.getAttribute('data-helper')));
 		expect(named.sort()).toEqual(Object.keys(helpers).sort());
