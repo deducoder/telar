@@ -1,6 +1,6 @@
 {
 	"name": "@deducoder/telar",
-	"version": "0.14.0",
+	"version": "0.15.0",
 	"description": "Sistema de diseño: tokens, estilos y componentes de Svelte 5, en modo claro y oscuro.",
 	"homepage": "https://telar.deducoder.com",
 	"repository": {

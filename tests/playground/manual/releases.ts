@@ -1,5 +1,6 @@
 /** The day each version was released, by its title in `CHANGELOG.md`. The version in development has none until its release. */
 export const dates: Record<string, string> = {
+	'v0.15.0': '2026-12-26',
 	'v0.14.0': '2026-12-22',
 	'v0.13.0': '2026-12-20',
 	'v0.12.2': '2026-12-16',

@@ -6,7 +6,7 @@ Cada elemento de Changed y de Breaking lleva debajo, en ese orden, `Antes:`, `De
 
 Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`: usa `t-new`; se quita en v0.10.0.``. Un nombre público se depreca en una versión y se quita en la siguiente.
 
-## Unreleased
+## v0.15.0
 
 ### Added
 
