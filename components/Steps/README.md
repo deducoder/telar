@@ -25,9 +25,9 @@ Textos del producto: en cada uno de los `steps`, `name` y, si hace falta, `detai
 
 ### Status
 
-El producto elige el `status` de cada paso, de los mismos ocho de `Badge`, y Telar pone el símbolo y el tono. Mientras falte un paso, los cumplidos van en azul; el verde dice que el proceso terminó, y Telar lo pone solo cuando todos están en `done`. Un paso que no aplica no se manda: con `disabled` el proceso no llega a verde.
+El producto elige el `status` de cada paso, de los mismos ocho de `Badge`, y Telar pone el símbolo y el tono. Mientras falte un paso, solo el que está en curso lleva color, y los cumplidos conservan su símbolo en gris; el verde dice que el proceso terminó, y Telar lo pone solo cuando todos están en `done`. Un paso que no aplica no se manda: con `disabled` el proceso no llega a verde.
 
-Un paso en `failed`, `attention` o `paused` detiene el proceso: solo ese conserva su color y los demás van en gris, los que faltan con el símbolo de pausa. El rojo es solo de lo que falló. Un aviso que nada más informa no detiene: el paso sigue en `running` y el aviso va en su `detail`.
+Un paso en `failed`, `attention` o `paused` detiene el proceso, y solo ese paso lo dice: los cumplidos se quedan como estaban y los que faltan siguen en espera. El rojo es solo de lo que falló. Un aviso que nada más informa no detiene: el paso sigue en `running` y el aviso va en su `detail`.
 
 ### Layout
 
@@ -49,7 +49,6 @@ El arco del paso en curso gira mientras el paso avanza. Cuando un paso cambia a 
 | `layout` | `'vertical' \| 'horizontal' \| 'compact'` | `'vertical'` | cómo se dibuja; en horizontal, un solo paso se dibuja como vertical; en compacto trae su propia línea de texto |
 | `label` | `string` | | de qué son los pasos, para un lector de pantalla, si no hay un título junto que lo diga |
 | `statusLabels` | `Partial<Record<Status, string>>` | hecho, en curso, pendiente, programado, en pausa, con error, con aviso y deshabilitado | las palabras de cada estado, que se leen después del nombre del paso |
-| `heldLabel` | `string` | `'En pausa'` | el detalle de los pasos que faltan mientras otro detiene el proceso, y lo que oye de ellos un lector de pantalla |
 | `countLabel` | `(step: number, total: number) => string` | `2 de 4` | en compacto, en qué paso va y cuántos son, a la vista: un lector de pantalla lo sabe por la lista; con un solo paso no sale |
 
 ## Internal pieces
@@ -61,5 +60,5 @@ El arco del paso en curso gira mientras el paso avanza. Cuando un paso cambia a 
 
 | File | Description |
 |---|---|
-| `tests/Steps.svelte.test.ts` | el símbolo y el tono de cada paso según los estados de todos, cuál es el actual, cómo se detiene y se reanuda todo el proceso, y su nombre, su estado en palabras y su detalle, y qué dice la línea del compacto (jsdom) |
+| `tests/Steps.svelte.test.ts` | el símbolo y el tono de cada paso según los estados de todos, cuál es el actual, que solo él dice qué detuvo el proceso, y su nombre, su estado en palabras y su detalle, y qué dice la línea del compacto (jsdom) |
 | `tests/Steps.browser.test.ts` | el tamaño y el color de los símbolos, los nombres y la línea, y en horizontal la barra y el lugar del símbolo junto a su nombre, y en compacto su caja y su línea de texto, y que la pieza mide lo mismo de alto en todos sus pasos, y cómo se mueve: el arco del paso en curso, la línea que se llena, el verde del final y el cambio de un paso, a la vista, oculto y con menos movimiento |

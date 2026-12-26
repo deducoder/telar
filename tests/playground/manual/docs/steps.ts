@@ -12,7 +12,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "En la pantalla del proceso, bajo el título que dice cómo va. El producto escribe el nombre de cada paso (<code>name</code>), un detalle si hace falta (<code>detail</code>) y elige su estado (<code>status</code>). Telar pone el símbolo y el color, y mueve la pieza cuando un paso cambia." },
 				{ type: 'demo', id: "vertical", piece: "Steps", caption: "Avanza hasta el final, o prueba qué pasa si el paso se detiene." },
 				{ type: 'rules', items: [
-					"<b>Azul avanza, verde termina.</b> Mientras falte un paso, los que ya se cumplieron van en azul. El verde dice que todo el proceso terminó, y Telar lo pone solo.",
+					"<b>Color solo en el paso actual.</b> Mientras falte un paso, el que está en curso va en azul y los que ya se cumplieron quedan en gris, con su palomita. El verde dice que todo el proceso terminó, y Telar lo pone solo.",
 					"<b>El detalle, en una línea.</b> El detalle cabe en una línea: una hora, una fecha, qué falta. Si ocupa dos, la pieza crece y mueve lo que tiene abajo."
 				] },
 			]
@@ -22,7 +22,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "When it stops",
 			blocks: [
-				{ type: 'text', text: "Un error, un aviso o una pausa detienen el proceso. Solo ese paso conserva su color; los demás pasan a gris y los que faltan dicen «En pausa». Al resolverse, el azul regresa." },
+				{ type: 'text', text: "Un error, un aviso o una pausa detienen el proceso. Solo el paso actual lo dice, con su símbolo y su color; los que ya se cumplieron conservan su palomita, en gris, y los que faltan siguen en espera." },
 				{ type: 'table', head: ["Qué pasó", "status", "Cómo se ve", "Qué dice"], rows: [["Algo falló", "failed", "Su símbolo de error, en rojo", "con error"], ["Alguien tiene que hacer algo para seguir", "attention", "Su símbolo de aviso, en ámbar", "con aviso"], ["Alguien lo pausó", "paused", "El símbolo de pausa, en gris", "en pausa"]] },
 				{ type: 'rules', items: [
 					"<b>El rojo no es un aviso.</b> El rojo es solo para lo que falló.",

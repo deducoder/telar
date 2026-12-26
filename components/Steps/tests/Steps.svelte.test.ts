@@ -38,14 +38,14 @@ const read = (list: Element) => [...list.children].map((step) => `${toneOf(step)
 
 describe('Steps gives each step the symbol and the tone of its status', () => {
 	const cases: [what: string, statuses: Status[], steps: string[]][] = [
-		['a step is running: those done carry their check in info', ['done', 'running', 'waiting', 'waiting'], ['info done', 'info running *', 'muted waiting', 'muted waiting']],
-		['only the last one is left', ['done', 'done', 'done', 'running'], ['info done', 'info done', 'info done', 'info running *']],
+		['a step is running: only it has color, and those done keep their check in gray', ['done', 'running', 'waiting', 'waiting'], ['muted done', 'info running *', 'muted waiting', 'muted waiting']],
+		['only the last one is left', ['done', 'done', 'done', 'running'], ['muted done', 'muted done', 'muted done', 'info running *']],
 		['all of them are done: the whole piece is success', ['done', 'done', 'done', 'done'], ['success done', 'success done', 'success done', 'success done']],
-		['two are running: the first one is where it is at', ['done', 'running', 'running', 'waiting'], ['info done', 'info running *', 'info running', 'muted waiting']],
-		['one is done after one that waits', ['done', 'waiting', 'done', 'waiting'], ['info done', 'muted waiting', 'info done', 'muted waiting']],
-		['none is running', ['done', 'waiting', 'waiting', 'waiting'], ['info done', 'muted waiting', 'muted waiting', 'muted waiting']],
-		['one has a date', ['done', 'running', 'scheduled', 'waiting'], ['info done', 'info running *', 'muted scheduled', 'muted waiting']],
-		['one cannot be used: the process never ends', ['done', 'done', 'disabled', 'done'], ['info done', 'info done', 'muted disabled', 'info done']]
+		['two are running: the first one is where it is at', ['done', 'running', 'running', 'waiting'], ['muted done', 'info running *', 'info running', 'muted waiting']],
+		['one is done after one that waits', ['done', 'waiting', 'done', 'waiting'], ['muted done', 'muted waiting', 'muted done', 'muted waiting']],
+		['none is running', ['done', 'waiting', 'waiting', 'waiting'], ['muted done', 'muted waiting', 'muted waiting', 'muted waiting']],
+		['one has a date', ['done', 'running', 'scheduled', 'waiting'], ['muted done', 'info running *', 'muted scheduled', 'muted waiting']],
+		['one cannot be used: the process never ends', ['done', 'done', 'disabled', 'done'], ['muted done', 'muted done', 'muted disabled', 'muted done']]
 	];
 	it.each(cases)('%s', (_, statuses, steps) => {
 		expect(read(show({ steps: process(...statuses) }))).toEqual(steps);
@@ -63,14 +63,14 @@ describe('Steps gives each step the symbol and the tone of its status', () => {
 	});
 });
 
-describe('Steps stops as a whole when one of its steps fails, has a warning or is paused', () => {
+describe('Steps says what stopped the process only in the step it is at, and leaves the others in gray, each with its own symbol', () => {
 	const cases: [what: string, statuses: Status[], steps: string[]][] = [
-		['one failed', ['done', 'failed', 'waiting', 'waiting'], ['muted done', 'danger failed *', 'muted paused', 'muted paused']],
-		['one has a warning', ['done', 'attention', 'waiting', 'waiting'], ['muted done', 'warning attention *', 'muted paused', 'muted paused']],
-		['one is paused', ['done', 'paused', 'waiting', 'waiting'], ['muted done', 'muted paused *', 'muted paused', 'muted paused']],
-		['another one was running', ['running', 'failed', 'waiting', 'waiting'], ['muted paused', 'danger failed *', 'muted paused', 'muted paused']],
-		['others had a date or cannot be used', ['done', 'attention', 'scheduled', 'disabled'], ['muted done', 'warning attention *', 'muted paused', 'muted disabled']],
-		['two of them stop it: the first one is where it is at', ['done', 'attention', 'failed', 'waiting'], ['muted done', 'warning attention *', 'danger failed', 'muted paused']],
+		['one failed', ['done', 'failed', 'waiting', 'waiting'], ['muted done', 'danger failed *', 'muted waiting', 'muted waiting']],
+		['one has a warning', ['done', 'attention', 'waiting', 'waiting'], ['muted done', 'warning attention *', 'muted waiting', 'muted waiting']],
+		['one is paused', ['done', 'paused', 'waiting', 'waiting'], ['muted done', 'muted paused *', 'muted waiting', 'muted waiting']],
+		['another one was running', ['running', 'failed', 'waiting', 'waiting'], ['info running', 'danger failed *', 'muted waiting', 'muted waiting']],
+		['others had a date or cannot be used', ['done', 'attention', 'scheduled', 'disabled'], ['muted done', 'warning attention *', 'muted scheduled', 'muted disabled']],
+		['two of them stop it: the first one is where it is at', ['done', 'attention', 'failed', 'waiting'], ['muted done', 'warning attention *', 'danger failed', 'muted waiting']],
 		['it is the last one', ['done', 'done', 'done', 'failed'], ['muted done', 'muted done', 'muted done', 'danger failed *']],
 		['it is the only one', ['failed'], ['danger failed *']]
 	];
@@ -78,41 +78,30 @@ describe('Steps stops as a whole when one of its steps fails, has a warning or i
 		expect(read(show({ steps: process(...statuses) }))).toEqual(steps);
 	});
 
-	it('goes back to info when it is solved', () => {
+	it('changes only the step that stopped it when it is solved', () => {
 		const props = $state({ steps: process('done', 'failed', 'waiting', 'waiting') });
 		const list = show(props);
-		expect(read(list)[0]).toBe('muted done');
+		expect(read(list)).toEqual(['muted done', 'danger failed *', 'muted waiting', 'muted waiting']);
 		props.steps = process('done', 'running', 'waiting', 'waiting');
 		flushSync();
-		expect(read(list)).toEqual(['info done', 'info running *', 'muted waiting', 'muted waiting']);
+		expect(read(list)).toEqual(['muted done', 'info running *', 'muted waiting', 'muted waiting']);
 	});
 
-	it('says in the detail of what is left that it is on hold, and not the word of its own status, which is not what is seen', () => {
+	it('keeps the detail and the word of what is left', () => {
 		const steps = [
 			{ name: 'Recibido', detail: 'Lunes 14 de diciembre', status: 'done' },
 			{ name: 'Revisión', detail: 'Falta una identificación legible', status: 'failed' },
 			{ name: 'Firma', detail: 'Te avisamos por correo', status: 'waiting' }
 		];
-		const details = (props = {}) => {
-			const found = [...show({ steps, ...props }).querySelectorAll('.t-step-t')].map((one) => [one.querySelector('b')!.textContent, one.querySelector('small')!.textContent]);
-			unmount(mounted!);
-			mounted = undefined;
-			return found;
-		};
-		expect(details()).toEqual([['Recibido, hecho', 'Lunes 14 de diciembre'], ['Revisión, con error', 'Falta una identificación legible'], ['Firma', 'En pausa']]);
-		expect(details({ heldLabel: 'En espera' })[2]).toEqual(['Firma', 'En espera']);
+		const details = [...show({ steps }).querySelectorAll('.t-step-t')].map((one) => [one.querySelector('b')!.textContent, one.querySelector('small')!.textContent]);
+		expect(details).toEqual([['Recibido, hecho', 'Lunes 14 de diciembre'], ['Revisión, con error', 'Falta una identificación legible'], ['Firma, pendiente', 'Te avisamos por correo']]);
 	});
 });
 
 describe('Steps says of a step the same that it shows, while another one stops the process', () => {
-	const cases: [layout: string, held: string][] = [
-		['vertical', 'En pausa'],
-		['horizontal', ', En pausa'],
-		['compact', ', En pausa']
-	];
-	it.each(cases)('in %s, what was running or waiting is heard on hold', (layout, held) => {
+	it.each(['vertical', 'horizontal', 'compact'])('in %s, each one is heard with its own status', (layout) => {
 		const list = show({ steps: process('running', 'failed', 'waiting', 'scheduled'), layout });
-		expect([...list.children].map((step) => step.textContent!.trim())).toEqual([`Recibido${held}`, 'Revisión, con error', `Firma${held}`, `Entrega${held}`]);
+		expect([...list.children].map((step) => step.textContent!.trim())).toEqual(['Recibido, en curso', 'Revisión, con error', 'Firma, pendiente', 'Entrega, programado']);
 	});
 });
 
@@ -120,7 +109,7 @@ describe('Steps in horizontal', () => {
 	it('carries a symbol only in the step that stopped the process: the bar says the rest', () => {
 		const layout = 'horizontal';
 		const cases: [statuses: Status[], steps: string[]][] = [
-			[['done', 'running', 'waiting', 'waiting'], ['info undefined', 'info undefined *', 'muted undefined', 'muted undefined']],
+			[['done', 'running', 'waiting', 'waiting'], ['muted undefined', 'info undefined *', 'muted undefined', 'muted undefined']],
 			[['done', 'failed', 'waiting', 'waiting'], ['muted undefined', 'danger failed *', 'muted undefined', 'muted undefined']],
 			[['done', 'attention', 'waiting', 'waiting'], ['muted undefined', 'warning attention *', 'muted undefined', 'muted undefined']],
 			[['done', 'paused', 'waiting', 'waiting'], ['muted undefined', 'muted paused *', 'muted undefined', 'muted undefined']],

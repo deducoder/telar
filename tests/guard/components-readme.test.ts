@@ -122,7 +122,7 @@ describe('what the README of each component says', () => {
 			Scanner: ['label'],
 			Sheet: ['backLabel'],
 			Stepper: ['removeLabel'],
-			Steps: ['statusLabels', 'heldLabel', 'countLabel'],
+			Steps: ['statusLabels', 'countLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']
 		});
 		// The ones that leave have no row with their text: `Deprecated` says it

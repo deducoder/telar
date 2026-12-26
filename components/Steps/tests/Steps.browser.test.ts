@@ -36,7 +36,7 @@ describe('Steps in vertical', () => {
 		const page = await open({ statuses: 'done,running,waiting,scheduled' });
 		try {
 			expect(await read(page)).toEqual([
-				{ symbol: 'info 24x24', name: 'text 400', line: 'info' },
+				{ symbol: 'text-muted 24x24', name: 'text 400', line: 'text-muted' },
 				{ symbol: 'info 24x24', name: 'text 500', line: 'empty' },
 				{ symbol: 'text-muted 24x24', name: 'text-muted 400', line: 'empty' },
 				{ symbol: 'text-muted 24x24', name: 'text-muted 400', line: undefined }
@@ -59,7 +59,7 @@ describe('Steps in vertical', () => {
 		}
 	});
 
-	it('keeps the color only in the step that stopped it: danger if it failed, warning if it has one, none if it is paused', async () => {
+	it('gives its color to the step that stopped it, danger if it failed, warning if it has one, none if it is paused, and leaves the others in gray', async () => {
 		for (const [status, tone, name] of [['failed', 'danger', 'danger'], ['attention', 'warning', 'warning'], ['paused', 'text-muted', 'text']]) {
 			const page = await open({ statuses: `done,${status},waiting,waiting` });
 			try {
@@ -102,7 +102,7 @@ const LONG = 'Solicitud recibida|Revisión de documentos|Firma del contrato|Entr
 describe('Steps in horizontal', () => {
 	it('fills in the bar of each step the process got to, in its tone, and puts its name centered under it', async () => {
 		const cases: [statuses: string, lines: string[], names: string[]][] = [
-			['done,running,waiting,scheduled', ['info', 'info', 'empty', 'empty'], ['text-muted 400', 'text 500', 'text-muted 400', 'text-muted 400']],
+			['done,running,waiting,scheduled', ['text-muted', 'info', 'empty', 'empty'], ['text-muted 400', 'text 500', 'text-muted 400', 'text-muted 400']],
 			['done,failed,waiting,waiting', ['text-muted', 'danger', 'empty', 'empty'], ['text-muted 400', 'danger 500', 'text-muted 400', 'text-muted 400']],
 			['done,attention,waiting,waiting', ['text-muted', 'warning', 'empty', 'empty'], ['text-muted 400', 'warning 500', 'text-muted 400', 'text-muted 400']],
 			['done,paused,waiting,waiting', ['text-muted', 'text-muted', 'empty', 'empty'], ['text-muted 400', 'text 500', 'text-muted 400', 'text-muted 400']],
@@ -162,7 +162,7 @@ describe('Steps in horizontal', () => {
 describe('Steps in compact', () => {
 	it('draws its line, with a symbol of 24 and what stopped it, 12 over the bar, in a box of its own', async () => {
 		const cases: [statuses: string, symbol: string, name: string, word: string, lines: string[]][] = [
-			['done,running,waiting,waiting', '--info', '--text', '', ['info', 'info', 'empty', 'empty']],
+			['done,running,waiting,waiting', '--info', '--text', '', ['text-muted', 'info', 'empty', 'empty']],
 			['done,failed,waiting,waiting', '--danger', '--danger', 'con error', ['text-muted', 'danger', 'empty', 'empty']],
 			['done,attention,waiting,waiting', '--warning', '--warning', 'con aviso', ['text-muted', 'warning', 'empty', 'empty']],
 			['done,paused,waiting,waiting', '--text-muted', '--text', 'en pausa', ['text-muted', 'text-muted', 'empty', 'empty']],
@@ -217,7 +217,7 @@ describe('Steps in compact', () => {
 			expect(await page.raw.locator('#piece [aria-current="step"]').allTextContents()).toEqual(['Revisión, en curso']);
 			// Also while it changes, with the text that leaves still there
 			await page.raw.evaluate(() => (window as unknown as { __go: (next: string) => void }).__go('done,failed,waiting,waiting'));
-			expect(await heard()).toBe(list('Recibido, hecho', 'Revisión, con error', 'Firma, En pausa', 'Entrega, En pausa'));
+			expect(await heard()).toBe(list('Recibido, hecho', 'Revisión, con error', 'Firma, pendiente', 'Entrega, pendiente'));
 			expect(await page.raw.locator('.t-steps-line').innerText()).toMatch(/Revisión\s+con error/);
 		} finally {
 			await page.close();
@@ -231,7 +231,7 @@ describe('Steps as the process goes on', () => {
 		const states = [...AHEAD, ...['failed', 'attention', 'paused'].flatMap((status) => AHEAD.filter((one) => one.includes('running')).map((one) => one.replace('running', status)))];
 		for (const layout of ['vertical', 'horizontal', 'compact'])
 			for (const names of ['Recibido|Revisión|Firma|Entrega', LONG, 'Documentos|Verificación|Comprobación de datos|Aprobación'])
-				// With no detail too: what is left says that it is on hold in the same place
+				// With no detail too: its line is kept in the same place
 				for (const details of layout === 'vertical' ? ['Lunes 14 de diciembre|Tarda de 2 a 3 días||', ''] : ['']) {
 					const page = await open({ layout, names, details });
 					try {
@@ -436,12 +436,12 @@ describe('Steps when a step changes', () => {
 	});
 
 	it('fades a text out and then the new one in: the detail in vertical and the line in compact', async () => {
-		for (const [layout, place, texts] of [['vertical', 'li:nth-child(3) small', ['Te avisamos', 'En pausa']], ['compact', '.t-steps-now', ['Revisión', 'Revisión con error']]] as const) {
+		for (const [layout, place, texts] of [['vertical', 'li:nth-child(2) small', ['Dos días', 'Falta un dato']], ['compact', '.t-steps-now', ['Revisión', 'Revisión con error']]] as const) {
 			const page = await open({ layout, details: 'Lunes|Dos días|Te avisamos|' });
 			try {
 				const fast = await motion(page, '--motion-fast');
 				const base = await motion(page, '--motion-base');
-				await go(page, 'done,failed,waiting,waiting');
+				await go(page, 'done,failed,waiting,waiting', 'Lunes|Falta un dato|Te avisamos|');
 				const found = await page.raw.evaluate((place) => [...document.querySelectorAll(`${place} > :is(.is-leaving, .is-arriving)`)].map((text) => ({ text: text.textContent, hidden: !!text.closest('[aria-hidden="true"]'), moves: text.getAnimations().map((one) => [(one as CSSAnimation).animationName, one.effect!.getTiming().duration, one.effect!.getTiming().delay]) })), place);
 				// Of the two, a screen reader hears only the new one; of the line of compact, none
 				expect(found, layout).toEqual([
