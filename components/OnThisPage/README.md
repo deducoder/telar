@@ -38,7 +38,7 @@ Una dirección que ya trae `#id` abre la página en esa sección, también si el
 
 ### Rail
 
-Es la forma por omisión, para las pantallas anchas: `nav.t-toc` con su encabezado `t-toc-h` y un enlace por sección (`t-toc-sub` en las de segundo nivel). El producto lo coloca, fijo a la derecha en 224 de ancho si quiere.
+Es la forma por omisión, para las pantallas anchas: `nav.t-toc` con su encabezado `t-toc-h` y un enlace por sección (`t-toc-sub` en las de segundo nivel). El producto lo coloca, fijo a la derecha en 224 de ancho si quiere. Solo la sección actual lleva línea, y se quita mientras se señala o se presiona.
 
 ### Row on a phone
 

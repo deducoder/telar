@@ -121,8 +121,8 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 				const pressed = await held(page, one);
 				expect(pressed.color, one).toBe(await paint(page, mark(12)));
 				expect(pressed.size.slice(0, 2), one).toEqual(rest.slice(0, 2));
-				// The line at the left stays straight and the mark is rounded away from it
-				expect(pressed.size[2], one).toBe('0px 8px 8px 0px');
+				// Its mark is one round block: the line of the current section goes while it is pressed
+				expect(pressed.size[2], one).toBe('8px');
 			}
 		} finally {
 			await page.close();
