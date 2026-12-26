@@ -18,7 +18,5 @@
 	.column {
 		width: 272px;
 		max-width: 100%;
-		height: 360px;
-		overflow-y: auto;
 	}
 </style>

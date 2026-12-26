@@ -18,7 +18,7 @@ describe('Contents rendered on the server', () => {
 		expect(body).toMatch(/<a href="\/radio" aria-current="page">Radio<\/a>/);
 	});
 
-	it('draws the section of the open page open and the other closed', () => {
-		expect(body.match(/aria-expanded="(true|false)"/g)).toEqual(['aria-expanded="true"', 'aria-expanded="false"']);
+	it('draws the group of the open page open and the others closed', () => {
+		expect(body.match(/aria-expanded="(true|false)"/g)).toEqual(['aria-expanded="false"', 'aria-expanded="true"', 'aria-expanded="false"']);
 	});
 });

@@ -4,7 +4,7 @@
 		board: '10 Docs',
 		states: ['Default', 'Section with a page'],
 		checks: {
-			Default: 'nav.t-contents > button.t-contents-head[aria-expanded="true"] + .t-contents-level a[aria-current="page"]',
+			Default: 'nav.t-contents > [role="group"] > button.t-contents-head[aria-expanded="true"] + .t-contents-level a[aria-current="page"]',
 			'Section with a page': 'nav.t-contents > div.t-contents-head > a + button.t-contents-fold[aria-expanded="true"]'
 		}
 	};
