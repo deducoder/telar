@@ -299,14 +299,19 @@ const reachable = async (page: FixturePage) => {
 	const count = await page.raw.locator(`${MENU} [role="menuitem"]`).count();
 	await page.raw.keyboard.press('Home');
 	const all: boolean[] = [];
-	for (let i = 0; i < count; i++) {
-		all.push(
-			await page.raw.evaluate((menu) => {
+	// WebKit brings what has the focus into view a moment after the key
+	const inView = () =>
+		page.raw.waitForFunction(
+			(menu) => {
 				const one = document.activeElement!;
 				const { left, right, top, bottom } = one.getBoundingClientRect();
 				return !!one.closest(menu) && [left + 6, right - 6].every((x) => [top + 4, bottom - 4].every((y) => one.contains(document.elementFromPoint(x, y))));
-			}, MENU)
+			},
+			MENU,
+			{ timeout: 3000 }
 		);
+	for (let i = 0; i < count; i++) {
+		all.push(await inView().then(() => true, () => false));
 		await page.raw.keyboard.press('ArrowDown');
 	}
 	const { top, bottom } = await page.rect(MENU);

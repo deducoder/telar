@@ -5,8 +5,8 @@ export default defineConfig({
 	plugins: [svelte()],
 	resolve: { conditions: ['browser'] },
 	test: {
-		// The repo tests run svelte-package twice, which takes longer than the 5 s default
-		testTimeout: 30000,
+		// The repo tests run svelte-package twice, which takes longer than the 5 s default, and WebKit draws slowly on the machine of the Deploy workflow
+		testTimeout: 60000,
 		// What a page does takes longer on a slow machine: one second, the default, is too short to wait for it
 		expect: { poll: { timeout: 5000 } },
 		// svelte-package leaves compiled copies of the tests in .svelte-kit; they are not tests of their own. The worktrees
