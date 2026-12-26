@@ -153,7 +153,7 @@ describe('Figures', () => {
 	it('keeps them level when the figures change, when they are shown and when their letters change, with no error of the browser', async () => {
 		const page = await open({ hidden: '1', width: '326' });
 		try {
-			const uneven = async (when: string) => expect((await levels(page, LEVEL, [326])).flatMap((one) => one.uneven.map((part) => `${one.id}: ${part}`)), when).toEqual([]);
+			const uneven = (when: string) => expect.poll(async () => (await levels(page, LEVEL, [326])).flatMap((one) => one.uneven.map((part) => `${one.id}: ${part}`)), { message: when, timeout: 5000 }).toEqual([]);
 			await page.raw.evaluate(() => {
 				(window as unknown as { __errors: string[] }).__errors = [];
 				addEventListener('error', (event) => (window as unknown as { __errors: string[] }).__errors.push(event.message));

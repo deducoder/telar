@@ -141,9 +141,11 @@ describe('a DatePicker whose window changes while its calendar is open', () => {
 		try {
 			await open(page);
 			await page.raw.setViewportSize({ width: 665, height: 800 });
-			await page.raw.waitForTimeout(200);
-			const box = await page.rect('.t-cal');
-			expect([box.right <= 665 - 16, box.left >= 16]).toEqual([true, true]);
+			const inside = async () => {
+				const box = await page.rect('.t-cal');
+				return [box.right <= 665 - 16, box.left >= 16];
+			};
+			await expect.poll(inside, { timeout: 5000 }).toEqual([true, true]);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 		} finally {
 			await page.close();

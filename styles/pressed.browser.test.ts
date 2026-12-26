@@ -22,6 +22,7 @@ const pressed = async (page: Awaited<ReturnType<typeof openFixture>>, id: string
 	const box = await page.rect(`#${id}`);
 	await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
 	await page.raw.mouse.down();
+	await page.raw.waitForFunction((id) => document.getElementById(id)!.matches(':active'), id);
 	await page.settled();
 	const { transform } = await page.evaluate<{ transform: string }>(rest(id));
 	await page.raw.mouse.up();

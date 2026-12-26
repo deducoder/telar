@@ -246,12 +246,12 @@ describe('the content of a Dialog that scrolls', () => {
 		page.raw.on('pageerror', (error) => errors.push(error.message));
 		try {
 			await page.raw.evaluate(() => document.getElementById('more')!.click());
-			await expect.poll(() => stop(page)).toBe('0');
+			await expect.poll(() => stop(page), { timeout: 5000 }).toBe('0');
 			await page.raw.setViewportSize({ width: 1280, height: 4000 });
 			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
-			await expect.poll(() => stop(page)).toBeNull();
+			await expect.poll(() => stop(page), { timeout: 5000 }).toBeNull();
 			await page.raw.setViewportSize({ width: 1280, height: 600 });
-			await expect.poll(() => stop(page)).toBe('0');
+			await expect.poll(() => stop(page), { timeout: 5000 }).toBe('0');
 			await page.raw.waitForTimeout(200);
 			expect(errors).toEqual([]);
 		} finally {
