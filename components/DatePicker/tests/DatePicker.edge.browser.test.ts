@@ -127,7 +127,7 @@ describe('the calendar of a DatePicker with room at neither side', () => {
 		try {
 			await open(page);
 			await page.raw.setViewportSize({ width: 1280, height: 500 });
-			await page.raw.waitForTimeout(400);
+			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'), undefined, { timeout: 5000 });
 			expect((await page.rect('button#day')).top).toBeGreaterThan(500);
 			expect([await page.attribute('button#day', 'aria-expanded'), await page.raw.locator('.t-cal').count()]).toEqual(['false', 0]);
 			expect(await page.raw.evaluate(() => [document.activeElement!.id, window.scrollY])).toEqual(['day', 0]);
