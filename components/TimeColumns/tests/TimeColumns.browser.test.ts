@@ -127,9 +127,14 @@ describe('a number of the columns that is touched', () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, reducedMotion });
 		try {
 			await page.raw.evaluate(() => {
-				const places: number[] = ((window as unknown as { places: number[] }).places = []);
+				// Whether each move had arrived as soon as it was asked for: one that slides has not, however few frames the machine draws
+				const arrived: boolean[] = ((window as unknown as { arrived: boolean[] }).arrived = []);
 				const list = document.querySelector('.t-times-list')!;
-				list.addEventListener('scroll', () => places.push(list.scrollTop % 44));
+				const go = list.scrollTo.bind(list) as (to: ScrollToOptions) => void;
+				list.scrollTo = ((to: ScrollToOptions) => {
+					go(to);
+					arrived.push(Math.abs(list.scrollTop - to.top!) < 1);
+				}) as typeof list.scrollTo;
 			});
 			const over = await middle(page, hour, 2);
 			await page.raw.mouse.click(over.x, over.y);
@@ -138,8 +143,7 @@ describe('a number of the columns that is touched', () => {
 			await page.raw.mouse.click(under.x, under.y);
 			expect(await chosen(page)).toBe('12:29');
 			expect(await page.raw.textContent('#value')).toBe('12:29');
-			// Between two rows only when it slides
-			expect((await page.raw.evaluate(() => (window as unknown as { places: number[] }).places)).some((one) => one > 1 && one < 43)).toBe(!reducedMotion);
+			expect((await page.raw.evaluate(() => (window as unknown as { arrived: boolean[] }).arrived))[0]).toBe(reducedMotion);
 		} finally {
 			await page.close();
 		}
