@@ -5,6 +5,7 @@
 <script lang="ts">
 	import pkg from '../../../../package.json';
 	import { installCommand } from '../install';
+	import Releases from '../Releases.svelte';
 </script>
 
 <p class="lead">Telar es un sistema de diseño hecho en Chiapas, pensado para que usar una app se sienta tan sencillo como abrir un cuaderno que ya conoces.</p>
@@ -28,6 +29,9 @@
 <pre><code>@import "@deducoder/telar/tokens.css";
 @import "@deducoder/telar/telar.css";</code></pre>
 <p>Los componentes se importan uno por uno, por ejemplo <code>import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte'</code>. Los fundamentos y los componentes están en el menú.</p>
+
+<h2>What’s new</h2>
+<Releases />
 
 <style>
 	.lead {
