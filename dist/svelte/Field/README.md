@@ -56,6 +56,8 @@ Un valor que el producto calcula, como `0.1 + 0.2`, se muestra con todos sus dec
 
 Con `name`, el formulario recibe el número sin formato, en un campo oculto, o lo escrito si no se pudo leer.
 
+Sin JavaScript, el campo muestra el número sin formato y viaja tal como se escribió, así que el servidor revisa que sea un número, sus decimales y su rango.
+
 Con un número que no puede tomar, el formulario no se envía: el campo lo muestra, sin la burbuja del navegador, y el foco va al primer campo mal lleno. El `error` del producto no detiene el envío. Uno que el producto revisa al recibir el envío sale hasta el segundo intento, cuando el número ya está bien, salvo que el campo tenga `required`.
 
 ### Checking the form yourself
@@ -119,4 +121,5 @@ El botón que borra una búsqueda sale solo cuando tiene texto, y el ojo de una 
 | File | Description |
 |---|---|
 | `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador, lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, también cuando el producto vacía el campo, los botones de borrar y del ojo, y que llame también el `oninputcapture` del producto (jsdom) |
+| `tests/Field.sent.browser.test.ts` | dentro de un formulario, un número viaja una sola vez, también en un `RangeField`: sin JavaScript como se escribió, y con él sin su formato |
 | `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo; y cuándo su formulario no sale y a qué campo va el foco |

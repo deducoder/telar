@@ -89,7 +89,13 @@
 	}
 	/** The value to show: one that is not a number, like the `NaN` of a sum with nothing, is an empty field. */
 	const own = $derived(value == null || (typeof value === 'number' && !Number.isFinite(value)) ? null : (value as number | string));
-	const shown = $derived(draft && draft.value === value ? draft.text : typeof own === 'number' ? writeNumber(own, places, type === 'money') : (own ?? ''));
+	/** Without script nothing carries what is typed in a number to the hidden input, so until it runs the name is of the input itself, and its number has no format: it is what its form sends. */
+	let scripted = $state(false);
+	$effect(() => {
+		scripted = true;
+	});
+	const bare = $derived(numeric && !scripted && !!rest.name);
+	const shown = $derived(draft && draft.value === value ? draft.text : typeof own === 'number' && !bare ? writeNumber(own, places, type === 'money') : String(own ?? ''));
 	/** What its form sends: the number without its format or, when it cannot be read, what was written, so it does not arrive as an empty field. */
 	const sent = $derived(draft && draft.value === value && draft.value === null ? draft.text.trim() : String(own ?? ''));
 
@@ -301,7 +307,7 @@
 				autocomplete={FILLED[type]}
 				inputmode={numeric && !negative ? (places > 0 ? 'decimal' : 'numeric') : undefined}
 				{...rest}
-				name={numeric ? undefined : rest.name}
+				name={numeric && !bare ? undefined : rest.name}
 				maxlength={numeric ? undefined : rest.maxlength}
 				{id}
 				class={['t-input', answer === 'error' && 'is-error', answer === 'success' && 'is-ok']}
@@ -332,7 +338,7 @@
 				}}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 			/>
-			{#if numeric && rest.name}<input type="hidden" name={rest.name} value={sent} form={rest.form} disabled={rest.disabled} />{/if}
+			{#if numeric && rest.name && !bare}<input type="hidden" name={rest.name} value={sent} form={rest.form} disabled={rest.disabled} />{/if}
 			{#if button === 'clear'}
 				<button type="button" class={['t-fieldbtn', (!shown || rest.disabled || rest.readonly) && 'is-out']} aria-label={clearLabel} onmousedown={stay} onblur={away} onclick={clear}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
 			{:else if button === 'eye'}
