@@ -33,7 +33,7 @@
 		/** What the product found when it checked. It goes when the number changes. */
 		success?: string;
 		onremove?: () => void;
-		/** Sends the value in a form without script, through a hidden input. */
+		/** Sends the number in its form: through a hidden input or, in a field without script, as it was typed. */
 		name?: string;
 	}
 
@@ -73,6 +73,11 @@
 	let delay: ReturnType<typeof setTimeout> | undefined;
 	let repeat: ReturnType<typeof setInterval> | undefined;
 	let pressed = false;
+	/** Without script nothing carries what is typed in a field to the hidden input, so until it runs the name is of the input itself. */
+	let scripted = $state(false);
+	$effect(() => {
+		scripted = true;
+	});
 
 	const small = $derived(variant === 'small');
 	const field = $derived(variant === 'field');
@@ -211,7 +216,7 @@
 	</div>
 {/snippet}
 
-{#if name}<input type="hidden" {name} value={value} form={box?.form} disabled={box?.disabled} />{/if}
+{#if name && (scripted || !field)}<input type="hidden" {name} value={value} form={box?.form} disabled={box?.disabled} />{/if}
 {#if framed}
 	<FieldFrame bind:this={frame} label={field || (!small && label) ? label : undefined} for={field ? `${uid}-input` : undefined} {optional} help={says} error={wrong} {checking} {success}>
 		{#snippet children({ answer, labelledby, describedby })}
@@ -223,6 +228,8 @@
 						id="{uid}-input"
 						type="text"
 						inputmode="numeric"
+						name={scripted ? undefined : name}
+						form={scripted ? undefined : box?.form}
 						disabled={box?.disabled}
 						value={draft ?? String(value)}
 						aria-invalid={answer === 'error'}

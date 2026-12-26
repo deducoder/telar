@@ -191,6 +191,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: no llevaban ninguno.
   - Después: está desde el principio, vacío mientras no hay nada que decir, para que un lector de pantalla oiga la respuesta.
   - Revisa: tus pruebas con `getByRole('status')`, que ahora pueden hallar más de uno.
+- `CodeInput` y `Stepper` en su variante `field`, con `name`: sin JavaScript, su formulario envía lo que la persona escribió.
+  - Antes: enviaba el valor con el que cargó la página.
+  - Después: viaja tal como se escribió, una sola vez. Con JavaScript todo sigue igual, en un campo oculto.
+  - Revisa: que tu servidor revise las mayúsculas y los caracteres del código, y el rango del número. Si una prueba tuya lee el HTML del servidor, el nombre va en el campo que se ve.
 - `Contents`: el nombre de una sección que es un enlace ya no sale pegado a su conteo (`t-contents-head`).
   - Antes: se leía «Instalar2», y un nombre largo se cortaba sin «…».
   - Después: el conteo va separado del nombre como en las demás secciones, y el nombre largo termina en «…».

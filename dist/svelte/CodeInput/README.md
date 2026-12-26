@@ -43,7 +43,7 @@ El cursor marca dónde cae el siguiente carácter: con el código completo ningu
 | `checking` | `string` | | lo que dice mientras el producto revisa el código; el producto lo quita al terminar |
 | `success` | `string` | | lo que el producto encontró con el código; se quita al cambiarlo |
 | `describedby` | `string` | | el `id` de un texto del producto que se lee además de la ayuda |
-| `name` | `string` | | el nombre con que su formulario envía el código, en un campo oculto; sin JavaScript va el código con el que llegó |
+| `name` | `string` | | el nombre con que su formulario envía el código, en un campo oculto; sin JavaScript va tal como se escribió, así que el servidor revisa sus caracteres y sus mayúsculas |
 
 ## Events
 
@@ -60,4 +60,5 @@ El cursor marca dónde cae el siguiente carácter: con el código completo ningu
 
 | File | Description |
 |---|---|
+| `tests/CodeInputForm.browser.test.ts` | dentro de un formulario, el código viaja una sola vez: sin JavaScript como se escribió, y con él ya filtrado |
 | `tests/CodeInput.svelte.test.ts` | la escritura, el filtro de caracteres, su nombre, su ayuda y sus respuestas como en `Field`, y el envío sin script (jsdom) |
