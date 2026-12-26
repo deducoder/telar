@@ -10,14 +10,6 @@ import Sheet from "@deducoder/telar/components/Sheet.svelte";
 
 ## Use
 
-Telar pone el velo, el movimiento, las dos alturas, el arrastre, el foco, que no sale de la hoja y al cerrar regresa a quien la abrió, y el cierre con Escape, tocando fuera o arrastrando. Si el contenido no cabe, se desplaza solo él; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas.
-
-El producto pone lo demás: los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. La hoja se arrastra también desde la cabecera.
-
-`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro. Desde 1024 de ancho la hoja se dibuja centrada: esa forma se quita en v0.16.0. Mientras tanto funciona igual y, en desarrollo, avisa una vez cuando se dibuja así.
-
-Una tarea, con el formulario en el contenido y el botón que lo envía en el pie:
-
 ```svelte
 <Sheet bind:open label="Editar elemento">
 	{#snippet header()}
@@ -33,7 +25,11 @@ Una tarea, con el formulario en el contenido y el botón que lo envía en el pie
 </Sheet>
 ```
 
-El teclado del teléfono tapa el pie, y al cerrarlo el pie sigue en su lugar. El campo en el que se escribe y el final del contenido quedan arriba del teclado, y Enter envía el formulario. Un botón que se tiene que ver mientras se escribe va en la cabecera; un campo va en el contenido o en la cabecera, no en el pie.
+El producto pone los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Telar pone el velo, el movimiento, las dos alturas, el arrastre, el foco y el cierre con Escape, tocando fuera o arrastrando.
+
+`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro.
+
+### Head drawn by Telar
 
 Sin `header`, Telar dibuja una cabecera con `title` y una X que se llama `closeLabel`. También acepta `footer`:
 
@@ -41,7 +37,13 @@ Sin `header`, Telar dibuja una cabecera con `title` y una X que se llama `closeL
 <Sheet bind:open title="Horario" closeLabel="Cerrar">…</Sheet>
 ```
 
-**Antes de cerrar.** `beforeclose` dice cómo quiere salir la persona: `escape`, `veil` (tocó fuera), `drag` (la arrastró) o `close` (la X o la flecha que dibuja Telar). Con `false` la hoja se queda abierta con lo escrito. Lo que cierra el producto con `open` no pasa por él, tampoco su propio botón de cerrar:
+### Title and focus
+
+Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. El foco no sale de la hoja y al cerrar regresa a quien la abrió.
+
+### Before closing
+
+`beforeclose` dice cómo quiere salir la persona: `escape`, `veil` (tocó fuera), `drag` (la arrastró) o `close` (la X o la flecha que dibuja Telar). Con `false` la hoja se queda abierta con lo escrito. Lo que cierra el producto con `open` no pasa por él, tampoco su propio botón de cerrar.
 
 ```svelte
 <Sheet bind:open label="Editar elemento" beforeclose={() => !changed}>…</Sheet>
@@ -49,61 +51,58 @@ Sin `header`, Telar dibuja una cabecera con `title` y una X que se llama `closeL
 
 Para preguntar, abre un `Dialog` escrito después de la hoja. Si la persona sigue editando, el foco regresa a donde estaba.
 
+### Saving
+
 Mientras guarda, `busy` no deja cerrar con Escape, tocando fuera ni arrastrando, y no llama a `beforeclose`. Si el servidor rechaza lo enviado, el producto muestra el error y pone el foco en su campo.
 
-**Secciones.** Una hoja escrita dentro del contenido de otra es una sección: se ve en el mismo marco y a la misma altura, y al regresar la anterior está como estaba. Caben tres, una después de otra; una cuarta no se abre y se llama su `onclose`. `section={false}` la abre aparte.
+### Phone keyboard
+
+El teclado del teléfono tapa el pie, y al cerrarlo el pie sigue en su lugar. El campo en el que se escribe y el final del contenido quedan arriba del teclado, y Enter envía el formulario.
+
+Un botón que se tiene que ver mientras se escribe va en la cabecera; un campo va en el contenido o en la cabecera, no en el pie.
+
+Con el teclado abierto la hoja no se mueve ni cambia de altura; una a media altura crece al tocar un campo y regresa al salir de él.
+
+### Sections
+
+Una hoja escrita dentro del contenido de otra es una sección: se ve en el mismo marco y a la misma altura, y al regresar la anterior está como estaba. Caben tres, una después de otra; una cuarta no se abre y se llama su `onclose`. `section={false}` la abre aparte.
 
 - Cada sección trae sus zonas. Sin `header`, Telar dibuja su título y una flecha que se llama `backLabel`.
 - Escape y la flecha regresan un paso y preguntan solo a la sección que se ve. Tocar fuera y arrastrar cierran la hoja completa y preguntan a cada una, de la que se ve hacia la primera; la que responde `false` las deja a todas como están.
 - Si la sección tiene su propio formulario, escríbela junto al `<form>` de la hoja y no dentro de él.
 - El recorte de `Upload` y la lista de `Choice` con muchas opciones también son una sección.
 
-**Lo que no cambia de lugar:**
+### Lists
 
+En una lista, la fila (`t-row t-row--open`) abre la hoja del elemento y su botón de opciones abre un `Menu`, o una `Sheet` en el teléfono, con lo demás; eliminar se confirma con un `Dialog` con `role="alertdialog"`. En una sección que es una lista, agregar otro va al final de la lista. El escenario `ItemRows` la muestra completa.
+
+### Scroll and height
+
+- Si el contenido no cabe, se desplaza solo él; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas.
 - La página de atrás queda quieta mientras la hoja está abierta.
 - En un teléfono, a media altura, lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla.
-- Con el teclado abierto la hoja no se mueve ni cambia de altura; una a media altura crece al tocar un campo y regresa al salir de él.
-- En una ventana de 440 de alto o menos, como un teléfono de lado, una hoja con `header` o `footer` se abre completa y no tiene media altura: jalarla hacia abajo la cierra. `size` no cambia, y al recuperar el alto regresa a ella.
-- El contenido la arrastra hacia abajo solo si está al principio, y nunca si el dedo empieza en algo que se mueve por su cuenta (`touch-action: none`), como un `CropFrame`.
+- La hoja se arrastra también desde la cabecera. El contenido la arrastra hacia abajo solo si está al principio, y nunca si el dedo empieza en algo que se mueve por su cuenta (`touch-action: none`), como un `CropFrame`.
 
-**Se quita en v0.16.0:** el check (`doneLabel`, `doneName`, `doneDisabled`, `onsubmit`, `formaction` y `formmethod`), `headAction`, `subtitle` y la pregunta al cerrar (`dirty`, `discardTitle`, `discardMessage`, `discardLabel` y `keepLabel`). Mientras tanto funcionan igual y avisan una vez en desarrollo. En su lugar, usa las tres zonas, `beforeclose` y `Dialog`. Con `header` no se dibujan ni el check ni `headAction` ni `subtitle`. El check necesita `onsubmit` o `formaction`; sin ellos envía la página, y en desarrollo la hoja lo avisa.
+### Low windows
 
-Mientras uses el check, sus reglas son las de siempre:
-
-- El check (`t-iconbtn--primary`) es la única acción que termina la hoja, y no hay ninguna fija abajo. `action` y `headerEnd` ya no existen: lo que iba en `action` es `doneLabel` con `onsubmit`.
-- La cabecera lleva a lo más un botón a la derecha, nunca un menú.
-- En una sección, regresa a la hoja con lo elegido. Su check lo nombra el producto con `doneLabel`.
-- Una hoja hecha solo de switches no lleva `doneLabel`: no hay check, y cada switch aplica al tocarlo. Si mezcla switches y campos, el check de `doneLabel` guarda solo los campos.
-- En una lista, la fila (`t-row t-row--open`) abre la hoja del elemento y su botón de opciones abre un `Menu`, o una `Sheet` en el teléfono, con lo demás; eliminar se confirma con un `Dialog` con `role="alertdialog"`. En una sección que es una lista, agregar otro va al final de la lista. El escenario `ItemRows` la muestra completa.
+En una ventana de 440 de alto o menos, como un teléfono de lado, una hoja con `header` o `footer` se abre completa y no tiene media altura: jalarla hacia abajo la cierra. `size` no cambia, y al recuperar el alto regresa a ella.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` | `boolean` | `false` | enlazable |
-| `size` | `'half' \| 'full'` | `'half'` | enlazable |
+| `open` | `boolean` | `false` | enlazable; si está abierta |
+| `size` | `'half' \| 'full'` | `'half'` | enlazable; su altura en el teléfono, media o completa; cambia cuando la persona la arrastra o toca un campo |
 | `label` | `string` | | el nombre que oye un lector de pantalla; no se ve. Sin él, `title`. Obligatorio con `header` |
 | `title` | `string` | | el título que dibuja Telar. Obligatorio sin `header` |
 | `closeLabel` | `string` | | el nombre de la X. Obligatorio sin `header` |
-| `subtitle` | `string` | | se quita en v0.16.0; va bajo el título |
 | `backLabel` | `string` | `'Regresar'` | el nombre de la flecha de una sección |
-| `section` | `boolean` | `true` escrita dentro de otra hoja, `false` si no | con una hoja abierta se muestra dentro de ella, hasta tres una después de otra; una cuarta no se abre y se llama su `onclose`; en el teléfono toma su altura y su `size` se ignora; en escritorio el panel sigue a su contenido |
-| `dirty` | `boolean` | `false` | se quita en v0.16.0; pregunta antes de cerrar |
+| `section` | `boolean` | | si es una sección de la hoja abierta, y se muestra dentro de ella; sin él, lo es la que está escrita dentro de otra hoja. En el teléfono toma la altura de esa hoja y su `size` se ignora |
 | `busy` | `boolean` | `false` | está guardando: no se cierra |
-| `discardTitle` | `string` | `'¿Descartar los cambios?'` | se quita en v0.16.0 |
-| `discardMessage` | `string` | `'Los cambios que no guardaste se perderán.'` | se quita en v0.16.0 |
-| `discardLabel` | `string` | `'Descartar'` | se quita en v0.16.0 |
-| `keepLabel` | `string` | `'Seguir editando'` | se quita en v0.16.0 |
-| `doneLabel` | `string` | | se quita en v0.16.0; el verbo que termina la hoja ("Guardar", "Crear"): con él la hoja dibuja a la derecha de su cabecera, frente a la X, un botón de ícono primario con un check (`t-iconbtn t-iconbtn--primary`) cuyo nombre accesible es ese verbo |
-| `doneName` | `string` | | se quita en v0.16.0; lo que oye el lector de pantalla en la palomita cuando `doneLabel` no dice qué se guarda, como «Guardar platillo»; lo visible no cambia |
-| `doneDisabled` | `boolean` | `false` | se quita en v0.16.0; no hay nada que guardar: ni tocar el check ni Enter envían |
-| `formaction` | `string` | | se quita en v0.16.0; a dónde va el formulario del check |
-| `formmethod` | `string` | | se quita en v0.16.0; con `post` el formulario va como `multipart/form-data`: una foto del cuerpo (`Upload` con `name`) viaja con los demás campos, también sin JavaScript |
-| `headAction` | `{ icon: string; label: string; onclick: () => void }` | | se quita en v0.16.0; un botón a la derecha de una cabecera sin check |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `header` | la cabecera, siempre a la vista; reemplaza la que dibuja Telar |
 | `children` | obligatorio; el contenido, lo único que se desplaza |
@@ -111,23 +110,55 @@ Mientras uses el check, sus reglas son las de siempre:
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `beforeclose` | `(by: 'escape' \| 'veil' \| 'drag' \| 'close') => boolean \| void` |
-| `onclose` | `() => void` |
-| `onsubmit` | `(event: SubmitEvent) => void`; se quita en v0.16.0 |
+| Event | Signature | Description |
+|---|---|---|
+| `beforeclose` | `(by: 'escape' \| 'veil' \| 'drag' \| 'close') => boolean \| void` | antes de que la persona la cierre o regrese de una sección; dice cómo lo hizo, y `false` la deja abierta |
+| `onclose` | `() => void` | cuando se cerró: la cerró la persona, otra hoja que se abrió, o era una cuarta sección, que no se abre. No se llama si el producto la cierra con `open` |
 
-Un guardado con el check que el servidor rechaza: cuando `busy` vuelve a `false` y, un cuadro después (el producto puede poner el error justo después, como `update()` de SvelteKit), un campo del formulario lleva `aria-invalid="true"` o `t-input is-error`, la hoja o la sección se queda abierta y ese campo toma el foco; el check responde otra vez. Una hoja que abre con un campo así, como la página que el servidor devuelve tras un envío sin JavaScript, le da el foco al cargar.
+## Deprecated
+
+Mientras tanto todo funciona igual y avisa una vez en desarrollo. Con `header` no se dibujan ni el check ni `headAction` ni `subtitle`.
+
+Desde 1024 de ancho la hoja se dibuja centrada, y el panel sigue a su contenido, también con una sección. Avisa cuando se dibuja así; en producción no avisa.
+
+Con `doneLabel`, el verbo que termina la hoja («Guardar», «Crear»), Telar dibuja a la derecha de su cabecera, frente a la X, un botón de ícono primario con un check (`t-iconbtn t-iconbtn--primary`) cuyo nombre accesible es ese verbo. `doneName` es lo que oye un lector de pantalla cuando el verbo no dice qué se guarda, como «Guardar elemento»; lo visible no cambia. Con `doneDisabled` no hay nada que guardar: ni tocar el check ni Enter envían.
+
+El check necesita `onsubmit` o `formaction`; sin ellos envía la página, y en desarrollo la hoja lo avisa. `formaction` es a dónde va el formulario del check. Con `formmethod` en `post` va como `multipart/form-data`: una foto del cuerpo (`Upload` con `name`) viaja con los demás campos, también sin JavaScript.
+
+El check es la única acción que termina la hoja, y no hay ninguna fija abajo. `action` y `headerEnd` ya no existen: lo que iba en `action` es `doneLabel` con `onsubmit`. La cabecera lleva a lo más un botón a la derecha, nunca un menú; en una sin check puede ser `headAction` (`{ icon, label, onclick }`).
+
+En una sección, el check regresa a la hoja con lo elegido. Su check lo nombra el producto con `doneLabel`. Una hoja hecha solo de switches no lleva `doneLabel`: no hay check, y cada switch aplica al tocarlo. Si mezcla switches y campos, el check de `doneLabel` guarda solo los campos.
+
+Un guardado con el check que el servidor rechaza: cuando `busy` vuelve a `false` y, un cuadro después (el producto puede poner el error justo después, como `update()` de SvelteKit), un campo del formulario lleva `aria-invalid="true"` o `t-input is-error`, la hoja o la sección se queda abierta y ese campo toma el foco; el check responde otra vez. Una hoja con check que abre con un campo así, como la página que el servidor devuelve tras un envío sin JavaScript, le da el foco al cargar.
+
+Con `dirty`, la hoja pregunta antes de cerrar. Los textos de esa pregunta son, por omisión, «¿Descartar los cambios?» (`discardTitle`), «Los cambios que no guardaste se perderán.» (`discardMessage`), «Descartar» (`discardLabel`) y «Seguir editando» (`keepLabel`).
+
+| Name | Use instead | Removed in |
+|---|---|---|
+| la forma centrada | `Dialog` en tableta y computadora; el producto elige cuál monta | v0.16.0 |
+| `doneLabel` | `header`, `children` y `footer`, con tu formulario en el contenido y su botón en la cabecera o en el pie | v0.16.0 |
+| `doneName` | el `aria-label` de tu botón | v0.16.0 |
+| `doneDisabled` | el `disabled` de tu botón | v0.16.0 |
+| `onsubmit` | el `onsubmit` de tu formulario | v0.16.0 |
+| `formaction` | el `action` de tu formulario | v0.16.0 |
+| `formmethod` | el `method` de tu formulario, con `enctype="multipart/form-data"` si lleva una foto | v0.16.0 |
+| `headAction` | `header`, con tu botón en ella | v0.16.0 |
+| `subtitle` | `header`, con tu texto bajo el título | v0.16.0 |
+| `dirty` | `beforeclose`, que con `false` deja la hoja abierta, y `Dialog` para preguntar | v0.16.0 |
+| `discardTitle` | `Dialog`, con tu pregunta | v0.16.0 |
+| `discardMessage` | `Dialog`, con tu pregunta | v0.16.0 |
+| `discardLabel` | `Dialog`, con tu botón | v0.16.0 |
+| `keepLabel` | `Dialog`, con tu botón | v0.16.0 |
 
 ## Internal props
 
 No son API pública.
 
-| Prop | Para |
+| Prop | Description |
 |---|---|
-| `internalHeadEnd` | `SidePanel` |
-| `internalHeadStatus` | `SidePanel` |
-| `internalDetail` | `SidePanel` |
+| `internalHeadEnd` | `SidePanel`: el botón de modo de vista, a la derecha de la cabecera de su hoja en tableta |
+| `internalHeadStatus` | `SidePanel`: el estado del detalle, primero en la línea bajo el título |
+| `internalDetail` | `SidePanel`: una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de `subtitle` ni de la forma centrada |
 | `internalHead` | `Choice`, `OneChoice`, `MultiChoice`, `Upload` y `OnThisPage`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
 
 ## Internal pieces
@@ -147,7 +178,7 @@ No son API pública.
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Sheet.server.test.ts` | el check desactivado dibujado en el servidor y el formulario POST como `multipart/form-data` |
 | `tests/Sheet.edge.browser.test.ts` | en teléfono el contenido se ve hasta el borde de abajo y termina completo 20 arriba de él; en escritorio no cambia |
@@ -156,7 +187,7 @@ No son API pública.
 | `tests/Sheet.rejected.browser.test.ts` | un guardado que el servidor rechaza por un día o por una hora: el foco va al campo que la persona alcanza |
 | `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono, llegar al contenido con Tab, y un gesto que toma el navegador, que deja la hoja donde estaba |
 | `tests/Sheet.low.browser.test.ts` | en una ventana baja, la hoja con zonas se abre completa, sin media altura, también con una sección; sin zonas no cambia, y con lugar regresa a su altura |
-| `tests/Sheet.leaving.svelte.test.ts` | lo que se quita en v0.16.0, también la forma centrada, funciona igual y avisa una vez en desarrollo, nunca en producción ni por una hoja que es de Telar (jsdom) |
+| `tests/Sheet.leaving.svelte.test.ts` | lo que se quita, también la forma centrada, funciona igual y avisa una vez en desarrollo, nunca en producción ni por una hoja que es de Telar (jsdom) |
 | `tests/Sheet.centered.browser.test.ts` | el aviso de que la forma centrada se quita: a 1023 no, a 1024 sí, una sola vez al cambiar el ancho con la hoja abierta, y nunca por la hoja de `Upload` ni la de `SidePanel` |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito, también con una pregunta encima: el campo sigue a la vista |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |

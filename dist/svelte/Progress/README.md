@@ -10,17 +10,27 @@ import Progress from "@deducoder/telar/components/Progress.svelte";
 
 ## Use
 
+```svelte
+<Progress label="Subiendo tu archivo" value={64} valueLabel="64 %" />
+```
+
 Textos del producto: `label`, `valueLabel` y `error`. Telar no trae ninguno ni les da formato.
 
 Algo que avanza hacia un final: una subida, una copia, una importación. Telar elige el tono y el símbolo: azul mientras avanza, verde al llegar a `max` y rojo con `error`.
 
 Sin `value`, un tramo de la barra pasa de izquierda a derecha, en `--motion-pulse`. Con menos movimiento, `label` tiene que decir qué pasa por sí solo: «Preparando tu archivo».
 
-Siempre es una barra. El círculo que gira queda solo dentro de un botón que está trabajando, porque se confunde con el paso en curso de `Steps`. Lo que se llena y no termina, como el espacio usado, es un `Meter`. Un lector de pantalla lo oye como un avance, con su nombre y lo que dice su valor; que terminó o falló lo avisa el producto, por ejemplo con un `Toast`.
+### Always a bar
+
+Siempre es una barra. El círculo que gira queda solo dentro de un botón que está trabajando, porque se confunde con el paso en curso de `Steps`. Lo que se llena y no termina, como el espacio usado, es un `Meter`.
+
+### Screen readers
+
+Un lector de pantalla lo oye como un avance, con su nombre y lo que dice su valor; que terminó o falló lo avisa el producto, por ejemplo con un `Toast`.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | obligatorio | qué avanza |
 | `value` | `number \| null` | | cuánto lleva; al llegar a `max` terminó. Sin él no se sabe cuánto falta, y la barra pasa una y otra vez. Con menos movimiento la barra se queda quieta a la mitad, y el nombre es lo único que lo explica |
@@ -35,7 +45,7 @@ Siempre es una barra. El círculo que gira queda solo dentro de un botón que es
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Progress.svelte.test.ts` | su nombre, su valor como lo escribe el producto y su barra; el tono y el símbolo mientras avanza, al terminar (también con un final que no es 100) y con error; que queda vacía con un final que no es un número mayor que 0; cómo se lo dice a un lector de pantalla, y que la barra no se sale con un valor fuera de lugar (jsdom) |
 | `tests/Progress.browser.test.ts` | los colores, el símbolo y la barra en cada estado, un nombre y un error largos, y una palabra que no cabe en lo que dice; entre medidores (`t-meters`), con su nombre en el color del texto tenga o no valor; que avanza con un recorte y no cambia de ancho, y con menos movimiento llega de una vez; que sin valor pasa una y otra vez, y con menos movimiento o con error queda quieta a la mitad; y que se oye una sola vez, como un avance, con valor y sin él |

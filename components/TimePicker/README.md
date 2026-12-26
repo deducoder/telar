@@ -10,27 +10,55 @@ import TimePicker from "@deducoder/telar/components/TimePicker.svelte";
 
 ## Use
 
+```svelte
+<TimePicker label="Hora de inicio" bind:value />
+```
+
 Textos del producto: `label` y, si los lleva, `help`, `optional` y `error`, que se ven y funcionan como en `Field`.
 
 De una hora a otra lo pide `RangeField`. El campo mide 176 como máximo.
 
+### Panel
+
 En un teléfono abre el reloj del dispositivo y la hora se ve con su formato. En una tableta o una computadora aparece el panel de Telar encima del contenido, a 8 del campo y con su mismo ancho, sin empujar lo demás. Abre donde abre el de `DatePicker`, también sobre una hoja, un panel o un diálogo.
 
-El panel tiene dos columnas, hora y minuto. Se deslizan, y lo que queda en la banda del centro es lo elegido: el campo cambia al mismo tiempo. Un número que se toca va al centro. Al pasar del último minuto, la hora avanza; al pasar de la última hora, sigue la primera, entre `min` y `max` si los hay. Con menos de cinco horas, la columna tiene principio y fin. Los minutos no pasan del límite. En un horario que cruza la medianoche, como de `18:00` a `02:00`, se ofrecen las horas en ese orden, y `value` sigue siendo solo `HH:MM`, sin decir de qué día es.
+Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío hasta mover una columna o tocar un número. Tocar fuera, Tab, Escape y Enter cierran el panel y conservan lo elegido.
 
-También se escribe en el campo, con o sin dos puntos y con o sin am o pm: `10:15`, `1015`, `9`, `5:20 pm`. En 12 horas, una sin am ni pm conserva el de la hora anterior. El panel la muestra mientras se escribe, y es la hora elegida al salir del campo o con Enter. En una tableta que se toca no sale el teclado de la pantalla, que taparía el panel; con un teclado de teclas se escribe igual.
+### Columns
 
-Lo escrito que no es una hora, que no cabe entre `min` y `max` o cuyo minuto no se ofrece se queda en el campo para corregirlo y no cambia `value`: al salir, o con Enter, el campo dice por qué, y su formulario no se envía, tampoco si lo envía el producto mientras se escribe. Igual con una hora así que dé el producto.
+El panel tiene dos columnas, hora y minuto. Se deslizan, y lo que queda en la banda del centro es lo elegido: el campo cambia al mismo tiempo. Un número que se toca va al centro.
 
-Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío hasta mover una columna o tocar un número. Tocar fuera, Tab, Escape y Enter cierran el panel y conservan lo elegido. Con el teclado, la flecha hacia abajo abre el panel desde el campo; dentro, las flechas de arriba y abajo mueven una fila, Re Pág y Av Pág cinco, Inicio y Fin van a los extremos y las de los lados cambian de columna.
+Al pasar del último minuto, la hora avanza; al pasar de la última hora, sigue la primera, entre `min` y `max` si los hay. Con menos de cinco horas, la columna tiene principio y fin. Los minutos no pasan del límite.
+
+### Past midnight
+
+En un horario que cruza la medianoche, como de `18:00` a `02:00`, se ofrecen las horas en ese orden, y `value` sigue siendo solo `HH:MM`, sin decir de qué día es.
+
+```svelte
+<TimePicker label="Hora de salida" min="18:00" max="02:00" bind:value />
+```
+
+### Typing
+
+También se escribe en el campo, con o sin dos puntos y con o sin am o pm: `10:15`, `1015`, `9`, `5:20 pm`. En 12 horas, una sin am ni pm conserva el de la hora anterior. El panel la muestra mientras se escribe, y es la hora elegida al salir del campo o con Enter.
+
+En una tableta que se toca no sale el teclado de la pantalla, que taparía el panel; con un teclado de teclas se escribe igual.
+
+### Times it does not take
+
+Lo escrito que no es una hora, que no cabe entre `min` y `max` o cuyo minuto no se ofrece se queda en el campo para corregirlo y no cambia `value`. Al salir, o con Enter, el campo dice por qué, y su formulario no se envía, tampoco si lo envía el producto mientras se escribe. Igual con una hora así que dé el producto.
+
+### Keyboard
+
+La flecha hacia abajo abre el panel desde el campo. Dentro, las flechas de arriba y abajo mueven una fila, Re Pág y Av Pág cinco, Inicio y Fin van a los extremos y las de los lados cambian de columna.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `value` | `string \| null` | | `HH:MM`, de 00:00 a 23:59; enlazable, y al vaciarse es `null`. También lee `HH:MM:SS` sin sus segundos, y `value` no cambia hasta que la persona elige otra; otro texto deja el campo vacío y avisa en desarrollo |
 | `label` | `string` | obligatorio | el nombre, siempre |
-| `help` | `string` | | |
+| `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |
 | `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
@@ -41,9 +69,9 @@ Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío 
 | `hourCycle` | `12 \| 24` | `24` | cómo se ve la hora; no cambia su `value`, y en un teléfono la muestra el dispositivo a su manera |
 | `name` | `string` | | el nombre con que la envía su formulario, también sin JavaScript |
 | `form` | `string` | | el `id` de su formulario, si no está dentro |
-| `id` | `string` | | |
-| `required` | `boolean` | `false` | |
-| `disabled` | `boolean` | `false` | |
+| `id` | `string` | | el `id` del campo; sin él, Telar le pone uno |
+| `required` | `boolean` | `false` | sin una hora, su formulario no se envía |
+| `disabled` | `boolean` | `false` | se ve apagado, no se puede cambiar y no se envía |
 | `placeholder` | `string` | `'Elige una hora'` | lo que dice el campo sin una hora |
 | `clearLabel` | `string` | `'Borrar'` | el nombre del botón que lo deja vacío, que solo lleva uno con `optional`, al final del campo y mientras tiene una hora |
 | `hourLabel` | `string` | `'Hora'` | el nombre de la columna de la hora |
@@ -64,7 +92,7 @@ Con el campo vacío, el panel se abre en la hora actual y el campo sigue vacío 
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/TimePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
 | `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y qué dice de una hora del producto que no se ofrece (jsdom) |

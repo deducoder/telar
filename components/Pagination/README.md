@@ -10,13 +10,42 @@ import Pagination from "@deducoder/telar/components/Pagination.svelte";
 
 ## Use
 
-Textos del producto: `label`, `previousLabel` y `nextLabel` (como "Anterior" y "Siguiente"), `pageLabel` y `countLabel`.
+```svelte
+<Pagination
+	page={4}
+	pages={12}
+	href={(page) => `?pagina=${page}`}
+	label="Páginas de elementos"
+	previousLabel="Anterior"
+	nextLabel="Siguiente"
+	pageLabel={(page) => `Página ${page}`}
+	countLabel={(page, pages) => `Página ${page} de ${pages}`}
+/>
+```
 
-Cada número es un enlace: se puede compartir y funciona sin JavaScript. Con más de 7 páginas los lugares no cambian, para que "Siguiente" no se mueva al avanzar: la primera, la última, la actual (con `aria-current="page"`) y las de sus lados, y puntos suspensivos donde se saltan dos páginas o más. Desde 5 cifras los números ocupan más y las flechas sí se pueden mover un poco. En un lugar de menos de 600 de ancho, como un teléfono o un panel, los números no caben: quedan las dos flechas y, en medio, la cuenta. Lo mismo pasa donde el lugar mide lo que mide su contenido, como un hijo de un `flex` sin ancho propio: ahí mide 280 y sale la forma corta; para ver los números, dale ancho a su lugar (`flex: 1`, `width: 100%`). Con textos largos en las flechas, como "Página anterior", o números de 6 cifras, los números pueden pasar a dos renglones en un lugar de poco más de 600; nunca se salen de él. En la primera no se puede ir a la anterior ni en la última a la siguiente. `pages` puede ser el resultado de una división: 5.5 son 6 páginas, porque la última cuenta aunque no esté llena. De `page` con decimales cuenta solo la parte entera. Si `page` no es un número, se marca la primera; si `pages` no es un número, no se dibuja nada: avisarlo le toca al producto, y también decidir cuántas filas lleva cada página.
+Cada número es un enlace: se puede compartir y funciona sin JavaScript. En la primera no se puede ir a la anterior ni en la última a la siguiente. Decidir cuántas filas lleva cada página le toca al producto.
+
+### Places
+
+Con más de 7 páginas los lugares no cambian, para que "Siguiente" no se mueva al avanzar: la primera, la última, la actual (con `aria-current="page"`) y las de sus lados, y puntos suspensivos donde se saltan dos páginas o más. Desde 5 cifras los números ocupan más y las flechas sí se pueden mover un poco.
+
+### Narrow places
+
+En un lugar de menos de 600 de ancho, como un teléfono o un panel, los números no caben: quedan las dos flechas y, en medio, la cuenta.
+
+Lo mismo pasa donde el lugar mide lo que mide su contenido, como un hijo de un `flex` sin ancho propio: ahí mide 280 y sale la forma corta. Para ver los números, dale ancho a su lugar (`flex: 1`, `width: 100%`).
+
+Con textos largos en las flechas, como "Página anterior", o números de 6 cifras, los números pueden pasar a dos renglones en un lugar de poco más de 600; nunca se salen de él.
+
+### Values that are not whole
+
+`pages` puede ser el resultado de una división: 5.5 son 6 páginas, porque la última cuenta aunque no esté llena. De `page` con decimales cuenta solo la parte entera.
+
+Si `page` no es un número, se marca la primera. Si `pages` no es un número, no se dibuja nada: avisarlo le toca al producto.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `page` | `number` | obligatorio | la página que está abierta, desde 1; si no existe, se marca la primera o la última |
 | `pages` | `number` | obligatorio | cuántas páginas hay; con una sola no se dibuja nada, hasta 7 se ven todas y con más se ven siempre 7 lugares, contando los «…» |
@@ -33,7 +62,7 @@ Cada número es un enlace: se puede compartir y funciona sin JavaScript. Con má
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Pagination.svelte.test.ts` | qué páginas se ven y cuál es la actual, los textos del producto y que en la primera y en la última no se puede seguir, y que con una sola página no se dibuja (jsdom) |
 | `tests/Pagination.server.test.ts` | que el servidor ya manda cada página como un enlace |

@@ -1,6 +1,8 @@
 # MultiChoice
 
-Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro a la derecha y, con más, un resumen que abre una hoja con las mismas filas. Deprecado: usa `Choice` con `multiple`; se quita en v0.16.0. Mientras tanto funciona igual.
+**Deprecated.** Usa `Choice` con `multiple`. Se quita en v0.16.0.
+
+Selección de varias opciones: con seis o menos, filas de un grupo con el cuadro a la derecha y, con más, un resumen que abre una hoja con las mismas filas.
 
 ## Import
 
@@ -12,26 +14,30 @@ import MultiChoice from "@deducoder/telar/components/MultiChoice.svelte";
 
 Textos del producto: `label`, el `label` (y el `detail`, si lo hay) de cada opción en `options`, `doneLabel`, `closeLabel`, `summary` y `count`.
 
-Con seis opciones o menos son filas de elección con su check en línea. Con más de seis es una fila de dos líneas con la forma de una fila de enlace, que es un botón, con lo elegido y la cuenta; al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva.
+Con seis opciones o menos son filas de elección con su check en línea.
+
+### More than six options
+
+Es una fila de dos líneas con la forma de una fila de enlace, que es un botón, con lo elegido y la cuenta. Al tocarla abre una sección de hoja (`section`, por defecto) con las filas de elección y el check Listo (`doneLabel`) en su cabecera; cada cambio se aplica al marcarlo y Listo regresa a la fila con la selección nueva.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `Option[]` | obligatorio | |
-| `value` | `string[]` | obligatorio | enlazable; la lista de `value` elegidos |
-| `label` | `string` | obligatorio | |
+| `options` | `Option[]` | obligatorio | lo que se puede elegir: cada opción lleva `value`, `label` y, si aplica, `detail` (una segunda línea) y `disabled` |
+| `value` | `string[]` | obligatorio | enlazable; la lista de `value` elegidos, en el orden de `options` |
+| `label` | `string` | obligatorio | el nombre del grupo, que oye un lector de pantalla, y el título de la hoja |
 | `summary` | `(chosen: Option[]) => string` | obligatorio | una función que recibe las opciones elegidas y devuelve el texto de la primera línea, como "Dos, Cinco" |
 | `count` | `(chosen: number, total: number) => string` | obligatorio | recibe cuántas hay elegidas y cuántas opciones son, y devuelve la segunda línea, como "2 de 9" |
-| `doneLabel` | `string` | obligatorio | |
-| `closeLabel` | `string` | obligatorio | |
-| `section` | `boolean` | `true` | |
+| `doneLabel` | `string` | obligatorio | el nombre del check de la hoja, como «Listo» |
+| `closeLabel` | `string` | obligatorio | el nombre del botón que cierra la hoja |
+| `section` | `boolean` | `true` | si la hoja va como sección de la hoja que ya está abierta; con `false`, se abre aparte |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onchange` | `(value: string[]) => void`: recibe la lista nueva |
+| Event | Signature | Description |
+|---|---|---|
+| `onchange` | `(value: string[]) => void` | al marcar o desmarcar una opción; recibe la lista nueva |
 
 ## Internal pieces
 
@@ -41,7 +47,7 @@ Con seis opciones o menos son filas de elección con su check en línea. Con má
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/MultiChoice.svelte.test.ts` | las dos formas según cuántas opciones hay y el aviso de que se quita (jsdom) |
 | `tests/MultiChoice.browser.test.ts` | sus filas de un grupo con el cuadro a la derecha, su sección en una hoja y el check dentro de un formulario |

@@ -10,32 +10,46 @@ import CodeInput from "@deducoder/telar/components/CodeInput.svelte";
 
 ## Use
 
-Textos del producto: `label` y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`. Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del campo. Al volver a escribir, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`.
+```svelte
+<CodeInput label="Código" help="Son los 4 números de tu mensaje." accept={/[0-9]/} inputmode="numeric" bind:value />
+```
 
-Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320). El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su contorno de foco. `error={true}` solo pinta las cajas: el texto lo escribe el producto y lo enlaza con `describedby`.
+Textos del producto: `label` y, si los lleva, `help`, `optional`, `error`, `checking` y `success`, que se ven como en `Field`.
+
+### Answers
+
+Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del campo. Al volver a escribir, el producto revisa de nuevo: para dar otra vez el éxito con el mismo texto, pasa antes por `checking` o quita `success`.
+
+`error={true}` solo pinta las cajas: el texto lo escribe el producto y lo enlaza con `describedby`.
+
+### Boxes
+
+Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320).
+
+El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su contorno de foco.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `string` | `''` | enlazable |
+| `value` | `string` | `''` | enlazable; lo escrito, en mayúsculas |
 | `length` | `number` | `4` | fija cuántas cajas hay |
 | `label` | `string` | obligatorio | se dibuja sobre las cajas |
-| `help` | `string` | | |
+| `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
-| `accept` | `RegExp` | `/[A-Z0-9]/` | filtra los caracteres |
-| `inputmode` | `'text' \| 'numeric' \| 'decimal' \| 'tel' \| 'search' \| 'email' \| 'url' \| 'none'` | `'text'` | |
-| `error` | `string \| boolean` | `false` | sale de inmediato; con `true` solo las cajas lo muestran |
-| `checking` | `string` | | |
-| `success` | `string` | | se quita al cambiar el código |
+| `accept` | `RegExp` | `/[A-Z0-9]/` | qué caracteres entran; se prueba uno por uno, ya en mayúsculas |
+| `inputmode` | `'text' \| 'numeric' \| 'decimal' \| 'tel' \| 'search' \| 'email' \| 'url' \| 'none'` | `'text'` | el teclado que abre en un teléfono |
+| `error` | `string \| boolean` | `false` | lo que está mal, dicho por el producto; sale de inmediato, y con `true` solo las cajas lo muestran |
+| `checking` | `string` | | lo que dice mientras el producto revisa el código; el producto lo quita al terminar |
+| `success` | `string` | | lo que el producto encontró con el código; se quita al cambiarlo |
 | `describedby` | `string` | | el `id` de un texto del producto que se lee además de la ayuda |
-| `name` | `string` | | con `name`, un formulario sin script lleva el valor en un campo oculto |
+| `name` | `string` | | el nombre con que su formulario envía el código, en un campo oculto; sin JavaScript va el código con el que llegó |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `oncomplete` | `(value: string) => void`: avisa al llenarse |
+| Event | Signature | Description |
+|---|---|---|
+| `oncomplete` | `(value: string) => void` | al llenarse la última caja; recibe el código completo |
 
 ## Internal pieces
 
@@ -44,6 +58,6 @@ Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/CodeInput.svelte.test.ts` | la escritura, el filtro de caracteres, su nombre, su ayuda y sus respuestas como en `Field`, y el envío sin script (jsdom) |

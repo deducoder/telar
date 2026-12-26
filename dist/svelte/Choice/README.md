@@ -10,20 +10,57 @@ import Choice from "@deducoder/telar/components/Choice.svelte";
 
 ## Use
 
+```svelte
+<Choice
+	label="Vista"
+	options={[
+		{ value: 'lista', label: 'Lista' },
+		{ value: 'cuadricula', label: 'Cuadrícula', detail: 'Con foto.' }
+	]}
+	bind:value
+/>
+```
+
 Textos del producto: `label`, el `label` (y el `detail` y los campos, si los hay) de cada opción en `options` y, si hacen falta, `help`, `error` y `all`.
 
-Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la derecha, un círculo (`t-radio`) si se elige una o un cuadro (`t-check`) si se eligen varias; toda la fila responde. Una opción con `disabled` se ve apagada. Con una, las flechas cambian de opción, y lo elegido no se puede quitar, solo cambiar; con varias, cada casilla se recorre con Tab y se marca con Espacio. La fila de `all` desmarca todas si ya lo están, y con unas sí y otras no queda a medias. Solo cuenta y cambia las opciones que se pueden tocar y, como necesita JavaScript, sin él no sale. El nombre, la ayuda y el error salen como en `Field`.
+Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la derecha, un círculo (`t-radio`) si se elige una o un cuadro (`t-check`) si se eligen varias; toda la fila responde. Una opción con `disabled` se ve apagada. El nombre, la ayuda y el error salen como en `Field`.
+
+Con una, lo elegido no se puede quitar, solo cambiar.
+
+### Mark all
+
+Con `multiple`, la fila de `all` desmarca todas si ya lo están, y con unas sí y otras no queda a medias. Solo cuenta y cambia las opciones que se pueden tocar y, como necesita JavaScript, sin él no sale.
+
+```svelte
+<Choice label="Vistas" {options} multiple all="Todas" bind:value />
+```
+
+### Keyboard
+
+Con una, las flechas cambian de opción; con varias, cada casilla se recorre con Tab y se marca con Espacio.
+
+### Fields of an option
+
+Los campos de una opción (`fields`, `t-line-fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
+
+### More than six options
+
+Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre una hoja con todas; la fila que marca todas no cuenta. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
+
+### In a form
+
+Con seis opciones o menos, sin `name` y sin `multiple`, los círculos llevan un nombre generado, para que solo uno quede elegido: dentro de un formulario, la opción elegida viaja con ese nombre.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `Option[]` | obligatorio | |
+| `options` | `Option[]` | obligatorio | lo que se puede elegir, en el orden en que se ve |
 | `multiple` | `boolean` | `false` | se pueden elegir varias: cambia el círculo por el cuadro, y `value` pasa de un texto a una lista |
 | `value` | `string \| null`; con `multiple`, `string[]` | | enlazable; sin elegir es `null`, o una lista vacía, y puede empezar en `undefined`; el `value` elegido o, con `multiple`, la lista de los elegidos en el orden de `options` |
 | `label` | `string` | obligatorio | el nombre del grupo |
 | `all` | `string` | | solo con `multiple`: el texto de una primera fila que marca todas, como «Todos»; no es una opción ni se envía |
-| `help` | `string` | | |
+| `help` | `string` | | la ayuda, debajo del grupo; el error toma su lugar |
 | `error` | `string` | | es del grupo: sale debajo al salir de él o al enviar su formulario, y se quita al elegir |
 | `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
 | `name` | `string` | | con él viaja lo elegido en su formulario, también sin JavaScript; dentro de un formulario, escríbelo siempre |
@@ -35,17 +72,11 @@ Las opciones son filas de un mismo grupo, con el nombre a la izquierda y, a la d
 
 Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
 
-Con seis opciones o menos, sin `name` y sin `multiple`, los círculos llevan un nombre generado, para que solo uno quede elegido: dentro de un formulario, la opción elegida viaja con ese nombre.
-
-Los campos de una opción (`fields`, `t-line-fields`) se abren dentro del grupo, debajo de su línea, mientras está elegida; con `multiple`, los de cada una. Cerrados no se envían, ni los de una opción marcada y apagada. Sin JavaScript también se abren y se cierran, pero los cerrados se envían.
-
-Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre una hoja con todas; la fila que marca todas no cuenta. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
-
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onchange` | `(value: string) => void`; con `multiple`, `(value: string[]) => void`: recibe el valor nuevo |
+| Event | Signature | Description |
+|---|---|---|
+| `onchange` | `(value: string) => void` | al cambiar lo elegido; recibe el valor nuevo. Con `multiple`, `(value: string[]) => void` |
 
 ## Internal pieces
 
@@ -58,7 +89,7 @@ Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo 
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Choice.svelte.test.ts` | sus filas y su control, el nombre, la segunda línea y la opción apagada, la ayuda, el valor que da, un texto o una lista, y la lista a la que regresa al reiniciar su formulario, la fila que marca todas, y su error: cuándo sale, cuándo se quita y cómo se lee; con más de seis, lo que dice su fila; los campos de una opción (jsdom) |
 | `tests/Choice.browser.test.ts` | el teclado, con una y con varias, y el anillo de la fila; lo que su formulario envía, también sin JavaScript, y a qué regresa al reiniciarlo; cómo se lee la fila que marca todas, que no se envía ni sale sin JavaScript; el error al salir del grupo, que no le quita el clic a un botón; con más de seis, su hoja, lo que envía y su error al cerrarla; el lugar de su nombre, su grupo y su ayuda; los campos de una opción: cuándo se abren, qué se envía, también sin JavaScript, y a qué regresan al reiniciar su formulario |

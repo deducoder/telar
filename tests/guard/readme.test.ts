@@ -211,6 +211,10 @@ describe('README says where each component is read', () => {
 		for (const { name } of componentsOf(root)) expect(readme, name).not.toContain(`\n### ${name}\n`);
 	});
 
+	it('links the template that the README of every component follows', () => {
+		expect(components).toContain('[template](https://github.com/deducoder/telar/blob/develop/.github/COMPONENT_README_TEMPLATE.md)');
+	});
+
 	it('says each one is read in its README, also in the installed package, and seen in the manual', () => {
 		expect(components).toContain('`components/<Nombre>/README.md`');
 		expect(components).toContain('`dist/svelte/<Nombre>/README.md`');

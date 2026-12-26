@@ -10,20 +10,20 @@ import FieldFrame from "@deducoder/telar/components/FieldFrame.svelte";
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | | sin él no dibuja su `t-field`: el producto ya puso el suyo alrededor; vacío sí lo dibuja |
 | `for` | `string` | | el `id` del campo del navegador que nombra; sin él, el nombre es solo texto |
-| `optional` | `string` | | |
-| `help` | `string` | | |
-| `count` | `string` | | |
-| `error` | `string \| boolean` | | con `true` solo el control dibuja su borde |
-| `checking` | `string` | | |
-| `success` | `string` | | se quita cuando el control avisa con `typed()` que la persona lo cambió |
+| `optional` | `string` | | que se puede dejar vacío, con la palabra del producto; va entre paréntesis después del nombre |
+| `help` | `string` | | la ayuda, debajo del control; una respuesta toma su lugar |
+| `count` | `string` | | el contador ya escrito, junto a la ayuda |
+| `error` | `string \| boolean` | | lo que está mal, con el tono de error; gana a `checking` y a `success`. Con `true` solo el control dibuja su borde |
+| `checking` | `string` | | lo que dice mientras el producto revisa; gana a `success` |
+| `success` | `string` | | lo que el producto comprobó; se quita cuando el control avisa con `typed()` que la persona lo cambió |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `children` | obligatorio; el control, que recibe `answer`, `labelledby` y `describedby` |
 
@@ -35,6 +35,6 @@ import FieldFrame from "@deducoder/telar/components/FieldFrame.svelte";
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/FieldFrame.svelte.test.ts` | cómo nombra un control que no es del navegador y qué dibuja sin nombre (jsdom) |

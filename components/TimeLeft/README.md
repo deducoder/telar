@@ -10,13 +10,21 @@ import TimeLeft from "@deducoder/telar/components/TimeLeft.svelte";
 
 ## Use
 
-La insignia del tiempo que queda para atender algo, que va en el lugar de la derecha de la cabecera de una tarjeta. Textos y números del producto: `minutes`, `warnAt`, `label`, `expiredLabel` y `announce`.
+```svelte
+<TimeLeft minutes={12} warnAt={15} label={(minutes) => `${minutes} min`} announce={(minutes) => `Quedan ${minutes} minutos`} expiredLabel="Terminó" />
+```
 
-Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al llegar a `warnAt` pasa a advertencia y la frase se anuncia una sola vez, en una región `role="status"` propia: la insignia cambia cada minuto y no se lee cada vez. Si el tiempo vuelve a quedar sobre el umbral y lo cruza otra vez, se anuncia otra vez. Con `minutes` en 0 o menos es una insignia apagada con `expiredLabel`, sin icono ni rojo; pasar la tarjeta a las terminadas es del producto. Mientras corre, el menú de opciones vive en la hoja del elemento, no en la tarjeta.
+Textos y números del producto: `minutes`, `warnAt`, `label`, `expiredLabel` y `announce`.
+
+Va en el lugar de la derecha de la cabecera de una tarjeta. Mientras corre es una insignia neutral con `access_time` y `role="timer"`, y el menú de opciones vive en la hoja del elemento, no en la tarjeta.
+
+Al llegar a `warnAt` pasa a advertencia y la frase se anuncia una sola vez, en una región `role="status"` propia: la insignia cambia cada minuto y no se lee cada vez. Si el tiempo vuelve a quedar sobre el umbral y lo cruza otra vez, se anuncia otra vez.
+
+Con `minutes` en 0 o menos es una insignia apagada con `expiredLabel`, sin icono ni rojo; pasar la tarjeta a las terminadas es del producto.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `minutes` | `number` | obligatorio | los minutos que quedan, que el producto mantiene al día |
 | `warnAt` | `number` | obligatorio | el umbral, en minutos |
@@ -30,7 +38,7 @@ Mientras corre es una insignia neutral con `access_time` y `role="timer"`. Al ll
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/TimeLeft.svelte.test.ts` | los tres estados y sus avisos (jsdom) |
 | `tests/TimeLeft.browser.test.ts` | su lugar en la tarjeta y que los estados se distingan |

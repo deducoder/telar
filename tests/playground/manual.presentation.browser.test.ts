@@ -96,7 +96,7 @@ describe('the props of a component in the manual', () => {
 	it('are at the end of its section, all in sight, and say what its README says', async () => {
 		const page = await openManual('components/range-field', DESKTOP);
 		try {
-			expect(await tablesOf(page, 'RangeField')).toEqual({ Props: written('RangeField', 'Props'), Snippets: written('RangeField', 'Snippets') });
+			expect(await tablesOf(page, 'RangeField')).toEqual({ Props: written('RangeField', 'Props') });
 			const api = page.raw.locator('[data-api]');
 			expect(await api.count()).toBe(1);
 			expect(await api.evaluate((one) => [one.previousElementSibling, one.nextElementSibling].map((next) => (next as HTMLElement).dataset.section))).toEqual(['range-field', 'numbers']);

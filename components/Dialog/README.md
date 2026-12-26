@@ -10,14 +10,6 @@ import Dialog from "@deducoder/telar/components/Dialog.svelte";
 
 ## Use
 
-Telar pone el velo, el movimiento, el foco, que no sale del diálogo y al cerrar regresa a quien lo abrió, y el cierre con Escape o tocando fuera. Si el contenido no cabe en la ventana, se desplaza solo él; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. En una ventana de 440 de alto o menos, como un teléfono acostado o un zoom grande, se desplaza el diálogo entero, con su cabecera y su pie. Si la ventana cambia mientras está abierto, la persona sigue en lo que leía y en el campo donde estaba.
-
-El producto pone lo demás: los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. El foco empieza en el primer botón o campo, o en el que lleve `data-initial`. Si no cabe en la ventana, abre desde arriba, y solo un campo con el foco se desplaza hasta verse.
-
-`Dialog` no se vuelve hoja en un teléfono: ahí, para una tarea, el producto usa `Sheet`.
-
-Una pregunta, con sus respuestas en un `t-decide`:
-
 ```svelte
 <Dialog bind:open role="alertdialog" label="¿Eliminar este elemento?">
 	{#snippet header()}<h2>¿Eliminar este elemento?</h2>{/snippet}
@@ -31,7 +23,13 @@ Una pregunta, con sus respuestas en un `t-decide`:
 </Dialog>
 ```
 
-Una tarea, con el formulario en el contenido y el botón que lo envía en el pie:
+El producto pone los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Telar pone el velo, el movimiento, el foco y el cierre con Escape o tocando fuera.
+
+`Dialog` no se vuelve hoja en un teléfono: ahí, para una tarea, usa `Sheet`.
+
+### Task
+
+El formulario va en el contenido y el botón que lo envía, en el pie:
 
 ```svelte
 <Dialog bind:open label="Editar elemento">
@@ -43,7 +41,7 @@ Una tarea, con el formulario en el contenido y el botón que lo envía en el pie
 </Dialog>
 ```
 
-Un detalle ancho, sin pie:
+### Wide detail
 
 ```svelte
 <Dialog bind:open label="Elemento uno" width={1024}>
@@ -57,62 +55,69 @@ Un detalle ancho, sin pie:
 </Dialog>
 ```
 
-Para no perder lo escrito, `beforeclose` lo deja abierto. Lo que cierra el producto con `open` no pasa por él. Si abre una pregunta, escríbela dentro de la tarea o después de ella: escrita antes, queda debajo:
+### Unsaved changes
+
+`beforeclose` lo deja abierto. Lo que cierra el producto con `open` no pasa por él. Si abre una pregunta, escríbela dentro de la tarea o después de ella: escrita antes, queda debajo.
 
 ```svelte
 <Dialog bind:open label="Editar elemento" beforeclose={() => !changed}>…</Dialog>
 ```
 
-**Se quita en v0.16.0:** la forma de pregunta, que se escribe sin `children`, con `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm` y `oncancel`. Mientras tanto funciona igual y avisa una vez en desarrollo. En su lugar, arma la pregunta con las tres zonas.
+### Title and focus
 
-Con ella se van `id`, `formaction` y `formmethod`, que eliminan desde una hoja también en una página sin JavaScript, donde la pregunta es un popover del navegador. Va dentro de la hoja, porque su respuesta envía el formulario en el que está; en una hoja sin check no hay formulario, y sin JavaScript no se envía nada:
+Un título (`h1` a `h4`) en la cabecera toma la letra de Telar, y cualquier estilo del producto le gana. El foco empieza en el primer botón o campo, o en el que lleve `data-initial`; no sale del diálogo y al cerrar regresa a quien lo abrió.
 
-```svelte
-<Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" formaction="/secciones/1" formmethod="post">
-	<Field label="Nombre" name="nombre" />
-	<Button block variant="text" danger popovertarget="eliminar">Eliminar</Button>
-	<Dialog id="eliminar" title="¿Eliminar Sección uno?" message="Se elimina para siempre." confirmLabel="Eliminar" cancelLabel="Cancelar" destructive formaction="/secciones/1/eliminar" />
-</Sheet>
-```
+### Tall content and low windows
+
+Si no cabe en la ventana, se desplaza solo el contenido; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas. En una ventana de 440 de alto o menos, como un teléfono acostado o un zoom grande, se desplaza el diálogo entero, con su cabecera y su pie.
+
+Abre desde arriba, y solo un campo con el foco se desplaza hasta verse. Si la ventana cambia mientras está abierto, la persona sigue en lo que leía y en el campo donde estaba.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `open` | `boolean` | `false` | enlazable; si está abierto |
-| `label` | `string` | obligatorio con `children` | cómo lo llama un lector de pantalla; no se dibuja: el título que se ve va en `header` |
+| `label` | `string` | obligatorio | cómo lo llama un lector de pantalla; no se dibuja: el título que se ve va en `header` |
 | `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | `alertdialog` para lo que hay que contestar antes de seguir: un lector de pantalla lo anuncia como alerta, con su contenido |
 | `width` | `number` | `432` | su ancho en px; nunca más que la ventana menos 24 de cada lado |
-| `title` | `string` | obligatorio en la forma de pregunta | lo que pregunta, y su nombre para un lector de pantalla |
-| `message` | `string \| Snippet` | obligatorio en la forma de pregunta | un texto, o un snippet cuando el mensaje necesita más que texto: se dibuja en el lugar del mensaje y sigue siendo la descripción del diálogo |
-| `confirmLabel` | `string` | obligatorio en la forma de pregunta | el texto de la respuesta que confirma |
-| `cancelLabel` | `string` | | el texto de la otra respuesta; sin ella, una sola a todo el ancho, y Escape y el velo siguen cancelando |
-| `destructive` | `boolean` | `false` | pone la que confirma en el color de peligro, con la otra como secundaria |
-| `id` | `string` | | el nombre que el botón que pregunta lleva en `popovertarget`; solo con `formaction` |
-| `formaction` | `string` | | en una pregunta, a dónde envía, al confirmar, los campos del formulario en el que está escrita, sin revisarlos y aunque la hoja esté guardando; con `onconfirm`, una página con JavaScript lo llama y no envía |
-| `formmethod` | `'get' \| 'post'` | `'post'` | cómo envía a `formaction` |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `header` | la cabecera, a la vista mientras el contenido se desplaza, salvo en una ventana baja |
-| `children` | el contenido, lo único que se desplaza, salvo en una ventana baja |
+| `children` | obligatorio; el contenido, lo único que se desplaza, salvo en una ventana baja |
 | `footer` | el pie, a la vista mientras el contenido se desplaza, salvo en una ventana baja |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `beforeclose` | `(by: 'escape' \| 'veil') => boolean \| void`, antes de que Escape o tocar fuera lo cierre; dice cuál de los dos fue y `false` lo deja abierto |
-| `onconfirm` | `() => void`, en la forma de pregunta, al confirmar |
-| `oncancel` | `() => void`, en la forma de pregunta, con la otra respuesta, Escape o el velo |
+| Event | Signature | Description |
+|---|---|---|
+| `beforeclose` | `(by: 'escape' \| 'veil') => boolean \| void` | antes de que Escape o tocar fuera lo cierre; dice cuál de los dos fue, y `false` lo deja abierto |
+
+## Deprecated
+
+La forma de pregunta, que se escribe sin `children`. Mientras tanto funciona igual y avisa una vez en desarrollo.
+
+| Name | Use instead | Removed in |
+|---|---|---|
+| `title` | `header` para el título que se ve y `label` para su nombre | v0.16.0 |
+| `message` | `header`, `children` y `footer`, con la pregunta armada en las tres zonas | v0.16.0 |
+| `confirmLabel` | `footer`, con tus botones en un `t-decide` | v0.16.0 |
+| `cancelLabel` | `footer` | v0.16.0 |
+| `destructive` | un `Button` con `variant="destructive"` en `footer`, y `role="alertdialog"` | v0.16.0 |
+| `onconfirm` | el `onclick` de tu botón | v0.16.0 |
+| `oncancel` | el `onclick` de tu botón, y `beforeclose` para Escape y tocar fuera | v0.16.0 |
+| `id` | un popover con la clase `t-dialog`, solo para una página sin JavaScript | v0.16.0 |
+| `formaction` | un botón con `formaction` y el `form` de tu formulario; sin JavaScript, un popover con la clase `t-dialog` | v0.16.0 |
+| `formmethod` | el `formmethod` de tu botón | v0.16.0 |
 
 ## Internal props
 
 No son API pública.
 
-| Prop | Para |
+| Prop | Description |
 |---|---|
 | `internalQuestion` | `Sheet`, `SidePanel` y `SheetDelete`: sus preguntas son de Telar y no le avisan al producto que la forma de pregunta se quita |
 
@@ -126,7 +131,7 @@ No son API pública.
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta; sus tres zonas, en orden y solo con lo que puso el producto; el aviso de que la forma de pregunta se quita, que ni `Sheet` ni `SidePanel` ni `SheetDelete` provocan (jsdom) |
 | `tests/Dialog.asks.browser.test.ts` | el diálogo que pregunta: sus cajas a 320, 390 y 1280, en claro y en oscuro, cómo lo anuncia un lector de pantalla, dónde empieza el foco y que Escape, el velo y su botón lo cancelan una vez y regresan el foco a quien lo abrió |

@@ -10,25 +10,35 @@ import DesktopShell from "@deducoder/telar/components/DesktopShell.svelte";
 
 ## Use
 
-Texto del producto: `title`.
+```svelte
+<DesktopShell title="Elementos">
+	{#snippet nav()}<SideNav {...navigation} />{/snippet}
+	{#snippet actions()}<Button onclick={create}>Crear elemento</Button>{/snippet}
+	<p>El contenido de la pantalla.</p>
+</DesktopShell>
+```
 
-El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. `nav` es la navegación, `children` es el bloque principal (`t-desk-main`) con su encabezado (`t-desk-head`: el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`) y `panel`, si hay uno, es el panel lateral, el tercer bloque, dentro del flujo de la página. Por debajo de 1024 este marco no se usa.
+El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. Por debajo de 1024 este marco no se usa.
+
+- Primero, la navegación: `nav`.
+- Después, el bloque principal (`t-desk-main`): `children` con su encabezado (`t-desk-head`), que lleva el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`.
+- Al último, si hay uno, el panel lateral: `panel`, dentro del flujo de la página.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` | `string` | obligatorio | |
+| `title` | `string` | obligatorio | el título de la pantalla, en el encabezado del bloque principal |
 | `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra, a la izquierda del título |
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
-| `nav` | obligatorio |
-| `actions` | opcional |
-| `panel` | opcional |
-| `children` | obligatorio |
+| `nav` | obligatorio; la navegación lateral (`SideNav`), el primer bloque |
+| `actions` | opcional; los botones al final del encabezado, a la derecha del título |
+| `panel` | opcional; el panel lateral (`SidePanel`), el tercer bloque; sin él, el bloque principal es el último |
+| `children` | obligatorio; el contenido de la pantalla, debajo del encabezado |
 
 ## Internal pieces
 
@@ -36,7 +46,7 @@ El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres blo
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/DesktopShell.svelte.test.ts` | los bloques y el encabezado, con y sin flecha atrás (jsdom) |
 | `tests/DesktopShell.browser.test.ts` | los márgenes, la separación entre bloques, el título y la flecha atrás a su izquierda |

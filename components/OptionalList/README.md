@@ -10,13 +10,20 @@ import OptionalList from "@deducoder/telar/components/OptionalList.svelte";
 
 ## Use
 
+```svelte
+<OptionalList title="Extras" summary="Sin uno">
+	<Checkbox label="Elemento uno" bind:checked={first} />
+	<Checkbox label="Elemento dos" bind:checked={second} />
+</OptionalList>
+```
+
 Textos del producto: `title` y `summary`.
 
 Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo que se puede quitar (todo incluido) o los extras (todo en 0). Empieza abierta. Lo obligatorio nunca se pliega.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | obligatorio | nombra lo que contiene la lista, como "Ingredientes" |
 | `summary` | `string` | obligatorio | lo elegido en palabras: "Todos" si nada cambió, "Sin uno" o "Sin dos" si se quitaron; nunca una cuenta en dígitos |
@@ -25,7 +32,7 @@ Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo 
 
 ## Snippets
 
-| Snippet | |
+| Snippet | Description |
 |---|---|
 | `children` | obligatorio; la lista |
 
@@ -36,7 +43,7 @@ Es la cabecera de `Disclosure` para una lista opcional al final de una hoja: lo 
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/OptionalList.svelte.test.ts` | la cabecera, el resumen y si empieza plegada (jsdom) |
 | `tests/OptionalList.browser.test.ts` | el área de la cabecera y el giro de su flecha |

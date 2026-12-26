@@ -1,6 +1,8 @@
 # PubHead
 
-Encabezado de la página pública, con el botón de idioma y, si lo hay, el de historial. Deprecado: se quita en v0.16.0 y nada lo reemplaza. Mientras tanto funciona igual.
+**Deprecated.** Nada lo reemplaza. Se quita en v0.16.0.
+
+Encabezado de la página pública, con el botón de idioma y, si lo hay, el de historial.
 
 ## Import
 
@@ -10,29 +12,29 @@ import PubHead from "@deducoder/telar/components/PubHead.svelte";
 
 ## Use
 
-Textos del producto: `langLabel` y `historyLabel`, los nombres de sus dos botones.
+El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y el historial a la derecha, como botones de icono sueltos (`t-iconbtn`), sin barra ni fondo.
 
-El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y el historial a la derecha, como botones de icono sueltos (`t-iconbtn`), sin barra ni fondo. El historial solo aparece cuando lo hay: se pasa `historyHref` (enlace) u `onhistory` (botón). `onlang` y `onhistory` los resuelve el producto. `langIcon` y `historyIcon` cambian el trazo de los iconos (960 unidades).
+El historial solo aparece cuando lo hay: se pasa `historyHref` (enlace) u `onhistory` (botón). `onlang` y `onhistory` los resuelve el producto.
 
 ## Props
 
-| Prop | Tipo | Por omisión | |
+| Prop | Type | Default | Description |
 |---|---|---|---|
-| `langLabel` | `string` | obligatorio | |
-| `historyLabel` | `string` | obligatorio | |
+| `langLabel` | `string` | obligatorio | el nombre del botón de idioma para un lector de pantalla |
+| `historyLabel` | `string` | obligatorio | el nombre del botón de historial para un lector de pantalla |
 | `langHref` | `string` | | hace del idioma un enlace que funciona sin script |
-| `historyHref` | `string` | | |
-| `langIcon` | `string` | el icono de idioma | |
-| `historyIcon` | `string` | el icono de historial | |
-| `langHold` | `'menu' \| 'none'` | | |
-| `historyHold` | `'menu' \| 'none'` | | |
+| `historyHref` | `string` | | la dirección del historial, que hace de su botón un enlace; sin él ni `onhistory`, el historial no sale |
+| `langIcon` | `string` | | la ruta del icono de idioma, de 960 unidades; sin él, un globo |
+| `historyIcon` | `string` | | la ruta del icono de historial, de 960 unidades; sin él, un reloj con una flecha |
+| `langHold` | `'menu' \| 'none'` | | `menu` deja el menú del navegador al mantener el enlace del idioma y `none` lo quita; sin él lo decide `telar.css`; solo con `langHref` |
+| `historyHold` | `'menu' \| 'none'` | | `menu` deja el menú del navegador al mantener el enlace del historial y `none` lo quita; sin él lo decide `telar.css`; solo con `historyHref` |
 
 ## Events
 
-| Evento | Firma |
-|---|---|
-| `onlang` | `() => void` |
-| `onhistory` | `() => void` |
+| Event | Signature | Description |
+|---|---|---|
+| `onlang` | `() => void` | al tocar el botón de idioma, también si es un enlace |
+| `onhistory` | `() => void` | al tocar el botón de historial, también si es un enlace; con solo este evento, el historial es un botón |
 
 ## Internal pieces
 
@@ -41,7 +43,7 @@ El encabezado de la página pública (`t-pubhead`): el idioma a la izquierda y e
 
 ## Tests
 
-| Archivo | Qué prueba |
+| File | Description |
 |---|---|
 | `tests/PubHead.svelte.test.ts` | sus dos botones, como enlace o como botón, y el aviso de que se quita (jsdom) |
 | `tests/PubHead.browser.test.ts` | su posición y los iconos |
