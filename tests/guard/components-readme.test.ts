@@ -349,10 +349,9 @@ describe('what the README of each component says', () => {
 		for (const one of [/shortcut=\{false\}/, /puest[ao] aunque esté cerrada/, /botón/, /storageKey/, /kind/, /verbo/]) expect(rules).toMatch(one);
 	});
 
-	it('Contents: the name of a group is smaller with more air above, and its pages go one step further in than it', () => {
-		expect(said('Contents')).toContain('cada familia lleva su etiqueta (`t-contents-group`, 12/16, 500 y gris, con 16 arriba) dentro del nivel');
-		expect(said('Contents')).toContain('y sus páginas entran 12 más que ella, con la píldora de la abierta; un nivel sin etiqueta deja sus páginas donde estaban');
-		expect(everywhere).not.toContain('`t-contents-group`, 13 y gris');
+	it('Contents: the name of a section stays fixed over its groups, and each group is a row that folds', () => {
+		expect(said('Contents')).toContain('su nombre queda fijo, separado por una línea, y cada grupo es una fila con flecha que se abre y se cierra');
+		expect(said('Contents')).toContain('Una sección cuyos grupos no tienen nombre es ella misma la fila que se abre y se cierra');
 	});
 
 	it('Contents: the open page is brought into view in the box the list scrolls in, and the page itself never moves for it', () => {

@@ -4,7 +4,7 @@ import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 afterAll(closeHarness);
 
 /** Start has the pages of Components open: opens the ones of Foundations, as a person does before choosing one. */
-const unfold = (page: FixturePage, press: 'click' | 'tap') => page.raw.locator('nav[aria-label="Documentación"] button.t-contents-head', { hasText: 'Foundations' })[press]();
+const unfold = (page: FixturePage, press: 'click' | 'tap') => page.raw.locator('nav[aria-label="Documentación"] button.t-contents-head', { hasText: 'Tipografía' })[press]();
 
 const DESKTOP = { width: 1440, height: 900 };
 
@@ -164,6 +164,7 @@ describe('another page of the manual, once it has opened', () => {
 		try {
 			await page.raw.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
 			expect(await page.raw.evaluate(() => scrollY)).toBeGreaterThan(0);
+			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await shows(page, 'Typography');
 			await page.raw.waitForFunction(() => scrollY === 0);
@@ -247,6 +248,7 @@ describe('back and forward of the browser in the manual', () => {
 			await mark(page);
 			await page.raw.evaluate(() => scrollTo(0, 400));
 			await page.raw.waitForFunction(() => Math.round(scrollY) === 400);
+			await page.raw.locator('.menu button.t-contents-head', { hasText: 'Forma y movimiento' }).click();
 			await page.raw.locator('.menu a', { hasText: 'Radius' }).click();
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			await page.raw.goBack();
@@ -284,6 +286,7 @@ describe('back to a page of the manual that cannot be loaded in place', () => {
 	it('is loaded by the browser itself, so the address and the page say the same', async () => {
 		const page = await openManual('foundations/typography', DESKTOP);
 		try {
+			await page.raw.locator('.menu button.t-contents-head', { hasText: 'Forma y movimiento' }).click();
 			await page.raw.locator('.menu a', { hasText: 'Radius' }).click();
 			await page.raw.waitForURL(/doc=foundations\/radius/);
 			// A new document, where Typography was never loaded: its file fails once, as one of a version that is gone

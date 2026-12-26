@@ -14,36 +14,80 @@ const token = (name: string, property: 'color' | 'fontFamily' = 'color') => `(()
 
 describe('a list of contents beside a page', () => {
 	for (const theme of behaviorThemes) {
-		it(`has no box, its sections in the sans of the text and each level indented on a guide line (${theme})`, async () => {
+		it(`has no box, the name of a section fixed under a line, its groups as rows and the pages of the open one on a guide line (${theme})`, async () => {
 			const page = await openFixture('ContentsFixture', { theme });
 			try {
 				const look = await page.raw.evaluate(() => {
 					const nav = getComputedStyle(document.getElementById('page')!);
-					const head = document.querySelector('#page .t-contents-head')!;
+					const [open, closed] = [...document.querySelectorAll('#page button.t-contents-head')].map((one) => getComputedStyle(one));
 					const level = document.querySelector('#page .t-contents-level')!;
-					const group = getComputedStyle(document.querySelector('#page .t-contents-group')!);
-					const name = getComputedStyle(head);
+					const name = getComputedStyle(document.querySelector('#page .t-contents-group')!);
 					const line = getComputedStyle(level);
 					return {
 						box: [nav.backgroundColor, nav.borderTopLeftRadius, nav.boxShadow],
-						head: [name.fontFamily, name.fontSize, name.fontWeight],
-						count: getComputedStyle(head.querySelector('i')!).color,
+						name: [name.fontFamily, name.fontSize, name.fontWeight, name.color, name.borderTopWidth, name.borderTopStyle, name.borderTopColor],
+						rows: [open, closed].map((one) => [one.fontFamily, one.fontSize, one.fontWeight, one.color]),
 						guide: [line.borderLeftWidth, line.borderLeftStyle, line.borderLeftColor],
-						indent: level.getBoundingClientRect().left - document.getElementById('page')!.getBoundingClientRect().left,
-						group: [group.fontSize, group.color]
+						indent: level.getBoundingClientRect().left - document.getElementById('page')!.getBoundingClientRect().left
 					};
 				});
+				const [font, text, muted, rule] = [await page.raw.evaluate(token('--font-text', 'fontFamily')), await page.raw.evaluate(token('--text')), await page.raw.evaluate(token('--text-muted')), await page.raw.evaluate(token('--line'))];
 				expect(look.box).toEqual(['rgba(0, 0, 0, 0)', '0px', 'none']);
-				expect(look.head).toEqual([await page.raw.evaluate(token('--font-text', 'fontFamily')), '15px', '500']);
-				expect(look.count).toBe(await page.raw.evaluate(token('--text-muted')));
-				expect(look.guide).toEqual(['1px', 'solid', await page.raw.evaluate(token('--line'))]);
+				expect(look.name).toEqual([font, '13px', '500', text, '1px', 'solid', rule]);
+				expect(look.rows).toEqual([[font, '15px', '400', text], [font, '15px', '400', muted]]);
+				expect(look.guide).toEqual(['1px', 'solid', rule]);
 				expect(look.indent).toBe(12);
-				expect(look.group).toEqual(['12px', await page.raw.evaluate(token('--text-muted'))]);
 			} finally {
 				await page.close();
 			}
 		});
 	}
+
+	it('draws no line over the name of a section that starts the list', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const line = () => page.raw.evaluate(() => getComputedStyle(document.querySelector('#page .t-contents-group')!).borderTopWidth);
+			expect(await line()).toBe('1px');
+			await page.raw.evaluate(() => document.querySelector('#page > a')!.remove());
+			expect(await line()).toBe('0px');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('sets apart with a line what goes after the groups of a section, so it does not read as one of them', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			const look = () =>
+				page.raw.evaluate(() => {
+					const section = document.querySelector('#page [role="group"]')!;
+					const style = getComputedStyle(section);
+					return { line: [style.borderBottomWidth, style.borderBottomStyle], room: Math.round(document.querySelector('#page > .t-contents-head')?.getBoundingClientRect().top! - section.getBoundingClientRect().bottom) };
+				});
+			expect(await look()).toEqual({ line: ['1px', 'solid'], room: 18 });
+			// The last section, and one with another section after it, which has its own line, draw none
+			await page.raw.evaluate(() => document.querySelector('#page > .t-contents-head')!.remove());
+			expect((await look()).line[0]).toBe('0px');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('points the arrow of a closed row to the right and the one of an open row down', async () => {
+		const page = await openFixture('ContentsFixture');
+		try {
+			// The icon points down as it is drawn, so a turn of a quarter back points it to the right
+			const turns = await page.raw.evaluate(() =>
+				[...document.querySelectorAll('#page .t-contents-i')].map((one) => {
+					const { a, b } = new DOMMatrix(getComputedStyle(one).transform);
+					return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+				})
+			);
+			expect(turns).toEqual([0, -90, -90]);
+		} finally {
+			await page.close();
+		}
+	});
 
 	it('has rows of 36 beside the page and of 44 in a sheet, where a phone shows it', async () => {
 		const page = await openFixture('ContentsFixture');
@@ -55,110 +99,30 @@ describe('a list of contents beside a page', () => {
 			);
 			expect(new Set(rows[0])).toEqual(new Set([36]));
 			expect(new Set(rows[1])).toEqual(new Set([44]));
-			// The name of a section with its own page is a link in the weight and the colour of a header
+			// The name of a section with its own page is a link that looks as the row of any other
 			const name = await page.raw.evaluate(() => {
 				const style = getComputedStyle(document.querySelector('#page .t-contents-head > a')!);
-				return [style.fontWeight, style.color === getComputedStyle(document.querySelector('#page button.t-contents-head')!).color];
+				return [style.fontWeight, style.color === getComputedStyle(document.querySelector('#page button.t-contents-head[aria-expanded="false"]')!).color];
 			});
-			expect(name).toEqual(['500', true]);
+			expect(name).toEqual(['400', true]);
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('draws the name of a group smaller with more air above, and its pages one step further in than it, beside the page and in a sheet', async () => {
-		const page = await openFixture('ContentsFixture');
-		try {
-			const seen = await page.raw.evaluate(() =>
-				['page', 'sheet'].map((id) => {
-					const level = document.querySelector<HTMLElement>(`#${id} .t-contents-level`)!;
-					const group = level.querySelector<HTMLElement>('.t-contents-group')!;
-					const look = getComputedStyle(group);
-					const left = (one: Element) => Math.round(one.getBoundingClientRect().left);
-					const pages = [...level.querySelectorAll('a')];
-					const under = pages.map((one) => left(one) - left(group));
-					const pill = left(level.querySelector('a[aria-current="page"]')!) - left(group);
-					// The same level with no group: its pages stay where the name of a group starts
-					group.remove();
-					const alone = pages.map((one) => left(one) - left(level) - parseFloat(getComputedStyle(level).paddingLeft) - parseFloat(getComputedStyle(level).borderLeftWidth));
-					level.prepend(group);
-					return { font: [look.fontSize, look.lineHeight, look.fontWeight], pad: [look.paddingTop, look.paddingLeft, look.paddingBottom], under, pill, alone };
-				})
-			);
-			for (const [index, one] of seen.entries()) {
-				const where = ['page', 'sheet'][index];
-				expect(one.font, where).toEqual(['12px', '16px', '500']);
-				expect(one.pad, where).toEqual(['16px', '12px', '4px']);
-				expect(new Set(one.under), where).toEqual(new Set([12]));
-				expect(one.pill, where).toBe(12);
-				expect(new Set(one.alone), where).toEqual(new Set([0]));
-			}
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('keeps a long name of a section in one row, cut with an ellipsis, so each header keeps its place while the list scrolls', async () => {
+	it('wraps a long name of a group or of a section with its own page, never cut', async () => {
 		const page = await openFixture('ContentsFixture');
 		try {
 			const seen = await page.raw.evaluate(() => {
-				const long = 'A section with a name far too long for its column';
-				const [fold, own] = [...document.querySelectorAll<HTMLElement>('#page .t-contents-head')].slice(1);
-				fold.querySelector('span')!.firstChild!.textContent = `${long} `;
-				own.querySelector('a')!.firstChild!.textContent = `${long} `;
-				const name = (one: HTMLElement) => getComputedStyle(one).textOverflow;
-				return [Math.round(fold.getBoundingClientRect().height), Math.round(own.getBoundingClientRect().height), name(fold.querySelector('span')!), name(own.querySelector('a')!)];
+				const nav = document.getElementById('page')!;
+				return [nav.querySelector<HTMLElement>('button.t-contents-head > span')!, nav.querySelector<HTMLElement>('.t-contents-head > a')!].map((name) => {
+					name.textContent = 'A name far too long for the one row of its column';
+					const row = name.closest('.t-contents-head')!;
+					const arrow = row.querySelector('.t-contents-i')!.getBoundingClientRect();
+					return { rows: row.getBoundingClientRect().height, cut: name.scrollWidth > name.clientWidth, clear: name.getBoundingClientRect().right <= arrow.left, spills: nav.scrollWidth - nav.clientWidth };
+				});
 			});
-			expect(seen).toEqual([36, 36, 'ellipsis', 'ellipsis']);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('keeps the count of a section whose name is a link as far from the name as that of any other section, and cuts a long one with an ellipsis', async () => {
-		const page = await openFixture('ContentsFixture');
-		try {
-			const seen = await page.raw.evaluate(() =>
-				['page', 'sheet'].map((id) => {
-					// From where the name ends to where its count starts
-					const gap = (one: Element) => {
-						const range = document.createRange();
-						range.setStart(one.firstChild!, 0);
-						range.setEnd(one.firstChild!, one.firstChild!.textContent!.trimEnd().length);
-						return one.querySelector('i')!.getBoundingClientRect().left - range.getBoundingClientRect().right;
-					};
-					const link = document.querySelector(`#${id} .t-contents-head > a`)!;
-					// Both gaps after the same name: the last letter of a name moves where an engine says it ends
-					const other = document.querySelector(`#${id} .t-contents-head > span`)!;
-					other.firstChild!.textContent = link.firstChild!.textContent;
-					return { link: gap(link), other: gap(other), height: Math.round(link.getBoundingClientRect().height) };
-				})
-			);
-			for (const [index, one] of seen.entries()) {
-				const where = ['page', 'sheet'][index];
-				expect(one.other, where).toBeGreaterThan(2);
-				expect(one.link, where).toBeCloseTo(one.other, 1);
-				expect(one.height, where).toBe([36, 44][index]);
-			}
-			const name = page.raw.locator('#page .t-contents-head > a');
-			const cut = await name.evaluate((link) => {
-				link.firstChild!.textContent = 'A section with a name far too long for its column ';
-				const range = document.createRange();
-				range.selectNodeContents(link);
-				const own = link.getBoundingClientRect();
-				const nav = link.closest('nav')!;
-				return {
-					longer: range.getBoundingClientRect().width > link.clientWidth,
-					height: Math.round(own.height),
-					clear: own.right <= link.nextElementSibling!.getBoundingClientRect().left,
-					spills: nav.scrollWidth - nav.clientWidth
-				};
-			});
-			expect(cut).toEqual({ longer: true, height: 36, clear: true, spills: 0 });
-			// The ellipsis is drawn: the name does not look as it does when it is only clipped
-			const drawn = await name.screenshot();
-			await name.evaluate((link: HTMLElement) => (link.style.textOverflow = 'clip'));
-			expect(drawn.equals(await name.screenshot())).toBe(false);
+			expect(seen).toEqual([1, 2].map(() => ({ rows: 58, cut: false, clear: true, spills: 0 })));
 		} finally {
 			await page.close();
 		}
@@ -185,7 +149,7 @@ describe('a list of contents beside a page', () => {
 		}
 	});
 
-	it('marks the open page in a pill of the accent, veils a page under the pointer and pressed, and wraps a long name', async () => {
+	it('marks the open page in the accent, veils a page and a row under the pointer and pressed, all in a block of round corners, and wraps a long name', async () => {
 		const page = await openFixture('ContentsFixture');
 		try {
 			const seen = await page.raw.evaluate(() => {
@@ -201,6 +165,14 @@ describe('a list of contents beside a page', () => {
 				const long = document.querySelector<HTMLElement>('#page a[href="#long"]')!;
 				const look = getComputedStyle(current);
 				const back = () => getComputedStyle(other).backgroundColor;
+				const row = document.querySelector<HTMLElement>('#page button.t-contents-head')!;
+				const rowBack = () => getComputedStyle(row).backgroundColor;
+				const rows = [rowBack()];
+				for (const state of ['is-hover', 'is-active']) {
+					row.classList.add(state);
+					rows.push(rowBack());
+					row.classList.remove(state);
+				}
 				const rest = back();
 				other.classList.add('is-hover');
 				const hover = back();
@@ -214,17 +186,21 @@ describe('a list of contents beside a page', () => {
 					return color;
 				};
 				return {
-					current: [look.backgroundColor, look.color, look.borderTopLeftRadius],
+					current: [look.backgroundColor, look.color],
 					wanted: [getComputedStyle(Object.assign(document.getElementById('page')!.appendChild(document.createElement('i')), { style: 'background:var(--accent-tint)' })).backgroundColor, tone('var(--accent)')],
 					rest,
+					rows,
+					corners: [current, other, row, document.querySelector('#page .t-contents-fold')!].map((one) => getComputedStyle(one).borderRadius),
+					round: getComputedStyle(document.getElementById('page')!).getPropertyValue('--radius-photo').trim(),
 					hover,
 					pressed,
 					veils: [veil(6), veil(12)],
 					long: [Math.round(long.getBoundingClientRect().height), getComputedStyle(long).whiteSpace, getComputedStyle(long).textOverflow]
 				};
 			});
-			expect(seen.current.slice(0, 2)).toEqual(seen.wanted);
-			expect(parseFloat(seen.current[2])).toBeGreaterThanOrEqual(999);
+			expect(seen.current).toEqual(seen.wanted);
+			expect(new Set(seen.corners)).toEqual(new Set([seen.round]));
+			expect(seen.rows).toEqual(['rgba(0, 0, 0, 0)', ...seen.veils]);
 			expect(seen.rest).toBe('rgba(0, 0, 0, 0)');
 			expect([seen.hover, seen.pressed]).toEqual(seen.veils);
 			expect(seen.long[0]).toBeGreaterThanOrEqual(36 + 22 - 1);

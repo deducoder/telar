@@ -195,10 +195,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: enviaba el valor con el que cargó la página.
   - Después: viaja tal como se escribió, una sola vez. Con JavaScript todo sigue igual, en un campo oculto.
   - Revisa: que tu servidor revise las mayúsculas y los caracteres del código, y el rango del número. Si una prueba tuya lee el HTML del servidor, el nombre va en el campo que se ve.
-- `Contents`: el nombre de una sección que es un enlace ya no sale pegado a su conteo (`t-contents-head`).
-  - Antes: se leía «Instalar2», y un nombre largo se cortaba sin «…».
-  - Después: el conteo va separado del nombre como en las demás secciones, y el nombre largo termina en «…».
-  - Revisa: nada.
+- `Contents`: cada grupo con nombre se abre y se cierra, bajo el nombre fijo de su sección, y todos se ven de un vistazo.
+  - Antes: se plegaba la sección completa; al abrirla se veían todas sus páginas, con el nombre de cada grupo como un título chico, el número de páginas junto al de la sección y los encabezados pegados a la vista al desplazar. Si la página abierta no estaba en ninguna, se abría la primera sección.
+  - Después: el nombre de la sección (`t-contents-group`) queda fijo, separado por una línea, y cada grupo es una fila con flecha (`t-contents-head`), a la derecha cerrada y hacia abajo abierta. Solo está abierto el de la página abierta, o ninguno si no está en uno. Ya no hay número de páginas ni encabezados pegados, un nombre largo pasa a dos líneas y la página abierta va en un bloque de esquinas redondas en lugar de una píldora. Una sección cuyos grupos no tienen `label` se sigue plegando ella misma.
+  - Revisa: nada, si usas `Contents`; recibe los mismos datos. Si escribes `t-contents` a mano, pon cada sección en un `div` con `role="group"`, su nombre en `t-contents-group` y cada grupo en su propio `t-contents-head` con su `t-contents-level`, y quita el número en `<i>` y las variables `--i` y `--n`.
 - `Contents`: la flecha de una sección cuyo nombre es un enlace queda en línea con las demás (`t-contents-head`, `t-contents-fold`).
   - Antes: quedaba más adentro que las otras: 6 junto a la página y 10 en una hoja.
   - Después: su botón queda al borde de la lista y todas las flechas van en línea. En una hoja, las flechas de las secciones sin enlace se mueven 4 a la izquierda.

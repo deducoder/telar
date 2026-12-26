@@ -42,12 +42,12 @@ export const docs: Docs = {
 				{ type: 'text', text: "La lista de contenido de un sitio de documentación, ayuda o legales largos, junto a la página: <code>Contents</code> con la pieza <code>t-contents</code>." },
 				{ type: 'rules', items: [
 					"<b>No compite con la lectura.</b> No lleva caja, para no competir con lo que se lee.",
-					"<b>Los encabezados siguen a la vista.</b> Cada sección pliega sus páginas, que cuelgan de una línea guía bajo la etiqueta de su familia, y sus encabezados siguen a la vista mientras la lista se desplaza.",
-					"<b>La página abierta se marca.</b> La página abierta va en una píldora del acento y su sección está abierta.",
+					"<b>Todos los grupos de un vistazo.</b> El nombre de una sección queda fijo y cada uno de sus grupos es una fila que se abre y se cierra. Una sección cuyos grupos no tienen nombre se pliega ella misma.",
+					"<b>La página abierta se marca.</b> La página abierta va en un bloque del acento y solo su grupo está abierto.",
 					"<b>El nombre lleva, la flecha pliega.</b> Una sección con su propia página lleva a ella con su nombre y se pliega con su flecha.",
 					"<b>No es para una app.</b> No es la navegación de una app: para eso está la navegación lateral de Desktop."
 				] },
-				{ type: 'demo', id: "contents", piece: "Contents", caption: "Desplaza la lista, pliega una sección o abre Instalar con su flecha." },
+				{ type: 'demo', id: "contents", piece: "Contents", caption: "Abre un grupo de Guías, pliega Referencia o abre Instalar con su flecha." },
 			]
 		},
 		{
