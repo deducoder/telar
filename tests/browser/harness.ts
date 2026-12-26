@@ -415,6 +415,19 @@ function fakeCamera(): void {
 	MediaDevices.prototype.getUserMedia = async () => canvas.captureStream(20);
 }
 
+/**
+ * A window that changes size tells its page a moment later, more so in WebKit and on a slow machine: `setViewportSize` comes back once
+ * the page has the new size and has drawn with it. A phone of WebKit keeps the old width until its second change, so the wait ends by itself.
+ */
+function resizeWhole(page: Page): void {
+	const resize = page.setViewportSize.bind(page);
+	page.setViewportSize = async (size) => {
+		await resize(size);
+		await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, size, { timeout: 1000 }).catch(() => {});
+		await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+	};
+}
+
 async function openPage(query: Record<string, string>, options: OpenOptions): Promise<FixturePage> {
 	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', askTheme = true, touch = false, reducedMotion = false, props = {}, busy = 0 } = options;
 	const vite = await startServer();
@@ -444,6 +457,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	// The families load when the page first draws their text
 	const fixture = new FixturePage(page, context, touch, engine);
 	await fixture.fontsDrawn();
+	resizeWhole(page);
 	return fixture;
 }
 

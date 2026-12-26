@@ -103,7 +103,8 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 					// A band of the page behind the text would hide it
 					expect(await page.raw.locator(`#${id}`).evaluate((el) => getComputedStyle(el.querySelector('mark') ?? el).color), id).toBe(onText);
 				}
-				for (const id of ['pill-on', 'nav-on']) expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.75);
+				// All but the letters, which take more or less of it with each font
+				for (const id of ['pill-on', 'nav-on']) expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.65);
 			});
 
 			it('keeps the highlight of a switch and of a pill under the pointer', async () => {
@@ -123,8 +124,16 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 
 			it('draws what is off with the gray of the system', async () => {
 				for (const id of ['switch-off-disabled', 'switch-on-disabled', 'check-on-disabled', 'radio-on-disabled', 'pill-disabled']) expect((await seen(page, id)).share(gray), id).toBeGreaterThan(0.03);
-				// Only the thin strokes of a text
-				for (const id of ['line-off', 'dl-row-off']) expect((await seen(page, id)).share(gray), id).toBeGreaterThan(0.001);
+				// Only a text: how much of its thin strokes is the whole color depends on the font
+				const off = await system(page, 'GrayText');
+				for (const id of ['line-off', 'dl-row-off'])
+					expect(
+						await page.raw.locator(`#${id} span`).evaluate((el, id) => {
+							let seen = 1;
+							for (let one: Element | null = el; one; one = one.parentElement) seen *= Number(getComputedStyle(one).opacity);
+							return [id, getComputedStyle(el).color, seen];
+						}, id)
+					).toEqual([id, off, 1]);
 			});
 
 			it('shows where the focus is', async () => {

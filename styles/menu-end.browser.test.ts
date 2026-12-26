@@ -42,12 +42,19 @@ async function frames(page: Page) {
 			const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 			const seen: Frame[] = [];
 			const held = async (phase: string, act: () => void, times: number[]) => {
-				act();
-				let moving: Animation[] = [];
-				while (!moving.length) {
-					await frame();
-					moving = wrap.getAnimations();
-				}
+				// Taken as they are born, when the menu changes: on a slow machine they can end before its next frame
+				const before = new Set(wrap.getAnimations());
+				const moving = await new Promise<Animation[]>((born) => {
+					const look = () => {
+						const now = wrap.getAnimations().filter((one) => !before.has(one));
+						if (!now.length) return;
+						changes.disconnect();
+						born(now);
+					};
+					const changes = new MutationObserver(look);
+					changes.observe(wrap, { attributes: true });
+					act();
+				});
 				moving.forEach((one) => one.pause());
 				for (const time of times) {
 					moving.forEach((one) => (one.currentTime = time));

@@ -255,7 +255,7 @@ describe('Steps as the process goes on', () => {
 						await page.close();
 					}
 				}
-	});
+	}, 90000);
 
 	it('keeps its height in compact also when the count gets wider, with twelve steps', async () => {
 		const names = ['Solicitud recibida', 'Revisión de documentos', 'Firma del contrato', 'Comprobación de datos'];

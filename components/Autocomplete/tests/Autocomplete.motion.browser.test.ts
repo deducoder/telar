@@ -98,7 +98,10 @@ function drawn({ seen, corner }: Seen) {
 	for (const { line } of seen) for (const one of line) expect(one).toBeCloseTo(1, 1);
 }
 
-/** Types one more text and reads, frame by frame, how much of the list is seen, where its two edges are and what is animated. */
+/**
+ * Types one more text and reads, step by step, how much of the list is seen, where its two edges are and what is animated. The test moves
+ * the clock, a sixtieth of a second each step: a slow machine draws too few frames to read them as they come. What has not ended stays where it is.
+ */
 const record = (page: FixturePage, text: string, frames = 30) =>
 	page.raw.evaluate(
 		async ({ text, frames }) => {
@@ -114,8 +117,15 @@ const record = (page: FixturePage, text: string, frames = 30) =>
 				const { top, bottom } = one.getBoundingClientRect();
 				return { top: top + Number(cut?.[1] ?? 0), bottom: bottom - Number(cut?.[2] ?? cut?.[1] ?? 0), round: cut ? Number(cut[3] ?? 0) : undefined };
 			};
-			const moving = await Promise.resolve().then(() => panel.getAnimations({ subtree: true }).concat(shadow.getAnimations()).map((one) => ({ duration: one.effect!.getTiming().duration, easing: one.effect!.getTiming().easing, properties: Object.keys((one.effect as KeyframeEffect).getKeyframes()[0]).filter((name) => !['offset', 'computedOffset', 'easing', 'composite'].includes(name)) })));
+			const all = await Promise.resolve().then(() => panel.getAnimations({ subtree: true }).concat(shadow.getAnimations()));
+			for (const one of all) one.pause();
+			const moving = all.map((one) => ({ duration: one.effect!.getTiming().duration, easing: one.effect!.getTiming().easing, properties: Object.keys((one.effect as KeyframeEffect).getKeyframes()[0]).filter((name) => !['offset', 'computedOffset', 'easing', 'composite'].includes(name)) }));
 			for (let at = 0; at < frames; at++) {
+				for (const one of all) {
+					if (one.playState !== 'paused') continue;
+					if ((at * 1000) / 60 >= Number(one.effect!.getComputedTiming().endTime)) one.finish();
+					else one.currentTime = (at * 1000) / 60;
+				}
 				const [edge, inner] = [inset(panel), inset(fill)];
 				const { top, bottom } = shadow.getBoundingClientRect();
 				const going = [...panel.getAnimations({ subtree: true }), ...shadow.getAnimations()].map((one) => one.effect!.getComputedTiming().progress);
