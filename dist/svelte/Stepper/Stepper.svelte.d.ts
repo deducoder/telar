@@ -28,7 +28,7 @@ interface Props {
     /** What the product found when it checked. It goes when the number changes. */
     success?: string;
     onremove?: () => void;
-    /** Sends the value in a form without script, through a hidden input. */
+    /** Sends the number in its form: through a hidden input or, in a field without script, as it was typed. */
     name?: string;
 }
 declare const Stepper: import("svelte").Component<Props, {}, "value">;

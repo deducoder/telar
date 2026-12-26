@@ -21,7 +21,7 @@
 		/** The id of a text of the product that is read after its name, besides its help. */
 		describedby?: string;
 		oncomplete?: (value: string) => void;
-		/** Sends the value in a form without script, through a hidden input. */
+		/** Sends the code in its form: through a hidden input or, without script, as it was typed. */
 		name?: string;
 	}
 
@@ -44,6 +44,11 @@
 	const uid = $props.id();
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	let focused = $state(false);
+	/** Without script nothing carries what is typed to the hidden input, so until it runs the name is of the input itself. */
+	let scripted = $state(false);
+	$effect(() => {
+		scripted = true;
+	});
 
 	const clean = (text: string) =>
 		[...text.toUpperCase()].filter((c) => accept.test(c)).slice(0, length).join('');
@@ -66,6 +71,7 @@
 		<div class={['t-code-input', answer === 'error' && 'is-error', answer === 'success' && 'is-ok']} style={length === 4 ? undefined : `--n:${length}`}>
 			<input
 				id={uid}
+				name={scripted ? undefined : name}
 				{value}
 				maxlength={length}
 				aria-invalid={error ? 'true' : undefined}
@@ -78,7 +84,7 @@
 				onblur={() => (focused = false)}
 				{oninput}
 			/>
-			{#if name}<input type="hidden" {name} {value} />{/if}
+			{#if name && scripted}<input type="hidden" {name} {value} />{/if}
 			{#each { length } as _, i (i)}
 				<span class:is-on={focused && i === next} aria-hidden="true"
 					>{value[i] ?? ''}{#if focused && i === next && value.length < length}<i></i>{/if}</span

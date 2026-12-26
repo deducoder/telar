@@ -57,7 +57,7 @@ En el máximo el más se apaga y, si el producto da `maxText`, una región `aria
 | `error` | `string` | | lo que está mal, dicho por el producto; sale de inmediato |
 | `checking` | `string` | | lo que dice mientras el producto revisa el número; el producto lo quita al terminar |
 | `success` | `string` | | lo que el producto comprobó; se quita al cambiar el número |
-| `name` | `string` | | el nombre con que su formulario envía el número, en un campo oculto; sin JavaScript va el número con el que llegó |
+| `name` | `string` | | el nombre con que su formulario envía el número, en un campo oculto; sin JavaScript, el de `variant="field"` va como se escribió, así que el servidor revisa su rango, y en los demás va el número con el que llegó, porque sus botones necesitan JavaScript |
 
 ## Events
 
@@ -75,5 +75,6 @@ En el máximo el más se apaga y, si el producto da `maxText`, una región `aria
 
 | File | Description |
 |---|---|
+| `tests/StepperForm.browser.test.ts` | dentro de un formulario, el número viaja una sola vez, también en un `RangeField`: sin JavaScript como se escribió en el campo, y con él solo si está en el rango |
 | `tests/Stepper.svelte.test.ts` | las variantes, los límites (con y sin acción de quitar), los pasos, su nombre, su ayuda y sus respuestas como en `Field`, y el envío sin script (jsdom) |
 | `tests/Stepper.browser.test.ts` | la variante chica que empieza en 0 dentro de un renglón, el envío con Enter, y dónde van su nombre y su respuesta |

@@ -19,7 +19,7 @@ interface Props {
     /** The id of a text of the product that is read after its name, besides its help. */
     describedby?: string;
     oncomplete?: (value: string) => void;
-    /** Sends the value in a form without script, through a hidden input. */
+    /** Sends the code in its form: through a hidden input or, without script, as it was typed. */
     name?: string;
 }
 declare const CodeInput: import("svelte").Component<Props, {}, "value">;
