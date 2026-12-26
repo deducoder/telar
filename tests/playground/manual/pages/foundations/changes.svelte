@@ -7,6 +7,7 @@
 	import ChangeLine from '../../ChangeLine.svelte';
 	import ChangeLists from '../../ChangeLists.svelte';
 	import { parseChangelog } from '../../changelog';
+	import ReleaseDate from '../../ReleaseDate.svelte';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
 
 	// The page is CHANGELOG.md as it is when the manual is built: nothing here is written by hand
@@ -23,6 +24,7 @@
 		{#each versions as version, at (at)}
 			<section>
 				<h2>{version.title}</h2>
+				<ReleaseDate version={version.title} />
 				<ChangeLists lists={version.lists} />
 			</section>
 		{/each}

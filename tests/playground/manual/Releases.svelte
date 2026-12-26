@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { slug } from './contents';
-	import { releases } from './releases';
+	import ReleaseDate from './ReleaseDate.svelte';
+	import { dates, releases } from './releases';
 	import { address } from './routes';
 
 	/** The last versions in a line of time: when each one came out and what it brings. Its title opens it in Changes, which has every detail. */
 	const changes = address('foundations/changes');
 	// The version in development has the section `Unreleased` in the changelog
-	const section = (version: string, date?: string) => `${changes}#${slug(date ? `v${version}` : 'Unreleased')}`;
-	const written = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+	const section = (title: string) => `${changes}#${slug(dates[title] ? title : 'Unreleased')}`;
 </script>
 
 <div class="releases">
 	<ol data-releases>
-		{#each releases as { version, date, title, summary } (version)}
+		{#each releases as { version, title, summary } (version)}
 			<li>
-				{#if date}<time class="small" data-when datetime={date}>{written.format(new Date(date))}</time>{:else}<span class="small" data-when>Por publicar</span>{/if}
+				<ReleaseDate version="v{version}" />
 				<div>
-					<span class="small" data-version>v{version}</span>
-					<a class="t-link t-link--inline" href={section(version, date)}>{title}</a>
+					<span data-version>v{version}</span>
+					<a class="t-link t-link--inline" href={section(`v${version}`)}>{title}</a>
 					<p>{summary}</p>
 				</div>
 			</li>
@@ -70,7 +70,7 @@
 	li > div {
 		padding-left: 24px;
 	}
-	.small {
+	[data-version] {
 		display: block;
 		font: 400 13px/20px var(--font-text);
 		color: var(--text-muted);

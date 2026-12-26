@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
-import { releases } from './manual/releases';
+import { dates, releases } from './manual/releases';
 
 afterAll(closeHarness);
 
@@ -16,8 +16,8 @@ describe('what is new, at the end of the Start page', () => {
 			expect(await page.raw.locator('main h2').last().textContent()).toBe('What’s new');
 			const shown = await list.locator('li').evaluateAll((items) => items.map((item) => ['[data-when]', '[data-version]', 'a', 'p'].map((part) => item.querySelector(part)!.textContent)));
 			const when = (date?: string) => (date ? `${Number(date.slice(8))} ${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}` : 'Por publicar');
-			expect(shown).toEqual(releases.map((one) => [when(one.date), `v${one.version}`, one.title, one.summary]));
-			expect(await list.locator('time').evaluateAll((times) => times.map((time) => time.getAttribute('datetime')))).toEqual(releases.flatMap((one) => one.date ?? []));
+			expect(shown).toEqual(releases.map((one) => [when(dates[`v${one.version}`]), `v${one.version}`, one.title, one.summary]));
+			expect(await list.locator('time').evaluateAll((times) => times.map((time) => time.getAttribute('datetime')))).toEqual(releases.flatMap((one) => dates[`v${one.version}`] ?? []));
 		} finally {
 			await page.close();
 		}
@@ -33,8 +33,8 @@ describe('what is new, at the end of the Start page', () => {
 				await list.locator('a').nth(at).click();
 				const [, id] = link.split('#');
 				await page.raw.locator(`h2[id="${id}"]`).waitFor();
-				const { date, version } = releases[at];
-				expect(await page.raw.locator(`h2[id="${id}"]`).textContent()).toBe(date ? `v${version}` : 'Unreleased');
+				const version = `v${releases[at].version}`;
+				expect(await page.raw.locator(`h2[id="${id}"]`).textContent()).toBe(dates[version] ? version : 'Unreleased');
 				await expect.poll(() => page.raw.locator(`h2[id="${id}"]`).evaluate((one) => one.getBoundingClientRect().top)).toBeLessThan(DESKTOP.height / 2);
 				await page.raw.goBack();
 				await list.waitFor();

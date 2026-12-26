@@ -25,29 +25,29 @@
 {/each}
 
 <style>
-	/* Only the arrangement of Telar tokens: each change on its own tile, with what is told of it under it */
+	/* Only the arrangement of Telar tokens: each change with its dot, and what is told of it under it */
 	h4 {
 		margin: 24px 0 8px;
 		font: 400 19px/26px var(--font-title);
 	}
 	.items {
 		display: grid;
-		gap: 8px;
+		gap: 12px;
+		max-width: 720px;
 		margin: 0;
-		padding: 0;
-		list-style: none;
+		padding: 0 0 0 20px;
+		list-style: disc;
 	}
 	.items > li {
 		min-width: 0;
-		max-width: 720px;
-		padding: 12px 16px;
-		border-radius: var(--radius-card);
-		background: var(--surface-alt);
+	}
+	.items > li::marker {
+		color: var(--text-muted);
 	}
 	.details {
 		display: grid;
 		gap: 4px;
-		margin: 8px 0 0;
+		margin: 4px 0 0;
 		padding: 0;
 		list-style: none;
 		color: var(--text-muted);
