@@ -17,13 +17,13 @@ describe('the page of Steps in the manual', () => {
 					await expect.poll(tones, `${layout} ${when}`).toEqual(wanted);
 					heights.push((await demo.locator(layout === 'compact' ? '.t-steps-box' : '.t-steps').boundingBox())!.height);
 				};
-				await at(['info', 'info', 'muted', 'muted'], 'at first');
+				await at(['muted', 'info', 'muted', 'muted'], 'at first');
 				for (const [button, tone] of [['Error', 'danger'], ['Aviso', 'warning'], ['Pausa', 'muted']]) {
 					await press(button);
 					await at(['muted', tone, 'muted', 'muted'], button);
 				}
 				await press('Resolver');
-				await at(['info', 'info', 'muted', 'muted'], 'solved');
+				await at(['muted', 'info', 'muted', 'muted'], 'solved');
 				for (let step = 0; step < 3; step++) await press('Siguiente paso');
 				await at(['success', 'success', 'success', 'success'], 'at the end');
 				await press('Empezar de nuevo');

@@ -13,8 +13,6 @@ interface Props {
     label?: string;
     /** The words of each status, as they are read after the name of the step. */
     statusLabels?: Partial<Record<Status, string>>;
-    /** The detail of the steps that are left, while another one stops the process. */
-    heldLabel?: string;
     /** In compact, which step it is at and how many there are. */
     countLabel?: (step: number, total: number) => string;
 }
