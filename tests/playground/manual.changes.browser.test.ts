@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { dates } from './manual/releases';
 
 afterAll(closeHarness);
 
@@ -39,6 +40,20 @@ describe('the page Changes of the manual', () => {
 				expect(missing).toEqual([]);
 				expect(await content.locator('li').count()).toBe(log.split('\n').filter((line) => /^\s*- /.test(line)).length);
 				expect(await content.locator('h2').allTextContents()).toEqual([...log.matchAll(/^## (.+)$/gm)].map((found) => found[1]));
+				// Under the number of each version, the day it was released, or that it is not yet
+				expect(await content.locator('h2 + [data-when]').evaluateAll((all) => all.map((one) => one.getAttribute('datetime') ?? one.textContent))).toEqual(
+					[...log.matchAll(/^## (.+)$/gm)].map(([, title]) => dates[title] ?? 'Por publicar')
+				);
+				// Each change is a line of a list with its dot, with no box, and what is told of it goes under it, muted
+				const lists = await content.evaluate((root) => {
+					const muted = getComputedStyle(root.querySelector('[data-when]')!).color;
+					return [...root.querySelectorAll('h4 + ul > li')].map((item) => {
+						const { listStyleType, backgroundColor, paddingLeft } = getComputedStyle(item);
+						const told = item.querySelector('ul');
+						return [listStyleType, backgroundColor, paddingLeft, !told || getComputedStyle(told).color === muted].join(' ');
+					});
+				});
+				expect([...new Set(lists)]).toEqual(['disc rgba(0, 0, 0, 0) 0px true']);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 			} finally {
 				await page.close();
