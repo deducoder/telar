@@ -18,6 +18,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. `closeLabel` es el nombre de esa X.
   - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir un `Choice` a 600 de ancho o más.
+- `OnThisPage` con `compact`: desde 600 de ancho abre la lista en un diálogo.
+  - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
+  - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
+  - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
 
 ### Breaking
 

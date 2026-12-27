@@ -55,7 +55,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Rail and row",
 			blocks: [
-				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas. Con <code>compact</code> es una fila que dice la sección y abre la lista en una hoja." },
+				{ type: 'text', text: "Sin <code>progress</code> es el riel de las pantallas anchas. Con <code>compact</code> es una fila que dice la sección y abre la lista: en una hoja en un teléfono y en un diálogo en una tableta o una computadora." },
 				{ type: 'rules', items: [
 					"<b>El riel, a la derecha.</b> Este manual lo muestra desde 1024, con la barra de <code>progress</code> en la columna de la página."
 				] },
@@ -69,7 +69,7 @@ export const docs: Docs = {
 		"<b>Las pastillas se pegan solas.</b> Las pastillas sí se quedan arriba solas, en <code>top: 0</code>: el producto pone la fila en el flujo de la página, no dentro de otra caja, y las secciones después de ella.",
 		"<b>El título queda a la vista.</b> Al elegir una pastilla, el título de su sección queda justo debajo de la fila sin que el producto haga nada: lo que sigue a la fila ya lleva su <code>scroll-margin-top</code> de 56.",
 		"<b>Con barra superior, ajústala.</b> Solo si tiene una barra superior, el producto ajusta <code>top</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume lo que queda encima.",
-		"<b>Al cerrar, regresa el foco.</b> La hoja de la fila se cierra al elegir una sección, con su botón de cerrar o con Escape, y el foco vuelve a la fila.",
+		"<b>Al cerrar, regresa el foco.</b> La lista de la fila se cierra al elegir una sección, con su botón de cerrar o con Escape, y el foco vuelve a la fila.",
 		"<b>Un nombre largo pasa a dos líneas.</b> No se corta.",
 		"<b>Sin secciones, no hay barra.</b> Con una sola sección queda solo su nombre; sin secciones, la barra no se dibuja.",
 		"<b>Una forma por pantalla.</b> La barra puede ir junto al riel, que es donde se eligen las secciones; fuera de eso, una variante por pantalla: riel, fila, barra o pastillas, nunca dos a la vez.",

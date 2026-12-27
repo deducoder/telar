@@ -4,7 +4,6 @@ import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Choice from '../../Choice/Choice.svelte';
 import MultiChoice from '../../MultiChoice/MultiChoice.svelte';
 import OneChoice from '../../OneChoice/OneChoice.svelte';
-import OnThisPage from '../../OnThisPage/OnThisPage.svelte';
 import SidePanel from '../../SidePanel/SidePanel.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import Sheet from '../Sheet.svelte';
@@ -117,8 +116,7 @@ describe('the centered form of Sheet, which leaves in v0.16.0', () => {
 	const options = Array.from({ length: 8 }, (_, at) => ({ value: `${at}`, label: `Option ${at}` }));
 	it.each([
 		['OneChoice', OneChoice, { label: 'Fruit', options, value: null }],
-		['MultiChoice', MultiChoice, { label: 'Fruit', options, value: [], summary: () => 'None', count: () => '0' }],
-		['OnThisPage', OnThisPage, { label: 'On this page', closeLabel: 'Close', compact: true, sections: [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }] }]
+		['MultiChoice', MultiChoice, { label: 'Fruit', options, value: [], summary: () => 'None', count: () => '0' }]
 	])('says nothing to a product whose %s opens a sheet of Telar', (_, piece, props) => {
 		window_(1440);
 		draw(props, piece);

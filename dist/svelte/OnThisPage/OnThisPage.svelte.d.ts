@@ -9,11 +9,11 @@ import '../shared/hold.js';
 import { type Breadcrumb } from '../Breadcrumbs/Breadcrumbs.svelte';
 interface Props {
     sections: PageSection[];
-    /** "En esta página": the heading of the rail, the name of the nav, the line of the row and the title of the sheet. */
+    /** "En esta página": the heading of the rail, the name of the nav, the line of the row and the title of the sheet or the dialog. */
     label: string;
-    /** The name of the close button of the sheet. */
+    /** The name of the close button of the sheet or the dialog. */
     closeLabel: string;
-    /** A phone: a row that says where you are and opens the list in a sheet, instead of the rail. */
+    /** A phone: a row that says where you are and opens the list, in a sheet or, from 600, in a dialog, instead of the rail. */
     compact?: boolean;
     /** A bar that says the section on screen, which one it is of all of them and how far the person is. It opens nothing: beside it, the rail or the row are where a section is chosen. */
     progress?: boolean;

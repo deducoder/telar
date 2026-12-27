@@ -159,7 +159,7 @@ No son API pública.
 | `internalHeadEnd` | `SidePanel`: el botón de modo de vista, a la derecha de la cabecera de su hoja en tableta |
 | `internalHeadStatus` | `SidePanel`: el estado del detalle, primero en la línea bajo el título |
 | `internalDetail` | `SidePanel`: una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de `subtitle` ni de la forma centrada |
-| `internalHead` | `OneChoice`, `MultiChoice`, `Upload` y `OnThisPage`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
+| `internalHead` | `OneChoice`, `MultiChoice` y `Upload`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
 
 ## Internal pieces
 

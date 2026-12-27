@@ -1,6 +1,6 @@
 # OnThisPage
 
-Índice de las secciones de la página que marca la actual: como riel, como fila que abre una hoja, como barra con avance o como fila de pastillas que se queda arriba.
+Índice de las secciones de la página que marca la actual: como riel, como fila que abre la lista, como barra con avance o como fila de pastillas que se queda arriba.
 
 ## Import
 
@@ -44,7 +44,7 @@ Es la forma por omisión, para las pantallas anchas: `nav.t-toc` con su encabeza
 
 Con `compact` (un teléfono; el ancho en que se compacta lo decide quien lo usa) es una fila `t-tocrow` de 56 con el icono de lista, "En esta página" y debajo, en el texto fuerte, la sección actual.
 
-Al tocarla abre una `Sheet` con la lista (`t-toc t-toc--sheet`, la actual marcada), y tocar una sección cierra la hoja y, cuando el foco ya volvió a la fila, lleva a ella.
+Al tocarla abre la lista en una `Sheet` o, desde 600 de ancho, en un `Dialog` (`t-toc t-toc--sheet`), con la actual marcada; tocar una sección la cierra y, cuando el foco ya volvió a la fila, lleva a ella.
 
 La fila no se queda fija por sí sola: para que diga la sección mientras la persona baja, el producto la pega bajo su barra (`position: sticky`).
 
@@ -85,9 +85,9 @@ En todas las formas, las secciones pueden estar en un contenedor con desplazamie
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `sections` | `PageSection[]` | obligatorio | la lista de `{ id, title, sub? }`: el `id` del encabezado de la sección en la página, su título y `sub` para una sección dentro de otra, que va con sangría |
-| `label` | `string` | obligatorio | "En esta página": el encabezado de la lista, el nombre del `nav`, la línea de la fila y el título de la hoja |
-| `closeLabel` | `string` | obligatorio | el nombre del botón de cerrar de la hoja |
-| `compact` | `boolean` | `false` | la fila de un teléfono, que dice la sección actual y abre la lista en una hoja |
+| `label` | `string` | obligatorio | "En esta página": el encabezado de la lista, el nombre del `nav`, la línea de la fila y el título de la hoja o del diálogo |
+| `closeLabel` | `string` | obligatorio | el nombre del botón de cerrar de la hoja o del diálogo |
+| `compact` | `boolean` | `false` | la fila de un teléfono, que dice la sección actual y abre la lista en una hoja o, desde 600 de ancho, en un diálogo |
 | `progress` | `boolean` | `false` | la barra con avance, que dice la sección en pantalla y su posición; gana a `compact` |
 | `breadcrumbs` | `{ label: string; href: string }[]` | | todos los niveles hasta esta página, que es el último, como en `Breadcrumbs`: la barra los dice antes de la posición cuando el título se fue, desde 1024 con `Breadcrumbs`, un enlace a cada nivel de arriba, y en un teléfono con los mismos nombres como texto |
 | `breadcrumbsLabel` | `string` | | el nombre de esa ruta para un lector de pantalla; obligatorio con `breadcrumbs` |
@@ -110,7 +110,8 @@ Las migas de la página en un solo texto. Mientras tanto se ve igual y avisa una
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: avisa en desarrollo, una vez, que `where` se quita y que a `breadcrumbs` le falta `breadcrumbsLabel`
 - `Breadcrumbs`: la ruta de la página en la barra con avance
-- `Sheet`: la lista en la forma compacta
+- `Sheet`: la lista de la forma compacta en un teléfono
+- `Dialog`: la lista de la forma compacta desde 600 de ancho
 - `Layer`: si hay una capa abierta, que fija la página y mientras tanto no se mide
 - `on-this-page`: decide cuál es la sección a la vista
 
@@ -121,4 +122,4 @@ Las migas de la página en un solo texto. Mientras tanto se ve igual y avisa una
 | `tests/OnThisPage.svelte.test.ts` | las cuatro formas, su teclado, qué toma como página y que no la mide mientras hay una capa abierta (jsdom) |
 | `tests/OnThisPage.server.test.ts` | las pastillas sin JavaScript: ninguna marcada y cada una con su enlace |
 | `tests/on-this-page.test.ts` | cuál es la sección a la vista |
-| `tests/OnThisPage.browser.test.ts` | su comportamiento en teléfono, escritorio y cajas con scroll propio |
+| `tests/OnThisPage.browser.test.ts` | su comportamiento en teléfono, escritorio y cajas con scroll propio, y dónde abre su lista la fila en cada ancho |

@@ -51,6 +51,14 @@ afterEach(() => {
 	history.replaceState(null, '', '/');
 });
 
+describe('OnThisPage where the browser has no matchMedia, as in jsdom', () => {
+	it('is drawn as a rail, which opens nothing', () => {
+		window.matchMedia = undefined as unknown as typeof window.matchMedia;
+		show();
+		expect(links()).toHaveLength(3);
+	});
+});
+
 describe('OnThisPage as a rail', () => {
 	it('draws a nav named by the label with its heading, a link to each heading and the sub-sections apart', () => {
 		show();
