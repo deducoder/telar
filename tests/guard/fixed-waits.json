@@ -179,9 +179,6 @@
 	"components/Scanner/tests/ScannerCamera.browser.test.ts": [
 		"await page.raw.waitForTimeout(500);"
 	],
-	"components/SecondLanguageList/tests/SecondLanguageListForm.browser.test.ts": [
-		"await page.waitForTimeout(200);"
-	],
 	"components/Sheet/tests/Sheet.action.browser.test.ts": [
 		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(100);",

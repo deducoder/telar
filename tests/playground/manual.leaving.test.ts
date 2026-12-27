@@ -19,7 +19,6 @@ describe('the manual says what leaves in v0.16.0', () => {
 			['code-display', 'code-display-in-a-box', "La tarjeta de recompensa (<code>CodeDisplay</code> con <code>title</code>) se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['code-display', 'without-a-code', "<code>StampCard</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['code-display', 'wallet-button', "<code>WalletButton</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
-			['inputs', 'editable-list', "<code>SecondLanguageList</code> se quita en la v0.16.0: usa <code>Field</code>, que tiene su página. Mientras tanto funciona igual."],
 			['lists', 'row', "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual."],
 			['lists', 'fields-and-cards', "<code>t-card--compact</code> se quita en la v0.16.0: usa <code>Card</code>, que tiene su página. Mientras tanto se ve igual."],
 			['lists', 'removed-place', "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual."],

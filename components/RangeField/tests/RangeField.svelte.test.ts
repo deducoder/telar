@@ -208,7 +208,7 @@ describe('RangeField in a form', () => {
 	it('sends the start and the end with their names in the form that holds it', async () => {
 		const form = document.createElement('form');
 		document.body.append(form);
-		cmp = mount(RangeField, { target: form, props: { startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: '09:00', end: '11:00', startName: 'desde', endName: 'hasta' } });
+		cmp = mount(RangeField, { target: form, props: { type: 'time', startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: '09:00', end: '11:00', startName: 'desde', endName: 'hasta' } });
 		const data = new FormData(form);
 		expect([data.get('desde'), data.get('hasta')]).toEqual(['09:00', '11:00']);
 	});
@@ -267,6 +267,14 @@ describe('RangeField with its name', () => {
 		flushSync();
 		expect(described()).toEqual(['The end must come after the start', 'The end must come after the start']);
 		expect(document.querySelectorAll('.t-help')).toHaveLength(1);
+	});
+
+	it('warns of nothing with its name and its type', () => {
+		forgetDeprecations();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		render({ type: 'money', start: 1, end: 2, label: 'Precio' });
+		expect(warn).not.toHaveBeenCalled();
+		warn.mockRestore();
 	});
 
 	it('takes the name that the product draws', () => {

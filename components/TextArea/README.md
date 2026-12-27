@@ -34,18 +34,9 @@ Al volver a escribir, el producto revisa de nuevo: para dar otra vez el éxito c
 | `success` | `string` | | lo que el producto comprobó; se quita al volver a escribir |
 | `submitted` | `boolean` | | con él sale el error; el producto lo activa al enviar |
 
-## Deprecated
-
-El mensaje de `invalid` sale de inmediato, con el borde de error, sin esperar a que la persona salga del campo. Mientras tanto se ve igual y avisa una vez en desarrollo.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `invalid` | `error`, que sale al salir del campo o al enviar su formulario; con `submitted`, de inmediato | v0.16.0 |
-
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/deprecated`: el aviso de `invalid`
 - `shared/form`: avisa que el formulario se envía o se reinicia
 - `shared/leave`: dice que se salió del campo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
 - `FieldFrame`: el nombre, la ayuda, el contador y la respuesta
@@ -54,4 +45,4 @@ El mensaje de `invalid` sale de inmediato, con el borde de error, sin esperar a 
 
 | File | Description |
 |---|---|
-| `tests/TextArea.svelte.test.ts` | que crezca y se encoja con su texto, que llame el `oninput` del producto, su nombre, su ayuda y sus respuestas como en `Field`, y que con `invalid` lleve el borde de error, el mensaje debajo y lo diga a un lector de pantalla (jsdom) |
+| `tests/TextArea.svelte.test.ts` | que crezca y se encoja con su texto, que llame el `oninput` del producto, y su nombre, su ayuda y sus respuestas como en `Field` (jsdom) |

@@ -26,13 +26,13 @@ describe('the Inputs page of the manual shows the editable list in a form', () =
 		const code = example('editable-list-second-language');
 		expect(code).toMatch(/<form/);
 		expect(code).toMatch(/<EditableList[\s\S]*bind:rows/);
-		expect(code).toMatch(/<SecondLanguageList[\s\S]*source=\{rows\}[\s\S]*bind:values[\s\S]*name=/);
+		expect(code).toMatch(/\{#each rows as row, at \(row\.id\)\}\s*<Field [^\n]*name="tamano_en"[^\n]*bind:value=\{\(\) => values\[row\.id\]/);
 	});
 
 	it('says what the list sends and the rule of a list without rows', () => {
 		const text = section!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : textsOf(block))).join('\n');
 		expect(text).toMatch(/sin JavaScript/);
-		expect(text).toContain('<code>SecondLanguageList</code>');
+		expect(text).toContain('segundo idioma van en sus propios campos (<code>Field</code>)');
 		expect(text).toContain('Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas.');
 	});
 });

@@ -44,5 +44,10 @@
 	"OneChoice": { "replacedBy": "Choice", "removedIn": "0.16.0" },
 	"OptionGroup.kind.rows": { "replacedBy": "Choice", "removedIn": "0.16.0" },
 	"Sheet.internalHead": { "replacedBy": "no prop, as it was never public: delete it", "removedIn": "0.16.0" },
-	"OptionGroup.kind": { "retyped": true }
+	"OptionGroup.kind": { "retyped": true },
+	"PasswordField": { "replacedBy": "Field with type=\"password\"", "removedIn": "0.16.0" },
+	"RangeField.type.text": { "replacedBy": "quantity, number, money, percent, date or time", "removedIn": "0.16.0" },
+	"RangeField.icon": { "replacedBy": "no prop, as each type brings its own: delete it", "removedIn": "0.16.0" },
+	"SecondLanguageList": { "replacedBy": "Field", "removedIn": "0.16.0" },
+	"TextArea.invalid": { "replacedBy": "error", "removedIn": "0.16.0" }
 }

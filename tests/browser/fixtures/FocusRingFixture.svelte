@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Stepper from '../../../components/Stepper/Stepper.svelte';
-	import PasswordField from '../../../components/PasswordField/PasswordField.svelte';
+	import Field from '../../../components/Field/Field.svelte';
 	import Upload from '../../../components/Upload/Upload.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -13,7 +13,7 @@
 	<div data-name="stepper"><Stepper {...stepper} value={5} /></div>
 	<div data-name="small stepper"><Stepper {...stepper} value={5} variant="small" /></div>
 	<div data-name="field stepper" style="width:200px"><Stepper {...stepper} value={5} variant="field" /></div>
-	<div data-name="field button" style="width:280px"><div class="t-field" style="position:relative"><PasswordField aria-label="Clave" showLabel="Mostrar" hideLabel="Ocultar" /></div></div>
+	<div data-name="field button" style="width:280px"><Field type="password" label="Clave" /></div>
 	<div data-name="empty upload"><Upload {...upload} /></div>
 	<div data-name="upload with image"><Upload {...upload} image={PIXEL} /></div>
 	<a data-name="notice" class="t-notice t-notice--info t-notice--action" href="#notice"><div><b>Aviso</b>Una frase corta.</div></a>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, unmount } from 'svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import RangeField from '../RangeField.svelte';
 
@@ -169,32 +169,13 @@ describe('a quantity without what it asks for', () => {
 	});
 });
 
-describe('an old use of RangeField', () => {
-	const icon = createRawSnippet(() => ({ render: () => '<svg class="t-ico" data-given></svg>' }));
-
-	it('still draws the icon of the product in a type that leaves, and not in one that brings its own', () => {
-		draw({ type: 'text', start: 'a', end: 'b', icon });
-		expect(boxes().map((box) => box.querySelectorAll('.t-affix > [data-given]').length)).toEqual([1, 1]);
-		unmount(mounted!);
-		draw({ type: 'date', start: '2026-12-14', end: '2026-12-18', icon });
-		expect(document.querySelectorAll('[data-given]')).toHaveLength(0);
-	});
-
-	it('compares as numbers the ones that came as texts', () => {
-		draw({ type: 'number', start: '9', end: '10', submitted: true });
-		expect(says()).toBe('');
-	});
-
+describe('a wrong use of RangeField', () => {
 	it('says nothing in production', () => {
 		mode.development = false;
 		try {
-			draw({ type: 'text', label: undefined, icon });
-			unmount(mounted!);
-			draw({ type: 'month' });
+			draw({ type: 'date', label: undefined });
 			unmount(mounted!);
 			draw({ type: 'quantity' });
-			unmount(mounted!);
-			draw({ type: 'number', start: '9', end: '10' });
 			unmount(mounted!);
 			draw({ type: 'time', min: '18:00', max: '02:00' });
 			expect(warnings()).toEqual([]);

@@ -146,12 +146,12 @@ describe('telar-check finds fields inside a group', () => {
 		expect(
 			await found(
 				{
-					'src/a.svelte': "<script>\n\timport PasswordField from '@deducoder/telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<div class=\"t-field\"><input class=\"t-input\" /></div>\n\t<div class=\"t-field\">\n\t\t<input class=\"t-input\" />\n\t</div>\n\t<PasswordField label=\"Clave\" />\n</div>\n",
+					'src/a.svelte': "<script>\n\timport CodeInput from '@deducoder/telar/components/CodeInput.svelte';\n</script>\n<div class=\"t-group\">\n\t<div class=\"t-field\"><input class=\"t-input\" /></div>\n\t<div class=\"t-field\">\n\t\t<input class=\"t-input\" />\n\t</div>\n\t<CodeInput label=\"Clave\" />\n</div>\n",
 					'b.html': '<section class="t-section"><div class="box t-group"><div class="t-field is-error"></div></div></section>\n'
 				},
 				none
 			)
-		).toEqual([`b.html:1 t-field ${GROUPED}`, `src/a.svelte:5 t-field ${GROUPED}`, `src/a.svelte:6 t-field ${GROUPED}`, `src/a.svelte:9 PasswordField ${GROUPED}`]);
+		).toEqual([`b.html:1 t-field ${GROUPED}`, `src/a.svelte:5 t-field ${GROUPED}`, `src/a.svelte:6 t-field ${GROUPED}`, `src/a.svelte:9 CodeInput ${GROUPED}`]);
 	});
 
 	it('leaves out fields that are loose or inside a card, and a group with lines only', async () => {
@@ -169,18 +169,18 @@ describe('telar-check finds fields inside a group', () => {
 		const page = [
 			'<script>',
 			"	import Sheet from '@deducoder/telar/components/Sheet.svelte';",
-			"	import PasswordField from '@deducoder/telar/components/PasswordField.svelte';",
+			"	import CodeInput from '@deducoder/telar/components/CodeInput.svelte';",
 			'</script>',
 			'<div class="t-group">',
 			'	<div class="t-line"><span>Cuenta</span></div>',
-			'	<Sheet title="Editar"><div class="t-field"></div><PasswordField label="Clave" /></Sheet>',
+			'	<Sheet title="Editar"><div class="t-field"></div><CodeInput label="Clave" /></Sheet>',
 			'	<div class="t-card"><div class="t-field"></div></div>',
 			'	<div><div class="t-field"></div></div>',
 			'	{#snippet extra()}<div class="t-field"></div>{/snippet}',
 			'	{#if open}',
 			'		<div class="t-field"></div>',
 			'	{:else}',
-			'		{#each items as item (item)}<PasswordField label={item} />{/each}',
+			'		{#each items as item (item)}<CodeInput label={item} />{/each}',
 			'	{/if}',
 			'	{#key id}<div class="t-field"></div>{/key}',
 			'	{#await load}<div class="t-field"></div>{:then}<span></span>{/await}',
@@ -188,15 +188,15 @@ describe('telar-check finds fields inside a group', () => {
 		].join('\n');
 		expect(await found({ 'a.svelte': page }, none)).toEqual([
 			`a.svelte:12 t-field ${GROUPED}`,
-			`a.svelte:14 PasswordField ${GROUPED}`,
+			`a.svelte:14 CodeInput ${GROUPED}`,
 			`a.svelte:16 t-field ${GROUPED}`,
 			`a.svelte:17 t-field ${GROUPED}`
 		]);
 	});
 
 	it('takes a field drawn by svelte:component or svelte:element', async () => {
-		const page = "<script>\n\timport PasswordField from '@deducoder/telar/components/PasswordField.svelte';\n</script>\n<div class=\"t-group\">\n\t<svelte:component this={PasswordField} label=\"Clave\" />\n\t<svelte:element this={tag} class=\"t-field\"></svelte:element>\n</div>\n<svelte:element this={tag} class=\"t-group\"><div class=\"t-field\"></div></svelte:element>\n";
-		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 PasswordField ${GROUPED}`, `a.svelte:6 t-field ${GROUPED}`, `a.svelte:8 t-field ${GROUPED}`]);
+		const page = "<script>\n\timport CodeInput from '@deducoder/telar/components/CodeInput.svelte';\n</script>\n<div class=\"t-group\">\n\t<svelte:component this={CodeInput} label=\"Clave\" />\n\t<svelte:element this={tag} class=\"t-field\"></svelte:element>\n</div>\n<svelte:element this={tag} class=\"t-group\"><div class=\"t-field\"></div></svelte:element>\n";
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 CodeInput ${GROUPED}`, `a.svelte:6 t-field ${GROUPED}`, `a.svelte:8 t-field ${GROUPED}`]);
 	});
 
 	it('takes the components that draw their own field, and a TextArea only with its name', async () => {
@@ -377,10 +377,10 @@ describe('telar-check finds the names that the tones of a notice and a toast had
 	});
 });
 
-describe('telar-check finds a component that is going, deprecated in v0.15.0', () => {
+describe('telar-check finds the fields that Field replaces, removed in v0.16.0', () => {
 	it('lists each file that imports it, of Svelte or of code, with its line and what replaces it', async () => {
 		const telar = loadNames(join(import.meta.dirname, '..'));
-		expect(telar.gone.find((one) => one.name.startsWith('PasswordField'))).toEqual({ name: 'PasswordField', replacedBy: 'Field', removedIn: '0.16.0', state: 'deprecated' });
+		expect(telar.gone.find((one) => one.name.startsWith('PasswordField'))).toMatchObject({ name: 'PasswordField', replacedBy: 'Field with type="password"', removedIn: '0.16.0', state: 'removed' });
 		expect(
 			await found(
 				{
@@ -390,7 +390,31 @@ describe('telar-check finds a component that is going, deprecated in v0.15.0', (
 				},
 				{ ...telar, internal: [] }
 			)
-		).toEqual(['src/lazy.ts:1 PasswordField is deprecated and removed in v0.16.0: use Field', 'src/login.svelte:2 PasswordField is deprecated and removed in v0.16.0: use Field']);
+		).toEqual(['src/lazy.ts:1 PasswordField is removed in v0.16.0: use Field with type="password"', 'src/login.svelte:2 PasswordField is removed in v0.16.0: use Field with type="password"']);
+	});
+
+	it('lists SecondLanguageList, and the props and the type that TextArea and RangeField no longer take, and nothing of what they keep', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const page = [
+			'<script>',
+			"\timport SecondLanguageList from '@deducoder/telar/components/SecondLanguageList.svelte';",
+			"\timport TextArea from '@deducoder/telar/components/TextArea.svelte';",
+			"\timport RangeField from '@deducoder/telar/components/RangeField.svelte';",
+			'</script>',
+			'<TextArea label="Nota" invalid="Falta la nota." />',
+			'<TextArea label="Nota" error="Falta la nota." />',
+			'<RangeField type="text" label="Turno" bind:start bind:end />',
+			'<RangeField type="date" label="Vigencia" icon={calendar} bind:start bind:end />',
+			'<RangeField type="date" label="Vigencia" invalid="Se encima." bind:start bind:end />',
+			''
+		].join('\n');
+		const lines = await found({ 'src/a.svelte': page }, { ...telar, internal: [] });
+		expect(lines.map((line) => line.replace(/: use .*/, ''))).toEqual([
+			'src/a.svelte:2 SecondLanguageList is removed in v0.16.0',
+			'src/a.svelte:6 TextArea.invalid is removed in v0.16.0',
+			'src/a.svelte:8 RangeField.type.text is removed in v0.16.0',
+			'src/a.svelte:9 RangeField.icon is removed in v0.16.0'
+		]);
 	});
 });
 

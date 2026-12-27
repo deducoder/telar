@@ -57,10 +57,42 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `kind="rows"` dibujaba cada opción en un renglón con su `trailing` a la derecha o, si no se podía elegir, su `reason`; deprecado desde v0.15.0.
   - Después: usa `Choice`. Los otros `kind` se quedan.
   - Revisa: cambia cada `kind="rows"`; `telar-check` los encuentra. Lo que decían `trailing` y `reason` va en `detail`, la segunda línea de la opción en `Choice`.
+- `PasswordField`: se quitó.
+  - Antes: el campo de una contraseña, dentro de un `t-field` tuyo; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Field` con `type="password"` y su nombre en `label`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
+- `RangeField.end`: un número ya no puede llegar como texto.
+  - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
+  - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
+  - Revisa: cada `end` de un periodo de números; la revisión de tipos los encuentra, `telar-check` no.
+- `RangeField.icon`: se quitó.
+  - Antes: el ícono de las cajas; deprecado desde v0.15.0.
+  - Después: nada lo reemplaza, porque cada tipo trae el suyo.
+  - Revisa: quita `icon` de cada `RangeField`; `telar-check` los encuentra.
+- `RangeField.start`: un número ya no puede llegar como texto.
+  - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
+  - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
+  - Revisa: cada `start` de un periodo de números; la revisión de tipos los encuentra, `telar-check` no.
+- `RangeField.type`: es obligatorio y solo acepta `quantity`, `number`, `money`, `percent`, `date` y `time`.
+  - Antes: sin `type` era un texto, y aceptaba cualquier tipo de un `input`; deprecado desde v0.15.0.
+  - Después: sin uno de los seis no pasa la revisión de tipos y sus cajas salen vacías.
+  - Revisa: que cada `RangeField` lleve uno de los seis; `telar-check` solo encuentra `type="text"`.
+- `RangeField.type.text`: se quitó.
+  - Antes: dos cajas de texto libre; deprecado desde v0.15.0.
+  - Después: usa el dato que pides: `quantity`, `number`, `money`, `percent`, `date` o `time`.
+  - Revisa: cambia cada `type="text"`; `telar-check` los encuentra.
+- `SecondLanguageList`: se quitó.
+  - Antes: un campo por fila de una lista, para su nombre en otro idioma; deprecado desde v0.15.0.
+  - Después: ya no existe; usa un `Field` por fila.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Guarda lo escrito con el `id` de su fila, para que la siga al moverse, y da a cada campo el mismo `name`: viajan en el orden de la lista.
 - `Sheet.internalHead`: se quitó. No era API pública.
   - Antes: lo usaban `OneChoice` y `MultiChoice` para que su hoja no avisara de lo que se iba.
   - Después: no existe.
   - Revisa: nada, si no lo pasabas.
+- `TextArea.invalid`: se quitó.
+  - Antes: el error y su borde salían de inmediato; deprecado desde v0.15.0.
+  - Después: usa `error`, que sale al salir del campo o al enviar su formulario; con `submitted`, de inmediato.
+  - Revisa: cambia cada `invalid` de un `TextArea`; `telar-check` los encuentra. Con `error`, `TextArea` dibuja su mensaje; si además le das `label`, quita el `t-field` y el `t-label` de alrededor.
 - `t-actsheet`: se quitó junto con `ActionSheet`.
   - Antes: la superficie de la hoja de acciones.
   - Después: la clase no existe; usa `Sheet`.

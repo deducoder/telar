@@ -91,7 +91,15 @@ describe('what v0.16.0 removes', () => {
 		['HeadPill.actions', ['se quitó', '`children`', '`t-iconbtn t-iconbtn--plain`', '`Menu`', '`telar-check`']],
 		['MultiChoice', ['se quitó', '`Choice`', '`multiple`', '`section`', '`telar-check`']],
 		['OneChoice', ['se quitó', '`Choice`', '`null`', '`section`', '`telar-check`']],
-		['OptionGroup.kind.rows', ['se quitó', '`Choice`', '`trailing`', '`reason`', '`detail`', '`telar-check`']]
+		['OptionGroup.kind.rows', ['se quitó', '`Choice`', '`trailing`', '`reason`', '`detail`', '`telar-check`']],
+		['PasswordField', ['se quitó', '`Field`', '`type="password"`', '`label`', '`null`', '`telar-check`']],
+		['SecondLanguageList', ['se quitó', '`Field`', '`telar-check`']],
+		['TextArea.invalid', ['se quitó', '`error`', '`submitted`', '`telar-check`']],
+		['RangeField.type', ['`quantity`', '`number`', '`money`', '`percent`', '`date`', '`time`', 'obligatorio', '`telar-check`']],
+		['RangeField.type.text', ['se quitó', '`telar-check`']],
+		['RangeField.icon', ['se quitó', '`telar-check`']],
+		['RangeField.start', ['texto', '`null`']],
+		['RangeField.end', ['texto', '`null`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

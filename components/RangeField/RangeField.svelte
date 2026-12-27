@@ -1,13 +1,12 @@
 <script module lang="ts">
 	type Numeric = 'quantity' | 'number' | 'money' | 'percent';
+	type RangeType = Numeric | 'date' | 'time';
 </script>
 
-<script lang="ts" generics="T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'">
+<script lang="ts" generics="T extends RangeType">
 	import '../shared/hold.js';
-	import type { Snippet } from 'svelte';
-	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { readDay } from '../shared/dates';
-	import { deprecated, warnOnce } from '../shared/deprecated';
+	import { warnOnce } from '../shared/deprecated';
 	import { onForm } from '../shared/form';
 	import { readTime } from '../shared/times';
 	import DatePicker from '../DatePicker/DatePicker.svelte';
@@ -21,10 +20,10 @@
 
 	interface Props {
 		/** The datum both boxes ask for: it brings its icon or its sign, its format and what it opens. */
-		type?: T;
+		type: T;
 		/** The two ends: a number in `quantity`, `number`, `money` and `percent`, where emptied it is `null`; a text in the others, where emptied it is `''`. */
-		start?: (T extends Numeric ? number | (T extends 'number' ? string : never) : string) | null;
-		end?: (T extends Numeric ? number | (T extends 'number' ? string : never) : string) | null;
+		start?: (T extends Numeric ? number : string) | null;
+		end?: (T extends Numeric ? number : string) | null;
 		/** The name of the period, over its two boxes. */
 		label?: string;
 		/** The id of the name, when the product draws it, as in a line with an action. */
@@ -83,12 +82,10 @@
 		nextLabel?: (step: 'month' | 'year' | 'years') => string;
 		/** What the browser hears of a day a box cannot take, when `invalidText` does not say it. */
 		refusedText?: string;
-		/** Deprecated: each type brings its own. */
-		icon?: Snippet;
 	}
 
 	let {
-		type = 'text' as T,
+		type,
 		start = $bindable(),
 		end = $bindable(),
 		label,
@@ -124,39 +121,27 @@
 		yearsLabel,
 		prevLabel,
 		nextLabel,
-		refusedText,
-		icon
+		refusedText
 	}: Props = $props();
 
 	const numeric = $derived(type === 'quantity' || type === 'number' || type === 'money' || type === 'percent');
 
 	$effect(() => {
-		if (type === 'text') deprecated({ component: 'RangeField', name: 'type.text', replacement: ['type.quantity', 'type.number', 'type.money', 'type.percent', 'type.date', 'type.time'], removedIn: '0.16.0' });
-		else if (!numeric && type !== 'date' && type !== 'time') warnOnce('RangeField', `the type «${type}» is deprecated; it is removed in v0.16.0. Use one of \`quantity\`, \`number\`, \`money\`, \`percent\`, \`date\` or \`time\`.`);
-		if (icon) deprecated({ component: 'RangeField', name: 'icon', removedIn: '0.16.0' });
-		if (numeric && given.some((one) => typeof one === 'string')) warnOnce('RangeField', `a text in \`start\` or \`end\` of a \`${type}\` is deprecated: give it a number, or \`null\`. It is removed in v0.16.0.`);
 		if (label === undefined && !labelledby) warnOnce('RangeField', 'it has no name for a screen reader: give it `label`, or `labelledby` with the id of the name you draw.');
 	});
 
 	/** What the product gave, by its box. */
 	const given = $derived([start, end]);
 	function set(at: number, next: string | number | null) {
-		// A number that came as a text goes back as one
-		const value = (numeric && typeof given[at] !== 'string' ? next : String(next ?? '')) as typeof start;
+		const value = (numeric ? next : (next ?? '')) as typeof start;
 		if (at) end = value;
 		else start = value;
 	}
-	/** The number of a box, also when it came as a text. */
-	function numberOf(value: unknown): number | null {
-		if (value == null || (typeof value === 'string' && !value.trim())) return null;
-		return Number.isNaN(Number(value)) ? null : Number(value);
-	}
-
 	/** A quantity is never empty: without its number it shows the least one. */
-	const quantity = (at: number) => numberOf(given[at]) ?? (min as number | undefined) ?? 1;
+	const quantity = (at: number) => (given[at] as number | null | undefined) ?? (min as number | undefined) ?? 1;
 	$effect(() => {
 		if (type !== 'quantity') return;
-		if (numberOf(start) === null || numberOf(end) === null) warnOnce('RangeField', 'a `quantity` needs a number in `start` and in `end`: without it, its box shows `min`.');
+		if (start == null || end == null) warnOnce('RangeField', 'a `quantity` needs a number in `start` and in `end`: without it, its box shows `min`.');
 		if (!decreaseLabel || !increaseLabel) warnOnce('RangeField', 'a `quantity` needs `decreaseLabel` and `increaseLabel`, the names of its buttons.');
 	});
 
@@ -172,10 +157,7 @@
 			return from !== undefined && to !== undefined && from > to;
 		}
 		const [from, to] = type === 'quantity' ? [quantity(0), quantity(1)] : given;
-		if (from == null || to == null || from === '' || to === '') return false;
-		// Numbers compare as numbers, also when they came as texts
-		const [x, y] = [Number(from), Number(to)];
-		return Number.isNaN(x) || Number.isNaN(y) ? from > to : x > y;
+		return from != null && to != null && from > to;
 	});
 
 	$effect(() => {
@@ -240,7 +222,7 @@
 						<Field
 							type={type as Exclude<Numeric, 'quantity'>}
 							label={boxLabel}
-							bind:value={() => numberOf(given[at]), (next) => set(at, next ?? null)}
+							bind:value={() => given[at] as number | null | undefined, (next) => set(at, next ?? null)}
 							min={min as number | undefined}
 							max={max as number | undefined}
 							{name}
@@ -294,23 +276,6 @@
 							{hourLabel}
 							{minuteLabel}
 						/>
-					{:else}
-						{@const wrong = !!invalid || reversed}
-						<div class="t-affix">
-							{@render icon?.()}
-							<input
-								class={['t-input', wrong && 'is-error']}
-								{type}
-								{name}
-								{form}
-								{required}
-								{disabled}
-								bind:value={() => given[at] ?? '', (next) => set(at, next)}
-								aria-label={boxLabel}
-								aria-invalid={wrong ? 'true' : undefined}
-								aria-describedby={describedby}
-							/>
-						</div>
 					{/if}
 				</RangeBox>
 			{/each}

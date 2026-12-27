@@ -29,9 +29,9 @@ describe('range field of dates', () => {
 	it('draws a date with its icon like a time with its icon, and a date alone with its icon like one end of the range', async () => {
 		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900, touch: true });
 		try {
-			const time = await page.style(box('icon', 1), look);
+			const time = await page.style(box('plain', 1), look);
 			expect(time).toMatchObject({ height: '52px', paddingLeft: '44px', textAlign: 'left', maxWidth: '100%' });
-			for (const id of ['dates', 'dates-plain']) for (const at of [1, 2]) expect(await page.style(box(id, at), look), `${id} ${at}`).toEqual(time);
+			for (const at of [1, 2]) expect(await page.style(box('dates', at), look), `${at}`).toEqual(time);
 			const single = await page.style('#single input', look);
 			expect({ ...single, maxWidth: time.maxWidth }).toEqual(time);
 		} finally {
@@ -42,14 +42,14 @@ describe('range field of dates', () => {
 	it('fits the whole date on a 320 px phone without the icon, with the same space on both sides', async () => {
 		const page = await openFixture('RangeFieldFixture', { width: 320, height: 900, touch: true });
 		try {
-			const range = await page.rect('#dates-plain .t-range');
+			const range = await page.rect('#dates .t-range');
 			for (const at of [1, 2]) {
-				const selector = box('dates-plain', at);
+				const selector = box('dates', at);
 				expect(await pad(page, selector), selector).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
 				expect((await page.rect(selector)).right, selector).toBeLessThanOrEqual(range.right + 0.5);
 			}
 			// The date as the system writes it fits inside the padding. Chromium also draws its own picker icon after the date, which is left out at this width: a phone has none
-			const room = await page.raw.locator('#dates-plain input').evaluateAll((all) => {
+			const room = await page.raw.locator('#dates input').evaluateAll((all) => {
 				const format = new Intl.DateTimeFormat(navigator.language, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
 				const context = document.createElement('canvas').getContext('2d')!;
 				return all.map((one) => {
