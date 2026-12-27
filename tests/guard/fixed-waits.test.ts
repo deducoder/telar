@@ -152,3 +152,22 @@ describe('the list of the waits there already were', () => {
 		expect(listedInDevelop(dir)).toEqual({ [PROBE]: [old, old] });
 	});
 });
+
+describe('a wait that says its reason', () => {
+	const wait = 'await page.waitForTimeout(600);';
+
+	it('is allowed, with the reason in its line or in the one above, and out of the list', () => {
+		const dir = repository({ [PROBE]: `${wait} // fixed wait: the help comes after half a second\n// fixed wait: a hold is a hold only after its time\n${wait}` });
+		expect(fixedWaits(dir)).toEqual([]);
+	});
+
+	it('is not one with the reason left empty, nor one two lines below a reason', () => {
+		const dir = repository({ [PROBE]: `${wait} // fixed wait:\n// fixed wait: \n${wait}\n// fixed wait: the time of a hold\nhold();\n${wait}` });
+		expect(fixedWaits(dir).join()).toContain(`${PROBE}:1 waits`);
+		expect(fixedWaits(dir).join()).toContain(`${PROBE}:3, 6 waits`);
+	});
+
+	it('is told how to say it', () => {
+		expect(fixedWaits(repository({ [PROBE]: wait }))[0]).toContain('// fixed wait: <reason>');
+	});
+});

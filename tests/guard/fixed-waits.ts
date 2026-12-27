@@ -9,7 +9,9 @@ type Wait = { line: number; text: string };
 export const LIST = 'tests/guard/fixed-waits.json';
 const FOLDERS = ['components', 'styles', 'tokens', 'tests', 'check', 'testing'];
 const INSTEAD =
-	'Wait for the result instead: expect.poll, page.waitForFunction, locator.waitFor or vi.waitFor; for a movement, set the currentTime of its animation.';
+	'Wait for the result instead: expect.poll, page.waitForFunction, locator.waitFor or vi.waitFor; for a movement, set the currentTime of its animation. If the test checks the time itself, say why: // fixed wait: <reason>';
+/** What lets a wait in: a comment in its line, or in the one above, with a reason after the colon. */
+const REASON = /\/\/ fixed wait: *\S/;
 
 /** A test, or what helps one. The files of this rule are not: they write waits as examples. Nor is the code of the manual, which lives in tests/playground. */
 function isTest(path: string): boolean {
@@ -63,7 +65,7 @@ function hasTime([first, second]: string[], ofNode: boolean): boolean {
 	return time !== undefined && time !== '0';
 }
 
-/** Every wait of a fixed time a source writes. It is read as text, because some go inside a string that the page runs. */
+/** Every wait of a fixed time a source writes without saying its reason. It is read as text, because some go inside a string that the page runs. */
 function waitsOf(source: string): Wait[] {
 	const lines = source.split('\n');
 	const ofNode = /from ['"](node:)?timers\/promises['"]/.test(source);
@@ -71,6 +73,8 @@ function waitsOf(source: string): Wait[] {
 		const before = source.slice(0, match.index).split('\n');
 		const inComment = /^\s*(\/\/|\/\*|\*)|\s\/\/\s/.test(before.at(-1)!);
 		if (inComment || (match[1] === 'setTimeout' && !hasTime(argumentsAt(source, match.index + match[0].length - 1), ofNode))) return [];
+		const above = lines[before.length - 2]?.trim() ?? '';
+		if (REASON.test(lines[before.length - 1]) || (above.startsWith('//') && REASON.test(above))) return [];
 		return [{ line: before.length, text: lines[before.length - 1].trim() }];
 	});
 }
