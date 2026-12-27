@@ -1,6 +1,9 @@
 <script lang="ts" generics="M extends boolean = false">
 	import { flushSync, untrack, type Snippet } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import '../shared/hold.js';
+	import Button from '../Button/Button.svelte';
+	import Dialog from '../Dialog/Dialog.svelte';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
@@ -51,9 +54,14 @@
 
 	const INLINE_MAX = 6;
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
-	/** More options than fit in a form: one row says what is chosen and opens them in a sheet. Never when one opens its own fields, which are of the form. */
+	/** More options than fit in a form: one row says what is chosen and opens them in a sheet on a phone and in a dialog from 600. Never when one opens its own fields, which are of the form. */
 	const many = $derived(options.length > INLINE_MAX && !options.some((option) => option.fields));
 	let open = $state(false);
+	/** Asked only by the one that opens them: where there is no `matchMedia`, the rest is drawn too. */
+	const tablet = $derived(many ? new MediaQuery('min-width: 600px') : undefined);
+	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
+	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	let group = $state<HTMLElement>();
 	/** The ones of its options, never the ones of a piece inside their fields. */
@@ -214,8 +222,40 @@
 	{/snippet}
 </FieldFrame>
 
-{#if many}
-	<Sheet bind:open section size="full" title={label} {closeLabel} {doneLabel} internalHead onsubmit={() => (open = false)}>
+<!-- A form of its own: written in the one of the product, its options would be sent with the hidden fields, and Enter would send that form -->
+{#snippet list()}
+	<form
+		id="{uid}-form"
+		onsubmit={(event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			open = false;
+		}}
+	>
 		<div class="t-group" role={multiple ? 'group' : 'radiogroup'} aria-label={label}>{@render rows()}</div>
+	</form>
+{/snippet}
+
+{#if many && tablet?.current}
+	<Dialog bind:open {label}>
+		{#snippet header()}
+			<div class="t-dialog-title">
+				<h4>{label}</h4>
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} onclick={() => (open = false)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
+			</div>
+		{/snippet}
+		{@render list()}
+		{#snippet footer()}<div class="t-dialog-end"><Button type="submit" form="{uid}-form">{doneLabel}</Button></div>{/snippet}
+	</Dialog>
+{:else if many}
+	<Sheet bind:open section size="full" {label}>
+		{#snippet header()}
+			<div class="t-sheet-head">
+				<button type="button" class="t-iconbtn" aria-label="Regresar" onclick={() => (open = false)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={BACK} /></svg></button>
+				<div><h4>{label}</h4></div>
+				<button type="submit" form="{uid}-form" class="t-iconbtn t-iconbtn--primary" aria-label={doneLabel}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg></button>
+			</div>
+		{/snippet}
+		{@render list()}
 	</Sheet>
 {/if}

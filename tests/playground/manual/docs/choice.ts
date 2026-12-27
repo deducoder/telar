@@ -41,7 +41,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "More than six",
 			blocks: [
-				{ type: 'text', text: "Con más de seis opciones queda una sola fila que dice lo elegido y abre una hoja con todas." },
+				{ type: 'text', text: "Con más de seis opciones queda una sola fila que dice lo elegido y abre todas: en una hoja en un teléfono y en un diálogo en una tableta o una computadora." },
 				{ type: 'demo', id: "more-than-six", piece: "Choice" },
 			]
 		},

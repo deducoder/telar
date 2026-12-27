@@ -44,6 +44,14 @@ const tap = (index: number) => {
 	flushSync();
 };
 
+describe('Choice where the browser has no matchMedia, as in jsdom', () => {
+	it('is drawn while it opens nothing', () => {
+		window.matchMedia = undefined as unknown as typeof window.matchMedia;
+		draw();
+		expect(rows()).toHaveLength(3);
+	});
+});
+
 describe('Choice of one option', () => {
 	it('draws a circle at the end of each option, in one group with its name over it, and its value is a text', () => {
 		const seen: unknown[] = [];

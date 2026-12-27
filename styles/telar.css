@@ -1081,6 +1081,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* It goes from side to side of the dialog, so its ring goes inside, in the room it keeps */
 .t-dialog-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-dialog-foot>.t-decide{padding-top:0}
+/* The head and the foot of the dialogs that Telar arranges: the title with the close at its right, which adds no height to it, and one button at the end */
+.t-dialog-title{display:flex;align-items:flex-start;gap:8px}
+.t-dialog-title>:first-child{flex:1;min-width:0}
+.t-dialog-title>.t-iconbtn{margin-block:-8px}
+.t-dialog-end{display:flex;justify-content:flex-end}
 /* A confirmation that opens without JavaScript: a popover with the box of the dialog, over the veil */
 .t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
 .t-dialog[popover]:not(:popover-open){display:none}

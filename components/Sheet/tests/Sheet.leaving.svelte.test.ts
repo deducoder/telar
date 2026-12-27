@@ -116,7 +116,6 @@ describe('the centered form of Sheet, which leaves in v0.16.0', () => {
 
 	const options = Array.from({ length: 8 }, (_, at) => ({ value: `${at}`, label: `Option ${at}` }));
 	it.each([
-		['Choice', Choice, { label: 'Fruit', options, value: null }],
 		['OneChoice', OneChoice, { label: 'Fruit', options, value: null }],
 		['MultiChoice', MultiChoice, { label: 'Fruit', options, value: [], summary: () => 'None', count: () => '0' }],
 		['OnThisPage', OnThisPage, { label: 'On this page', closeLabel: 'Close', compact: true, sections: [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }] }]

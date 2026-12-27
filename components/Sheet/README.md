@@ -70,7 +70,7 @@ Una hoja escrita dentro del contenido de otra es una sección: se ve en el mismo
 - Cada sección trae sus zonas. Sin `header`, Telar dibuja su título y una flecha que se llama `backLabel`.
 - Escape y la flecha regresan un paso y preguntan solo a la sección que se ve. Tocar fuera y arrastrar cierran la hoja completa y preguntan a cada una, de la que se ve hacia la primera; la que responde `false` las deja a todas como están.
 - Si la sección tiene su propio formulario, escríbela junto al `<form>` de la hoja y no dentro de él.
-- El recorte de `Upload` y la lista de `Choice` con muchas opciones también son una sección.
+- En un teléfono, el recorte de `Upload` y la lista de `Choice` con muchas opciones también son una sección.
 
 ### Lists
 
@@ -159,7 +159,7 @@ No son API pública.
 | `internalHeadEnd` | `SidePanel`: el botón de modo de vista, a la derecha de la cabecera de su hoja en tableta |
 | `internalHeadStatus` | `SidePanel`: el estado del detalle, primero en la línea bajo el título |
 | `internalDetail` | `SidePanel`: una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de `subtitle` ni de la forma centrada |
-| `internalHead` | `Choice`, `OneChoice`, `MultiChoice`, `Upload` y `OnThisPage`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
+| `internalHead` | `OneChoice`, `MultiChoice`, `Upload` y `OnThisPage`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
 
 ## Internal pieces
 
