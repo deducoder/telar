@@ -152,7 +152,7 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 		],
 		dialog: [
 			['Modo de vista.', 'En computadora, el producto puede poner junto a cerrar un botón (open_in_full) que cambia el panel por un diálogo centrado de 560 con velo; close_fullscreen lo regresa. Se recuerda para el siguiente. La tableta solo tiene el diálogo y el teléfono, solo la hoja.'],
-			['Un diálogo a la vez.', 'La confirmación es un Dialog. Sobre un panel o una hoja aparece encima. Si el detalle está en diálogo, la confirmación lo reemplaza bajo el mismo velo y Volver lo regresa como estaba. Nunca un diálogo sobre otro.']
+			['Una pregunta a la vez.', 'La confirmación es un Dialog. Aparece encima del panel, de la hoja o del diálogo del detalle, y Volver lo deja como estaba. Nunca dos preguntas a la vez.']
 		],
 		tablet: [
 			['Una columna.', 'El tablero va en una columna con el control segmentado.'],

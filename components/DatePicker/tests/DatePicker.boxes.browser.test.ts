@@ -202,8 +202,8 @@ describe('the sheet under the calendar of a DatePicker', () => {
 
 describe('the calendar of a DatePicker in another box', () => {
 	it.each([
-		['panel', '.t-sidepanel', '.t-sidepanel'],
-		['view', '.t-dialog', '.t-sidepanel-body'],
+		['panel', '.t-sidepanel', '.t-sidepanel-body'],
+		['wide', '.t-dialog', '.t-dialog-body'],
 		['dialog', '.t-dialog', '.t-dialog']
 	])('is over the %s, whole and next to its field, and moves nothing of it', async (box, selector, scrolls) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height: 900, props: { box } });
@@ -224,8 +224,8 @@ describe('the calendar of a DatePicker in another box', () => {
 
 	// 378 of the calendar and 16 around it fit neither under the field nor over it
 	it.each([
-		['panel', '.t-sidepanel', '.t-sidepanel', 650, '4'],
-		['view', '.t-dialog', '.t-sidepanel-body', 650, '0'],
+		['panel', '.t-sidepanel', '.t-sidepanel-body', 650, '5'],
+		['wide', '.t-dialog', '.t-dialog-body', 650, '0'],
 		['dialog', '.t-dialog', '.t-dialog', 800, '0']
 	])('moves nothing of the %s either where it does not fit beside its field, and is whole', async (box, selector, scrolls, height, lines) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height, props: { box, lines } });
@@ -246,7 +246,7 @@ describe('the calendar of a DatePicker in another box', () => {
 
 	it.each([
 		['panel', '.t-sidepanel'],
-		['view', '.t-dialog'],
+		['wide', '.t-dialog'],
 		['dialog', '.t-dialog']
 	])('leaves with the %s that the product closes', async (box, selector) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height: 900, props: { box } });

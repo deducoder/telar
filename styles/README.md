@@ -64,7 +64,7 @@ El par de decisiones (`t-decide`, 01 Buttons, "Decision pair") cierra una hoja o
 
 ### Lower zone of a sheet
 
-Eliminar va al final del cuerpo de una hoja: un `t-btn t-btn--text t-btn--danger t-btn--block` como lo último del cuerpo, que abre la confirmación. Si no se puede eliminar, el botón lleva `disabled`, queda a la mitad y va en un `div.t-btn-reason`, con su razón debajo en una `t-help` centrada, ligada con `aria-describedby`. `t-sheet-delete` hace lo mismo con los dos y está deprecada: se quita en v0.16.0.
+Eliminar va al final del cuerpo de una hoja: un `t-btn t-btn--text t-btn--danger t-btn--block` como lo último del cuerpo, que abre la confirmación. Si no se puede eliminar, el botón lleva `disabled`, queda a la mitad y va en un `div.t-btn-reason`, con su razón debajo en una `t-help` centrada, ligada con `aria-describedby`.
 
 ### Place
 

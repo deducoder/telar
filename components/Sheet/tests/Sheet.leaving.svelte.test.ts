@@ -2,7 +2,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Choice from '../../Choice/Choice.svelte';
-import SidePanel from '../../SidePanel/SidePanel.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import Sheet from '../Sheet.svelte';
 
@@ -61,14 +60,12 @@ describe('the forms of Sheet that leave in v0.16.0', () => {
 		expect(said()).toEqual([]);
 	});
 
-	it('says nothing to a product whose Choice or SidePanel draws the check or the subtitle', () => {
+	it('says nothing to a product whose Choice draws the check', () => {
 		const options = Array.from({ length: 8 }, (_, at) => ({ value: `${at}`, label: `Option ${at}` }));
 		draw({ label: 'Fruit', options, value: null }, Choice);
 		document.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!.click();
 		flushSync();
 		expect(document.querySelector('.t-sheet-head [type="submit"]')).not.toBeNull();
-		draw({ title: 'Detail', time: '10:30', label: 'Detail', optionsLabel: 'Options', viewLabel: 'View', closeLabel: 'Close', open: true, children }, SidePanel);
-		expect(document.querySelector('.t-sheet--detail .t-sheet-head')).not.toBeNull();
 		expect(said()).toEqual([]);
 	});
 });

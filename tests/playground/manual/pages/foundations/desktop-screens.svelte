@@ -37,7 +37,7 @@
 		<h2>View mode and confirmation</h2>
 		<ul class="rules">
 			<li><b>Modo de vista.</b> En computadora, el producto puede poner junto a cerrar un botón (<code>open_in_full</code>) que cambia el panel por un diálogo centrado de 560 con velo; <code>close_fullscreen</code> lo regresa. Se recuerda para el siguiente. La tableta solo tiene el diálogo y el teléfono, solo la hoja.</li>
-			<li><b>Un diálogo a la vez.</b> La confirmación es un <code>Dialog</code>. Sobre un panel o una hoja aparece encima. Si el detalle está en diálogo, la confirmación lo reemplaza bajo el mismo velo y Volver lo regresa como estaba. Nunca un diálogo sobre otro.</li>
+			<li><b>Una pregunta a la vez.</b> La confirmación es un <code>Dialog</code>. Aparece encima del panel, de la hoja o del diálogo del detalle, y Volver lo deja como estaba. Nunca dos preguntas a la vez.</li>
 		</ul>
 	</section>
 

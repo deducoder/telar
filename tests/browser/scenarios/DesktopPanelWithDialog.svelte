@@ -15,9 +15,10 @@
 	<SideNav label="Main" name="Name" plan="Plan" {groups} {account} collapseLabel="Collapse menu" expandLabel="Open menu" storageKey="scenario-desktop-nav" />
 {/snippet}
 {#snippet panel()}
-	<SidePanel title="Request 9QW2" time="10:43" label="Detail" optionsLabel="Options" viewLabel="View in dialog" panelLabel="View in panel" closeLabel="Close">
+	<SidePanel label="Detail">
+		{#snippet header()}<h2>Request 9QW2</h2>{/snippet}
 		<p>Body</p>
-		{#snippet actions()}<button class="t-btn t-btn--primary" onclick={() => (asking = true)}>Reject</button>{/snippet}
+		{#snippet footer()}<button class="t-btn t-btn--primary" onclick={() => (asking = true)}>Reject</button>{/snippet}
 	</SidePanel>
 {/snippet}
 

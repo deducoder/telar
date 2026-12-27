@@ -25,7 +25,7 @@ const paintRed =
 		);
 
 /** The layers of SidePanel, only in the pages its windows load: the page of the gallery draws none of them. */
-const repaintInside = paintRed('.t-sidepanel, .t-sheet, .t-dialog', 'fixture=SidePanelPiece');
+const repaintInside = paintRed('.t-sidepanel, .t-dialog', 'fixture=SidePanelPiece');
 
 inChromium('a capture of a piece whose states are windows of their own', () => {
 	const capture = captures.find((one) => one.name === 'SidePanel.light.390.png')!;
@@ -114,11 +114,11 @@ inChromium('the states a gallery opens with a tap', () => {
 });
 
 describe('the windows of SidePanel', () => {
-	it('write the content of a sheet in the family and the color of the text, as a product does', async () => {
+	it('write the content of the panel in the family of Telar and the color of the text, in a page with a letter of its own', async () => {
 		for (const theme of ['light', 'dark'] as const) {
-			const page = await openFixture('SidePanelPiece', { theme, width: 390, height: 640 });
+			const page = await openFixture('SidePanelPiece', { theme, width: 1024, height: 520 });
 			try {
-				const content = await page.style('.t-sheet p', ['fontFamily', 'color']);
+				const content = await page.style('.t-sidepanel p', ['fontFamily', 'color']);
 				expect(content.fontFamily, theme).toContain('IBM Plex Sans');
 				expect(content.color, theme).toBe((await page.style('.telar', ['color'])).color);
 			} finally {

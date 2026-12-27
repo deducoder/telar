@@ -152,13 +152,13 @@ Con `dirty`, la hoja pregunta antes de cerrar. Los textos de esa pregunta son, p
 
 ## Internal props
 
-No son API pública.
+No son API pública. Ningún componente de Telar las usa.
 
 | Prop | Description |
 |---|---|
-| `internalHeadEnd` | `SidePanel`: el botón de modo de vista, a la derecha de la cabecera de su hoja en tableta |
-| `internalHeadStatus` | `SidePanel`: el estado del detalle, primero en la línea bajo el título |
-| `internalDetail` | `SidePanel`: una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de `subtitle` ni de la forma centrada |
+| `internalHeadEnd` | lo que va a la derecha de la cabecera |
+| `internalHeadStatus` | el estado del detalle, primero en la línea bajo el título |
+| `internalDetail` | una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de `subtitle` ni de la forma centrada |
 
 ## Internal pieces
 
@@ -188,7 +188,7 @@ No son API pública.
 | `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono, llegar al contenido con Tab, y un gesto que toma el navegador, que deja la hoja donde estaba |
 | `tests/Sheet.low.browser.test.ts` | en una ventana baja, la hoja con zonas se abre completa, sin media altura, también con una sección; sin zonas no cambia, y con lugar regresa a su altura |
 | `tests/Sheet.leaving.svelte.test.ts` | lo que se quita, también la forma centrada, funciona igual y avisa una vez en desarrollo, nunca en producción ni por una hoja que es de Telar (jsdom) |
-| `tests/Sheet.centered.browser.test.ts` | el aviso de que la forma centrada se quita: a 1023 no, a 1024 sí, una sola vez al cambiar el ancho con la hoja abierta, y nunca por la hoja de `Upload` ni la de `SidePanel` |
+| `tests/Sheet.centered.browser.test.ts` | el aviso de que la forma centrada se quita: a 1023 no, a 1024 sí, una sola vez al cambiar el ancho con la hoja abierta, y nunca por la foto que encuadra `Upload` |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito, también con una pregunta encima: el campo sigue a la vista |
 | `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, check y acción de cabecera |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, título y subtítulo en secuencia, un toque a medio camino y menos movimiento; la tercera sección entra y se va como la segunda, a la misma altura |

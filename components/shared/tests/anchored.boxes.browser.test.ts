@@ -141,7 +141,7 @@ describe.each(pieces)('$piece in a page or a box that is bigger or smaller', (on
 
 describe.each(pieces)('$piece on a computer', (one) => {
 	it.each([
-		{ box: 'panel', layer: '.t-sidepanel' },
+		{ box: 'panel', layer: '.t-sidepanel-body' },
 		{ box: 'sheet', layer: '.t-sheet' }
 	])('is whole in the content of a $box, 8 from what opens it', async ({ box, layer }) => {
 		const page = await opened(one, { box }, { width: 1440, layer });

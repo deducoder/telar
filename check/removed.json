@@ -126,5 +126,22 @@
 	"t-row-n": { "replacedBy": "no class: copy its rules from v0.15.0 into your code", "removedIn": "0.16.0" },
 	"t-row-tags": { "replacedBy": "no class: copy its rules from v0.15.0 into your code", "removedIn": "0.16.0" },
 	"t-row-price": { "replacedBy": "no class: copy its rules from v0.15.0 into your code", "removedIn": "0.16.0" },
-	"t-thumb-empty": { "replacedBy": "no class: copy its rules from v0.15.0 into your code", "removedIn": "0.16.0" }
+	"t-thumb-empty": { "replacedBy": "no class: copy its rules from v0.15.0 into your code", "removedIn": "0.16.0" },
+	"SheetDelete": { "replacedBy": "Sheet with a Button at the end of its content, and Dialog", "removedIn": "0.16.0" },
+	"t-sheet-delete": { "replacedBy": "t-btn-reason, with the button and its reason", "removedIn": "0.16.0", "with": "SheetDelete" },
+	"SidePanel.title": { "replacedBy": "header, children and footer", "removedIn": "0.16.0" },
+	"SidePanel.time": { "replacedBy": "header", "removedIn": "0.16.0" },
+	"SidePanel.optionsLabel": { "replacedBy": "header, with your own options button", "removedIn": "0.16.0" },
+	"SidePanel.viewLabel": { "replacedBy": "Dialog with width for a wide detail", "removedIn": "0.16.0" },
+	"SidePanel.panelLabel": { "replacedBy": "Dialog with width for a wide detail", "removedIn": "0.16.0" },
+	"SidePanel.closeLabel": { "replacedBy": "header, with your own close button", "removedIn": "0.16.0" },
+	"SidePanel.status": { "replacedBy": "header or children: write it there", "removedIn": "0.16.0" },
+	"SidePanel.actions": { "replacedBy": "footer, with your buttons in a t-decide", "removedIn": "0.16.0" },
+	"SidePanel.busy": { "replacedBy": "no prop, as only the product closes it: do not close it while your action runs", "removedIn": "0.16.0" },
+	"SidePanel.view": { "replacedBy": "Dialog with width for a wide detail", "removedIn": "0.16.0" },
+	"SidePanel.viewKey": { "replacedBy": "no prop: keep the choice in your code", "removedIn": "0.16.0" },
+	"SidePanel.confirmation": { "replacedBy": "Dialog with role=\"alertdialog\"", "removedIn": "0.16.0" },
+	"SidePanel.onoptions": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" },
+	"SidePanel.onview": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" },
+	"SidePanel.onclose": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" }
 }

@@ -963,9 +963,8 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet>.t-sheet-body:has(+.t-sheet-foot)::after{margin-top:0}
 /* Nothing goes under the foot of a centered sheet, and its background would cover the outline of the sheet in the dark */
 @media (min-width:1024px){.t-sheet-foot{background:none}}
-/* Delete at the end of a sheet: the last of its body, 24 under what is above it, with its reason centered under it */
-.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
-.t-btn-reason>.t-help,.t-sheet-delete>.t-help{text-align:center;justify-content:center}
+/* The reason of a button that cannot be used, centered under it */
+.t-btn-reason>.t-help{text-align:center;justify-content:center}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}

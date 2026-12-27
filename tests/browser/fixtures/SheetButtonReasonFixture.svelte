@@ -10,13 +10,13 @@
 		<section class="t-group" id="above">
 			<div class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" checked aria-label="Visible" /></div>
 		</section>
-		<div class="t-sheet-delete">
-			{#if disabled}
+		{#if disabled}
+			<div class="t-btn-reason">
 				<button class="t-btn t-btn--text t-btn--danger t-btn--block" type="button" disabled aria-describedby="why">Eliminar sección</button>
 				<span class="t-help" id="why">Tiene 3 elementos. Muévelos a otra sección para poder eliminarla.</span>
-			{:else}
-				<button class="t-btn t-btn--text t-btn--danger t-btn--block" type="button">Eliminar sección</button>
-			{/if}
-		</div>
+			</div>
+		{:else}
+			<button class="t-btn t-btn--text t-btn--danger t-btn--block" type="button">Eliminar sección</button>
+		{/if}
 	</Sheet>
 </div>

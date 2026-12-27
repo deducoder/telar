@@ -73,6 +73,11 @@ describe('a product that installs Telar by its tag', () => {
 		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
 	});
 
+	it('has no SheetDelete, removed in v0.16.0: importing it finds nothing', () => {
+		for (const stays of ['Sheet', 'Button', 'Dialog', 'SidePanel']) expect(() => resolveFromProduct(`${pkg.name}/components/${stays}.svelte`), stays).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/SheetDelete.svelte`)).toThrow();
+	});
+
 	it('loads tokens.css and telar.css', () => {
 		for (const [specifier, file] of [
 			[`${pkg.name}/tokens.css`, 'tokens.css'],

@@ -4,11 +4,10 @@
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import Menu from '../../../components/Menu/Menu.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
-	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import TimePicker from '../../../components/TimePicker/TimePicker.svelte';
 	import Tooltip from '../../../components/Tooltip/Tooltip.svelte';
 
-	// What opens over a layer. `box`: a `dialog`, a `sheet`, the `view` dialog of a panel, or `two`, a dialog written inside a sheet.
+	// What opens over a layer. `box`: a `dialog`, a `sheet`, a `wide` dialog as a detail opens on a tablet, or `two`, a dialog written inside a sheet.
 	// `piece`: a `menu`, a `tooltip`, a `date`, a `time` or a `city`. `dirty`: the sheet asks before it closes
 	let { theme = 'light', box = 'dialog', piece = 'menu', dirty = '' }: { theme?: string; box?: string; piece?: string; dirty?: string } = $props();
 	let open = $state(true);
@@ -38,8 +37,8 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	{#if box === 'sheet'}
 		<Sheet bind:open title="Title" closeLabel="Close" dirty={!!dirty} discardTitle="Discard?" discardMessage="It is not saved." discardLabel="Discard" keepLabel="Keep">{@render content()}</Sheet>
-	{:else if box === 'view'}
-		{#if open}<SidePanel title="Title" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close" view="dialog" onclose={() => (open = false)}>{@render content()}</SidePanel>{/if}
+	{:else if box === 'wide'}
+		<Dialog bind:open label="Detail" width={560}>{#snippet header()}<h2>Title</h2>{/snippet}{@render content()}</Dialog>
 	{:else if box === 'two'}
 		<Sheet bind:open={under} title="Under" closeLabel="Close">{@render dialog()}</Sheet>
 	{:else}

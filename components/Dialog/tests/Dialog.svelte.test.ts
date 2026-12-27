@@ -4,8 +4,6 @@ import { flushSync, mount, tick, unmount } from 'svelte';
 import Dialog from '../Dialog.svelte';
 import Layer from '../../Layer/Layer.svelte';
 import Sheet from '../../Sheet/Sheet.svelte';
-import SidePanel from '../../SidePanel/SidePanel.svelte';
-import SheetDelete from '../../SheetDelete/SheetDelete.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import { createRawSnippet } from 'svelte';
 
@@ -211,15 +209,10 @@ describe('the question form of Dialog, which leaves in v0.16.0', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		['Sheet', Sheet, { open: true, title: 'Sheet', closeLabel: 'Close', dirty: true, children: content }],
-		['SidePanel', SidePanel, { title: 'Detail', label: 'Detail', optionsLabel: 'Options', viewLabel: 'View', closeLabel: 'Close', children: content, confirmation: { title: 'Reject?', message: 'Sure?', confirmLabel: 'Reject', cancelLabel: 'Back' } }],
-		['SheetDelete', SheetDelete, { label: 'Delete', confirm: { title: 'Delete?', message: 'Gone.', confirmLabel: 'Delete' }, onconfirm: () => {} }]
-	])('says nothing to a product whose %s asks', async (name, piece, props) => {
+	it('says nothing to a product whose Sheet asks', async () => {
 		vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('min-width'), media: query, addEventListener: () => {}, removeEventListener: () => {} }));
-		draw(piece, props);
-		if (name === 'Sheet') document.querySelector<HTMLElement>('.t-sheet-head button')!.click();
-		if (name === 'SheetDelete') document.querySelector<HTMLElement>('.t-sheet-delete button')!.click();
+		draw(Sheet, { open: true, title: 'Sheet', closeLabel: 'Close', dirty: true, children: content });
+		document.querySelector<HTMLElement>('.t-sheet-head button')!.click();
 		flushSync();
 		await tick();
 		expect(document.querySelector('.t-dialog[role="alertdialog"]')).not.toBeNull();

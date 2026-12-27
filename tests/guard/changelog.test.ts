@@ -133,7 +133,24 @@ describe('what v0.16.0 removes', () => {
 		['OverviewCard', ['se quitó', '`Card`', '`Figures`', '`telar-check`']],
 		['RemovedPlace.shape', ['ya no acepta', '`card`']],
 		['RemovedPlace.shape.card', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
-		['t-removed-over', ['nada la reemplaza', '`telar-check`']]
+		['t-removed-over', ['nada la reemplaza', '`telar-check`']],
+		['SheetDelete', ['se quitó', '`Sheet`', '`Button`', '`block`', '`variant="text"`', '`danger`', '`disabledReason`', '`Dialog`', '`formaction`', '`telar-check`']],
+		['t-sheet-delete', ['se quitó', '`t-btn-reason`', '`telar-check`']],
+		['SidePanel.title', ['se quitó', '`header`', '`children`', '`footer`', '`Sheet`', '`Dialog`', '1024', '`telar-check`']],
+		['SidePanel.time', ['se quitó', '`header`', '`telar-check`']],
+		['SidePanel.optionsLabel', ['se quitó', '`header`', '`telar-check`']],
+		['SidePanel.viewLabel', ['se quitó', '`Dialog`', '`width`', '`telar-check`']],
+		['SidePanel.panelLabel', ['se quitó', '`Dialog`', '`width`', '`telar-check`']],
+		['SidePanel.closeLabel', ['se quitó', '`header`', '`telar-check`']],
+		['SidePanel.status', ['se quitó', '`header`', '`children`', '`telar-check`']],
+		['SidePanel.actions', ['se quitó', '`footer`', '`t-decide`', '`telar-check`']],
+		['SidePanel.busy', ['se quitó', 'nada lo reemplaza', 'no lo cierres', '`telar-check`']],
+		['SidePanel.view', ['se quitó', '`Dialog`', '`width`', '`telar-check`']],
+		['SidePanel.viewKey', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
+		['SidePanel.confirmation', ['se quitó', '`role="alertdialog"`', '`telar-check`']],
+		['SidePanel.onoptions', ['se quitó', '`onclick`', '`telar-check`']],
+		['SidePanel.onview', ['se quitó', '`onclick`', '`telar-check`']],
+		['SidePanel.onclose', ['se quitó', '`onclick`', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

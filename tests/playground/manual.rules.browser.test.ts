@@ -221,16 +221,18 @@ describe('the screens of a desktop and a tablet, in light and in dark', () => {
 				expect((await widths(tight, '.t-board-col')).length).toBe(1);
 				expect(await tight.locator('.t-seg').count()).toBe(1);
 
-				// The detail in the dialog of 560, and the confirmation takes its place under the same veil
+				// The detail in the dialog of 560, with the navigation as it was, and the question over the panel, which stays
 				const dialog = await open('dialog');
-				expect(await widths(dialog, '.t-dialog--view')).toEqual([560]);
+				expect(await widths(dialog, '.t-dialog')).toEqual([560]);
+				expect(await widths(dialog, '.t-sidenav')).toEqual([248]);
 				const asking = await open('confirm');
 				expect(await asking.locator('.t-dialog[role="alertdialog"]').count()).toBe(1);
-				expect(await asking.locator('.t-dialog--view').count()).toBe(0);
+				expect(await widths(asking, 'aside.t-sidepanel')).toEqual([400]);
 
-				// The tablet: one column with the segmented control, the detail in a sheet and the bar of tabs
+				// The tablet: one column with the segmented control, the detail in a dialog and the bar of tabs
 				const tablet = await open('tablet', 768, 1024);
-				expect(await tablet.locator('.t-sheet').count()).toBe(1);
+				expect(await widths(tablet, '.t-dialog')).toEqual([560]);
+				expect(await tablet.locator('.t-sheet').count()).toBe(0);
 				expect(await tablet.locator('.t-seg').count()).toBe(1);
 				expect(await tablet.locator('.t-tabbar').count()).toBe(1);
 			} finally {

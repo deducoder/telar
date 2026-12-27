@@ -53,17 +53,4 @@ describe('what an open Sheet says of its centered form while developing', () => 
 			await page.close();
 		}
 	});
-
-	it('does not speak for the sheet of a SidePanel that turns into the panel when the window grows', async () => {
-		const { page, told } = await open('SidePanelFixture', 1023);
-		try {
-			await page.raw.locator('.t-sheet').waitFor();
-			await page.raw.setViewportSize({ width: 1024, height: 800 });
-			await page.raw.locator('aside.t-sidepanel').waitFor();
-			await page.raw.waitForTimeout(100);
-			expect(told).toEqual([]);
-		} finally {
-			await page.close();
-		}
-	});
 });

@@ -19,7 +19,7 @@ const until = async (page: FixturePage, open: boolean) => {
 };
 
 const start = async (props: Record<string, string>, touch = false) => {
-	const page = await openFixture('OverLayerFixture', { width: props.box === 'view' ? 1440 : 390, height: 760, touch, props });
+	const page = await openFixture('OverLayerFixture', { width: props.box === 'wide' ? 1440 : 390, height: 760, touch, props });
 	await page.raw.waitForSelector('#opener');
 	return page;
 };
@@ -32,7 +32,7 @@ describe('a press on the veil with something open over the layer', () => {
 	it.each([
 		{ box: 'dialog', piece: 'menu' },
 		{ box: 'sheet', piece: 'menu' },
-		{ box: 'view', piece: 'menu' },
+		{ box: 'wide', piece: 'menu' },
 		{ box: 'dialog', piece: 'date' },
 		{ box: 'dialog', piece: 'time' },
 		{ box: 'dialog', piece: 'city' }
@@ -123,7 +123,7 @@ describe('Escape with something open over the layer', () => {
 	it.each([
 		{ box: 'dialog', by: 'the pointer', show: (page: FixturePage) => page.raw.hover('#opener') },
 		{ box: 'sheet', by: 'the pointer', show: (page: FixturePage) => page.raw.hover('#opener') },
-		{ box: 'view', by: 'the pointer', show: (page: FixturePage) => page.raw.hover('#opener') },
+		{ box: 'wide', by: 'the pointer', show: (page: FixturePage) => page.raw.hover('#opener') },
 		{ box: 'two', by: 'the pointer', show: (page: FixturePage) => page.raw.hover('#opener') },
 		{ box: 'dialog', by: 'the focus', show: byKeyboard },
 		{ box: 'sheet', by: 'the focus', show: byKeyboard }

@@ -18,7 +18,7 @@
 	{#if box === 'dialog'}
 		<Dialog bind:open title="Title" message={field} confirmLabel="Confirm" cancelLabel="Cancel" />
 	{:else if box === 'panel'}
-		<SidePanel title="Title" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close">{@render field()}</SidePanel>
+		<SidePanel label="Detail">{#snippet header()}<h2>Title</h2>{/snippet}{@render field()}</SidePanel>
 	{:else}
 		<Sheet bind:open size="half" title="Title" closeLabel="Close" onclose={() => (closed = true)}>
 			{@render field()}

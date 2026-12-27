@@ -75,7 +75,7 @@ describe('an open calendar over the box of its DatePicker', () => {
 	});
 
 	it('goes to the other side only when the window leaves it no room to be whole', async () => {
-		const page = await openFixture('DateBoxFixture', { width: 1280, height: 1400 });
+		const page = await openFixture('DateBoxFixture', { width: 1280, height: 1400, props: { lines: '24' } });
 		try {
 			await page.raw.waitForSelector('button#day');
 			await open(page);

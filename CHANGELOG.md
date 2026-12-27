@@ -293,6 +293,74 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: lo usaban `OneChoice` y `MultiChoice` para que su hoja no avisara de lo que se iba.
   - Después: no existe.
   - Revisa: nada, si no lo pasabas.
+- `t-sheet-delete`: se quitó junto con `SheetDelete`.
+  - Antes: el lugar del botón de eliminar al final de una hoja, con su razón debajo.
+  - Después: la clase no existe; el botón va directo en el contenido y, con su razón, en un `t-btn-reason`.
+  - Revisa: quita `t-sheet-delete` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `SheetDelete`: se quitó.
+  - Antes: el botón de eliminar al final de una hoja, con su confirmación; deprecado desde v0.15.0.
+  - Después: usa `Sheet`, con un `Button` al final de su contenido con `block`, `variant="text"`, `danger` y, si no se puede usar, `disabledReason`; la confirmación es un `Dialog` con un botón `destructive` y, si elimina sin JavaScript, `formaction`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. El botón queda a 16 de lo de arriba, la separación del contenido de la hoja; antes, a 24. Escribe el `Dialog` después de la `Sheet`: escrito antes, queda debajo.
+- `SidePanel.title`: se quitó.
+  - Antes: el título de la forma fija, con sus botones, sus acciones, su confirmación, su hoja y su diálogo; deprecado desde v0.15.0.
+  - Después: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas. El panel es de la computadora y ya no cambia de forma: por debajo de 1024, usa `Dialog` en una tableta y `Sheet` en un teléfono.
+  - Revisa: cambia cada uno; `telar-check` los encuentra. Revisa tu detalle en un teléfono y en una tableta: sin otra pieza ahí, el panel se dibuja igual que en una computadora.
+- `SidePanel.time`: se quitó.
+  - Antes: el texto junto al título.
+  - Después: usa `header`, con el texto bajo tu título.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.optionsLabel`: se quitó.
+  - Antes: el nombre del botón de opciones.
+  - Después: usa `header`, con tu botón y su `aria-label`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.viewLabel`: se quitó.
+  - Antes: el nombre del botón que pasaba el detalle a un diálogo.
+  - Después: usa un `Dialog` con `width` para un detalle ancho.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.panelLabel`: se quitó.
+  - Antes: el nombre del botón que regresaba el detalle al panel.
+  - Después: usa un `Dialog` con `width` para un detalle ancho.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.closeLabel`: se quitó.
+  - Antes: el nombre de la X.
+  - Después: usa `header`, con tu botón de cerrar y su `aria-label`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.status`: se quitó.
+  - Antes: el estado, bajo el título.
+  - Después: usa `header`, o escríbelo en `children`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.actions`: se quitó.
+  - Antes: los botones al final del panel.
+  - Después: usa `footer`, con tus botones en un `t-decide`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.busy`: se quitó.
+  - Antes: apagaba la X y el Escape mientras una acción corría.
+  - Después: nada lo reemplaza: al panel solo lo cierra el producto; no lo cierres mientras la acción corre. En la hoja del teléfono, `Sheet.busy` sigue igual.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.view`: se quitó.
+  - Antes: elegía entre el panel y el diálogo.
+  - Después: usa un `Dialog` con `width` para un detalle ancho.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.viewKey`: se quitó.
+  - Antes: el nombre con que se guardaba esa elección.
+  - Después: nada lo reemplaza; si ofreces la elección, guárdala en tu producto.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.confirmation`: se quitó.
+  - Antes: una pregunta sobre el panel, que en la hoja y en el diálogo tomaba el lugar del detalle.
+  - Después: usa un `Dialog` con `role="alertdialog"`, encima del detalle, que sigue abierto.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.onoptions`: se quitó.
+  - Antes: lo llamaba el botón de opciones.
+  - Después: usa el `onclick` de tu botón.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.onview`: se quitó.
+  - Antes: lo llamaba el botón de modo de vista.
+  - Después: usa el `onclick` de tu botón.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.onclose`: se quitó.
+  - Antes: lo llamaba el panel al cerrarse con la X o con Escape.
+  - Después: usa el `onclick` de tu botón de cerrar.
+  - Revisa: cambia cada uno; `telar-check` los encuentra. `SidePanel` ya no se cierra con Escape: si lo quieres, escúchalo en tu producto.
 - `StampCard`: se quitó.
   - Antes: la tarjeta de recompensa sin código, con sus sellos; deprecada desde v0.15.0.
   - Después: ya no existe y nada la reemplaza.

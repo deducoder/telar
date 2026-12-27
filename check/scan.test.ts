@@ -542,6 +542,37 @@ describe('telar-check finds the photo cards, the rows that sell and the old prop
 	});
 });
 
+describe('telar-check finds SheetDelete and the fixed form of SidePanel that v0.16.0 removes', () => {
+	it('lists each prop with its line and what to use, and nothing of the panel with zones', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const from = (name: string) => `import ${name} from '@deducoder/telar/components/${name}.svelte';\n`;
+		const uses: [string, string][] = [
+			['title="Uno"', 'use header, children and footer'],
+			['time="Hoy"', 'use header'],
+			['optionsLabel="Opciones"', 'use header, with your own options button'],
+			['viewLabel="Ver"', 'use Dialog with width for a wide detail'],
+			['panelLabel="Panel"', 'use Dialog with width for a wide detail'],
+			['closeLabel="Cerrar"', 'use header, with your own close button'],
+			['{status}', 'use header or children: write it there'],
+			['{actions}', 'use footer, with your buttons in a t-decide'],
+			['busy', 'use no prop, as only the product closes it: do not close it while your action runs'],
+			['view="dialog"', 'use Dialog with width for a wide detail'],
+			['viewKey="a"', 'use no prop: keep the choice in your code'],
+			['{confirmation}', 'use Dialog with role="alertdialog"'],
+			['{onoptions}', 'use the onclick of your button'],
+			['{onview}', 'use the onclick of your button'],
+			['{onclose}', 'use the onclick of your button']
+		];
+		const page = `<script>\n${from('SheetDelete')}${from('SidePanel')}</script>\n<SidePanel bind:open label="Uno" width={520} {header} {footer}>Dos</SidePanel>\n${uses.map(([prop]) => `<SidePanel label="Uno" ${prop}>Dos</SidePanel>\n`).join('')}`;
+		const removed = 'is removed in v0.16.0:';
+		expect(await found({ 'src/a.svelte': page, 'src/b.css': '.t-btn-reason{gap:0}\n.t-sidepanel{gap:0}\n.t-sheet-delete{gap:0}\n' }, telar)).toEqual([
+			`src/a.svelte:2 SheetDelete ${removed} use Sheet with a Button at the end of its content, and Dialog`,
+			...uses.map(([prop, use], at) => `src/a.svelte:${at + 6} SidePanel.${/\w+/.exec(prop)![0]} ${removed} ${use}`),
+			`src/b.css:3 t-sheet-delete ${removed} use t-btn-reason, with the button and its reason`
+		]);
+	});
+});
+
 describe('telar-check reads a deprecation with one replacement, with several or with none', () => {
 	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
 	it('says each use with every replacement it has, or with none', async () => {

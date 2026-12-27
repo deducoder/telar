@@ -17,7 +17,6 @@ describe('the manual says what leaves in v0.16.0', () => {
 		expect(told.sort(([a], [b]) => a.localeCompare(b))).toEqual([
 			['sheets', 'sheet', "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['sheets', 'sheet', "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual."],
-			['side-panel', 'side-panel', "El panel lateral es de la computadora: en tableta el detalle va en un <code>Dialog</code> y en el teléfono, en una <code>Sheet</code>. Las otras dos formas de <code>SidePanel</code>, la hoja en una ventana angosta y el diálogo centrado, se quitan en la v0.16.0. Mientras tanto funcionan igual."],
 		]);
 	});
 

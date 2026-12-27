@@ -31,7 +31,7 @@ interface Props {
     formmethod?: 'get' | 'post';
     onconfirm?: () => void;
     oncancel?: () => void;
-    /** @internal Only for Sheet, SidePanel and SheetDelete, whose questions are of Telar: the product that uses them is not told that the question form leaves. Not public API. */
+    /** @internal Only for Sheet, whose question is of Telar: the product that uses them is not told that the question form leaves. Not public API. */
     internalQuestion?: boolean;
 }
 /** A dialog has the zones of the product and a name, or it is a question with its answers. */

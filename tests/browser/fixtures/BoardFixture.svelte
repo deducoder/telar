@@ -19,7 +19,8 @@
 	<SideNav label="Main" name="Name" plan="Plan" {groups} {account} collapseLabel="Collapse menu" expandLabel="Open menu" storageKey="fixture-board-nav" />
 {/snippet}
 {#snippet side()}
-	<SidePanel title="Request" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close">
+	<SidePanel label="Detail">
+		{#snippet header()}<h2>Request</h2>{/snippet}
 		<p>Body</p>
 	</SidePanel>
 {/snippet}

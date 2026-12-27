@@ -133,7 +133,7 @@ describe('Telar today', () => {
 });
 
 /** What leaves in v0.16.0 for good, class by class, with its piece: the renames are not here. Taking one from the registry and from the changelog at once would pass every other check. */
-const WITH_A_PIECE: Record<string, string[]> = { SheetDelete: ['t-sheet-delete'] };
+const WITH_A_PIECE: Record<string, string[]> = {};
 
 describe('the classes that leave in v0.16.0', () => {
 	it('are all registered, each one with its piece, and no other', () => {

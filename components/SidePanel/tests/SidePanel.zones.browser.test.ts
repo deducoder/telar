@@ -57,6 +57,21 @@ describe('a SidePanel with zones', () => {
 		}
 	});
 
+	it('is a block of the page as tall as the navigation, which folds beside it and comes back when it closes', async () => {
+		const page = await detail();
+		try {
+			const wide = (value: number) => expect.poll(async () => Math.round((await page.rect('.t-sidenav')).width)).toBe(value);
+			await wide(72);
+			const [panel, nav] = [await page.rect(PANEL), await page.rect('.t-sidenav')];
+			expect([panel.top, panel.height].map(Math.round)).toEqual([nav.top, nav.height].map(Math.round));
+			expect(await page.style(PANEL, ['position'])).toEqual({ position: 'static' });
+			await page.raw.click('#close');
+			await wide(248);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each([1440, 800])('is told by a screen reader with the name the product gives it, at %s', async (width) => {
 		const page = await detail({}, { width });
 		try {

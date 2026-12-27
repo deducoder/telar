@@ -195,9 +195,9 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-dialog[popover]::backdrop{background:var(--veil)}');
 	});
 
-	it('puts delete at the end of a sheet, 24 under what is above it, with its reason centered under it', () => {
-		expect(css).toContain('.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}');
-		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
+	it('centers the reason of a button that cannot be used under it', () => {
+		expect(css).toContain('.t-btn-reason{display:flex;flex-direction:column;gap:8px;');
+		expect(css).toContain('.t-btn-reason>.t-help{text-align:center;justify-content:center}');
 	});
 
 	it('draws the figures sharing the width of their place, each under its label and never narrower than what it says', () => {

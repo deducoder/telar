@@ -119,7 +119,7 @@ No son API pública.
 
 | Prop | Description |
 |---|---|
-| `internalQuestion` | `Sheet`, `SidePanel` y `SheetDelete`: sus preguntas son de Telar y no le avisan al producto que la forma de pregunta se quita |
+| `internalQuestion` | `Sheet`: su pregunta es de Telar y no le avisa al producto que la forma de pregunta se quita |
 
 ## Internal pieces
 
@@ -133,7 +133,7 @@ No son API pública.
 
 | File | Description |
 |---|---|
-| `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta; sus tres zonas, en orden y solo con lo que puso el producto; el aviso de que la forma de pregunta se quita, que ni `Sheet` ni `SidePanel` ni `SheetDelete` provocan (jsdom) |
+| `tests/Dialog.svelte.test.ts` | el mensaje, el orden de las respuestas en el par, la variante destructiva y la de una sola respuesta; sus tres zonas, en orden y solo con lo que puso el producto; el aviso de que la forma de pregunta se quita, que `Sheet` no provoca (jsdom) |
 | `tests/Dialog.asks.browser.test.ts` | el diálogo que pregunta: sus cajas a 320, 390 y 1280, en claro y en oscuro, cómo lo anuncia un lector de pantalla, dónde empieza el foco y que Escape, el velo y su botón lo cancelan una vez y regresan el foco a quien lo abrió |
 | `tests/Dialog.browser.test.ts` | las respuestas del mismo ancho, apiladas con la que confirma arriba cuando no caben, una sola a todo el ancho y 24 bajo el mensaje |
 | `tests/Dialog.zones.browser.test.ts` | un diálogo con sus zonas: cada una con lo que puso el producto y donde lo puso, sin cabecera o sin pie, el ancho que elige el producto y hasta dónde llega, con un contenido más alto que la ventana, cómo lo anuncia un lector de pantalla, dónde empieza y a dónde regresa el foco, que Tab no se sale, lo que el producto oye antes de que se cierre y cómo lo detiene, y el calendario y las horas que se abren encima |

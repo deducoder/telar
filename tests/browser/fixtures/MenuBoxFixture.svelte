@@ -51,7 +51,7 @@
 {#snippet zone()}<div id="zone" style="overflow:auto">{@render pieces()}</div>{/snippet}
 {#snippet nav()}<nav></nav>{/snippet}
 {#snippet panel()}
-	{#if open}<SidePanel title="Title" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close" view="panel">{@render pieces()}</SidePanel>{/if}
+	<SidePanel bind:open label="Detail">{#snippet header()}<h2>Title</h2>{/snippet}{@render pieces()}</SidePanel>
 {/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;zoom:{zoom}">

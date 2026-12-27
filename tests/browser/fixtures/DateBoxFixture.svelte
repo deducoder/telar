@@ -3,7 +3,7 @@
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import DatePicker from '../../../components/DatePicker/DatePicker.svelte';
 
-	// A day inside a box that is not a sheet: the panel of a desktop with `lines` before it, the dialog it turns into, a question, or a
+	// A day inside a box that is not a sheet: the panel of a desktop with `lines` before it, the `wide` dialog a detail opens in, a question, or a
 	// narrow box of the product that is only `fixed`, with another one over it. `bar` is one of the page, at the bottom of the window
 	let { theme = 'light', box = 'panel', lines = '14', bar }: { theme?: string; box?: string; lines?: string; bar?: string } = $props();
 	let open = $state(true);
@@ -18,9 +18,12 @@
 	{:else if box === 'fixed'}
 		<div id="box" style="position:fixed;top:40px;right:24px;width:240px">{@render field()}</div>
 		<div id="cover" style="position:fixed;top:480px;right:24px;width:60px;height:60px"></div>
-	{:else if open}
-		<SidePanel title="Title" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close" view={box === 'view' ? 'dialog' : 'panel'}>
-			{#if box === 'panel'}{#each Array(Number(lines)) as _, i (i)}<p style="margin:0">Lo de antes</p>{/each}{/if}
+	{:else if box === 'wide'}
+		<Dialog bind:open label="Detail" width={560}>{#snippet header()}<h2>Title</h2>{/snippet}{@render field()}</Dialog>
+	{:else}
+		<SidePanel bind:open label="Detail">
+			{#snippet header()}<h2>Title</h2>{/snippet}
+			{#each Array(Number(lines)) as _, i (i)}<p style="margin:0">Lo de antes</p>{/each}
 			{@render field()}
 		</SidePanel>
 	{/if}

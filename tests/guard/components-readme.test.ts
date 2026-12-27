@@ -127,7 +127,6 @@ describe('what the README of each component says', () => {
 		// The ones that leave have no row with their text: `Deprecated` says it
 		for (const text of ['¿Descartar los cambios?', 'Los cambios que no guardaste se perderán.', 'Descartar', 'Seguir editando']) expect(said('Sheet')).toContain(text);
 		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');
-		expect(row('SheetDelete', 'confirm')).toContain('`cancelLabel` es "Cancelar" por omisión');
 		expect(row('TimePicker', 'invalidText')).toContain('Sin él lo dice Telar');
 	});
 
@@ -260,40 +259,8 @@ describe('what the README of each component says', () => {
 		expect(said('Sheet')).toContain('lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla');
 	});
 
-	it('SidePanel: the actions go at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('`actions` cierra el contenido de la hoja');
-		expect(panel).toContain('las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba');
-		expect(panel).toContain('una sola va a todo el ancho');
-		expect(panel).toContain('nunca fijo abajo');
-	});
-
-	it('SidePanel: the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
-		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
-		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
-		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
-		expect(everywhere).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
-	});
-
-	it('SidePanel: while a decision is busy the detail does not close and the product keeps the other decision still', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
-		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
-		expect(panel).toContain('deja sin responder la otra decisión');
-	});
-
-	it('SidePanel: it names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
-		expect(said('SidePanel')).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
-		expect(said('SidePanel')).toContain('es del producto, no de `SidePanel`');
-	});
-
-	it('SidePanel: onoptions is not called below 1024, declared as a breaking change with how to migrate', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
-		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
-		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	it('SidePanel: it names the DetailSheet scenario, which shows the detail in the piece of each size', () => {
+		expect(said('SidePanel')).toContain('El escenario `DetailSheet` muestra la composición completa de una lista, con el detalle en la pieza de cada tamaño');
 	});
 
 	it('SideNav: its width is measured just before the change and not at mount, for a screen Safari mounts before its styles apply', () => {

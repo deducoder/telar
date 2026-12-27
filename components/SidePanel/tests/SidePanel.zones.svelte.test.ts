@@ -69,9 +69,9 @@ describe('SidePanel with zones', () => {
 });
 
 describe('two panels of which one is open', () => {
-	it.each([['with zones', ''], ['in the fixed form', 'yes']])('keep the navigation folded through each change from one to the other and give it back when none is open, %s', (_, fixed) => {
+	it('keep the navigation folded through each change from one to the other and give it back when none is open', () => {
 		viewport(1440);
-		mounted.push(mount(Pair, { target: document.body, props: { fixed } }));
+		mounted.push(mount(Pair, { target: document.body, }));
 		flushSync();
 		const press = (id: string) => {
 			document.getElementById(id)!.click();

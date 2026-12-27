@@ -54,11 +54,11 @@
 		formmethod?: string;
 		/** The one action on the right of the head of a sheet with no check, facing close or back: an icon button with this path of a 960 icon, named by `label`. With `doneLabel` the check takes its place. */
 		headAction?: { icon: string; label: string; onclick: () => void };
-		/** @internal Only for SidePanel, whose tablet sheet has the view mode at the right of the head (15c Desktop screens, Modo de vista): not public API. */
+		/** @internal What goes at the right of the head. No piece of Telar uses it since v0.16.0: not public API. */
 		internalHeadEnd?: Snippet;
-		/** @internal Only for SidePanel: the status of a detail sheet, first in the detail line of its head (09b Detail sheet): not public API. */
+		/** @internal The status of a detail sheet, first in the detail line of its head. No piece of Telar uses it since v0.16.0: not public API. */
 		internalHeadStatus?: Snippet;
-		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
+		/** @internal A detail sheet, 24 under its head (`t-sheet--detail`). No piece of Telar uses it since v0.16.0: not public API. */
 		internalDetail?: boolean;
 		/** What scrolls when it does not fit. */
 		children: Snippet;
@@ -547,7 +547,7 @@
 	let titles = $state<HTMLElement>();
 	let icon = $state<SVGElement>();
 	let bar = $state<HTMLElement>();
-	// The action at the right of the head: the check, the action of the product or what a side panel puts there.
+	// The action at the right of the head: the check, the action of the product or what `internalHeadEnd` draws.
 	const acts = (one: Hand | undefined) => !!((one ?? hand).doneLabel || (one ?? hand).headAction || (!one && internalHeadEnd));
 	// An icon, not text, so it may also change its size a little as it appears or goes away.
 	const ACTION_SCALE = 0.8;

@@ -1,6 +1,9 @@
 <script lang="ts">
+	import Badge from '../../../components/Badge/Badge.svelte';
 	import Board from '../../../components/Board/Board.svelte';
+	import Button from '../../../components/Button/Button.svelte';
 	import DesktopShell from '../../../components/DesktopShell/DesktopShell.svelte';
+	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import SideNav from '../../../components/SideNav/SideNav.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import TabBar from '../../../components/TabBar/TabBar.svelte';
@@ -44,8 +47,9 @@
 	};
 	let value = $state('new');
 	let asking = $state(screen === 'confirm');
-	// A product that opens the panel does not offer the choice of the view: each screen says its own
-	const detail = screen === 'panel' || screen === 'dialog' || screen === 'confirm' || screen === 'tablet';
+	// The product chooses the piece of the detail: the panel, or a dialog when it is asked to see it whole and on a tablet
+	const inPanel = screen === 'panel' || screen === 'confirm';
+	const inDialog = screen === 'dialog' || screen === 'tablet';
 </script>
 
 {#snippet nav()}
@@ -65,35 +69,38 @@
 		</div>
 	{/each}
 {/snippet}
-{#snippet decisions()}
-	<button type="button" class="t-btn t-btn--secondary" onclick={() => (asking = true)}>Rechazar</button><button type="button" class="t-btn t-btn--primary">Cotizar</button>
+{#snippet head()}
+	<div class="head">
+		<h2>Solicitud 9QW2</h2>
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Cerrar"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icon('close')} /></svg></button>
+	</div>
+	<Badge status="attention" label="Quedan 12 min" plain />
 {/snippet}
-{#snippet panel()}
-	<SidePanel
-		actions={decisions}
-		title="Solicitud 9QW2"
-		time="10:43 · hace 2 min"
-		label="Detalle"
-		optionsLabel="Opciones"
-		viewLabel="Ver en diálogo"
-		panelLabel="Ver en panel"
-		closeLabel="Cerrar"
-		view={screen === 'dialog' || screen === 'confirm' ? 'dialog' : 'panel'}
-		viewKey="manual-view-{screen}"
-		onoptions={() => {}}
-		confirmation={asking ? { title: '¿Rechazar la solicitud 9QW2?', message: 'Le avisamos a quien la envió.', confirmLabel: 'Rechazar', cancelLabel: 'Volver', destructive: true, oncancel: () => (asking = false), onconfirm: () => (asking = false) } : undefined}
-	>
-		{#snippet status()}<span class="t-badge t-badge--warning">Quedan 12 min</span>{/snippet}
-		<p>Calle Uno 210, Centro</p>
-		<p>Referencia breve del lugar</p>
-		<div class="t-line"><span>3 × Elemento tres<small>Detalle breve</small></span></div>
-	</SidePanel>
+{#snippet content()}
+	<p>Calle Uno 210, Centro</p>
+	<p>Referencia breve del lugar</p>
+	<div class="t-line"><span>3 × Elemento tres<small>Detalle breve</small></span></div>
 {/snippet}
+{#snippet foot()}
+	<div class="t-decide"><button type="button" class="t-btn t-btn--secondary" onclick={() => (asking = true)}>Rechazar</button><button type="button" class="t-btn t-btn--primary">Cotizar</button></div>
+{/snippet}
+{#snippet panel()}<SidePanel label="Detalle" header={head} footer={foot}>{@render content()}</SidePanel>{/snippet}
 
 <div class="telar" data-theme={theme} data-screen={screen}>
-	<DesktopShell title="Solicitudes" {nav} panel={detail ? panel : undefined}>
+	<DesktopShell title="Solicitudes" {nav} panel={inPanel ? panel : undefined}>
 		<Board {columns} label="Estado" bind:value {column} />
 	</DesktopShell>
+	{#if inDialog}<Dialog open label="Detalle" width={560} header={head} footer={foot}>{@render content()}</Dialog>{/if}
+	<Dialog bind:open={asking} role="alertdialog" label="¿Rechazar la solicitud 9QW2?">
+		{#snippet header()}<h2>¿Rechazar la solicitud 9QW2?</h2>{/snippet}
+		<p style="margin:0">Le avisamos a quien la envió.</p>
+		{#snippet footer()}
+			<div class="t-decide">
+				<Button variant="text" data-initial onclick={() => (asking = false)}>Volver</Button>
+				<Button variant="destructive" onclick={() => (asking = false)}>Rechazar</Button>
+			</div>
+		{/snippet}
+	</Dialog>
 	{#if screen === 'tablet'}
 		<TabBar label="Secciones" current={1} tabs={[{ href: '#inicio', label: 'Inicio', icon: icon('storefront') }, { href: '#solicitudes', label: 'Solicitudes', icon: icon('receipt_long') }, { href: '#agenda', label: 'Agenda', icon: icon('calendar_month') }, { href: '#elementos', label: 'Elementos', icon: icon('category') }]} />
 	{/if}
@@ -109,6 +116,15 @@
 		width: 100vw;
 		height: 100vh;
 		overflow: hidden;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.head h2 {
+		flex: 1;
+		min-width: 0;
 	}
 	.acts {
 		display: flex;

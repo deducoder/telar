@@ -191,7 +191,6 @@
 	],
 	"components/Sheet/tests/Sheet.centered.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(100);",
 		"await page.raw.waitForTimeout(100);"
 	],
 	"components/Sheet/tests/Sheet.content.browser.test.ts": [
@@ -235,22 +234,9 @@
 		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(500);"
 	],
-	"components/SheetDelete/tests/SheetDelete.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);"
-	],
 	"components/SideNav/tests/SideNav.motion.browser.test.ts": [
 		"if (!folding().length) await new Promise((resolve) => setTimeout(resolve, 20));",
 		"if (${stall}) await new Promise((resolve) => setTimeout(resolve, ${stall}));"
-	],
-	"components/SidePanel/tests/SidePanel.confirm.browser.test.ts": [
-		"await page.raw.waitForTimeout(300);",
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(450);"
-	],
-	"components/SidePanel/tests/SidePanel.sheet.browser.test.ts": [
-		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(600);"
 	],
 	"components/SidePanel/tests/SidePanel.zones.browser.test.ts": [
 		"await page.raw.waitForTimeout(200);"
