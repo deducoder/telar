@@ -42,11 +42,11 @@ describe('what an open Sheet says of its centered form while developing', () => 
 		}
 	});
 
-	it('does not speak for the sheet where an Upload crops its photo', async () => {
+	it('does not speak where an Upload crops its photo, which is a Dialog in a wide window', async () => {
 		const { page, told } = await open('UploadCropFixture', 1280);
 		try {
 			await page.raw.setInputFiles('input[type="file"]', { name: 'photo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"/>') });
-			await page.raw.locator('.t-sheet .t-crop-img').waitFor();
+			await page.raw.locator('.t-dialog .t-crop-img').waitFor();
 			await page.raw.waitForTimeout(100);
 			expect(told).toEqual([]);
 		} finally {

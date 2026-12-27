@@ -42,8 +42,8 @@ interface Props {
     /** With a photo, the page of the product where it is changed, as when it asks before replacing it: the box is a link to it,
      * also without JavaScript, instead of opening a menu. An empty box still opens the file picker. */
     href?: string;
-    /** For a round photo: once an image is chosen, a sheet opens where the person frames it inside the circle, and `onselect` gets
-     * what was inside as a square file when they confirm; closing the sheet keeps what there was. These are its texts. Without
+    /** For a round photo: once an image is chosen, a sheet opens on a phone and a dialog from 600, where the person frames it inside the circle, and `onselect` gets
+     * what was inside as a square file when they confirm; closing it keeps what there was. These are its texts. Without
      * JavaScript the photo is sent whole. It does nothing in a box that is not round. */
     crop?: {
         title: string;

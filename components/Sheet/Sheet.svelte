@@ -10,6 +10,7 @@
 	import { contentArrives, contentLeaves } from '../shared/content-change';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
+	import { WITHIN } from '../shared/in-sheet';
 	import { rejectedField } from '../shared/form';
 	import { deprecated, warnOnce } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
@@ -59,7 +60,7 @@
 		internalHeadStatus?: Snippet;
 		/** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
 		internalDetail?: boolean;
-		/** @internal Only for OneChoice, MultiChoice and Upload, whose sheet is of Telar: the product that uses them is not told that the check or the centered form leaves. Not public API. */
+		/** @internal Only for OneChoice and MultiChoice, whose sheet is of Telar: the product that uses them is not told that the check or the centered form leaves. Not public API. */
 		internalHead?: boolean;
 		/** What scrolls when it does not fit. */
 		children: Snippet;
@@ -111,7 +112,6 @@
 
 	// A sheet written in the content of another is one more screen of it, a section, unless `section` says otherwise:
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
-	const WITHIN = 'telar-sheet';
 	// A screen opened from a section goes where that section went: handed with it to the sheet under it, or, when the section
 	// drew a layer of its own (it opened with that sheet, as a page loads at its address), as one more layer over it.
 	const host = getContext<{ hand: () => Hand | undefined; alone: () => boolean; chain: string[] } | undefined>(WITHIN);

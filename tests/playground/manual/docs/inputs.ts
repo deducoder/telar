@@ -106,16 +106,16 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Una foto redonda se recorta por sus lados para llenar el círculo." },
 				{ type: 'rules', items: [
-					"<b>La persona elige qué queda.</b> Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre una hoja con el marco, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo.",
+					"<b>La persona elige qué queda.</b> Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre el marco, en una hoja en un teléfono y en un diálogo en una tableta o una computadora, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo.",
 					"<b>Con dedos, teclado o botones.</b> La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño.",
 					"<b>El círculo siempre se llena.</b> Nunca queda un hueco dentro del círculo."
 				] },
-				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco de la hoja: el círculo es lo que se usa." },
+				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco: el círculo es lo que se usa." },
 				{ type: 'rules', items: [
-					"<b>Cerrar no cambia la foto.</b> El botón que guarda la hoja usa la foto como se ve; cerrar la hoja conserva la que había.",
+					"<b>Cerrar no cambia la foto.</b> El botón que termina usa la foto como se ve; cerrar conserva la que había.",
 					"<b>El zoom tiene límites.</b> En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.",
 					"<b>También sin JavaScript.</b> Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.",
-					"<b>La hoja no se pierde.</b> Dentro de una hoja, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
+					"<b>La hoja no se pierde.</b> Dentro de una hoja, en un teléfono, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
 					"<b>Lo que no se dibuja, fuera.</b> Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.",
 					"<b>Solo lo redondo se encuadra.</b> Solo para una foto que se muestra en un círculo: un cuadro que no es redondo no se encuadra."
 				] },

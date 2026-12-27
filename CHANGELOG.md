@@ -22,6 +22,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
   - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
+- `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
+  - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
+  - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
+  - Revisa: que `doneLabel` se lea bien como texto de un botón, porque en la hoja solo lo oía un lector de pantalla; y las pruebas que busquen `t-sheet` al encuadrar a 600 de ancho o más.
 
 ### Breaking
 

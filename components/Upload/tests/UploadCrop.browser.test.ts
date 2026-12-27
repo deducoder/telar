@@ -197,6 +197,61 @@ describe('a round Upload with crop', () => {
 		}
 	});
 
+	/** Holds the file while it is made, until `free()`. */
+	async function held(page: FixturePage) {
+		await page.raw.evaluate(() => {
+			const make = HTMLCanvasElement.prototype.toBlob;
+			HTMLCanvasElement.prototype.toBlob = function (done, ...rest) {
+				make.call(this, (blob) => ((window as unknown as { __free: () => void }).__free = () => done(blob)), ...rest);
+			};
+		});
+		return () => page.raw.waitForFunction(() => (window as unknown as { __free?: () => void }).__free).then(() => page.raw.evaluate(() => (window as unknown as { __free: () => void }).__free()));
+	}
+
+	it('shows the busy indicator in place of the check only after 300 ms, and keeps its focus while the file is made', async () => {
+		const page = await open();
+		try {
+			await choose(page);
+			const free = await held(page);
+			const took = await page.raw.evaluate(async () => {
+				const check = document.querySelector('.t-sheet-head button[aria-label="Usar foto"]') as HTMLButtonElement;
+				check.focus();
+				const from = performance.now();
+				check.click();
+				await new Promise<void>((resolve) => new MutationObserver(() => check.querySelector('.t-spin') && resolve()).observe(check, { childList: true, subtree: true, attributes: true }));
+				return performance.now() - from;
+			});
+			expect(took).toBeGreaterThanOrEqual(295);
+			const check = page.raw.locator('.t-sheet-head button[aria-label="Usar foto"]');
+			expect(await check.evaluate((one) => [one.getAttribute('aria-busy'), one.getAttribute('aria-disabled'), one.hasAttribute('disabled'), one.classList.contains('is-busy'), one.querySelectorAll('svg').length, one === document.activeElement])).toEqual(['true', 'true', false, true, 0, true]);
+			await free();
+			await closed(page);
+			expect(await selected(page)).toBe('foto.jpg|image/jpeg');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('never draws the indicator when the file is ready before 300 ms', async () => {
+		const page = await open();
+		try {
+			await choose(page);
+			await page.raw.evaluate(() => {
+				const check = document.querySelector('.t-sheet-head button[aria-label="Usar foto"]') as HTMLButtonElement;
+				new MutationObserver(() => check.matches('.is-busy, [aria-busy]') && (document.body.dataset.waited = '1')).observe(check, { childList: true, subtree: true, attributes: true });
+				HTMLCanvasElement.prototype.toBlob = function (done) {
+					done(new Blob(['x'], { type: 'image/jpeg' }));
+				};
+				check.click();
+			});
+			await closed(page);
+			expect(await page.attribute('body', 'data-waited')).toBeNull();
+			expect(await selected(page)).toBe('foto.jpg|image/jpeg');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('closes the sheet and says that the file is not accepted when the browser cannot draw it', async () => {
 		const page = await open({ photo: '1', form: '1' });
 		try {
@@ -333,6 +388,89 @@ describe('a round Upload with crop', () => {
 				return document.querySelector('.t-sheet')!.getBoundingClientRect().top;
 			});
 			expect(Math.round(moved)).toBe(top);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('where the crop of a round Upload opens', () => {
+	/** Chooses the photo in a window of that width and waits for its image in the frame. */
+	const frame = async (width: number, props: Record<string, string> = {}, height = 800) => {
+		const page = await openFixture('UploadCropFixture', { props, width, height });
+		if (props.inside) await page.raw.waitForSelector('#profile .t-upload');
+		await page.raw.setInputFiles('input[type="file"]', photo);
+		await page.raw.waitForFunction(() => (document.querySelector('.t-crop-img') as HTMLImageElement | null)?.naturalWidth);
+		await page.raw.waitForFunction(atRest);
+		return page;
+	};
+	const drawn = (page: FixturePage) => page.raw.evaluate(() => ['.t-sheet', '.t-dialog'].map((one) => document.querySelectorAll(one).length));
+	const gone = (page: FixturePage) => page.raw.waitForSelector('.t-dialog', { state: 'detached' });
+
+	it.each([[390, [1, 0]], [599, [1, 0]], [600, [0, 1]], [800, [0, 1]], [1280, [0, 1]]])('at %s draws %j sheets and dialogs', async (width, expected) => {
+		const page = await frame(width);
+		try {
+			expect(await drawn(page)).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is a dialog with its title and the close over the frame and one button under it, that gives the file once', async () => {
+		const page = await frame(1280, { form: '1' });
+		try {
+			expect(await drawn(page)).toEqual([0, 1]);
+			expect(await page.raw.locator('.t-dialog button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent!.trim()))).toEqual(['Cerrar', 'Alejar', 'Acercar', 'Usar foto']);
+			expect(await page.raw.textContent('.t-dialog-head h4')).toBe('Encuadra la foto');
+			await page.raw.evaluate(() => {
+				const done = document.querySelector('.t-dialog-foot button') as HTMLButtonElement;
+				done.click();
+				done.click();
+			});
+			await gone(page);
+			expect([await selected(page), await sizeOfField(page), await page.attribute('#stage', 'data-submits')]).toEqual(['foto.jpg|image/jpeg', { name: 'foto.jpg', width: 200, height: 200 }, '0']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['the close', 'Escape', 'the veil'])('keeps what it had when the dialog is closed with %s, and can be opened again', async (how) => {
+		const page = await frame(800, { photo: '1', form: '1' });
+		try {
+			expect(await drawn(page)).toEqual([0, 1]);
+			if (how === 'the close') await page.raw.click('.t-dialog-head button');
+			else if (how === 'Escape') await page.raw.keyboard.press('Escape');
+			else await page.raw.mouse.click(5, 5);
+			await gone(page);
+			expect([await selected(page), await sizeOfField(page)]).toEqual(['', null]);
+			await page.raw.setInputFiles('input[type="file"]', photo);
+			await page.raw.waitForSelector('.t-dialog .t-crop-img');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes the dialog and says that the file is not accepted when the browser cannot draw it', async () => {
+		const page = await openFixture('UploadCropFixture', { width: 1280, height: 800 });
+		try {
+			await page.raw.setInputFiles('input[type="file"]', { name: 'rota.png', mimeType: 'image/png', buffer: Buffer.from('this is not an image') });
+			await page.raw.waitForSelector('.t-help--error');
+			await expect.poll(() => drawn(page)).toEqual([0, 0]);
+			expect(await selected(page)).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays in the sheet it opened in when the phone is turned, with the photo as it was framed', async () => {
+		const page = await frame(390);
+		try {
+			await page.raw.click('button[aria-label="Acercar"]');
+			await settled(page);
+			await page.raw.setViewportSize({ width: 800, height: 390 });
+			await page.raw.waitForFunction(atRest);
+			expect(await drawn(page)).toEqual([1, 0]);
+			expect(await page.raw.locator('button[aria-label="Alejar"]').isEnabled()).toBe(true);
 		} finally {
 			await page.close();
 		}

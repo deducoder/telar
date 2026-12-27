@@ -159,7 +159,7 @@ No son API pública.
 | `internalHeadEnd` | `SidePanel`: el botón de modo de vista, a la derecha de la cabecera de su hoja en tableta |
 | `internalHeadStatus` | `SidePanel`: el estado del detalle, primero en la línea bajo el título |
 | `internalDetail` | `SidePanel`: una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de `subtitle` ni de la forma centrada |
-| `internalHead` | `OneChoice`, `MultiChoice` y `Upload`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
+| `internalHead` | `OneChoice` y `MultiChoice`, para que no avisen ni el check ni la forma centrada de una hoja que es de Telar |
 
 ## Internal pieces
 
@@ -171,6 +171,7 @@ No son API pública.
 - `shared/sheet-drag`: decide qué pasa al soltar un arrastre
 - `shared/content-change`: saca lo anterior hacia un lado y trae lo nuevo desde el otro
 - `shared/motion`: lee las duraciones y los tokens de movimiento
+- `shared/in-sheet`: le dice a lo que está escrito dentro que está en una hoja
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
 - `shared/reach`: hace que se llegue con Tab a un contenido que se desplaza y no tiene nada que enfocar
 - `shared/deprecated`: avisa en desarrollo de lo que se quita

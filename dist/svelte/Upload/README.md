@@ -53,17 +53,17 @@ Con `name`, la foto también viaja con su formulario. Solo filtra `accept`: `max
 
 ### Crop
 
-Con `round` y `crop`, la hoja lleva el marco de `CropFrame`, donde la persona mueve y acerca la foto. Al cerrar esa hoja sin confirmar no se llama `onselect` y la carga conserva lo que tenía. Una imagen cuadrada pasa por la hoja igual que cualquier otra.
+Con `round` y `crop`, al elegir una foto se abre el marco de `CropFrame`, donde la persona la mueve y la acerca: en un teléfono, en una hoja, y desde 600 de ancho, en un diálogo. Al girar el teléfono, el encuadre sigue como iba. Al cerrarlo sin confirmar no se llama `onselect` y la carga conserva lo que tenía.
 
 En un formulario (`name`) el archivo encuadrado toma el lugar del original en el campo, así viaja con el formulario; confirmar no envía el formulario de la página.
 
-En un teléfono la hoja se abre entera, para que el marco y sus botones quepan en una pantalla corta. Dentro de una `Sheet`, el marco se abre como una pantalla más de esa hoja (una sección, con su flecha de regresar), no como otra hoja: la hoja sigue abierta con lo que tenía escrito.
+En un teléfono la hoja se abre entera, para que el marco y sus botones quepan en una pantalla corta. Dentro de una `Sheet`, en un teléfono, el marco se abre como una pantalla más de esa hoja (una sección, con su flecha de regresar), no como otra hoja: la hoja sigue abierta con lo que tenía escrito.
 
 ### Cropped file
 
-Mide hasta 1024 de lado. Mientras se prepara, la hoja espera y el check responde una sola vez.
+Mide hasta 1024 de lado. Mientras se prepara, la hoja o el diálogo no se cierra y su botón responde una sola vez.
 
-Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calidad y luego con menos lado. Si el navegador no puede dibujar el archivo como imagen, o el encuadrado no cabe en `maxBytes` ni con 64 de lado, la hoja se cierra y la carga dice `rejectedText`, como con cualquier archivo que no acepta.
+Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calidad y luego con menos lado. Si el navegador no puede dibujar el archivo como imagen, o el encuadrado no cabe en `maxBytes` ni con 64 de lado, el marco se cierra y la carga dice `rejectedText`, como con cualquier archivo que no acepta.
 
 ## Props
 
@@ -92,7 +92,7 @@ Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calida
 | `label` | `string` | | en un formulario (`name`), la etiqueta arriba de la caja, que también nombra su campo de archivo |
 | `disabled` | `boolean` | `false` | lo deshabilita en un formulario: va a la mitad, no abre el selector y `disabledReason` dice por qué en lugar de la ayuda |
 | `disabledReason` | `string` | | en un formulario y con `disabled`, por qué no se puede cambiar, en lugar de la ayuda |
-| `crop` | `{ title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string }` | | para una foto redonda: al elegir una imagen se abre una hoja donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Son los textos de esa hoja: `doneLabel` nombra el check y `frameLabel` es lo que el lector de pantalla dice del marco. El archivo es JPEG, o PNG si tiene algo transparente, sea cual sea `accept`. Sin JavaScript la foto viaja entera; en un cuadro que no es redondo no hace nada |
+| `crop` | `{ title: string; doneLabel: string; closeLabel: string; frameLabel: string; zoomInLabel: string; zoomOutLabel: string }` | | para una foto redonda: al elegir una imagen se abre una hoja o, desde 600 de ancho, un diálogo, donde la persona la encuadra dentro del círculo, y `onselect` recibe lo de adentro como un archivo cuadrado al confirmar. Son sus textos: `doneLabel` nombra el check de la hoja y es el texto del botón del diálogo, `closeLabel` nombra la X y `frameLabel` es lo que el lector de pantalla dice del marco. El archivo es JPEG, o PNG si tiene algo transparente, sea cual sea `accept`. Sin JavaScript la foto viaja entera; en un cuadro que no es redondo no hace nada |
 
 ## Events
 
@@ -106,7 +106,10 @@ Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calida
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su error
 - `Menu`: las acciones sobre la imagen
-- `Sheet`: la hoja donde se encuadra una foto redonda
+- `Sheet`: en un teléfono, la hoja donde se encuadra una foto redonda
+- `Dialog`: desde 600 de ancho, el diálogo donde se encuadra una foto redonda
+- `Button`: el botón de ese diálogo
+- `shared/in-sheet`: si la carga está dentro de una hoja, para que el marco lleve la flecha de regresar en lugar de la X
 - `CropFrame`: el marco donde la persona mueve y acerca la foto dentro del círculo
 
 ## Tests
@@ -118,4 +121,4 @@ Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calida
 | `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre, el cuadro y `label` como sus etiquetas, y que con `crop` no dibuja hoja ni marco |
 | `tests/UploadForm.browser.test.ts` | dentro de un formulario, la foto viaja con él, también sin JavaScript, y con JavaScript un archivo rechazado no, ni una subida fallida; cancelar el selector no la pierde; el foco del teclado dibuja el anillo en el cuadro; el campo va centrado con su etiqueta y su ayuda; la cámara va sobre el contorno sin tapar la ayuda; deshabilitado va a la mitad y no abre el selector |
 | `tests/UploadRound.browser.test.ts` | el dibujo de la carga redonda y de la barra de avance, y la carga redonda suelta, que muestra la imagen igual que el logotipo de `Identity` |
-| `tests/UploadCrop.browser.test.ts` | la foto redonda con `crop`: la hoja que se abre al elegirla, el archivo cuadrado al confirmar, lo que se conserva al cerrar, el recorte en el campo de un formulario sin enviar el formulario de la página, que sin `crop` o sin `round` nada cambia; que un dedo o el ratón mueven la imagen sin arrastrar la hoja, tampoco con un segundo dedo fuera del marco; la hoja entera en una pantalla corta; un solo archivo con dos toques en el check; el archivo que no se puede dibujar o que pesa de más al encuadrarlo, y el marco como una pantalla más de la hoja donde está la carga, también desde una sección sobre una hoja, abierta desde una fila o junto con la hoja al cargar la página, a lo ancho de la pantalla y de regreso a la sección |
+| `tests/UploadCrop.browser.test.ts` | la foto redonda con `crop`: la hoja que se abre al elegirla en un teléfono y el diálogo desde 600, cómo se cierra cada uno y que el encuadre sigue al girar el teléfono, el archivo cuadrado al confirmar, lo que se conserva al cerrar, el recorte en el campo de un formulario sin enviar el formulario de la página, que sin `crop` o sin `round` nada cambia; que un dedo o el ratón mueven la imagen sin arrastrar la hoja, tampoco con un segundo dedo fuera del marco; la hoja entera en una pantalla corta; un solo archivo con dos toques en el check; el archivo que no se puede dibujar o que pesa de más al encuadrarlo, y el marco como una pantalla más de la hoja donde está la carga, también desde una sección sobre una hoja, abierta desde una fila o junto con la hoja al cargar la página, a lo ancho de la pantalla y de regreso a la sección |
