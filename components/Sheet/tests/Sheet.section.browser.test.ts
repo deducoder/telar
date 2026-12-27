@@ -85,7 +85,7 @@ for (const size of ['half', 'full'] as const) {
 	});
 }
 
-describe('the check of a section', () => {
+describe('the button of a section that ends it', () => {
 	const settled = (page: Page) => page.raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-sheet')).every((s) => s.getAnimations().length === 0));
 	const saved = (page: Page) => page.evaluate<unknown[]>(`window.__saved`);
 
@@ -97,7 +97,7 @@ describe('the check of a section', () => {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Options');
 			await settled(page);
 			const section = page.raw.locator('.t-sheet');
-			expect(await section.locator('.t-sheet-head .t-iconbtn--primary').getAttribute('aria-label')).toBe('Done');
+			await expect.poll(() => section.locator('.t-sheet-head .t-iconbtn--primary:visible').getAttribute('aria-label')).toBe('Done');
 			expect(await section.getByRole('button', { name: 'Back' }).count()).toBe(1);
 			await section.getByLabel('Two').check();
 			await section.getByLabel('Three').check();
@@ -112,7 +112,7 @@ describe('the check of a section', () => {
 		}
 	});
 
-	const title = (page: Page) => page.raw.locator('.t-sheet-head h4').textContent();
+	const title = (page: Page) => page.raw.locator('.t-sheet-head h4:visible').textContent();
 
 	it('tells the product it was pressed, and keeps the sheet open under it', async () => {
 		const page = await openFixture('SheetChooseFixture', phone);
@@ -240,7 +240,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 			await page.raw.fill('#deepest', 'Hola');
 			await press(page, '#open-four');
 			await page.raw.waitForTimeout(300);
-			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('Three');
+			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Three');
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.inputValue('#deepest')).toBe('Hola');
 			expect(await log(page), 'only the fourth says it is not open').toEqual(['four']);
@@ -264,7 +264,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 			}
 			await page.raw.click('#too-deep');
 			await page.raw.waitForTimeout(300);
-			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('Encuadre');
+			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Encuadre');
 			await page.raw.click('.t-sheet-head button[aria-label="Regresar"]');
 			await goes(page, 'Foto');
 		} finally {
@@ -297,7 +297,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 				await settle(page);
 			}
 			await page.raw.waitForTimeout(300);
-			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('B');
+			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('B');
 			await page.raw.keyboard.press('Escape');
 			await goes(page, 'Two');
 		} finally {
@@ -311,7 +311,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 			await page.raw.waitForSelector('#all');
 			await page.raw.click('#all');
 			await page.raw.waitForTimeout(600);
-			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('Encuadre');
+			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Encuadre');
 			for (const name of ['Foto', 'Detalle', 'Perfil']) {
 				await page.raw.keyboard.press('Escape');
 				await goes(page, name);
@@ -392,48 +392,6 @@ describe('sections written in a sheet that opens with them, as at their address 
 			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#more')!.click());
 			await rest(page);
 			expect(await titles(page)).toEqual(['Ajustes', 'Avisos', 'Aviso']);
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('the name of the check for a screen reader (TELAR-527)', () => {
-	/** The name of the check of the sheet on top, with the title of its head. */
-	const top = (page: Page) =>
-		page.raw.evaluate(() => {
-			const sheet = Array.from(document.querySelectorAll<HTMLElement>('.t-sheet')).sort((a, b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex)).at(-1)!;
-			return [sheet.querySelector('h4')!.textContent, sheet.querySelector('.t-sheet-head .t-iconbtn--primary')!.getAttribute('aria-label')];
-		});
-	const rest = async (page: Page) => {
-		await page.raw.waitForTimeout(500);
-		await settle(page);
-	};
-
-	it.each([
-		['#named', 'Options', 'Confirm options'],
-		['#bare', 'Notes', 'Done']
-	])('is the one of the section that %s opens, never the one of its sheet', async (opener, title, name) => {
-		const page = await openFixture('SheetNamedFixture', phone);
-		try {
-			await rest(page);
-			expect(await top(page)).toEqual(['Item', 'Save item']);
-			await page.raw.click(opener);
-			await rest(page);
-			expect(await top(page)).toEqual([title, name]);
-			await page.raw.getByRole('button', { name: 'Regresar' }).click();
-			await rest(page);
-			expect(await top(page)).toEqual(['Item', 'Save item']);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('is its own on a section open with the page, drawn over the sheet', async () => {
-		const page = await openFixture('SheetNamedFixture', { ...phone, props: { load: '1' } });
-		try {
-			await rest(page);
-			expect(await top(page)).toEqual(['Options', 'Confirm options']);
 		} finally {
 			await page.close();
 		}

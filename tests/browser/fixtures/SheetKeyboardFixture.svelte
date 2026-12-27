@@ -11,8 +11,6 @@
 	let name = $state('');
 	let description = $state('');
 	let amount = $state<number | null>(null);
-	// Like a product: the check is off until something changed, and closing with changes asks first.
-	const dirty = $derived(name !== '' || description !== '' || amount !== null);
 	const show = (at: 'half' | 'full') => {
 		size = at;
 		open = true;
@@ -30,7 +28,7 @@
 	{#each Array.from({ length: 40 }, (_, i) => i + 1) as line (line)}
 		<p id="page-{line}">Línea {line} de la página de atrás.</p>
 	{/each}
-	<Sheet bind:open bind:size title="Nuevo elemento" closeLabel="Cerrar" doneLabel="Guardar" {dirty} doneDisabled={!dirty} onsubmit={() => (open = false)}>
+	<Sheet bind:open bind:size title="Nuevo elemento" closeLabel="Cerrar">
 		<div id="image" role="img" aria-label="Imagen" style="flex:none;height:360px;border-radius:var(--radius-block);background:linear-gradient(160deg,var(--surface-alt),var(--line))"></div>
 		<div class="t-field">
 			<label class="t-label" for="k-text">Nombre</label>

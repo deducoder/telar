@@ -161,7 +161,8 @@ describe('an example that only opened a piece draws it open', () => {
 	it('lets the keyboard go in and out of the piece', async () => {
 		const page = await openExamples(desk);
 		try {
-			await inside(page.raw, 'sheet').getByLabel('Nombre').focus();
+			// The last control of the piece: the next one is out of its window
+			await inside(page.raw, 'sheet').locator('.t-sheet-foot button').last().focus();
 			await page.raw.keyboard.press('Tab');
 			await expect.poll(() => page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Ver código');
 			await page.raw.keyboard.press('Shift+Tab');

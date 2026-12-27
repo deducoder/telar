@@ -35,9 +35,8 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 		],
 		places: [
 			['En el pie.', 'Lo que decide el producto, siempre a la vista: la acción que termina la hoja u otra sobre todo el elemento, como Guardar o Eliminar.'],
-			['Arriba a la derecha, el check.', 'Solo en la cabecera que dibuja Telar, hasta la v0.16.0: la acción que termina la hoja, como Guardar, Crear o Listo. Su nombre accesible es el verbo.'],
 			['Arriba a la izquierda.', 'Salir: cerrar con la X o regresar con la flecha.'],
-			['Arriba a la derecha, sin check.', 'Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.'],
+			['En la cabecera.', 'Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.'],
 			['En el menú de la fila.', 'Acciones sobre todo el elemento que no son el fin de la hoja, como Duplicar, Compartir, Ocultar o Eliminar. La destructiva va al final, separada.'],
 			['En el cuerpo, en su fila.', 'Acciones sobre una parte del elemento, como quitar una opción con un botón de ícono de peligro.'],
 			['Al final del contenido.', 'Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.'],

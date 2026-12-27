@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Upload from '../../../components/Upload/Upload.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import SheetTaskHead from './SheetTaskHead.svelte';
 
 	// `form` puts it in a form of the page with a name; `plain` leaves `crop` out; `square` leaves `round` out; `photo` starts it with one;
 	// `inside` draws it in an open sheet with changes not saved; `deep` draws it in a section open over a sheet, opened from a row of it (`row`) or written next to it and open with it as the page loads at its address (`load`); `max` is the most bytes it takes
@@ -34,19 +35,20 @@
 		</form>
 	{:else if deep === 'load'}
 		<Sheet bind:open={outer} title="Ajustes" closeLabel="Cerrar"><p>Ajustes de la cuenta</p></Sheet>
-		<Sheet bind:open={loaded} section title="Perfil" subtitle="Ajustes" closeLabel="Regresar" backLabel="Regresar">
+		<Sheet bind:open={loaded} section title="Perfil" closeLabel="Regresar" backLabel="Regresar">
 			<div id="profile"><Upload {...texts} round {crop} {image} {onselect} name="foto" /></div>
 		</Sheet>
 	{:else if deep}
 		<Sheet bind:open={outer} title="Ajustes" closeLabel="Cerrar">
 			<button type="button" class="t-row" id="open-profile" onclick={() => (step = true)}>Perfil</button>
-			<Sheet bind:open={step} section title="Perfil" subtitle="Ajustes" closeLabel="Cerrar" backLabel="Regresar">
+			<Sheet bind:open={step} section title="Perfil" closeLabel="Cerrar" backLabel="Regresar">
 				<div id="profile"><Upload {...texts} round {crop} {image} {onselect} name="foto" /></div>
 			</Sheet>
 		</Sheet>
 	{:else if inside}
-		<Sheet bind:open={outer} title="Editar perfil" closeLabel="Cerrar" doneLabel="Guardar" dirty discardTitle="¿Descartar?" discardLabel="Descartar" keepLabel="Seguir" onsubmit={() => {}}>
-			<div id="profile"><Upload {...texts} round {crop} {image} {onselect} /></div>
+		<Sheet bind:open={outer} label="Editar perfil" beforeclose={() => false}>
+			{#snippet header()}<SheetTaskHead title="Editar perfil" close="Cerrar" done="Guardar" form="edit" />{/snippet}
+			<form id="edit" onsubmit={(event) => event.preventDefault()}><div id="profile"><Upload {...texts} round {crop} {image} {onselect} /></div></form>
 		</Sheet>
 	{:else}
 		<Upload {...texts} round={!square} {crop} {image} {onselect} />

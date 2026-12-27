@@ -121,7 +121,7 @@ describe('a sheet on a phone', () => {
 		}
 	});
 
-	it('keeps its check in the head, which moves with the sheet, at medium and extended', async () => {
+	it('keeps the button of the product in the head, which moves with the sheet, at medium and extended', async () => {
 		const page = await openFixture('SheetFormFixture', phone);
 		try {
 			const check = async () => page.rect('.t-sheet-head .t-iconbtn--primary');

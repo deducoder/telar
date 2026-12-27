@@ -5,6 +5,7 @@
 		steps: [
 			'Toca la fila Elemento dos: se abre de inmediato la hoja para editarlo, con la X, el título y el check Guardar arriba, y nada fijo abajo.',
 			'Toca Opciones: la sección cambia dentro de la misma hoja, con la flecha y su check Listo. Agrega otra opción con el botón al final de la lista y toca Listo.',
+			'Cambia el nombre y toca la X: un diálogo pregunta antes de perderlo. Toca Seguir editando.',
 			'Toca el check Guardar de la hoja: guarda todo y se cierra.',
 			'Toca el menú de una fila: se abre una hoja con Duplicar, Compartir, Ocultar y, separado, Eliminar.',
 			'Toca Eliminar: un diálogo pide confirmar antes de quitar la fila.'
@@ -18,8 +19,9 @@
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import Menu from '../../../components/Menu/Menu.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import SheetTaskHead from '../fixtures/SheetTaskHead.svelte';
 
-	// A list of items as a product composes it: the row edits its item, the menu of the row has the rest, and the sheet ends with its check.
+	// A list of items as a product composes it: the row edits its item, the menu of the row has the rest, and the sheet ends with the check the product puts in its head.
 	let { theme = 'light' }: { theme?: string } = $props();
 
 	let rows = $state([
@@ -38,6 +40,7 @@
 	]);
 	let lastOption = 2;
 	let asking = $state(false);
+	let leaving = $state(false);
 	let target = $state(rows[0]);
 	let acting = $state(false);
 	// The product chooses where the options of a row go: a menu in a wide window and a sheet of its own on a phone
@@ -63,6 +66,18 @@
 		editing = row;
 		draft = row.name;
 		sheet = true;
+	}
+
+	/** Whether the sheet can close: with a name not saved, the product asks first. */
+	function leave() {
+		leaving = draft !== editing.name;
+		return !leaving;
+	}
+
+	function save(event: SubmitEvent) {
+		event.preventDefault();
+		editing.name = draft;
+		sheet = false;
 	}
 
 	function act(value: string) {
@@ -106,7 +121,9 @@
 		</div>
 		<Button variant="text" danger block onclick={() => act('delete')}>Eliminar</Button>
 	</Sheet>
-	<Sheet bind:open={sheet} title="Editar elemento" subtitle={editing.name} closeLabel="Cerrar" doneLabel="Guardar" dirty={draft !== editing.name} onsubmit={() => { editing.name = draft; sheet = false; }}>
+	<Sheet bind:open={sheet} label="Editar elemento" beforeclose={leave}>
+		{#snippet header()}<SheetTaskHead title="Editar elemento" detail={editing.name} close="Cerrar" onclose={() => { if (leave()) sheet = false; }} done="Guardar" form="item" />{/snippet}
+		<form id="item" style="display:flex;flex-direction:column;gap:16px" onsubmit={save}>
 		<div class="t-field">
 			<label class="t-label" for="item-name">Nombre</label>
 			<input id="item-name" class="t-input" bind:value={draft} autocomplete="off" />
@@ -117,8 +134,11 @@
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg>
 			</a>
 		</div>
+		</form>
 	</Sheet>
-	<Sheet bind:open={section} section title="Opciones" subtitle={editing.name} closeLabel="Cerrar" backLabel="Regresar" doneLabel="Listo">
+	<Sheet bind:open={section} section label="Opciones">
+		{#snippet header()}<SheetTaskHead title="Opciones" detail={editing.name} back close="Regresar" onclose={() => (section = false)} done="Listo" form="item-options" />{/snippet}
+		<form id="item-options" onsubmit={(event) => { event.preventDefault(); section = false; }}>
 		<div id="options" style="display:flex;flex-direction:column;gap:8px">
 			{#each options as option, at (option.id)}
 				<div class="t-row">
@@ -132,7 +152,18 @@
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={PLUS} /></svg>Agregar opción
 			</button>
 		</div>
+		</form>
 	</Sheet>
+	<Dialog bind:open={leaving} role="alertdialog" label="¿Salir sin guardar?">
+		{#snippet header()}<h2 style="text-align:center">¿Salir sin guardar?</h2>{/snippet}
+		<p style="margin:0;text-align:center">Se pierde lo que escribiste.</p>
+		{#snippet footer()}
+			<div class="t-decide">
+				<Button variant="text" data-initial onclick={() => (leaving = false)}>Seguir editando</Button>
+				<Button variant="destructive" onclick={() => { leaving = false; sheet = false; }}>Salir</Button>
+			</div>
+		{/snippet}
+	</Dialog>
 	<Dialog bind:open={asking} role="alertdialog" label="¿Eliminar este elemento?">
 		{#snippet header()}<h2 style="text-align:center">¿Eliminar este elemento?</h2>{/snippet}
 		<p style="margin:0;text-align:center">Se quita de tu cuenta y no se puede deshacer.</p>

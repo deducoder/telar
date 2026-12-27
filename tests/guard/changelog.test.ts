@@ -150,7 +150,20 @@ describe('what v0.16.0 removes', () => {
 		['SidePanel.confirmation', ['se quitó', '`role="alertdialog"`', '`telar-check`']],
 		['SidePanel.onoptions', ['se quitó', '`onclick`', '`telar-check`']],
 		['SidePanel.onview', ['se quitó', '`onclick`', '`telar-check`']],
-		['SidePanel.onclose', ['se quitó', '`onclick`', '`telar-check`']]
+		['SidePanel.onclose', ['se quitó', '`onclick`', '`telar-check`']],
+		['Sheet.doneLabel', ['se quitó', '`header`', '`children`', '`footer`', '`form`', '`done()`', '`telar-check`']],
+		['Sheet.doneName', ['se quitó', '`aria-label`', '`telar-check`']],
+		['Sheet.doneDisabled', ['se quitó', '`disabled`', '`telar-check`']],
+		['Sheet.onsubmit', ['se quitó', '`onsubmit`', '`event.preventDefault()`', '`formaction`', '`busy`', '`telar-check`']],
+		['Sheet.formaction', ['se quitó', '`action`', '`telar-check`']],
+		['Sheet.formmethod', ['se quitó', '`method`', '`enctype="multipart/form-data"`', '`telar-check`']],
+		['Sheet.headAction', ['se quitó', '`header`', '`telar-check`']],
+		['Sheet.subtitle', ['se quitó', '`header`', '`telar-check`']],
+		['Sheet.dirty', ['se quitó', '`beforeclose`', '`false`', '`Dialog`', '`role="alertdialog"`', '`telar-check`']],
+		['Sheet.discardTitle', ['se quitó', '`Dialog`', '`telar-check`']],
+		['Sheet.discardMessage', ['se quitó', '`Dialog`', '`telar-check`']],
+		['Sheet.discardLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']],
+		['Sheet.keepLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

@@ -148,7 +148,7 @@ describe('going back one step from a section', () => {
 			await page.raw.keyboard.press('Escape');
 			await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-veil')!.click());
 			await page.raw.waitForTimeout(150);
-			expect(await page.raw.locator('.t-sheet-head h4').textContent()).toBe('Options');
+			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Options');
 			await goes(page, 'Item');
 		} finally {
 			await page.close();

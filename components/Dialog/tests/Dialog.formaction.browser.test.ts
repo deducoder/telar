@@ -74,7 +74,7 @@ describe('a Dialog with formaction written in a sheet', () => {
 
 	const screens = { '': 'sheet', yes: 'section open with its sheet', from: 'section opened from its sheet' };
 	const check = (page: Page) => page.raw.locator('.t-sheet-head .t-iconbtn--primary');
-	/** Both fields are filled, so only the sheet can stop its check, not the validation of the browser. */
+	/** Both fields are filled, so only the product can stop its button, not the validation of the browser. */
 	const fill = async (page: Page, section: string) => {
 		if (section === 'from') {
 			await page.raw.click('#open-section');
@@ -110,21 +110,21 @@ describe('a Dialog with formaction written in a sheet', () => {
 
 	for (const ends of ['formaction', 'onsubmit'] as const) {
 		for (const section of ['', 'yes', 'from'] as const) {
-			it(`sends the confirmed answer while a ${screens[section]} that ends with ${ends} saves, and its check still does not send`, async () => {
+			it(`sends the confirmed answer while a ${screens[section]} that ends with ${ends} saves, and the button of its head still does not send`, async () => {
 				const { page, posts } = await open({ ends, section, saving: 'yes' });
 				try {
 					const saves = await routeSaves(page, true);
 					await fill(page, section);
 					// With onsubmit the first tap is the one that starts saving; with formaction the sheet is busy from the start.
 					if (ends === 'onsubmit') await check(page).click();
-					await expect.poll(() => check(page).getAttribute('aria-disabled')).toBe('true');
+					await expect.poll(() => check(page).isDisabled()).toBe(true);
 					await tryToSave(page);
 					await confirm(page);
 					await tryToSave(page);
 					await expect.poll(() => posts.length).toBe(1);
 					expect(posts[0]).toMatch(/^POST /);
 					expect(posts[0]).toContain('Uno');
-					// A check that answered would send to /saved (a sheet with formaction) or call onsubmit (a section, or a sheet with it).
+					// A button that answered would send to /saved (a sheet with formaction) or call onsubmit (a section, or a sheet with it).
 					expect(saves).toEqual([]);
 					expect(await page.raw.textContent('#saved')).toBe(ends === 'onsubmit' ? '1' : '0');
 				} finally {
@@ -142,7 +142,7 @@ describe('a Dialog with formaction written in a sheet', () => {
 				await fill(page, section);
 				await check(page).click();
 				await expect.poll(() => saves.length).toBe(1);
-				await expect.poll(() => check(page).getAttribute('aria-disabled')).toBe('true');
+				await expect.poll(() => check(page).isDisabled()).toBe(true);
 				await confirm(page);
 				await expect.poll(() => posts.length).toBe(1);
 				expect(posts[0]).toContain('Uno');
@@ -170,7 +170,7 @@ describe('a Dialog with formaction written in a sheet', () => {
 		}
 	});
 
-	it('sends there too from a sheet without a check, that has no form', async () => {
+	it('sends there too from a sheet that has no form', async () => {
 		const { page, posts } = await open({ ends: 'none' });
 		try {
 			await ask(page);
@@ -276,7 +276,7 @@ describe('a Dialog with formaction written in a sheet', () => {
 		});
 	}
 
-	it('sends with Enter where the check of the sheet sends, and neither asks nor sends to its formaction', async () => {
+	it('sends with Enter where the button in the head of the sheet sends, and neither asks nor sends to its formaction', async () => {
 		const { page, posts } = await open();
 		try {
 			const saves: string[] = [];

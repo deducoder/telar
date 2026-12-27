@@ -1,5 +1,5 @@
 {
-	"Sheet.action": { "replacedBy": "doneLabel (with onsubmit or formaction)", "removedIn": "0.7.0" },
+	"Sheet.action": { "replacedBy": "header, children and footer, with your form in the content and its button", "removedIn": "0.7.0" },
 	"Sheet.headerEnd": { "replacedBy": "the body of the sheet or the menu of the row of the item", "removedIn": "0.7.0" },
 	"t-iconbtn--solid": { "replacedBy": "t-iconbtn--primary t-iconbtn--large", "removedIn": "0.11.0" },
 	"t-group > t-field": { "replacedBy": "the field loose or in a card (t-card)", "removedIn": "0.11.0" },
@@ -143,5 +143,18 @@
 	"SidePanel.confirmation": { "replacedBy": "Dialog with role=\"alertdialog\"", "removedIn": "0.16.0" },
 	"SidePanel.onoptions": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" },
 	"SidePanel.onview": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" },
-	"SidePanel.onclose": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" }
+	"SidePanel.onclose": { "replacedBy": "the onclick of your button", "removedIn": "0.16.0" },
+	"Sheet.doneLabel": { "replacedBy": "header, children and footer, with your form in the content and its button", "removedIn": "0.16.0" },
+	"Sheet.doneName": { "replacedBy": "the aria-label of your button", "removedIn": "0.16.0" },
+	"Sheet.doneDisabled": { "replacedBy": "the disabled of your button", "removedIn": "0.16.0" },
+	"Sheet.onsubmit": { "replacedBy": "the onsubmit of your form", "removedIn": "0.16.0" },
+	"Sheet.formaction": { "replacedBy": "the action of your form", "removedIn": "0.16.0" },
+	"Sheet.formmethod": { "replacedBy": "the method of your form, with enctype=\"multipart/form-data\" when it has a photo", "removedIn": "0.16.0" },
+	"Sheet.headAction": { "replacedBy": "header, with your button in it", "removedIn": "0.16.0" },
+	"Sheet.subtitle": { "replacedBy": "header, with your text under the title", "removedIn": "0.16.0" },
+	"Sheet.dirty": { "replacedBy": "beforeclose, which keeps it open with false, and Dialog to ask", "removedIn": "0.16.0" },
+	"Sheet.discardTitle": { "replacedBy": "Dialog, with your question", "removedIn": "0.16.0" },
+	"Sheet.discardMessage": { "replacedBy": "Dialog, with your question", "removedIn": "0.16.0" },
+	"Sheet.discardLabel": { "replacedBy": "Dialog, with your button", "removedIn": "0.16.0" },
+	"Sheet.keepLabel": { "replacedBy": "Dialog, with your button", "removedIn": "0.16.0" }
 }

@@ -3,7 +3,6 @@
 	import { getContext, setContext, tick, untrack, type Snippet } from 'svelte';
 	import Layer, { byKeyboard } from '../Layer/Layer.svelte';
 	import { deck, full, register, sections, type Hand, type LeavesBy } from './sections.svelte';
-	import Dialog from '../Dialog/Dialog.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
@@ -11,8 +10,7 @@
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
 	import { WITHIN } from '../shared/in-sheet';
-	import { rejectedField } from '../shared/form';
-	import { deprecated, warnOnce } from '../shared/deprecated';
+	import { warnOnce } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
 
 	interface Props {
@@ -25,35 +23,16 @@
 		/** Under the content, always in sight; the keyboard of a phone covers it. */
 		footer?: Snippet;
 		title?: string;
-		subtitle?: string;
 		closeLabel?: string;
 		/** The name of the back arrow of a section. */
 		backLabel?: string;
 		/** One more screen of the sheet that is open. A sheet written in the content of another is one by default. */
 		section?: boolean;
-		dirty?: boolean;
 		/** The action is saving: the sheet does not close until it ends. */
 		busy?: boolean;
-		discardTitle?: string;
-		discardMessage?: string;
-		discardLabel?: string;
-		keepLabel?: string;
 		/** Before the person closes it or goes back from a section, with how: Escape, a tap out of it, a pull down, or the close or the arrow that Telar draws; `false` keeps it open. A tap out or a pull down asks each section that is open too, the one on top first. It does not hear what the product closes. */
 		beforeclose?: (by: 'escape' | 'veil' | 'drag' | 'close') => boolean | void;
 		onclose?: () => void;
-		/** The verb that ends the sheet ("Guardar", "Crear"): it is the name of the check in the head. With it, the body and the check are one form: Enter in a single-line field submits it. When `onsubmit` is set, the sheet cancels the native submit and calls it, except for a button of the body with its own `formaction`, which submits natively. */
-		doneLabel?: string;
-		/** What a screen reader hears on the check when `doneLabel` leaves out what is saved: "Guardar platillo". It is not drawn. */
-		doneName?: string;
-		/** There is nothing to save yet: neither a tap on the check nor Enter in a single-line field submits. The other submit buttons of the body, and closing or going back, work as always. Without script the check stays enabled. */
-		doneDisabled?: boolean;
-		/** Called by the check, and by Enter in a single-line field. */
-		onsubmit?: (event: SubmitEvent) => void;
-		/** Where the form goes without script, and how. */
-		formaction?: string;
-		formmethod?: string;
-		/** The one action on the right of the head of a sheet with no check, facing close or back: an icon button with this path of a 960 icon, named by `label`. With `doneLabel` the check takes its place. */
-		headAction?: { icon: string; label: string; onclick: () => void };
 		/** @internal What goes at the right of the head. No piece of Telar uses it since v0.16.0: not public API. */
 		internalHeadEnd?: Snippet;
 		/** @internal The status of a detail sheet, first in the detail line of its head. No piece of Telar uses it since v0.16.0: not public API. */
@@ -64,11 +43,8 @@
 		children: Snippet;
 	}
 
-	/** What only the head that Telar draws has: next to one of the product it would be ignored, so it is not taken. */
-	type Drawn = 'title' | 'closeLabel' | 'subtitle' | 'doneLabel' | 'doneName' | 'doneDisabled' | 'onsubmit' | 'formaction' | 'formmethod' | 'headAction' | 'dirty' | 'discardTitle' | 'discardMessage' | 'discardLabel' | 'keepLabel';
-
 	/** A sheet has the head of the product and a name, or the title and the close that Telar draws. */
-	type Kind = ({ header: Snippet; label: string } & { [Name in Drawn]?: undefined }) | { header?: undefined; title: string; closeLabel: string };
+	type Kind = { header: Snippet; label: string; title?: undefined; closeLabel?: undefined } | { header?: undefined; title: string; closeLabel: string };
 
 	let {
 		open = $bindable(false),
@@ -77,35 +53,19 @@
 		header,
 		footer,
 		title,
-		subtitle,
 		closeLabel,
 		backLabel = 'Regresar',
 		section: asked,
-		dirty: unsavedHere,
 		busy = false,
-		discardTitle = '¿Descartar los cambios?',
-		discardMessage = 'Los cambios que no guardaste se perderán.',
-		discardLabel = 'Descartar',
-		keepLabel = 'Seguir editando',
 		beforeclose,
 		onclose,
-		onsubmit,
-		formaction,
-		formmethod,
-		headAction,
 		internalHeadEnd,
 		internalHeadStatus,
 		internalDetail = false,
-		doneLabel: check,
-		doneName,
-		doneDisabled = false,
 		children
 	}: Props & Kind = $props();
 
-	const dirty = $derived(unsavedHere ?? false);
 	const name = $derived(label ?? title ?? '');
-	// The head of the product has its own way to end the sheet
-	const doneLabel = $derived(header ? undefined : check);
 
 	// A sheet written in the content of another is one more screen of it, a section, unless `section` says otherwise:
 	// opened as a sheet of its own it would close the one it lives in, and itself with it.
@@ -116,8 +76,6 @@
 	setContext(WITHIN, { chain: [...(host?.chain ?? []), uid], hand: () => (section ? hand : undefined), alone: () => section && open && !handed });
 	const section = $derived(asked ?? host !== undefined);
 
-	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-
 	// A section that opens while a sheet is open does not draw a layer over it: it hands its head to that sheet and takes its
 	// content to the frame of the sheet, which stays where it is. Decided once, when the section opens.
 	let handed = $state(false);
@@ -126,21 +84,10 @@
 	let drawn = $state(true);
 	let latched = false;
 	let pane = $state<HTMLElement>();
-	// The last text field typed in on this screen. A plain variable: it is read only when «keep editing» is chosen.
-	let edited: HTMLElement | undefined;
-	const hear = (event: Event) => (edited = typed(event.target) ?? edited);
-	let scroller = $state<HTMLElement>();
 	let headerZone = $state<HTMLElement>();
 	let footZone = $state<HTMLElement>();
 	const reading = reach();
 
-	$effect(() => {
-		const leaves = (name: string, replacement: string | string[]) => deprecated({ component: 'Sheet', name, replacement, removedIn: '0.16.0' });
-		if (check) leaves('doneLabel', ['header', 'children', 'footer']);
-		if (headAction) leaves('headAction', 'header');
-		if (subtitle && !internalDetail) leaves('subtitle', 'header');
-		if (unsavedHere !== undefined) leaves('dirty', ['beforeclose', 'Dialog']);
-	});
 	// Open and not on its way out: a section that the product stops drawing keeps `open` while its exit plays, and Svelte marks
 	// what it drew as inert from the moment it starts to leave until it is taken out, or comes back.
 	const hand: Hand = {
@@ -159,42 +106,14 @@
 		get free() {
 			return header !== undefined;
 		},
-		get subtitle() {
-			return subtitle;
-		},
 		get backLabel() {
 			return backLabel;
 		},
-		get doneLabel() {
-			return doneLabel;
-		},
-		get doneName() {
-			return doneName;
-		},
-		get headAction() {
-			return headAction;
-		},
-		formId: `${uid}-form`,
 		get busy() {
 			return busy;
 		},
-		get dirty() {
-			return dirty;
-		},
-		get edited() {
-			return edited;
-		},
-		get off() {
-			return off && !busy;
-		},
-		get waiting() {
-			return waiting;
-		},
 		get pane() {
 			return pane;
-		},
-		get body() {
-			return scroller;
 		},
 		get header() {
 			return headerZone;
@@ -263,15 +182,10 @@
 	function teleport(node: HTMLElement) {
 		if (!carry(node, (frame) => frame.append(node))) return;
 		pane = node;
-		// A section draws no `.body` of its own that this sheet owns: what is typed in its pane is heard on the pane.
-		node.addEventListener('input', hear);
-		scroller = (node.matches('.body') ? node : node.querySelector<HTMLElement>('.body')) ?? undefined;
 		// Svelte removes what it drew from where it was written, not from where it was taken.
 		return () => {
-			node.removeEventListener('input', hear);
 			node.remove();
 			pane = undefined;
-			scroller = undefined;
 		};
 	}
 	// The head of a section goes where the one of the sheet is and its foot right after its content, so Tab finds them in that order.
@@ -436,33 +350,6 @@
 		};
 	});
 
-	// Like Button: the check stops answering as soon as the sheet is busy, but the indicator only shows if the wait passes 300 ms.
-	let waiting = $state(false);
-	$effect(() => {
-		if (!busy) {
-			waiting = false;
-			return;
-		}
-		const timer = setTimeout(() => (waiting = true), 300);
-		return () => clearTimeout(timer);
-	});
-
-	// While it saves the check does not answer, by tap or by Enter: a second submit never goes out. Only an answer already
-	// confirmed in a Dialog does.
-	const waits = (event: SubmitEvent) => busy && !event.submitter?.closest('.t-dialog[popover]');
-
-	// Only a script can enable the check again, so what the server draws, and a page whose script never runs, keeps it enabled
-	// and sending.
-	let scripted = $state(false);
-	$effect(() => {
-		scripted = true;
-	});
-	const off = $derived(doneDisabled && scripted);
-	// A POST goes as multipart, so a photo of the body (an Upload with `name`) travels in the same submit as the other fields,
-	// also without script; a GET cannot carry a file and stays as the browser sends it.
-	const enctype = $derived(formmethod?.toLowerCase() === 'post' ? 'multipart/form-data' : undefined);
-
-	let confirming = $state(false);
 	// A sheet on a phone is always as tall as an expanded one (24 from the top) and moves only with `transform`: medium
 	// is that sheet sitting lower, so the height never animates (05b Sheets, 12 Motion).
 	const EXTENDED_TOP = 24;
@@ -487,7 +374,7 @@
 		if (!open || section) return;
 		const dialog = bounds?.closest<HTMLElement>('[role="dialog"]');
 		if (!dialog) return;
-		const release = deck.claim(uid, dialog, keepEditing);
+		const release = deck.claim(uid, dialog);
 		return () => {
 			release();
 			sections.under = undefined;
@@ -509,17 +396,14 @@
 			const left = was && was !== now && !held.includes(was) ? was : undefined;
 			const back = left ? openers.get(left) : undefined;
 			if (left) openers.delete(left);
-			const resumed = resumeField;
-			resumeField = undefined;
 			void tick().then(() => {
-				if (resumed?.isConnected) focusField(resumed);
-				else if (back?.isConnected) back.focus({ preventScroll: true });
+				if (back?.isConnected) back.focus({ preventScroll: true });
 				else if (now) {
 					const zones = [now.pane, now.header, now.foot].filter((one) => one !== undefined);
 					const first = zones.map((one) => one.querySelector<HTMLElement>('[data-initial]')).find(Boolean) ?? zones.flatMap(focusable)[0];
 					// A field focused by code looks as being edited, and a phone opens no keyboard for it: after a tap the section
 					// itself takes the focus, quiet, and the field waits for the finger. With the keyboard the field takes it.
-					const body = now.pane?.matches('.body') ? now.pane : (now.pane?.querySelector<HTMLElement>('.body') ?? now.pane);
+					const body = now.pane;
 					if (first && body && !byKeyboard() && typed(first)) {
 						body.tabIndex = -1;
 						body.setAttribute('data-quiet', '');
@@ -537,7 +421,7 @@
 	$effect(() => {
 		if (section) return;
 		for (const one of held) {
-			if (one.pane) one.pane.style.display = one !== seen ? 'none' : one.pane.tagName === 'FORM' ? 'contents' : '';
+			if (one.pane) one.pane.style.display = one !== seen ? 'none' : '';
 			for (const zone of [one.header, one.foot]) if (zone) zone.style.display = one !== seen ? 'none' : '';
 		}
 	});
@@ -547,8 +431,8 @@
 	let titles = $state<HTMLElement>();
 	let icon = $state<SVGElement>();
 	let bar = $state<HTMLElement>();
-	// The action at the right of the head: the check, the action of the product or what `internalHeadEnd` draws.
-	const acts = (one: Hand | undefined) => !!((one ?? hand).doneLabel || (one ?? hand).headAction || (!one && internalHeadEnd));
+	// Whether the head has something at its right.
+	const acts = (one: Hand | undefined) => !one && !!internalHeadEnd;
 	// An icon, not text, so it may also change its size a little as it appears or goes away.
 	const ACTION_SCALE = 0.8;
 	// How far the close has turned into the arrow: 0 is the close and 1 the arrow, with three bars of one thickness in between.
@@ -596,7 +480,7 @@
 	let moving: Animation[] = [];
 	let changing = false;
 
-	const bodyOf = (one: Hand | undefined) => (one ? (one.body ?? one.pane) : bounds);
+	const bodyOf = (one: Hand | undefined) => (one ? one.pane : bounds);
 	const headOf = (one: Hand | undefined) => ((one ?? hand).free ? (one ?? hand).header : bar);
 	const freeOf = (one: Hand | undefined) => (one ?? hand).free;
 	// What moves with a change of content. The heads of two screens that Telar draws are one, and only what they say changes; the
@@ -640,7 +524,6 @@
 		changing = true;
 		moving = leaving.map((one) => contentLeaves(one, side));
 		// An action that stays does not move or animate; one that goes away fades out while the content leaves.
-		// An action fades from and to the opacity it has, so one that is off stays faint all the way.
 		const cell = whole ? undefined : bar?.lastElementChild;
 		if (cell && acts(was) && !acts(next)) {
 			const shown = getComputedStyle(cell).opacity;
@@ -714,60 +597,6 @@
 		onclose?.();
 	}
 
-	// A check with nothing to call would send the page away with a native GET: it is what a product wants only with `formaction`.
-	$effect(() => {
-		if (!open || !doneLabel || section || onsubmit || formaction) return;
-		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Sheet: `doneLabel` needs `onsubmit` or `formaction`; without them the check submits the page natively.');
-	});
-
-	/** Gives the focus to the field with an error, if there is one, as `focusField` gives it: Safari moves neither the page behind
-	 * nor the sheet. */
-	function focusRejected() {
-		const field = rejectedField(document.getElementById(`${uid}-form`));
-		if (field) focusField(field);
-		return !!field;
-	}
-
-	// A save the server rejected: when the saving is over and a field shows an error, the sheet (or the section, which does not
-	// go back) stays, the field takes the focus and the check answers again. The product may put the error after it stops being
-	// busy (SvelteKit's `update()` after `busy = false`), so the sheet decides a frame later. A sheet that opens with an error
-	// is the page the server sent back after a native submit: the field takes the focus once the sheet has given it to its
-	// first control.
-	let saving = false;
-	let settling = $state(false);
-	$effect(() => {
-		const now = busy;
-		const ended = saving && !now && untrack(() => open);
-		saving = now;
-		if (!ended) return;
-		settling = true;
-		const frame = requestAnimationFrame(() => {
-			settling = false;
-			untrack(settleSave);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
-	$effect(() => {
-		if (!open || !doneLabel) return;
-		const frame = requestAnimationFrame(() => untrack(focusRejected));
-		return () => cancelAnimationFrame(frame);
-	});
-
-	// A section that was ended with its check goes back once the saving that the check started, if any, is over, unless its
-	// save was rejected.
-	let leaving = $state(false);
-	$effect(() => {
-		if (!open) leaving = false;
-		else if (leaving && !busy && !settling) untrack(settleSave);
-	});
-	function settleSave() {
-		if (!open) return;
-		const stays = focusRejected();
-		if (!leaving) return;
-		leaving = false;
-		if (!stays) finish();
-	}
-
 	/** The arrow and Escape: with a section on top they go back one step, otherwise the sheet closes. */
 	function dismiss(by: LeavesBy) {
 		if (top) top.back(by);
@@ -775,60 +604,20 @@
 	}
 
 	/** A pull down and the veil hide: the whole sheet closes from any section, unless it or a section is busy. The product
-	 * is asked for each screen, the one on top first, and unsaved changes after that. Says whether it closes. */
+	 * is asked for each screen, the one on top first. Says whether it closes. */
 	const sectionBusy = () => held.some((one) => one.busy);
-	const unsaved = $derived(dirty || held.some((one) => one.dirty));
 	function hide(by: LeavesBy) {
 		if (busy || sectionBusy()) return false;
 		if (![...held].reverse().every((one) => one.may(by)) || !may(by)) return false;
-		if (unsaved) {
-			confirming = true;
-			return false;
-		}
 		finish();
 		return true;
-	}
-
-	/** Shows a field and gives it the focus. On a phone the focus goes as a tap gives it, so Safari moves neither the page behind
-	 * nor the sheet; the keyboard, once it opens, brings the field above it. */
-	function focusField(field: HTMLElement) {
-		const body = field.closest<HTMLElement>('.body,.t-sheet-header');
-		if (stage && body) focusStill(body, field);
-		else field.focus({ preventScroll: true });
-		requestAnimationFrame(() => {
-			if (!covered) field.scrollIntoView({ block: 'nearest' });
-		});
-	}
-
-	// A field of a screen under the visible one: it takes the focus once that screen is drawn again, where the focus of the
-	// control that opened the section would otherwise go.
-	let resumeField: HTMLElement | undefined;
-
-	/** «Keep editing» takes the person back to the field they were typing in: the nearest screen with unsaved changes and a field
-	 * typed in, the visible one first. A screen under the visible one is gone back to, keeping what was typed in the others.
-	 * The focus of the visible screen is given inside the click of the button: a phone opens the keyboard only for a focus given
-	 * while the tap is being handled, so it cannot wait for a tick or an animation. */
-	function keepEditing() {
-		// A section handed to a sheet asks it: the screen to go back to may be under that section.
-		if (section && handed) return deck.resume();
-		const above = [...held].reverse();
-		const screens = [...above, hand];
-		// The nearest screen with changes decides: going back past it would drop them, so with no field typed in there nothing moves.
-		const at = screens.findIndex((one) => one.dirty);
-		const field = screens[at]?.edited;
-		if (!field?.isConnected) return;
-		if (at === 0) return focusField(field);
-		// The field is hidden while a section is drawn over it, so it waits for that section to go.
-		resumeField = field;
-		for (const one of above.slice(0, at)) one.close();
 	}
 
 	const may = (by: LeavesBy) => beforeclose?.(by) !== false;
 
 	function attempt(by: LeavesBy) {
 		if (busy || !may(by)) return;
-		if (dirty) confirming = true;
-		else finish();
+		finish();
 	}
 
 	$effect(() => {
@@ -1086,7 +875,7 @@
 	const pulled = new Map<HTMLElement, () => void>();
 	$effect(() => {
 		if (section) return;
-		const bodies = new Set(held.flatMap((one) => (one.body ? [one.body] : [])));
+		const bodies = new Set(held.flatMap((one) => (one.pane ? [one.pane] : [])));
 		const heads = new Set(held.flatMap((one) => (one.header ? [one.header] : [])));
 		untrack(() => {
 			for (const [node, release] of pulled) {
@@ -1373,7 +1162,6 @@
 		bind:this={bounds}
 		{@attach content}
 		{@attach header && reading.attach}
-		oninput={hear}
 		onpointerdown={(event) => event.pointerType !== 'touch' && down(event, true)}
 		onpointermove={move}
 		onpointerup={up}
@@ -1384,31 +1172,7 @@
 {/snippet}
 
 {#if section && handed && open}
-	{#if doneLabel}
-		<form
-			id="{uid}-form"
-			style="display:none"
-			action={formaction}
-			method={formmethod}
-			{enctype}
-			{@attach teleport}
-			out:keep|global
-			onsubmit={(event) => {
-				event.stopPropagation();
-				if (waits(event)) return event.preventDefault();
-				// A button with its own formaction (delete) goes where it says, as in the sheet under it.
-				if (event.submitter?.hasAttribute('formaction')) return;
-				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
-				event.preventDefault();
-				onsubmit?.(event);
-				leaving = true;
-			}}
-		>
-			<div class="body">{@render children()}</div>
-		</form>
-	{:else}
-		<div {...plain} style="display:none" {@attach teleport} {@attach header && reading.attach} out:keep|global>{@render children()}</div>
-	{/if}
+	<div {...plain} style="display:none" {@attach teleport} {@attach header && reading.attach} out:keep|global>{@render children()}</div>
 	{#if header}<div class="t-sheet-header" style="display:none" {@attach teleportHeader} out:keep|global>{@render header()}</div>{/if}
 	{#if footer}<div class="t-sheet-foot" style="display:none" {@attach teleportFoot} out:keep|global>{@render footer()}</div>{/if}
 {:else if drawn}
@@ -1423,16 +1187,13 @@
 	from={section ? 'right' : undefined}
 	beforeclose={(by) => {
 		// With a section on top, Escape does what the arrow does and goes back one step; the veil closes the whole sheet, as a pull
-		// down does: it asks first when something is unsaved and waits while something is saved.
+		// down does: it waits while something is saved.
 		if (top) {
 			if (by === 'veil') hide(by);
 			else dismiss(by);
 			return false;
 		}
-		if (busy || !may(by)) return false;
-		if (!dirty) return true;
-		confirming = true;
-		return false;
+		return !busy && may(by);
 	}}
 	onclose={() => onclose?.()}
 >
@@ -1451,78 +1212,13 @@
 		<div bind:this={titles}>
 			<h4>{head.title}</h4>
 			{#if internalHeadStatus && !seen}
-				<!-- The separator draws the space and the dot after the status, and is where the line breaks. Each dot inside the subtitle stays with the word before it, so the text is not changed. -->
-				<span class="t-sheet-sub">{@render internalHeadStatus()}{#if head.subtitle}<span class="t-sheet-sub-sep"></span><span>{#each head.subtitle.split(/(\S+ ·)/) as part, at (at)}{#if at % 2}<span>{part}</span>{:else}{part}{/if}{/each}</span>{/if}</span>
-			{:else if head.subtitle}<span>{head.subtitle}</span>{/if}
+				<span class="t-sheet-sub">{@render internalHeadStatus()}</span>
+			{/if}
 		</div>
-		{#if head.doneLabel}
-			<button
-				type="submit"
-				form={head.formId}
-				class={['t-iconbtn', 't-iconbtn--primary', head.waiting && 'is-busy', head.off && 'is-disabled']}
-				aria-label={head.doneName ?? head.doneLabel}
-				aria-busy={head.waiting ? 'true' : undefined}
-				aria-disabled={head.busy || head.off ? 'true' : undefined}
-				onclick={(event) => {
-					// Enter in a single-line field is a click on this button, the first submit button of the form, so stopping the click
-					// stops both, with `onsubmit` or `formaction`, before the browser validates. The buttons of the body do not pass here.
-					if (head.off) event.preventDefault();
-				}}
-			>
-				{#if head.waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}
-			</button>
-		{:else if head.headAction}
-			{@const action = head.headAction}
-			<button type="button" class="t-iconbtn" aria-label={action.label} aria-disabled={head.busy ? 'true' : undefined} onclick={() => !head.busy && action.onclick()}>
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
-			</button>
-		{:else if internalHeadEnd && !seen}{@render internalHeadEnd()}{:else}<span></span>{/if}
+		{#if internalHeadEnd && !seen}{@render internalHeadEnd()}{:else}<span></span>{/if}
 	</div>
 	{/if}
-	{#if doneLabel}
-		<!-- The check belongs to the sheet's form, so Enter in a field submits it; the form adds no box of its own. -->
-		<form
-			id="{uid}-form"
-			style="display:contents"
-			action={formaction}
-			method={formmethod}
-			{enctype}
-			onsubmit={(event) => {
-				// A sheet drawn inside another one (or inside a form of the page) sits in its form: this submit is only this sheet's.
-				event.stopPropagation();
-				if (waits(event)) return event.preventDefault();
-				// The check of a section goes back to the sheet under it with what was chosen: it never leaves the page.
-				if (section && !event.submitter?.hasAttribute('formaction')) {
-					event.preventDefault();
-					onsubmit?.(event);
-					leaving = true;
-					return;
-				}
-				// A button of the body with its own formaction (delete) goes where it says, natively: onsubmit is the check's.
-				if (!onsubmit || event.submitter?.hasAttribute('formaction')) return;
-				event.preventDefault();
-				onsubmit(event);
-			}}
-		>
-			{@render body()}
-		</form>
-	{:else}
-		{@render body()}
-	{/if}
+	{@render body()}
 	{#if footer}<div class="t-sheet-foot" style={seen ? 'display:none' : undefined} bind:this={footZone}>{@render footer()}</div>{/if}
 </Layer>
-{/if}
-
-{#if unsaved}
-	<Dialog
-		internalQuestion
-		bind:open={confirming}
-		destructive
-		title={discardTitle}
-		message={discardMessage}
-		confirmLabel={discardLabel}
-		cancelLabel={keepLabel}
-		onconfirm={() => finish()}
-		oncancel={keepEditing}
-	/>
 {/if}

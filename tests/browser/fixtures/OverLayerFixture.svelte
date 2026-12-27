@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Autocomplete from '../../../components/Autocomplete/Autocomplete.svelte';
+	import Button from '../../../components/Button/Button.svelte';
 	import DatePicker from '../../../components/DatePicker/DatePicker.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import Menu from '../../../components/Menu/Menu.svelte';
@@ -8,11 +9,12 @@
 	import Tooltip from '../../../components/Tooltip/Tooltip.svelte';
 
 	// What opens over a layer. `box`: a `dialog`, a `sheet`, a `wide` dialog as a detail opens on a tablet, or `two`, a dialog written inside a sheet.
-	// `piece`: a `menu`, a `tooltip`, a `date`, a `time` or a `city`. `dirty`: the sheet asks before it closes
+	// `piece`: a `menu`, a `tooltip`, a `date`, a `time` or a `city`. `dirty`: the sheet asks before it closes, with a Dialog of the product
 	let { theme = 'light', box = 'dialog', piece = 'menu', dirty = '' }: { theme?: string; box?: string; piece?: string; dirty?: string } = $props();
 	let open = $state(true);
 	let under = $state(true);
 	let asked = $state(0);
+	let asking = $state(false);
 	let value = $state<string | null>(null);
 	const cities = ['Campeche', 'Comitán', 'Guadalajara'].map((label) => ({ value: label, label }));
 </script>
@@ -36,7 +38,12 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	{#if box === 'sheet'}
-		<Sheet bind:open title="Title" closeLabel="Close" dirty={!!dirty} discardTitle="Discard?" discardMessage="It is not saved." discardLabel="Discard" keepLabel="Keep">{@render content()}</Sheet>
+		<Sheet bind:open title="Title" closeLabel="Close" beforeclose={() => !(asking = !!dirty)}>{@render content()}</Sheet>
+		<Dialog bind:open={asking} role="alertdialog" label="Discard?">
+			{#snippet header()}<h2>Discard?</h2>{/snippet}
+			<p>It is not saved.</p>
+			{#snippet footer()}<div class="t-decide"><Button variant="text" onclick={() => (asking = false)}>Keep</Button><Button variant="destructive" onclick={() => (asking = open = false)}>Discard</Button></div>{/snippet}
+		</Dialog>
 	{:else if box === 'wide'}
 		<Dialog bind:open label="Detail" width={560}>{#snippet header()}<h2>Title</h2>{/snippet}{@render content()}</Dialog>
 	{:else if box === 'two'}

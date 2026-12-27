@@ -15,8 +15,7 @@ const told = Object.entries(pages)
 describe('the manual says what leaves in v0.16.0', () => {
 	it('in the section that shows each piece, with what replaces it', () => {
 		expect(told.sort(([a], [b]) => a.localeCompare(b))).toEqual([
-			['sheets', 'sheet', "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual."],
-			['sheets', 'sheet', "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual."],
+			['sheets', 'sheet', "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual."]
 		]);
 	});
 

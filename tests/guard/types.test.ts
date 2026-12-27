@@ -1,39 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { typeErrors } from './types';
 
-/** A component with the zones of the product and a fixed form that leaves: what each one asks for, and what it takes from the other. */
-interface Forms {
-	component: string;
-	/** What is enough with zones. */
-	zones: string;
-	/** What else it takes with zones. */
-	more: string;
-	/** The whole fixed form. */
-	fixed: string;
-	/** What the fixed form cannot go without, as it is written in `fixed`. */
-	asked: string[];
-	/** The names that only the fixed form has. */
-	leaving: string[];
-}
+describe('the types of Sheet', () => {
+	const zones = `label: '', header: text, children: text`;
+	const drawn = `children: text, title: '', closeLabel: ''`;
 
-const forms: Forms[] = [
-	{
-		component: 'Sheet',
-		zones: `label: '', header: text, children: text`,
-		more: `open: true, size: 'full', footer: text, busy: true, backLabel: '', section: true, beforeclose: call, onclose: call`,
-		fixed: `children: text, title: '', closeLabel: ''`,
-		asked: [`title: ''`, `closeLabel: ''`],
-		leaving: [`title: ''`, `closeLabel: ''`, `subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`]
-	}
-];
-
-describe.each(forms)('the types of $component', ({ component, zones, more, fixed, asked, leaving }) => {
-	it('ask only for its name and its content with zones, and tell what only the fixed form has', () => {
-		const written = [`{ ${zones} }`, `{ ${zones}, ${more} }`, `{ ${fixed} }`, ...leaving.map((one) => `{ ${fixed.replace(`, ${one}`, '')}, ${one} }`)];
-		const refused = [`{ ${zones.replace(`label: '', `, '')} }`, ...asked.map((one) => `{ ${fixed.replace(`, ${one}`, '')} }`), ...leaving.flatMap((one) => [`{ ${zones}, ${one} }`, `{ ${zones}, header: text, ${one} }`]), `{ ${fixed}, header: text }`];
-		const errors = typeErrors(component, [...written, ...refused]);
+	it('ask only for its name and its content with zones, or for the title and the close of the head that Telar draws', () => {
+		const written = [`{ ${zones} }`, `{ ${zones}, open: true, size: 'full', footer: text, busy: true, backLabel: '', section: true, beforeclose: call, onclose: call }`, `{ ${drawn} }`, `{ ${drawn}, footer: text }`];
+		const refused = [`{ header: text, children: text }`, `{ children: text, title: '' }`, `{ children: text, closeLabel: '' }`, `{ ${zones}, title: '' }`, `{ ${zones}, closeLabel: '' }`, `{ ${drawn}, header: text }`];
+		const errors = typeErrors('Sheet', [...written, ...refused]);
 		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+
+	it('take no longer the check, the question, the head action nor the subtitle, in either form', () => {
+		const gone = [`subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`];
+		const refused = gone.flatMap((one) => [`{ ${zones}, ${one} }`, `{ ${drawn}, ${one} }`]);
+		const errors = typeErrors('Sheet', refused);
+		expect(refused.filter((_, at) => !errors[at].length)).toEqual([]);
 	});
 });
 

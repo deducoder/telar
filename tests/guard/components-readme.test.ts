@@ -124,8 +124,6 @@ describe('what the README of each component says', () => {
 			Steps: ['statusLabels', 'countLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']
 		});
-		// The ones that leave have no row with their text: `Deprecated` says it
-		for (const text of ['¿Descartar los cambios?', 'Los cambios que no guardaste se perderán.', 'Descartar', 'Seguir editando']) expect(said('Sheet')).toContain(text);
 		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');
 		expect(row('TimePicker', 'invalidText')).toContain('Sin él lo dice Telar');
 	});
@@ -228,18 +226,6 @@ describe('what the README of each component says', () => {
 		expect(said('Layer')).toMatch(/primera tecla/i);
 	});
 
-	it('Sheet: doneLabel is the text of the check, with no fixed action and the migration from action and headerEnd', () => {
-		expect(said('Sheet')).toContain('`doneLabel`');
-		expect(said('Sheet')).toContain('t-iconbtn--primary');
-		expect(said('Sheet')).toContain('ninguna fija abajo');
-		expect(said('Sheet')).toContain('`action` y `headerEnd` ya no existen');
-	});
-
-	it('Sheet: the head has at most one button on the right, never a menu, and the section has its check', () => {
-		expect(said('Sheet')).toContain('a lo más un botón a la derecha, nunca un menú');
-		expect(said('Sheet')).toContain('Su check lo nombra el producto con `doneLabel`');
-	});
-
 	it('Sheet: the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
 		expect(said('Sheet')).toContain('`t-row t-row--open`');
 		expect(said('Sheet')).toContain('`Menu`');
@@ -249,9 +235,9 @@ describe('what the README of each component says', () => {
 		expect(said('Sheet')).toContain('`ItemRows`');
 	});
 
-	it('Sheet: one of switches has no check, and a mixed one saves only its fields with it', () => {
-		expect(said('Sheet')).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
-		expect(said('Sheet')).toContain('el check de `doneLabel` guarda solo los campos');
+	it('Sheet: one of switches has no button to save, and a mixed one saves only its fields with it', () => {
+		expect(said('Sheet')).toContain('Una hoja hecha solo de switches no lleva botón de guardar: cada switch aplica al tocarlo');
+		expect(said('Sheet')).toContain('el botón guarda solo los campos');
 		expect(everywhere).not.toMatch(/no lleva `action`|`action` guarda/);
 	});
 

@@ -30,14 +30,14 @@ await expect(page.locator('.t-tabbar a[aria-current="page"]')).toHaveText('Inici
 await page.getByRole('button', { name: 'Editar' }).click();
 const edit = sheet(page, 'Editar');
 await edit.opened();
-await edit.done();
+await edit.root.getByRole('button', { name: 'Guardar' }).click();
 await edit.closed();
 const tabs = tabBar(page, 'Secciones');
 expect(await tabs.current()).toBe('Inicio');`;
 
 	// What a test reads of a piece and the helper that says it; the test of this page fails when a helper of `@deducoder/telar/testing` has no row
 	const moves = [
-		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, su check y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
+		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, el check de la que abren Choice y Upload, y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
 		['toast', 'El toast: que se ve, su texto, su acción y que se fue.', 'toast(page).shown(), text(), action(), gone()'],
 		['menu', 'El menú: abrirlo, tocar una opción y que cerró.', 'menu(page, trigger).open(), choose(label), closed()'],
 		['tabBar', 'La barra de pestañas: cuál es la actual e ir a otra.', 'tabBar(page, label).current(), go(label)']

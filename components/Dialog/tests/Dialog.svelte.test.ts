@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import Dialog from '../Dialog.svelte';
 import Layer from '../../Layer/Layer.svelte';
-import Sheet from '../../Sheet/Sheet.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import { createRawSnippet } from 'svelte';
 
@@ -209,12 +208,8 @@ describe('the question form of Dialog, which leaves in v0.16.0', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
-	it('says nothing to a product whose Sheet asks', async () => {
-		vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('min-width'), media: query, addEventListener: () => {}, removeEventListener: () => {} }));
-		draw(Sheet, { open: true, title: 'Sheet', closeLabel: 'Close', dirty: true, children: content });
-		document.querySelector<HTMLElement>('.t-sheet-head button')!.click();
-		flushSync();
-		await tick();
+	it('says nothing to a product for a question that is of Telar', () => {
+		show({ internalQuestion: true });
 		expect(document.querySelector('.t-dialog[role="alertdialog"]')).not.toBeNull();
 		expect(said()).toEqual([]);
 		// A question the product writes beside it still says it

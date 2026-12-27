@@ -7,11 +7,13 @@
 </script>
 
 <button type="button" class="t-btn t-btn--secondary" onclick={() => (open = true)}>Editar sección</button>
-<Sheet bind:open title="Editar sección" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => (open = false)}>
-	<div class="t-group">
-		<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
-	</div>
-	<div style="display:flex;flex-direction:column;align-items:center;padding-top:8px">
+<Sheet bind:open title="Editar sección" closeLabel="Cerrar">
+	<form id="editar-seccion" onsubmit={(event) => (event.preventDefault(), (open = false))}>
+		<div class="t-group">
+			<label class="t-line"><span>Visible<small>Se muestra en la lista</small></span><input class="t-switch" type="checkbox" role="switch" checked /></label>
+		</div>
+	</form>
+	<form style="padding-top:8px">
 		<Button block variant="text" danger aria-label="Eliminar sección" popovertarget="eliminar-seccion">Eliminar</Button>
 		<Dialog
 			id="eliminar-seccion"
@@ -23,5 +25,6 @@
 			formaction="/secciones/1/eliminar"
 			onconfirm={() => (open = false)}
 		/>
-	</div>
+	</form>
+	{#snippet footer()}<Button block type="submit" form="editar-seccion">Guardar</Button>{/snippet}
 </Sheet>

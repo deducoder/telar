@@ -72,13 +72,47 @@ describe('the sheet helper of @deducoder/telar/testing', () => {
 		await page.close();
 	});
 
-	it('ends it with the check of its head', async () => {
-		const page = await openFixture('SheetFormFixture');
-		const panel = sheet(page.raw, 'Title');
+	it('ends the sheet that a Choice opens with the check of its head', async () => {
+		const page = await openFixture('PageFormChoiceFixture');
+		await page.raw.locator('.t-dl-row').click();
+		const panel = sheet(page.raw, 'Categories');
 		await panel.opened();
-		await panel.root.getByLabel('Name').fill('Ana');
+		await panel.root.getByLabel('Uno', { exact: true }).check();
 		await panel.done();
-		expect(await page.raw.evaluate(() => (window as unknown as { __submitted: number }).__submitted)).toBe(1);
+		await panel.closed();
+		expect(await page.raw.locator('.t-dl-row').innerText()).toContain('Uno, Dos');
+		await page.close();
+	});
+
+	it('ends the sheet where an Upload crops its photo with the check of its head', async () => {
+		const page = await openFixture('UploadCropFixture', { width: 390, height: 760 });
+		await page.raw.setInputFiles('input[type="file"]', { name: 'foto.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#f00"/></svg>') });
+		const panel = sheet(page.raw, 'Encuadra la foto', { timeout: 2000 });
+		await panel.opened();
+		await panel.done();
+		await panel.closed();
+		expect(await page.attribute('#stage', 'data-selected')).toBe('foto.jpg|image/jpeg');
+		await page.close();
+	});
+
+	it('closes and ends the section that shows, over a sheet whose head has its own buttons', async () => {
+		const page = await openFixture('SheetNestedFixture', { width: 390, height: 760 });
+		const list = sheet(page.raw, 'Categories', { timeout: 2000 });
+		const item = sheet(page.raw, 'Item', { timeout: 2000 });
+		await item.opened();
+		for (const end of ['close', 'done'] as const) {
+			await page.raw.locator('.t-dl-row').click();
+			await list.opened();
+			await list.root.getByLabel('Uno', { exact: true }).check();
+			await list[end]();
+			await item.opened();
+			expect(await page.raw.locator('.t-dl-row').innerText(), end).toContain(end === 'done' ? 'Uno, Dos' : 'Dos');
+		}
+		expect(await page.raw.evaluate(() => (window as unknown as { __saved: number }).__saved), 'nothing was sent to the sheet under it').toBe(0);
+		await item.done();
+		expect(await page.raw.evaluate(() => (window as unknown as { __saved: number }).__saved)).toBe(1);
+		await item.close();
+		await item.closed();
 		await page.close();
 	});
 

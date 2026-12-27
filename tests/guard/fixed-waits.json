@@ -177,17 +177,11 @@
 		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(100);",
 		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(300);",
-		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(60);",
-		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(700);"
+		"await page.raw.waitForTimeout(600);"
 	],
 	"components/Sheet/tests/Sheet.back.browser.test.ts": [
 		"await page.raw.waitForTimeout(150);"
-	],
-	"components/Sheet/tests/Sheet.browser.test.ts": [
-		"await page.raw.waitForTimeout(600);"
 	],
 	"components/Sheet/tests/Sheet.centered.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);",
@@ -231,7 +225,6 @@
 		"await page.raw.waitForTimeout(300);",
 		"await page.raw.waitForTimeout(300);",
 		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(500);"
 	],
 	"components/SideNav/tests/SideNav.motion.browser.test.ts": [

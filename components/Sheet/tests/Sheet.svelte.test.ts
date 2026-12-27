@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Sheet from '../Sheet.svelte';
 
 const body = createRawSnippet(() => ({ render: () => '<p class="content">Body</p>' }));
@@ -24,10 +24,6 @@ function show(props: Record<string, unknown> = {}) {
 			open: true,
 			title: 'Details',
 			closeLabel: 'Close',
-			discardTitle: 'Discard changes?',
-			discardMessage: 'They will be lost.',
-			discardLabel: 'Discard',
-			keepLabel: 'Keep editing',
 			onclose,
 			children: body,
 			...props
@@ -43,8 +39,8 @@ const sheet = () => sheets()[0];
 const head = () => sheet().querySelector('.t-sheet-head')!;
 const title = () => head().querySelector('h4')!.textContent;
 const back = () => head().firstElementChild as HTMLElement;
-const panes = () => Array.from(sheet().querySelectorAll<HTMLElement>(':scope > .body, :scope > form > .body'));
-const shown = () => panes().filter((pane) => pane.style.display !== 'none' && pane.parentElement!.style.display !== 'none');
+const panes = () => Array.from(sheet().querySelectorAll<HTMLElement>(':scope > .body'));
+const shown = () => panes().filter((pane) => pane.style.display !== 'none');
 const pointer = (type: string, y: number, target: Element) => {
 	target.dispatchEvent(new MouseEvent(type, { clientY: y, bubbles: true }));
 	flushSync();
@@ -79,112 +75,25 @@ describe('Sheet', () => {
 		expect(sheet().getAttribute('aria-label')).toBe('Details');
 	});
 
-	it('ends with a primary icon button with a check on the right of the head, named by the verb of the product', () => {
-		show({ doneLabel: 'Save' });
-		const head = sheet().querySelector('.t-sheet-head')!;
-		const check = head.lastElementChild as HTMLButtonElement;
-		expect(check.tagName).toBe('BUTTON');
-		expect(check.classList.contains('t-iconbtn')).toBe(true);
-		expect(check.classList.contains('t-iconbtn--primary')).toBe(true);
-		expect(check.type).toBe('submit');
-		expect(check.getAttribute('aria-label')).toBe('Save');
-		expect(check.querySelector('svg.t-ico')).not.toBeNull();
-		expect(head.firstElementChild?.getAttribute('aria-label')).toBe('Close');
-		expect(head.children[1].querySelector('h4')?.textContent).toBe('Details');
-	});
-
-	it('names its check for a screen reader with doneName, when the verb alone does not say what it saves', () => {
-		show({ doneLabel: 'Save', doneName: 'Save item' });
-		expect(sheet().querySelector('.t-iconbtn--primary')!.getAttribute('aria-label')).toBe('Save item');
-	});
-
-	it('has no check, and nothing on the right of its head, without doneLabel', () => {
+	it('has nothing on the right of its head: only its close is a button', () => {
 		show();
-		expect(sheet().querySelector('.t-iconbtn--primary')).toBeNull();
 		expect(sheet().querySelectorAll('.t-sheet-head button')).toHaveLength(1);
 	});
 
-	it('has no action fixed at the bottom: no primary button and nothing after the body', () => {
-		show({ doneLabel: 'Save' });
+	it('has nothing after the body without a footer: no action fixed at the bottom', () => {
+		show();
 		expect(sheet().querySelector('.t-btn')).toBeNull();
 		const body = sheet().querySelector('.body')!;
 		expect(body.nextElementSibling).toBeNull();
 	});
 
-	it('never has more than one button on the right of its head, and never a menu', () => {
-		show({ doneLabel: 'Save' });
-		const head = sheet().querySelector('.t-sheet-head')!;
-		const title = head.children[1];
-		const right = [...head.children].slice([...head.children].indexOf(title) + 1);
-		expect(right.flatMap((one) => (one.matches('button') ? [one] : [...one.querySelectorAll('button')]))).toHaveLength(1);
-		expect(head.querySelector('[aria-haspopup], [role="menu"]')).toBeNull();
-	});
-
-	it('has only what the product writes in its body, with a check, without it and in a section', () => {
-		for (const props of [{}, { doneLabel: 'Save', onsubmit: () => {} }, { section: true }]) {
+	it('has only what the product writes in its body, also in a section', () => {
+		for (const props of [{}, { section: true }]) {
 			show(props);
 			expect(panes().map((pane) => pane.innerHTML.replace(/<!--.*?-->/g, ''))).toEqual(['<p class="content">Body</p>']);
 			for (const m of mounted.splice(0)) unmount(m);
 			document.body.innerHTML = '';
 		}
-	});
-
-	/** What the sheet says of a check that would submit the page, and not that the check leaves in v0.16.0. */
-	const unanswered = (warn: { mock: { calls: unknown[][] } }) => warn.mock.calls.map(([text]) => String(text)).filter((text) => text.includes('`onsubmit` or `formaction`'));
-
-	it('warns while developing when the check has neither onsubmit nor formaction, since it would submit the page natively', () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		show({ doneLabel: 'Save' });
-		const said = unanswered(warn);
-		expect(said).toHaveLength(1);
-		expect(said[0]).toContain('doneLabel');
-	});
-
-	it('does not warn when the check has onsubmit, formaction, is a section, or there is no check', () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		show({ doneLabel: 'Save', onsubmit: vi.fn() });
-		show({ doneLabel: 'Save', formaction: '/save' });
-		show({ doneLabel: 'Done', section: true });
-		show();
-		expect(unanswered(warn)).toEqual([]);
-	});
-
-	it('calls onsubmit when the check is pressed and cancels the native submit', () => {
-		const onsubmit = vi.fn((event: SubmitEvent) => expect(event.defaultPrevented).toBe(true));
-		show({ doneLabel: 'Save', onsubmit });
-		(sheet().querySelector('.t-iconbtn--primary') as HTMLButtonElement).click();
-		flushSync();
-		expect(onsubmit).toHaveBeenCalledTimes(1);
-	});
-
-	it('lets a button of the body with its own formaction submit natively, and keeps onsubmit for the check', () => {
-		const onsubmit = vi.fn();
-		const own = createRawSnippet(() => ({ render: () => '<button type="submit" class="own" formaction="/remove">Remove</button>' }));
-		show({ doneLabel: 'Save', onsubmit, children: own });
-		const form = sheet().querySelector('form')!;
-		let prevented: boolean | undefined;
-		form.addEventListener('submit', (event) => {
-			prevented = event.defaultPrevented;
-			event.preventDefault();
-		});
-		form.requestSubmit(sheet().querySelector('.own') as HTMLButtonElement);
-		expect([onsubmit.mock.calls.length, prevented]).toEqual([0, false]);
-		(sheet().querySelector('.t-iconbtn--primary') as HTMLButtonElement).click();
-		flushSync();
-		expect(onsubmit).toHaveBeenCalledTimes(1);
-	});
-
-	it('does not send with a button of the body that has its own formaction while it saves: nobody confirmed it', () => {
-		const own = createRawSnippet(() => ({ render: () => '<button type="submit" class="own" formaction="/remove">Remove</button>' }));
-		show({ doneLabel: 'Save', onsubmit: vi.fn(), busy: true, children: own });
-		const form = sheet().querySelector('form')!;
-		let prevented: boolean | undefined;
-		form.addEventListener('submit', (event) => {
-			prevented = event.defaultPrevented;
-			event.preventDefault();
-		});
-		form.requestSubmit(sheet().querySelector('.own') as HTMLButtonElement);
-		expect(prevented).toBe(true);
 	});
 
 	it('closes with the X and with Escape', () => {
@@ -226,29 +135,6 @@ describe('Sheet', () => {
 		pointer('pointermove', 250, content);
 		pointer('pointerup', 250, content);
 		expect(onclose).toHaveBeenCalledTimes(1);
-	});
-
-	it('asks before closing a sheet with unsaved changes', async () => {
-		const { onclose } = show({ dirty: true });
-		escape();
-		await tick();
-		expect(onclose).not.toHaveBeenCalled();
-		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
-		expect(dialog.querySelector('h4')?.textContent).toBe('Discard changes?');
-		expect(dialog.style.zIndex).toBe('');
-		expect(sheet().style.zIndex).toBe('');
-		const [keep, discard] = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
-		keep.click();
-		flushSync();
-		expect(onclose).not.toHaveBeenCalled();
-		expect(sheets()).toHaveLength(1);
-		escape();
-		await tick();
-		(document.querySelector('[role="alertdialog"] .t-decide > button:last-child') as HTMLElement).click();
-		flushSync();
-		void discard;
-		expect(onclose).toHaveBeenCalledTimes(1);
-		expect(sheets()).toHaveLength(0);
 	});
 
 	it('is replaced when another sheet opens, never stacked', () => {
@@ -356,7 +242,7 @@ describe('Sheet', () => {
 
 	it('stays in its place and keeps its height while the phone keyboard is open, and its veil does not move', () => {
 		const phone = keyboard();
-		show({ doneLabel: 'Save' });
+		show();
 		const veil = () => document.querySelector<HTMLElement>('.t-veil')!;
 		expect(sheet().style.bottom).toBe('');
 		phone.type();
@@ -429,16 +315,6 @@ describe('Sheet', () => {
 		expect(phone.listeners()).toBe(0);
 	});
 
-	it('asks in Spanish before closing with unsaved changes when the product passes no texts', async () => {
-		show({ dirty: true, discardTitle: undefined, discardMessage: undefined, discardLabel: undefined, keepLabel: undefined });
-		escape();
-		await tick();
-		const dialog = document.querySelector('[role="alertdialog"]') as HTMLElement;
-		expect(dialog.querySelector('h4')?.textContent).toBe('¿Descartar los cambios?');
-		expect(dialog.querySelector('p')?.textContent).toBe('Los cambios que no guardaste se perderán.');
-		expect(Array.from(dialog.querySelectorAll('button')).map((button) => button.textContent?.trim())).toEqual(['Seguir editando', 'Descartar']);
-	});
-
 	it('is a centered panel of 560 from 1024 up', () => {
 		viewport(true);
 		show();
@@ -482,121 +358,7 @@ describe('Sheet while its action is saving', () => {
 	});
 });
 
-describe('The check of a sheet that is saving', () => {
-	const open = (props: Record<string, unknown> = {}) => {
-		const onsubmit = vi.fn();
-		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', doneLabel: 'Save', children: body, onsubmit, ...props });
-		mounted.push(mount(Sheet, { target: document.body, props: state }));
-		flushSync();
-		return { state, onsubmit };
-	};
-	const check = () => sheet().querySelector('.t-sheet-head .t-iconbtn--primary') as HTMLButtonElement;
-
-	beforeEach(() => vi.useFakeTimers());
-	afterEach(() => vi.useRealTimers());
-
-	it('stops answering at once: a second tap does not submit again, with no spinner yet', () => {
-		const { state, onsubmit } = open();
-		check().click();
-		expect(onsubmit).toHaveBeenCalledTimes(1);
-		state.busy = true;
-		flushSync();
-		expect(check().getAttribute('aria-disabled')).toBe('true');
-		expect(check().hasAttribute('disabled')).toBe(false);
-		expect(check().querySelector('.t-spin')).toBeNull();
-		check().click();
-		check().form!.requestSubmit();
-		expect(onsubmit).toHaveBeenCalledTimes(1);
-	});
-
-	it('shows the busy indicator in place of the check only after 300 ms', () => {
-		const { state } = open();
-		state.busy = true;
-		flushSync();
-		vi.advanceTimersByTime(299);
-		flushSync();
-		expect(check().querySelector('.t-spin')).toBeNull();
-		vi.advanceTimersByTime(1);
-		flushSync();
-		expect(check().querySelector('.t-spin')).not.toBeNull();
-		expect(check().querySelector('svg')).toBeNull();
-		expect(check().getAttribute('aria-busy')).toBe('true');
-		expect(check().classList.contains('is-busy')).toBe(true);
-		expect(check().getAttribute('aria-label')).toBe('Save');
-	});
-
-	it('never draws the indicator when saving ends before 300 ms, and takes taps again', () => {
-		const { state, onsubmit } = open();
-		state.busy = true;
-		flushSync();
-		vi.advanceTimersByTime(200);
-		state.busy = false;
-		flushSync();
-		vi.advanceTimersByTime(1000);
-		flushSync();
-		expect(check().querySelector('.t-spin')).toBeNull();
-		expect(check().querySelector('svg')).not.toBeNull();
-		check().click();
-		expect(onsubmit).toHaveBeenCalledTimes(1);
-	});
-
-	it('goes back to the check when a slow save ends', () => {
-		const { state } = open();
-		state.busy = true;
-		flushSync();
-		vi.advanceTimersByTime(400);
-		flushSync();
-		state.busy = false;
-		flushSync();
-		expect(check().querySelector('.t-spin')).toBeNull();
-		expect(check().getAttribute('aria-busy')).toBeNull();
-		expect(check().getAttribute('aria-disabled')).toBeNull();
-	});
-});
-
-describe('A sheet with its check disabled', () => {
-	const open = (props: Record<string, unknown> = {}) => {
-		const onsubmit = vi.fn();
-		const onclose = vi.fn();
-		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', doneLabel: 'Save', doneDisabled: true, children: body, onsubmit, onclose, ...props });
-		mounted.push(mount(Sheet, { target: document.body, props: state }));
-		flushSync();
-		return { state, onsubmit, onclose };
-	};
-	const check = () => sheet().querySelector('.t-sheet-head .t-iconbtn--primary') as HTMLButtonElement;
-
-	it('marks the check as disabled without `disabled`, so it can still be focused', () => {
-		open();
-		expect(check().getAttribute('aria-disabled')).toBe('true');
-		expect(check().classList.contains('is-disabled')).toBe(true);
-		expect(check().hasAttribute('disabled')).toBe(false);
-		expect(check().getAttribute('aria-label')).toBe('Save');
-	});
-
-	it('does not submit when it is tapped, and submits again once the product enables it', () => {
-		const { state, onsubmit } = open();
-		check().click();
-		expect(onsubmit).not.toHaveBeenCalled();
-		state.doneDisabled = false;
-		flushSync();
-		expect(check().getAttribute('aria-disabled')).toBeNull();
-		expect(check().classList.contains('is-disabled')).toBe(false);
-		check().click();
-		expect(onsubmit).toHaveBeenCalledTimes(1);
-	});
-
-	it('keeps a section open when its disabled check is tapped, and goes back with the arrow', () => {
-		const { onsubmit, onclose } = open({ section: true });
-		check().click();
-		flushSync();
-		expect(onsubmit).not.toHaveBeenCalled();
-		expect(sheets()).toHaveLength(1);
-		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
-		flushSync();
-		expect(onclose).toHaveBeenCalledTimes(1);
-		expect(sheets()).toHaveLength(0);
-	});
-
+describe('The ways to close a sheet', () => {
 	for (const [how, close] of [
 		['the X', () => (sheet().querySelector('.t-sheet-head button') as HTMLElement).click()],
 		['the veil', () => (document.querySelector('.t-veil') as HTMLElement).click()],
@@ -608,250 +370,59 @@ describe('A sheet with its check disabled', () => {
 			pointer('pointerup', 250, grab);
 		}]
 	] as const) {
-		it(`closes as always with ${how}`, () => {
-			const { onclose } = open();
-			expect(check().getAttribute('aria-disabled')).toBe('true');
+		it(`closes with ${how}`, () => {
+			const { onclose } = show();
 			close();
 			flushSync();
 			expect(onclose).toHaveBeenCalledTimes(1);
 			expect(sheets()).toHaveLength(0);
 		});
 	}
-	it('shows that it is saving on a disabled check: the indicator over the accent, never the gray circle', () => {
-		vi.useFakeTimers();
-		const { state } = open();
-		state.busy = true;
-		flushSync();
-		expect(check().classList.contains('is-disabled')).toBe(false);
-		vi.advanceTimersByTime(300);
-		flushSync();
-		expect(check().querySelector('.t-spin')).not.toBeNull();
-		expect(check().classList.contains('is-busy')).toBe(true);
-		expect(check().classList.contains('is-disabled')).toBe(false);
-		state.busy = false;
-		flushSync();
-		expect(check().classList.contains('is-disabled')).toBe(true);
-		vi.useRealTimers();
-	});
 });
 
-describe('The action in the head of a sheet', () => {
-	const action = () => {
-		const onclick = vi.fn();
-		return { icon: 'M0 0h960v960H0Z', label: 'Share', onclick };
-	};
-	/** What is on the right of the title of the head. */
-	const right = () => {
-		const children = [...sheet().querySelector('.t-sheet-head')!.children];
-		return children.slice(2);
-	};
-
-	for (const [where, props] of [['a sheet', {}], ['a section', { section: true }], ['a sheet on desktop', {}]] as const) {
-		it(`is an icon button on the right of the head of ${where}, named by the product, and runs when pressed`, () => {
-			viewport(where === 'a sheet on desktop');
-			const share = action();
-			show({ ...props, headAction: share });
-			expect(right()).toHaveLength(1);
-			const button = right()[0] as HTMLButtonElement;
-			expect(button.tagName).toBe('BUTTON');
-			expect(button.className).toBe('t-iconbtn');
-			expect(button.type).toBe('button');
-			expect(button.getAttribute('aria-label')).toBe('Share');
-			expect(button.querySelector('svg.t-ico path')?.getAttribute('d')).toBe(share.icon);
-			button.click();
-			flushSync();
-			expect(share.onclick).toHaveBeenCalledTimes(1);
-			expect(sheets()).toHaveLength(1);
-		});
-	}
-
-	describe('with a section on top', () => {
-		const root = () => show({ title: 'Base', headAction: action(), doneLabel: 'Save', onsubmit: () => {} });
-		const rightOf = () => right().map((one) => one.getAttribute('aria-label'));
-
-		it('shows the check of the section, and neither the check nor the action of the sheet', () => {
-			root();
-			show({ section: true, title: 'Hours', doneLabel: 'Ready', onsubmit: () => {} });
-			expect(rightOf()).toEqual(['Ready']);
-			expect(sheet().querySelector('[aria-label="Share"]')).toBeNull();
-		});
-
-		it('shows the action of the section when it has no check, and runs it', () => {
-			root();
-			const share = { ...action(), label: 'Send' };
-			show({ section: true, title: 'Hours', headAction: share });
-			expect(rightOf()).toEqual(['Send']);
-			(right()[0] as HTMLElement).click();
-			flushSync();
-			expect(share.onclick).toHaveBeenCalledTimes(1);
-			expect(sheets()).toHaveLength(1);
-		});
-
-		it('leaves the right of the head empty when the section has neither, and the sheet comes back to its own', () => {
-			root();
-			show({ section: true, title: 'Hours' });
-			expect(right().flatMap((one) => (one.matches('button') ? [one] : [...one.querySelectorAll('button')]))).toHaveLength(0);
-			(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
-			flushSync();
-			expect(rightOf()).toEqual(['Save']);
-		});
-
-		it('does not submit, nor go back, when the check of the section is disabled', () => {
-			root();
-			const { onclose } = show({ section: true, title: 'Hours', doneLabel: 'Ready', doneDisabled: true, onsubmit: vi.fn() });
-			const submit = vi.fn();
-			sheet().addEventListener('submit', submit);
-			(right()[0] as HTMLElement).click();
-			flushSync();
-			expect(submit).not.toHaveBeenCalled();
-			expect(title()).toBe('Hours');
-			expect(onclose).not.toHaveBeenCalled();
-		});
-
-		it('leaves what is drawn by a sheet that is closed alone: a pull on the section hides the sheet once', () => {
-			show({ title: 'Idle', open: false });
-			const base = show({ title: 'Base' });
-			const { onclose } = show({ section: true, title: 'Hours' });
-			const body = panes()[1];
-			pointer('pointerdown', 100, body);
-			pointer('pointermove', 400, body);
-			pointer('pointerup', 700, body);
-			expect(onclose).toHaveBeenCalledTimes(1);
-			expect(base.onclose).toHaveBeenCalledTimes(1);
-		});
-
-		it('shows a section in the sheet that opened last, when it closed the one that was open', () => {
-			show({ title: 'First' });
-			show({ title: 'Second' });
-			show({ section: true, title: 'Hours' });
-			expect(sheets()).toHaveLength(1);
-			expect(title()).toBe('Hours');
-			expect(shown()).toHaveLength(1);
-		});
-
-		it('closes a busy section when its sheet closes, and the next sheet does not show it', () => {
-			const base = $state<Record<string, unknown>>({ open: true, title: 'Base', closeLabel: 'Close', children: body });
-			mounted.push(mount(Sheet, { target: document.body, props: base }));
-			flushSync();
-			const { onclose } = show({ section: true, title: 'Hours', busy: true });
-			base.open = false;
-			flushSync();
-			expect(onclose).toHaveBeenCalledTimes(1);
-			show({ title: 'Next' });
-			expect(title()).toBe('Next');
-			expect(shown()).toHaveLength(1);
-		});
-
-		it('hides the internal slot of the sheet too', () => {
-			const slot = createRawSnippet(() => ({ render: () => '<button class="mode" aria-label="Mode">M</button>' }));
-			show({ title: 'Base', internalHeadEnd: slot });
-			expect(sheet().querySelector('.mode')).not.toBeNull();
-			show({ section: true, title: 'Hours' });
-			expect(sheet().querySelector('.mode')).toBeNull();
-		});
+describe('A section over its sheet', () => {
+	it('leaves what is drawn by a sheet that is closed alone: a pull on the section hides the sheet once', () => {
+		show({ title: 'Idle', open: false });
+		const base = show({ title: 'Base' });
+		const { onclose } = show({ section: true, title: 'Hours' });
+		const body = panes()[1];
+		pointer('pointerdown', 100, body);
+		pointer('pointermove', 400, body);
+		pointer('pointerup', 700, body);
+		expect(onclose).toHaveBeenCalledTimes(1);
+		expect(base.onclose).toHaveBeenCalledTimes(1);
 	});
 
-	for (const [where, props] of [['a sheet', {}], ['a section', { section: true }]] as const) {
-		it(`gives its place to the check of ${where}: on the right there is only the check`, () => {
-			show({ ...props, headAction: action(), doneLabel: 'Save', onsubmit: () => {} });
-			expect(right()).toHaveLength(1);
-			expect(right()[0].getAttribute('aria-label')).toBe('Save');
-			expect(sheet().querySelector('[aria-label="Share"]')).toBeNull();
-		});
-	}
-	it('does not answer while the sheet is busy, marked for assistive technology without `disabled`, and answers again after', () => {
-		const share = action();
-		const state = $state<Record<string, unknown>>({ open: true, title: 'Details', closeLabel: 'Close', children: body, headAction: share, busy: true });
-		mounted.push(mount(Sheet, { target: document.body, props: state }));
-		flushSync();
-		const button = right()[0] as HTMLButtonElement;
-		expect(button.getAttribute('aria-disabled')).toBe('true');
-		expect(button.hasAttribute('disabled')).toBe(false);
-		button.click();
-		flushSync();
-		expect(share.onclick).not.toHaveBeenCalled();
-		state.busy = false;
-		flushSync();
-		expect(button.getAttribute('aria-disabled')).toBeNull();
-		button.click();
-		expect(share.onclick).toHaveBeenCalledTimes(1);
-	});
-});
-
-describe('A save the server rejects', () => {
-	// jsdom does not scroll: the focus goes as `focusField` gives it, which scrolls the field into view. The sheet still scrolls
-	// the field a frame, or half a second, after a test ends, so they are set once and stay: each file has its own jsdom
-	beforeAll(() => {
-		Element.prototype.scrollIntoView = () => {};
-		Element.prototype.scrollBy = () => {};
-	});
-
-	const frame = () => new Promise((done) => requestAnimationFrame(done));
-	const field = (id: string, mark = '') =>
-		createRawSnippet(() => ({ render: () => `<div class="t-field"><input id="${id}" class="t-input${mark}" name="${id}" aria-label="${id}" /></div>` }));
-	const open = (props: Record<string, unknown>) => {
-		const state = $state<Record<string, unknown>>({ open: true, closeLabel: 'Close', doneLabel: 'Save', onsubmit: () => {}, ...props });
-		mounted.push(mount(Sheet, { target: document.body, props: state }));
-		flushSync();
-		return state;
-	};
-	const section = (id: string) => {
-		show({ title: 'Base', doneLabel: 'Save', onsubmit: () => {} });
-		return open({ section: true, title: 'Hours', doneLabel: 'Ready', children: field(id) });
-	};
-	const checkOf = () => head().querySelector('.t-iconbtn--primary') as HTMLButtonElement;
-	/** The product saves: the sheet is busy, then not, and the server's error goes under the field while it saves (`during`),
-	 * right after (`after`, as SvelteKit's `update()` does) or not at all (`never`). The sheet decides a frame later. */
-	const save = async (state: Record<string, unknown>, id: string, mark: 'during' | 'after' | 'never' = 'during') => {
-		// The sheet has opened and given the focus to its first control before anyone saves
-		await tick();
-		await frame();
-		const reject = () => document.getElementById(id)!.setAttribute('aria-invalid', 'true');
-		checkOf().click();
-		state.busy = true;
-		flushSync();
-		if (mark === 'during') reject();
-		state.busy = false;
-		await Promise.resolve();
-		if (mark === 'after') reject();
-		flushSync();
-		await frame();
-		flushSync();
-	};
-
-	it('keeps the sheet open, gives the focus to the field with the error and lets the check answer again', async () => {
-		const state = open({ title: 'Dish', children: field('dish') });
-		await save(state, 'dish');
+	it('shows a section in the sheet that opened last, when it closed the one that was open', () => {
+		show({ title: 'First' });
+		show({ title: 'Second' });
+		show({ section: true, title: 'Hours' });
 		expect(sheets()).toHaveLength(1);
-		expect(document.activeElement?.id).toBe('dish');
-		expect(checkOf().getAttribute('aria-disabled')).toBeNull();
-	});
-
-	it('keeps a section open instead of going back to its sheet, with the focus on the field with the error', async () => {
-		const state = section('hours');
-		await save(state, 'hours');
 		expect(title()).toBe('Hours');
-		expect(document.activeElement?.id).toBe('hours');
-		expect(checkOf().getAttribute('aria-disabled')).toBeNull();
+		expect(shown()).toHaveLength(1);
 	});
 
-	it('goes back from a section whose save is not rejected, as before', async () => {
-		const state = section('hours');
-		await save(state, 'hours', 'never');
-		expect(title()).toBe('Base');
+	it('closes a busy section when its sheet closes, and the next sheet does not show it', () => {
+		const base = $state<Record<string, unknown>>({ open: true, title: 'Base', closeLabel: 'Close', children: body });
+		mounted.push(mount(Sheet, { target: document.body, props: base }));
+		flushSync();
+		const { onclose } = show({ section: true, title: 'Hours', busy: true });
+		base.open = false;
+		flushSync();
+		expect(onclose).toHaveBeenCalledTimes(1);
+		show({ title: 'Next' });
+		expect(title()).toBe('Next');
+		expect(shown()).toHaveLength(1);
 	});
 
-	it('keeps a section open when the product puts the error after it stops being busy, as SvelteKit does with `update()`', async () => {
-		const state = section('hours');
-		await save(state, 'hours', 'after');
-		expect(title()).toBe('Hours');
-		expect(document.activeElement?.id).toBe('hours');
-	});
-
-	it('gives the focus to the field with the error of a sheet that opens with it, as a page the server sent back', async () => {
-		open({ title: 'Dish', children: field('dish', ' is-error') });
-		await tick();
-		await frame();
-		expect(document.activeElement?.id).toBe('dish');
+	it('leaves the right of the head empty, and the sheet comes back to what it had there', () => {
+		const slot = createRawSnippet(() => ({ render: () => '<button class="mode" aria-label="Mode">M</button>' }));
+		show({ title: 'Base', internalHeadEnd: slot });
+		expect(sheet().querySelector('.mode')).not.toBeNull();
+		show({ section: true, title: 'Hours' });
+		expect([...head().querySelectorAll('button')].map((one) => one.getAttribute('aria-label'))).toEqual(['Regresar']);
+		back().click();
+		flushSync();
+		expect(sheet().querySelector('.mode')).not.toBeNull();
 	});
 });

@@ -293,6 +293,58 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: lo usaban `OneChoice` y `MultiChoice` para que su hoja no avisara de lo que se iba.
   - Después: no existe.
   - Revisa: nada, si no lo pasabas.
+- `Sheet.doneLabel`: se quitó.
+  - Antes: el verbo del check que dibujaba Telar a la derecha de la cabecera y que terminaba la hoja, deprecado desde v0.15.0.
+  - Después: usa `header`, `children` y `footer`: tu formulario va en el contenido, y el botón que lo envía, en la cabecera o en el pie, con `form` y el `id` del formulario. La cabecera que dibuja Telar con `title` y `closeLabel` sigue igual, sin nada a la derecha.
+  - Revisa: cambia cada hoja con `doneLabel`; `telar-check` encuentra cada uno. Cierra tú la hoja con `open` al terminar; en una sección, también: el check la regresaba solo. Si el servidor rechaza lo enviado, pon tú el foco en el campo con el error. En tus pruebas, `done()` de la ayuda `sheet` sirve para la hoja que abren `Choice` y `Upload`; en una tuya, toca tu botón.
+- `Sheet.doneName`: se quitó.
+  - Antes: lo que oía un lector de pantalla en el check, deprecado desde v0.15.0.
+  - Después: usa el `aria-label` de tu botón.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.doneDisabled`: se quitó.
+  - Antes: `true` dejaba el check sin responder, sin `disabled`, deprecado desde v0.15.0.
+  - Después: usa el `disabled` de tu botón: así Enter tampoco envía el formulario.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.onsubmit`: se quitó.
+  - Antes: lo que llamaba el check, con el envío nativo ya detenido, deprecado desde v0.15.0.
+  - Después: usa el `onsubmit` de tu formulario.
+  - Revisa: `telar-check` encuentra cada uno. Llama tú a `event.preventDefault()`. Un botón con su propio `formaction`, como el de eliminar, también pasa por ahí: deja su envío seguir. Si un `Dialog` con `formaction` está escrito antes que tu botón, como cuando el tuyo va en el pie, ponlo en otro formulario: Enter en un campo usa el primer botón que envía. Mientras guardas, deshabilita tu botón para no enviar dos veces, y pasa `busy` para que la hoja no se cierre.
+- `Sheet.formaction`: se quitó.
+  - Antes: a dónde iba el formulario del check, deprecado desde v0.15.0.
+  - Después: usa el `action` de tu formulario.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.formmethod`: se quitó.
+  - Antes: cómo iba el formulario del check; con `post`, como `multipart/form-data`, deprecado desde v0.15.0.
+  - Después: usa el `method` de tu formulario.
+  - Revisa: `telar-check` encuentra cada uno. Si lleva una foto, escribe también `enctype="multipart/form-data"`.
+- `Sheet.headAction`: se quitó.
+  - Antes: la única acción a la derecha de la cabecera de una hoja sin check, deprecado desde v0.15.0.
+  - Después: usa `header`, con tu botón en ella.
+  - Revisa: `telar-check` encuentra cada uno. Pon en esa cabecera también tu título y tu botón de cerrar.
+- `Sheet.subtitle`: se quitó.
+  - Antes: la línea bajo el título de la cabecera que dibujaba Telar, deprecado desde v0.15.0.
+  - Después: usa `header`, con tu texto bajo el título.
+  - Revisa: `telar-check` encuentra cada uno. Pon en esa cabecera también tu botón de cerrar.
+- `Sheet.dirty`: se quitó.
+  - Antes: `true` hacía que la hoja preguntara antes de cerrarse, deprecado desde v0.15.0.
+  - Después: usa `beforeclose`, que con `false` deja la hoja abierta, y un `Dialog` con `role="alertdialog"` para preguntar.
+  - Revisa: `telar-check` encuentra cada uno. Escribe el `Dialog` después de la `Sheet`. Tu propio botón de cerrar no pasa por `beforeclose`: pregunta también desde él. Al cerrar la pregunta, el foco regresa a donde estaba; ya no busca el último campo en el que se escribió ni regresa solo de una sección a la pantalla con cambios.
+- `Sheet.discardTitle`: se quitó.
+  - Antes: el título de esa pregunta, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu título.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.discardMessage`: se quitó.
+  - Antes: el texto de esa pregunta, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu texto.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.discardLabel`: se quitó.
+  - Antes: el botón que descartaba los cambios, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu botón en `footer`.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.keepLabel`: se quitó.
+  - Antes: el botón que seguía editando, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu botón en `footer`.
+  - Revisa: `telar-check` encuentra cada uno.
 - `t-sheet-delete`: se quitó junto con `SheetDelete`.
   - Antes: el lugar del botón de eliminar al final de una hoja, con su razón debajo.
   - Después: la clase no existe; el botón va directo en el contenido y, con su razón, en un `t-btn-reason`.

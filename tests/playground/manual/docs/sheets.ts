@@ -11,7 +11,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene tres zonas: cabecera (<code>header</code>), contenido y pie (<code>footer</code>)." },
 				{ type: 'text', text: "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual." },
-				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual." },
+				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El botón que termina la tarea lo pone el producto en el pie." },
 				{ type: 'rules', items: [
 					"<b>El producto llena las zonas.</b> Telar pone cómo sube, se arrastra, se desplaza y se cierra; lo que va en cada zona lo pone el producto.",
 					"<b>Cabecera y pie, a la vista.</b> La cabecera y el pie siguen a la vista, y la zona que no se escribe no deja su espacio."
@@ -103,10 +103,10 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera, el contenido y el pie." },
 				{ type: 'rules', items: [
-					"<b>La X pasa a ser flecha.</b> Con ella se regresa; el título dice la sección y el subtítulo dice de dónde viene.",
+					"<b>La X pasa a ser flecha.</b> Con ella se regresa; el título dice la sección y la línea de abajo, de dónde viene.",
 					"<b>La misma altura.</b> Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó (el <code>size</code> de la sección se ignora).",
 					"<b>La hoja espera como estaba.</b> La hoja conserva lo que tenía escrito y su desplazamiento mientras la sección se muestra.",
-					"<b>Listo regresa, Guardar termina.</b> En la cabecera que dibuja Telar, el check de la sección, Listo, vuelve a la hoja con lo elegido, y el de la hoja, Guardar, guarda todo."
+					"<b>Listo regresa, Guardar termina.</b> El botón de la sección, Listo, vuelve a la hoja con lo elegido, y el de la hoja, Guardar, guarda todo."
 				] },
 				{ type: 'demo', id: "section", piece: "Sheet", screen: 600 },
 			]
@@ -121,7 +121,7 @@ export const docs: Docs = {
 					"<b>Nunca al primer toque.</b> Eliminar siempre pide confirmar.",
 					"<b>No se queda a la vista.</b> Va al final del contenido y se desplaza con él."
 				] },
-				{ type: 'states', id: "delete-states", piece: "Sheet", drawn: 448, states: [
+				{ type: 'states', id: "delete-states", piece: "Sheet", drawn: [520, 552], states: [
 					{ id: "delete", name: "Se puede", text: "Toca Eliminar para ver su confirmación." },
 					{ id: "delete-disabled", name: "No se puede", text: "Si no se puede eliminar, el botón lleva <code>disabled</code> y su razón en <code>disabledReason</code>: queda a la mitad, no responde y debajo dice por qué." },
 				] },
@@ -152,15 +152,15 @@ export const docs: Docs = {
 					"<b>Desde completa, primero baja.</b> A altura completa, jalarla hacia abajo la baja a media altura, y al regresar a la pantalla anterior conserva esa altura.",
 					"<b>Regresar no borra nada.</b> Regresar de una sección conserva lo que se eligió o escribió, y la altura a la que quedó la hoja.",
 					"<b>Nada se pierde sin avisar.</b> Si hay cambios sin guardar, el producto pregunta con un <code>Dialog</code> antes de cerrar la hoja (<code>beforeclose</code>).",
-					"<b>De vuelta a lo escrito.</b> Con <code>beforeclose</code>, al cerrar el <code>Dialog</code> el foco regresa a donde estaba. En la pregunta propia de la hoja (<code>dirty</code>), que se quita en la v0.16.0, Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar (la visible primero), y le da el foco; en la pantalla visible el teléfono abre el teclado ahí. Si la pantalla más cercana con cambios no tiene un campo de texto escrito, la hoja se queda como estaba.",
+					"<b>De vuelta a lo escrito.</b> Con <code>beforeclose</code>, al cerrar el <code>Dialog</code> el foco regresa a donde estaba.",
 					"<b>Tres niveles como tope.</b> Una sección puede abrir otra, hasta tres de profundidad; al regresar de una se ve la anterior. Si hace falta más, el flujo es una pantalla, no una hoja.",
 					"<b>El producto decide las acciones.</b> Con <code>header</code> y <code>footer</code>, el producto decide qué acciones lleva la hoja y dónde van: la que la termina va en la cabecera o en el pie.",
-					"<b>El check cambia de nombre.</b> En la cabecera que dibuja Telar, hasta la v0.16.0, la acción que termina la hoja es el check, y su nombre cambia con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola. A la derecha de la cabecera de una sección solo está el check o la acción de la propia sección, nunca los de la hoja.",
+					"<b>El botón cambia de nombre.</b> La acción que termina cambia de nombre con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola, y en una sección solo está la suya, nunca la de la hoja.",
 					"<b>Guardar espera un cambio.</b> Mientras no hay nada que guardar, el botón que guarda está deshabilitado.",
-					"<b>Un botón, no un menú.</b> A la derecha de la cabecera que dibuja Telar va a lo más un botón, nunca un menú: las demás acciones del elemento están en el menú de su fila.",
-					"<b>En consulta, una sola acción.</b> Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra. En la que dibuja Telar, si lleva check, ahí solo está el check.",
-					"<b>Eliminar, lejos del check.</b> En la cabecera que dibuja Telar, nunca un botón destructivo junto al check. Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella. En los dos lugares se confirma con el mismo diálogo.",
-					"<b>Los switches ya aplican.</b> Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X.",
+					"<b>Lo demás, en su fila.</b> La cabecera de una hoja no lleva menú: las demás acciones del elemento están en el menú de su fila.",
+					"<b>En consulta, una sola acción.</b> Una hoja de consulta puede llevar en su cabecera una sola acción sobre lo que muestra.",
+					"<b>Eliminar, lejos de Guardar.</b> Nunca un botón destructivo junto al que guarda. Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella. En los dos lugares se confirma con el mismo diálogo.",
+					"<b>Los switches ya aplican.</b> Una hoja que solo tiene switches no lleva botón de guardar: cada switch aplica al tocarlo y la hoja se cierra con la X.",
 					"<b>Nunca una encima de otra.</b> Dentro de una hoja no se abre una hoja de acciones: sería una hoja sobre otra.",
 					"<b>Un corte limpio.</b> La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.",
 					"<b>Se toma de arriba.</b> El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.",

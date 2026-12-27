@@ -573,6 +573,29 @@ describe('telar-check finds SheetDelete and the fixed form of SidePanel that v0.
 	});
 });
 
+describe('telar-check finds the check, the question and the head action of Sheet that v0.16.0 removes', () => {
+	it('lists each prop with its line and what to use, and nothing of the sheet that stays', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const uses: [string, string][] = [
+			['doneLabel="Uno"', 'header, children and footer, with your form in the content and its button'],
+			['doneName="Uno"', 'the aria-label of your button'],
+			['doneDisabled', 'the disabled of your button'],
+			['{onsubmit}', 'the onsubmit of your form'],
+			['formaction="/a"', 'the action of your form'],
+			['formmethod="post"', 'the method of your form, with enctype="multipart/form-data" when it has a photo'],
+			['{headAction}', 'header, with your button in it'],
+			['subtitle="Uno"', 'header, with your text under the title'],
+			['dirty', 'beforeclose, which keeps it open with false, and Dialog to ask'],
+			['discardTitle="Uno"', 'Dialog, with your question'],
+			['discardMessage="Uno"', 'Dialog, with your question'],
+			['discardLabel="Uno"', 'Dialog, with your button'],
+			['keepLabel="Uno"', 'Dialog, with your button']
+		];
+		const page = `<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n</script>\n<Sheet bind:open bind:size title="Uno" closeLabel="Cerrar" backLabel="Regresar" section busy {beforeclose} {onclose} {footer}>Dos</Sheet>\n<Sheet bind:open label="Uno" {header}>Dos</Sheet>\n${uses.map(([prop]) => `<Sheet label="Uno" ${prop}>Dos</Sheet>\n`).join('')}`;
+		expect(await found({ 'src/a.svelte': page }, telar)).toEqual(uses.map(([prop, use], at) => `src/a.svelte:${at + 6} Sheet.${/\w+/.exec(prop)![0]} is removed in v0.16.0: use ${use}`));
+	});
+});
+
 describe('telar-check reads a deprecation with one replacement, with several or with none', () => {
 	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
 	it('says each use with every replacement it has, or with none', async () => {

@@ -336,6 +336,7 @@ describe('the check of a section inside a form', () => {
 		try {
 			await page.raw.click('#own');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Own');
+			await page.raw.locator('#inner').waitFor();
 			await page.raw.focus('#inner');
 			await page.raw.keyboard.press('Enter');
 			expect(await page.evaluate<number>(`window.__inner`)).toBe(1);

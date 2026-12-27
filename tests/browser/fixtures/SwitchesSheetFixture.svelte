@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import SheetTaskHead from './SheetTaskHead.svelte';
 
 	let { theme = 'light', mixed = '' }: { theme?: string; mixed?: string } = $props();
 	let open = $state(true);
@@ -21,12 +22,13 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	{#if mixed}
-		<Sheet bind:open title="Ajustes" subtitle="Agenda" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => w.__saved.push(draft)}>
-			<div class="t-field"><label class="t-label" for="name">Nombre</label><input class="t-input" id="name" bind:value={draft} /></div>
+		<Sheet bind:open label="Ajustes">
+			{#snippet header()}<SheetTaskHead title="Ajustes" detail="Agenda" close="Cerrar" onclose={() => (open = false)} done="Guardar" form="settings" />{/snippet}
+			<form id="settings" onsubmit={(event) => { event.preventDefault(); w.__saved.push(draft); }}><div class="t-field"><label class="t-label" for="name">Nombre</label><input class="t-input" id="name" bind:value={draft} /></div></form>
 			{@render switches()}
 		</Sheet>
 	{:else}
-		<Sheet bind:open title="Ajustes" subtitle="Agenda" closeLabel="Cerrar">
+		<Sheet bind:open title="Ajustes" closeLabel="Cerrar">
 			{@render switches()}
 			<span class="t-help" id="help">Los cambios se aplican al tocar.</span>
 		</Sheet>

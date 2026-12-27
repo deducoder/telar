@@ -348,7 +348,7 @@ describe('a list of items with a sheet to edit them', () => {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Opciones');
 			await settled(page);
 			const section = page.raw.locator('.t-sheet[aria-label="Opciones"]');
-			expect(await section.locator('.t-sheet-head button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Regresar', 'Listo']);
+			await expect.poll(() => section.locator('.t-sheet-head button:visible').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Regresar', 'Listo']);
 			const rows = section.locator('#options .t-row');
 			const last = (await rows.last().boundingBox())!;
 			const add = (await section.locator('#add-option').boundingBox())!;

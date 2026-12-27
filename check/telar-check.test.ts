@@ -21,7 +21,7 @@ describe('the telar-check command', () => {
 		const result = run(product({ 'src/a.svelte': OLD, 'tests/a.spec.ts': "page.locator('.t-area');\n" }), 'src', 'tests');
 		expect(result.stdout).toBe(
 			[
-				'src/a.svelte:4  Sheet.action is removed in v0.7.0: use doneLabel (with onsubmit or formaction)',
+				'src/a.svelte:4  Sheet.action is removed in v0.7.0: use header, children and footer, with your form in the content and its button',
 				'tests/a.spec.ts:1  t-area is an internal piece of Telar: take it out of your markup, CSS and tests',
 				'telar-check: 2 things to change.\n'
 			].join('\n')

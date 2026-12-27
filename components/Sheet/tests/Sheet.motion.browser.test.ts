@@ -8,16 +8,16 @@ const phone = { width: 360, height: 760 } as const;
 const sheetOf = (all: Playing[]) => all.find((one) => one.layer.includes('t-sheet') && !one.layer.includes('from-'));
 const veilOf = (all: Playing[]) => all.find((one) => one.layer.includes('t-veil'));
 
-describe('Sheet subtitle', () => {
-	it('shows the subtitle under the title', async () => {
-		const page = await openFixture('SheetMotionFixture', phone);
+describe('the line under the title in the head of a sheet', () => {
+	it('shows it under the title', async () => {
+		const page = await openFixture('SwitchesSheetFixture', { ...phone, props: { mixed: 'yes' } });
 		try {
-			await page.raw.click('#open');
+			await page.raw.waitForSelector('.t-sheet');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')?.getAnimations().length === 0);
 			const title = await page.rect('.t-sheet-head h4');
 			const subtitle = await page.rect('.t-sheet-head div > span');
 			expect(subtitle.top).toBeGreaterThanOrEqual(title.bottom);
-			expect(await page.evaluate(() => document.querySelector('.t-sheet-head div > span')!.textContent)).toBe('Subtitle');
+			expect(await page.evaluate(() => document.querySelector('.t-sheet-head div > span')!.textContent)).toBe('Agenda');
 		} finally {
 			await page.close();
 		}

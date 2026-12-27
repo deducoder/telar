@@ -18,7 +18,7 @@
 		<div class="t-group">
 			<button type="button" class="t-dl-row" id="open-section" onclick={() => (section = true)}>Avisos</button>
 		</div>
-		<Sheet bind:open={section} section title="Avisos" subtitle="Ajustes" closeLabel="Cerrar" backLabel="Regresar">
+		<Sheet bind:open={section} section title="Avisos" closeLabel="Cerrar" backLabel="Regresar">
 			<div class="t-group">
 				<button type="button" class="t-dl-row" id="first">Pedido listo</button>
 				<button type="button" class="t-dl-row">Pedido en camino</button>

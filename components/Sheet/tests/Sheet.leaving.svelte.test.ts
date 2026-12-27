@@ -33,27 +33,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe('the forms of Sheet that leave in v0.16.0', () => {
-	const share = { icon: 'M0 0', label: 'Share', onclick: () => {} };
-	it.each([
-		['doneLabel', { doneLabel: 'Save', doneName: 'Save the dish', doneDisabled: true, onsubmit: () => {} }, '`header`, `children` and `footer`', '.t-sheet-head [type="submit"][aria-label="Save the dish"][aria-disabled="true"]'],
-		['headAction', { headAction: share }, '`header`', '.t-sheet-head [aria-label="Share"]'],
-		['subtitle', { subtitle: 'Step 2' }, '`header`', '.t-sheet-head > div > span'],
-		['dirty', { dirty: false, discardTitle: 'Discard?' }, '`beforeclose` and `Dialog`', '.t-sheet-head']
-	])('works with `%s` and says once, in development, that it leaves and what to use', (name, props, use, drawn) => {
-		draw({ ...base, ...props });
-		draw({ ...base, ...props });
-		expect(said()).toEqual([`Sheet: \`${name}\` is deprecated, use ${use}; it is removed in v0.16.0.`]);
-		expect(document.querySelector(drawn)).not.toBeNull();
-	});
-
-	it('says nothing in production', () => {
-		mode.development = false;
-		draw({ ...base, doneLabel: 'Save', onsubmit: () => {}, subtitle: 'Step 2', dirty: true });
-		draw({ ...base, headAction: share });
-		expect(warn).not.toHaveBeenCalled();
-	});
-
+describe('the forms of Sheet that stay', () => {
 	it('says nothing with a title and a close, nor with zones', () => {
 		draw({ ...base, busy: true, footer: children, beforeclose: () => false });
 		draw({ open: true, label: 'Edit', header: snippet('<h2>Edit</h2>'), footer: children, children });

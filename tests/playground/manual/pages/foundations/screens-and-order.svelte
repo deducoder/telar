@@ -48,9 +48,8 @@
 		<h2>Where each action goes</h2>
 		<ul class="rules">
 			<li><b>En el pie.</b> Lo que decide el producto, siempre a la vista: la acción que termina la hoja u otra sobre todo el elemento, como Guardar o Eliminar.</li>
-			<li><b>Arriba a la derecha, el check.</b> Solo en la cabecera que dibuja Telar, hasta la v0.16.0: la acción que termina la hoja, como Guardar, Crear o Listo. Su nombre accesible es el verbo.</li>
 			<li><b>Arriba a la izquierda.</b> Salir: cerrar con la X o regresar con la flecha.</li>
-			<li><b>Arriba a la derecha, sin check.</b> Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.</li>
+			<li><b>En la cabecera.</b> Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.</li>
 			<li><b>En el menú de la fila.</b> Acciones sobre todo el elemento que no son el fin de la hoja, como Duplicar, Compartir, Ocultar o Eliminar. La destructiva va al final, separada.</li>
 			<li><b>En el cuerpo, en su fila.</b> Acciones sobre una parte del elemento, como quitar una opción con un botón de ícono de peligro.</li>
 			<li><b>Al final del contenido.</b> Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.</li>

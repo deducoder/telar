@@ -79,25 +79,10 @@ export interface Hand {
 	readonly title?: string;
 	/** The product draws its head: the one of Telar is not shown. */
 	readonly free: boolean;
-	readonly subtitle?: string;
 	readonly backLabel: string;
-	readonly doneLabel?: string;
-	readonly doneName?: string;
-	/** The one action on the right of the head of a section with no check. */
-	readonly headAction?: { icon: string; label: string; onclick: () => void };
-	/** The id of the form of the section, which its check submits. */
-	readonly formId: string;
 	readonly busy: boolean;
-	/** The section has changes not yet confirmed with its check: a pull down that hides the sheet asks first. */
-	readonly dirty: boolean;
-	/** The last text field the person typed in on this screen: keeping on editing takes the focus back to it. */
-	readonly edited?: HTMLElement;
-	readonly off: boolean;
-	readonly waiting: boolean;
 	/** Where the section drew its content, once it has been taken to the frame. */
 	readonly pane?: HTMLElement;
-	/** The part of the pane that scrolls. */
-	readonly body?: HTMLElement;
 	/** What the product wrote over the content and under it, in the frame too. */
 	readonly header?: HTMLElement;
 	readonly foot?: HTMLElement;
@@ -116,9 +101,6 @@ let version = $state(0);
 // Plain variables: a cleanup reads them as they are now, not as they were when its flush began.
 let owner: string | undefined;
 let panel: HTMLElement | undefined;
-// What «keep editing» does for the sheet that shows the sections: the notice of any of its screens takes the person back to the
-// nearest screen with a field typed in, and that is only known by the sheet that sees them all.
-let resume: (() => void) | undefined;
 
 export const deck = {
 	/** The sections that a sheet shows, the last one on top. */
@@ -134,21 +116,15 @@ export const deck = {
 	get panel() {
 		return panel;
 	},
-	/** «Keep editing» in the notice of a screen: the sheet that shows the sections takes the person back to the nearest screen with a field typed in. */
-	resume() {
-		resume?.();
-	},
 	/** An open sheet takes the sections. Returns what lets go of them: the sections it holds close, deepest first, and a sheet that opened later keeps what it took. */
-	claim(sheet: string, dialog: HTMLElement, keepEditing: () => void) {
+	claim(sheet: string, dialog: HTMLElement) {
 		owner = sheet;
 		panel = dialog;
-		resume = keepEditing;
 		return () => {
 			for (const one of entries.filter((entry) => entry.owner === sheet).reverse()) one.hand.close();
 			if (owner === sheet) {
 				owner = undefined;
 				panel = undefined;
-				resume = undefined;
 			}
 		};
 	},

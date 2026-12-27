@@ -147,8 +147,8 @@ describe('pulling a section down', () => {
 		const page = await openFixture('SheetKeepFixture', phone);
 		try {
 			await section(page, 'full');
-			await page.raw.evaluate(() => (document.querySelector('.t-sheet > form > .body') as HTMLElement).scrollBy(0, 200));
-			const body = await page.rect('.t-sheet > form > .body');
+			await page.raw.evaluate(() => (document.querySelector('.t-sheet > .body:not([style*="none"])') as HTMLElement).scrollBy(0, 200));
+			const body = await page.rect('.t-sheet > .body:not([style*="none"])');
 			const before = await top(page);
 			await pull(page, { x: body.left + body.width / 2, y: body.top + 120 }, 200);
 			expect(await top(page)).toBe(before);
