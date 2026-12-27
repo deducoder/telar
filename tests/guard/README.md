@@ -20,4 +20,4 @@ Un nombre público se depreca en una versión y se quita en la siguiente, salvo 
 
 Una prueba espera un resultado, nunca un tiempo fijo: en una máquina lenta el tiempo se acaba antes que el trabajo y la prueba falla sin que haya un defecto. `tests/guard/fixed-waits.test.ts` falla si una prueba, o una ayuda de las pruebas, agrega un `waitForTimeout` o un `setTimeout` con un tiempo, y dice en qué archivo y línea está y qué usar en su lugar. Un `setTimeout` sin tiempo, o con 0, solo deja pasar el turno y no cuenta.
 
-Las que ya estaban viven en `tests/guard/fixed-waits.json`, por archivo y con el texto de su línea, así que moverlas de línea no cambia nada.
+Las que ya estaban viven en `tests/guard/fixed-waits.json`, por archivo y con el texto de su línea, así que moverlas de línea no cambia nada. Esa lista solo se acorta: la prueba también falla si nombra una espera que ya no existe, para que se borre, o si tiene una más que la de `develop` cuando salió la rama. Una espera puede irse con su prueba a otro archivo. Donde Git no tiene `develop`, como en el workflow `Deploy`, la lista no se compara con la suya.

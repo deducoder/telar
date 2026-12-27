@@ -1,8 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { fixedWaits } from './fixed-waits';
+import { LIST, fixedWaits, grown, leftover, listed, listedInDevelop } from './fixed-waits';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -29,6 +30,11 @@ afterEach(() => {
 describe('the tests of Telar', () => {
 	it('add no wait of a fixed time to the ones they already had', () => {
 		expect(fixedWaits(root)).toEqual([]);
+	});
+
+	it('keep in the list only the waits that are still there, and none that develop did not have', () => {
+		expect(leftover(root)).toEqual([]);
+		expect(grown(listed(root), listedInDevelop(root))).toEqual([]);
 	});
 });
 
@@ -116,5 +122,33 @@ describe('the list of the waits there already were', () => {
 
 	it('names every line it can be when the new one is written as one of the list', () => {
 		expect(fixedWaits(repository({ [PROBE]: `${old}\n${old}` }, { [PROBE]: [old] }))).toEqual([expect.stringContaining(`${PROBE}:1, 2 waits`)]);
+	});
+
+	it('has to lose a wait when its test loses it, so it cannot come back', () => {
+		const dir = repository({ [PROBE]: old }, { [PROBE]: [old, old], 'styles/gone.test.ts': [old] });
+		expect(leftover(dir)).toEqual([`Remove from ${LIST}, in ${PROBE}: ${old}`, `Remove from ${LIST}, in styles/gone.test.ts: ${old}`]);
+	});
+
+	it('cannot take a wait it did not have, but one can go with its test to another file', () => {
+		const before = { [PROBE]: [old, old] };
+		expect(grown({ [PROBE]: [old] }, before)).toEqual([]);
+		expect(grown({ [PROBE]: [old], 'styles/moved.test.ts': [old] }, before)).toEqual([]);
+		expect(grown({ [PROBE]: [old, old, old] }, before)).toEqual([`${LIST} can only get shorter, and it takes one more: ${old}`]);
+		expect(grown({ [PROBE]: ['await page.waitForTimeout(5);'] }, before)).toHaveLength(1);
+	});
+
+	it('is compared with the one of develop where the branch left it, not with what develop did later', () => {
+		const dir = repository({}, { [PROBE]: [old, old] });
+		const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=telar', '-c', 'user.email=telar@example.com', ...args], { cwd: dir, stdio: 'pipe' });
+		expect(listedInDevelop(dir)).toBeUndefined();
+		git('init', '--quiet', '--initial-branch=develop');
+		git('add', '.');
+		git('commit', '--quiet', '-m', 'one');
+		git('switch', '--quiet', '-c', 'branch');
+		git('switch', '--quiet', 'develop');
+		writeFileSync(join(dir, LIST), '{}');
+		git('commit', '--quiet', '-am', 'two');
+		git('switch', '--quiet', 'branch');
+		expect(listedInDevelop(dir)).toEqual({ [PROBE]: [old, old] });
 	});
 });

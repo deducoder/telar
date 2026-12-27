@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 
@@ -98,4 +99,31 @@ export function fixedWaits(root: string): string[] {
 			return `${path}:${places.join(', ')} waits a fixed time: ${text}\n${INSTEAD}`;
 		});
 	});
+}
+
+/** The waits of the list that no test writes any more: they leave it, so nobody can write them again. */
+export function leftover(root: string): string[] {
+	const now = waitsIn(root);
+	return Object.entries(listed(root)).flatMap(([path, texts]) => {
+		const written = (now[path] ?? []).map((wait) => wait.text);
+		return [...new Set(texts)].filter((text) => count(texts, text) > count(written, text)).map((text) => `Remove from ${LIST}, in ${path}: ${text}`);
+	});
+}
+
+/** What a list has that the one before did not. It is counted over every file, so a wait can go with its test to another one. */
+export function grown(now: Waits, before: Waits | undefined): string[] {
+	if (!before) return [];
+	const had = Object.values(before).flat();
+	const has = Object.values(now).flat();
+	return [...new Set(has)].filter((text) => count(has, text) > count(had, text)).map((text) => `${LIST} can only get shorter, and it takes one more: ${text}`);
+}
+
+/** The list as develop had it where this branch left it. There is none without develop, as in the Deploy workflow, or before the list existed. */
+export function listedInDevelop(root: string): Waits | undefined {
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+	try {
+		return JSON.parse(git('show', `${git('merge-base', 'HEAD', 'develop')}:${LIST}`));
+	} catch {
+		return undefined;
+	}
 }
