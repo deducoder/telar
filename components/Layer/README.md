@@ -61,7 +61,7 @@ Esa capa anidada queda siempre una posición por encima de la capa de la que sal
 
 ### Fields of a nested layer
 
-Al dejar de ser descendiente en el DOM, los campos con `name` de una capa anidada ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros. `MultiChoice` no lo sufre porque su valor se enlaza con `bind:value`.
+Al dejar de ser descendiente en el DOM, los campos con `name` de una capa anidada ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros. `Choice` no lo sufre porque su valor se enlaza con `bind:value`.
 
 ## Props
 

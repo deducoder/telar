@@ -39,5 +39,10 @@
 	"ActionSheet": { "replacedBy": "Sheet with your own buttons, or Menu where you want a menu", "removedIn": "0.16.0" },
 	"t-actsheet": { "replacedBy": "Sheet with your own buttons, or Menu where you want a menu", "removedIn": "0.16.0", "with": "ActionSheet" },
 	"HeadPill.actions": { "replacedBy": "children: your own buttons inside HeadPill", "removedIn": "0.16.0" },
-	"HeadPill.children": { "retyped": true }
+	"HeadPill.children": { "retyped": true },
+	"MultiChoice": { "replacedBy": "Choice with multiple", "removedIn": "0.16.0" },
+	"OneChoice": { "replacedBy": "Choice", "removedIn": "0.16.0" },
+	"OptionGroup.kind.rows": { "replacedBy": "Choice", "removedIn": "0.16.0" },
+	"Sheet.internalHead": { "replacedBy": "no prop, as it was never public: delete it", "removedIn": "0.16.0" },
+	"OptionGroup.kind": { "retyped": true }
 }

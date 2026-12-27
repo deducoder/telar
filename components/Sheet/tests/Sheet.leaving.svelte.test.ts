@@ -2,8 +2,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Choice from '../../Choice/Choice.svelte';
-import MultiChoice from '../../MultiChoice/MultiChoice.svelte';
-import OneChoice from '../../OneChoice/OneChoice.svelte';
 import SidePanel from '../../SidePanel/SidePanel.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import Sheet from '../Sheet.svelte';
@@ -111,18 +109,5 @@ describe('the centered form of Sheet, which leaves in v0.16.0', () => {
 		draw(base);
 		expect(document.querySelector('.t-sheet')).not.toBeNull();
 		expect(warn).not.toHaveBeenCalled();
-	});
-
-	const options = Array.from({ length: 8 }, (_, at) => ({ value: `${at}`, label: `Option ${at}` }));
-	it.each([
-		['OneChoice', OneChoice, { label: 'Fruit', options, value: null }],
-		['MultiChoice', MultiChoice, { label: 'Fruit', options, value: [], summary: () => 'None', count: () => '0' }]
-	])('says nothing to a product whose %s opens a sheet of Telar', (_, piece, props) => {
-		window_(1440);
-		draw(props, piece);
-		document.querySelector<HTMLElement>('[aria-haspopup="dialog"]')!.click();
-		flushSync();
-		expect(document.querySelector('.t-sheet')).not.toBeNull();
-		expect(said()).toEqual([]);
 	});
 });

@@ -740,7 +740,7 @@ a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){
 /* What is wrong is of the whole group, as in a field: its options are not marked one by one */
 .t-group.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 @media (forced-colors:active){.t-group{outline:1px solid CanvasText;outline-offset:-1px}.t-group.is-error{outline:2px solid CanvasText;outline-offset:-2px}}
-/* A link row and a check row (the options of MultiChoice) have a shape when they are touched: their group leaves them the same room on every side */
+/* A link row and a check row (the options of Choice) have a shape when they are touched: their group leaves them the same room on every side */
 .t-group:has(>.t-dl>.t-dl-row,>.t-dl>.t-srow>.t-dl-row,>.t-line>:is(.t-check,.t-radio)){padding:8px}
 .t-group>.t-line{padding:12px 8px;min-height:48px}
 /* The row that opens the options of a Choice in a sheet says what is chosen: it breaks a long word as they do */

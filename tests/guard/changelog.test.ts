@@ -77,7 +77,7 @@ describe('the removal of the floating button in v0.15.0', () => {
 	});
 });
 
-describe('the removal of ActionSheet and of the actions of HeadPill in v0.16.0', () => {
+describe('what v0.16.0 removes', () => {
 	// At the release `## Unreleased` takes the number of the version
 	const release = sections.find((one) => one.title === 'v0.16.0') ?? sections.find((one) => one.title === 'Unreleased')!;
 	const told = (name: string) => {
@@ -88,7 +88,10 @@ describe('the removal of ActionSheet and of the actions of HeadPill in v0.16.0',
 	it.each([
 		['ActionSheet', ['se quitó', '`Sheet`', '`Menu`', 'Eliminar', '`actionSheet`', '@deducoder/telar/testing', '`telar-check`']],
 		['t-actsheet', ['se quitó', '`Sheet`', '`telar-check`']],
-		['HeadPill.actions', ['se quitó', '`children`', '`t-iconbtn t-iconbtn--plain`', '`Menu`', '`telar-check`']]
+		['HeadPill.actions', ['se quitó', '`children`', '`t-iconbtn t-iconbtn--plain`', '`Menu`', '`telar-check`']],
+		['MultiChoice', ['se quitó', '`Choice`', '`multiple`', '`section`', '`telar-check`']],
+		['OneChoice', ['se quitó', '`Choice`', '`null`', '`section`', '`telar-check`']],
+		['OptionGroup.kind.rows', ['se quitó', '`Choice`', '`trailing`', '`reason`', '`detail`', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

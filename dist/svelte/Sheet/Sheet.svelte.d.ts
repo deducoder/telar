@@ -49,8 +49,6 @@ interface Props {
     internalHeadStatus?: Snippet;
     /** @internal Only for SidePanel: a detail sheet, 24 under its head (`t-sheet--detail`): not public API. */
     internalDetail?: boolean;
-    /** @internal Only for OneChoice and MultiChoice, whose sheet is of Telar: the product that uses them is not told that the check or the centered form leaves. Not public API. */
-    internalHead?: boolean;
     /** What scrolls when it does not fit. */
     children: Snippet;
 }

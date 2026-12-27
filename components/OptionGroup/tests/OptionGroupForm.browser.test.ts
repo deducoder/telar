@@ -40,7 +40,6 @@ describe('a segmented control in a form without JavaScript', () => {
 			await page.waitForTimeout(200);
 			expect(posts).toHaveLength(1);
 			expect(new URLSearchParams(posts[0]).get('plan')).toBe('c');
-			expect(new URLSearchParams(posts[0]).get('how')).toBe('a');
 		} finally {
 			await context.close();
 		}
@@ -82,21 +81,6 @@ describe('a segmented control in a form with JavaScript', () => {
 			const telar = await page.evaluate<string>(`(() => { const e = document.createElement('i'); e.style.outline = '1.5px solid'; document.querySelector('.telar').append(e); const w = getComputedStyle(e).outlineWidth; e.remove(); return w; })()`);
 			expect(ring.outlineStyle).toBe('solid');
 			expect(ring.outlineWidth).toBe(telar);
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('a row that is not available', () => {
-	it('is at half, does not respond and says why', async () => {
-		const page = await openFixture('SegmentedFormFixture');
-		try {
-			const off = '#rows .t-choice.is-off';
-			expect((await page.style(off, ['opacity'])).opacity).toBe('0.5');
-			expect(await page.evaluate<string>(`document.querySelector('${off} .x').textContent`)).toBe('Cerrado hoy');
-			await page.raw.click(off, { force: true });
-			expect(await page.evaluate<string>(`new FormData(document.getElementById('form')).get('how')`)).toBe('a');
 		} finally {
 			await page.close();
 		}

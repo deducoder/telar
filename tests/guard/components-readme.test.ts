@@ -50,9 +50,10 @@ describe('the README of each component', () => {
 
 	it('says what leaves, what to use and the version that removes it, as its component and the changelog do', () => {
 		const props = new Map(names.map((name) => [name, declaredProps(read(name, `${name}.svelte`)).map((one) => one.name)]));
-		// The changelog also lists what a call does not name one by one; what is already gone is not asked for
+		// The changelog also lists what a call does not name one by one; what is already gone is not asked for, nor a value that is gone of a prop that stays
+		const gone = JSON.parse(readFileSync(join(root, 'check', 'removed.json'), 'utf8')) as Record<string, { removedIn?: string }>;
 		const listedToo = deprecationItems(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'))
-			.filter(({ name }) => !name.includes('.internal') && props.get(name.split('.')[0])?.includes(name.split('.')[1]))
+			.filter(({ name }) => !name.includes('.internal') && !gone[name]?.removedIn && props.get(name.split('.')[0])?.includes(name.split('.')[1]))
 			.map(({ name, text }) => ({ name, removedIn: text.match(/se quita en v([\d.]+\d)/)![1] }));
 		expect(names.flatMap((name) => untoldLeaving(name, readme(name), [...deprecatedNames(worktree(root)), ...listedToo])), `Follow ${TEMPLATE}`).toEqual([]);
 	});

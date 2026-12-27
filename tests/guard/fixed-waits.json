@@ -145,13 +145,6 @@
 		"await page.raw.waitForTimeout(250);",
 		"await page.raw.waitForTimeout(250);"
 	],
-	"components/MultiChoice/tests/MultiChoice.browser.test.ts": [
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(600);"
-	],
-	"components/MultiChoice/tests/MultiChoice.svelte.test.ts": [
-		"await new Promise((resolve) => setTimeout(resolve, 600));"
-	],
 	"components/OnThisPage/tests/OnThisPage.browser.test.ts": [
 		"await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));",
 		"await page.raw.waitForTimeout(400);"

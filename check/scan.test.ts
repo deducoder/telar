@@ -394,7 +394,7 @@ describe('telar-check finds a component that is going, deprecated in v0.15.0', (
 	});
 });
 
-describe('telar-check finds the pieces that Choice replaces, deprecated in v0.15.0', () => {
+describe('telar-check finds the pieces that Choice replaces, removed in v0.16.0', () => {
 	it('lists where OneChoice and MultiChoice are imported and where an OptionGroup is drawn in rows, and none of its other kinds', async () => {
 		const telar = loadNames(join(import.meta.dirname, '..'));
 		const page = [
@@ -407,8 +407,8 @@ describe('telar-check finds the pieces that Choice replaces, deprecated in v0.15
 			'<OptionGroup kind="tiles" label="Letra" {options} bind:value={font} />',
 			''
 		].join('\n');
-		const why = 'is deprecated and removed in v0.16.0: use Choice';
-		expect(await found({ 'src/a.svelte': page }, { ...telar, internal: [] })).toEqual([`src/a.svelte:2 MultiChoice ${why}`, `src/a.svelte:3 OneChoice ${why}`, `src/a.svelte:6 OptionGroup.kind.rows ${why}`]);
+		const why = 'is removed in v0.16.0: use Choice';
+		expect(await found({ 'src/a.svelte': page }, { ...telar, internal: [] })).toEqual([`src/a.svelte:2 MultiChoice ${why} with multiple`, `src/a.svelte:3 OneChoice ${why}`, `src/a.svelte:6 OptionGroup.kind.rows ${why}`]);
 	});
 });
 

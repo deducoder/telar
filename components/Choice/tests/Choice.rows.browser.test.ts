@@ -3,10 +3,16 @@ import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browse
 
 afterAll(closeHarness);
 
-describe('MultiChoice in a real browser', () => {
+// The control at the end of a row: several options at once take a square and one of them a circle, and the rest of the row is the same
+const KINDS = [
+	{ kind: 'several', one: '', control: 't-check', role: 'checkbox', before: 'v2,v5', after: 'v1,v2,v5' },
+	{ kind: 'one', one: 'true', control: 't-radio', role: 'radio', before: 'v2', after: 'v1' }
+] as const;
+
+describe('the rows of a Choice', () => {
 	it('shows the chosen names and the count in one two-line row, in light and dark', async () => {
 		for (const theme of behaviorThemes) {
-			const page = await openFixture('MultiChoiceFixture', { theme });
+			const page = await openFixture('ChoiceRowsFixture', { theme });
 			try {
 				expect(await page.raw.locator('.t-dl-row b').textContent(), theme).toBe('Dos, Cinco');
 				expect(await page.raw.locator('.t-dl-row small').textContent(), theme).toBe('2 of 9');
@@ -19,7 +25,7 @@ describe('MultiChoice in a real browser', () => {
 	});
 
 	it('opens a section with the nine options, takes a new choice and comes back with Done', async () => {
-		const page = await openFixture('MultiChoiceFixture', { touch: true });
+		const page = await openFixture('ChoiceRowsFixture', { touch: true });
 		try {
 			await page.raw.locator('.t-dl-row').tap();
 			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
@@ -37,7 +43,7 @@ describe('MultiChoice in a real browser', () => {
 	});
 
 	it('draws its summary as a button that looks like any link row', async () => {
-		const page = await openFixture('MultiChoiceFixture', { touch: true });
+		const page = await openFixture('ChoiceRowsFixture', { touch: true });
 		try {
 			const [button, link] = await page.raw.locator('.t-dl-row').evaluate((row) => {
 				const look = (element: Element) => {
@@ -68,12 +74,12 @@ describe('MultiChoice in a real browser', () => {
 	});
 
 	it.each(['Enter', 'Space'])('opens its section with %s from the keyboard', async (key) => {
-		const page = await openFixture('MultiChoiceFixture');
+		const page = await openFixture('ChoiceRowsFixture');
 		try {
 			await page.raw.focus('.t-dl-row');
 			await page.raw.keyboard.press(key);
 			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
-			await page.raw.waitForTimeout(400);
+			await page.settled();
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.locator('.t-sheet input:checked').count()).toBe(2);
 		} finally {
@@ -81,9 +87,9 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
-	it('shows six options as rows of one group, the check on the right of the name and a line between rows, in light and dark', async () => {
+	it.each(KINDS)('shows six options as rows of one group, the control of $kind on the right of the name and a line between rows, in light and dark', async ({ one, control }) => {
 		for (const theme of behaviorThemes) {
-			const page = await openFixture('MultiChoiceFixture', { theme, props: { count: '6' } });
+			const page = await openFixture('ChoiceRowsFixture', { theme, props: { count: '6', one } });
 			try {
 				expect(await page.raw.locator('.t-group > label.t-line').count(), theme).toBe(6);
 				expect(await page.raw.locator('.t-dl-row').count(), theme).toBe(0);
@@ -91,12 +97,14 @@ describe('MultiChoice in a real browser', () => {
 					all.map((row) => {
 						const box = row.getBoundingClientRect();
 						const name = row.querySelector('span')!.getBoundingClientRect();
-						const check = row.querySelector('input')!.getBoundingClientRect();
-						return { height: box.height, checkRight: check.left >= name.right, checkAtEnd: Math.round(box.right - check.right), line: getComputedStyle(row).backgroundImage !== 'none' };
+						const input = row.querySelector('input')!;
+						const check = input.getBoundingClientRect();
+						return { height: box.height, control: input.className, last: input === row.lastElementChild, checkRight: check.left >= name.right, checkAtEnd: Math.round(box.right - check.right), line: getComputedStyle(row).backgroundImage !== 'none' };
 					})
 				);
 				for (const [i, row] of rows.entries()) {
 					expect(row.height, `${theme} ${i}`).toBeGreaterThanOrEqual(48);
+					expect([row.control, row.last], `${theme} ${i}`).toEqual([control, true]);
 					expect(row.checkRight, `${theme} ${i}`).toBe(true);
 					expect(row.checkAtEnd, `${theme} ${i}`).toBe(8);
 					expect(row.line, `${theme} ${i}`).toBe(i > 0);
@@ -107,11 +115,12 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
-	it('changes an option with a tap on its name, and draws the shape of a link row while its row is under the finger or the pointer', async () => {
-		const page = await openFixture('MultiChoiceFixture', { touch: true, props: { count: '6' } });
+	it.each(KINDS)('changes an option of $kind with a tap anywhere on its row, and draws the shape of a link row while its row is under the finger or the pointer', async ({ one, after }) => {
+		const page = await openFixture('ChoiceRowsFixture', { touch: true, props: { count: '6', one } });
 		try {
-			await page.raw.locator('label.t-line span').first().tap();
-			expect(await page.raw.locator('#value').textContent()).toBe('v1,v2,v5');
+			const at = (await page.raw.locator('label.t-line').first().boundingBox())!;
+			await page.raw.touchscreen.tap(at.x + at.width * 0.6, at.y + at.height / 2);
+			expect(await page.raw.locator('#value').textContent()).toBe(after);
 			const looks = await page.raw.locator('.t-group').evaluate(async (group) => {
 				const [row, next] = [...group.querySelectorAll<HTMLElement>(':scope > label.t-line')].slice(1, 3);
 				const tint = (share: number) => {
@@ -143,8 +152,8 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
-	it('shows the detail of an option as a second line under its name, both from the same left edge', async () => {
-		const page = await openFixture('MultiChoiceFixture', { props: { count: '3', detail: 'Elige hasta dos' } });
+	it.each(KINDS)('shows the detail of an option of $kind as a second line under its name, both from the same left edge', async ({ one, role }) => {
+		const page = await openFixture('ChoiceRowsFixture', { props: { count: '3', detail: 'Elige hasta dos', one } });
 		try {
 			const [name, detail] = await page.raw.locator('label.t-line').first().evaluate((row) => {
 				const span = row.querySelector('span')!;
@@ -159,18 +168,17 @@ describe('MultiChoice in a real browser', () => {
 			expect(detail.left).toBe(name.left);
 			expect(detail.top).toBeGreaterThanOrEqual(name.bottom);
 			// A screen reader says the name and its second line as two words, not one run together
-			expect(await page.raw.getByRole('checkbox', { name: 'Uno Elige hasta dos', exact: true }).count()).toBe(1);
+			expect(await page.raw.getByRole(role, { name: 'Uno Elige hasta dos', exact: true }).count()).toBe(1);
 		} finally {
 			await page.close();
 		}
 	});
 
-	it('turns off the row of an option that cannot be chosen: muted, with no hand and no pressed shape, a tap leaves it as it was and its second line says why', async () => {
-		const page = await openFixture('MultiChoiceFixture', { touch: true, props: { count: '3', detail: 'Ya tienes 8', off: 'true' } });
+	it.each(KINDS)('turns off the row of an option of $kind that cannot be chosen: muted, with no hand and no pressed shape, a tap leaves it as it was and its second line says why', async ({ one, before }) => {
+		const page = await openFixture('ChoiceRowsFixture', { touch: true, props: { count: '3', detail: 'Ya tienes 8', off: 'true', one } });
 		try {
 			const row = page.raw.locator('label.t-line').first();
 			// A finger, not the locator, which waits for a label whose control is disabled
-			const before = await page.raw.locator('#value').textContent();
 			const at = (await row.boundingBox())!;
 			await page.raw.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
 			expect(await page.raw.locator('#value').textContent()).toBe(before);
@@ -197,8 +205,8 @@ describe('MultiChoice in a real browser', () => {
 		}
 	});
 
-	it('rings the whole row, and not its check alone, when the keyboard reaches an option', async () => {
-		const page = await openFixture('MultiChoiceFixture', { props: { count: '3' } });
+	it.each(KINDS)('rings the whole row, and not its control alone, when the keyboard reaches an option of $kind', async ({ one, control }) => {
+		const page = await openFixture('ChoiceRowsFixture', { props: { count: '3', one } });
 		try {
 			await page.raw.keyboard.press('Tab');
 			const look = await page.raw.evaluate(() => {
@@ -209,9 +217,9 @@ describe('MultiChoice in a real browser', () => {
 				row.append(probe);
 				const ring = getComputedStyle(probe).boxShadow;
 				probe.remove();
-				return { focused: check.classList.contains('t-check'), row: getComputedStyle(row).boxShadow, ring, outline: getComputedStyle(check).outlineStyle };
+				return { focused: check.className, row: getComputedStyle(row).boxShadow, ring, outline: getComputedStyle(check).outlineStyle };
 			});
-			expect(look.focused).toBe(true);
+			expect(look.focused.split(' ')).toContain(control);
 			expect(look.row).toBe(look.ring);
 			expect(look.outline).toBe('none');
 		} finally {
@@ -223,7 +231,7 @@ describe('MultiChoice in a real browser', () => {
 const inSection = () => document.querySelector('.t-sheet-head h4')?.textContent === 'Categories';
 const inSheet = () => document.querySelector('.t-sheet-head h4')?.textContent === 'Item';
 
-describe('the section of a MultiChoice inside a sheet', () => {
+describe('the section of a Choice inside a sheet', () => {
 	it('shows in the frame of the sheet, answers to a finger on an option and on its check, and goes back to the sheet with what was chosen', async () => {
 		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760 });
 		try {
@@ -231,7 +239,7 @@ describe('the section of a MultiChoice inside a sheet', () => {
 			const before = (await sheet.boundingBox())!;
 			await page.raw.locator('.t-dl-row').tap();
 			await page.raw.waitForFunction(inSection);
-			await page.raw.waitForTimeout(600);
+			await page.settled();
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			const box = (await sheet.boundingBox())!;
 			expect(box).toEqual(before);
@@ -264,7 +272,7 @@ describe('the section of a MultiChoice inside a sheet', () => {
 	});
 });
 
-describe('the section of a MultiChoice, taken to the frame of its sheet', () => {
+describe('the section of a Choice, taken to the frame of its sheet', () => {
 	it('keeps the theme of the page', async () => {
 		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760, theme: 'dark' });
 		try {
@@ -279,7 +287,7 @@ describe('the section of a MultiChoice, taken to the frame of its sheet', () => 
 	});
 });
 
-describe('going back from the section of a MultiChoice', () => {
+describe('going back from the section of a Choice', () => {
 	it('gives the focus back to its row', async () => {
 		const page = await openFixture('SheetNestedFixture', { touch: true, width: 360, height: 760 });
 		try {
@@ -295,7 +303,7 @@ describe('going back from the section of a MultiChoice', () => {
 });
 
 describe('the check of a section inside a form', () => {
-	it('does not run the submit of the form of the page that holds the MultiChoice', async () => {
+	it('does not run the submit of the form of the page that holds the Choice', async () => {
 		const page = await openFixture('PageFormChoiceFixture', { touch: true });
 		try {
 			await page.raw.locator('.t-dl-row').tap();

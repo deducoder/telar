@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MultiChoice from '../../../components/MultiChoice/MultiChoice.svelte';
+	import Choice from '../../../components/Choice/Choice.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -15,7 +15,8 @@
 <!-- The section is rendered where the product writes it: inside the body of the sheet under it. -->
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	<Sheet bind:open size="full" title="Item" closeLabel="Close" doneLabel="Save" onsubmit={() => (w.__saved += 1)}>
-		<MultiChoice
+		<Choice
+			multiple
 			bind:value
 			{options}
 			label="Categories"

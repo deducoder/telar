@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MultiChoice from '../../../components/MultiChoice/MultiChoice.svelte';
+	import Choice from '../../../components/Choice/Choice.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -11,7 +11,8 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
 	<Sheet open size="full" title="Item" closeLabel="Close">
 		<div class="telar" data-theme="dark" style="--accent:#a33">
-			<MultiChoice
+			<Choice
+				multiple
 				bind:value
 				{options}
 				label="Categories"

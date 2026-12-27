@@ -264,7 +264,7 @@
 	const veilIn = (node: Element) => play(node, 'veil', true);
 	const veilOut = (node: Element) => play(node, 'veil', false);
 
-	// A layer opened inside another one (the section of a MultiChoice in a sheet, a sheet opened from a dialog) cannot stay
+	// A layer opened inside another one (the section of a Choice in a sheet, a sheet opened from a dialog) cannot stay
 	// where it was written: the layer around it moves with `transform`, and a fixed layer inside it would be placed and clipped by
 	// that layer, off the screen. It is drawn at the end of the outermost `.telar` of the page instead, above the layer it
 	// came from, with what it inherited there: the theme, the accent, `dir`, `lang` and the custom properties of its ancestors.

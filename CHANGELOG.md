@@ -41,6 +41,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se podía dejar fuera si iba `actions`.
   - Después: una pastilla sin contenido no pasa la revisión de tipos.
   - Revisa: que cada `HeadPill` tenga tus botones dentro.
+- `MultiChoice`: se quitó.
+  - Antes: varias opciones de una lista, en filas de un grupo o, con más de seis, en una hoja; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Choice` con `multiple`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. En `Choice` el nombre del grupo se ve encima, `summary`, `count`, `doneLabel` y `closeLabel` son opcionales, y `section` no existe: quítalo.
+- `OneChoice`: se quitó.
+  - Antes: una opción de una lista, en filas de un grupo o, con más de seis, en una hoja; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Choice`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null` y no `undefined`, `placeholder`, `doneLabel` y `closeLabel` son opcionales, y `section` no existe: quítalo.
+- `OptionGroup.kind`: ya no acepta `rows`.
+  - Antes: `'segmented'`, `'swatches'`, `'tiles'` o `'rows'`.
+  - Después: `'segmented'`, `'swatches'` o `'tiles'`.
+  - Revisa: si guardas el `kind` en una variable tuya, que su tipo no incluya `rows`.
+- `OptionGroup.kind.rows`: se quitó, con `trailing` y `reason` de cada opción.
+  - Antes: `kind="rows"` dibujaba cada opción en un renglón con su `trailing` a la derecha o, si no se podía elegir, su `reason`; deprecado desde v0.15.0.
+  - Después: usa `Choice`. Los otros `kind` se quedan.
+  - Revisa: cambia cada `kind="rows"`; `telar-check` los encuentra. Lo que decían `trailing` y `reason` va en `detail`, la segunda línea de la opción en `Choice`.
+- `Sheet.internalHead`: se quitó. No era API pública.
+  - Antes: lo usaban `OneChoice` y `MultiChoice` para que su hoja no avisara de lo que se iba.
+  - Después: no existe.
+  - Revisa: nada, si no lo pasabas.
 - `t-actsheet`: se quitó junto con `ActionSheet`.
   - Antes: la superficie de la hoja de acciones.
   - Después: la clase no existe; usa `Sheet`.

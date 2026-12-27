@@ -18,14 +18,14 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/selection', DESKTOP);
 		try {
 			expect(await lines(page)).toEqual(
-				[['pill-and-segmented', 'OptionGroup'], ['several-in-a-group', 'MultiChoice'], ['one-in-a-group', 'OneChoice'], ['days-of-the-week', 'Days']].map(([section, name]) => ({
+				[['pill-and-segmented', 'OptionGroup'], ['days-of-the-week', 'Days']].map(([section, name]) => ({
 					section,
 					says: importOf(name),
 					github: `https://github.com/deducoder/telar/tree/v${version}/components/${name}`
 				}))
 			);
 			// Right under the title, before what the section says
-			expect(await page.raw.locator('[data-import]').evaluateAll((all) => all.map((one) => one.parentElement!.previousElementSibling?.tagName))).toEqual(['H2', 'H2', 'H2', 'H2']);
+			expect(await page.raw.locator('[data-import]').evaluateAll((all) => all.map((one) => one.parentElement!.previousElementSibling?.tagName))).toEqual(['H2', 'H2']);
 		} finally {
 			await page.close();
 		}

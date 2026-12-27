@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MultiChoice from '../../../components/MultiChoice/MultiChoice.svelte';
+	import Choice from '../../../components/Choice/Choice.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let value = $state(['v2']);
@@ -15,7 +15,8 @@
 			w.__page += 1;
 		}}
 	>
-		<MultiChoice
+		<Choice
+			multiple
 			bind:value
 			{options}
 			label="Categories"

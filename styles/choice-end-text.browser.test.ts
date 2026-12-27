@@ -39,5 +39,17 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
+
+		it('is at half and does not respond when it cannot be chosen, and its end text says why', async () => {
+			const page = await open();
+			try {
+				expect((await page.style('#off', ['opacity', 'cursor']))).toEqual({ opacity: '0.5', cursor: 'default' });
+				expect(await page.raw.textContent('#off > .x')).toBe('Cerrado hoy');
+				await page.raw.click('#off', { force: true });
+				expect(await page.raw.isChecked('#off input')).toBe(false);
+			} finally {
+				await page.close();
+			}
+		});
 	});
 }
