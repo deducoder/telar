@@ -289,13 +289,13 @@ describe('where a Choice of more than six options opens them', () => {
 	const dialog = (page: Page) => page.raw.locator('.t-dialog[role="dialog"]');
 	const names = (page: Page) => page.raw.locator('[role="dialog"] button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent!.trim()));
 
-	it.each([390, 599])('is a sheet at %s, with the arrow, its name and the check in its head', async (width) => {
+	it.each([390, 599])('is a sheet at %s, with the close, its name and the check in its head', async (width) => {
 		const page = await openFixture('ChoiceManyFixture', { width, height: 844, touch: true });
 		try {
 			await row(page, 'one').click();
 			await sheet(page).getByRole('heading', { name: 'Estado' }).waitFor();
 			await page.settled();
-			expect([await dialog(page).count(), await names(page)]).toEqual([0, ['Regresar', 'Listo']]);
+			expect([await dialog(page).count(), await names(page)]).toEqual([0, ['Cerrar', 'Listo']]);
 			const [head, name] = [await page.rect('.t-sheet-header'), await page.rect('.t-sheet-header h4')];
 			expect(Math.abs((name.left + name.right) / 2 - (head.left + head.right) / 2)).toBeLessThan(1);
 		} finally {
@@ -357,14 +357,15 @@ describe('where a Choice of more than six options opens them', () => {
 		}
 	});
 
-	it('is one more section of the sheet it is written in, on a phone, and goes back to it', async () => {
+	it('is one more section of the sheet it is written in, on a phone, with the arrow that goes back to it', async () => {
 		const page = await openFixture('ChoiceInLayerFixture', { width: 390, height: 844, touch: true });
 		try {
 			await page.raw.click('#open');
 			await page.raw.locator('button.t-dl-row').click();
 			await sheet(page).getByText('Cinco').click();
 			expect(await sheet(page).count()).toBe(1);
-			await sheet(page).getByRole('button', { name: 'Listo' }).click();
+			expect(await page.raw.locator('.t-sheet-head button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Regresar', 'Listo']);
+			await sheet(page).getByRole('button', { name: 'Regresar' }).click();
 			await page.raw.locator('#task').waitFor();
 			await expect.poll(() => sheet(page).locator('button.t-dl-row').textContent()).toContain('Cinco');
 		} finally {

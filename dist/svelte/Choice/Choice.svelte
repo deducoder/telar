@@ -8,6 +8,7 @@
 	import { byKeyboard } from '../Layer/Layer.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { onForm } from '../shared/form';
+	import { inSheet } from '../shared/in-sheet';
 	import { onLeft } from '../shared/leave';
 
 	interface Option {
@@ -57,6 +58,8 @@
 	/** More options than fit in a form: one row says what is chosen and opens them in a sheet on a phone and in a dialog from 600. Never when one opens its own fields, which are of the form. */
 	const many = $derived(options.length > INLINE_MAX && !options.some((option) => option.fields));
 	let open = $state(false);
+	/** In a sheet, its list is one more section of it: the arrow goes back to that sheet. From a page there is nowhere to go back to, and it is closed. */
+	const within = inSheet();
 	/** Asked only by the one that opens them: where there is no `matchMedia`, the rest is drawn too. */
 	const tablet = $derived(many ? new MediaQuery('min-width: 600px') : undefined);
 	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
@@ -251,7 +254,7 @@
 	<Sheet bind:open section size="full" {label}>
 		{#snippet header()}
 			<div class="t-sheet-head">
-				<button type="button" class="t-iconbtn" aria-label="Regresar" onclick={() => (open = false)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={BACK} /></svg></button>
+				<button type="button" class="t-iconbtn" aria-label={within ? 'Regresar' : closeLabel} onclick={() => (open = false)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={within ? BACK : CLOSE} /></svg></button>
 				<div><h4>{label}</h4></div>
 				<button type="submit" form="{uid}-form" class="t-iconbtn t-iconbtn--primary" aria-label={doneLabel}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg></button>
 			</div>

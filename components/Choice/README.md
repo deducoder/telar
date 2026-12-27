@@ -45,7 +45,7 @@ Los campos de una opción (`fields`, `t-line-fields`) se abren dentro del grupo,
 
 ### More than six options
 
-Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre todas: en un teléfono, en una hoja, y desde 600 de ancho, en un diálogo; la fila que marca todas no cuenta. Dentro de una `Sheet`, en un teléfono, es una sección de ella. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
+Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre todas: en un teléfono, en una hoja, y desde 600 de ancho, en un diálogo; la fila que marca todas no cuenta. En un teléfono, esa hoja se cierra con una X; dentro de una `Sheet` es una sección de ella y lleva la flecha de regresar. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
 
 ### In a form
 
@@ -68,7 +68,7 @@ Con seis opciones o menos, sin `name` y sin `multiple`, los círculos llevan un 
 | `summary` | `(chosen: Option[]) => string` | sus nombres con comas | con más de seis y `multiple`, la primera línea de la fila |
 | `count` | `(chosen: number, total: number) => string` | `'2 de 9'` | con más de seis y `multiple`, la segunda línea de la fila |
 | `doneLabel` | `string` | `'Listo'` | el botón que termina de elegir: el check de la hoja o el botón del diálogo |
-| `closeLabel` | `string` | `'Cerrar'` | el nombre de la X del diálogo; la hoja lleva una flecha, «Regresar» |
+| `closeLabel` | `string` | `'Cerrar'` | el nombre de la X, en la hoja y en el diálogo; dentro de una `Sheet` lleva una flecha, «Regresar» |
 
 Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una segunda línea: qué hace, o por qué no se puede elegir), `disabled` y `fields` (un snippet con los campos que pide esa opción).
 
@@ -82,6 +82,7 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una seg
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/form`: avisa que el formulario se envía o se reinicia
+- `shared/in-sheet`: si está dentro de una hoja, para llevar la flecha de regresar en lugar de la X
 - `shared/leave`: dice que se salió del grupo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
 - `FieldFrame`: el nombre, la ayuda y el error
 - `Button`: el botón del diálogo
