@@ -7,7 +7,7 @@ afterAll(closeHarness);
 describe('the families of the captures', () => {
 	it('come from the repo: a piece draws IBM Plex with Google out of reach', async () => {
 		const missing: string[] = [];
-		const page = await openPiece('CodeDisplay', {
+		const page = await openPiece('CodeBlock', {
 			prepare: async (raw) => {
 				// Whatever the repo does not serve never leaves the machine: the routes added last answer first
 				await raw.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
@@ -29,7 +29,7 @@ describe('the families of the captures', () => {
 	it('tells of a family or a weight it does not keep, instead of drawing the page without it', async () => {
 		const asked = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@700&display=swap';
 		const missing: string[] = [];
-		const page = await openPiece('CodeDisplay', { prepare: (raw) => serveFonts(raw, (url) => missing.push(url)) });
+		const page = await openPiece('CodeBlock', { prepare: (raw) => serveFonts(raw, (url) => missing.push(url)) });
 		try {
 			await page.raw.evaluate((href) => {
 				const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });

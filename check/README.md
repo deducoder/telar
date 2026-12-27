@@ -37,4 +37,4 @@ Del `tone` en el mensaje de un `Toast` tampoco ve:
 
 El paquete publica solo siete entradas: `@deducoder/telar/tokens.css`, `@deducoder/telar/telar.css`, `@deducoder/telar/theme-boot.js`, `@deducoder/telar/hold.js`, `@deducoder/telar/page-change.js`, `@deducoder/telar/testing` y `@deducoder/telar/components/<Nombre>.svelte`. Cualquier otra ruta falla al importarla.
 
-Telar trae dos dependencias de ejecución, ambas con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usan solo `CodeDisplay` y `QrCode` para dibujar el QR como SVG en el navegador, sin red; y `jsqr` (Apache-2.0), que usa solo `Scanner` y se carga únicamente cuando el navegador no tiene `BarcodeDetector`.
+Telar trae una dependencia de ejecución, con versión exacta y sin acción tuya: `qrcode-generator` (MIT), que usa solo `QrCode` para dibujar el QR como SVG en el navegador, sin red.

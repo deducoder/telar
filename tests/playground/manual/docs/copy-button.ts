@@ -41,7 +41,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Copiar un texto con un toque", "CopyButton"], ["Mostrar un código con su QR y copiarlo", "CodeDisplay"], ["Mostrar el código de un ejemplo y copiarlo", "CodeBlock"], ["Copiar la dirección de un enlace al mantenerlo", "HoldMenu"]] },
+	which: { head: ["Need", "Use"], rows: [["Copiar un texto con un toque", "CopyButton"], ["Mostrar un código con su QR y copiarlo", "QrCode, con el código escrito y un CopyButton"], ["Mostrar el código de un ejemplo y copiarlo", "CodeBlock"], ["Copiar la dirección de un enlace al mantenerlo", "HoldMenu"]] },
 	rules: [
 		"<b>Discreto, no primaria.</b> Con texto va en tonal; en solo ícono, sin relleno. No es la primaria de la pantalla, salvo que copiar sea lo único que se hace ahí.",
 		"<b>Un solo aviso.</b> El botón ya dice que se copió: no se repite con un toast.",

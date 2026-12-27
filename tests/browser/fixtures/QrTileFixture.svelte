@@ -4,7 +4,7 @@
 	let { theme = 'light' }: { theme?: string } = $props();
 	void theme;
 
-	/** The QR of a value, drawn as CodeDisplay draws it. */
+	/** The QR of a value, drawn as QrCode draws it. */
 	function draw(value: string) {
 		const code = qrcode(0, 'M');
 		code.addData(value);

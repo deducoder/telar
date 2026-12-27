@@ -6,7 +6,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { mode } from '../shared/deprecated';
-	import { drawQr } from '../shared/qr';
+	import { drawQr } from './qr';
 
 	interface Props {
 		/** The text or the link that a camera reads. Empty, or longer than a QR holds, draws nothing. */

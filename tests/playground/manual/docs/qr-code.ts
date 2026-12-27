@@ -1,6 +1,6 @@
 import type { Docs } from './types';
 
-/** The page of QrCode: a text or a link as a QR, on its own. The canvas draws it only inside Code display; here it has its own page. */
+/** The page of QrCode: a text or a link as a QR, on its own. */
 export const docs: Docs = {
 	sections: [
 		{
@@ -37,10 +37,9 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "El QR tiene dos tamaños." },
 				{ type: 'table', head: ["Tamaño", "Lado"], rows: [["Normal", "200"], ["Chico (<code>size=\"small\"</code>)", "160"]] },
-				{ type: 'text', text: "La rejilla <code>t-qrgrid</code> se quita en la v0.16.0. Mientras tanto se ve igual. <code>t-qrtile</code> tampoco se escribe a mano: usa <code>QrCode</code>, que tiene su página y la sigue dibujando. Como clase de tu marcado se quita en la v0.16.0." },
 				{ type: 'demo', id: "size", piece: "QrCode" },
 				{ type: 'rules', items: [
-					"<b>En rejilla, la chica.</b> Para varios QR en rejilla, como imprimir todos: la placa chica t-qrtile--small, de 160 por fuera con 12 adentro, el mismo radio y el mismo contorno; dos por renglón con 16 entre ellas en un teléfono de 390."
+					"<b>En rejilla, la chica.</b> Para varios QR en rejilla, como imprimir todos: la chica (<code>size=\"small\"</code>), de 160 por fuera con 12 adentro, el mismo radio y el mismo contorno; dos por renglón con 16 entre ellas en un teléfono de 390."
 				] },
 			]
 		},
@@ -60,5 +59,5 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Que alguien abra un enlace o lea un texto con su cámara", "QrCode"], ["Mostrar un código que también se dicta o se copia", "CodeDisplay"], ["Leer un QR con la cámara", "Scanner"]] }
+	which: { head: ["Need", "Use"], rows: [["Que alguien abra un enlace o lea un texto con su cámara", "QrCode"], ["Mostrar un código que también se dicta o se copia", "QrCode, con el código escrito y un CopyButton"]] }
 };

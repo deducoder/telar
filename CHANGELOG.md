@@ -33,6 +33,42 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: una lista de acciones que era una hoja en el teléfono y un menú desde 1024, deprecada desde v0.15.0. En una prueba se usaba con la ayuda `actionSheet` de `@deducoder/telar/testing`.
   - Después: ya no existe, ni la pieza ni su ayuda `actionSheet`. Tú eliges cuál montas: una `Sheet` con tus botones o un `Menu`.
   - Revisa: cambia cada import de `ActionSheet`; `telar-check` los encuentra. En la `Sheet` pon las acciones como filas, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`. En tus pruebas cambia `actionSheet` por `sheet` o `menu`; `telar-check` no busca esa ayuda, pero una prueba que la importa falla al empezar.
+- `CodeDisplay`: se quitó.
+  - Antes: un código con su QR, su texto grande y su botón de copiar, y con `title` una tarjeta de recompensa; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `QrCode` para el QR y `CopyButton` para copiar, con el código escrito en tu marcado. Nada reemplaza la tarjeta de recompensa.
+  - Revisa: cambia cada import; `telar-check` los encuentra. `qrValue` y `qrCorrection` son `value` y `correction` en `QrCode`, y `qrLabel` es su `label`. Escribe el código como texto, con un `aria-label` que lo diga letra por letra. Si usabas `title`, copia la tarjeta de la v0.15.0 a tu código.
+- `t-code`: se quitó junto con `CodeDisplay`.
+  - Antes: la columna centrada del QR, el código y su línea.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code--compact`: se quitó junto con `CodeDisplay`.
+  - Antes: el código en una fila, con el QR de 64.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code--compact` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code-t`: se quitó junto con `CodeDisplay`.
+  - Antes: el código y su línea en la fila.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code-t` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code-v`: se quitó junto con `CodeDisplay`.
+  - Antes: la línea del código grande con su botón de copiar.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code-v` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code-l`: se quitó junto con `CodeDisplay`.
+  - Antes: la línea bajo el código.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code-l` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code--card`: se quitó junto con `StampCard`.
+  - Antes: la caja de la tarjeta de recompensa.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-code--card` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-code-head`: se quitó junto con `StampCard`.
+  - Antes: el título y el avance de la tarjeta de recompensa.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-code-head` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-code-logo`: se quitó junto con `StampCard`.
+  - Antes: el logotipo del negocio en la tarjeta de recompensa.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-code-logo` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
 - `HeadPill.actions`: se quitó.
   - Antes: los botones de la pastilla como una lista de datos, deprecada desde v0.15.0.
   - Después: `HeadPill` solo lleva `label` y su contenido (`children`).
@@ -61,6 +97,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el campo de una contraseña, dentro de un `t-field` tuyo; deprecado desde v0.15.0.
   - Después: ya no existe; usa `Field` con `type="password"` y su nombre en `label`.
   - Revisa: cambia cada import; `telar-check` los encuentra. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
+- `t-qrgrid`: se quitó.
+  - Antes: la rejilla de varios QR chicos, dos por renglón en un teléfono, cada uno con su nombre debajo; deprecada desde v0.15.0.
+  - Después: la clase no existe y nada la reemplaza.
+  - Revisa: si la usas, copia sus reglas de la v0.15.0 a tu código, con un `QrCode` de `size="small"` en cada lugar; `telar-check` la encuentra.
+- `t-qrtile`: ya no se escribe a mano.
+  - Antes: la placa blanca del QR, en tu marcado; deprecada así desde v0.15.0.
+  - Después: es interna de `QrCode`, que la sigue dibujando igual.
+  - Revisa: cambia cada placa tuya por un `QrCode`; `telar-check` la encuentra.
 - `RangeField.end`: un número ya no puede llegar como texto.
   - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
   - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
@@ -81,6 +125,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: dos cajas de texto libre; deprecado desde v0.15.0.
   - Después: usa el dato que pides: `quantity`, `number`, `money`, `percent`, `date` o `time`.
   - Revisa: cambia cada `type="text"`; `telar-check` los encuentra.
+- `Scanner`: se quitó.
+  - Antes: una pantalla completa que leía un QR con la cámara; deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza. Telar ya no instala `jsqr`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si lo usas, copia el componente, `scanner-detect` y sus clases de la v0.15.0 a tu código, e instala `jsqr` en tu producto.
 - `SecondLanguageList`: se quitó.
   - Antes: un campo por fila de una lista, para su nombre en otro idioma; deprecado desde v0.15.0.
   - Después: ya no existe; usa un `Field` por fila.
@@ -89,14 +137,62 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: lo usaban `OneChoice` y `MultiChoice` para que su hoja no avisara de lo que se iba.
   - Después: no existe.
   - Revisa: nada, si no lo pasabas.
+- `StampCard`: se quitó.
+  - Antes: la tarjeta de recompensa sin código, con sus sellos; deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si la usas, copia el componente y sus clases de la v0.15.0 a tu código.
 - `TextArea.invalid`: se quitó.
   - Antes: el error y su borde salían de inmediato; deprecado desde v0.15.0.
   - Después: usa `error`, que sale al salir del campo o al enviar su formulario; con `submitted`, de inmediato.
   - Revisa: cambia cada `invalid` de un `TextArea`; `telar-check` los encuentra. Con `error`, `TextArea` dibuja su mensaje; si además le das `label`, quita el `t-field` y el `t-label` de alrededor.
+- `WalletButton`: se quitó.
+  - Antes: el enlace con el botón oficial de Google Wallet; deprecado desde v0.15.0.
+  - Después: ya no existe y nada lo reemplaza.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si lo usas, copia el componente y su clase de la v0.15.0 a tu código.
 - `t-actsheet`: se quitó junto con `ActionSheet`.
   - Antes: la superficie de la hoja de acciones.
   - Después: la clase no existe; usa `Sheet`.
   - Revisa: quita `t-actsheet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-scanner`: se quitó junto con `Scanner`.
+  - Antes: la pantalla de la cámara.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-top`: se quitó junto con `Scanner`.
+  - Antes: los botones de arriba, sobre la cámara.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-top` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-mid`: se quitó junto con `Scanner`.
+  - Antes: el marco y la indicación, al centro.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-mid` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-vf`: se quitó junto con `Scanner`.
+  - Antes: las esquinas del marco.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-vf` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-hint`: se quitó junto con `Scanner`.
+  - Antes: la indicación bajo el marco.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-hint` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-bot`: se quitó junto con `Scanner`.
+  - Antes: el botón de abajo, sobre la cámara.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-bot` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-stamp`: se quitó junto con `StampCard`.
+  - Antes: un sello.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-stamp` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-stamp--gift`: se quitó junto con `StampCard`.
+  - Antes: el último sello, el del regalo.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-stamp--gift` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-stamps`: se quitó junto con `StampCard`.
+  - Antes: las cinco columnas de sellos.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-stamps` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-wallet`: se quitó junto con `WalletButton`.
+  - Antes: el lugar del botón de Google Wallet.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-wallet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
 
 ### Deprecated
 

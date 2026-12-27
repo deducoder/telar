@@ -4,12 +4,10 @@ import { createRawSnippet, flushSync, mount, tick, unmount, type Component } fro
 import CommandPalette from '../../CommandPalette/CommandPalette.svelte';
 import Menu from '../../Menu/Menu.svelte';
 import PubHead from '../../PubHead/PubHead.svelte';
-import Scanner from '../../Scanner/Scanner.svelte';
 import SideNav from '../../SideNav/SideNav.svelte';
 import SortableLinks from '../../SortableLinks/SortableLinks.svelte';
 import TabBar from '../../TabBar/TabBar.svelte';
 import Tracker from '../../Tracker/Tracker.svelte';
-import WalletButton from '../../WalletButton/WalletButton.svelte';
 import WideRows from '../../WideRows/WideRows.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -75,22 +73,11 @@ describe('the choice of a product for one link', () => {
 		expect(choices()).toEqual({ '#kept': 'menu' });
 	});
 
-	it('is taken by the wallet button', async () => {
-		await render(WalletButton as never, { href: '#kept', label: 'Wallet', images: { es: { light: 'a.svg', dark: 'b.svg' } }, language: 'es', hold: 'menu' });
-		expect(choices()).toEqual({ '#kept': 'menu' });
-	});
-
 	it('is taken by each link of the public head', async () => {
 		await render(PubHead as never, { langLabel: 'Language', historyLabel: 'History', langHref: '#kept', historyHref: '#left', langHold: 'menu' });
 		expect(choices()).toEqual({ '#kept': 'menu', '#left': null });
 		unmount(mounted!);
 		await render(PubHead as never, { langLabel: 'Language', historyLabel: 'History', historyHref: '#held', historyHold: 'none' });
 		expect(choices()).toEqual({ '#held': 'none' });
-	});
-
-	it('is taken by the close link of the scanner', async () => {
-		Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: () => new Promise(() => {}) } });
-		await render(Scanner as never, { closeLabel: 'Close', closeHref: '#kept', closeHold: 'menu', torchLabel: 'Torch', hint: 'Hint', typeLabel: 'Type', deniedTitle: 'Denied', deniedText: 'Denied', detector: { interval: 100, detect: async () => null } });
-		expect(choices()).toEqual({ '#kept': 'menu' });
 	});
 });

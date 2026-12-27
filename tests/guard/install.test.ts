@@ -63,6 +63,11 @@ describe('a product that installs Telar by its tag', () => {
 		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
 	});
 
+	it.each(['CodeDisplay', 'StampCard', 'WalletButton', 'Scanner'])('has no %s, removed in v0.16.0: importing it finds nothing', (name) => {
+		expect(() => resolveFromProduct(`${pkg.name}/components/QrCode.svelte`)).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
+	});
+
 	it('loads tokens.css and telar.css', () => {
 		for (const [specifier, file] of [
 			[`${pkg.name}/tokens.css`, 'tokens.css'],

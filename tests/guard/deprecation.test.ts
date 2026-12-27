@@ -133,14 +133,10 @@ describe('Telar today', () => {
 });
 
 /** What leaves in v0.16.0 for good, class by class: the renames are not here. Taking one from the registry and from the changelog at once would pass every other check. */
-const SELLING = ['t-row--sell', 't-row-b', 't-row-n', 't-row-tags', 't-row-price', 't-thumb-empty', 't-card--sell', 't-card-ph', 't-card-tag', 't-card-foot-sell', 't-card-desc', 't-card-price', 't-card--wide', 't-card-plate', 't-card--side', 't-card--side-sm', 't-card-b', 't-cardgrid', 't-detail-price', 't-qrgrid'];
+const SELLING = ['t-row--sell', 't-row-b', 't-row-n', 't-row-tags', 't-row-price', 't-thumb-empty', 't-card--sell', 't-card-ph', 't-card-tag', 't-card-foot-sell', 't-card-desc', 't-card-price', 't-card--wide', 't-card-plate', 't-card--side', 't-card--side-sm', 't-card-b', 't-cardgrid', 't-detail-price'];
 const WITH_A_PIECE: Record<string, string[]> = {
-	CodeDisplay: ['t-code', 't-code--compact', 't-code-t', 't-code-v', 't-code-l'],
 	Tracker: ['t-tracker', 't-tracker-t', 't-tracker-r'],
 	OverviewCard: ['t-card--overview'],
-	Scanner: ['t-scanner', 't-scanner-top', 't-scanner-mid', 't-scanner-vf', 't-scanner-hint', 't-scanner-bot'],
-	StampCard: ['t-code--card', 't-code-head', 't-code-logo', 't-stamps', 't-stamp', 't-stamp--gift'],
-	WalletButton: ['t-wallet'],
 	PubHead: ['t-pubhead'],
 	SheetDelete: ['t-sheet-delete'],
 	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature']
@@ -150,13 +146,13 @@ const WITH_A_PIECE: Record<string, string[]> = {
 const CARDS = ['t-card--anil', 't-card--teja', 't-card--encino', 't-card--fixed', 't-card-clip', 't-removed-over'];
 
 describe('the classes that leave in v0.16.0', () => {
-	it('are all registered, each selling one alone, t-qrtile for QrCode and each one of a piece with it, and no other', () => {
+	it('are all registered, each selling one alone and each one of a piece with it, and no other', () => {
 		const registry = JSON.parse(readFileSync(join(root, 'styles', 'deprecated.json'), 'utf8')) as Record<string, { replacedBy?: string; removedIn: string; with?: string }>;
 		const told = (name: string, replacedBy?: string, component?: string) => `${name}${replacedBy ? ` -> ${replacedBy}` : ''}${component ? ` with ${component}` : ''}`;
 		const registered = Object.entries(registry)
 			.filter(([, { removedIn, replacedBy }]) => removedIn === '0.16.0' && !replacedBy?.startsWith('t-'))
 			.map(([name, entry]) => told(name, entry.replacedBy, entry.with));
-		const leaving = [...SELLING.map((name) => told(name)), told('t-qrtile', 'QrCode'), ...CARDS.map((name) => told(name)), told('t-card--compact', 'Card'), ...Object.entries(WITH_A_PIECE).flatMap(([component, names]) => names.map((name) => told(name, undefined, component)))];
+		const leaving = [...SELLING.map((name) => told(name)), ...CARDS.map((name) => told(name)), told('t-card--compact', 'Card'), ...Object.entries(WITH_A_PIECE).flatMap(([component, names]) => names.map((name) => told(name, undefined, component)))];
 		expect({ missing: leaving.filter((one) => !registered.includes(one)), extra: registered.filter((one) => !leaving.includes(one)) }).toEqual({ missing: [], extra: [] });
 	});
 });

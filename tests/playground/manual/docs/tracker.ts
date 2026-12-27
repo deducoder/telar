@@ -54,6 +54,6 @@ export const docs: Docs = {
 		"<b>Varios, en una sola.</b> Dos o más en curso: un renglón con cuántos (\"2 en curso\") y debajo cuántos están listos, en small muted. Abre el historial.",
 		"<b>Encima de la barra.</b> Con barra de resumen: la barra va abajo y el tracker encima, a 8. Son una sola zona; el contenido reserva las dos alturas + 24.",
 		"<b>Se va al terminar.</b> Sale cuando el proceso termina (entregado o cancelado). Nunca sobre la pantalla del proceso ni bajo una hoja.",
-		"<b>Otra pieza no la sustituye.</b> Code display compact no lo sustituye: su QR sirve al cobrar, no mientras se recorre la página, y no dice cómo va el proceso."
+		"<b>Otra pieza no la sustituye.</b> El código con su QR no lo sustituye: el QR sirve al cobrar, no mientras se recorre la página, y no dice cómo va el proceso."
 	]
 };

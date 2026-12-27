@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
-import { atRest, chromiumSwitches, openPiece, refuseCamera } from '../browser/harness';
+import { atRest, chromiumSwitches, openPiece } from '../browser/harness';
 import { captureName, type Folders } from './compare';
 import { serveFonts } from './fonts';
 
@@ -100,8 +100,6 @@ export async function takeCapture({ piece, theme, width, height, touch, opens }:
 		reducedMotion: true,
 		prepare: async (raw) => {
 			await serveFonts(raw, (url) => missing.push(url));
-			// The harness gives the page a camera; the state of the Scanner that a gallery opens is the one without it
-			if (opens) await refuseCamera(raw);
 			await prepare?.(raw);
 		}
 	});

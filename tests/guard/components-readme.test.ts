@@ -120,7 +120,6 @@ describe('what the README of each component says', () => {
 			Field: ['clearLabel', 'showLabel', 'hideLabel'],
 			OverviewCard: ['settingsLabel'],
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
-			Scanner: ['label'],
 			Sheet: ['backLabel'],
 			Stepper: ['removeLabel'],
 			Steps: ['statusLabels', 'countLabel'],

@@ -474,6 +474,24 @@ describe('telar-check finds what v0.16.0 removes', () => {
 	});
 });
 
+describe('telar-check finds the code, the stamps, the wallet and the camera that v0.16.0 removes', () => {
+	it('lists each import and each class with its line and what to use, or that it is of the product now', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const own = 'use no piece of Telar: copy it from v0.15.0 into your code';
+		const script = ['CodeDisplay', 'StampCard', 'WalletButton', 'Scanner'].map((name) => `import ${name} from '@deducoder/telar/components/${name}.svelte';\n`).join('');
+		expect(await found({ 'src/code.ts': script, 'src/own.css': '.t-code-v{gap:0}\n.t-stamp{color:red}\n.t-qrgrid{gap:0}\n.t-qrtile{padding:0}\n.t-code-input{gap:0}\n' }, { ...telar, internal: [] })).toEqual([
+			'src/code.ts:1 CodeDisplay is removed in v0.16.0: use QrCode and CopyButton, with the written code in your own markup',
+			`src/code.ts:2 StampCard is removed in v0.16.0: ${own}`,
+			`src/code.ts:3 WalletButton is removed in v0.16.0: ${own}`,
+			`src/code.ts:4 Scanner is removed in v0.16.0: ${own}`,
+			'src/own.css:1 t-code-v is removed in v0.16.0: use QrCode and CopyButton, with the written code in your own markup',
+			`src/own.css:2 t-stamp is removed in v0.16.0: ${own}`,
+			'src/own.css:3 t-qrgrid is removed in v0.16.0: use no class: copy its rules from v0.15.0 into your code',
+			'src/own.css:4 t-qrtile is removed in v0.16.0: use QrCode'
+		]);
+	});
+});
+
 describe('telar-check reads a deprecation with one replacement, with several or with none', () => {
 	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
 	it('says each use with every replacement it has, or with none', async () => {

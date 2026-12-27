@@ -107,7 +107,7 @@
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
    the links of control further down, which keeps `data-hold`. What is typed inside a control or a label is selected as always. */
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a){-webkit-user-select:none;user-select:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-pill{border:1px solid}.t-pill[aria-pressed="true"],.t-pill.is-on{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -215,8 +215,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-pagination-step>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (forced-colors:active){@container (max-width:599.98px){.t-pagination-row>.t-pagination-step{border:1px solid}}}
 @media (prefers-reduced-motion:reduce){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{transform:none}}
-/* Code display */
-.t-code{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+/* QR code */
 .t-qrtile{background:#fff;border-radius:var(--radius-card);padding:16px;width:200px;flex:none}
 .t-qrtile{box-shadow:var(--t-qr-outline)}
 /* White also where the system forces its colors (high contrast): in dark it turned black under a QR that stays dark */
@@ -226,44 +225,6 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-qr{display:block;width:100%;height:auto}
 /* Small: 160 on the outside with 12 inside, so two fit in a row of a phone 16 apart; same corner and outline */
 .t-qrtile--small{box-sizing:border-box;width:160px;padding:12px}
-/* A grid of QR (t-qrgrid): small tiles two per row on a phone, 16 apart and centered, each in a figure with its name 8 under it */
-.t-qrgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0;padding:0}
-.t-qrgrid>figure{display:flex;flex-direction:column;align-items:center;gap:8px;width:160px;margin:0}
-.t-qrgrid figcaption{max-width:100%;font:400 15px/22px var(--font-text);color:var(--text);text-align:center;overflow-wrap:anywhere}
-.t-code-v{display:flex;align-items:center;gap:8px;margin:4px 0 0 48px}
-.t-code .val{font:500 32px/40px var(--font-mono);letter-spacing:.2em;color:var(--text)}
-.t-code-v>.t-iconbtn{position:relative;width:40px;height:40px}
-.t-code-v>.t-iconbtn::before{content:"";position:absolute;inset:-2px}
-.t-code-l{font:400 13px/18px var(--font-text);color:var(--text-muted);margin-top:-8px}
-.t-code--compact{flex-direction:row;align-items:center;gap:16px;text-align:left;padding:12px;border-radius:var(--radius-card);background:var(--surface-alt)}
-@media (forced-colors:active){.t-code--compact{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-code--compact>.t-qrtile{width:64px;padding:6px;border-radius:var(--radius-photo)}
-.t-code-t{flex:1;min-width:0;display:flex;flex-direction:column}
-.t-code--compact .val{font-size:24px;line-height:32px}
-.t-code--compact .t-code-l{margin-top:0}
-/* Scanner */
-.t-scanner{position:relative;overflow:hidden;background:var(--tinta)}
-@media (forced-colors:active){.t-scanner{forced-color-adjust:none}.t-scanner>:not(.cam){forced-color-adjust:auto}}
-.t-scanner>.cam{position:absolute;inset:0}
-.t-scanner>.cam>video{display:block;width:100%;height:100%;object-fit:cover}
-/* The video takes the shape of the camera (--t-cam, width over height) and covers the scanner, centered: a browser that draws the image whole
-   inside it still fills the screen. It is not seen until it has a frame of that size. */
-.t-scanner>.cam{overflow:hidden;container-type:size}
-.t-scanner>.cam>video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity var(--motion-base) ease-out}
-/* Until its frames tell the shape of the camera the video is a point: a point keeps it drawn, so every browser loads the camera, and whatever
-   Safari on an iPhone draws there is not seen. Then it leaves the page for a moment, so its layer is born again in its final box */
-.t-scanner:not([style*="--t-cam"])>.cam>video{width:1px;height:1px}
-.t-scanner.is-rebuilding>.cam>video{display:none}
-.t-scanner[style*="--t-cam"]>.cam>video{width:max(100cqw,100cqh * var(--t-cam,1));height:max(100cqh,100cqw / var(--t-cam,1))}
-.t-scanner.is-live>.cam>video{opacity:1}
-@media (prefers-reduced-motion:reduce){.t-scanner>.cam>video{transition:none}}
-.t-scanner.is-dim>.cam::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.45)}
-.t-scanner-top{position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;z-index:2}
-.t-scanner-top>.t-iconbtn{width:44px;height:44px}
-.t-scanner-mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);display:flex;flex-direction:column;align-items:center;gap:20px}
-.t-scanner-vf{width:240px;height:240px;fill:none;stroke:var(--papel);stroke-width:2;stroke-linecap:round}
-.t-scanner-hint{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation);border-radius:var(--radius-pill);padding:8px 16px;font:400 15px/22px var(--font-text);color:var(--text)}
-.t-scanner-bot{position:absolute;left:16px;right:16px;bottom:40px;display:flex;justify-content:center}
 .t-btn--float{margin:0;background:var(--surface-raised);border-color:var(--line);box-shadow:var(--elevation);color:var(--text)}
 /* Code field */
 .t-code-input{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,56px));gap:8px;justify-content:center;max-width:100%}
@@ -1454,7 +1415,7 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
    dragged there; with a mouse a row, a card or a text link is still dragged to another tab */
 @media (hover:none){a[href]:not([data-hold="menu"]){-webkit-user-drag:none}}
 /* A control is not dragged with a mouse either; a row or a card still is, to another tab */
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-wallet>a,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
@@ -1567,10 +1528,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-statehead h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-statehead p{margin:8px 0 0;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-statehead + .t-steps{margin-top:24px}
-/* Wallet button (canvas v146): Google official button as it comes, 48 high, never a .t-btn. */
-.t-wallet{display:flex;justify-content:center;margin-top:16px}
-.t-wallet img{display:block;height:48px;width:auto}
-.t-wallet[hidden]{display:none}
 .t-tracker[hidden]{display:none}
 
 /* Legal text, check line, icon circle (canvas v135) */
@@ -1603,32 +1560,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 
 /* Brand marks (canvas v139): one ink, a 20 glyph in a 24 box */
 .t-ico--brand,.t-icircle>.t-ico--brand{fill:currentColor;width:24px;height:24px;padding:2px}
-
-/* QR only (canvas v139) */
-.t-code--qr{gap:12px}
-.t-code--qr>.t-qrtile{width:200px;padding:16px;border-radius:var(--radius-card)}
-.t-code--qr>.t-code-l{margin-top:0}
-
-/* Code display in a box, stamps (canvas v136) */
-.t-code--card{padding:24px 16px;border-radius:var(--radius-card);background:var(--surface-alt);gap:12px}
-@media (forced-colors:active){.t-code--card{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-code--card>.t-code-head{display:flex;flex-direction:column;align-items:center;gap:4px}
-/* The logo of the business over the title: a circle of 48 it fills, on the page background so a transparent one still reads as a circle on the card; 4 + 8 = 12 to the title */
-.t-code--card .t-code-logo{width:48px;height:48px;border-radius:999px;background:var(--surface);margin-bottom:8px;flex:none}
-.t-code--card>.t-code-head h3{margin:0;font:500 16px/24px var(--font-text);color:var(--text)}
-.t-code--card>.t-code-head p{margin:0;font:400 15px/22px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.t-code--card.is-paused>.t-code-head p{color:var(--text);font-weight:500}
-.t-code--card>.t-stamps{align-self:stretch;margin:12px 0}
-/* With nothing under them, the box ends with its own padding */
-.t-code--card>.t-stamps:last-child{margin-bottom:0}
-.t-code--card>.t-qrtile{width:200px;padding:16px}
-.t-stamps{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:16px}
-.t-stamp{display:grid;place-items:center;aspect-ratio:1;border-radius:999px;background:var(--surface);color:var(--text-muted);font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums}
-.t-stamp.is-on{background:var(--accent);color:var(--surface)}
-.t-stamp .t-ico{width:24px;height:24px}
-.t-stamp--gift{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
-.t-stamp--gift.is-on{box-shadow:none;color:var(--surface)}
-@media (forced-colors:active){.t-stamp{outline:1px solid CanvasText;outline-offset:-1px}.t-stamp--gift{outline-width:2px}.t-stamp.is-on{forced-color-adjust:none;background:Highlight;color:HighlightText;outline-color:Highlight}}
 
 /* Screen flows (canvas v135). The title line is --flow-line: the canvas names it --line, which is also the color of the lines of the theme. */
 .t-flowscreen{position:relative;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;--flow-line:112px}
@@ -1833,7 +1764,6 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}
 .t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}
 .t-veil,.t-sheet{z-index:var(--z-sheet)}
-.t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}

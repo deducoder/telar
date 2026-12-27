@@ -38,12 +38,6 @@ export const chromiumSwitches: string[] = [];
 /** The switches of Playwright this worker leaves out: without `--hide-scrollbars` a bar takes its width, as in a computer. Set before its first page. */
 export const chromiumWithout: string[] = [];
 
-/** The camera answers as when the person says no to it, from the next address that is opened. */
-export const refuseCamera = (target: Page | BrowserContext): Promise<void> =>
-	target.addInitScript(() => {
-		MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('The person said no', 'NotAllowedError'));
-	});
-
 /**
  * Whether the animations that end, those of a layer that enters among them, have ended. It runs in the page. One that follows the scroll
  * instead of the clock, as the fade under the bars at the bottom, runs as long as its page and is at rest whenever the page does not move.
@@ -55,7 +49,7 @@ function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
 		engine === 'webkit'
 			? webkit.launch()
-			: chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...chromiumSwitches], ignoreDefaultArgs: chromiumWithout });
+			: chromium.launch({ args: chromiumSwitches, ignoreDefaultArgs: chromiumWithout });
 	return browsers[engine]!;
 }
 
@@ -366,11 +360,6 @@ export class FixturePage {
 		}, cut);
 	}
 
-	/** The person says no to the camera, from the next address the page opens. On the prototype, as the camera of WebKit is. */
-	denyCamera(): Promise<void> {
-		return refuseCamera(this.context);
-	}
-
 	/**
 	 * Waits for the families the page is loading and for the frame that draws them: a measure taken before they arrive is of
 	 * the fallback face, and a piece that measures its own text hears the new face from a ResizeObserver, which runs in that
@@ -399,22 +388,6 @@ export class FixturePage {
 	}
 }
 
-/** WebKit has no fake camera like Chromium's: a canvas that draws moving frames stands in for the camera stream. */
-function fakeCamera(): void {
-	const canvas = document.createElement('canvas');
-	canvas.width = 320;
-	canvas.height = 240;
-	const draw = canvas.getContext('2d')!;
-	let frame = 0;
-	setInterval(() => {
-		draw.fillStyle = `hsl(${frame++ % 360} 40% 40%)`;
-		draw.fillRect(0, 0, canvas.width, canvas.height);
-	}, 50);
-	// On the prototype and not on navigator.mediaDevices: WebKit collects that object when nothing holds it and the page gets a
-	// new one, without what was put on it; the Scanner then meets WebKit's own camera, which is denied
-	MediaDevices.prototype.getUserMedia = async () => canvas.captureStream(20);
-}
-
 /**
  * A window that changes size tells its page a moment later, more so in WebKit and on a slow machine: `setViewportSize` comes back once
  * the page has the new size and has drawn with it. A phone of WebKit keeps the old width until its second change, so the wait ends by itself.
@@ -440,10 +413,8 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 		isMobile: touch,
 		viewport: { width, height },
 		colorScheme: theme,
-		reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
-		...(engine === 'chromium' ? { permissions: ['camera' as const] } : {})
+		reducedMotion: reducedMotion ? 'reduce' : 'no-preference'
 	});
-	if (engine === 'webkit') await context.addInitScript(fakeCamera);
 	if (busy) await context.addInitScript(keepBusy, busy);
 	const page = await context.newPage();
 	await options.prepare?.(page);

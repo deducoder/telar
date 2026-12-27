@@ -15,10 +15,6 @@ const told = Object.entries(pages)
 describe('the manual says what leaves in v0.16.0', () => {
 	it('in the section that shows each piece and each selling style, with what replaces it', () => {
 		expect(told.sort(([a], [b]) => a.localeCompare(b))).toEqual([
-			['code-display', 'code-display', "<code>CodeDisplay</code> se quita en la v0.16.0: usa <code>QrCode</code> y <code>CopyButton</code>, que tienen su página. Mientras tanto funciona igual."],
-			['code-display', 'code-display-in-a-box', "La tarjeta de recompensa (<code>CodeDisplay</code> con <code>title</code>) se quita en la v0.16.0. Mientras tanto funciona igual."],
-			['code-display', 'without-a-code', "<code>StampCard</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
-			['code-display', 'wallet-button', "<code>WalletButton</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['lists', 'row', "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual."],
 			['lists', 'fields-and-cards', "<code>t-card--compact</code> se quita en la v0.16.0: usa <code>Card</code>, que tiene su página. Mientras tanto se ve igual."],
 			['lists', 'removed-place', "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual."],
@@ -29,8 +25,6 @@ describe('the manual says what leaves in v0.16.0', () => {
 			['photo-cards', 'position-dots', "La fila de estos ejemplos (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan y van bajo lo que se desliza de lado de una en una. Mientras tanto funciona igual."],
 			['photo-cards', 'small-row', "La fila de tarjetas chicas (<code>CardRow</code> con <code>small</code>) se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['photo-cards', 'price-in-the-detail', "<code>t-detail-price</code> se quita en la v0.16.0. Mientras tanto se ve igual."],
-			['qr-code', 'size', "La rejilla <code>t-qrgrid</code> se quita en la v0.16.0. Mientras tanto se ve igual. <code>t-qrtile</code> tampoco se escribe a mano: usa <code>QrCode</code>, que tiene su página y la sigue dibujando. Como clase de tu marcado se quita en la v0.16.0."],
-			['scanner', 'scanner', "<code>Scanner</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['sheets', 'sheet', "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['sheets', 'sheet', "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual."],
 			['side-panel', 'side-panel', "El panel lateral es de la computadora: en tableta el detalle va en un <code>Dialog</code> y en el teléfono, en una <code>Sheet</code>. Las otras dos formas de <code>SidePanel</code>, la hoja en una ventana angosta y el diálogo centrado, se quitan en la v0.16.0. Mientras tanto funcionan igual."],

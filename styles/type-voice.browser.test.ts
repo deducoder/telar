@@ -50,7 +50,7 @@ for (const theme of behaviorThemes) {
 		});
 
 		it('sets the title of a card and of what unfolds in sans 500, at 16/24', async () => {
-			const ids = ['card', 'cardact', 'reward', 'disclosure'];
+			const ids = ['card', 'cardact', 'disclosure'];
 			expect(await read(ids)).toEqual(all(ids, 'text 500 16px/24px'));
 		});
 

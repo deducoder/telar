@@ -13,11 +13,8 @@ const pages = readdirSync(fileURLToPath(new URL('./manual/docs/', import.meta.ur
 const SCREENS: Record<string, string[]> = {
 	navigation: ['tab-bar'],
 	sheets: ['medium', 'expanded', 'section', 'delete-confirm'],
-	scanner: ['buscando', 'encontrado', 'no-se-puede-completar', 'no-encontrado', 'a-mano', 'sin-permiso'],
 	'on-this-page': ['bar', 'pills']
 };
-/** The large boxes with a line around them that are part of what an example shows: cards of a piece, side by side. */
-const CARDS = ['code-display code-display'];
 /** What a screen draws over its content. */
 const LAYERS = '.t-veil, .t-sheet, .t-dialog, .t-tabbar';
 
@@ -83,7 +80,7 @@ describe('an example of the manual that draws a screen', () => {
 
 describe('the boxes of the examples of the manual', () => {
 	for (const width of WIDTHS) {
-		it(`has no second frame on any page of components at ${width}: only the cards a piece draws keep theirs`, async () => {
+		it(`has no second frame on any page of components at ${width}`, async () => {
 			const framed: string[] = [];
 			for (const name of pages) {
 				const page = await openManual(`components/${name}`, { width, height: 844, touch: width < 720 });
@@ -109,9 +106,7 @@ describe('the boxes of the examples of the manual', () => {
 					await page.close();
 				}
 			}
-			// On a wide screen the cards of a piece may be narrow in their box, and then none of them counts
-			if (width < 720) expect(framed.sort()).toEqual(CARDS);
-			else expect(framed.filter((one) => !CARDS.includes(one))).toEqual([]);
+			expect(framed).toEqual([]);
 		}, 180000);
 	}
 

@@ -99,7 +99,13 @@ describe('what v0.16.0 removes', () => {
 		['RangeField.type.text', ['se quitó', '`telar-check`']],
 		['RangeField.icon', ['se quitó', '`telar-check`']],
 		['RangeField.start', ['texto', '`null`']],
-		['RangeField.end', ['texto', '`null`']]
+		['RangeField.end', ['texto', '`null`']],
+		['CodeDisplay', ['se quitó', '`QrCode`', '`CopyButton`', 'Nada reemplaza la tarjeta de recompensa', '`telar-check`']],
+		['StampCard', ['se quitó', 'nada la reemplaza', '`telar-check`']],
+		['WalletButton', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
+		['Scanner', ['se quitó', 'nada la reemplaza', '`jsqr`', '`telar-check`']],
+		['t-qrgrid', ['se quitó', 'nada la reemplaza', '`telar-check`']],
+		['t-qrtile', ['interna', '`QrCode`', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

@@ -20,7 +20,6 @@
 	<div data-control="a notice with an action"><a class="t-notice t-notice--info t-notice--action" href="#a">Notice</a></div>
 	<div data-control="an option of a menu"><div class="t-menu" style="position:static"><a role="menuitem" href="#a">Share</a></div></div>
 	<div data-control="an option of the palette"><a class="t-palette-item" href="#a">Result</a></div>
-	<div data-control="the wallet button"><div class="t-wallet"><a href="#a">Wallet</a></div></div>
 	<div data-control="a link of a link selector"><nav class="t-seg-scroll"><div class="t-seg"><a href="#a" aria-current="page">Page</a><a href="#b">Other</a></div></nav></div>
 
 	<!-- What leads to another screen of the same app: a control too -->
