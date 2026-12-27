@@ -30,6 +30,12 @@ describe('scratch folders of a run', () => {
 		expect(existsSync(left)).toBe(false);
 	});
 
+	it('are removed too when what they are for is written with a hyphen', () => {
+		const left = folder(`telar-two-words-${endedPid()}-stopped`);
+		sweepScratch();
+		expect(existsSync(left)).toBe(false);
+	});
+
 	it('stay while the process that made them is still running', () => {
 		const mine = scratchDir('probe');
 		made.push(mine);

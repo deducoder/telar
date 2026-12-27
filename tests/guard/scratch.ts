@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** `telar-<what>-<pid>-<random>`: the folders whose name says which process made them. */
-const named = /^telar-[a-z]+-(\d+)-/;
+const named = /^telar-[a-z]+(?:-[a-z]+)*-(\d+)-/;
 
 /** A scratch folder in the temporary folder, named after the process that makes it, so a later run knows when it was left behind. */
 export function scratchDir(what: string): string {
