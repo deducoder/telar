@@ -118,7 +118,6 @@ describe('what the README of each component says', () => {
 			CopyButton: ['copiedLabel', 'errorLabel'],
 			DatePicker: ['refusedText', 'placeholder', 'clearLabel', 'yearsLabel', 'prevLabel', 'nextLabel'],
 			Field: ['clearLabel', 'showLabel', 'hideLabel'],
-			OverviewCard: ['settingsLabel'],
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
 			Sheet: ['backLabel'],
 			Stepper: ['removeLabel'],
@@ -179,28 +178,6 @@ describe('what the README of each component says', () => {
 	it('Disclosure: what is outside its container jumps and what reduced motion does', () => {
 		expect(said('Disclosure')).toMatch(/fuera de ese contenedor[^.]*de golpe/);
 		expect(said('Disclosure')).toMatch(/prefers-reduced-motion[^.]*120 ms/);
-	});
-
-	it('CardRow: its class, its cards and its label', () => {
-		expect(said('CardRow')).toContain('`t-cardrow`');
-		expect(said('CardRow')).toContain('t-card--feature');
-		expect(said('CardRow')).toContain('`label`');
-	});
-
-	it('CardRow: it is for 2 to 6 items and the component does not enforce it', () => {
-		expect(said('CardRow')).toContain('Es para 2 a 6 elementos');
-		expect(said('CardRow')).toContain('el componente no los cuenta ni los limita');
-	});
-
-	it('CardRow: it stops at each card, 16 from the edge, and it never advances by itself', () => {
-		expect(said('CardRow')).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
-		expect(said('CardRow')).toContain('Ninguna fila avanza sola');
-	});
-
-	it('CardRow: it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
-		expect(said('CardRow')).toContain('Llega hasta el borde de la pantalla');
-		expect(said('CardRow')).toContain('la tarjeta siguiente se asoma');
-		expect(said('CardRow')).toContain('no se ve la barra de desplazamiento');
 	});
 
 	it('TimeLeft: which texts are functions, what each one receives and which one is optional', () => {

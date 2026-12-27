@@ -115,7 +115,25 @@ describe('what v0.16.0 removes', () => {
 		['t-notice--error', ['`t-notice--danger`', '`telar-check`']],
 		['Toast.tone.ok', ["`tone: 'success'`", '`telar-check`']],
 		['Toast.tone.error', ["`tone: 'danger'`", '`telar-check`']],
-		['OnThisPage.where', ['`breadcrumbs`', '`breadcrumbsLabel`', '`telar-check`']]
+		['OnThisPage.where', ['`breadcrumbs`', '`breadcrumbsLabel`', '`telar-check`']],
+		['Card.fixed', ['se quitó', 'nada lo reemplaza', '`current`', 'contorno de acento', '`telar-check`']],
+		['Card.summary', ['se quitó', '`children`', '`telar-check`']],
+		['Card.total', ['se quitó', '`children`', 'class="t-total"', '`telar-check`']],
+		['Card.totalLabel', ['`children`', '`telar-check`']],
+		['Card.totalHelp', ['`children`', '`telar-check`']],
+		['Card.time', ['`detail`', '`telar-check`']],
+		['Card.end', ['`options`', '`status`', '`telar-check`']],
+		['t-card--compact', ['`Card`', '`title`', '`telar-check`']],
+		['t-card--sell', ['nada la reemplaza', 'v0.15.0', '`telar-check`']],
+		['t-card--anil', ['nada la reemplaza', '`--tint-anil`', '`telar-check`']],
+		['t-card-clip', ['nada la reemplaza', '`telar-check`']],
+		['t-row--sell', ['nada la reemplaza', '`telar-check`']],
+		['t-detail-price', ['nada la reemplaza', '`telar-check`']],
+		['CardRow', ['se quitó', 'nada la reemplaza', '`PageDots`', '`telar-check`']],
+		['OverviewCard', ['se quitó', '`Card`', '`Figures`', '`telar-check`']],
+		['RemovedPlace.shape', ['ya no acepta', '`card`']],
+		['RemovedPlace.shape.card', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
+		['t-removed-over', ['nada la reemplaza', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

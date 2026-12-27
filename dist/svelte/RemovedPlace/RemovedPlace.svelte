@@ -1,14 +1,13 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import { deprecated } from '../shared/deprecated';
 	import type { Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { byKeyboard } from '../Layer/Layer.svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
 
 	interface Props {
-		/** What a row or a card that was removed was: a row (`t-row`), a card of a grid (`t-card--sell`) or a line of an order that is adjusted (`t-li--edit` in `t-li-cards`). */
-		shape?: 'row' | 'card' | 'line';
+		/** What was removed: a row (`t-row`) or a line of an order that is adjusted (`t-li--edit` in `t-li-cards`). */
+		shape?: 'row' | 'line';
 		/** It comes from a line slid away (`SwipeRemove`), which already turned into a dashed line with no fill where it was: it does not lose a fill nor sink. */
 		swiped?: boolean;
 		/** The button that brings it back, as the product says it: «Deshacer». */
@@ -21,16 +20,11 @@
 		onundo?: () => void;
 		/** Its time is over: the product takes the place away, as when another item is removed or the person leaves the screen. */
 		onclose?: () => void;
-		/** What was removed, as it was inside its row or its card: it is drawn dimmed and nobody reaches it. */
+		/** What was removed, as it was inside its row or its line: it is drawn dimmed and nobody reaches it. */
 		children: Snippet;
 	}
 
 	let { shape = 'row', swiped = false, undoLabel, undoName, removedLabel, onundo, onclose, children }: Props = $props();
-
-	// The shape of a card leaves; the row and the line of an order stay
-	$effect(() => {
-		if (shape === 'card') deprecated({ component: 'RemovedPlace', name: 'shape.card', removedIn: '0.16.0' });
-	});
 
 	const calm = new MediaQuery('prefers-reduced-motion: reduce');
 
@@ -61,8 +55,8 @@
 	};
 
 	/** What was removed, drawn inside its place, and what the place adds: Deshacer. */
-	const parts = (node: Element) => [...node.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.matches('.t-removed-undo, .t-removed-over, .t-removed-said'));
-	const action = (node: Element) => node.querySelector<HTMLElement>(':scope > .t-removed-over, :scope > .t-removed-undo');
+	const parts = (node: Element) => [...node.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.matches('.t-removed-undo, .t-removed-said'));
+	const action = (node: Element) => node.querySelector<HTMLElement>(':scope > .t-removed-undo');
 
 	/** Each text of a line keeps the lines it had in the line: they are counted with the width it had there, and then it is cut to them. */
 	function keepLines(node: HTMLElement) {
@@ -152,7 +146,7 @@
 
 	// The item becomes its place where it is (04 Lists, Removed place), as what transforms does in 12 Motion, without a bounce or
 	// anything scaled: its fill goes and its dashed line comes while what was removed dims (--motion-base, --ease-out), and Deshacer
-	// slides in 8 from the right after --motion-stagger, in a row and over the photo of a card alike. With less motion it only
+	// slides in 8 from the right after --motion-stagger. With less motion it only
 	// fades in (--motion-fast, 120 there).
 	function appear(node: HTMLElement) {
 		if (calm.current) return { duration: milliseconds(token(node, '--motion-fast')), css: (t: number) => `opacity:${t}` };
@@ -296,10 +290,8 @@
 	}
 </script>
 
-{#snippet undo()}<button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo" aria-label={undoName} onclick={() => ((undone = true), onundo?.())}>{undoLabel}</button>{/snippet}
-
 <div
-	class={{ card: 't-card t-card--photo t-card--sell t-removed', line: 't-li t-li--edit t-removed', row: 't-row t-removed' }[shape]}
+	class={{ line: 't-li t-li--edit t-removed', row: 't-row t-removed' }[shape]}
 	role="status"
 	{@attach ghost}
 	in:appear
@@ -307,5 +299,5 @@
 >
 	{@render children()}
 	<span class="t-vh t-removed-said">{said}</span>
-	{#if shape === 'card'}<span class="t-removed-over">{@render undo()}</span>{:else}{@render undo()}{/if}
+	<button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo" aria-label={undoName} onclick={() => ((undone = true), onundo?.())}>{undoLabel}</button>
 </div>

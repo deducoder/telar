@@ -7,7 +7,7 @@ afterAll(closeHarness);
 // The pages of Components that existed before the six families, by the address they had and the title they show now
 const BEFORE: [string, string][] = [
 	['buttons', 'Buttons'], ['selection', 'Selection'], ['inputs', 'Inputs'], ['lists', 'Lists'], ['line-items', 'Line items'], ['disclosure', 'Disclosure'],
-	['locked-row', 'Locked row'], ['surfaces', 'Cards'], ['photo-cards', 'Photo cards'], ['images', 'Images'],
+	['locked-row', 'Locked row'], ['surfaces', 'Cards'], ['images', 'Images'],
 	['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['toast', 'Toast'], ['feedback', 'Feedback'], ['navigation', 'Navigation'], ['steps', 'Steps'],
 	['footer', 'Footer'], ['desktop', 'Desktop'], ['on-this-page', 'On this page'], ['command-palette', 'Command palette']
 ];

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// A list of rows and a grid of cards whose items are removed with their own button, leaving their place with Deshacer until
+	// A list of rows and a grid of rows in two columns, of the product, whose items are removed with their own button, leaving their place with Deshacer until
 	// another is removed or the place is closed, as when the person leaves the screen
 	import RemovedPlace from '../../../components/RemovedPlace/RemovedPlace.svelte';
 	// With undo=keep the product turns Deshacer down, as when the server refuses it, and the place stays
@@ -40,16 +40,16 @@
 			{/if}
 		{/each}
 	</div>
-	<div class="t-cardgrid" id="cards">
+	<div id="cards" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
 		{#each cards as name (name)}
 			{#if gap?.list === 'cards' && gap.name === name}
-				<RemovedPlace shape="card" undoLabel="Deshacer" undoName="Deshacer quitar {name}" removedLabel="Quitado" onundo={() => undo === 'back' && (gap = null)} onclose={close}>
-					<span class="t-card-ph"><span class="ph t-img"></span></span><h4>{name}</h4>
+				<RemovedPlace undoLabel="Deshacer" undoName="Deshacer quitar {name}" removedLabel="Quitado" onundo={() => undo === 'back' && (gap = null)} onclose={close}>
+					<span>{name}<small>Detalle breve</small></span>
 				</RemovedPlace>
 			{:else}
-				<div class="t-card t-card--photo t-card--sell" id="card-{slug(name)}" style="position:relative">
-					<span class="t-card-ph"><span class="ph t-img"></span></span><h4>{name}</h4>
-					<button type="button" style="position:absolute;top:8px;right:8px" id="rm-card-{slug(name)}" aria-label="Quitar {name}" onclick={() => remove('cards', name)}>×</button>
+				<div class="t-row" id="card-{slug(name)}">
+					<span>{name}<small>Detalle breve</small></span>
+					<button type="button" class="t-iconbtn t-iconbtn--plain" id="rm-card-{slug(name)}" aria-label="Quitar {name}" onclick={() => remove('cards', name)}>×</button>
 				</div>
 			{/if}
 		{/each}

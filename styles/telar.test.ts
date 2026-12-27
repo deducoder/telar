@@ -134,18 +134,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
-	it('lays selling cards in a grid of two equal columns 16 apart, with the name in the sans of the text', () => {
-		expect(css).toContain('.t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}');
+	it('sets the name of a photo card that a product writes in the sans of the text', () => {
 		expect(css).toContain('.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}');
-		expect(css).toContain('.t-card--sell{padding:8px}');
-		expect(css).toContain('.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}');
-		expect(css).toContain('.t-card--side>.t-card-ph{flex:none;width:136px}');
-		expect(css).toContain('.t-card--side-sm>.t-card-ph{width:88px}');
-		expect(css).toContain('.t-card-plate{position:absolute;left:16px;right:16px;bottom:16px;padding:8px;border-radius:calc(var(--radius-block) - 16px);background:var(--surface-alt)}');
 	});
 
-	it('slides a full-width row one card at a time and draws its position dots under it', () => {
-		expect(css).toContain('.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}');
+	it('draws the position dots of a row, the current one longer', () => {
 		expect(css).toContain('.t-dots>span[aria-current="true"]{background:var(--text);clip-path:inset(0 0 0 0 round 4px)}');
 		expect(css).toContain('.t-dots>span[aria-current="true"]~span{translate:12px 0}');
 		expect(css).toContain('@media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}');
@@ -172,19 +165,6 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
 		expect(css).toContain('.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}');
-	});
-
-	it('shows the price of a detail large in the text type with tabular figures', () => {
-		expect(css).toContain('.t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}');
-	});
-
-	it('strikes the former price beside the price of a detail, smaller and secondary, with its discount after it', () => {
-		expect(css).toContain('.t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}');
-	});
-
-	it('drops the discount of a detail price below when the row is narrow, never cutting a price', () => {
-		expect(css).toContain('.t-detail-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-variant-numeric:tabular-nums}');
-		expect(css).toContain('.t-detail-price>*{white-space:nowrap}');
 	});
 
 	it('dims a line item that ran out with its stepper', () => {
@@ -220,8 +200,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
 	});
 
-	it('draws the overview card with its name in sans and its figures sharing its width, each under its label and never narrower than what it says', () => {
-		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
+	it('draws the figures sharing the width of their place, each under its label and never narrower than what it says', () => {
 		expect(css).toContain('.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}');
 		expect(css).toContain('.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}');
 		expect(css).toContain('.t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');

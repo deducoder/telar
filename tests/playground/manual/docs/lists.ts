@@ -9,7 +9,6 @@ export const docs: Docs = {
 			title: "Row",
 			blocks: [
 				{ type: 'text', text: "Una cosa de una lista: imagen opcional, nombre, detalle y una acción o un chevron al final. Todo en la letra de interfaz." },
-				{ type: 'text', text: "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "row", piece: "Row" },
 				{ type: 'rules', items: [
 					"<b>Seguidas, en una pila.</b> Varias filas o tarjetas seguidas van en una pila (<code>t-stack</code>): una debajo de otra, a 8 entre ellas y al ancho de la columna. La pila no trae margen: el cuerpo de la pantalla o la sección la separa de los demás bloques como a cualquier otro.",
@@ -73,14 +72,13 @@ export const docs: Docs = {
 			title: "Fields and cards",
 			blocks: [
 				{ type: 'text', text: "Un campo ya es una caja. Se meten en otra solo para separarlos de lo demás, nunca para adornar." },
-				{ type: 'text', text: "<code>t-card--compact</code> se quita en la v0.16.0: usa <code>Card</code>, que tiene su página. Mientras tanto se ve igual." },
 				{ type: 'demo', id: "fields-and-cards-part", piece: "Card", caption: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
-				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta compacta, con el título dentro." },
+				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta, con el título dentro." },
 				{ type: 'rules', items: [
 					"<b>Cajas, solo para separar.</b> Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo solo lleva los que abre una opción de <code>Choice</code>, debajo de su fila.",
 					"<b>La hoja ya los separa.</b> Cuando una hoja o una pantalla es el formulario, sus campos van sueltos.",
 					"<b>Una parte, en su tarjeta.</b> Cuando una parte de una página pide escribir, sus campos van en una tarjeta con esa parte.",
-					"<b>Cada conjunto, su tarjeta.</b> Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo. La clase se quita en la v0.16.0: en su lugar va <code>Card</code>, con el título en su cabecera y los campos en su contenido.",
+					"<b>Cada conjunto, su tarjeta.</b> Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia <code>Card</code>, con el título en su cabecera y los campos en su contenido, también cuando hay uno solo.",
 					"<b>Un solo conjunto, suelto.</b> Cuando un conjunto de dos o más campos no puede repetirse y no hay nada de qué separarlo, sus campos van sueltos.",
 					"<b>De un campo, sueltos.</b> Cuando cada repetición tiene un solo campo, los campos van sueltos.",
 					"<b>El del switch, debajo.</b> Cuando un switch muestra un campo, el campo va suelto debajo del grupo del switch.",
@@ -172,14 +170,13 @@ export const docs: Docs = {
 			title: "Removed place",
 			components: ["RemovedPlace"],
 			blocks: [
-				{ type: 'text', text: "Lo que se quita de una lista o de una cuadrícula deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
-				{ type: 'text', text: "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual." },
-				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila o una tarjeta desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'text', text: "Lo que se quita de una lista deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
+				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
 				{ type: 'rules', items: [
-					"<b>Deshacer, no un aviso.</b> Lo que se quita de una lista o de una cuadrícula deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.",
+					"<b>Deshacer, no un aviso.</b> Lo que se quita de una lista deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.",
 					"<b>Solo lo último.</b> Hay un lugar a la vez en cada lista, el de lo último que se quitó: quitar otra cosa de la lista cierra el anterior, y lo demás se reacomoda llevando consigo el lugar nuevo.",
-					"<b>Misma forma, atenuada.</b> El lugar conserva la estructura de lo quitado, sea fila o tarjeta: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; todo lo quitado queda atenuado, también la foto, sin ocultar nada.",
-					"<b>Deshacer dice qué regresa.</b> Deshacer es una terciaria chica con su caja en el borde del contenido; en una tarjeta, centrada sobre la foto. El lector de pantalla oye «Deshacer quitar» con el nombre de lo quitado.",
+					"<b>Misma forma, atenuada.</b> El lugar conserva la estructura de lo quitado: solo cambian el relleno, que se va, y la línea, que se vuelve punteada; todo lo quitado queda atenuado, también la foto, sin ocultar nada.",
+					"<b>Deshacer dice qué regresa.</b> Deshacer es una terciaria chica con su caja en el borde del contenido. El lector de pantalla oye «Deshacer quitar» con el nombre de lo quitado.",
 					"<b>Deslizar ya confirma.</b> Lo que se quita deslizando ya confirma con su gesto, sin preguntar, y también deja su lugar con Deshacer; lo que cambia sin irse, como un interruptor, se regresa con su mismo control."
 				] },
 			]

@@ -15,17 +15,12 @@
 		<div id="hand"><article class="t-card"><h4>{WORD}</h4><p>{WORD}</p></article></div>
 		<div id="detail"><Card title="Taller" detail={WORD} {options} /></div>
 		<div id="help"><Card title="Taller" help={WORD} /></div>
-		<div id="summary"><Card title="Taller" summary={WORD}><p>Quedan 4 lugares.</p></Card></div>
-		<div id="total"><Card title="Taller" totalLabel={WORD} total="$180" /></div>
-		<div id="fixed-content"><Card title="Taller" fixed><p>{WORD}</p></Card></div>
-		<div id="fixed-help"><Card title="Taller" help={WORD} fixed /></div>
-		<div id="fixed-total"><Card title="Taller" totalLabel={WORD} total="$180" fixed /></div>
-		<div id="sell" style="width:170px"><article class="t-card t-card--sell"><h4>{WORD}</h4></article></div>
+		<div id="blocks"><Card title="Taller"><p>{WORD}</p><p>Quedan 4 lugares.</p></Card></div>
+		<div id="total"><Card title="Taller"><div class="t-total"><div><span>{WORD}</span></div><span>$180</span></div></Card></div>
 	{:else}
 		<div id="comp"><Card title="Taller de dibujo" detail="Sábados, 10:00" {options}><p>Quedan 4 lugares.</p></Card></div>
 		<div id="hand"><article class="t-card"><h4>Taller de dibujo</h4><p>Quedan 4 lugares.</p></article></div>
 		<div id="help"><Card title="Taller" help="Se paga al llegar" /></div>
-		<div id="total"><Card title="Taller" summary="2 sesiones" totalLabel="Total" total="$180" /></div>
-		<div id="sell" style="width:170px"><article class="t-card t-card--sell"><h4>Taller de dibujo para principiantes</h4></article></div>
+		<div id="total"><Card title="Taller"><p>2 sesiones</p><div class="t-total"><div><span>Total</span></div><span>$180</span></div></Card></div>
 	{/if}
 </div>

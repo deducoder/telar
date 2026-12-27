@@ -335,7 +335,7 @@ describe('the pieces of the playground, with every state named', () => {
 		const drawn = [
 			'Switch', 'CheckRadio', 'Checkbox', 'Choice', 'ChoiceRow', 'Button', 'CopyButton', 'IconButton', 'Pill', 'Field',
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Progress', 'Steps', 'Breadcrumbs', 'Pagination', 'Empty', 'Notice',
-			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'DetailPrice', 'PageDots',
+			'Card', 'CardAct', 'Row', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'PageDots',
 			'TextArea', 'Stepper', 'NumberPair', 'DatePicker', 'TimePicker', 'Autocomplete', 'RangeField', 'CodeInput', 'QrCode', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'LazyImage', 'TimeLeft', 'ScrollBack', 'TabBar', 'Tabs', 'LinkSelector', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'Sheet',

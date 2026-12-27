@@ -4,7 +4,7 @@ Las piezas que se usan solo con sus clases, y las reglas de `telar.css` que vale
 
 ## CSS-only pieces
 
-Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.
+Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` y el producto decide qué pasa al tocarlas. Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Position dots (`PageDots`). Las demás no tienen; de esas veintidós, aquí van sus clases.
 
 | Pieza | Clases |
 | --- | --- |
@@ -21,11 +21,9 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line` |
 | Meter | `t-meter`, `t-meters` |
-| Card | `t-card`, `t-card-body`, `t-card--open`, `t-card--anil`, `t-card--teja`, `t-card--encino`, `t-card--photo` |
+| Card | `t-card`, `t-card-body`, `t-card--open`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot`, `t-card-sub-sep` |
-| Overview card | `t-card--overview`, `t-figs` |
 | Figures | `t-figs`, `t-figs-change` |
-| Compact card | `t-card--compact` |
 | Row | `t-row` |
 | Row that opens its item | `t-row--open`, `t-row-open`, `t-row-cut` |
 | Locked row | `t-row--locked`, `t-lock` |
@@ -48,14 +46,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Legal text | `t-legal`, `t-legal-date` |
 | Page for reading | `t-read` |
 | Pill | `t-pill`, `t-pills--scroll`, `t-pills--follow` |
-| Row that sells | `t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`, `t-iconbtn--primary` |
-| Photo card that sells | `t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-price`, `t-card-desc` |
-| Price of a detail | `t-detail-price` |
-| Grid of selling cards | `t-cardgrid` |
-| Large photo card | `t-card--wide`, `t-card-plate` |
-| Featured photo card | `t-card--feature` |
-| Horizontal photo card | `t-card--side`, `t-card--side-sm`, `t-card-b` |
-| Full-width row and its dots | `t-cardrow--full`, `t-dots` |
+| Position dots | `t-dots` |
 
 El marcado de cada pieza (qué elemento lleva cada clase y qué atributos de accesibilidad) está en el manual y en las galerías de su playground (ver `tests/playground/README.md`): los ejemplos y las pantallas del manual y `tests/playground/pieces/`.
 
@@ -87,14 +78,6 @@ Una acción de un campo, o de un par de campos como un rango, va en la línea de
 
 La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la del playground: la marca con su versión a la izquierda (`t-topbar-brand`, con un `t-badge`), y a la derecha la búsqueda (`t-search`, un botón de 280 con su texto y, cuando el producto lo conecta, el atajo en un `kbd`) y botones de icono de 44 (`t-iconbtn`) para el tema y el repositorio. Mide 64 con 24 a los lados; `t-topbar--compact` mide 56 con 8 a los lados, la búsqueda pasa a un botón de icono y los botones van sin fondo (`t-iconbtn--plain`). El ancho en que se compacta (720 en el playground) lo decide quien la usa: no es un punto de corte del sistema. No es la cabecera de una app (esa es 06 Navigation y 09 Desktop).
 
-### Overview card
-
-La tarjeta de resumen (`t-card--overview`, 05 Surfaces, "Overview card") dice cómo va algo que la persona tiene funcionando: un `article.t-card.t-card--act.t-card--overview` con su cabeza (`t-card-head`: el nombre en `h4`, en sans 500 16/22, y debajo un `span` con el estado como `t-badge--plain` y un `span` con «· regla»; al final, los ajustes de la cosa como `t-iconbtn t-iconbtn--plain` de 40, el único botón de ícono de la tarjeta) y, 20 abajo, sus tres cifras en un `dl.t-figs`: un `div` por cifra con su etiqueta en `dt` (13/18, muted) arriba de la cifra en `dd` (500 24/32, cifras tabulares), separadas 16 y repartidas en columnas iguales mientras cada una cabe en la suya; un valor o un nombre más ancho agranda su columna, y la cifra que no cabe junto a las otras baja completa a la línea de abajo. Si está programada no lleva cifras: un `p.t-card-sum` (15/22) dice cuándo empieza. Los ajustes van en la tarjeta desde la primera, aunque haya una sola, para que nada cambie de lugar cuando llega la segunda; la cabecera de la página es para lo de la página.
-
-### Compact card
-
-La tarjeta compacta (`t-card t-card--compact`) agrupa un conjunto de campos que se repite: lleva su título dentro, en `t-card-head` y en la voz del texto (500 16/22, como una fila), y sus campos sueltos debajo, nunca dentro de un grupo. Cada conjunto va en su propia tarjeta, también cuando hay uno solo. `t-card--compact` se quita en v0.16.0: en su lugar va `Card`, con el título en su cabecera (`title`) y los campos en su contenido.
-
 ### Row that opens its item
 
 La fila que abre su elemento (`t-row t-row--open`, 05b Sheets, "Options live in the row") es una pieza CSS: un `div.t-row` con, primero, el botón del nombre (`button.t-row-open`, con el nombre y su `small`, que es también su nombre accesible) y, al final, el botón de opciones (`t-iconbtn t-iconbtn--plain`, que en un producto abre una `Sheet` con las acciones del elemento o es el disparador de un `Menu`). Todo el alto y el ancho de la fila es área de toque del botón del nombre (un `::after` lo estira sobre la fila), y solo lo interactivo de la fila (el botón de opciones y cualquier otro botón, enlace o campo) queda por encima: tocarlo hace lo suyo y nunca abre el elemento, mientras que tocar una miniatura, un precio o una insignia sí lo abre. Se ve al pasar el puntero, al presionar y con foco como una fila que lleva a otra pantalla (`a.t-row`), con el contorno de 1.5 dentro de la fila entera.
@@ -117,30 +100,6 @@ La fila de pastillas que se desliza (`t-pills--scroll`, 02 Selection, "Scrolling
 
 La fila que sigue al contenido (`t-pills--follow`, sobre `t-pills--scroll`) es la forma de «En esta página» para el teléfono: se queda pegada arriba de una página larga, con la superficie detrás para que nada se vea debajo, y lleva 8 arriba y abajo. Va en un `nav`, y sus pastillas son enlaces `a.t-pill` a cada sección; la de la sección a la vista lleva `is-on` y `aria-current="true"`. `OnThisPage` con `pills` la dibuja y la mantiene. El producto ajusta `top` si tiene una barra superior y da a cada sección un `scroll-margin-top` que sume lo que queda encima.
 
-### Row and photo card that sell
-
-La fila y la tarjeta con foto que venden (04 Lists y 05 Surfaces, v140) son piezas CSS: miniatura de 48 o `t-thumb-empty` si la lista tiene fotos y ese elemento no, nombre en una línea (con puntos suspensivos, la excepción de la regla de no cortar texto), insignias bajo el nombre, precio a la derecha antes de agregar (17/24, 500, cifras tabulares; el anterior tachado debajo con `s`) y agregar como `t-iconbtn t-iconbtn--primary` de 44. La tarjeta reserva dos renglones para el nombre, pone el precio a la izquierda y agregar a la derecha, y las insignias en `t-card-tag` sobre la foto a 8. No disponible: insignia `t-badge--muted`, `is-off` en el precio y un chevron en lugar de agregar. Agregar es la excepción con nombre a un solo destino por tarjeta: sin opciones obligatorias agrega uno con lo predeterminado y el producto lo confirma con un Toast; con opciones obligatorias abre la hoja del elemento, y tocar fuera de agregar la abre también. Qué elementos muestran agregar es del producto. Sobre la foto va una sola marca, y solo del tiempo que le queda (`Badge` programado con su hora de inicio, `TimeLeft` en curso, en aviso o terminado) o de su descuento (`Badge` de acento con su valor); con los dos, el tiempo. Lo que puede ser una sección (destacados, favoritos, temporada, nuevos) no se marca.
-
-### Price of a detail
-
-El precio del detalle de un elemento (`t-detail-price`) se lee grande: un `p.t-detail-price` con el precio en un `b`, en la letra del texto a 24 y con números tabulares. Sin descuento va solo. Con descuento, a su lado va el precio anterior en un `s`, tachado, a 15 y en el color secundario, y al final la etiqueta del descuento (`Badge` de acento), los tres centrados en una fila a 8. Si no caben, la etiqueta baja a la línea siguiente, a 4, y ningún precio se corta.
-
-### Grid of selling cards
-
-La rejilla de tarjetas que venden (`t-cardgrid`, 05d Photo cards) pone las tarjetas de cuadrícula en dos columnas iguales que pueden encoger, con 16 entre ellas en los dos sentidos, también a 320; con un número impar, la última queda sola en su columna, del ancho de una. Las tarjetas de una fila miden lo mismo: la descripción va bajo el nombre y lo que sobra queda sobre el precio. Toda tarjeta que vende tiene 8 de margen interno, la foto concéntrica (radio 20) y el texto a 20 del borde, con el nombre en la letra del texto (500 16/24) hasta en dos renglones. Una tarjeta cuyo nombre es un enlace (`h4 > a`) se presiona completa: tocarla en cualquier parte, menos en su botón, lleva a su elemento, y toda la tarjeta muestra su presionado, también desde la foto (`a.t-card-ph`), que lleva al mismo elemento. Como una fila, no selecciona su texto al mantenerla.
-
-### Large photo card
-
-La descripción de la tarjeta con foto y acción (`p.t-card-desc`, 14/20 en el color tenue) se corta en un renglón; en la rejilla y en la fila de destacados, en dos. La tarjeta grande (`t-card t-card--photo t-card--sell t-card--wide`, 05d Photo cards) es para un elemento que vale por sí solo y va arriba, una por pantalla: ocupa toda la columna con foto 1:1, y su texto va en una placa de la superficie dentro de la foto (`t-card-plate`, a 16 de los bordes, con 8 dentro): el nombre hasta en dos renglones, una descripción hasta en dos que termina antes de la columna del botón, y el pie con el dato y el botón de icono de su acción, como en la cuadrícula. Con dos o más elementos que destacar, el producto usa la fila de destacados en lugar de la tarjeta ancha. El encabezado de la sección que lleva la tarjeta ancha puede decir hasta cuándo vale: un `span` en `t-sechead`, a la derecha del título, en 13/18 y el color tenue, con el texto que da el producto ("Hasta las 17:00").
-
-### Featured photo card
-
-La tarjeta de destacados (`t-card t-card--photo t-card--sell t-card--feature`, 05d Photo cards, "Featured row") mide una vez y media la de la rejilla y no se encoge: foto 1:1, nombre hasta en dos renglones y descripción hasta en dos (con puntos suspensivos si no caben) y el pie de la cuadrícula, el dato y el botón de icono primario de 44 de su acción. Va dentro de la fila de destacados, donde asoma la siguiente.
-
-### Horizontal photo card
-
-Las tarjetas horizontales que venden ponen la foto a la izquierda y el texto en `t-card-b` a su derecha: el nombre, la descripción y el pie con el dato y el botón de icono. La horizontal chica (`t-card t-card--photo t-card--sell t-card--side t-card--side-sm`) es la de cuadrícula en una lista: foto 1:1 de 88 y 104 de alto, con el nombre y la descripción en un renglón cada uno y el pie alineados con la foto. La horizontal destacada (`t-card t-card--photo t-card--sell t-card--side`) lleva foto 1:1 de 136 y mide 152: el nombre hasta en dos renglones y la descripción en uno. En las dos, el texto termina antes de la columna del botón. Varias destacadas van a todo el ancho en `CardRow` con `full`, de una en una, con `PageDots` debajo.
-
 ### Detail sheet
 
 Una hoja de detalle (`t-sheet--detail`, 09b Detail sheet) enmarca su contenido con el mismo aire arriba y abajo: 24 bajo la cabeza, 16 entre bloques y 24 antes de sus decisiones; nunca más aire abajo que arriba. Su estado va en la cabeza, bajo el título: la línea de detalle es un `span.t-sheet-sub` con tres partes: el estado como `t-badge--plain` (símbolo y nombre en su tono, sin relleno), un `span.t-sheet-sub-sep` vacío y un `span` con el resto del detalle, sin el «·», centrada con el título. El punto lo dibuja Telar. Si la línea no cabe, el estado queda solo en la suya y el resto baja completo, sin punto; el resto se parte solo si tampoco cabe solo, y para que ahí ninguna línea empiece con un «·» propio del resto, escribe `&nbsp;` antes de él. El `span.t-sheet-sub-sep` va justo después del estado. Nunca el estado suelto arriba del contenido ni encima de las decisiones.
@@ -148,12 +107,6 @@ Una hoja de detalle (`t-sheet--detail`, 09b Detail sheet) enmarca su contenido c
 ### Dialog without JavaScript
 
 Una confirmación que tiene que abrir sin JavaScript es un popover con la caja del diálogo: un `div` con `popover`, `class="t-dialog"` y `role="alertdialog"`, abierto por un botón con `popovertarget` y con sus respuestas en `t-decide` (Cancelar como secundaria, con `popovertargetaction="hide"`). Mide y se coloca como el diálogo, sobre el velo (`::backdrop`), y Escape o tocar fuera lo cierran. Con JavaScript, el producto usa `Dialog`.
-
-### Removed in v0.16.0
-
-Se quitan en v0.16.0 los estilos de venta: la fila que vende (`t-row--sell`, `t-row-b`, `t-row-n`, `t-row-tags`, `t-row-price`, `t-thumb-empty`), la tarjeta que vende y sus tamaños grande y horizontales (`t-card--sell`, `t-card-ph`, `t-card-tag`, `t-card-foot-sell`, `t-card-desc`, `t-card-price`, `t-card--wide`, `t-card-plate`, `t-card--side`, `t-card--side-sm`, `t-card-b`), su rejilla (`t-cardgrid`) y el precio del detalle (`t-detail-price`). Mientras tanto se ven igual; nada los reemplaza, así que copia sus reglas a tu código antes de subir.
-
-También se quitan en v0.16.0 los tintes de marca de la tarjeta (`t-card--anil`, `t-card--teja`, `t-card--encino`; los tokens `--tint-*` se quedan), sin reemplazo, y la tarjeta compacta (`t-card--compact`): usa `Card`, con el título en su cabecera y los campos en su contenido. Mientras tanto se ven igual.
 
 ## Held links
 

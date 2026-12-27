@@ -82,7 +82,7 @@ for (const theme of behaviorThemes) {
 					comp: [[card, 122], [head, 24], [head, 18], [inner, 24]],
 					hand: [[card, 104], [inner, 24], [inner, 24]],
 					help: [[card, 102], [inner, 24], [inner, 18]],
-					total: [[card, 252], [inner, 24], [inner, 22], [22]]
+					total: [[card, 142], [inner, 24], [inner, 24], [22]]
 				});
 			} finally {
 				await page.close();
@@ -111,8 +111,7 @@ for (const theme of behaviorThemes) {
 	describe(`a word wider than its card (${theme})`, () => {
 		const cases = [
 			{ where: 'the title and the content', ids: ['comp', 'hand'], parts: 'h4, .t-card-head span, p' },
-			{ where: 'the content, the help and the total of a fixed card', ids: ['fixed-content', 'fixed-help', 'fixed-total'], parts: 'p, .t-help, .t-total > div > span' },
-			{ where: 'the detail, the help, the summary and the total', ids: ['detail', 'help', 'summary', 'total'], parts: '.t-card-head span, .t-help, .t-card-sum, .t-total > div > span' }
+			{ where: 'the detail, the help, each block of the content and the total', ids: ['detail', 'help', 'blocks', 'total'], parts: '.t-card-head span, .t-help, p, .t-total > div > span' }
 		];
 		for (const { where, ids, parts } of cases) {
 			it.each([390, 320])(`breaks in ${where} at %i, so the screen does not widen`, async (width) => {
@@ -132,21 +131,5 @@ for (const theme of behaviorThemes) {
 				}
 			});
 		}
-	});
-}
-
-for (const theme of behaviorThemes) {
-	describe(`the name of a card that sells (${theme})`, () => {
-		it.each([390, 320])('stays in its two lines and inside its card at %i, with a long word or a name that fit', async (width) => {
-			for (const props of [{}, { long: '1' }] as Record<string, string>[]) {
-				const page = await openFixture('CardWrapFixture', { theme, width, height: 900, props });
-				try {
-					const name = await page.raw.locator('#sell h4').evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight, past: el.scrollWidth - el.clientWidth }));
-					expect(name, JSON.stringify(props)).toEqual({ width: 130, height: 48, past: 0 });
-				} finally {
-					await page.close();
-				}
-			}
-		});
 	});
 }

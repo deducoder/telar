@@ -33,6 +33,118 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: una lista de acciones que era una hoja en el teléfono y un menú desde 1024, deprecada desde v0.15.0. En una prueba se usaba con la ayuda `actionSheet` de `@deducoder/telar/testing`.
   - Después: ya no existe, ni la pieza ni su ayuda `actionSheet`. Tú eliges cuál montas: una `Sheet` con tus botones o un `Menu`.
   - Revisa: cambia cada import de `ActionSheet`; `telar-check` los encuentra. En la `Sheet` pon las acciones como filas, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`. En tus pruebas cambia `actionSheet` por `sheet` o `menu`; `telar-check` no busca esa ayuda, pero una prueba que la importa falla al empezar.
+- `Card.end`: se quitó.
+  - Antes: lo que iba al final de la cabecera, deprecado desde v0.15.0.
+  - Después: usa `options`, que se dibuja en el mismo lugar, o `status` si llevaba una insignia de estado.
+  - Revisa: cambia cada `end`; `telar-check` los encuentra. Con `status` el estado va plano (`<Badge plain …>`), en la línea de detalle, y el título toma todo el ancho.
+- `Card.fixed`: se quitó.
+  - Antes: la tarjeta medía 252 de alto y cortaba lo que no cabía; sin decirlo, también la medía una con `summary`, `total` o `totalLabel` y sin contenido. Deprecado desde v0.15.0.
+  - Después: la tarjeta mide lo que su contenido; nada lo reemplaza.
+  - Revisa: quita cada `fixed`; `telar-check` los encuentra. Si quieres tarjetas del mismo alto, ponlo en tu código. `current` se queda y un lector de pantalla lo dice, pero ya no dibuja el contorno de acento, que solo salía con el alto fijo.
+- `Card.summary`: se quitó.
+  - Antes: una línea con lo que hay en la tarjeta, cortada con «…», deprecada desde v0.15.0.
+  - Después: escríbela en el contenido (`children`), dentro de `Card`.
+  - Revisa: cambia cada `summary` por tu propio texto; `telar-check` los encuentra. En el contenido el texto ya no se corta: usa todos los renglones que necesite.
+- `Card.time`: se quitó.
+  - Antes: el nombre de antes de `detail`, deprecado desde v0.15.0.
+  - Después: usa `detail`, que se ve igual.
+  - Revisa: cambia cada `time`; `telar-check` los encuentra.
+- `Card.total`: se quitó.
+  - Antes: una cifra con su nombre al final del contenido, deprecada desde v0.15.0.
+  - Después: escríbela en el contenido (`children`), dentro de `Card`.
+  - Revisa: cambia cada `total`; `telar-check` los encuentra. Para el mismo dibujo usa `<div class="t-total"><div><span>Total</span></div><span>$145</span></div>`.
+- `Card.totalHelp`: se quitó.
+  - Antes: la ayuda bajo el nombre del total, deprecada desde v0.15.0.
+  - Después: escríbela en el contenido (`children`), junto con el total.
+  - Revisa: cambia cada `totalHelp`; `telar-check` los encuentra. En `t-total` es un `small` después del nombre.
+- `Card.totalLabel`: se quitó.
+  - Antes: el nombre del total, deprecado desde v0.15.0.
+  - Después: escríbelo en el contenido (`children`), junto con el total.
+  - Revisa: cambia cada `totalLabel`; `telar-check` los encuentra. En `t-total` es el primer `span`.
+- `t-card--anil`: se quitó.
+  - Antes: una tarjeta con fondo del tinte añil.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--anil` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código; el token `--tint-anil` se queda.
+- `t-card--teja`: se quitó.
+  - Antes: una tarjeta con fondo del tinte teja.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--teja` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código; el token `--tint-teja` se queda.
+- `t-card--encino`: se quitó.
+  - Antes: una tarjeta con fondo del tinte encino.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--encino` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código; el token `--tint-encino` se queda.
+- `t-card--compact`: se quitó.
+  - Antes: una tarjeta con campos que se repiten y su título dentro.
+  - Después: la clase no existe; usa `Card`, con el título en `title` y los campos en su contenido.
+  - Revisa: cambia `t-card--compact` en tu marcado, tu CSS y tus pruebas; `telar-check` la encuentra. A mano basta `t-card`, con el mismo margen interior.
+- `t-card--fixed`: se quitó.
+  - Antes: la tarjeta de 252 de alto, con el contorno de acento de la abierta (`aria-current`).
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--fixed` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-clip`: se quitó.
+  - Antes: la parte de la tarjeta de alto fijo que cortaba lo que no cabía.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-clip` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--overview`: se quitó junto con `OverviewCard`.
+  - Antes: la tarjeta de resumen.
+  - Después: la clase no existe; usa `Card` y `Figures`.
+  - Revisa: quita `t-card--overview` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-card--sell`: se quitó.
+  - Antes: la tarjeta con foto de algo que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--sell` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--wide`: se quitó.
+  - Antes: la tarjeta con foto a todo el ancho.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--wide` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--side`: se quitó.
+  - Antes: la tarjeta con la foto a un lado.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--side` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--side-sm`: se quitó.
+  - Antes: la tarjeta chica con la foto a un lado.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--side-sm` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--feature`: se quitó junto con `CardRow`.
+  - Antes: la tarjeta destacada de una fila que se desliza.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--feature` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-ph`: se quitó.
+  - Antes: el lugar de la foto de una tarjeta.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-ph` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-tag`: se quitó.
+  - Antes: la marca sobre la foto de una tarjeta.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-tag` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-b`: se quitó.
+  - Antes: el texto junto a la foto de una tarjeta.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-b` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-plate`: se quitó.
+  - Antes: la placa con el texto sobre la foto de una tarjeta a todo el ancho.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-plate` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-desc`: se quitó.
+  - Antes: la descripción de una tarjeta con foto.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-desc` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-price`: se quitó.
+  - Antes: el precio de una tarjeta con foto.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-price` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-foot-sell`: se quitó.
+  - Antes: el pie de una tarjeta con foto, con su precio y su botón.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-foot-sell` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-cardgrid`: se quitó.
+  - Antes: la cuadrícula de tarjetas con foto, de dos columnas en un teléfono.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardgrid` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `CardRow`: se quitó.
+  - Antes: una fila de tarjetas que se desliza de lado, con sus puntos, deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza. `PageDots` se queda.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si la usas, copia la fila de la v0.15.0 a tu código con las reglas de `t-cardrow`, y pon debajo `PageDots` si llevaba puntos.
 - `CodeDisplay`: se quitó.
   - Antes: un código con su QR, su texto grande y su botón de copiar, y con `title` una tarjeta de recompensa; deprecado desde v0.15.0.
   - Después: ya no existe; usa `QrCode` para el QR y `CopyButton` para copiar, con el código escrito en tu marcado. Nada reemplaza la tarjeta de recompensa.
@@ -117,6 +229,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `kind="rows"` dibujaba cada opción en un renglón con su `trailing` a la derecha o, si no se podía elegir, su `reason`; deprecado desde v0.15.0.
   - Después: usa `Choice`. Los otros `kind` se quedan.
   - Revisa: cambia cada `kind="rows"`; `telar-check` los encuentra. Lo que decían `trailing` y `reason` va en `detail`, la segunda línea de la opción en `Choice`.
+- `OverviewCard`: se quitó.
+  - Antes: el resumen de algo con sus cifras y sus ajustes, deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Card` con `Figures` en su contenido.
+  - Revisa: cambia cada import; `telar-check` los encuentra. `rule` es el `detail` de `Card`, el estado va en `status`, las cifras en `Figures`, y el botón de ajustes es tuyo y va en `options`.
 - `PasswordField`: se quitó.
   - Antes: el campo de una contraseña, dentro de un `t-field` tuyo; deprecado desde v0.15.0.
   - Después: ya no existe; usa `Field` con `type="password"` y su nombre en `label`.
@@ -153,6 +269,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: dos cajas de texto libre; deprecado desde v0.15.0.
   - Después: usa el dato que pides: `quantity`, `number`, `money`, `percent`, `date` o `time`.
   - Revisa: cambia cada `type="text"`; `telar-check` los encuentra.
+- `RemovedPlace.shape`: ya no acepta `card`.
+  - Antes: `'row'`, `'card'` o `'line'`.
+  - Después: `'row'` o `'line'`.
+  - Revisa: si guardas `shape` en una variable tuya, que su tipo no incluya `card`.
+- `RemovedPlace.shape.card`: se quitó.
+  - Antes: el lugar que dejaba una tarjeta con foto de una cuadrícula, deprecado desde v0.15.0.
+  - Después: nada lo reemplaza: `RemovedPlace` queda para una fila (`row`) o una línea de un pedido (`line`).
+  - Revisa: cambia cada `shape="card"`; `telar-check` los encuentra, menos los que llegan de una variable. Si lo usas, copia el lugar de la v0.15.0 a tu código.
+- `t-removed-over`: se quitó.
+  - Antes: Deshacer centrado sobre la foto de una tarjeta quitada.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-removed-over` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
 - `Scanner`: se quitó.
   - Antes: una pantalla completa que leía un QR con la cámara; deprecada desde v0.15.0.
   - Después: ya no existe y nada la reemplaza. Telar ya no instala `jsqr`.
@@ -193,10 +321,46 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la superficie de la hoja de acciones.
   - Después: la clase no existe; usa `Sheet`.
   - Revisa: quita `t-actsheet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-cardrow`: se quitó junto con `CardRow`.
+  - Antes: la fila de tarjetas que se desliza.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardrow` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-cardrow--full`: se quitó junto con `CardRow`.
+  - Antes: la fila con una tarjeta a la vez, a todo el ancho.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardrow--full` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-cardrow--small`: se quitó junto con `CardRow`.
+  - Antes: la fila de tarjetas chicas.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardrow--small` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-detail-price`: se quitó.
+  - Antes: el precio del detalle de algo que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-detail-price` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
 - `t-pubhead`: se quitó junto con `PubHead`.
   - Antes: los dos lados de la cabecera de una página pública.
   - Después: la clase no existe; nada la reemplaza.
   - Revisa: quita `t-pubhead` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia su regla de la v0.15.0 a tu código.
+- `t-row--sell`: se quitó.
+  - Antes: la fila de algo que se vende, con su foto y su precio.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row--sell` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-b`: se quitó.
+  - Antes: el texto de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-b` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-n`: se quitó.
+  - Antes: el nombre de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-n` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-tags`: se quitó.
+  - Antes: las etiquetas de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-tags` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-price`: se quitó.
+  - Antes: el precio de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-price` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
 - `t-scanner`: se quitó junto con `Scanner`.
   - Antes: la pantalla de la cámara.
   - Después: la clase no existe; nada la reemplaza.
@@ -233,6 +397,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las cinco columnas de sellos.
   - Después: la clase no existe; nada la reemplaza.
   - Revisa: quita `t-stamps` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-thumb-empty`: se quitó.
+  - Antes: el lugar de la foto que falta en una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-thumb-empty` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
 - `t-tracker`: se quitó junto con `Tracker`.
   - Antes: la pastilla del proceso.
   - Después: la clase no existe; usa `Steps`.

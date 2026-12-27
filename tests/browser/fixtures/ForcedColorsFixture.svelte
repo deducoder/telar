@@ -52,8 +52,6 @@
 	<a class="t-link" id="link" href="#uno" onclick={(event) => event.preventDefault()}>Ver todo</a>
 
 	<div class="t-card" id="card" style="width:280px"><p>Uno</p></div>
-	<div class="t-card t-card--fixed" id="card-fixed" style="width:280px;height:80px"></div>
-	<div class="t-card t-card--fixed" id="card-current" style="width:280px;height:80px" aria-current="true"></div>
 	<div class="t-row" id="row" style="width:280px"><span>Uno</span></div>
 	<a class="t-row" id="row-link" href="#dos" style="width:280px" onclick={(event) => event.preventDefault()}><span>Uno</span></a>
 	<div class="t-group" id="group" style="width:280px"><div class="t-line"><span>Uno</span></div><div class="t-line" id="line"><span>Dos</span></div>
@@ -114,8 +112,6 @@
 	<span class="t-tipwrap" style="margin:40px 0 0 80px"><button type="button" class="t-btn">Uno</button><span class="t-tip is-on" id="tip">Dos</span></span>
 	<footer class="t-foot" id="foot" style="width:280px">Uno</footer>
 	<div style="position:relative;width:80px;height:40px"><span class="t-tabbar-badge" id="tabbar-badge">3</span></div>
-	<span class="t-thumb-empty" id="thumb-empty"></span>
-	<div style="position:relative;width:280px;height:120px"><div class="t-card-plate" id="card-plate">Uno</div></div>
 	<nav class="t-sidenav is-collapsed" id="sidenav-collapsed"><span class="t-sidenav-group" id="nav-group">Uno</span></nav>
 	<div class="t-week-head" style="width:280px"><span aria-current="date"><b id="week-today">4</b></span></div>
 	<div style="display:flex;gap:8px;width:280px;height:120px"><div class="t-week-day" id="week-day" style="flex:1"><div class="t-week-ev" id="week-ev" style="top:8px"><b>Uno</b></div><div class="t-week-now" id="week-now" style="top:80px"></div></div><div class="t-week-day is-off" id="week-day-off" style="flex:1"></div></div>

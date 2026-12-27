@@ -24,6 +24,19 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('ends with a text of the product, 13/18 in the secondary color, in line with the edge of the content', async () => {
+			const page = await open();
+			try {
+				const [title, text, plain] = [await page.rect('#said > h3'), await page.rect('#said > span'), await page.rect('#plain')];
+				expect(title.right).toBeLessThanOrEqual(text.left);
+				expect(Math.round(text.right)).toBe(Math.round(plain.right));
+				const muted = await page.evaluate<string>(`(() => { const probe = document.querySelector('.telar').appendChild(document.createElement('i')); probe.style.color = 'var(--text-muted)'; const { color } = getComputedStyle(probe); probe.remove(); return color; })()`);
+				expect(await page.style('#said > span', ['fontSize', 'lineHeight', 'color'])).toEqual({ fontSize: '13px', lineHeight: '18px', color: muted });
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('titles a page at the size it had', async () => {
 			const page = await open();
 			try {

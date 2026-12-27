@@ -65,7 +65,7 @@
 			<li><b>Secundaria.</b> Una, como máximo, y solo junto a la primaria: la otra respuesta de la misma decisión. Forman el par.</li>
 			<li><b>Terciaria.</b> Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.</li>
 			<li><b>De ícono, en la cabecera.</b> Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.</li>
-			<li><b>De ícono, en una tarjeta.</b> Una: los ajustes de la cosa misma (tarjeta de resumen).</li>
+			<li><b>De ícono, en una tarjeta.</b> Una: los ajustes de la cosa misma.</li>
 			<li><b>En una hoja con decisiones.</b> Por ejemplo, una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.</li>
 			<li><b>Juntos, iguales.</b> Botones juntos siempre miden lo mismo.</li>
 		</ul>
@@ -98,14 +98,6 @@
 			<li><b>Un orden declarado.</b> Cada lista dice su orden: tiempo, alfabético o el que eligió quien la administra. Nunca como salga.</li>
 			<li><b>Las pestañas.</b> La tab bar lleva a los 3 a 5 lugares que se visitan cada semana (06 Navigation).</li>
 			<li><b>Lo que configura un lugar.</b> Lo que configura un lugar cuelga de él. Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.</li>
-		</ul>
-	</section>
-
-	<section data-section="cards">
-		<h2>Photo cards in a screen</h2>
-		<ul class="rules">
-			<li><b>De mayor a menor.</b> Una pantalla que empuja elementos va en este orden: grande, destacadas y base. Cada nivel es opcional.</li>
-			<li><b>Una sola forma por sección.</b> Una sección usa una sola forma y un solo tamaño.</li>
 		</ul>
 	</section>
 

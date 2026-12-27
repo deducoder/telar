@@ -27,7 +27,7 @@ describe('the height of a button', () => {
 	});
 
 	// Inside a card the foot sizes its buttons by itself; anywhere else the product writes t-btn--small
-	const small = ['#small', '#flush-small', '#small-icon', '#card-no', '#card-yes', '#sell'];
+	const small = ['#small', '#flush-small', '#small-icon', '#card-no', '#card-yes'];
 
 	it('is 40 with 16 at each side and letters of 15 inside a card or a section', async () => {
 		const page = await openFixture('ButtonSizeFixture', { ...phone, props: { part: 'buttons' } });
@@ -36,7 +36,7 @@ describe('the height of a button', () => {
 				expect((await page.rect(id)).height, id).toBe(40);
 				expect((await page.style(id, ['fontSize'])).fontSize, id).toBe('15px');
 			}
-			for (const id of ['#small', '#card-no', '#card-yes', '#sell']) expect(await page.style(id, ['paddingLeft', 'paddingRight']), id).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
+			for (const id of ['#small', '#card-no', '#card-yes']) expect(await page.style(id, ['paddingLeft', 'paddingRight']), id).toEqual({ paddingLeft: '16px', paddingRight: '16px' });
 			const icon = await page.rect('#ico');
 			expect([icon.width, icon.height]).toEqual([20, 20]);
 		} finally {
@@ -57,23 +57,6 @@ describe('the height of a button', () => {
 				);
 				expect(hit, id).toEqual([true, true]);
 			}
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('the foot of a fixed card', () => {
-	it('holds buttons of 40, touched in 44, and is as tall with the help that stands in their place', async () => {
-		const page = await openFixture('ButtonSizeFixture', { ...phone, props: { part: 'fixed' } });
-		try {
-			for (const id of ['#fixed-no', '#fixed-yes']) {
-				const box = await page.rect(id);
-				expect(box.height, id).toBe(40);
-				const hit = await page.raw.evaluate(([x, above, below]) => [above, below].map((y) => document.elementFromPoint(x, y)?.id), [box.left + box.width / 2, box.top - 1.5, box.bottom + 1.5] as const);
-				expect(hit, id).toEqual([id.slice(1), id.slice(1)]);
-			}
-			expect([(await page.rect('#fixed-foot')).height, (await page.rect('#help-foot')).height]).toEqual([40, 40]);
 		} finally {
 			await page.close();
 		}

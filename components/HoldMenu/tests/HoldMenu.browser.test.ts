@@ -45,7 +45,7 @@ describe('a link that leaves the app held with a finger', () => {
 	it('opens the menu of Telar next to a row, a card, a button and a text link, with the piece pressed', async () => {
 		for (const [piece, pressedOn] of [
 			['#row-out', '#row-out'],
-			['#card-out h4 a', '#card-out'],
+			['#card-out', '#card-out'],
 			['#button-out', '#button-out'],
 			['#text-out', '#text-out']
 		]) {

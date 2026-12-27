@@ -26,9 +26,7 @@ const read = () => {
 	const dots = document.getElementById('dots')!;
 	const spans = [...dots.children];
 	return {
-		row: { width: rect(row).width - parseFloat(getComputedStyle(row).paddingLeft) - parseFloat(getComputedStyle(row).paddingRight), bottom: rect(row).bottom, center: (rect(row).left + rect(row).right) / 2 },
-		cards: [...row.children].map((card) => rect(card).width),
-		snap: getComputedStyle(row).scrollSnapStop,
+		row: { bottom: rect(row).bottom, center: (rect(row).left + rect(row).right) / 2 },
 		dots: { top: rect(dots).top, center: (seen(spans[0]).left + seen(spans.at(-1)!).right) / 2, gaps: spans.slice(1).map((span, at) => seen(span).left - seen(spans[at]).right) },
 		spans: spans.map((span) => ({ width: seen(span).width, height: seen(span).height, color: getComputedStyle(span).backgroundColor, transition: getComputedStyle(span).transitionDuration })),
 		text: resolve('var(--text)'),
@@ -37,18 +35,7 @@ const read = () => {
 };
 
 for (const theme of behaviorThemes) {
-	describe(`a full-width row with its position dots (${theme})`, () => {
-		it('slides one card at a time, each as wide as the row, and stops at every card', async () => {
-			const page = await openFixture('DotsStyleFixture', { ...phone, theme });
-			try {
-				const { row, cards, snap } = await page.raw.evaluate(read);
-				for (const width of cards) expect(Math.round(width)).toBe(Math.round(row.width));
-				expect(snap).toBe('always');
-			} finally {
-				await page.close();
-			}
-		});
-
+	describe(`the position dots under a row of the product (${theme})`, () => {
 		it('puts one dot per card centered 12 under the row: the current one 20 long in the color of the text, the others 8 in its veil', async () => {
 			const page = await openFixture('DotsStyleFixture', { ...phone, theme });
 			try {

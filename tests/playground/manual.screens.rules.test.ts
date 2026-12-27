@@ -48,7 +48,7 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Secundaria.', 'Una, como máximo, y solo junto a la primaria: la otra respuesta de la misma decisión. Forman el par.'],
 			['Terciaria.', 'Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.'],
 			['De ícono, en la cabecera.', 'Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.'],
-			['De ícono, en una tarjeta.', 'Una: los ajustes de la cosa misma (tarjeta de resumen).'],
+			['De ícono, en una tarjeta.', 'Una: los ajustes de la cosa misma.'],
 			['En una hoja con decisiones.', 'Por ejemplo, una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.'],
 			['Juntos, iguales.', 'Botones juntos siempre miden lo mismo.']
 		],
@@ -69,10 +69,6 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Un orden declarado.', 'Cada lista dice su orden: tiempo, alfabético o el que eligió quien la administra. Nunca como salga.'],
 			['Las pestañas.', 'La tab bar lleva a los 3 a 5 lugares que se visitan cada semana (06 Navigation).'],
 			['Lo que configura un lugar.', 'Lo que configura un lugar cuelga de él. Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.']
-		],
-		cards: [
-			['De mayor a menor.', 'Una pantalla que empuja elementos va en este orden: grande, destacadas y base. Cada nivel es opcional.'],
-			['Una sola forma por sección.', 'Una sección usa una sola forma y un solo tamaño.']
 		],
 		empty: [
 			['Centrado en lo libre.', 'En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.'],

@@ -77,24 +77,15 @@ Si lo cierra otra cosa que se quita de la lista, esa se vuelve lugar al momento 
 | `onundo` | `() => void` | al tocar Deshacer: el producto pone otra vez lo quitado |
 | `onclose` | `() => void` | cuando se acaba su tiempo: el producto quita el lugar |
 
-## Deprecated
-
-El lugar de una tarjeta de cuadrícula (`t-card--sell`), que se va junto con `t-removed-over`. Conserva la estructura de la tarjeta, también con su foto; Deshacer va centrado sobre la foto y entra igual, deslizándose 8 desde la derecha. Mientras tanto se ve igual y avisa una vez en desarrollo.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `shape="card"` | Nada lo reemplaza: el lugar de una tarjeta con foto es de tu código | v0.16.0 |
-
 ## Internal pieces
 
 - `Layer`: si lo último fue el teclado, para llevar el foco a Deshacer cuando se fue con lo quitado
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/deprecated`: avisa una vez, solo en desarrollo, que `shape="card"` se quita
 - `shared/motion`: lee la duración y la curva del deslizamiento de sus tokens
 
 ## Tests
 
 | File | Description |
 |---|---|
-| `tests/RemovedPlace.svelte.test.ts` | la fila, la tarjeta y la línea de un pedido con lo quitado fuera de alcance, el aviso de que la tarjeta se quita, el estado que anuncia, Deshacer como terciaria chica que llama a `onundo`, el estado que se dice un cuadro después de aparecer, y el reloj de 8 s que llama a `onclose`, también en una pantalla táctil que conserva el hover del toque, y se detiene mientras hay un dedo o el foco en la lista o la página está oculta (jsdom) |
-| `tests/RemovedPlace.browser.test.ts` | el mismo tamaño que la fila o la tarjeta sin mover nada, cómo se vuelve lugar (sin hundirse, y Deshacer entra 8 desde la derecha) y cómo regresa (solo se enciende y Deshacer se va por donde llegó), Deshacer que regresa lo quitado a su lugar sin deslizar nada, el lugar de otro quitado que nace donde estaba su fila y sube con las demás con su Deshacer quieto sobre él, el cierre que desliza lo que sigue solo con `transform`, también de una columna a otra, y sube lo que está después de la lista la misma distancia sin mover lo fijo a la pantalla, que cada cosa siga desde donde se ve si la lista aún se movía o se desplaza por dentro, que un Deshacer rechazado cierre como cualquier lugar, el foco que pasa a Deshacer al quitar con el teclado, el estado que oye el lector de pantalla, y solo fundidos con menos movimiento; en las líneas de un pedido, el lugar de una línea quitada deslizando del alto de la línea con cada texto en sus renglones, que no se hunde ni pierde relleno y donde lo quitado entra atenuado y Deshacer con `--ease-out`, el de una línea quitada sin deslizar que pierde su relleno como una fila, sin hundirse, la línea que regresa con Deshacer encendiendo su tarjeta, el cierre que sube las líneas de abajo solo con `transform`, y solo fundidos con menos movimiento |
+| `tests/RemovedPlace.svelte.test.ts` | la fila y la línea de un pedido con lo quitado fuera de alcance, el estado que anuncia, Deshacer como terciaria chica que llama a `onundo`, el estado que se dice un cuadro después de aparecer, y el reloj de 8 s que llama a `onclose`, también en una pantalla táctil que conserva el hover del toque, y se detiene mientras hay un dedo o el foco en la lista o la página está oculta (jsdom) |
+| `tests/RemovedPlace.browser.test.ts` | el mismo tamaño que la fila sin mover nada, cómo se vuelve lugar (sin hundirse, y Deshacer entra 8 desde la derecha) y cómo regresa (solo se enciende y Deshacer se va por donde llegó), Deshacer que regresa lo quitado a su lugar sin deslizar nada, el lugar de otro quitado que nace donde estaba su fila y sube con las demás con su Deshacer quieto sobre él, el cierre que desliza lo que sigue solo con `transform`, también de una columna a otra, y sube lo que está después de la lista la misma distancia sin mover lo fijo a la pantalla, que cada cosa siga desde donde se ve si la lista aún se movía o se desplaza por dentro, que un Deshacer rechazado cierre como cualquier lugar, el foco que pasa a Deshacer al quitar con el teclado, el estado que oye el lector de pantalla, y solo fundidos con menos movimiento; en las líneas de un pedido, el lugar de una línea quitada deslizando del alto de la línea con cada texto en sus renglones, que no se hunde ni pierde relleno y donde lo quitado entra atenuado y Deshacer con `--ease-out`, el de una línea quitada sin deslizar que pierde su relleno como una fila, sin hundirse, la línea que regresa con Deshacer encendiendo su tarjeta, el cierre que sube las líneas de abajo solo con `transform`, y solo fundidos con menos movimiento |

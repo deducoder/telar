@@ -68,6 +68,11 @@ describe('a product that installs Telar by its tag', () => {
 		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
 	});
 
+	it.each(['CardRow', 'OverviewCard'])('has no %s, removed in v0.16.0: importing it finds nothing', (name) => {
+		for (const stays of ['Card', 'Figures', 'PageDots']) expect(() => resolveFromProduct(`${pkg.name}/components/${stays}.svelte`), stays).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
+	});
+
 	it('loads tokens.css and telar.css', () => {
 		for (const [specifier, file] of [
 			[`${pkg.name}/tokens.css`, 'tokens.css'],

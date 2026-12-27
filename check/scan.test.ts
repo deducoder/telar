@@ -158,7 +158,7 @@ describe('telar-check finds fields inside a group', () => {
 		expect(
 			await found(
 				{
-					'src/a.svelte': '<div class="t-field"><input class="t-input" /></div>\n<div class="t-card t-card--compact"><div class="t-field"></div></div>\n<div class="t-group"><label class="t-line"><span>Avisos</span></label></div>\n<div class="t-group-like"><div class="t-field"></div></div>\n'
+					'src/a.svelte': '<div class="t-field"><input class="t-input" /></div>\n<div class="t-card"><div class="t-field"></div></div>\n<div class="t-group"><label class="t-line"><span>Avisos</span></label></div>\n<div class="t-group-like"><div class="t-field"></div></div>\n'
 				},
 				none
 			)
@@ -507,6 +507,37 @@ describe('telar-check finds the tracker, the public header and the old names tha
 			`src/b.css:2 t-pubhead is removed in v0.16.0: ${own}`,
 			'src/b.css:3 t-notice--ok is removed in v0.16.0: use t-notice--success',
 			'src/b.css:4 t-notice--error is removed in v0.16.0: use t-notice--danger'
+		]);
+	});
+});
+
+describe('telar-check finds the photo cards, the rows that sell and the old props of Card that v0.16.0 removes', () => {
+	it('lists each one with its line and what to use, or that it is of the product now, and nothing of what stays', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const own = 'use no piece of Telar: copy it from v0.15.0 into your code';
+		const rules = 'use no class: copy its rules from v0.15.0 into your code';
+		const from = (name: string) => `import ${name} from '@deducoder/telar/components/${name}.svelte';\n`;
+		const page = `<script>\n${from('CardRow')}${from('OverviewCard')}${from('Card')}${from('RemovedPlace')}</script>\n<Card title="Uno" detail="Hoy" help="Al llegar" current {options} />\n<Card title="Uno" time="Hoy" />\n<Card title="Uno" summary="Dos" />\n<Card title="Uno" total="$5" />\n<Card title="Uno" totalLabel="Total" />\n<Card title="Uno" totalHelp="Al llegar" />\n<Card title="Uno" {end} />\n<Card title="Uno" fixed />\n<RemovedPlace shape="card" />\n<RemovedPlace shape="line" />\n<RemovedPlace shape="row" />\n`;
+		const stays = ['t-card', 't-card-head', 't-card-body', 't-card-foot', 't-card--open', 't-row', 't-row-open', 't-total', 't-dots', 't-removed', 't-removed-undo'].map((name) => `.${name}{gap:0}`).join('');
+		const gone = ['t-card--sell', 't-card-ph', 't-card-tag', 't-card-foot-sell', 't-card-desc', 't-card-price', 't-card--wide', 't-card-plate', 't-card--side', 't-card--side-sm', 't-card-b', 't-cardgrid', 't-detail-price', 't-row--sell', 't-row-b', 't-row-n', 't-row-tags', 't-row-price', 't-thumb-empty', 't-card--anil', 't-card--teja', 't-card--encino', 't-card--fixed', 't-card-clip', 't-removed-over'];
+		const row = ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature'];
+		const css = [stays, ...[...gone, ...row, 't-card--compact', 't-card--overview'].map((name) => `.${name}{gap:0}`)].join('\n') + '\n';
+		const at = (file: string, line: number, name: string, use: string) => `${file}:${line} ${name} is removed in v0.16.0: ${use}`;
+		expect(await found({ 'src/a.svelte': page, 'src/b.css': css }, telar)).toEqual([
+			at('src/a.svelte', 2, 'CardRow', own),
+			at('src/a.svelte', 3, 'OverviewCard', 'use Card and Figures'),
+			at('src/a.svelte', 8, 'Card.time', 'use detail'),
+			at('src/a.svelte', 9, 'Card.summary', 'use children: write it in the content'),
+			at('src/a.svelte', 10, 'Card.total', 'use children: write it in the content, with t-total for the same drawing'),
+			at('src/a.svelte', 11, 'Card.totalLabel', 'use children: write it in the content, with the total'),
+			at('src/a.svelte', 12, 'Card.totalHelp', 'use children: write it in the content, with the total'),
+			at('src/a.svelte', 13, 'Card.end', 'use options, or status for a status badge'),
+			at('src/a.svelte', 14, 'Card.fixed', 'use no prop, as the card is as tall as its content: delete it'),
+			at('src/a.svelte', 15, 'RemovedPlace.shape.card', 'use no shape: the place of a photo card is of your code'),
+			...gone.map((name, index) => at('src/b.css', index + 2, name, rules)),
+			...row.map((name, index) => at('src/b.css', gone.length + index + 2, name, own)),
+			at('src/b.css', gone.length + row.length + 2, 't-card--compact', 'use Card, with its title and its fields in the content'),
+			at('src/b.css', gone.length + row.length + 3, 't-card--overview', 'use Card and Figures')
 		]);
 	});
 });

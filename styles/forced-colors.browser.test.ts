@@ -67,7 +67,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 
 			it('shows the shape of every piece drawn with a background or a shadow', async () => {
 				const lost: string[] = [];
-				for (const id of ['switch-off', 'switch-on', 'switch-off-disabled', 'meter-empty', 'pill', 'badge', 'iconbtn', 'day', 'seg', 'tile', 'choice', 'stepper', 'stepper-field', 'code', 'card', 'row', 'row-link', 'group', 'notice', 'toast', 'skel', 'photo-empty', 'upload', 'codeblock', 'sidenav', 'sidepanel', 'sheet', 'dialog', 'menu', 'swatch', 'notice-button', 'li-card', 'crop-view', 'steps-box', 'page-step', 'opens', 'wrow', 'headpill', 'header', 'tip', 'foot', 'tabbar-badge', 'thumb-empty', 'card-plate', 'sidenav-collapsed', 'week-day', 'week-ev', 'search', 'tocrow']) {
+				for (const id of ['switch-off', 'switch-on', 'switch-off-disabled', 'meter-empty', 'pill', 'badge', 'iconbtn', 'day', 'seg', 'tile', 'choice', 'stepper', 'stepper-field', 'code', 'card', 'row', 'row-link', 'group', 'notice', 'toast', 'skel', 'photo-empty', 'upload', 'codeblock', 'sidenav', 'sidepanel', 'sheet', 'dialog', 'menu', 'swatch', 'notice-button', 'li-card', 'crop-view', 'steps-box', 'page-step', 'opens', 'wrow', 'headpill', 'header', 'tip', 'foot', 'tabbar-badge', 'sidenav-collapsed', 'week-day', 'week-ev', 'search', 'tocrow']) {
 					const { image, at } = await seen(page, id, 1);
 					const middle = Math.floor(image.height / 2);
 					// The three pixels at each side: the one out of the box and the first two in it
@@ -83,7 +83,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 					['switch-off', 'switch-on'], ['switch-off', 'switch-off-disabled'], ['switch-on', 'switch-on-disabled'], ['switch-off-disabled', 'switch-on-disabled'],
 					['check-off', 'check-on'], ['check-off', 'check-some'], ['check-on', 'check-some'], ['check-off', 'check-wrong'], ['check-on', 'check-on-disabled'], ['radio-on', 'radio-on-disabled'],
 					['meter-empty', 'meter-half'], ['meter-half', 'meter-full'], ['steps-done', 'steps-next'], ['steps-done', 'steps-stop'], ['step-done', 'step-next'], ['segs-one', 'segs-none'],
-					['day', 'day-on'], ['tile', 'tile-on'], ['choice', 'choice-on'], ['input', 'input-wrong'], ['stepper', 'stepper-wrong'], ['card-fixed', 'card-current'],
+					['day', 'day-on'], ['tile', 'tile-on'], ['choice', 'choice-on'], ['input', 'input-wrong'], ['stepper', 'stepper-wrong'],
 					['nav', 'nav-on'], ['option', 'option-on'], ['cal-day', 'cal-on'], ['cal-day', 'cal-today'], ['swatch', 'swatch-on'],
 					['code-one', 'code-one-is-ok'], ['code-one-is-ok', 'code-one-is-error'], ['stepper-one', 'stepper-one-is-ok'], ['stepper-one-is-ok', 'stepper-one-is-error'], ['input-one', 'input-one-is-ok'], ['input-one-is-ok', 'input-one-is-error'],
 					['vstep-done', 'vstep-next'], ['opens', 'opens-on'], ['progress-empty', 'progress-half'], ['wrow', 'wrow-on'], ['toc', 'toc-on'], ['week-day-off', 'week-day']

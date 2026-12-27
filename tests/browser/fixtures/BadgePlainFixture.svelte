@@ -16,8 +16,9 @@
 	</div>
 	<div id="full"><Badge status="attention" label="Requiere atención" /></div>
 	<div id="in-card" style="width:328px">
-		<Card title="Un pedido con un título bastante largo que ocupa el ancho" time="10:41" summary="2 × Uno" totalLabel="Total" total="$145.00">
+		<Card title="Un pedido con un título bastante largo que ocupa el ancho" detail="10:41">
 			{#snippet status()}<Badge status="running" label="En curso" plain />{/snippet}
+			<p>2 × Uno</p>
 			{#snippet actions()}<button class="t-btn t-btn--primary">Aceptar</button>{/snippet}
 		</Card>
 	</div>

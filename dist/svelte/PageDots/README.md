@@ -19,7 +19,7 @@ import PageDots from "@deducoder/telar/components/PageDots.svelte";
 
 Textos del producto: `position(n, total)`.
 
-Los puntos de posición (`t-dots`, pieza 15 Position dots) van justo después del elemento que se desliza de lado de una en una; cada uno de sus hijos es una tarjeta. Nunca bajo la fila de destacados, donde asoma la siguiente.
+Los puntos de posición (`t-dots`, pieza 15 Position dots) van justo después del elemento que se desliza de lado de una en una; cada uno de sus hijos es una tarjeta. Nunca bajo una fila donde asoma la siguiente.
 
 Siguen a la fila solos: al deslizarla, el punto largo pasa a la tarjeta en pantalla, el anterior se encoge mientras el nuevo crece, y con movimiento reducido cambia sin animación. No son botones: tocarlos no hace nada, la fila se cambia deslizando.
 
@@ -42,4 +42,4 @@ Un lector de pantalla no los lee; cada tarjeta dice su posición con `position`.
 |---|---|
 | `tests/PageDots.svelte.test.ts` | sin puntos con una tarjeta, un punto por tarjeta oculto al lector con el primero como actual, nada que tocar y la posición de cada tarjeta (jsdom) |
 | `tests/PageDots.server.test.ts` | sin JavaScript, el primer punto es el actual |
-| `tests/PageDots.browser.test.ts` | el punto largo que sigue a la tarjeta en pantalla, el anterior que se encoge mientras el nuevo crece y que tocar un punto no mueve la fila, bajo `CardRow` y bajo una fila del producto, que además no avisa nada |
+| `tests/PageDots.browser.test.ts` | el punto largo que sigue a la tarjeta en pantalla, el anterior que se encoge mientras el nuevo crece y que tocar un punto no mueve la fila, bajo una fila del producto, y que no avisa nada |

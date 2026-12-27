@@ -8,13 +8,14 @@ let mounted: Record<string, unknown> | undefined;
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
 const actions = createRawSnippet(() => ({ render: () => '<span><button class="t-btn t-btn--secondary">Reject</button><button class="t-btn t-btn--primary">Accept</button></span>' }));
+const content = createRawSnippet(() => ({ render: () => '<p>2 × One, 1 × Two</p>' }));
 const badge = createRawSnippet(() => ({ render: () => '<span class="t-badge t-badge--warning">12 min</span>' }));
 
 function setup(props: Record<string, unknown> = {}) {
 	const onopen = vi.fn();
 	mounted = mount(Card, {
 		target: document.body,
-		props: { title: 'Request 7F3K', time: '10:41 · 2 min ago', summary: '2 × One, 1 × Two', totalLabel: 'Total', totalHelp: 'Waits for you', total: '$145.00', actions, onopen, ...props }
+		props: { title: 'Request 7F3K', detail: '10:41 · 2 min ago', children: content, actions, onopen, ...props }
 	});
 	flushSync();
 	return { onopen };
@@ -44,50 +45,14 @@ afterEach(() => {
 	document.body.innerHTML = '';
 });
 
-describe('Card fixed', () => {
-	it('keeps its head and its menu in place when its height becomes fixed or stops being it', () => {
-		const options = createRawSnippet(() => ({ render: () => '<div><button class="t-iconbtn" aria-haspopup="menu" aria-label="Opciones"></button></div>' }));
-		const children = createRawSnippet(() => ({ render: () => '<p>Four places left.</p>' }));
-		const props = $state<{ title: string; options: typeof options; children?: typeof children; fixed?: boolean; summary?: string }>({ title: 'Request 7F3K', options, children });
-		draw(props);
-		const head = card().querySelector('.t-card-head')!;
-		const button = card().querySelector('button')!;
-		button.focus();
-		// Told with `fixed`, and by itself when a card without content gets a `summary`
-		for (const change of [() => (props.fixed = true), () => (props.fixed = false), () => ((props.fixed = undefined), (props.children = undefined), (props.summary = '2 × One'))]) {
-			change();
-			flushSync();
-			expect(card().querySelector('.t-card-head')).toBe(head);
-			expect(card().querySelector('button')).toBe(button);
-			expect(document.activeElement).toBe(button);
-		}
-		expect(card().classList.contains('t-card--fixed')).toBe(true);
-	});
-
-	it('is an article t-card--fixed with the head, the summary line, the total and the foot in that order', () => {
-		setup();
-		expect(card().className).toBe('t-card t-card--act t-card--fixed');
-		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-clip']);
-		expect(Array.from(card().querySelector('.t-card-clip')!.children).map((c) => c.className)).toEqual(['t-card-sum', 't-total', 't-card-foot']);
-	});
-
-	it('writes the title, the time, the summary and the total', () => {
-		setup();
-		expect(card().querySelector('.t-card-head h4')?.textContent).toBe('Request 7F3K');
-		expect(card().querySelector('.t-card-head > div > span')?.textContent).toBe('10:41 · 2 min ago');
-		expect(card().querySelector('.t-card-sum')?.textContent).toBe('2 × One, 1 × Two');
-		expect(card().querySelector('.t-total > div > span')?.textContent).toBe('Total');
-		expect(card().querySelector('.t-total small')?.textContent).toBe('Waits for you');
-		expect(card().querySelector('.t-total > span')?.textContent).toBe('$145.00');
-	});
-
+describe('Card with its actions', () => {
 	it('puts a badge or an options button at the end of the head', () => {
-		setup({ end: badge });
+		setup({ options: badge });
 		expect(card().querySelector('.t-card-head > .t-badge')?.textContent).toBe('12 min');
 	});
 
 	it('shows one help line in the foot when the card has no actions', () => {
-		setup({ actions: undefined, help: 'Delivered with its code' });
+		setup({ actions: undefined, children: undefined, help: 'Delivered with its code' });
 		const foot = card().querySelector('.t-card-foot')!;
 		expect(foot.querySelector('.t-help')?.textContent).toBe('Delivered with its code');
 		expect(foot.querySelector('button')).toBeNull();
@@ -101,7 +66,7 @@ describe('Card fixed', () => {
 	it('opens the detail when it is tapped outside its buttons', () => {
 		const { onopen } = setup();
 		click(card());
-		click(card().querySelector('.t-card-sum')!);
+		click(card().querySelector('p')!);
 		expect(onopen).toHaveBeenCalledTimes(2);
 	});
 
@@ -138,7 +103,7 @@ describe('Card fixed', () => {
 describe('Card with a status', () => {
 	const status = createRawSnippet(() => ({ render: () => '<span class="t-badge t-badge--plain t-badge--warning">En curso</span>' }));
 
-	it('puts the status in the detail line of its head, before the time, and leaves the end of the head free', () => {
+	it('puts the status in the detail line of its head, before the detail, and leaves the end of the head free', () => {
 		setup({ status });
 		const line = document.querySelector('.t-card-head h4')!.nextElementSibling!;
 		expect(line.firstElementChild?.className).toBe('t-badge t-badge--plain t-badge--warning');
@@ -148,12 +113,12 @@ describe('Card with a status', () => {
 		expect(document.querySelector('.t-card-head')!.children.length).toBe(1);
 	});
 
-	it('shows the status without a time', () => {
-		setup({ status, time: undefined });
+	it('shows the status without a detail', () => {
+		setup({ status, detail: undefined });
 		expect(document.querySelector('.t-card-head h4')!.nextElementSibling!.textContent).toBe('En curso');
 	});
 
-	it('keeps the ordinary line of a plain time when it has no status', () => {
+	it('keeps the ordinary line of a plain detail when it has no status', () => {
 		setup();
 		expect(document.querySelector('.t-card-head h4')!.nextElementSibling!.outerHTML).toBe('<span>10:41 · 2 min ago</span>');
 	});
@@ -178,21 +143,13 @@ describe('Card with its head, its content and its actions', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
-	it('works with no summary, total or totalLabel, and draws only the parts it is given', () => {
+	it('draws only the parts it is given', () => {
 		draw({ children });
 		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-body']);
 		unmount(mounted!);
 		draw({ title: 'Biblioteca' });
 		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head']);
 		expect(card().querySelector('h4')!.nextElementSibling).toBeNull();
-	});
-
-	it('is as tall as what it holds, and of the fixed height only when it is asked for', () => {
-		draw({ title: 'Biblioteca', children, fixed: true });
-		expect(card().classList.contains('t-card--fixed')).toBe(true);
-		unmount(mounted!);
-		draw({ title: 'Biblioteca', summary: '2 × One', children });
-		expect(card().classList.contains('t-card--fixed')).toBe(false);
 	});
 
 	it('draws no heading for a title with nothing to read', () => {
@@ -206,48 +163,6 @@ describe('Card with its head, its content and its actions', () => {
 		unmount(mounted!);
 		draw({ title: 'Biblioteca', children, onopen: () => {} });
 		expect(card().getAttribute('tabindex')).toBe('0');
-	});
-});
-
-describe('the props Card had before, deprecated', () => {
-	const REPLACED = { summary: 'children', total: 'children', totalLabel: 'children', time: 'detail', end: 'options', totalHelp: 'children' };
-
-	it('draws them as before and warns once for each in development, with what replaces it and the version that removes it', () => {
-		setup({ end: badge });
-		expect(card().className).toBe('t-card t-card--act t-card--fixed');
-		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-clip']);
-		expect(Array.from(card().querySelector('.t-card-clip')!.children).map((c) => c.className)).toEqual(['t-card-sum', 't-total', 't-card-foot']);
-		unmount(mounted!);
-		setup({ end: badge });
-		expect(warn.mock.calls.map(([text]) => text).sort()).toEqual(Object.entries(REPLACED).map(([name, now]) => `Card: \`${name}\` is deprecated, use \`${now}\`; it is removed in v0.16.0.`).sort());
-	});
-
-	it('keeps its head and its heading with an empty title, as before', () => {
-		setup({ title: '', time: undefined });
-		expect(Array.from(card().children).map((c) => c.className)).toEqual(['t-card-head', 't-card-clip']);
-		expect(Array.from(card().querySelector('.t-card-clip')!.children).map((c) => c.className)).toEqual(['t-card-sum', 't-total', 't-card-foot']);
-		expect(card().querySelector('.t-card-head h4')?.textContent).toBe('');
-	});
-
-	it('gives way to the new name when a card has both: `detail` over `time`, `options` over `end`', () => {
-		const options = createRawSnippet(() => ({ render: () => '<button class="t-iconbtn" aria-label="Opciones"></button>' }));
-		setup({ detail: 'Vence el 30', time: '10:41' });
-		expect(card().querySelector('h4')!.nextElementSibling!.outerHTML).toBe('<span>Vence el 30</span>');
-		unmount(mounted!);
-		setup({ options, end: badge });
-		expect(card().querySelector('.t-card-head')!.children).toHaveLength(2);
-		expect(card().querySelector('.t-card-head')!.lastElementChild!.getAttribute('aria-label')).toBe('Opciones');
-	});
-
-	it('warns only for the ones a product passes', () => {
-		draw({ title: 'Request 7F3K', summary: '2 × One' });
-		expect(warn).toHaveBeenCalledTimes(1);
-	});
-
-	it('does not warn in production', () => {
-		mode.development = false;
-		setup({ end: badge });
-		expect(warn).not.toHaveBeenCalled();
 	});
 });
 
@@ -301,48 +216,5 @@ describe('Card with href', () => {
 		expect(card().getAttribute('tabindex')).toBe('0');
 		click(card().querySelector('p')!);
 		expect(onopen).toHaveBeenCalledTimes(1);
-	});
-});
-
-describe('the fixed card, deprecated', () => {
-	const told = () => warn.mock.calls.map(([text]) => text);
-	beforeEach(() => {
-		forgetDeprecations();
-		warn.mockClear();
-	});
-	afterEach(() => {
-		mode.development = true;
-	});
-
-	it('warns once in development that `fixed` is removed in v0.16.0, and keeps the height', () => {
-		draw({ title: 'Biblioteca', fixed: true });
-		expect(card().className).toBe('t-card t-card--fixed');
-		unmount(mounted!);
-		document.body.innerHTML = '';
-		draw({ title: 'Biblioteca', fixed: true });
-		expect(told()).toEqual(['Card: `fixed` is deprecated; it is removed in v0.16.0.']);
-	});
-
-	it('warns of `fixed={false}` too: the prop is what leaves', () => {
-		draw({ title: 'Biblioteca', fixed: false });
-		expect(told()).toEqual(['Card: `fixed` is deprecated; it is removed in v0.16.0.']);
-	});
-
-	it('does not warn of it when a card is fixed only by its default', () => {
-		draw({ title: 'Biblioteca', total: '$145.00' });
-		expect(card().classList.contains('t-card--fixed')).toBe(true);
-		expect(told()).toEqual(['Card: `total` is deprecated, use `children`; it is removed in v0.16.0.']);
-	});
-
-	it('keeps `current` on a card without it, with no warning', () => {
-		draw({ title: 'Biblioteca', current: true });
-		expect(card().getAttribute('aria-current')).toBe('true');
-		expect(told()).toEqual([]);
-	});
-
-	it('does not warn in production', () => {
-		mode.development = false;
-		draw({ title: 'Biblioteca', fixed: true });
-		expect(told()).toEqual([]);
 	});
 });

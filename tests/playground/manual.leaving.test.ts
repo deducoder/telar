@@ -13,32 +13,12 @@ const told = Object.entries(pages)
 	);
 
 describe('the manual says what leaves in v0.16.0', () => {
-	it('in the section that shows each piece and each selling style, with what replaces it', () => {
+	it('in the section that shows each piece, with what replaces it', () => {
 		expect(told.sort(([a], [b]) => a.localeCompare(b))).toEqual([
-			['lists', 'row', "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual."],
-			['lists', 'fields-and-cards', "<code>t-card--compact</code> se quita en la v0.16.0: usa <code>Card</code>, que tiene su página. Mientras tanto se ve igual."],
-			['lists', 'removed-place', "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual."],
-			['photo-cards', 'grid', "La tarjeta que vende en cuadrícula, grande y horizontal (<code>t-card--sell</code>) y su rejilla (<code>t-cardgrid</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
-			['photo-cards', 'featured-row', "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
-			['photo-cards', 'featured-horizontal', "La fila (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan. Mientras tanto funciona igual."],
-			['photo-cards', 'position-dots', "La fila de estos ejemplos (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan y van bajo lo que se desliza de lado de una en una. Mientras tanto funciona igual."],
-			['photo-cards', 'small-row', "La fila de tarjetas chicas (<code>CardRow</code> con <code>small</code>) se quita en la v0.16.0. Mientras tanto funciona igual."],
-			['photo-cards', 'price-in-the-detail', "<code>t-detail-price</code> se quita en la v0.16.0. Mientras tanto se ve igual."],
 			['sheets', 'sheet', "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['sheets', 'sheet', "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El check a la derecha (<code>doneLabel</code>), <code>headAction</code>, <code>subtitle</code> y la pregunta de <code>dirty</code> se quitan en la v0.16.0. Mientras tanto funcionan igual."],
 			['side-panel', 'side-panel', "El panel lateral es de la computadora: en tableta el detalle va en un <code>Dialog</code> y en el teléfono, en una <code>Sheet</code>. Las otras dos formas de <code>SidePanel</code>, la hoja en una ventana angosta y el diálogo centrado, se quitan en la v0.16.0. Mientras tanto funcionan igual."],
-			['surfaces', 'brand-tints', "Los tintes de marca (<code>t-card--anil</code>, <code>t-card--teja</code> y <code>t-card--encino</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
-			['surfaces', 'fixed-card', "<code>fixed</code>, <code>t-card--fixed</code> y <code>t-card-clip</code> se quitan en la v0.16.0, con el contorno de acento de la tarjeta abierta. Mientras tanto se ven igual."],
-			['surfaces', 'overview-card', "<code>OverviewCard</code> se quita en la v0.16.0: usa <code>Card</code> y <code>Figures</code>, que tienen su página. Mientras tanto funciona igual."],
 		]);
-	});
-
-	it('in the rules that still give a class that leaves', () => {
-		const rules = Object.values(pages)
-			.filter((docs) => docs)
-			.flatMap((docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []))))
-			.filter((rule) => rule.includes('<code>t-card--compact</code>'));
-		expect(rules).toEqual(["<b>Cada conjunto, su tarjeta.</b> Cuando un conjunto de dos o más campos se repite, o puede repetirse porque se agregan más, cada conjunto va en su propia tarjeta compacta (<code>t-card--compact</code>) con el título dentro, también cuando hay uno solo. La clase se quita en la v0.16.0: en su lugar va <code>Card</code>, con el título en su cabecera y los campos en su contenido."]);
 	});
 
 	it('and the examples of the actions of a page head put the buttons of the product in HeadPill', () => {

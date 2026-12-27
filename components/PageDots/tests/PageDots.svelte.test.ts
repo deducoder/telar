@@ -28,7 +28,7 @@ describe('PageDots', () => {
 
 	it('tells each card of the row before it its place of how many there are', () => {
 		const { target, done } = show(3);
-		const said = [...target.querySelectorAll('.t-cardrow > *')].map((card) => target.querySelector(`[id="${card.getAttribute('aria-describedby')}"]`)?.textContent);
+		const said = [...target.querySelectorAll('.slides > *')].map((card) => target.querySelector(`[id="${card.getAttribute('aria-describedby')}"]`)?.textContent);
 		expect(said).toEqual(['1 de 3', '2 de 3', '3 de 3']);
 		done();
 	});

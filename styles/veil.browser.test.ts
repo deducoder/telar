@@ -39,7 +39,7 @@ for (const theme of ['light', 'dark'] as const) {
 			try {
 				const drawn = await page.evaluate<Read>(read('data-c'));
 				const onPage = drawn.page;
-				expect(Object.keys(onPage).length).toBe(14);
+				expect(Object.keys(onPage).length).toBe(13);
 				for (const [control, { own, alpha, composed, behind }] of Object.entries(onPage)) {
 					expect(alpha, `${control} is a veil`).toBeLessThan(1);
 					expect(alpha, `${control} is a veil`).toBeGreaterThan(0);
@@ -54,11 +54,11 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
-		it('takes the tone of a colored card', async () => {
+		it('takes the tone of a card that a product colors with a tint', async () => {
 			const page = await openFixture('ControlsInBoxFixture', { theme, width: 400 });
 			try {
 				const drawn = await page.evaluate<Read>(read('data-c'));
-				for (const tint of ['t-card t-card--anil', 't-card t-card--teja', 't-card t-card--encino'])
+				for (const tint of ['t-card --tint-anil', 't-card --tint-teja', 't-card --tint-encino'])
 					for (const [control, { composed }] of Object.entries(drawn[tint])) expect(composed, `${control} in ${tint}`).not.toBe(drawn['t-card'][control].composed);
 			} finally {
 				await page.close();
@@ -70,15 +70,6 @@ for (const theme of ['light', 'dark'] as const) {
 			try {
 				const event = await page.style('[data-c="event"]', ['backgroundColor']);
 				expect(event.backgroundColor).toBe((await page.style('[data-box="page"] [data-c="input"]', ['backgroundColor'])).backgroundColor);
-			} finally {
-				await page.close();
-			}
-		});
-
-		it('leaves a neutral badge over a photo solid, on the surface, so the photo does not show through', async () => {
-			const page = await openFixture('ControlsInBoxFixture', { theme, width: 400 });
-			try {
-				expect((await page.style('[data-photo="badge"]', ['backgroundColor'])).backgroundColor).toBe(await page.evaluate<string>(resolved('--surface')));
 			} finally {
 				await page.close();
 			}
