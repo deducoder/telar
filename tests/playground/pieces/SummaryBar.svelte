@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Summary bar',
-		board: '06c Tracker compact',
+		board: '06 Navigation',
 		states: [
 			'With selection',
 			'Disabled action'

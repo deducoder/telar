@@ -3,11 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, tick, unmount, type Component } from 'svelte';
 import CommandPalette from '../../CommandPalette/CommandPalette.svelte';
 import Menu from '../../Menu/Menu.svelte';
-import PubHead from '../../PubHead/PubHead.svelte';
 import SideNav from '../../SideNav/SideNav.svelte';
 import SortableLinks from '../../SortableLinks/SortableLinks.svelte';
 import TabBar from '../../TabBar/TabBar.svelte';
-import Tracker from '../../Tracker/Tracker.svelte';
 import WideRows from '../../WideRows/WideRows.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -66,18 +64,5 @@ describe('the choice of a product for one link', () => {
 	it('is taken by each option of a menu and by its trigger', async () => {
 		await render(Menu as never, { items: three(), trigger, label: 'Menu', triggerHref: '#trigger', triggerHold: 'menu' });
 		expect(choices()).toEqual({ ...chosen, '#trigger': 'menu' });
-	});
-
-	it('is taken by the tracker', async () => {
-		await render(Tracker as never, { href: '#kept', label: 'Status', status: 'Status', steps: ['One'], step: 1, stepsLabel: 'Steps', hold: 'menu' });
-		expect(choices()).toEqual({ '#kept': 'menu' });
-	});
-
-	it('is taken by each link of the public head', async () => {
-		await render(PubHead as never, { langLabel: 'Language', historyLabel: 'History', langHref: '#kept', historyHref: '#left', langHold: 'menu' });
-		expect(choices()).toEqual({ '#kept': 'menu', '#left': null });
-		unmount(mounted!);
-		await render(PubHead as never, { langLabel: 'Language', historyLabel: 'History', historyHref: '#held', historyHold: 'none' });
-		expect(choices()).toEqual({ '#held': 'none' });
 	});
 });

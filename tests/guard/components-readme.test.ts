@@ -325,8 +325,8 @@ describe('what the README of each component says', () => {
 
 	it('OnThisPage: how the bar with progress is chosen, the texts of the product it takes and what it shows and does', () => {
 		const text = said('OnThisPage');
-		for (const one of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(text, one).toContain(one);
-		for (const prop of ['progress', 'where', 'title', 'position', 'address']) expect(explains(readme('OnThisPage'), prop), prop).toBe(true);
+		for (const one of ['`progress`', '`breadcrumbs`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(text, one).toContain(one);
+		for (const prop of ['progress', 'breadcrumbs', 'title', 'position', 'address']) expect(explains(readme('OnThisPage'), prop), prop).toBe(true);
 		expect(text).not.toContain('`rail`');
 		expect(text).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
 		expect(text).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');

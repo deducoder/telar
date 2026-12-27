@@ -360,25 +360,9 @@ describe('OnThisPage and the route of its page', () => {
 		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Foundations / Radius / Esquinas / Tarjeta · 1 de 3');
 	});
 
-	it('keeps where as text and warns once that breadcrumbs replaces it', () => {
-		expect(warned(() => {
-			withTitle({ where: 'Foundations / Radius' });
-			unmount(mounted!);
-			show({ ...asBar, where: 'Foundations / Radius' });
-		})).toEqual(['OnThisPage: `where` is deprecated, use `breadcrumbs`; it is removed in v0.16.0.']);
-		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Foundations / Radius · 1 de 3');
-		expect(document.querySelector('.t-crumbs')).toBeNull();
-	});
-
-	it('takes breadcrumbs over where when both arrive', () => {
-		warned(() => withTitle({ where: 'Old', breadcrumbs: levels, breadcrumbsLabel: 'Dónde estás' }));
-		expect(document.querySelector('.t-tocbar')!.textContent).not.toContain('Old');
-		expect(document.querySelectorAll('.t-crumbs')).toHaveLength(1);
-	});
-
-	it('says where when breadcrumbs has no levels', () => {
-		warned(() => withTitle({ where: 'Foundations / Radius', breadcrumbs: [], breadcrumbsLabel: 'Dónde estás' }));
-		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('Foundations / Radius · 1 de 3');
+	it('says only the position when breadcrumbs has no levels', () => {
+		withTitle({ breadcrumbs: [], breadcrumbsLabel: 'Dónde estás' });
+		expect(document.querySelector('.t-tocbar small')!.textContent).toBe('1 de 3');
 		expect(document.querySelector('.t-crumbs')).toBeNull();
 	});
 

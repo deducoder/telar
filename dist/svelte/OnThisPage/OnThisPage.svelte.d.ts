@@ -23,8 +23,6 @@ interface Props {
     breadcrumbs?: Breadcrumb[];
     /** The name of that route for a screen reader: "Dónde estás". It goes with `breadcrumbs`. */
     breadcrumbsLabel?: string;
-    /** Deprecated: use `breadcrumbs`. The crumbs of the page as one text ("Foundations / Radius"). */
-    where?: string;
     /** The `id` of the title of the page, whose leaving brings the crumbs. */
     title?: string;
     /** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */

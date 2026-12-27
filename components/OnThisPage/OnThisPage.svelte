@@ -16,7 +16,7 @@
 	import Dialog from '../Dialog/Dialog.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { layerIsOpen } from '../Layer/Layer.svelte';
-	import { deprecated, warnOnce } from '../shared/deprecated';
+	import { warnOnce } from '../shared/deprecated';
 	import { TOLERANCE, visibleIndex } from './on-this-page';
 
 	interface Props {
@@ -35,8 +35,6 @@
 		breadcrumbs?: Breadcrumb[];
 		/** The name of that route for a screen reader: "Dónde estás". It goes with `breadcrumbs`. */
 		breadcrumbsLabel?: string;
-		/** Deprecated: use `breadcrumbs`. The crumbs of the page as one text ("Foundations / Radius"). */
-		where?: string;
 		/** The `id` of the title of the page, whose leaving brings the crumbs. */
 		title?: string;
 		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
@@ -47,14 +45,13 @@
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, breadcrumbs, breadcrumbsLabel, where, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, breadcrumbs, breadcrumbsLabel, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
 
 	$effect.pre(() => {
-		if (where !== undefined) deprecated({ component: 'OnThisPage', name: 'where', replacement: 'breadcrumbs', removedIn: '0.16.0' });
 		if (breadcrumbs?.length && !breadcrumbsLabel) warnOnce('OnThisPage', '`breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.');
 	});
 	/** The route as text: what a phone says. */
-	const said = $derived(breadcrumbs?.length ? shownLevels(breadcrumbs).map((one) => one.label).join(' / ') : where);
+	const said = $derived(breadcrumbs?.length ? shownLevels(breadcrumbs).map((one) => one.label).join(' / ') : undefined);
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';

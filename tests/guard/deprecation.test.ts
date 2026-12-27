@@ -135,9 +135,7 @@ describe('Telar today', () => {
 /** What leaves in v0.16.0 for good, class by class: the renames are not here. Taking one from the registry and from the changelog at once would pass every other check. */
 const SELLING = ['t-row--sell', 't-row-b', 't-row-n', 't-row-tags', 't-row-price', 't-thumb-empty', 't-card--sell', 't-card-ph', 't-card-tag', 't-card-foot-sell', 't-card-desc', 't-card-price', 't-card--wide', 't-card-plate', 't-card--side', 't-card--side-sm', 't-card-b', 't-cardgrid', 't-detail-price'];
 const WITH_A_PIECE: Record<string, string[]> = {
-	Tracker: ['t-tracker', 't-tracker-t', 't-tracker-r'],
 	OverviewCard: ['t-card--overview'],
-	PubHead: ['t-pubhead'],
 	SheetDelete: ['t-sheet-delete'],
 	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature']
 };

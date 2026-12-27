@@ -97,18 +97,10 @@ En todas las formas, las secciones pueden estar en un contenedor con desplazamie
 | `address` | `boolean` | `true` | con `address={false}` elegir una sección no deja `#id` en la dirección, para donde la dirección no es de esas secciones |
 | `current` | `string` | | enlazable; el `id` de la sección en pantalla, que el componente cambia mientras la página se desplaza |
 
-## Deprecated
-
-Las migas de la página en un solo texto. Mientras tanto se ve igual y avisa una vez en desarrollo.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `where` | `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel` | v0.16.0 |
-
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/deprecated`: avisa en desarrollo, una vez, que `where` se quita y que a `breadcrumbs` le falta `breadcrumbsLabel`
+- `shared/deprecated`: avisa en desarrollo, una vez, que a `breadcrumbs` le falta `breadcrumbsLabel`
 - `Breadcrumbs`: la ruta de la página en la barra con avance
 - `Sheet`: la lista de la forma compacta en un teléfono
 - `Dialog`: la lista de la forma compacta desde 600 de ancho

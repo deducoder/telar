@@ -290,25 +290,25 @@ describe('telar-check finds the undo of a toast, removed in v0.13.0', () => {
 	});
 });
 
-describe('telar-check finds the names that the tones of a notice and a toast had, deprecated in v0.15.0', () => {
+describe('telar-check finds the names that the tones of a notice and a toast had, removed in v0.16.0', () => {
 	const telar = () => loadNames(join(import.meta.dirname, '..'));
 	const script = "<script>\n\timport Notice from '@deducoder/telar/components/Notice.svelte';\n</script>\n";
 
 	it('finds ok and error in the tone of a Notice, written or chosen, with its line, and says what to use', async () => {
 		const page = `${script}<Notice tone="ok" title="x" />\n<Notice\n\ttitle="x"\n\ttone={'error'} />\n<Notice tone={done ? 'ok' : 'info'} title="x" />\n`;
 		expect(await found({ 'src/a.svelte': page }, telar())).toEqual([
-			'src/a.svelte:4 Notice.tone.ok is deprecated and removed in v0.16.0: use tone.success',
-			'src/a.svelte:7 Notice.tone.error is deprecated and removed in v0.16.0: use tone.danger',
-			'src/a.svelte:8 Notice.tone.ok is deprecated and removed in v0.16.0: use tone.success'
+			'src/a.svelte:4 Notice.tone.ok is removed in v0.16.0: use tone.success',
+			'src/a.svelte:7 Notice.tone.error is removed in v0.16.0: use tone.danger',
+			'src/a.svelte:8 Notice.tone.ok is removed in v0.16.0: use tone.success'
 		]);
 	});
 
 	it('finds them in the message of a toast and in its type, in any file of code', async () => {
 		const code = "let toast: { id: number; tone: 'ok' | 'info'; text: string } | null = null;\ntoast = { id: 1, tone: 'ok', text: 'Guardado' };\ntoast = {\n\tid: 2,\n\ttone: failed ? \"error\" : 'info',\n\ttext\n};\n";
 		expect(await found({ 'src/toast.ts': code }, telar())).toEqual([
-			'src/toast.ts:1 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success',
-			'src/toast.ts:2 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success',
-			'src/toast.ts:5 Toast.tone.error is deprecated and removed in v0.16.0: use tone.danger'
+			'src/toast.ts:1 Toast.tone.ok is removed in v0.16.0: use tone.success',
+			'src/toast.ts:2 Toast.tone.ok is removed in v0.16.0: use tone.success',
+			'src/toast.ts:5 Toast.tone.error is removed in v0.16.0: use tone.danger'
 		]);
 	});
 
@@ -318,7 +318,7 @@ describe('telar-check finds the names that the tones of a notice and a toast had
 		expect(await found({ 'src/a.svelte': page, 'src/b.ts': code }, telar())).toEqual([]);
 	});
 
-	const toast = (name: string, line = 1) => `src/a.ts:${line} Toast.tone.${name} is deprecated and removed in v0.16.0: use tone.${name === 'ok' ? 'success' : 'danger'}`;
+	const toast = (name: string, line = 1) => `src/a.ts:${line} Toast.tone.${name} is removed in v0.16.0: use tone.${name === 'ok' ? 'success' : 'danger'}`;
 
 	it('does not take for the tone of a toast a value that is compared from the left', async () => {
 		expect(await found({ 'src/a.ts': "show({ id: 1, tone: 'ok' === state ? 'success' : 'danger', text });\n" }, telar())).toEqual([]);
@@ -348,7 +348,7 @@ describe('telar-check finds the names that the tones of a notice and a toast had
 
 	it('finds the tone of a toast in the markup of a page, with its line', async () => {
 		const page = "<script>\n\timport Toast from '@deducoder/telar/components/Toast.svelte';\n</script>\n\n<Toast toast={{ id: 1, tone: 'ok', text: 'Guardado' }} />\n";
-		expect(await found({ 'src/a.svelte': page }, telar())).toEqual(['src/a.svelte:5 Toast.tone.ok is deprecated and removed in v0.16.0: use tone.success']);
+		expect(await found({ 'src/a.svelte': page }, telar())).toEqual(['src/a.svelte:5 Toast.tone.ok is removed in v0.16.0: use tone.success']);
 	});
 
 	/** What `scan` says of one file: its uses and whether it could not read it. */
@@ -488,6 +488,25 @@ describe('telar-check finds the code, the stamps, the wallet and the camera that
 			`src/own.css:2 t-stamp is removed in v0.16.0: ${own}`,
 			'src/own.css:3 t-qrgrid is removed in v0.16.0: use no class: copy its rules from v0.15.0 into your code',
 			'src/own.css:4 t-qrtile is removed in v0.16.0: use QrCode'
+		]);
+	});
+});
+
+describe('telar-check finds the tracker, the public header and the old names that v0.16.0 removes', () => {
+	it('lists each one with its line and what to use, and not the names of today', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const own = 'use no piece of Telar: copy it from v0.15.0 into your code';
+		const from = (name: string) => `import ${name} from '@deducoder/telar/components/${name}.svelte';\n`;
+		const page = `<script>\n${from('Tracker')}${from('PubHead')}${from('OnThisPage')}</script>\n<OnThisPage where="A / B" />\n<OnThisPage breadcrumbs={levels} breadcrumbsLabel="x" />\n`;
+		const css = '.t-tracker-r{gap:0}\n.t-pubhead{gap:0}\n.t-notice--ok{gap:0}\n.t-notice--error{gap:0}\n.t-notice--success{gap:0}\n';
+		expect(await found({ 'src/a.svelte': page, 'src/b.css': css }, telar)).toEqual([
+			'src/a.svelte:2 Tracker is removed in v0.16.0: use Steps',
+			`src/a.svelte:3 PubHead is removed in v0.16.0: ${own}`,
+			'src/a.svelte:6 OnThisPage.where is removed in v0.16.0: use breadcrumbs with breadcrumbsLabel',
+			'src/b.css:1 t-tracker-r is removed in v0.16.0: use Steps',
+			`src/b.css:2 t-pubhead is removed in v0.16.0: ${own}`,
+			'src/b.css:3 t-notice--ok is removed in v0.16.0: use t-notice--success',
+			'src/b.css:4 t-notice--error is removed in v0.16.0: use t-notice--danger'
 		]);
 	});
 });

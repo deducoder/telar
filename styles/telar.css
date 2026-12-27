@@ -107,7 +107,7 @@
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
    the links of control further down, which keeps `data-hold`. What is typed inside a control or a label is selected as always. */
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item){-webkit-user-select:none;user-select:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-notice--action,.t-menu>a,.t-palette-item){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-pill{border:1px solid}.t-pill[aria-pressed="true"],.t-pill.is-on{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -315,12 +315,12 @@ label:is(.t-swatch,.t-tile)>input{position:absolute;inset:0;width:100%;height:10
 .t-notice b{display:block;font-weight:500}
 .t-notice--info{background:color-mix(in srgb,var(--info) 10%,transparent)}
 .t-notice--info>.t-ico,.t-notice--info b{color:var(--info)}
-.t-notice--success,.t-notice--ok{background:color-mix(in srgb,var(--success) 10%,transparent)}
-.t-notice--success>.t-ico,.t-notice--success b,.t-notice--ok>.t-ico,.t-notice--ok b{color:var(--success)}
+.t-notice--success{background:color-mix(in srgb,var(--success) 10%,transparent)}
+.t-notice--success>.t-ico,.t-notice--success b{color:var(--success)}
 .t-notice--warning{background:color-mix(in srgb,var(--warning) 12%,transparent)}
 .t-notice--warning>.t-ico,.t-notice--warning b{color:var(--warning)}
-.t-notice--danger,.t-notice--error{background:color-mix(in srgb,var(--danger) 10%,transparent)}
-.t-notice--danger>.t-ico,.t-notice--danger b,.t-notice--error>.t-ico,.t-notice--error b{color:var(--danger)}
+.t-notice--danger{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.t-notice--danger>.t-ico,.t-notice--danger b{color:var(--danger)}
 @media (forced-colors:active){.t-notice{border:1px solid}}
 .t-toast{position:relative;width:max-content;max-width:100%;margin-inline:auto;height:48px;align-items:center;padding:0 20px 0 16px;border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:0 0 0 1px var(--line)}
 @media (forced-colors:active){.t-toast{border:0;outline:1px solid CanvasText}}
@@ -342,10 +342,10 @@ in bands; `--t-shift` its icon */
 .t-toast.is-moving>.t-ico{translate:calc(var(--t-toast-fold) * var(--t-shift,0px)) 0}
 /* A compact pill sized to its text: its tone is in its icon and its letters, on the raised surface of every tone */
 .t-toast>.t-ico{width:20px;height:20px;margin-top:0;flex:none}
-.t-toast.t-notice--success,.t-toast.t-notice--ok{color:var(--success)}
+.t-toast.t-notice--success{color:var(--success)}
 .t-toast.t-notice--info{color:var(--info)}
 .t-toast.t-notice--warning{color:var(--warning)}
-.t-toast.t-notice--danger,.t-toast.t-notice--error{color:var(--danger)}
+.t-toast.t-notice--danger{color:var(--danger)}
 
 /* Card and row */
 .t-card{border-radius:var(--radius-block);background:var(--surface-alt);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -1285,7 +1285,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @media (min-width:1024px){.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px))}}
 /* Tab screen: a column up to 480, centered, that scrolls with the page. Its body keeps clear of what is fixed below it, read from
    what the screen holds: with the tab bar, the last element stops 24 above it (24 + 64 + 24); with a summary bar over the tabs, 24
-   above that one (104 + 64 + 24). What the summary bar carries counts too (--t-above): the tracker, 64 and the 8 between them; CSS cannot
+   above that one (104 + 64 + 24). What the summary bar carries above it counts too (--t-above): 64 and the 8 between them; CSS cannot
    measure it, so anything put there counts as those 72, whatever its height. No product writes that room by hand. The bars line up with the content, 16 inside the column. */
 .t-screen{--t-clear:0px;--t-above:0px;display:flex;flex-direction:column;max-width:480px;min-height:100dvh;margin-inline:auto;box-sizing:border-box}
 html:has(.t-screen>.t-sumbar-wrap>:not([hidden])~.t-sumbar),.t-screen:has(>.t-sumbar-wrap>:not([hidden])~.t-sumbar){--t-above:72px}
@@ -1372,7 +1372,7 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 @supports (animation-timeline:view()) and (timeline-scope:none){
 .t-screen:has(>.t-tabbar-wrap,>.t-sumbar-wrap,>.t-actionbar){--t-fade-foot:max(24px,env(safe-area-inset-bottom,0px));--t-fade:calc(var(--t-clear) - 24px + var(--t-fade-foot) + 56px);--t-fade-at:var(--t-fade-foot);--t-fade-mid:calc(var(--t-fade) * .4);--t-fade-solid:calc(var(--t-fade) * .7);timeline-scope:--t-end}
 .t-screen:has(>.t-tabbar-wrap):has(>.t-sumbar-wrap){--t-fade-at:calc(80px + var(--t-fade-foot))}
-/* Over a tracker it rises as fast as over the bar alone, and it is solid where the gap between the two starts (56 + 64), so nothing shows in it */
+/* Over what the summary bar carries above it, it rises as fast as over the bar alone, and it is solid where the gap between the two starts (56 + 64), so nothing shows in it */
 .t-screen:has(>.t-sumbar-wrap>:not([hidden])~.t-sumbar){--t-fade-mid:calc((var(--t-fade) - var(--t-above)) * .4);--t-fade-solid:min(120px,calc((var(--t-fade) - var(--t-above)) * .7))}
 :is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before,:is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--t-fade-mid));mask-image:linear-gradient(to bottom,transparent,#000 var(--t-fade-mid));animation:t-fade-end linear both;animation-timeline:--t-end;animation-range:exit -48px exit 0%}
 :is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap,.t-screen>.t-sumbar-wrap,.t-screen>.t-actionbar)::before{bottom:calc(-1 * var(--t-fade-at));height:var(--t-fade);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -1415,7 +1415,7 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
    dragged there; with a mouse a row, a card or a text link is still dragged to another tab */
 @media (hover:none){a[href]:not([data-hold="menu"]){-webkit-user-drag:none}}
 /* A control is not dragged with a mouse either; a row or a card still is, to another tab */
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-tracker,.t-notice--action,.t-menu>a,.t-palette-item,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-notice--action,.t-menu>a,.t-palette-item,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
@@ -1528,7 +1528,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-statehead h1{margin:0;font:400 28px/36px var(--font-title);color:var(--text)}
 .t-statehead p{margin:8px 0 0;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-statehead + .t-steps{margin-top:24px}
-.t-tracker[hidden]{display:none}
 
 /* Legal text, check line, icon circle (canvas v135) */
 .t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
@@ -1584,19 +1583,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-flow-head>p{margin:8px 0 0;font:400 16px/24px var(--font-text);color:var(--text-muted)}
 .t-flow-notice{margin-top:8px}
 
-/* Tracker compact (canvas v136/v137) */
+/* Summary bar: what goes above it is in the same zone, 8 apart */
 .t-sumbar-wrap{display:flex;flex-direction:column;gap:8px}
-.t-tracker{display:flex;align-items:center;gap:12px;height:64px;box-sizing:border-box;padding:0 12px 0 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text);text-decoration:none}
-.t-tracker-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-.t-tracker-r{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.t-tracker-r b{font:500 15px/20px var(--font-text)}
-.t-tracker-r .code{font:500 15px/20px var(--font-mono);letter-spacing:.12em;color:var(--text-muted)}
-.t-tracker.is-many .t-tracker-t{gap:0}
-.t-tracker small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-tracker>.t-ico{color:var(--text-muted);flex:none}
-.t-tracker.is-hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}@media (hover:hover){.t-tracker:hover{background:color-mix(in srgb,var(--text) 6%,var(--surface-raised))}}
-.t-tracker:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,var(--surface-raised))}
-a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 
 /* Row and photo card that sell (canvas v140) */
 .t-iconbtn--primary{background:var(--accent);color:var(--on-accent)}
@@ -1767,7 +1755,6 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}
-.t-pubhead{display:flex;justify-content:space-between;align-items:center}
 /* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
 @media (max-width:1023px){
 .t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}

@@ -5,7 +5,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 
 	interface Props {
-		/** Goes inside the zone of the bar, 8 above it: the tracker of a process in progress. */
+		/** Goes inside the zone of the bar, 8 above it, like the state of a process in progress. */
 		above?: Snippet;
 		/** There is a selection to summarize. The bar is not there without one. */
 		visible: boolean;

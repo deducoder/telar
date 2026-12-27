@@ -67,18 +67,8 @@ El gesto es un atajo: el lector de pantalla lo anuncia con `role="status"` (`ale
 |---|---|---|
 | `ondismiss` | `(id: Message['id']) => void` | cuando se acaba su tiempo o la persona lo desliza hacia arriba; recibe el `id` del toast, y ahí el producto lo quita |
 
-## Deprecated
-
-Los nombres de antes de dos tonos, que van en el `tone` de `toast`. Mientras tanto se ven igual y avisan una vez en desarrollo.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `tone="ok"` | `success`, o sea `tone: 'success'` en el mensaje | v0.16.0 |
-| `tone="error"` | `danger`, o sea `tone: 'danger'` en el mensaje | v0.16.0 |
-
 ## Internal pieces
 
-- `shared/deprecated`: avisa una vez, solo en desarrollo, de los nombres que se quitan en la versión siguiente
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/status`: guarda el símbolo de success, warning y danger, el mismo del badge de hecho, requiere atención y falló

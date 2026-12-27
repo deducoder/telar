@@ -93,8 +93,8 @@ export const STATUS_SYMBOLS: Record<Status, StatusSymbol> = {
 	}
 };
 
-/** The status whose symbol a message carries in each tone. `ok` and `error` are the names that success and danger had: they go in v0.16.0. `info` has a symbol of its own. */
-export const TONE_STATUS = { success: 'done', warning: 'attention', danger: 'failed', ok: 'done', error: 'failed' } as const satisfies Record<string, Status>;
+/** The status whose symbol a message carries in each tone. `info` has a symbol of its own. */
+export const TONE_STATUS = { success: 'done', warning: 'attention', danger: 'failed' } as const satisfies Record<string, Status>;
 
 const attribute = ([name, value]: [string, string | number]) => ` ${name}="${value}"`;
 

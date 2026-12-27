@@ -15,7 +15,7 @@ type Place = keyof typeof places;
 const wanted: Record<string, [string, string[]][]> = {
 	Components: [
 		['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs']],
-		['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'QR code', 'Tracker compact', 'Figures', 'Meter']],
+		['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'QR code', 'Figures', 'Meter']],
 		['Avisos', ['Toast', 'Feedback', 'Progress']],
 		['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
 		['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],

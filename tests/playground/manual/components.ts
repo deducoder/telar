@@ -20,7 +20,6 @@ export const boards: Board[] = [
 	{ board: '05d Photo cards', path: 'components/photo-cards' },
 	{ board: '06 Navigation', path: 'components/navigation' },
 	{ board: '06b Footer', path: 'components/footer' },
-	{ board: '06c Tracker compact', path: 'components/tracker' },
 	{ board: '07 Feedback', path: 'components/feedback' },
 	{ board: '07c Toast', path: 'components/toast' },
 	{ board: '08 Images', path: 'components/images' },

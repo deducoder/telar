@@ -66,7 +66,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Decir en qué paso va un proceso que avanza solo", "Steps"], ["Decir cuánto va de algo que se mide", "Meter"], ["Decir el estado de una sola cosa", "Badge"], ["Seguir un proceso mientras se usa otra pantalla", "Tracker compact"], ["Llenar un formulario por partes", "Las secciones de una hoja"]] },
+	which: { head: ["Need", "Use"], rows: [["Decir en qué paso va un proceso que avanza solo", "Steps"], ["Decir cuánto va de algo que se mide", "Meter"], ["Decir el estado de una sola cosa", "Badge"], ["Llenar un formulario por partes", "Las secciones de una hoja"]] },
 	rules: [
 		"<b>Nadie llena los pasos.</b> Steps es para procesos de 3 a 5 pasos que avanzan solos. Si la persona llena los pasos, es otra cosa: secciones de una hoja.",
 		"<b>Nombra el paso, no el avance.</b> El nombre dice el paso en pocas palabras y no cambia cuando el paso avanza: «Revisión», no «Revisando».",

@@ -73,5 +73,19 @@
 	"t-scanner-hint": { "replacedBy": "no piece of Telar: copy it from v0.15.0 into your code", "removedIn": "0.16.0", "with": "Scanner" },
 	"t-scanner-bot": { "replacedBy": "no piece of Telar: copy it from v0.15.0 into your code", "removedIn": "0.16.0", "with": "Scanner" },
 	"t-qrgrid": { "replacedBy": "no class: copy its rules from v0.15.0 into your code", "removedIn": "0.16.0" },
-	"t-qrtile": { "replacedBy": "QrCode", "removedIn": "0.16.0" }
+	"t-qrtile": { "replacedBy": "QrCode", "removedIn": "0.16.0" },
+	"Tracker": { "replacedBy": "Steps", "removedIn": "0.16.0" },
+	"PubHead": { "replacedBy": "no piece of Telar: copy it from v0.15.0 into your code", "removedIn": "0.16.0" },
+	"Notice.tone": { "retyped": true },
+	"Notice.tone.ok": { "replacedBy": "tone.success", "removedIn": "0.16.0" },
+	"Notice.tone.error": { "replacedBy": "tone.danger", "removedIn": "0.16.0" },
+	"t-notice--ok": { "replacedBy": "t-notice--success", "removedIn": "0.16.0" },
+	"t-notice--error": { "replacedBy": "t-notice--danger", "removedIn": "0.16.0" },
+	"Toast.tone.ok": { "replacedBy": "tone.success", "removedIn": "0.16.0" },
+	"Toast.tone.error": { "replacedBy": "tone.danger", "removedIn": "0.16.0" },
+	"OnThisPage.where": { "replacedBy": "breadcrumbs with breadcrumbsLabel", "removedIn": "0.16.0" },
+	"t-tracker": { "replacedBy": "Steps", "removedIn": "0.16.0", "with": "Tracker" },
+	"t-tracker-t": { "replacedBy": "Steps", "removedIn": "0.16.0", "with": "Tracker" },
+	"t-tracker-r": { "replacedBy": "Steps", "removedIn": "0.16.0", "with": "Tracker" },
+	"t-pubhead": { "replacedBy": "no piece of Telar: copy it from v0.15.0 into your code", "removedIn": "0.16.0", "with": "PubHead" }
 }

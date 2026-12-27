@@ -1,12 +1,6 @@
 {
-	"t-notice--ok": { "replacedBy": "t-notice--success", "removedIn": "0.16.0" },
-	"t-notice--error": { "replacedBy": "t-notice--danger", "removedIn": "0.16.0" },
 	"t-sheet-delete": { "removedIn": "0.16.0", "with": "SheetDelete" },
-	"t-tracker": { "removedIn": "0.16.0", "with": "Tracker" },
-	"t-tracker-t": { "removedIn": "0.16.0", "with": "Tracker" },
-	"t-tracker-r": { "removedIn": "0.16.0", "with": "Tracker" },
 	"t-card--overview": { "removedIn": "0.16.0", "with": "OverviewCard" },
-	"t-pubhead": { "removedIn": "0.16.0", "with": "PubHead" },
 	"t-row--sell": { "removedIn": "0.16.0" },
 	"t-row-b": { "removedIn": "0.16.0" },
 	"t-row-n": { "removedIn": "0.16.0" },

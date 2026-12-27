@@ -4,7 +4,7 @@
 
 	// `compact` is the row of a phone; `late` gives the list when the headings arrive, as the manual does once it has read them
 	// `bar` is the variant with progress, under the same header as the row
-	// `crumbs` puts the title of the page over the bar and gives the bar its crumbs and that title
+	// `crumbs` puts the title of the page over the bar and gives the bar two levels and that title
 	// `route` gives it that title and the levels of the page, as links; `__route` changes them, as a router does without loading the page
 	// `boxed` puts the sections in a box of 300 that scrolls on its own, with the bar over it, in a page that scrolls too
 	// `pills` is the row of pills that stays at the top of the page, with names long enough for the row to slide
@@ -73,7 +73,7 @@
 		<div style="height:900px"></div>
 	{:else if bar === '1'}
 		{#if crumbs === '1' || route}<h1 id="titulo" style="margin:0;padding:16px;font:400 36px/44px var(--font-title)">Radius</h1>{/if}
-		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress where={crumbs === '1' ? 'Foundations / Radius' : undefined} breadcrumbs={route ? levels.split('|').map((label, i) => ({ label, href: `#nivel-${i}` })) : undefined} breadcrumbsLabel={route ? 'Dónde estás' : undefined} title={crumbs === '1' || route ? 'titulo' : undefined} {position} /></div>
+		<div style="position:sticky;top:64px;z-index:1"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" progress breadcrumbs={crumbs === '1' || route ? (levels || 'Foundations|Radius').split('|').map((label, i) => ({ label, href: `#nivel-${i}` })) : undefined} breadcrumbsLabel={crumbs === '1' || route ? 'Dónde estás' : undefined} title={crumbs === '1' || route ? 'titulo' : undefined} {position} /></div>
 	{:else if compact === '1'}
 		<div style="position:sticky;top:64px;z-index:1;padding:8px 16px;background:var(--surface)"><OnThisPage sections={drawn ? sections : []} label="En esta página" closeLabel="Cerrar" compact /></div>
 	{:else}

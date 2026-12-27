@@ -16,7 +16,6 @@
 	<div data-control="the contents of a page"><nav class="t-toc"><a href="#a">Section</a></nav></div>
 	<div data-control="a link row"><div class="t-dl"><a class="t-dl-row" href="#a">Access</a></div></div>
 	<div data-control="a row locked by the plan"><a class="t-row t-row--locked" href="#a">Locked</a></div>
-	<div data-control="a tracker"><a class="t-tracker" href="#a">Status</a></div>
 	<div data-control="a notice with an action"><a class="t-notice t-notice--info t-notice--action" href="#a">Notice</a></div>
 	<div data-control="an option of a menu"><div class="t-menu" style="position:static"><a role="menuitem" href="#a">Share</a></div></div>
 	<div data-control="an option of the palette"><a class="t-palette-item" href="#a">Result</a></div>

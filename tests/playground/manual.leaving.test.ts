@@ -18,7 +18,6 @@ describe('the manual says what leaves in v0.16.0', () => {
 			['lists', 'row', "La fila que vende (<code>t-row--sell</code>) se quita en la v0.16.0. Mientras tanto se ve igual."],
 			['lists', 'fields-and-cards', "<code>t-card--compact</code> se quita en la v0.16.0: usa <code>Card</code>, que tiene su página. Mientras tanto se ve igual."],
 			['lists', 'removed-place', "El lugar de una tarjeta (<code>shape=\"card\"</code> de <code>RemovedPlace</code>) se quita en la v0.16.0; el de una fila y el de una línea se quedan. Mientras tanto funciona igual."],
-			['navigation', 'header', "<code>PubHead</code> se quita en la v0.16.0. Mientras tanto funciona igual."],
 			['photo-cards', 'grid', "La tarjeta que vende en cuadrícula, grande y horizontal (<code>t-card--sell</code>) y su rejilla (<code>t-cardgrid</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['photo-cards', 'featured-row', "La fila (<code>CardRow</code>) y la tarjeta destacada (<code>t-card--feature</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['photo-cards', 'featured-horizontal', "La fila (<code>CardRow</code>) se quita en la v0.16.0; los puntos (<code>PageDots</code>) se quedan. Mientras tanto funciona igual."],
@@ -31,7 +30,6 @@ describe('the manual says what leaves in v0.16.0', () => {
 			['surfaces', 'brand-tints', "Los tintes de marca (<code>t-card--anil</code>, <code>t-card--teja</code> y <code>t-card--encino</code>) se quitan en la v0.16.0. Mientras tanto se ven igual."],
 			['surfaces', 'fixed-card', "<code>fixed</code>, <code>t-card--fixed</code> y <code>t-card-clip</code> se quitan en la v0.16.0, con el contorno de acento de la tarjeta abierta. Mientras tanto se ven igual."],
 			['surfaces', 'overview-card', "<code>OverviewCard</code> se quita en la v0.16.0: usa <code>Card</code> y <code>Figures</code>, que tienen su página. Mientras tanto funciona igual."],
-			['tracker', 'tracker-compact', "<code>Tracker</code> se quita en la v0.16.0: usa <code>Steps</code>, que tiene su página. Mientras tanto funciona igual."]
 		]);
 	});
 

@@ -81,6 +81,30 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: varias opciones de una lista, en filas de un grupo o, con más de seis, en una hoja; deprecado desde v0.15.0.
   - Después: ya no existe; usa `Choice` con `multiple`.
   - Revisa: cambia cada import; `telar-check` los encuentra. En `Choice` el nombre del grupo se ve encima, `summary`, `count`, `doneLabel` y `closeLabel` son opcionales, y `section` no existe: quítalo.
+- `Notice.tone`: ya no acepta `ok` ni `error`.
+  - Antes: `'info'`, `'success'`, `'warning'`, `'danger'`, `'ok'` o `'error'`.
+  - Después: `'info'`, `'success'`, `'warning'` o `'danger'`.
+  - Revisa: si guardas el `tone` en una variable tuya, que su tipo no incluya `ok` ni `error`.
+- `Notice.tone.ok`: se quitó.
+  - Antes: el nombre de antes de `success`, deprecado desde v0.15.0.
+  - Después: usa `tone="success"`, que se ve igual.
+  - Revisa: cambia cada `tone="ok"`; `telar-check` los encuentra, menos los que llegan de una variable.
+- `Notice.tone.error`: se quitó.
+  - Antes: el nombre de antes de `danger`, deprecado desde v0.15.0.
+  - Después: usa `tone="danger"`, que se ve igual.
+  - Revisa: cambia cada `tone="error"`; `telar-check` los encuentra, menos los que llegan de una variable.
+- `t-notice--ok`: se quitó.
+  - Antes: el nombre de antes de `t-notice--success`, deprecado desde v0.15.0.
+  - Después: usa `t-notice--success`, que se ve igual.
+  - Revisa: cambia `t-notice--ok` en tu marcado, tu CSS y tus pruebas; `telar-check` la encuentra.
+- `t-notice--error`: se quitó.
+  - Antes: el nombre de antes de `t-notice--danger`, deprecado desde v0.15.0.
+  - Después: usa `t-notice--danger`, que se ve igual.
+  - Revisa: cambia `t-notice--error` en tu marcado, tu CSS y tus pruebas; `telar-check` la encuentra.
+- `OnThisPage.where`: se quitó.
+  - Antes: la ruta de la página en un solo texto, deprecada desde v0.15.0.
+  - Después: usa `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel`. En un teléfono se lee igual; desde 1024 cada nivel de arriba es un enlace.
+  - Revisa: cambia cada `where`; `telar-check` los encuentra.
 - `OneChoice`: se quitó.
   - Antes: una opción de una lista, en filas de un grupo o, con más de seis, en una hoja; deprecado desde v0.15.0.
   - Después: ya no existe; usa `Choice`.
@@ -97,6 +121,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el campo de una contraseña, dentro de un `t-field` tuyo; deprecado desde v0.15.0.
   - Después: ya no existe; usa `Field` con `type="password"` y su nombre en `label`.
   - Revisa: cambia cada import; `telar-check` los encuentra. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
+- `PubHead`: se quitó.
+  - Antes: la cabecera de una página pública, con el idioma a la izquierda y el historial a la derecha; deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si la usas, escribe tus dos botones con `t-iconbtn`, o copia el componente y su clase de la v0.15.0 a tu código.
 - `t-qrgrid`: se quitó.
   - Antes: la rejilla de varios QR chicos, dos por renglón en un teléfono, cada uno con su nombre debajo; deprecada desde v0.15.0.
   - Después: la clase no existe y nada la reemplaza.
@@ -145,6 +173,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el error y su borde salían de inmediato; deprecado desde v0.15.0.
   - Después: usa `error`, que sale al salir del campo o al enviar su formulario; con `submitted`, de inmediato.
   - Revisa: cambia cada `invalid` de un `TextArea`; `telar-check` los encuentra. Con `error`, `TextArea` dibuja su mensaje; si además le das `label`, quita el `t-field` y el `t-label` de alrededor.
+- `Toast.tone.ok`: se quitó del mensaje.
+  - Antes: el nombre de antes de `success`, deprecado desde v0.15.0.
+  - Después: usa `tone: 'success'`, que se ve igual.
+  - Revisa: cambia cada `tone: 'ok'` y el tipo de tus mensajes; `telar-check` los encuentra, menos los que llegan de una variable.
+- `Toast.tone.error`: se quitó del mensaje.
+  - Antes: el nombre de antes de `danger`, deprecado desde v0.15.0.
+  - Después: usa `tone: 'danger'`, que se ve igual.
+  - Revisa: cambia cada `tone: 'error'` y el tipo de tus mensajes; `telar-check` los encuentra, menos los que llegan de una variable.
+- `Tracker`: se quitó.
+  - Antes: un enlace en forma de pastilla con el estado, el código y los pasos de un proceso en curso; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Steps` para decir en qué paso va. Nada reemplaza la pastilla ni la cuenta de varios procesos de `many`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Lo que iba arriba de una `SummaryBar` va en su `above`, que sigue igual, con tu propio marcado de 64 de alto. Si quieres la misma pastilla, copia el componente y sus clases de la v0.15.0 a tu código.
 - `WalletButton`: se quitó.
   - Antes: el enlace con el botón oficial de Google Wallet; deprecado desde v0.15.0.
   - Después: ya no existe y nada lo reemplaza.
@@ -153,6 +193,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la superficie de la hoja de acciones.
   - Después: la clase no existe; usa `Sheet`.
   - Revisa: quita `t-actsheet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-pubhead`: se quitó junto con `PubHead`.
+  - Antes: los dos lados de la cabecera de una página pública.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-pubhead` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia su regla de la v0.15.0 a tu código.
 - `t-scanner`: se quitó junto con `Scanner`.
   - Antes: la pantalla de la cámara.
   - Después: la clase no existe; nada la reemplaza.
@@ -189,6 +233,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las cinco columnas de sellos.
   - Después: la clase no existe; nada la reemplaza.
   - Revisa: quita `t-stamps` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-tracker`: se quitó junto con `Tracker`.
+  - Antes: la pastilla del proceso.
+  - Después: la clase no existe; usa `Steps`.
+  - Revisa: quita `t-tracker` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-tracker-t`: se quitó junto con `Tracker`.
+  - Antes: su texto y sus pasos.
+  - Después: la clase no existe; usa `Steps`.
+  - Revisa: quita `t-tracker-t` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-tracker-r`: se quitó junto con `Tracker`.
+  - Antes: el renglón del estado y el código.
+  - Después: la clase no existe; usa `Steps`.
+  - Revisa: quita `t-tracker-r` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
 - `t-wallet`: se quitó junto con `WalletButton`.
   - Antes: el lugar del botón de Google Wallet.
   - Después: la clase no existe; nada la reemplaza.

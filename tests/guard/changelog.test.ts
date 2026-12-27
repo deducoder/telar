@@ -105,7 +105,17 @@ describe('what v0.16.0 removes', () => {
 		['WalletButton', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
 		['Scanner', ['se quitó', 'nada la reemplaza', '`jsqr`', '`telar-check`']],
 		['t-qrgrid', ['se quitó', 'nada la reemplaza', '`telar-check`']],
-		['t-qrtile', ['interna', '`QrCode`', '`telar-check`']]
+		['t-qrtile', ['interna', '`QrCode`', '`telar-check`']],
+		['Tracker', ['se quitó', '`Steps`', '`above`', '`telar-check`']],
+		['PubHead', ['se quitó', 'nada la reemplaza', '`telar-check`']],
+		['Notice.tone', ['ya no acepta', '`ok`', '`error`']],
+		['Notice.tone.ok', ['`tone="success"`', '`telar-check`']],
+		['Notice.tone.error', ['`tone="danger"`', '`telar-check`']],
+		['t-notice--ok', ['`t-notice--success`', '`telar-check`']],
+		['t-notice--error', ['`t-notice--danger`', '`telar-check`']],
+		['Toast.tone.ok', ["`tone: 'success'`", '`telar-check`']],
+		['Toast.tone.error', ["`tone: 'danger'`", '`telar-check`']],
+		['OnThisPage.where', ['`breadcrumbs`', '`breadcrumbsLabel`', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

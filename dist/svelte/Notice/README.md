@@ -52,18 +52,8 @@ Es el mismo aviso `t-notice`, no una pieza nueva; con una acción lleva `t-notic
 |---|---|---|
 | `onactivate` | `() => void` | al tocar el aviso, que con él es un botón: una acción que hace algo en la página. Con `href` sigue siendo un enlace y se llama al usarlo, sin detenerlo |
 
-## Deprecated
-
-Los nombres de antes de dos tonos. Mientras tanto se ven igual y avisan una vez en desarrollo.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `tone="ok"` | `tone="success"` | v0.16.0 |
-| `tone="error"` | `tone="danger"` | v0.16.0 |
-
 ## Internal pieces
 
-- `shared/deprecated`: avisa una vez, solo en desarrollo, de los nombres que se quitan en la versión siguiente
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/status`: guarda el símbolo de success, warning y danger, el mismo del badge de hecho, requiere atención y falló
 
