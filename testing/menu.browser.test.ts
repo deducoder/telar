@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../tests/browser/harness';
-import { actionSheet, menu } from './index.js';
+import { menu } from './index.js';
 
 afterAll(closeHarness);
 
@@ -46,60 +46,6 @@ describe('the menu helper of @deducoder/telar/testing', () => {
 		await more.choose('Rename');
 		await page.raw.evaluate(() => document.querySelector('[aria-haspopup="menu"]')!.parentElement!.remove());
 		await more.closed();
-		await page.close();
-	});
-});
-
-describe('the action sheet helper of @deducoder/telar/testing', () => {
-	it('opens it again right after a choice, while the one before is still leaving', async () => {
-		const page = await openFixture('ActionSheetFixture', { props: { closed: '1' } });
-		const actions = actionSheet(page.raw, 'Actions', { timeout: 1500 });
-		await actions.choose('Second');
-		await actions.choose('First');
-		await actions.closed();
-		expect(await page.raw.locator('#chosen').innerText()).toBe('a');
-		await page.close();
-	});
-
-	for (const [width, as] of [
-		[360, 'a sheet'],
-		[1280, 'a menu']
-	] as const) {
-		it(`finds an unavailable option with its reason, and counts as closed without its trigger, as ${as}`, async () => {
-			const page = await openFixture('ActionSheetFixture', { width, props: { closed: '1', states: '1', reason: 'It has 4 items.' } });
-			const actions = actionSheet(page.raw, 'Actions', { timeout: 1500 });
-			await actions.open();
-			expect(await actions.item('Third').getAttribute('aria-disabled', { timeout: 1500 })).toBe('true');
-			await actions.choose('Second');
-			await page.raw.evaluate(() => document.querySelectorAll('[aria-haspopup]').forEach((el) => el.remove()));
-			await actions.closed();
-			await page.close();
-		});
-	}
-
-	for (const [width, as] of [
-		[360, 'a sheet'],
-		[1280, 'a menu']
-	] as const) {
-		it(`chooses an option by its text where it is ${as}, ${width} px wide`, async () => {
-			const page = await openFixture('ActionSheetFixture', { width, props: { closed: '1' } });
-			const actions = actionSheet(page.raw, 'Actions');
-			await actions.open();
-			expect(await actions.item('Second').isVisible()).toBe(true);
-			expect(await actions.root.count()).toBe(1);
-			await actions.choose('Second');
-			await actions.closed();
-			expect(await page.raw.locator('#chosen').innerText()).toBe('b');
-			await page.close();
-		});
-	}
-
-	it('comes back from open() with the sheet where it stays', async () => {
-		const page = await openFixture('ActionSheetFixture', { props: { closed: '1' } });
-		await actionSheet(page.raw, 'Actions').open();
-		const at = await page.rect('.t-actsheet');
-		await page.raw.waitForTimeout(700);
-		expect(await page.rect('.t-actsheet')).toEqual(at);
 		await page.close();
 	});
 });

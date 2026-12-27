@@ -19,7 +19,7 @@ const SCREENS: Record<string, string[]> = {
 /** The large boxes with a line around them that are part of what an example shows: cards of a piece, side by side. */
 const CARDS = ['code-display code-display'];
 /** What a screen draws over its content. */
-const LAYERS = '.t-veil, .t-sheet, .t-actsheet, .t-dialog, .t-tabbar';
+const LAYERS = '.t-veil, .t-sheet, .t-dialog, .t-tabbar';
 
 /** Each screen of a page: what frames it of its own, how it sits in the box of its example, its layers and the bar under it. */
 const read = (page: Awaited<ReturnType<typeof openManual>>, ids: string[]) =>

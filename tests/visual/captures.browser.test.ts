@@ -47,7 +47,6 @@ const repaintSheet = paintRed('.t-sheet');
 inChromium('the states a gallery opens with a tap', () => {
 	/** Each state a gallery names in `opens`: what a person only sees after a tap. */
 	const opened = [
-		['ActionSheet', 'with-actions'],
 		['Choice', 'many-options-open'],
 		['CodeBlock', 'copied'],
 		['CommandPalette', 'open'],
@@ -89,9 +88,9 @@ inChromium('the states a gallery opens with a tap', () => {
 		expect(captures.filter((capture) => capture.opens)).toHaveLength(opened.length * 4);
 	});
 
-	it('are captured as each width draws them: the actions are a sheet on a phone and a menu on a desktop', async () => {
+	it('are captured as each width draws them: the long list of Choice is a sheet on a phone and a dialog on a desktop', async () => {
 		for (const width of [390, 1280])
-			await expect(takeCapture(captures.find((one) => one.name === `ActionSheet.with-actions.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
+			await expect(takeCapture(captures.find((one) => one.name === `Choice.many-options-open.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
 	}, 120000);
 
 	it('are captured as they opened, however long the photo takes: what a timer would take away stays', async () => {

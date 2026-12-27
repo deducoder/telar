@@ -68,6 +68,6 @@ type Kind = ({
     closeLabel: string;
 };
 type $$ComponentProps = Props & Kind;
-declare const Sheet: import("svelte").Component<$$ComponentProps, {}, "open" | "size">;
+declare const Sheet: import("svelte").Component<$$ComponentProps, {}, "size" | "open">;
 type Sheet = ReturnType<typeof Sheet>;
 export default Sheet;

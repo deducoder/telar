@@ -338,7 +338,7 @@ describe('the pieces of the playground, with every state named', () => {
 			'Card', 'CardAct', 'CardSell', 'Row', 'RowSell', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'DetailPrice', 'PageDots',
 			'TextArea', 'PasswordField', 'Stepper', 'NumberPair', 'DatePicker', 'TimePicker', 'Autocomplete', 'RangeField', 'CodeInput', 'CodeDisplay', 'QrCode', 'MultiChoice', 'OneChoice', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'LazyImage', 'TimeLeft', 'Tracker', 'WalletButton', 'PubHead', 'ScrollBack', 'TabBar', 'Tabs', 'LinkSelector', 'SummaryBar', 'WeekView',
-			'Tooltip', 'Toast', 'Dialog', 'Menu', 'ActionSheet', 'Sheet',
+			'Tooltip', 'Toast', 'Dialog', 'Menu', 'Sheet',
 			'Sortable', 'SortableLinks', 'EditableList', 'SwipeRemove', 'OptionalList', 'FlowScreen', 'Scanner', 'SidePanel', 'OnThisPage', 'CommandPalette'
 		];
 		expect(drawn.filter((name) => !pieceNames.includes(name))).toEqual([]);
@@ -358,10 +358,9 @@ describe('the pieces of the playground, with every state named', () => {
 				const used = await page.evaluate(() => [...new Set([...document.querySelectorAll('#app [class]')].flatMap((el) => [...el.classList]).filter((cls) => cls.startsWith('t-')))]);
 				for (const cls of used) expect(pieces, `${name} ${cls}`).toContain(cls);
 				// Every state is drawn for real: each one has a check that holds inside its own state
-				const info = await page.evaluate(() => (window as unknown as { __piece: { states: string[]; checks?: Record<string, string>; opens?: Record<string, string>; wideChecks?: Record<string, string> } }).__piece);
+				const info = await page.evaluate(() => (window as unknown as { __piece: { states: string[]; checks?: Record<string, string>; opens?: Record<string, string> } }).__piece);
 				expect(Object.keys(info.checks ?? {}), `${name}: a check for each state, in the order of the states`).toEqual(info.states);
 				for (const state of Object.keys(info.opens ?? {})) expect(info.states, `${name}: opens names a state`).toContain(state);
-				for (const state of Object.keys(info.wideChecks ?? {})) expect(Object.keys(info.opens ?? {}), `${name}: wideChecks names a state that opens`).toContain(state);
 				for (const state of info.states) {
 					const inside = page.locator(`[data-state="${state}"]`);
 					const opener = info.opens?.[state];

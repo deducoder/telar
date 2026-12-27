@@ -430,6 +430,26 @@ describe('telar-check finds the floating button, removed in v0.15.0', () => {
 	});
 });
 
+describe('telar-check finds what v0.16.0 removes', () => {
+	it('lists each file that imports ActionSheet, writes its class or gives HeadPill its actions, with its line', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		expect(
+			await found(
+				{
+					'src/list.svelte': "<script>\n\timport ActionSheet from '@deducoder/telar/components/ActionSheet.svelte';\n</script>\n<ActionSheet {actions} title=\"Elemento\" />\n",
+					'src/own.css': '.page{color:red}\n.t-actsheet{padding:0}\n',
+					'src/page.svelte': "<script>\n\timport HeadPill from '@deducoder/telar/components/HeadPill.svelte';\n</script>\n<HeadPill label=\"Acciones\" {actions} />\n<HeadPill label=\"Acciones\"><button type=\"button\">Leer</button></HeadPill>\n"
+				},
+				{ ...telar, internal: [] }
+			)
+		).toEqual([
+			'src/list.svelte:2 ActionSheet is removed in v0.16.0: use Sheet with your own buttons, or Menu where you want a menu',
+			'src/own.css:2 t-actsheet is removed in v0.16.0: use Sheet with your own buttons, or Menu where you want a menu',
+			'src/page.svelte:4 HeadPill.actions is removed in v0.16.0: use children: your own buttons inside HeadPill'
+		]);
+	});
+});
+
 describe('telar-check reads a deprecation with one replacement, with several or with none', () => {
 	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
 	it('says each use with every replacement it has, or with none', async () => {

@@ -728,6 +728,6 @@ describe('The README of testing says how a product tests its screens with @deduc
 
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from '@deducoder/telar/testing'");
-		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+		for (const one of ['sheet(', 'toast(', 'menu(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });

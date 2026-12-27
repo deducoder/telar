@@ -35,5 +35,9 @@
 	"t-fab-l": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
 	"t-fab-m": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
 	"t-fab-r": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
-	"t-fab-wrap": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" }
+	"t-fab-wrap": { "replacedBy": "TabScreen with actions: create lives in the header", "removedIn": "0.15.0", "with": "Fab" },
+	"ActionSheet": { "replacedBy": "Sheet with your own buttons, or Menu where you want a menu", "removedIn": "0.16.0" },
+	"t-actsheet": { "replacedBy": "Sheet with your own buttons, or Menu where you want a menu", "removedIn": "0.16.0", "with": "ActionSheet" },
+	"HeadPill.actions": { "replacedBy": "children: your own buttons inside HeadPill", "removedIn": "0.16.0" },
+	"HeadPill.children": { "retyped": true }
 }

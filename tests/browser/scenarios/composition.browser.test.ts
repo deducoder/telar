@@ -259,8 +259,8 @@ describe('a desktop at 1280 with a side panel and a dialog over it', () => {
 
 describe('a list of items with a sheet to edit them', () => {
 	const settled = (page: Awaited<ReturnType<typeof openFixture>>) =>
-		page.raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-sheet, .t-actsheet, .t-dialog')).every((one) => one.getAnimations().length === 0));
-	const rowsOf = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.locator('.t-row--open').count();
+		page.raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-sheet, .t-dialog')).every((one) => one.getAnimations().length === 0));
+	const rowsOf = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.locator('.t-row--open[data-name]').count();
 
 	it('opens the sheet to edit the item when its row is tapped, and the sheet has only the X, the title and the check up there', async () => {
 		const page = await openFixture('ItemRows', phone);
@@ -279,14 +279,21 @@ describe('a list of items with a sheet to edit them', () => {
 		}
 	});
 
-	it('shows duplicar, compartir, ocultar and, apart, eliminar in the action sheet on a phone', async () => {
+	it('shows duplicar, compartir, ocultar and, apart, eliminar in a sheet on a phone', async () => {
 		const page = await openFixture('ItemRows', phone);
 		try {
 			await page.raw.getByRole('button', { name: 'Opciones de Elemento dos' }).tap();
-			await page.raw.waitForSelector('.t-actsheet');
-			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
-			expect(await page.raw.locator('.t-actsheet > button:not(.t-iconbtn)').allTextContents()).toEqual(['Duplicar', 'Compartir', 'Ocultar', 'Eliminar']);
-			expect(await page.raw.locator('.t-actsheet > hr + button.danger').textContent()).toBe('Eliminar');
+			await page.raw.waitForSelector('.t-sheet');
+			await settled(page);
+			// The sheet of the options and not the one that edits the item
+			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
+			expect(await page.raw.locator('#item-name').count()).toBe(0);
+			const sheet = page.raw.getByRole('dialog', { name: 'Elemento dos', exact: true });
+			expect((await sheet.locator('button:not(.t-iconbtn)').allTextContents()).map((text) => text.trim())).toEqual(['Duplicar', 'Compartir', 'Ocultar', 'Eliminar']);
+			const danger = (await sheet.locator('.t-btn--danger').boundingBox())!;
+			const last = (await sheet.locator('.t-row').last().boundingBox())!;
+			expect((await sheet.locator('.t-btn--danger').textContent())!.trim()).toBe('Eliminar');
+			expect(danger.y - (last.y + last.height)).toBeGreaterThan(8);
 		} finally {
 			await page.close();
 		}
@@ -297,7 +304,7 @@ describe('a list of items with a sheet to edit them', () => {
 		try {
 			await page.raw.getByRole('button', { name: 'Opciones de Elemento dos' }).click();
 			await page.raw.waitForSelector('.t-menu-wrap:not(.is-closed) [role="menuitem"]');
-			expect(await page.raw.locator('.t-actsheet').count()).toBe(0);
+			expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 			const items = page.raw.locator('.t-row--open[data-name="Elemento dos"] [role="menuitem"]');
 			expect(await items.allTextContents()).toEqual(['Duplicar', 'Compartir', 'Ocultar', 'Eliminar']);
 		} finally {
@@ -310,9 +317,9 @@ describe('a list of items with a sheet to edit them', () => {
 		try {
 			const choose = async () => {
 				await page.raw.getByRole('button', { name: 'Opciones de Elemento dos' }).tap();
-				await page.raw.waitForSelector('.t-actsheet');
+				await page.raw.waitForSelector('.t-sheet');
 				await settled(page);
-				await page.raw.locator('.t-actsheet button.danger').tap();
+				await page.raw.locator('.t-sheet .t-btn--danger').tap();
 				await page.raw.waitForSelector('[role="alertdialog"]');
 				await settled(page);
 			};

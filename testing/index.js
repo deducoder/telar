@@ -3,4 +3,4 @@
 export { sheet } from './sheet.js';
 export { toast } from './toast.js';
 export { tabBar } from './tab-bar.js';
-export { menu, actionSheet } from './menu.js';
+export { menu } from './menu.js';

@@ -283,7 +283,6 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Diálogo', piece: 'Dialog', moments: ['Toque'] },
 			{ name: 'Paleta de comandos', piece: 'CommandPalette', moments: ['Toque'] },
 			{ name: 'Hoja', piece: 'Sheet', moments: ['Toque', 'Arrastre'], note: 'Sus secciones cambian con los patrones de abajo.' },
-			{ name: 'Hoja de acciones', piece: 'ActionSheet', moments: ['Toque', 'Arrastre'] },
 			{ name: 'Panel de escritorio', piece: 'Layer', moments: ['Toque'] },
 			{ name: 'Barra de resumen', piece: 'SummaryBar', moments: ['Toque'] },
 			{ name: 'Campos que abre una opción', piece: 't-opens', moments: [] },
@@ -355,7 +354,7 @@ export const motionMoments: { id: MotionKind; name: MotionMoment; what: string; 
 		what: 'Mientras el dedo arrastra y cuando lo suelta. Le pasa a la pieza que se puede arrastrar, sea de la familia que sea: la hoja aparece, el aviso se transforma, la línea está en su lugar, y las tres se arrastran igual.',
 		rules: [
 			['Va con el dedo', 'Con el dedo abajo va 1:1 con él, sin transición.'],
-			['Se resiste en el límite', 'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, como la hoja de acciones hacia arriba, no se mueve.'],
+			['Se resiste en el límite', 'Donde puede ir más allá se resiste a un cuarto; donde no tiene a dónde ir, no se mueve.'],
 			['Al soltarla, el resorte', 'Al soltarla, si regresa o se queda, llega con `--spring` en `--motion-slide`; si se va, acelera, y su salida es la de su familia.'],
 			['Lo demás le abre espacio', 'Lo que le abre espacio se mueve con `--ease-out` en `--motion-base`.'],
 			['Solo rebota la posición', 'Solo rebota la posición, nunca el color, la opacidad ni el tamaño del texto. Es el único momento en que algo rebota al soltarse.']

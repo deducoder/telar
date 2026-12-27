@@ -27,7 +27,6 @@ export const docs: Docs = {
 					"<b>No la armes a mano.</b> El componente <code>HeadPill</code> la dibuja: recibe el nombre del grupo (<code>label</code>) y, como contenido, tus botones, en el orden en que se ven.",
 					"<b>El producto decide los botones.</b> Tú decides qué botones lleva y qué abre cada uno; uno que lleva a otra página es un enlace y funciona sin JavaScript."
 				] },
-				{ type: 'text', text: "<code>actions</code> de <code>HeadPill</code> se quita en la v0.16.0: pon tus botones como su contenido, como en estos ejemplos. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "header-pill", piece: "PageHead", caption: "Leer código y ⋮; crear y buscar." },
 				{ type: 'text', text: "Si no hay alternativa, la acción va sola, sin pastilla." },
 				{ type: 'demo', id: "header-one", piece: "PageHead" },

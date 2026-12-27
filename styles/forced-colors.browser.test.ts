@@ -67,7 +67,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 
 			it('shows the shape of every piece drawn with a background or a shadow', async () => {
 				const lost: string[] = [];
-				for (const id of ['switch-off', 'switch-on', 'switch-off-disabled', 'meter-empty', 'pill', 'badge', 'iconbtn', 'day', 'seg', 'tile', 'choice', 'stepper', 'stepper-field', 'code', 'card', 'row', 'row-link', 'group', 'notice', 'toast', 'skel', 'photo-empty', 'upload', 'codeblock', 'sidenav', 'sidepanel', 'sheet', 'dialog', 'menu', 'stamp', 'swatch', 'notice-button', 'li-card', 'crop-view', 'steps-box', 'page-step', 'code-compact', 'code-card', 'opens', 'wrow', 'actsheet', 'headpill', 'header', 'tip', 'foot', 'tabbar-badge', 'thumb-empty', 'card-plate', 'sidenav-collapsed', 'week-day', 'week-ev', 'search', 'tocrow']) {
+				for (const id of ['switch-off', 'switch-on', 'switch-off-disabled', 'meter-empty', 'pill', 'badge', 'iconbtn', 'day', 'seg', 'tile', 'choice', 'stepper', 'stepper-field', 'code', 'card', 'row', 'row-link', 'group', 'notice', 'toast', 'skel', 'photo-empty', 'upload', 'codeblock', 'sidenav', 'sidepanel', 'sheet', 'dialog', 'menu', 'stamp', 'swatch', 'notice-button', 'li-card', 'crop-view', 'steps-box', 'page-step', 'code-compact', 'code-card', 'opens', 'wrow', 'headpill', 'header', 'tip', 'foot', 'tabbar-badge', 'thumb-empty', 'card-plate', 'sidenav-collapsed', 'week-day', 'week-ev', 'search', 'tocrow']) {
 					const { image, at } = await seen(page, id, 1);
 					const middle = Math.floor(image.height / 2);
 					// The three pixels at each side: the one out of the box and the first two in it
@@ -191,7 +191,7 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 			});
 
 			it('draws the small marks: the handle of a sheet, the dots of a row of cards, the current box of a code, the current section, the hour it is and the circle of a crop', async () => {
-				for (const id of ['grab', 'actsheet-grab', 'dot']) expect((await seen(page, id)).share(text), id).toBeGreaterThan(0.5);
+				for (const id of ['grab', 'dot']) expect((await seen(page, id)).share(text), id).toBeGreaterThan(0.5);
 				expect((await seen(page, 'dot-other')).share(gray)).toBeGreaterThan(0.2);
 				for (const id of ['code-on', 'week-now']) expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.05);
 				const toc = await seen(page, 'toc-on');

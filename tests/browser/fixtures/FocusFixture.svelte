@@ -1,5 +1,4 @@
 <script lang="ts">
-	import ActionSheet from '../../../components/ActionSheet/ActionSheet.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
@@ -20,7 +19,5 @@
 	<Sheet bind:open={sheet} title="Title" closeLabel="Close"><p>Content</p></Sheet>
 	<Dialog bind:open={dialog} title="Question" message="Sure?" confirmLabel="Yes" cancelLabel="No" />
 	<Dialog bind:open={destructive} destructive title="Delete" message="Sure?" confirmLabel="Delete" cancelLabel="Cancel" />
-	<ActionSheet bind:open={actions} title="Actions" closeLabel="Close" label="Actions" actions={[{ value: 'a', label: 'First' }]}>
-		{#snippet trigger()}Open{/snippet}
-	</ActionSheet>
+	<Sheet bind:open={actions} title="Actions" closeLabel="Close"><button type="button" class="t-btn t-btn--text" data-initial>First</button></Sheet>
 </div>

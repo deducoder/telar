@@ -38,7 +38,6 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(said.join('\n')).toMatch(/las demás acciones del elemento están en el menú de su fila/);
 		for (const one of said) expect(one).not.toMatch(/menú de la esquina|a la derecha, menú|se usa el menú/i);
 		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
-		for (const { id, code } of examples) expect(code, id).not.toMatch(/t-actsheet/);
 	});
 
 	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {

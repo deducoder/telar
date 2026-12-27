@@ -53,12 +53,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toMatch(/:has\(\+\.t-btn--primary\)/);
 	});
 
-	it('anchors the veil, the sheet, the action sheet and the dialog to the window, the dialog above the sheet', () => {
-		for (const piece of ['.t-veil', '.t-sheet', '.t-actsheet', '.t-dialog']) {
+	it('anchors the veil, the sheet and the dialog to the window, the dialog above the sheet', () => {
+		for (const piece of ['.t-veil', '.t-sheet', '.t-dialog']) {
 			const rule = css.match(new RegExp(`(^|\\n)\\${piece}\\{[^}]*\\}`));
 			expect(rule?.[0], piece).toContain('position:fixed');
 		}
-		expect(css).toContain('.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}');
+		expect(css).toContain('.t-veil,.t-sheet{z-index:var(--z-sheet)}');
 		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}');
 		expect(css).toContain('--z-sheet:3');
 	});
@@ -72,7 +72,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
 		expect(css).toContain(
-			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n}'
+			'@media (max-width:1023px){\n.t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n}'
 		);
 	});
 
@@ -91,7 +91,7 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}');
 		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
+		expect(css).toContain('@media (min-width:1024px){.t-sheet{box-shadow:var(--t-dark-outline)}}');
 	});
 
 	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
@@ -102,7 +102,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
+		expect(css).toContain('@media (min-width:1024px){.t-sheet{box-shadow:var(--t-dark-outline)}}');
 		expect(css).not.toContain('::after{box-shadow');
 	});
 
@@ -242,8 +242,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 	});
 
-	it('draws the separator of the menu and of the action sheet with one rule, as the canvas does from v103', () => {
-		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
+	it('draws the separator of the menu with one rule, as the canvas does from v103', () => {
+		expect(css).toContain('.t-menu hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
 	});
 
 	it('has what the canvas added in v108: radio state by aria-checked and the sliding segmented indicator', () => {

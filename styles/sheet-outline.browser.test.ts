@@ -9,12 +9,11 @@ const shadow = (selector: string, pseudo = '') =>
 	`(() => getComputedStyle(document.querySelector('${selector}')${pseudo ? `, '${pseudo}'` : ''}).boxShadow)()`;
 
 describe('outline of a level 3 surface in dark', () => {
-	it.each(['SheetFixture', 'ActionSheetFixture'])('%s on a phone has no outline, nor under its edge', async (fixture) => {
-		const page = await openFixture(fixture, { ...phone, theme: 'dark' });
+	it('the sheet on a phone has no outline, nor under its edge', async () => {
+		const page = await openFixture('SheetFixture', { ...phone, theme: 'dark' });
 		try {
-			const panel = fixture === 'SheetFixture' ? '.t-sheet' : '.t-actsheet';
-			expect(await page.raw.evaluate(shadow(panel))).toBe('none');
-			expect(await page.raw.evaluate(shadow(panel, '::after'))).toBe('none');
+			expect(await page.raw.evaluate(shadow('.t-sheet'))).toBe('none');
+			expect(await page.raw.evaluate(shadow('.t-sheet', '::after'))).toBe('none');
 		} finally {
 			await page.close();
 		}

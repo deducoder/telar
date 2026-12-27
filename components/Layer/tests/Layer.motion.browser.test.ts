@@ -48,17 +48,17 @@ describe('dialog movement of the canvas', () => {
 	});
 });
 
-describe('action sheet movement of the canvas', () => {
-	it('rises in 400 ms and goes down in 260 ms, as a sheet', async () => {
+describe('sheet movement on a phone', () => {
+	it('rises in 400 ms and goes down in 260 ms', async () => {
 		const page = await openFixture('LayersFixture', phone);
 		try {
-			const opening = (await page.raw.evaluate(playing(click('#open-actions')))) as Playing[];
-			await page.raw.waitForSelector('.t-actsheet');
-			expect(panelOf(opening, 't-actsheet')?.duration).toBe(400);
-			expect(transforms(panelOf(opening, 't-actsheet'))).toContain('translateY');
-			await settle(page, '.t-actsheet');
-			const closing = (await page.raw.evaluate(playing(`() => document.querySelector('.t-actsheet .t-sheet-head button').click()`))) as Playing[];
-			expect(panelOf(closing, 't-actsheet')?.duration).toBe(260);
+			const opening = (await page.raw.evaluate(playing(click('#open-sheet')))) as Playing[];
+			await page.raw.waitForSelector('.t-sheet');
+			expect(panelOf(opening, 't-sheet')?.duration).toBe(400);
+			expect(transforms(panelOf(opening, 't-sheet'))).toContain('translateY');
+			await settle(page, '.t-sheet');
+			const closing = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet .t-sheet-head button').click()`))) as Playing[];
+			expect(panelOf(closing, 't-sheet')?.duration).toBe(260);
 		} finally {
 			await page.close();
 		}

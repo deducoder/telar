@@ -29,7 +29,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Breaking
 
-- Nada todavía.
+- `ActionSheet`: se quitó.
+  - Antes: una lista de acciones que era una hoja en el teléfono y un menú desde 1024, deprecada desde v0.15.0. En una prueba se usaba con la ayuda `actionSheet` de `@deducoder/telar/testing`.
+  - Después: ya no existe, ni la pieza ni su ayuda `actionSheet`. Tú eliges cuál montas: una `Sheet` con tus botones o un `Menu`.
+  - Revisa: cambia cada import de `ActionSheet`; `telar-check` los encuentra. En la `Sheet` pon las acciones como filas, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`. En tus pruebas cambia `actionSheet` por `sheet` o `menu`; `telar-check` no busca esa ayuda, pero una prueba que la importa falla al empezar.
+- `HeadPill.actions`: se quitó.
+  - Antes: los botones de la pastilla como una lista de datos, deprecada desde v0.15.0.
+  - Después: `HeadPill` solo lleva `label` y su contenido (`children`).
+  - Revisa: escribe tus botones dentro de `HeadPill`, cada uno con `t-iconbtn t-iconbtn--plain` y su `aria-label`. Una acción con `href` es un `<a>`; una con `disabled`, un botón con `disabled`; una con `menu`, un `Menu` con esas clases en `triggerClass`, o un botón tuyo que abre una `Sheet`. `telar-check` encuentra cada `actions`.
+- `HeadPill.children`: es obligatorio.
+  - Antes: se podía dejar fuera si iba `actions`.
+  - Después: una pastilla sin contenido no pasa la revisión de tipos.
+  - Revisa: que cada `HeadPill` tenga tus botones dentro.
+- `t-actsheet`: se quitó junto con `ActionSheet`.
+  - Antes: la superficie de la hoja de acciones.
+  - Después: la clase no existe; usa `Sheet`.
+  - Revisa: quita `t-actsheet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
 
 ### Deprecated
 

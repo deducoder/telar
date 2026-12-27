@@ -6,16 +6,17 @@
 			'Toca la fila Elemento dos: se abre de inmediato la hoja para editarlo, con la X, el título y el check Guardar arriba, y nada fijo abajo.',
 			'Toca Opciones: la sección cambia dentro de la misma hoja, con la flecha y su check Listo. Agrega otra opción con el botón al final de la lista y toca Listo.',
 			'Toca el check Guardar de la hoja: guarda todo y se cierra.',
-			'Toca el menú de una fila: se abre la hoja de acciones con Duplicar, Compartir, Ocultar y, separado, Eliminar.',
+			'Toca el menú de una fila: se abre una hoja con Duplicar, Compartir, Ocultar y, separado, Eliminar.',
 			'Toca Eliminar: un diálogo pide confirmar antes de quitar la fila.'
 		]
 	};
 </script>
 
 <script lang="ts">
-	import ActionSheet from '../../../components/ActionSheet/ActionSheet.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Button from '../../../components/Button/Button.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Menu from '../../../components/Menu/Menu.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	// A list of items as a product composes it: the row edits its item, the menu of the row has the rest, and the sheet ends with its check.
@@ -38,6 +39,9 @@
 	let lastOption = 2;
 	let asking = $state(false);
 	let target = $state(rows[0]);
+	let acting = $state(false);
+	// The product chooses where the options of a row go: a menu in a wide window and a sheet of its own on a phone
+	const wide = new MediaQuery('min-width: 1024px');
 	let shared = $state('');
 
 	const OPTIONS = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z';
@@ -52,13 +56,18 @@
 		{ value: 'duplicate', label: 'Duplicar', icon: DUPLICATE },
 		{ value: 'share', label: 'Compartir', icon: SHARE },
 		{ value: 'hide', label: 'Ocultar', icon: HIDE },
-		{ value: 'delete', label: 'Eliminar', icon: DELETE, danger: true }
+		{ value: 'delete', label: 'Eliminar', icon: DELETE, danger: true, separated: true }
 	];
 
 	function edit(row: (typeof rows)[number]) {
 		editing = row;
 		draft = row.name;
 		sheet = true;
+	}
+
+	function act(value: string) {
+		acting = false;
+		choose(target, value);
 	}
 
 	function choose(row: (typeof rows)[number], value: string) {
@@ -70,18 +79,33 @@
 	}
 </script>
 
+{#snippet dots()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPTIONS} /></svg>{/snippet}
+
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;display:flex;flex-direction:column;gap:8px">
 	<div class="t-sechead"><h3>Elementos</h3></div>
 	{#each rows as row (row.id)}
 		<div class="t-row t-row--open" data-name={row.name}>
 			<button type="button" class="t-row-open" onclick={() => edit(row)}>{row.name}<small>{row.hidden ? 'Oculto' : 'Detalle breve'}</small></button>
-			<ActionSheet {actions} title={row.name} closeLabel="Cerrar" label="Opciones de {row.name}" triggerClass="t-iconbtn t-iconbtn--plain" onselect={(value) => choose(row, value)}>
-				{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPTIONS} /></svg>{/snippet}
-			</ActionSheet>
+			{#if wide.current}
+				<Menu items={actions} label="Opciones de {row.name}" triggerClass="t-iconbtn t-iconbtn--plain" trigger={dots} onselect={(value) => choose(row, value)} />
+			{:else}
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-haspopup="dialog" aria-label="Opciones de {row.name}" onclick={() => { target = row; acting = true; }}>{@render dots()}</button>
+			{/if}
 		</div>
 	{/each}
 	{#if shared}<p class="t-help" id="shared">Se compartió {shared}.</p>{/if}
 
+	<Sheet bind:open={acting} title={target.name} closeLabel="Cerrar">
+		<div class="t-stack">
+			{#each actions.slice(0, -1) as action, at (action.value)}
+				<div class="t-row t-row--open">
+					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
+					<button type="button" class="t-row-open" data-initial={at === 0 ? '' : undefined} onclick={() => act(action.value)}>{action.label}</button>
+				</div>
+			{/each}
+		</div>
+		<Button variant="text" danger block onclick={() => act('delete')}>Eliminar</Button>
+	</Sheet>
 	<Sheet bind:open={sheet} title="Editar elemento" subtitle={editing.name} closeLabel="Cerrar" doneLabel="Guardar" dirty={draft !== editing.name} onsubmit={() => { editing.name = draft; sheet = false; }}>
 		<div class="t-field">
 			<label class="t-label" for="item-name">Nombre</label>

@@ -40,7 +40,6 @@ expect(await tabs.current()).toBe('Inicio');`;
 		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, su check y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
 		['toast', 'El toast: que se ve, su texto, su acción y que se fue.', 'toast(page).shown(), text(), action(), gone()'],
 		['menu', 'El menú: abrirlo, tocar una opción y que cerró.', 'menu(page, trigger).open(), choose(label), closed()'],
-		['actionSheet', 'La hoja de acciones, en el teléfono y desde 1024 px.', 'actionSheet(page, trigger).choose(label), closed()'],
 		['tabBar', 'La barra de pestañas: cuál es la actual e ir a otra.', 'tabBar(page, label).current(), go(label)']
 	];
 </script>

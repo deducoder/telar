@@ -143,8 +143,7 @@ const WITH_A_PIECE: Record<string, string[]> = {
 	WalletButton: ['t-wallet'],
 	PubHead: ['t-pubhead'],
 	SheetDelete: ['t-sheet-delete'],
-	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature'],
-	ActionSheet: ['t-actsheet']
+	CardRow: ['t-cardrow', 't-cardrow--full', 't-cardrow--small', 't-card--feature']
 };
 
 /** The classes of the cards that leave, each alone: the tints, the compact card, the fixed one and where Deshacer goes over a removed card. */

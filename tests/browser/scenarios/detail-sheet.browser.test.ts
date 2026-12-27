@@ -130,22 +130,23 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('opens the options of an element from the menu of its card, as an action sheet, with the destructive one last and confirmed; a card without options has no menu', async () => {
+		it('opens the options of an element from the button of its card, as a sheet, with the destructive one last and confirmed; a card without options has no menu', async () => {
 			const page = await openFixture('DetailSheet', { ...phone, theme });
 			try {
 				expect(await card(page, '2HC5').locator('[aria-label^="Opciones"]').count()).toBe(0);
 				await card(page, '7F3K').locator('[aria-label^="Opciones"]').tap();
-				await page.raw.waitForSelector('.t-actsheet');
-				expect(await page.evaluate(() => [...document.querySelectorAll('.t-actsheet button')].map((button) => button.textContent!.trim()).filter(Boolean))).toEqual(['Compartir', 'Imprimir comprobante', 'Ver historial', 'Cancelar solicitud']);
-				await page.raw.locator('.t-actsheet >> text=Cancelar solicitud').tap();
+				await page.raw.waitForSelector('.t-sheet');
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sheet button')].map((button) => button.textContent!.trim()).filter(Boolean))).toEqual(['Compartir', 'Imprimir comprobante', 'Ver historial', 'Cancelar solicitud']);
+				await page.raw.locator('.t-sheet >> text=Cancelar solicitud').tap();
 				await page.raw.waitForSelector('[role="alertdialog"]');
 				expect(await page.evaluate(() => document.querySelector('[role="alertdialog"] h4')!.textContent)).toBe('¿Cancelar la solicitud 7F3K?');
 				// The sheet of the detail has no menu: opening the detail leaves the options only in the card.
 				await page.raw.locator('[role="alertdialog"] >> text=Volver').tap();
 				await gone(page, '[role="alertdialog"]');
+				await gone(page, '.t-sheet');
 				await card(page, '7F3K').locator('h4').tap();
 				await page.raw.waitForSelector('.t-sheet');
-				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet [aria-label^="Opciones"], .t-sheet .t-actsheet').length)).toBe(0);
+				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet [aria-label^="Opciones"], .t-sheet .t-row-open').length)).toBe(0);
 			} finally {
 				await page.close();
 			}

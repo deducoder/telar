@@ -8,18 +8,20 @@
 			'Toca Rechazar: un diálogo aparece encima de la hoja. Toca Volver: la hoja sigue como estaba.',
 			'Toca Aceptar: pasados 300 ms muestra Aceptando; mientras tanto Rechazar, la X, Escape y deslizar hacia abajo no responden. Al terminar la hoja se cierra, la tarjeta sale de Nuevas y un toast lo confirma.',
 			'Abre la solicitud 4MA1 (una sola acción, Lista): la acción va al final a todo el ancho.',
-			'Toca el ⋮ de la tarjeta 4MA1: se abre la hoja de acciones con Compartir, Imprimir comprobante, Ver historial y, separado, Cancelar solicitud, que pide confirmar. La tarjeta 2HC5 no tiene opciones y no lleva ⋮.'
+			'Toca el ⋮ de la tarjeta 4MA1: se abre una hoja con Compartir, Imprimir comprobante, Ver historial y, separado, Cancelar solicitud, que pide confirmar. La tarjeta 2HC5 no tiene opciones y no lleva ⋮.'
 		]
 	};
 </script>
 
 <script lang="ts">
-	import ActionSheet from '../../../components/ActionSheet/ActionSheet.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Board from '../../../components/Board/Board.svelte';
 	import Button from '../../../components/Button/Button.svelte';
 	import Card from '../../../components/Card/Card.svelte';
 	import DesktopShell from '../../../components/DesktopShell/DesktopShell.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Menu from '../../../components/Menu/Menu.svelte';
+	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SideNav from '../../../components/SideNav/SideNav.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import Toast from '../../../components/Toast/Toast.svelte';
@@ -53,6 +55,10 @@
 	let leaving = $state<Item>();
 	let asking = $state<string>();
 	let cancelling = $state<string>();
+	// The element whose options show in the sheet of a phone; a wide window has them in a menu. The product chooses which one it mounts
+	let target = $state<Item>();
+	let acting = $state(false);
+	const wide = new MediaQuery('min-width: 1024px');
 	let toast = $state<{ id: number; tone: 'success' | 'info' | 'danger'; text: string } | null>(null);
 	let column = $state('new');
 
@@ -74,7 +80,7 @@
 		{ value: 'share', label: 'Compartir', icon: SHARE },
 		{ value: 'print', label: 'Imprimir comprobante', icon: PRINT },
 		{ value: 'history', label: 'Ver historial', icon: HISTORY },
-		{ value: 'cancel', label: 'Cancelar solicitud', icon: CANCEL, danger: true }
+		{ value: 'cancel', label: 'Cancelar solicitud', icon: CANCEL, danger: true, separated: true }
 	];
 
 	const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -120,12 +126,19 @@
 		leave(item.id, `Rechazaste la solicitud ${item.id}`);
 	}
 
+	function act(value: string) {
+		acting = false;
+		choose(target!, value);
+	}
+
 	function choose(item: Item, value: string) {
 		if (busy(item.id)) return;
 		if (value === 'cancel') cancelling = item.id;
 		else toast = { id: Date.now(), tone: 'info', text: `${options.find((option) => option.value === value)!.label}: solicitud ${item.id}` };
 	}
 </script>
+
+{#snippet dots()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPTIONS} /></svg>{/snippet}
 
 {#snippet nav()}
 	<SideNav label="Principal" name="Nombre" plan="Plan" {groups} {account} collapseLabel="Plegar el menú" expandLabel="Abrir el menú" storageKey="scenario-detail-nav" />
@@ -146,9 +159,11 @@
 		<Card title="Solicitud {item.id}" time={item.time} summary={item.summary} totalLabel="Total" totalHelp={item.help} total={item.total} current={selected === item.id} onopen={() => select(item.id)}>
 			{#snippet end()}
 				{#if item.options}
-					<ActionSheet actions={options} title="Solicitud {item.id}" closeLabel="Cerrar" label="Opciones de la solicitud {item.id}" triggerClass="t-iconbtn t-iconbtn--plain" onselect={(value) => choose(item, value)}>
-						{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPTIONS} /></svg>{/snippet}
-					</ActionSheet>
+					{#if wide.current}
+						<Menu items={options} label="Opciones de la solicitud {item.id}" triggerClass="t-iconbtn t-iconbtn--plain" trigger={dots} onselect={(value) => choose(item, value)} />
+					{:else}
+						<button type="button" class="t-iconbtn t-iconbtn--plain" aria-haspopup="dialog" aria-label="Opciones de la solicitud {item.id}" onclick={() => { target = item; acting = true; }}>{@render dots()}</button>
+					{/if}
 				{/if}
 			{/snippet}
 			{#snippet actions()}{@render decisions(item)}{/snippet}
@@ -190,6 +205,17 @@
 	<DesktopShell title="Solicitudes" {nav} panel={shown ? panel : undefined}>
 		<Board {columns} label="Estado" bind:value={column} column={cards} />
 	</DesktopShell>
+	<Sheet bind:open={acting} title="Solicitud {target?.id}" closeLabel="Cerrar">
+		<div class="t-stack">
+			{#each options.slice(0, -1) as action, at (action.value)}
+				<div class="t-row t-row--open">
+					<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg>
+					<button type="button" class="t-row-open" data-initial={at === 0 ? '' : undefined} onclick={() => act(action.value)}>{action.label}</button>
+				</div>
+			{/each}
+		</div>
+		<Button variant="text" danger block onclick={() => act('cancel')}>Cancelar solicitud</Button>
+	</Sheet>
 	<!-- Rejecting from a card whose detail is not the open one asks with the same question, over the page. -->
 	{#if asking && asking !== current?.id}
 		<Dialog open destructive title="¿Rechazar la solicitud {asking}?" message="Le avisamos a quien la mandó." confirmLabel="Rechazar" cancelLabel="Volver" onconfirm={() => reject(items.find((item) => item.id === asking)!)} oncancel={() => (asking = undefined)} />

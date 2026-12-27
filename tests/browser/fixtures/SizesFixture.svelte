@@ -111,8 +111,8 @@
 			<div class="t-row" data-one="pill"><span>Zonas</span><button type="button" class="t-pill">Todas</button></div>
 			<div class="t-row" data-one="segmented control"><span>Vista</span><div class="t-seg"><button type="button" aria-pressed="true">Día</button><button type="button" aria-pressed="false">Mes</button></div></div>
 			<div class="t-row t-removed" data-one="removed with a large button" role="status"><span>Clientes</span><button type="button" class="t-iconbtn t-iconbtn--large" aria-label="Agregar">{@render ico(PLUS)}</button><button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo">Deshacer</button></div>
-			<!-- A menu on a phone is its button and a closed layer beside it -->
-			<div class="t-row" data-one="sheet of actions"><span>Sedes</span><button type="button" class="t-iconbtn" aria-haspopup="dialog" aria-label="Opciones">{@render ico(PLUS)}</button><dialog class="t-actsheet"></dialog></div>
+			<!-- The options of a row on a phone are its button and the closed sheet of the product beside it -->
+			<div class="t-row" data-one="sheet of actions"><span>Sedes</span><button type="button" class="t-iconbtn" aria-haspopup="dialog" aria-label="Opciones">{@render ico(PLUS)}</button><dialog class="t-sheet"></dialog></div>
 
 			<div class="t-row" data-more="detail"><span>Ana López<small>Coordinación</small></span></div>
 			<div class="t-row t-row--open" data-more="opens with detail"><button type="button" class="t-row-open">Luis Pérez<small>Pintura</small></button></div>

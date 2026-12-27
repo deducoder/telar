@@ -92,7 +92,7 @@ Las opciones (`onoptions`) no están en la hoja: el producto las abre desde el m
 
 Con `busy` (una decisión está corriendo) el detalle no se cierra: la X lleva `aria-disabled` y ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran hasta que termina; el producto marca su propio botón con `busy` (ver `Button`) y deja sin responder la otra decisión.
 
-El escenario `DetailSheet` muestra la composición completa de una lista (tarjeta que abre su detalle, `ActionSheet` en su menú, diálogo de confirmación sobre la hoja, `busy`, salida de la columna y `Toast`); sacar al elemento de su columna y avisarlo con el toast es del producto, no de `SidePanel`.
+El escenario `DetailSheet` muestra la composición completa de una lista (tarjeta que abre su detalle, sus opciones en una `Sheet` o en un `Menu`, diálogo de confirmación sobre la hoja, `busy`, salida de la columna y `Toast`); sacar al elemento de su columna y avisarlo con el toast es del producto, no de `SidePanel`.
 
 | Name | Use instead | Removed in |
 |---|---|---|

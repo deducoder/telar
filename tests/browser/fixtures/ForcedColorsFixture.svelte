@@ -113,7 +113,6 @@
 	<div class="t-dl" style="width:280px"><div class="t-srow"><a class="t-dl-row" href="#l"><span>Uno</span></a></div><div class="t-srow" id="srow"><a class="t-dl-row" href="#m"><span>Dos</span></a></div></div>
 	<dl class="t-dl" style="width:280px"><div><dt>Uno</dt></div><div id="dl-pair"><dt>Dos</dt></div></dl>
 	<div class="t-group" style="width:280px"><div class="t-line"><span>Uno</span></div><div class="t-meters" id="meters"><div class="t-meter"><span><span>Dos</span></span></div></div></div>
-	<div style="position:relative;width:280px;height:120px;overflow:hidden"><div class="t-actsheet" id="actsheet" style="position:absolute"><span class="grab" id="actsheet-grab"></span>Uno</div></div>
 	<div class="t-headpill" id="headpill"><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Uno">{@render icon()}</button></div>
 	<header class="t-header" id="header" style="width:280px"><nav><a href="#n" id="header-on" aria-current="page">Uno</a></nav></header>
 	<span class="t-tipwrap" style="margin:40px 0 0 80px"><button type="button" class="t-btn">Uno</button><span class="t-tip is-on" id="tip">Dos</span></span>

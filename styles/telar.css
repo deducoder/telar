@@ -958,7 +958,7 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-menu :is(button,a).danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-menu :is(button,a).danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
 .t-menu :is(button,a):not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-menu :is(button,a).danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) 16%,transparent)}
-.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}
+.t-menu hr{margin:4px 0;border:0;border-top:1px solid var(--line)}
 /* Sheet states: medium (content height, up to 2/3), expanded (24 from the top), section (same sheet, new content slides in) */
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 @media (forced-colors:active){.t-sheet>.grab{background:CanvasText}}
@@ -1036,28 +1036,14 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 /* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
 .t-sheet-sub>.t-sheet-sub-sep+span>span{white-space:nowrap}
 .t-sheet-sub>.t-sheet-sub-sep:first-child{display:none}
-/* A detail sheet frames its content with the same space above and below it: 24 under the head, as the action sheet, and 24 before its decisions */
+/* A detail sheet frames its content with the same space above and below it: 24 under the head and 24 before its decisions */
 .t-sheet--detail>.t-sheet-head{margin-bottom:8px}
 .t-sheet-head .t-iconbtn .t-spin{color:inherit}
-.t-actsheet{position:fixed;left:0;right:0;bottom:0;border-radius:var(--radius-block) var(--radius-block) 0 0;background:var(--surface);padding:8px 16px 16px;display:flex;flex-direction:column;transition:transform var(--motion-slide) var(--spring)}
-@media (forced-colors:active){.t-actsheet{outline:1px solid CanvasText;outline-offset:-1px}}
-/* Let go without closing, it goes back with the spring, as a sheet does (12 Motion, Arrastre); with less motion, without a bounce */
-@media (prefers-reduced-motion:reduce){.t-actsheet{transition-timing-function:var(--ease-out)}}
-.t-actsheet .grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:4px 0 12px}
-@media (forced-colors:active){.t-actsheet .grab{background:CanvasText}}
-.t-actsheet>button{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 8px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-align:left}
-.t-actsheet>button .t-ico{color:var(--text-muted)}
-.t-actsheet>button.danger,.t-actsheet>button.danger .t-ico{color:var(--danger)}
-.t-actsheet>button.is-hover:not(.is-off){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-actsheet>button:not(.is-off):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-actsheet>button.danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-actsheet>button.danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
-.t-actsheet>button:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-actsheet>button.danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) 16%,transparent)}
-.t-actsheet>button:focus-visible,.t-actsheet>button.is-focus{outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-menu{max-width:296px}
-.t-menu button.is-off,.t-actsheet>button.is-off{cursor:default;color:var(--text-muted);align-items:flex-start;padding-block:10px;white-space:normal}
-.t-menu button.is-off .t-ico,.t-actsheet>button.is-off .t-ico{color:var(--text-muted);margin-top:1px}
-@media (forced-colors:active){:is(.t-menu,.t-actsheet)>button.is-off{color:GrayText}}
-@media (hover:hover){.t-menu button.is-off:hover,.t-actsheet>button.is-off:hover{background:none}}
+.t-menu button.is-off{cursor:default;color:var(--text-muted);align-items:flex-start;padding-block:10px;white-space:normal}
+.t-menu button.is-off .t-ico{color:var(--text-muted);margin-top:1px}
+@media (forced-colors:active){.t-menu>button.is-off{color:GrayText}}
+@media (hover:hover){.t-menu button.is-off:hover{background:none}}
 .t-menu-two{display:flex;flex-direction:column}
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
@@ -1281,7 +1267,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
 .t-dialog{box-shadow:var(--t-dark-outline)}
 /* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
-@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}
+@media (min-width:1024px){.t-sheet{box-shadow:var(--t-dark-outline)}}
 
 /* Icon button label (tooltip) */
 .t-tipwrap{position:relative;display:inline-flex}
@@ -1440,7 +1426,6 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 }
 /* Visually hidden, still read by screen readers */
 .t-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.t-actsheet .t-sheet-head{margin:-4px 0 8px}
 .t-upload-ov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;background:color-mix(in srgb,var(--tinta) 56%,transparent);color:#fff;font:500 13px/18px var(--font-text);opacity:0;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-upload:focus-visible .t-upload-ov,.t-upload.is-hover .t-upload-ov{opacity:1}@media (hover:hover){.t-upload:hover .t-upload-ov{opacity:1}
 /* A box that takes to a page of the product to change its photo: a link that looks as the box with its menu */
@@ -1848,7 +1833,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 :root{--z-bar:2;--z-sheet:3}
 .t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}
 .t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}
-.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}
+.t-veil,.t-sheet{z-index:var(--z-sheet)}
 .t-scanner,.t-scanner-denied{z-index:var(--z-sheet)}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
@@ -1856,7 +1841,7 @@ a:where(.t-tracker):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-
 .t-pubhead{display:flex;justify-content:space-between;align-items:center}
 /* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
 @media (max-width:1023px){
-.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
+.t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
 }
 /* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
 .t-switch:checked::after{transform-origin:right center}

@@ -32,14 +32,6 @@ const forms: Forms[] = [
 		fixed: `children: text, title: '', closeLabel: ''`,
 		asked: [`title: ''`, `closeLabel: ''`],
 		leaving: [`title: ''`, `closeLabel: ''`, `subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`]
-	},
-	{
-		component: 'HeadPill',
-		zones: `label: '', children: text`,
-		more: '',
-		fixed: `label: '', actions: []`,
-		asked: ['actions: []'],
-		leaving: ['actions: []']
 	}
 ];
 
@@ -50,5 +42,14 @@ describe.each(forms)('the types of $component', ({ component, zones, more, fixed
 		const errors = typeErrors(component, [...written, ...refused]);
 		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
+describe('the types of HeadPill', () => {
+	it('ask for its name and its content, and no longer take a list of actions', () => {
+		const refused = [`{ children: text }`, `{ label: '' }`, `{ label: '', actions: [] }`, `{ label: '', children: text, actions: [] }`];
+		const [written, ...errors] = typeErrors('HeadPill', [`{ label: '', children: text }`, ...refused]);
+		expect(written).toEqual([]);
+		expect(refused.filter((_, at) => !errors[at].length)).toEqual([]);
 	});
 });

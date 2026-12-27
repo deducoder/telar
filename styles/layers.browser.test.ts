@@ -5,9 +5,9 @@ afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 } as const;
 
-type Levels = { sheet: number; actsheet: number; dialog: number; toast: number };
+type Levels = { sheet: number; dialog: number; toast: number };
 
-/** Opens a sheet, an action sheet, a dialog and a toast (each by its own button, as a product would) and reads their levels. */
+/** Opens a sheet, a dialog and a toast (each by its own button, as a product would) and reads their levels. */
 async function levelsWith(root: string, wrapper = ''): Promise<Levels> {
 	const page = await openFixture('LayersFixture', phone);
 	try {
@@ -15,14 +15,13 @@ async function levelsWith(root: string, wrapper = ''): Promise<Levels> {
 			${root ? `document.documentElement.style.cssText += ${JSON.stringify(root)};` : ''}
 			${wrapper ? `document.querySelector('.telar').style.cssText += ${JSON.stringify(wrapper)};` : ''}
 		})()`);
-		for (const id of ['open-sheet', 'open-actions', 'open-dialog', 'show-toast']) await page.raw.evaluate(`document.querySelector('#${id}').click()`);
+		for (const id of ['open-sheet', 'open-dialog', 'show-toast']) await page.raw.evaluate(`document.querySelector('#${id}').click()`);
 		await page.raw.waitForSelector('.t-toast');
 		await page.raw.waitForSelector('.t-dialog');
-		await page.raw.waitForSelector('.t-actsheet');
 		await page.raw.waitForSelector('.t-sheet');
 		return await page.raw.evaluate(`(() => {
 			const z = (s) => Number(getComputedStyle(document.querySelector(s)).zIndex);
-			return { sheet: z('.t-sheet'), actsheet: z('.t-actsheet'), dialog: z('.t-dialog'), toast: z('.t-toast') };
+			return { sheet: z('.t-sheet'), dialog: z('.t-dialog'), toast: z('.t-toast') };
 		})()`);
 	} finally {
 		await page.close();
@@ -30,21 +29,21 @@ async function levelsWith(root: string, wrapper = ''): Promise<Levels> {
 }
 
 describe('the levels of the layers', () => {
-	it('are 3 for the sheet and the action sheet, 4 for the dialog and 5 for the toast when a product changes none', async () => {
-		expect(await levelsWith('')).toEqual({ sheet: 3, actsheet: 3, dialog: 4, toast: 5 });
+	it('are 3 for the sheet, 4 for the dialog and 5 for the toast when a product changes none', async () => {
+		expect(await levelsWith('')).toEqual({ sheet: 3, dialog: 4, toast: 5 });
 	});
 
-	it('all rise from `--z-sheet` alone: the dialog is above the sheets and the toast above the dialog', async () => {
-		expect(await levelsWith('--z-sheet:20')).toEqual({ sheet: 20, actsheet: 20, dialog: 21, toast: 22 });
+	it('all rise from `--z-sheet` alone: the dialog is above the sheet and the toast above the dialog', async () => {
+		expect(await levelsWith('--z-sheet:20')).toEqual({ sheet: 20, dialog: 21, toast: 22 });
 	});
 
 	it('rise too when the product raises `--z-sheet` on a wrapper and not on :root', async () => {
-		expect(await levelsWith('', '--z-sheet:20')).toEqual({ sheet: 20, actsheet: 20, dialog: 21, toast: 22 });
+		expect(await levelsWith('', '--z-sheet:20')).toEqual({ sheet: 20, dialog: 21, toast: 22 });
 	});
 
 	it('use the level the product defines for the dialog or the toast', async () => {
 		const own = await levelsWith('--z-sheet:20;--z-dialog:30;--z-toast:40');
-		expect(own).toEqual({ sheet: 20, actsheet: 20, dialog: 30, toast: 40 });
+		expect(own).toEqual({ sheet: 20, dialog: 30, toast: 40 });
 	});
 
 	it('keep the toast above the dialog when the product raises only `--z-dialog`', async () => {
