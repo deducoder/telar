@@ -68,9 +68,9 @@
 
 /* Field */
 .t-field{display:flex;flex-direction:column;gap:8px;min-width:0}
-.t-label{font:400 14px/20px var(--font-text);color:var(--text)}
+.t-label{font:400 15px/22px var(--font-text);color:var(--text)}
 .t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-8px}
+.t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}
 .t-field:has(>.t-label-row>:where(.t-tipped)>.t-btn),.t-field:has(>.t-label-row>.t-btn){gap:12px}
 .t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 .t-input::placeholder{color:var(--text-muted)}
@@ -960,7 +960,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 15px/22px var(--font-text);color:var(--text-muted)}
 /* The status of a detail sheet goes in its head: under the title, first in the detail line and centered with it, in its tone */
 .t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 /* The dot separates the status from the time: with no status drawn before it, the time is the first and goes alone */
@@ -971,10 +971,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    outside the parts: the spaces of an indented markup take no room, and the zero-width space before the one of the separator keeps
    them from merging with it */
 .t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)){display:block;font-size:0}
-.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>:where(:not(.t-avatar,.t-avatars)){vertical-align:top;font-size:13px}
+.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>:where(:not(.t-avatar,.t-avatars)){vertical-align:top;font-size:15px}
 .t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)) .t-badge{vertical-align:top}
 .t-sheet-sub>.t-sheet-sub-sep:not(:first-child){font-size:0}
-.t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
+.t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:15px;word-spacing:10.6px;background:radial-gradient(circle at 8.4px 50%,currentColor .8px,transparent 1.2px) no-repeat}
 @media (forced-colors:active){.t-sheet-sub>.t-sheet-sub-sep::after{forced-color-adjust:none;color:CanvasText}}
 .t-sheet-sub>.t-sheet-sub-sep+span:where(:not(.t-avatar,.t-avatars)){display:inline-block}
 /* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
@@ -993,7 +993,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
 @media (forced-colors:active){.t-dialog{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-dialog:where(:not(.t-dialog--zones)) h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+.t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 15px/22px var(--font-text);color:var(--text-muted)}
 .t-dialog>.t-btn{align-self:center}
 .t-dialog>.t-decide{padding-top:0}
 /* A dialog with zones: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its top or its
@@ -1004,6 +1004,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 :where(.t-dialog--zones,.t-sidepanel--zones) :where(button,.t-btn){max-width:100%;overflow-wrap:break-word}
 .t-dialog-head,.t-dialog-foot{flex:none}
 :where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
+/* The text under the title of what opens, in a head the product writes: only its size, with no weight, so any style of the product wins */
+:where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+:where(p,span:not(.t-tipwrap,.t-tipped)){font:400 15px/22px var(--font-text)}
+/* What a dialog that asks holds is the text under its title; the content of any other is its own */
+.t-dialog--zones[role="alertdialog"]>.t-dialog-body{font-size:15px;line-height:22px}
 .t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
 .t-dialog-body:first-child{margin-top:-24px;padding-top:24px;border-radius:var(--radius-block) var(--radius-block) 0 0}
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
@@ -1085,6 +1089,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-badge--compact>.t-ico{width:20px;height:20px;margin-left:0}
 /* Plain: symbol and name in the tone of the status with no fill, as tall as a detail line (13/18), for where the item is read */
 .t-badge.t-badge--plain,:is(.t-row,.t-group,.t-card,.t-choice,.t-sidepanel,.t-dialog--view) .t-badge.t-badge--plain{height:18px;padding:0;gap:4px;background:none}
+/* Under the title of what opens it is as tall as that line (15/22), the same in a sheet, a dialog and a side panel */
+:is(.t-sheet-sub,.t-sheet-header,.t-dialog-head,.t-sidepanel-head) .t-badge.t-badge--plain,.t-sidepanel-head+.t-badge.t-badge--plain{height:22px;font-size:15px;line-height:22px}
 @media (forced-colors:active){.t-badge:is(.t-badge--compact,.t-badge--plain){outline:0}}
 .t-badge--plain>.t-ico,:is(.t-sidepanel,.t-dialog--view) .t-badge--plain>.t-ico{width:16px;height:16px;margin-left:0}
 :is(.t-card-head>div>span,.t-row small,.t-line small):has(>.t-badge--plain){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -2095,7 +2101,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 22px/28px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 15px/22px var(--font-text);color:var(--text-muted)}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
 /* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
    top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,

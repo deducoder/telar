@@ -72,7 +72,7 @@ describe('the calendar of a DatePicker with room at neither side', () => {
 		['under it with 398 px there', 872, 'under'],
 		['over it with 390 px under it', 864, 'over']
 	])('opens beside its field, %s: it fits with 8 to the field and 8 to the edge', async (_, height, side) => {
-		const page = await openFixture('DatePickerFixture', { width: 1280, height, props: { top: '378' } });
+		const page = await openFixture('DatePickerFixture', { width: 1280, height, props: { top: '376' } });
 		try {
 			const field = await page.rect('button#day');
 			expect([field.top, height - field.bottom]).toEqual([422, side === 'under' ? 398 : 390]);

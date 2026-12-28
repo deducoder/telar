@@ -38,6 +38,14 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
   - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
+- `Dialog` y la clase `t-dialog`: el texto bajo el título mide 15/22.
+  - Antes: 16/24.
+  - Después: 15/22 en el mensaje de una pregunta (`role="alertdialog"`, o una `t-dialog` escrita a mano) y en el `p` o el `span` que va justo después del título en `header`. El contenido de una tarea sigue en 16/24.
+  - Revisa: una pregunta con más que un mensaje adentro, porque todo su texto toma ese tamaño. El estilo que tú le pongas sigue ganando.
+- `Field` y la clase `t-label`: la etiqueta de un campo mide 15/22.
+  - Antes: 14/20.
+  - Después: 15/22, en todos los campos. Cada campo crece 2 de alto.
+  - Revisa: una etiqueta larga en un teléfono angosto, que puede pasar a otro renglón, y lo que alineaste con un campo contando el alto de su etiqueta.
 - `Identity` y las clases `t-ident` y `t-statehead`: en una computadora, su título mide 32/40 dentro de `AppShell` o `DesktopShell`.
   - Antes: 28/36 en cualquier lugar.
   - Después: 32/40 desde 1024 de ancho dentro de `AppShell` y siempre dentro de `DesktopShell`, como el título de la pantalla. Fuera de ahí, y en una hoja, un diálogo o un panel, sigue en 28/36.
@@ -70,6 +78,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: arrastrarla desde el título dejaba el texto seleccionado, y un arrastre desde ese texto ya no movía la hoja.
   - Después: el texto de la cabecera no se selecciona. Lo que se escribe en un campo de la cabecera del producto y el texto del contenido se seleccionan como siempre.
   - Revisa: un dato de la cabecera del producto que la persona tenga que copiar; pásalo al contenido o dale un botón para copiarlo.
+- `Sheet` y las clases `t-sheet-head` y `t-sidepanel-head`: el texto bajo el título mide 15/22, como en `Dialog` y en una pantalla vacía.
+  - Antes: 13/18.
+  - Después: 15/22, también el estado sin relleno (`Badge` con `plain`) que va en esa línea o solo, igual en una hoja, un panel y un diálogo. En `header`, lo toma el `p` o el `span` que va justo después del título, o de la caja que lo lleva.
+  - Revisa: un subtítulo largo, que puede pasar a otro renglón. El estilo que tú le pongas en `header` sigue ganando.
 - El nombre de un grupo se ve igual en `SideNav`, `Contents`, `CommandPalette`, `OnThisPage` y `Select`.
   - Antes: en `Contents` iba en el color del texto y con 20 de renglón, en `CommandPalette` medía 12/16 en peso 600 y en `Select` iba en peso 400.
   - Después: en todos va en 13/18, peso 500, en gris.

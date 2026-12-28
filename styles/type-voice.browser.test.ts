@@ -45,6 +45,26 @@ for (const theme of behaviorThemes) {
 			expect(await read(ids)).toEqual(all(ids, 'title 400 22px/28px'));
 		});
 
+		it('sets the text under the title of a sheet, a side panel, a dialog or an empty screen in sans, at 15/22, the status of a sheet with it', async () => {
+			const ids = ['under-sheet', 'under-sheet-status', 'under-sheet-rest', 'under-sheet-zones', 'under-sidepanel', 'under-sidepanel-zones', 'under-dialog', 'under-dialog-zones', 'under-question', 'under-empty'];
+			expect(await read(ids)).toEqual(all(ids, 'text 400 15px/22px'));
+			// What a dialog that asks nothing holds is its content, not a text under its title
+			expect(await read(['task'])).toEqual({ task: 'text 400 16px/24px' });
+		});
+
+		it('sets the status under the title of a side panel or a dialog as in a sheet, at 15/22, alone or in a line with more', async () => {
+			const ids = ['under-sidepanel-status', 'under-sidepanel-line', 'under-sidepanel-line-status', 'under-dialog-status', 'after-sidepanel-head', 'after-view-head'];
+			const page = await openFixture('TypeVoiceFixture', { theme, width: 390, height: 900 });
+			try {
+				expect(await voices(page, ids)).toEqual(all(ids, 'text 400 15px/22px'));
+				for (const id of ids) expect((await page.rect(`#${id}`)).height, id).toBe(22);
+				// A status in what the panel holds is a detail as anywhere
+				expect(await voices(page, ['inside-sidepanel'])).toEqual({ 'inside-sidepanel': 'text 400 13px/18px' });
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('sets the title of a result and of a profile at 32/40 in the frame of a computer, where the title of a screen is, and at 28/36 anywhere else', async () => {
 			for (const width of [390, 1023, 1024]) {
 				const page = await openFixture('TypeVoiceFixture', { theme, width, height: 900 });
@@ -59,6 +79,10 @@ for (const theme of behaviorThemes) {
 					await page.close();
 				}
 			}
+		});
+
+		it('sets the label of a field in sans, at 15/22', async () => {
+			expect(await read(['label'])).toEqual({ label: 'text 400 15px/22px' });
 		});
 
 		it('sets the name of the brand in the voice of titles, also where it is a link', async () => {
