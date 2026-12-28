@@ -118,8 +118,11 @@ export function messageValues({ ast, lineOf }, field) {
 /** The components of Telar that draw a field (`t-field`). */
 const FIELDS = new Set(['Autocomplete', 'Checkbox', 'Choice', 'CodeInput', 'Days', 'Field', 'NumberPair', 'OptionGroup', 'Stepper']);
 
-/** Whether a component of Telar draws a field here: a TextArea only does with a name, and without it the product wrote the field around. */
-const drawsField = (component, node) => FIELDS.has(component) || (component === 'TextArea' && node.attributes.some((one) => one.name === 'label'));
+/** Whether a prop is given and is not off: `compact`, `{compact}` and `compact={small}`, but not `compact={false}`. */
+const given = (node, name) => node.attributes.some((one) => one.name === name && one.value?.expression?.value !== false);
+
+/** Whether a component of Telar draws a field here: a TextArea only does with a name, and without it the product wrote the field around; a Select does unless it is loose, which goes in a line. */
+const drawsField = (component, node) => FIELDS.has(component) || (component === 'TextArea' && node.attributes.some((one) => one.name === 'label')) || (component === 'Select' && !given(node, 'compact'));
 
 /** The words of the static part of a `class` attribute; what an expression gives is not known. */
 function classes(node) {

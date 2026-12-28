@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { forgetDeprecations } from '../../shared/deprecated';
 import Choice from '../Choice.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -306,6 +307,25 @@ describe('a Choice of more than six options', () => {
 		state.summary = (chosen: { label: string }[]) => chosen.map((one) => one.label).join(' y ');
 		flushSync();
 		expect(lines()).toEqual(['Opción 1 y Opción 4', '2/9']);
+	});
+
+	it('says once in development to use Select when only one can be chosen, and goes on working', () => {
+		forgetDeprecations();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			for (const props of [{ options: many(6) }, { options: many(7), multiple: true }, { options: many(7).map((one) => ({ ...one, fields: createRawSnippet(() => ({ render: () => '<input>' })) })) }]) {
+				draw(props);
+				unmount(mounted!);
+			}
+			expect(warn).not.toHaveBeenCalled();
+			draw({ options: many(7), value: 'v3' });
+			expect(text(row()!.querySelector('span'))).toBe('Opción 3');
+			unmount(mounted!);
+			draw({ options: many(9) });
+			expect(warn.mock.calls).toEqual([['Choice: the row that opens more than six options to choose one is deprecated, use `Select`; it is removed in v0.17.0.']]);
+		} finally {
+			warn.mockRestore();
+		}
 	});
 });
 

@@ -20,7 +20,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		for (const name of pieces.filter((piece) => !INLINE_PIECES.includes(piece))) {
 			const page = await openPiece(name);
 			try {
-				// What a state draws, except what has a size of its own: hidden helpers (1px or less), the 20px check and radio of Telar,
+				// What a state draws, except what has a size of its own: hidden helpers (1px or less), the 20px check and radio of Telar, a loose Select, as wide as its value,
 				// and what the sample sets to a width on purpose (a card of a grid, a skeleton at 60 %, an image box)
 				const states = await page.raw.$$eval('[data-state]', (sections) =>
 					sections.map((section) => ({
@@ -28,7 +28,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 						width: section.getBoundingClientRect().width,
 						content: [...section.children]
 							.slice(1)
-							.filter((child) => child.getBoundingClientRect().width > 1 && !child.matches('.t-check, .t-radio') && !(child as HTMLElement).style.width && !(child.firstElementChild as HTMLElement | null)?.style.width)
+							.filter((child) => child.getBoundingClientRect().width > 1 && !child.matches('.t-check, .t-radio, .t-select--compact') && !(child as HTMLElement).style.width && !(child.firstElementChild as HTMLElement | null)?.style.width)
 							.map((child) => child.getBoundingClientRect().width)
 					}))
 				);

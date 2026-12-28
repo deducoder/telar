@@ -30,9 +30,10 @@ describe('the pages of Choice, Checkbox and Switch in the manual', () => {
 			await many.getByRole('button').click();
 			const dialog = page.raw.locator('[role="dialog"]');
 			await dialog.getByText('Jalisco').click();
+			await dialog.getByText('Colima').click();
 			await dialog.getByRole('button', { name: 'Listo' }).click();
 			await dialog.waitFor({ state: 'detached' });
-			expect(await many.getByRole('button').textContent()).toContain('Jalisco');
+			expect(await many.getByRole('button').textContent()).toContain('Colima, Jalisco');
 			const error = await stage(page, 'error');
 			await error.getByRole('button', { name: 'Continuar' }).click();
 			await error.getByText('Elige un tipo de cuenta.').waitFor();

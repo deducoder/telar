@@ -139,6 +139,7 @@ No son API pública. Ningún componente de Telar las usa.
 - `shared/content-change`: saca lo anterior hacia un lado y trae lo nuevo desde el otro
 - `shared/motion`: lee las duraciones y los tokens de movimiento
 - `shared/in-sheet`: le dice a lo que está escrito dentro que está en una hoja
+- `shared/own-list`: deja que un dedo recorra la lista abierta de un `select` sin mover la hoja
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
 - `shared/reach`: hace que se llegue con Tab a un contenido que se desplaza y no tiene nada que enfocar
 

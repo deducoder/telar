@@ -221,6 +221,22 @@ describe('telar-check finds fields inside a group', () => {
 		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 Autocomplete ${GROUPED}`]);
 	});
 
+	it('takes a Select, which draws its own field, and not its loose form, which goes in a line of the group', async () => {
+		const page = [
+			'<script>',
+			"	import Select from '@deducoder/telar/components/Select.svelte';",
+			'</script>',
+			'<div class="t-group">',
+			'	<Select label="Estado" {options} />',
+			'	<Select label="Estado" {options} compact={false} />',
+			'	<Select label="Estado" {options} compact />',
+			'	<Select label="Estado" {options} {compact} />',
+			'	<div class="t-line"><span>Estado</span><Select label="Estado" {options} compact /></div>',
+			'</div>'
+		].join('\n');
+		expect(await found({ 'a.svelte': page }, none)).toEqual([`a.svelte:5 Select ${GROUPED}`, `a.svelte:6 Select ${GROUPED}`]);
+	});
+
 	it('takes a Choice and a Checkbox, which draw their own field, and not a Switch, which is a line of the group', async () => {
 		const page = [
 			'<script>',

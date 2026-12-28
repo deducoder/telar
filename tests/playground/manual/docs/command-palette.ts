@@ -19,7 +19,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Necesidad", "Uso"], rows: [["Llegar a cualquier parte de un producto, o hacer algo, desde donde se esté", "CommandPalette"], ["Elegir entre las opciones de un campo", "Una hoja o Choice; entre decenas o cientos, Autocomplete"], ["Las pocas acciones de un elemento", "Menu"]] },
+	which: { head: ["Necesidad", "Uso"], rows: [["Llegar a cualquier parte de un producto, o hacer algo, desde donde se esté", "CommandPalette"], ["Elegir entre las opciones de un campo", "Select o Choice; entre decenas o cientos, Autocomplete"], ["Las pocas acciones de un elemento", "Menu"]] },
 	rules: [
 		"<b>Un solo atajo por pantalla.</b> Una paleta por pantalla responde a <code>⌘K</code> y <code>Ctrl+K</code>; las demás llevan <code>shortcut={false}</code>.",
 		"<b>Lista aunque no se vea.</b> El componente se deja puesto aunque esté cerrado, para que el atajo lo abra. En un teléfono, además, hay un botón que la abre.",

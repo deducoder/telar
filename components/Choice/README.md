@@ -45,6 +45,8 @@ Los campos de una opción (`fields`, `t-line-fields`) se abren dentro del grupo,
 
 ### More than six options
 
+Para elegir una entre más de seis usa `Select`. Esta forma es para varias, con `multiple`.
+
 Con más de seis opciones, y si ninguna lleva `fields`, es una fila que dice lo elegido y abre todas: en un teléfono, en una hoja, y desde 600 de ancho, en un diálogo; la fila que marca todas no cuenta. En un teléfono, esa hoja se cierra con una X; dentro de una `Sheet` es una sección de ella y lleva la flecha de regresar. Ahí, sin JavaScript, viaja el valor con el que llegó, pero no se puede cambiar.
 
 ### In a form
@@ -78,9 +80,16 @@ Cada opción de `options` lleva `value`, `label` y, si aplica, `detail` (una seg
 |---|---|---|
 | `onchange` | `(value: string) => void` | al cambiar lo elegido; recibe el valor nuevo. Con `multiple`, `(value: string[]) => void` |
 
+## Deprecated
+
+| Name | Use instead | Removed in |
+|---|---|---|
+| la fila que abre más de seis opciones para elegir una | `Select`, con las mismas opciones | v0.17.0 |
+
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: avisa en desarrollo de la forma que se quita
 - `shared/form`: avisa que el formulario se envía o se reinicia
 - `shared/in-sheet`: si está dentro de una hoja, para llevar la flecha de regresar en lugar de la X
 - `shared/leave`: dice que se salió del grupo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic

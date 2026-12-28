@@ -7,6 +7,7 @@
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
+	import { warnOnce } from '../shared/deprecated';
 	import { onForm } from '../shared/form';
 	import { inSheet } from '../shared/in-sheet';
 	import { onLeft } from '../shared/leave';
@@ -57,6 +58,9 @@
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 	/** More options than fit in a form: one row says what is chosen and opens them in a sheet on a phone and in a dialog from 600. Never when one opens its own fields, which are of the form. */
 	const many = $derived(options.length > INLINE_MAX && !options.some((option) => option.fields));
+	$effect(() => {
+		if (many && !multiple) warnOnce('Choice', 'the row that opens more than six options to choose one is deprecated, use `Select`; it is removed in v0.17.0.');
+	});
 	let open = $state(false);
 	/** In a sheet, its list is one more section of it: the arrow goes back to that sheet. From a page there is nowhere to go back to, and it is closed. */
 	const within = inSheet();

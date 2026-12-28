@@ -1,8 +1,8 @@
 interface Asked {
     /** The field of the browser, which its form sends. */
-    readonly input: HTMLInputElement | undefined;
+    readonly input: HTMLInputElement | HTMLSelectElement | undefined;
     /** What the person reaches: the field of the browser, or what takes its place. */
-    readonly control: HTMLInputElement | HTMLButtonElement | undefined;
+    readonly control: HTMLInputElement | HTMLSelectElement | HTMLButtonElement | undefined;
     readonly empty: boolean;
     /** The product says that the form was sent. */
     readonly submitted: boolean;
@@ -10,6 +10,8 @@ interface Asked {
     readonly error: string | undefined;
     /** The person is still writing: what the field cannot take keeps its form, and is not said yet. */
     readonly writing?: boolean;
+    /** What the browser says that is missing goes under the field, though the field is the one of the browser. */
+    readonly inPlace?: boolean;
     /** What the field cannot take of what it has: what it says of it, nothing when it only draws its border, and what the browser hears. It wins over `error`. */
     readonly problem: {
         said: string | undefined;

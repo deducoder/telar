@@ -6,7 +6,7 @@ import { componentSources } from './components';
 /**
  * What a transition or an animation of Telar may change (12 Motion: only transform, opacity or a clip; never height, width,
  * padding, margin, gap, a grid or a position). Besides those, the colour, shadow and outline properties that give a control
- * its states (05 Interaction states), `visibility`, which only holds a faded layer in place until it has gone, the two
+ * its states (05 Interaction states), `visibility`, `display` and `overlay`, which only hold a faded layer in place until it has gone, the two
  * registered percentages `--t-l` and `--t-r`, which are the edges of the clip of an indicator, and the registered number
  * `--t-toast-fold`, which the pieces of a toast turn into their transforms so they move on one clock.
  */
@@ -18,6 +18,8 @@ export const ALLOWED = [
 	'opacity',
 	'clip-path',
 	'visibility',
+	'display',
+	'overlay',
 	'background-color',
 	'color',
 	'border-color',
@@ -32,7 +34,8 @@ export const ALLOWED = [
 /**
  * The only places Telar animates a size, each one decided on its own (12 Motion): the room of the fields a chosen option opens grows
  * and closes with its one grid row, in its own card or inside its group, and so does the room of the error of a switch in its line, so
- * what follows them in the page moves with them, as the families of motion of Telar decided.
+ * what follows them in the page moves with them, as the families of motion of Telar decided. A loose Select is as wide as its value, and
+ * goes from one width to the other when it changes: what is next to it would jump.
  */
 export const EXCEPTIONS = [
 	'styles/telar.css: .t-opens-fields transition grid-template-rows',
@@ -40,7 +43,8 @@ export const EXCEPTIONS = [
 	'styles/telar.css: .t-line-error transition grid-template-rows',
 	'styles/telar.css: .t-line-error.is-on transition grid-template-rows',
 	'styles/telar.css: .t-line-fields transition grid-template-rows',
-	'styles/telar.css: .t-line:not(:has(>input:checked))+.t-line-fields transition grid-template-rows'
+	'styles/telar.css: .t-line:not(:has(>input:checked))+.t-line-fields transition grid-template-rows',
+	'components/Select/Select.svelte: animate width'
 ];
 
 /** The same names as the keyframes of `Element.animate` write them: `clipPath`, `backgroundColor`; a custom property as it is. */

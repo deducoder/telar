@@ -55,7 +55,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Elegir de una lista que se lee de un vistazo", "Choice"], ["Escribir algo libre en una línea", "Field"], ["Buscar en todo el producto", "CommandPalette"]] },
+	which: { head: ["Need", "Use"], rows: [["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Elegir una de una lista cerrada, sin tenerlas todas a la vista", "Select"], ["Elegir de una lista que se lee de un vistazo", "Choice"], ["Escribir algo libre en una línea", "Field"], ["Buscar en todo el producto", "CommandPalette"]] },
 	rules: [
 		"<b>Para quien ya sabe.</b> Úsalo cuando la persona ya sabe qué busca, como su ciudad. Si tiene que comparar las opciones, usa Choice.",
 		"<b>En un orden conocido.</b> Ordena las opciones como las buscaría la persona; casi siempre, por orden alfabético.",

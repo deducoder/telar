@@ -7,6 +7,9 @@ export function focusable(layer) {
     return Array.from(layer.querySelectorAll(CONTROLS)).filter((one) => {
         if (one.getAttribute('tabindex') === '-1' || one.matches(':disabled'))
             return false;
+        // The button a `select` draws itself with never takes the focus
+        if (one.parentElement?.closest('select'))
+            return false;
         // Asked only where there are boxes to ask for
         if (one.checkVisibility?.({ visibilityProperty: true }) === false)
             return false;
