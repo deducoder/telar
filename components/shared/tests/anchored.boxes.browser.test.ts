@@ -9,7 +9,7 @@ const pieces = [
 	{ piece: 'DatePicker', props: { field: 'date' }, opener: 'button#field', panel: '.t-menu-wrap:not(.is-closed)' },
 	{ piece: 'TimePicker', props: { field: 'time' }, opener: 'input#field', panel: '.t-menu-wrap:not(.is-closed)' },
 	{ piece: 'Autocomplete', props: { field: 'city' }, opener: 'input#field', panel: '.t-menu-wrap:not(.is-closed)' },
-	{ piece: 'Tooltip', props: {}, opener: 'button[aria-label="Descargar el recibo"]', panel: '.t-tip[style*="opacity: 1"]' }
+	{ piece: 'IconButton', props: {}, opener: 'button[aria-label="Descargar el recibo"]', panel: '.t-tip[style*="opacity: 1"]' }
 ] as const;
 type Piece = (typeof pieces)[number];
 
@@ -20,7 +20,7 @@ async function opened(one: Piece, props: Record<string, string>, { width = 1024,
 	await page.raw.waitForSelector(one.opener);
 	if (layer) await still(page.raw, layer);
 	// The keyboard shows a tooltip and its focus keeps it: a pointer that its button leaves would hide it
-	if (one.piece === 'Tooltip') {
+	if (one.piece === 'IconButton') {
 		await page.raw.keyboard.press('Shift');
 		await page.raw.focus(one.opener);
 	} else await page.raw.click(one.opener);

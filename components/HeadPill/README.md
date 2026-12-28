@@ -25,7 +25,7 @@ El producto pone los botones, en el orden en que se ven, y decide qué abre cada
 
 Cada botón lleva `t-iconbtn t-iconbtn--plain` y su `aria-label`; uno que lleva a otra página es un enlace (`<a>`) y funciona sin JavaScript.
 
-Un `Menu` lleva esas clases en `triggerClass` y un `Tooltip`, en `buttonClass`: su botón mide lo mismo que los demás. El `Menu` abre a cualquier ancho. Si en el teléfono prefieres una hoja, pon ahí un botón tuyo que abra tu `Sheet`, y escribe la `Sheet` fuera de `HeadPill`.
+Un `IconButton` va con `variant="text"` y un `Menu` lleva esas clases en `triggerClass`: su botón mide lo mismo que los demás. El `Menu` abre a cualquier ancho. Si en el teléfono prefieres una hoja, pon ahí un botón tuyo que abra tu `Sheet`, y escribe la `Sheet` fuera de `HeadPill`.
 
 ### Place
 
@@ -53,5 +53,5 @@ Va dentro de la cabecera (`t-pagehead`), a la derecha de su título, o en `actio
 |---|---|
 | `tests/HeadPill.svelte.test.ts` | los botones del producto en su orden, en un grupo con su nombre y sin nada más dentro; su `Menu`, a cualquier ancho, y el botón que abre su `Sheet` (jsdom) |
 | `tests/HeadPill.server.test.ts` | la pastilla que dibuja el servidor, con el enlace que lleva a su página sin JavaScript |
-| `tests/HeadPill.browser.test.ts` | el mismo tamaño que la pastilla escrita a mano, y el de cada botón, también dentro de un `Menu` o un `Tooltip`, en teléfono y en computadora; el `Menu` dice la opción elegida |
+| `tests/HeadPill.browser.test.ts` | el mismo tamaño que la pastilla escrita a mano, y el de cada botón, también dentro de un `Menu` o un `IconButton`, en teléfono y en computadora; el `Menu` dice la opción elegida |
 | `tests/Own.test.svelte` | la pastilla con un enlace, un `Menu` y un botón que abre una `Sheet`, para `tests/HeadPill.svelte.test.ts` y `tests/HeadPill.server.test.ts` |

@@ -40,9 +40,9 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		// A Menu and a Tooltip wrap their button in a box of their own, at either end of the pill
+		// A Menu and an IconButton wrap their button in a box of their own, at either end of the pill
 		for (const width of [390, 1280]) {
-			it(`measures the same with the buttons of the product at ${width} wide, also inside a Menu or a Tooltip`, async () => {
+			it(`measures the same with the buttons of the product at ${width} wide, also inside a Menu or an IconButton`, async () => {
 				const page = await openFixture('HeadPillComponentFixture', { width, height: 844, theme });
 				try {
 					const read = (id: string) =>

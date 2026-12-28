@@ -597,14 +597,14 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 	});
 
 	it('names the pieces of the table that also have a component, which exists, and counts them', () => {
-		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Position dots (`PageDots`). Las demás no tienen; de esas veintidós, aquí van sus clases.';
+		const sentence = 'Algunas también tienen componente: Button (`Button`), Icon button (`IconButton`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Position dots (`PageDots`). Las demás no tienen; de esas veintiuna, aquí van sus clases.';
 		expect(pieces).toContain(sentence);
 		const named = [...sentence.matchAll(/\(`(\w+)`\)/g)].map((found) => found[1]);
-		expect(named.length).toBe(17);
+		expect(named.length).toBe(18);
 		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(named.map((name) => `${name}.svelte`)));
 		const rows = pieces.split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|')[1].trim());
 		// The two first rows are its head
-		expect(rows.length - 2 - named.length).toBe(22);
+		expect(rows.length - 2 - named.length).toBe(21);
 		for (const piece of sentence.split(': ').slice(1).join(': ').split(' (`').slice(0, -1).map((part) => part.replace(/^.*`\)(, | y )/, ''))) expect(rows, piece).toContain(piece);
 	});
 

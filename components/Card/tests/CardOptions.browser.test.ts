@@ -3,7 +3,7 @@ import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../
 
 afterAll(closeHarness);
 
-const WAYS = ['alone', 'wrapped', 'tooltip', 'deep', 'button', 'menu', 'menuInside'];
+const WAYS = ['alone', 'wrapped', 'iconButton', 'deep', 'button', 'menu', 'menuInside'];
 /** The ones whose button is an icon, which looks 40. */
 const ICONS = WAYS.filter((way) => way !== 'button');
 /** The button of the options of a card, and not the ones of its menu. */
@@ -15,10 +15,10 @@ for (const theme of behaviorThemes) {
 		const hash = (page: FixturePage) => page.evaluate(() => location.hash);
 		const touched = (page: FixturePage) => page.evaluate(() => document.querySelector<HTMLElement>('.telar')!.dataset.touched);
 
-		it('act without opening the detail, alone or inside a box, a Tooltip, a Button or a Menu', async () => {
+		it('act without opening the detail, alone or inside a box, an IconButton, a Button or a Menu', async () => {
 			const page = await open('#taller');
 			try {
-				for (const way of ['alone', 'wrapped', 'tooltip', 'deep', 'button']) {
+				for (const way of ['alone', 'wrapped', 'iconButton', 'deep', 'button']) {
 					const box = await page.rect(trigger(way));
 					await page.raw.touchscreen.tap(box.left + box.width / 2, box.top + box.height / 2);
 					await expect.poll(() => touched(page), way).toMatch(new RegExp(`${way}$`));
