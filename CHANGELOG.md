@@ -605,7 +605,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Deprecated
 
-- Nada todavía.
+- `Choice.many`: usa `Select` para elegir una entre más de seis opciones; se quita en v0.17.0. No es un prop: es la fila que abre las opciones en una hoja o en un diálogo cuando hay más de seis y solo se elige una. Con `multiple`, o con `fields` en alguna opción, `Choice` no cambia. Mientras tanto funciona igual y avisa una vez en desarrollo.
 
 ## v0.15.0
 
