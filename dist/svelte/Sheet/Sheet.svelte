@@ -350,7 +350,7 @@
 	const EXTENDED_TOP = 24;
 	// How far down it sits, in px, while a hand holds it.
 	let shift = $state<number>();
-	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean } | undefined;
+	let drag: { startY: number; startAt: number; fromBody: boolean; base: number; target: HTMLElement; pointer: number; captured: boolean; mouse: boolean } | undefined;
 	// A whole pixel: on a fraction, Safari of an iPhone draws what sticks to the top of the body a sliver apart from what scrolls under it.
 	const mediumShift = () => Math.round(window.innerHeight / 3) - EXTENDED_TOP;
 	// In a low window (a phone on its side, a large zoom) two thirds of it leave no room between a head and a foot that stay: a sheet with
@@ -678,7 +678,7 @@
 		sprung = false;
 		const target = event.currentTarget as HTMLElement;
 		if (fromBody && target.scrollTop > 0) return;
-		drag = { startY: event.clientY, startAt: performance.now(), fromBody, base: 0, target, pointer: event.pointerId, captured: false };
+		drag = { startY: event.clientY, startAt: performance.now(), fromBody, base: 0, target, pointer: event.pointerId, captured: false, mouse: event.pointerType === 'mouse' };
 	}
 
 	// Safari scrolls the view to the field that takes the focus, and the page behind the sheet is seen moving. A tap on a field
@@ -889,12 +889,14 @@
 				node.addEventListener('pointermove', move);
 				node.addEventListener('pointerup', up);
 				node.addEventListener('pointercancel', undone);
+				if (!fromBody) node.addEventListener('dragstart', carried);
 				pulled.set(node, () => {
 					stop();
 					node.removeEventListener('pointerdown', onpointerdown);
 					node.removeEventListener('pointermove', move);
 					node.removeEventListener('pointerup', up);
 					node.removeEventListener('pointercancel', undone);
+					node.removeEventListener('dragstart', carried);
 				});
 			}
 		});
@@ -903,6 +905,14 @@
 		for (const release of pulled.values()) release();
 		pulled.clear();
 	});
+
+	// A mouse that presses the head over a selection, as after Ctrl+A, would carry that text and take the pointer from the sheet.
+	// What is typed in a field of the head, and what the product made draggable, are still carried.
+	function carried(event: DragEvent) {
+		// What is carried of a selection is its text, not the element that has it
+		const from = event.target instanceof Element ? event.target : (event.target as Node).parentElement;
+		if (drag?.mouse && !typed(from) && !from?.closest('[draggable="true"]')) event.preventDefault();
+	}
 
 	function move(event: PointerEvent) {
 		if (!drag) return;
@@ -1192,11 +1202,11 @@
 	<span class="grab" style="touch-action:none" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}></span>
 	{#if header}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="t-sheet-header" style={seen ? 'display:none' : undefined} bind:this={headerZone} {@attach taps} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}>{@render header()}</div>
+		<div class="t-sheet-header" style={seen ? 'display:none' : undefined} bind:this={headerZone} {@attach taps} ondragstart={carried} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}>{@render header()}</div>
 	{/if}
 	{#if !head.free}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}>
+	<div class="t-sheet-head" style="touch-action:none" bind:this={bar} ondragstart={carried} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={undone}>
 		<button type="button" class="t-iconbtn" aria-label={top || section ? (top ?? head).backLabel : closeLabel} aria-disabled={head.busy ? 'true' : undefined} onclick={() => dismiss('close')}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true" bind:this={icon}><path d={shape(turned)} /></svg>
 		</button>

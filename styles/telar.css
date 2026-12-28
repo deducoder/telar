@@ -952,6 +952,10 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet>.t-sheet-body:has(+.t-sheet-foot)::after{margin-top:0}
 /* The reason of a button that cannot be used, centered under it */
 .t-btn-reason>.t-help{text-align:center;justify-content:center}
+/* A sheet is dragged by its head, also with a mouse: the drag selects no text, or the next one would carry that text instead of
+   the sheet. What is typed in the head of the product is selected as always. */
+.t-sheet-head,.t-sheet-header{-webkit-user-select:none;user-select:none}
+.t-sheet-header :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}

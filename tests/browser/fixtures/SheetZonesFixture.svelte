@@ -4,9 +4,9 @@
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	// A Sheet with the head, the content and the foot of the product. `head`: `none` leaves the title and the close of Telar. `foot`: `none` leaves
-	// it out. `fields`: `none` leaves only text. `lines`: how much text goes after them. `one` and `two`: the sections, one written in the
+	// it out. `find`: `head` puts a text field in the head of the product. `fields`: `none` leaves only text. `lines`: how much text goes after them. `one` and `two`: the sections, one written in the
 	// other, each `free` or `plain`, and with a foot when it says `foot`. `size`: how tall it opens. `word`: a word that does not fit.
-	let { theme = 'light', head = '', foot = '', fields = '', lines = '0', one = 'plain', two = 'plain', size: start = 'half', word = '' }: { theme?: string; head?: string; foot?: string; fields?: string; lines?: string; one?: string; two?: string; size?: 'half' | 'full'; word?: string } = $props();
+	let { theme = 'light', head = '', foot = '', fields = '', lines = '0', one = 'plain', two = 'plain', size: start = 'half', word = '', find = '' }: { theme?: string; head?: string; foot?: string; fields?: string; lines?: string; one?: string; two?: string; size?: 'half' | 'full'; word?: string; find?: string } = $props();
 	let open = $state(false);
 	let first = $state(false);
 	let second = $state(false);
@@ -18,6 +18,7 @@
 {#snippet bar(id: string, title: string, act: string, onclick: () => void)}
 	<div {id} style="display:flex;align-items:center;gap:8px">
 		<h2 style="flex:1;min-width:0">{title}</h2>
+		{#if find === 'head' && id === 'head'}<input class="t-input" id="find" aria-label="Buscar" style="width:120px" />{/if}
 		<Button variant="secondary" id="{id}-act" {onclick}>{act}</Button>
 	</div>
 {/snippet}
