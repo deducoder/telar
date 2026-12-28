@@ -73,7 +73,7 @@ Escape y un toque afuera la cierran, y el foco regresa a su botón. Un dedo cuen
 
 Dentro de una hoja o de un diálogo, Escape cierra solo la caja; el siguiente los cierra. Un menú, un calendario, una lista o un diálogo que se abre desde la caja no la cierra, y se cierra antes que ella.
 
-Solo hay una abierta a la vez: al abrir otra, la primera se cierra sin preguntar a `beforeclose`.
+Solo hay una abierta a la vez: al abrir otra, la primera se cierra sin preguntar a `beforeclose`. No cierra a la que la contiene ni a la que quedó debajo de un diálogo.
 
 ### Motion
 

@@ -378,5 +378,22 @@ describe('popovers that open from others', () => {
 			await page.close();
 		}
 	});
-});
 
+	it('stay as they were under a dialog in which another one opened, and the focus goes back into them', async () => {
+		const page = await nest();
+		try {
+			await press(page, 'a', 'a');
+			await page.raw.click('#ask');
+			await page.settled();
+			await press(page, 'd', 'a d');
+			await page.raw.keyboard.press('Escape');
+			await opened(page, 'a');
+			await page.raw.click('#done');
+			await page.raw.waitForSelector('#done', { state: 'hidden' });
+			await expect.poll(() => focused(page, '#ask')).toBe(true);
+			await opened(page, 'a');
+		} finally {
+			await page.close();
+		}
+	});
+});

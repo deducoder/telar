@@ -164,8 +164,8 @@
 	$effect(() => {
 		if (!open || !wrap) return;
 		const mine = { wrap, close: () => place.close(false) };
-		// The last one first: it can be inside another one that goes too
-		for (const one of [...opened].reverse()) if (!one.wrap.contains(wrap)) one.close();
+		// The last one first: it can be inside another one that goes too. One under a layer waits there, as all that is under it
+		for (const one of [...opened].reverse()) if (!one.wrap.contains(wrap) && (!isUnder(one.wrap) || isUnder(wrap))) one.close();
 		opened.add(mine);
 		return () => void opened.delete(mine);
 	});
