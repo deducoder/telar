@@ -8,6 +8,7 @@
 	const MORE = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 	const ways = ['byhand', 'own', 'wrapped', 'wrapped-own'] as const;
 	type Way = (typeof ways)[number];
+	const forms = [{}, { variant: 'primary' }, { variant: 'secondary' }, { variant: 'text' }, { variant: 'float' }, { variant: 'text', danger: true }, { large: true }] as const;
 	let touched = $state<string[]>([]);
 </script>
 
@@ -47,4 +48,10 @@
 			<div data-place="under a list" class="t-add">{@render two(way, 't-btn--text t-btn--small')}</div>
 		</section>
 	{/each}
+	<!-- Each form as a button and as a link -->
+	<section id="forms" style="display:flex;flex-wrap:wrap;gap:16px">
+		{#each forms as form, at (at)}
+			{#each [undefined, '#otra'] as href (href)}<span data-form={at}><IconButton label="Opciones" {...form} {href}>{@render icon()}</IconButton></span>{/each}
+		{/each}
+	</section>
 </div>

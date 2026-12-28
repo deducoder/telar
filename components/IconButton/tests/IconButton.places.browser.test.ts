@@ -37,6 +37,28 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('looks the same as a button and as a link in each form, 44 or 48 when it is large', async () => {
+			const page = await openFixture('IconButtonPlacesFixture', { theme, width: 390, height: 900 });
+			try {
+				const forms = await page.raw.evaluate(() =>
+					[...document.querySelectorAll('#forms .t-iconbtn')].map((one) => {
+						const { left, top, width, height } = one.getBoundingClientRect();
+						const icon = one.querySelector('svg')!.getBoundingClientRect();
+						const { display, margin, padding, border, borderRadius, backgroundColor, color, boxShadow, opacity, cursor, textDecorationLine, outlineStyle } = getComputedStyle(one);
+						return { tag: one.tagName, looks: { size: [width, height], icon: [icon.left - left, icon.top - top, icon.width, icon.height], display, margin, padding, border, borderRadius, backgroundColor, color, boxShadow, opacity, cursor, textDecorationLine, outlineStyle } };
+					})
+				);
+				expect(forms.length).toBe(14);
+				for (let at = 0; at < forms.length; at += 2) {
+					expect([forms[at].tag, forms[at + 1].tag]).toEqual(['BUTTON', 'A']);
+					expect(forms[at + 1].looks).toEqual(forms[at].looks);
+					expect(forms[at].looks.size).toEqual(at === 12 ? [48, 48] : [44, 44]);
+				}
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('is touched over the row that opens its item', async () => {
 			const page = await openFixture('IconButtonPlacesFixture', { theme, width: 390, height: 900 });
 			try {
