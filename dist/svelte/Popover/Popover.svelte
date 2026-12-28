@@ -176,14 +176,26 @@
 		if (!place.shown || !panel || typeof ResizeObserver === 'undefined') return;
 		// Only another size of the content is another room: the height the box takes to fit is not
 		let size: string | undefined;
+		let frame = 0;
 		const sizes = new ResizeObserver(() => {
 			const now = `${panel!.offsetWidth} ${panel!.offsetHeight - body!.offsetHeight + body!.scrollHeight}`;
-			if (now !== size) place.look();
+			if (now === size) return;
 			size = now;
+			// The box takes its new height here, before it is painted. An observer that saw it change in its own turn would be an error in the
+			// page: it looks again in the next frame, which says all the sizes anew
+			sizes.disconnect();
+			place.look();
+			frame = requestAnimationFrame(observe);
 		});
-		sizes.observe(panel);
-		for (const one of body!.children) sizes.observe(one);
-		return () => sizes.disconnect();
+		function observe() {
+			sizes.observe(panel!);
+			for (const one of body!.children) sizes.observe(one);
+		}
+		observe();
+		return () => {
+			cancelAnimationFrame(frame);
+			sizes.disconnect();
+		};
 	});
 
 	// Over the box that holds it, it would also be over a layer that opened later: it is not seen until that one goes

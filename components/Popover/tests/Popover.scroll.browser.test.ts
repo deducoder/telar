@@ -196,6 +196,40 @@ const see = (page: FixturePage, next: { height?: number; offsetTop?: number; sca
 describe('a popover when its room changes', () => {
 	const side = (page: FixturePage) => page.raw.evaluate(([button, box]) => (document.querySelector(box)!.getBoundingClientRect().top < document.querySelector(button)!.getBoundingClientRect().top ? 'over' : 'under'), [BUTTON, '.t-popover']);
 
+	it.each(['page', 'clip', 'sheet'])('is in its place in the first frame in which its content is longer or shorter, with no error in the page, on a %s', async (box) => {
+		const page = await start({ box, inside: 'lines', y: '100' });
+		try {
+			await open(page);
+			const { seen, errors } = await page.raw.evaluate(
+				async ([button, wrap]) => {
+					const errors: string[] = [];
+					addEventListener('error', (event) => errors.push(event.message));
+					const seen: { gap: number; over: number; height: number }[] = [];
+					for (const lines of [60, 2, 5, 60, 61]) {
+						(window as unknown as { __lines: (lines: number) => void }).__lines(lines);
+						for (let frame = 0; frame < 4; frame++) {
+							await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
+							const [piece, panel] = [button, `${wrap} .t-popover`].map((one) => document.querySelector(one)!.getBoundingClientRect());
+							seen.push({ gap: panel.top < piece.top ? piece.top - panel.bottom : panel.top - piece.bottom, over: Math.max(0, panel.bottom - innerHeight, -panel.top), height: Math.round(panel.height) });
+						}
+					}
+					return { seen, errors };
+				},
+				[BUTTON, WRAP]
+			);
+			expect(errors).toEqual([]);
+			for (const one of seen) {
+				expect(one.gap).toBeCloseTo(8, 1);
+				expect(one.over).toBe(0);
+			}
+			// Each content has one height from its first frame
+			for (let from = 0; from < seen.length; from += 4) expect(new Set(seen.slice(from, from + 4).map((one) => one.height)).size).toBe(1);
+			expect(seen[0].height).toBeGreaterThan(seen[4].height);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each(['page', 'clip'])('chooses its side again in a window that gets shorter, on a %s', async (box) => {
 		const page = await start({ box, y: '400' });
 		try {
