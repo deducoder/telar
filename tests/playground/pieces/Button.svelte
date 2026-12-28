@@ -32,6 +32,7 @@
 			'Primary block',
 			'Disabled with its reason',
 			'Small',
+			'Small busy',
 			'With icon',
 			'Text aligned',
 			'Text centered',
@@ -67,6 +68,7 @@
 			'Primary block': 'button.t-btn--block',
 			'Disabled with its reason': '.t-btn-reason > button.t-btn--block:disabled[aria-describedby] + .t-help',
 			'Small': 'button.t-btn--small',
+			'Small busy': 'button.t-btn--small.is-busy[aria-busy="true"] .t-spin',
 			'With icon': 'button.t-btn--icon .t-ico',
 			'Text aligned': 'button.t-btn--text.t-btn--flush',
 			'Text centered': 'button.t-btn--text.t-btn--center',
@@ -87,7 +89,7 @@
 <State name="Primary pressed"><button type="button" class="t-btn t-btn--primary is-active">Guardar cambios</button></State>
 <State name="Primary focus"><button type="button" class="t-btn t-btn--primary is-focus">Guardar cambios</button></State>
 <State name="Primary disabled"><button type="button" class="t-btn t-btn--primary" disabled>Guardar cambios</button></State>
-<State name="Primary busy"><button type="button" class="t-btn t-btn--primary is-busy" aria-busy="true" aria-disabled="true"><span class="t-spin"></span>Guardando</button></State>
+<State name="Primary busy"><button type="button" class="t-btn t-btn--primary is-busy" aria-busy="true" aria-disabled="true"><span class="t-spin" aria-hidden="true"></span>Guardando</button></State>
 <State name="Tonal default"><button type="button" class="t-btn t-btn--tonal">Guardar cambios</button></State>
 <State name="Tonal hover"><button type="button" class="t-btn t-btn--tonal is-hover">Guardar cambios</button></State>
 <State name="Tonal pressed"><button type="button" class="t-btn t-btn--tonal is-active">Guardar cambios</button></State>
@@ -111,6 +113,7 @@
 <State name="Primary block"><button type="button" class="t-btn t-btn--primary t-btn--block">Guardar cambios</button></State>
 <State name="Disabled with its reason"><Button block disabled disabledReason="Agrega una foto y un precio para poder publicarlo.">Publicar</Button></State>
 <State name="Small"><button type="button" class="t-btn t-btn--secondary t-btn--small">Ver detalle</button></State>
+<State name="Small busy"><button type="button" class="t-btn t-btn--primary t-btn--small is-busy" aria-busy="true" aria-disabled="true"><span class="t-spin" aria-hidden="true"></span>Aceptando</button></State>
 <State name="With icon"><button type="button" class="t-btn t-btn--primary t-btn--icon"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg>Agregar elemento</button></State>
 <State name="Text aligned"><div><p style="margin:0;font:400 16px/24px var(--font-text)">Calle Uno 210, Centro</p><button type="button" class="t-btn t-btn--text t-btn--flush">Quitar</button></div></State>
 <State name="Text centered"><div style="width:100%"><p style="margin:0;font:400 16px/24px var(--font-text)">Pan suave con costra de vainilla.</p><button type="button" class="t-btn t-btn--text t-btn--center">Preguntar</button></div></State>

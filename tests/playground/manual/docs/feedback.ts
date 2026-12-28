@@ -41,6 +41,9 @@ export const docs: Docs = {
 			title: "Loading and progress",
 			blocks: [
 				{ type: 'text', text: "El esqueleto respeta la forma de lo que viene. Lo que avanza hacia un final, como subir unas fotos, va con <code>Progress</code>, que tiene su página." },
+				{ type: 'rules', items: [
+					"<b>El anillo, solo en un botón.</b> Lo que gira va solo dentro de un botón que trabaja. Cargar más usa Skeleton; abrir algo que aún no tiene forma, Progress; revisar un dato, Field."
+				] },
 				{ type: 'demo', id: "loading-and-progress", piece: "Badge" },
 			]
 		},

@@ -37,6 +37,11 @@ export const docs: Docs = {
 				{ type: 'demo', id: "icon-states", piece: "Button" },
 				{ type: 'text', text: "Un botón a todo el ancho que no se puede usar dice por qué, debajo de él: <code>disabled</code> con su razón en <code>disabledReason</code>. No responde, y un lector de pantalla oye la razón junto con el botón. Los botones de un par de decisiones no llevan razón." },
 				{ type: 'demo', id: "disabled-with-its-reason", piece: "Button" },
+				{ type: 'text', text: "Un botón cuya acción espera al servidor lleva <code>busy</code> y <code>busyLabel</code>. Su texto sale y luego entra el anillo con la palabra de la espera, como «Guardando»." },
+				{ type: 'rules', items: [
+					"<b>Una espera corta no se ve.</b> El anillo aparece solo si pasa de 300 ms.",
+					"<b>Nada se mueve.</b> El botón no cambia de ancho al esperar, conserva el foco y no repite la acción."
+				] },
 			]
 		},
 		{
@@ -97,7 +102,7 @@ export const docs: Docs = {
 				{ type: 'states', id: "bottom-action-states", piece: "BottomAction", screen: 412, states: [
 					{ id: "bottom-action", name: "Normal", text: "Lleva a su destino, también sin JavaScript." },
 					{ id: "bottom-action-quiet", name: "Quieta", text: "A la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido." },
-					{ id: "bottom-action-busy", name: "Esperando", text: "No acepta otro toque y, pasados 300 ms, muestra el indicador, que con menos movimiento no gira." },
+					{ id: "bottom-action-busy", name: "Esperando", text: "No acepta otro toque y, pasados 300 ms, muestra el anillo, que con menos movimiento no gira." },
 					{ id: "bottom-action-disabled", name: "Deshabilitada", text: "A la mitad, sin sombra, y no responde." },
 				] },
 				{ type: 'states', id: "bottom-action-fade", piece: "BottomAction", flush: true, states: [
