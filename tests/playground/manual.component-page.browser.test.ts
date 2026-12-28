@@ -26,6 +26,14 @@ describe('the examples of a component', () => {
 			await boxes.first().getByRole('button', { name: 'Ver código' }).click();
 			await boxes.first().locator('[data-code] .ln').first().waitFor();
 			expect(await boxes.first().locator('[role="tab"], [data-code] input').count()).toBe(0);
+			// It is copied from the bar, always in sight: its code has no other button for the same
+			for (const box of [boxes.first(), page.raw.locator('[data-try]')]) {
+				if (!(await box.locator('[data-code]').isVisible())) await box.getByRole('button', { name: 'Ver código' }).click();
+				await box.locator('[data-code] .ln').first().waitFor();
+				expect(await box.getByRole('button', { name: 'Copiar código' }).count()).toBe(1);
+				expect(await box.locator('[data-code] button').count()).toBe(0);
+				expect((await box.locator('.t-codeblock-head').boundingBox())!.height).toBeLessThanOrEqual(45);
+			}
 		} finally {
 			await page.close();
 		}

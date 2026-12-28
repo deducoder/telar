@@ -112,7 +112,7 @@
 	{#if caption && covered}{@render note()}{/if}
 	<ExampleBar bind:open {text} onnear={load} onreset={() => turn++}>
 		{#if example}
-			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted && !inset ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
+			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted && !inset ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel={inset ? undefined : 'Copiar código'} copiedLabel="Copiado" compact={narrow.current} />
 		{/if}
 	</ExampleBar>
 </div>

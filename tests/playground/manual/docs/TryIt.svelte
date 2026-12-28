@@ -65,7 +65,7 @@
 	</div>
 	<ExampleBar bind:open {text} onnear={load} onmode={mode.toggle} onreset={reset}>
 		{#if example}
-			<CodeBlock svelte={example.svelte} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
+			<CodeBlock svelte={example.svelte} file={example.file} kind={example.kind} label="Código de {example.file}" compact={narrow.current} />
 		{/if}
 	</ExampleBar>
 </div>
