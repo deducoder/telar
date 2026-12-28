@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { PNG } from 'pngjs';
-import { closeHarness, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 import { servePhotos } from '../../../tests/browser/photos';
 
 afterAll(closeHarness);
@@ -208,5 +208,74 @@ describe('what a screen reader hears of Avatar', () => {
 
 	it('is nothing when its name is written next to it, or when it has none', async () => {
 		for (const given of [{ decorative: true }, { decorative: true, src: '/photos/wide.svg' }, { decorative: true, name: '55 1234 5678' }, { name: ' ' }]) expect(await heard(given), JSON.stringify(given)).toBe('');
+	});
+});
+
+describe('Avatar over what is behind it', () => {
+	/** The contrast of two colors as they are painted, each one over the ones before it. */
+	const contrast = (page: FixturePage, back: string) =>
+		page.raw.locator('.t-avatar').evaluate((one, back) => {
+			const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+			const { color, backgroundColor } = getComputedStyle(one);
+			const painted = (colors: string[]) => {
+				for (const color of colors) {
+					canvas.fillStyle = color;
+					canvas.fillRect(0, 0, 1, 1);
+				}
+				const [red, green, blue] = [...canvas.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
+				return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+			};
+			const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+			const probe = document.createElement('i');
+			probe.style.color = `var(${back})`;
+			one.parentElement!.append(probe);
+			const behind = getComputedStyle(probe).color;
+			const circle = painted([behind, backgroundColor]);
+			return { letters: ratio(painted([behind, backgroundColor, color]), circle), circle: ratio(circle, painted([behind])) };
+		}, back);
+
+	it.each(['light', 'dark'] as const)('reads its letters at 4.5:1 or more, and its circle is told apart, on the page and on a card in %s', async (theme) => {
+		const page = await open({}, { theme });
+		try {
+			for (const back of ['--surface', '--surface-alt', '--surface-raised']) {
+				const { letters, circle } = await contrast(page, back);
+				expect(letters, back).toBeGreaterThanOrEqual(4.5);
+				expect(circle, back).toBeGreaterThan(1.1);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	// WebKit has no forced colors to emulate
+	it.skipIf(currentEngine() === 'webkit').each(['light', 'dark'] as const)('reads its letters with forced colors in %s inside a piece that is chosen', async (theme) => {
+		const page = await openFixture('AvatarPlacesFixture', { theme, prepare: (raw) => raw.emulateMedia({ forcedColors: 'active', colorScheme: theme }) });
+		try {
+			const [chosen, not] = await page.raw.evaluate(() =>
+				['chosen segment', 'segment'].map((name) => {
+					const { color, backgroundColor } = getComputedStyle(document.querySelector(`[data-fill="${name}"] .t-avatar`)!);
+					return { color, backgroundColor };
+				})
+			);
+			expect(chosen).toEqual(not);
+			expect(chosen.color).not.toBe(chosen.backgroundColor);
+			expect(chosen.backgroundColor).toMatch(/^rgb\(/);
+		} finally {
+			await page.close();
+		}
+	});
+
+	// WebKit has no forced colors to emulate
+	it.skipIf(currentEngine() === 'webkit').each(['light', 'dark'] as const)('has an outline with forced colors in %s, with its photo too', async (theme) => {
+		for (const given of [{}, { src: '/photos/tall.svg' }, { shape: 'square' }, { name: '55 1234 5678' }]) {
+			const page = await open(given, { theme, prepare: (raw) => raw.emulateMedia({ forcedColors: 'active', colorScheme: theme }) });
+			try {
+				if ('src' in given) await seen(page);
+				// The photo is over its circle, so it has the outline too
+				for (const part of 'src' in given ? ['.t-avatar', '.t-avatar>img'] : ['.t-avatar']) expect(await page.style(part, ['outlineStyle', 'outlineWidth', 'outlineOffset'])).toEqual({ outlineStyle: 'solid', outlineWidth: '1px', outlineOffset: '-1px' });
+			} finally {
+				await page.close();
+			}
+		}
 	});
 });

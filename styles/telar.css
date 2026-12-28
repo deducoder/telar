@@ -1209,12 +1209,13 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-avatar--square{border-radius:var(--radius-photo)}
 .t-avatar--square.t-avatar--large{border-radius:var(--radius-inner)}
 .t-avatar>svg{width:50%;height:50%;fill:currentColor}
-.t-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.t-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
 /* A row or a card that opens is pressed by a link that reaches over all of it: an avatar on it, outside a control of its own, lets the touch through */
 :is(.t-row--open,.t-card--open) :is(.t-avatar,.t-avatars):not(:is(a,button,label,[role="button"]) *){pointer-events:none}
 .t-avatar>img.is-waiting{opacity:0}
 .t-avatar>img.is-in,.t-avatar:has(>img.is-in)>:not(img){transition:opacity var(--motion-base) var(--ease-out)}
 .t-avatar:has(>img.is-in)>:not(img){opacity:0}
+@media (forced-colors:active){.t-avatar{forced-color-adjust:auto;background:Canvas;color:CanvasText}.t-avatar,.t-avatar>img{outline:1px solid CanvasText;outline-offset:-1px}}
 /* Several people: each circle goes over the one before it, which is cut 2 around it and not painted, so what is behind is seen between them
    whatever it is */
 .t-avatars{--t-avatar:48px;--t-lap:8px;display:inline-flex;flex:none;width:fit-content;vertical-align:middle}
