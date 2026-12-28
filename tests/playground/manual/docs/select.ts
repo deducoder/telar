@@ -4,20 +4,13 @@ import type { Docs } from './types';
 export const docs: Docs = {
 	sections: [
 		{
-			id: "select",
+			id: "try-it",
 			level: 2,
-			title: "Select",
+			title: "Try it",
 			components: ["Select"],
 			blocks: [
 				{ type: 'text', text: "Un campo que dice lo elegido y abre una lista con todas las opciones. La forma suelta (<code>compact</code>) es solo el valor y su flecha, para una fila, una barra o una cabecera." },
-				{ type: 'demo', id: "select", piece: "Select", caption: "Cambia los controles y abre la lista." },
-				{ type: 'rules', items: [
-					"<b>La lista depende del equipo.</b> En una computadora sale la de Telar. En un teléfono sale la suya, salvo que alguna opción lleve ícono o segunda línea.",
-					"<b>Donde no se puede, la del navegador.</b> Un navegador que no dibuja la lista de Telar muestra la suya, solo con los nombres y la razón de las deshabilitadas.",
-					"<b>Ya no se queda vacío.</b> Al elegir una, ya no se puede quitar, salvo que sea opcional.",
-					"<b>Hay más si se ve media.</b> Una lista larga termina con una opción a la mitad.",
-					"<b>También con el teclado.</b> Espacio abre la lista, las flechas la recorren, Enter elige y Escape cierra."
-				] },
+				{ type: 'try', id: "try-select", piece: "Select" },
 			]
 		},
 		{
@@ -68,6 +61,11 @@ export const docs: Docs = {
 	],
 	which: { head: ["Need", "Use"], rows: [["Elegir una de una lista cerrada, sin tenerlas todas a la vista", "Select"], ["Elegir una en una fila, una barra o una cabecera", "Select con compact"], ["Comparar hasta seis opciones antes de elegir, como planes o precios", "Choice"], ["Elegir varias, o una que abre sus propios campos", "Choice"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Hacer algo, no elegir un valor", "Menu"]] },
 	rules: [
+		"<b>La lista depende del equipo.</b> En una computadora sale la de Telar. En un teléfono sale la suya, salvo que alguna opción lleve ícono o segunda línea.",
+		"<b>Donde no se puede, la del navegador.</b> Un navegador que no dibuja la lista de Telar muestra la suya, solo con los nombres y la razón de las deshabilitadas.",
+		"<b>Ya no se queda vacío.</b> Al elegir una, ya no se puede quitar, salvo que sea opcional.",
+		"<b>Hay más si se ve media.</b> Una lista larga termina con una opción a la mitad.",
+		"<b>También con el teclado.</b> Espacio abre la lista, las flechas la recorren, Enter elige y Escape cierra.",
 		"<b>Si hay que comparar, a la vista.</b> Cuando la segunda línea es lo que decide, como un precio, usa Choice: hay teléfonos que solo muestran los nombres.",
 		"<b>Un solo lugar para el ícono.</b> Va en el campo y dice de qué es, o en todas las opciones, si se reconocen sin leer.",
 		"<b>La razón siempre va.</b> Una opción que no se puede elegir dice en su segunda línea por qué. Si nunca aplica, no la muestres.",

@@ -1,0 +1,111 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
+	import Select from '../../../../components/Select/Select.svelte';
+	import Switch from '../../../../components/Switch/Switch.svelte';
+	import { fresh, propsOf } from '../attempt';
+	import { codeOf } from '../attempt-code';
+	import type { LoadedAttempt } from '../documents';
+	import ExampleBar from './ExampleBar.svelte';
+	import Inset from './Inset.svelte';
+
+	/** The example a person tries: the piece, a control for each of its options next to it, and the code of what is chosen now. */
+	let { id, piece, loaded }: { id: string; piece: string; loaded: LoadedAttempt } = $props();
+
+	const Drawn = $derived(loaded.component);
+	const attempt = $derived(loaded.attempt);
+	let chosen = $state(untrack(() => fresh(loaded.attempt)));
+	// Each time it is reset the piece is born again, as the page opened it
+	let turn = $state(0);
+	const props = $derived(propsOf(attempt, chosen));
+	const form = $derived(`${turn} ${attempt.shape ? chosen.pick[attempt.shape] : ''}`);
+
+	const narrow = new MediaQuery('max-width: 719px');
+	let open = $state(untrack(() => !narrow.current));
+	let source = $state<string>();
+	const load = async () => (source ??= await loaded.source());
+	$effect(() => {
+		if (open) void load();
+	});
+	const file = $derived(`${piece}.svelte`);
+	const write = (from: string) => codeOf(from, props, attempt.names, file);
+	const example = $derived(source === undefined ? undefined : write(source));
+	const text = () => example?.svelte ?? load().then((ready) => write(ready).svelte);
+
+	function reset() {
+		chosen = fresh(attempt);
+		turn++;
+	}
+</script>
+
+<div class="demo" id="demo-{id}" data-demo={id} data-try>
+	<div class="top">
+		<Inset>{#key form}<Drawn {...props} />{/key}</Inset>
+		<div class="panel" role="group" aria-label="Opciones de {piece}">
+			{#each attempt.picks as { name, prop, options } (name)}
+				<div class="t-line">
+					<span>{name}<small>{prop}</small></span>
+					<Select compact align="end" label={name} options={options.map(([one]) => ({ value: one, label: one }))} bind:value={() => chosen.pick[name], (next) => (chosen.pick[name] = next!)} />
+				</div>
+			{/each}
+			{#each attempt.toggles as { name, prop } (name)}
+				<Switch label={name} detail={prop} bind:checked={() => chosen.on[name], (next) => (chosen.on[name] = next)} />
+			{/each}
+		</div>
+	</div>
+	<ExampleBar bind:open {text} onnear={load} onreset={reset}>
+		{#if example}
+			<CodeBlock svelte={example.svelte} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
+		{/if}
+	</ExampleBar>
+</div>
+
+<style>
+	/* Only the arrangement of Telar pieces: the example, its controls and its bar */
+	.demo {
+		container-type: inline-size;
+		isolation: isolate;
+		margin-top: 8px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-block);
+		overflow: clip;
+	}
+	.panel {
+		min-width: 0;
+		padding: 0 20px 12px;
+	}
+	/* Every control is a line of the same height: its name, and its value at the right */
+	.panel > :global(.t-line) {
+		box-sizing: border-box;
+		min-height: 56px;
+		padding: 6px 0;
+		font-size: 15px;
+		line-height: 20px;
+	}
+	.panel > :global(.t-line + .t-line) {
+		border-top: 1px solid var(--line);
+	}
+	.panel :global(small) {
+		font-size: 12px;
+		line-height: 16px;
+	}
+	/* Next to the example where the box has room for both, whatever the window measures */
+	@container (min-width: 600px) {
+		.top {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 304px;
+		}
+		.top > :global([data-stage]) {
+			margin-right: 0;
+		}
+		.panel {
+			padding: 12px 20px;
+		}
+	}
+	@media (max-width: 719px) {
+		.panel {
+			padding: 0 16px 8px;
+		}
+	}
+</style>

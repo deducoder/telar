@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DocDemo from './docs/DocDemo.svelte';
 	import type { LoadedDocs } from './documents';
+	import TryIt from './docs/TryIt.svelte';
 	import ImportLine from './ImportLine.svelte';
 	import type { ManualPage } from './pages';
 
@@ -39,6 +40,8 @@
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
 				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} />
+			{:else if block.type === 'try'}
+				<TryIt id={block.id} piece={block.piece} loaded={docs.attempts[block.id]} />
 			{:else if block.type === 'states'}
 				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
 			{:else if block.type === 'rules'}

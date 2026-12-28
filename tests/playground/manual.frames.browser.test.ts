@@ -92,7 +92,8 @@ describe('the boxes of the examples of the manual', () => {
 							const outer = demo.getBoundingClientRect().width;
 							const stage = demo.querySelector('[data-stage]')!;
 							// A box that fills most of its example, with a line or a ring of 1 around it
-							const second = [stage, ...stage.querySelectorAll('*')].some((el) => {
+							// The inner box of the examples of a component with one to try is of the manual, and there on purpose: only what is in it is read
+							const second = [...(stage.classList.contains('inset') ? [] : [stage]), ...stage.querySelectorAll('*')].some((el) => {
 								const style = getComputedStyle(el);
 								const box = el.getBoundingClientRect();
 								const lined = (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0 && style.borderTopStyle !== 'none') || /0px 0px 0px 1px/.test(style.boxShadow);

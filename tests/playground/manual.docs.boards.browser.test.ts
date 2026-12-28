@@ -17,7 +17,7 @@ describe.each(names)('the page of the board %s is written from its board and dra
 	const load = async () => (await import(`./manual/docs/${name}.ts`)).docs as Docs;
 	const demos = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap(examplesOf));
 	/** The boxes of the page: one for each example, and one for all the states of a screen. */
-	const boxes = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' ? [block.id] : [])));
+	const boxes = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' || block.type === 'try' ? [block.id] : [])));
 
 	it('has only classes of Telar (and the states a piece sets, `is-…`), and every svg with its viewBox, in the code of its examples', async () => {
 		for (const id of demos(await load())) {
