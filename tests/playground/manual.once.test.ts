@@ -190,7 +190,7 @@ const TREE: [string, [string, string][]][] = [
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
 	['Navegación', [['navigation', 'Navigation'], ['tab-screen', 'Tab screen'], ['steps', 'Steps'], ['pagination', 'Pagination'], ['tabs', 'Tabs'], ['breadcrumbs', 'Breadcrumbs'], ['on-this-page', 'On this page']]],
-	['Estructura', [['desktop', 'Desktop'], ['footer', 'Footer']]]
+	['Estructura', [['divider', 'Divider'], ['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
 
 describe('Components is read in six families, each page in the one it belongs to', () => {
@@ -207,8 +207,9 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 42 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(42);
+	it('has the pages of Components and no other', () => {
+		const files = readdirSync(new URL('./manual/pages/components/', import.meta.url)).map((file) => file.replace('.svelte', ''));
+		expect(TREE.flatMap(([, pages]) => pages.map(([path]) => path)).sort()).toEqual(files.sort());
 	});
 });
 
