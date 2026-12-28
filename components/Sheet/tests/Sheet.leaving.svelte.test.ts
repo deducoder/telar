@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Choice from '../../Choice/Choice.svelte';
-import { forgetDeprecations, mode } from '../../shared/deprecated';
+import { forgetDeprecations } from '../../shared/deprecated';
 import Sheet from '../Sheet.svelte';
 
 const snippet = (html: string) => createRawSnippet(() => ({ render: () => html }));
@@ -26,7 +26,6 @@ beforeEach(() => {
 	vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
 });
 afterEach(() => {
-	mode.development = true;
 	for (const one of mounted) void unmount(one);
 	mounted = [];
 	document.body.innerHTML = '';
@@ -50,41 +49,12 @@ describe('the forms of Sheet that stay', () => {
 	});
 });
 
-describe('the centered form of Sheet, which leaves in v0.16.0', () => {
-	const CENTERED = 'Sheet: the centered form it takes from 1024 is deprecated, use `Dialog`; it is removed in v0.16.0.';
-	const zones = { open: true, label: 'Edit', header: snippet('<h2>Edit</h2>'), footer: children, children };
-	const all = () => warn.mock.calls.map(([text]) => text as string);
-
-	it.each([
-		['the head of Telar', 1024, base],
-		['zones', 1440, zones]
-	])('works with %s at %s and says once, however many times it opens, that Dialog takes its place', (_, width, props) => {
-		window_(width);
-		draw(props);
-		draw(props);
-		expect(all()).toEqual([CENTERED]);
-		expect(document.querySelector('.t-sheet:not(.t-sheet--stage)')).not.toBeNull();
-	});
-
-	it.each([390, 834, 1023])('says nothing at %s', (width) => {
+describe('Sheet in a window of any width', () => {
+	it.each([390, 1023, 1024, 1440])('is the sheet of a phone at %s, and says nothing', (width) => {
 		window_(width);
 		draw(base);
-		draw(zones);
-		expect(document.querySelector('.t-sheet--stage')).not.toBeNull();
-		expect(warn).not.toHaveBeenCalled();
-	});
-
-	it('says nothing while it is closed', () => {
-		window_(1440);
-		draw({ ...base, open: false });
-		expect(warn).not.toHaveBeenCalled();
-	});
-
-	it.each([390, 1023, 1024, 1440])('says nothing in production at %s', (width) => {
-		mode.development = false;
-		window_(width);
-		draw(base);
-		expect(document.querySelector('.t-sheet')).not.toBeNull();
+		draw({ open: true, label: 'Edit', header: snippet('<h2>Edit</h2>'), footer: children, children });
+		expect(document.querySelectorAll('.t-sheet--stage').length).toBeGreaterThan(0);
 		expect(warn).not.toHaveBeenCalled();
 	});
 });

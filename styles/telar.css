@@ -924,18 +924,11 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
    with the margin, so nothing moves. A space and not a padding, as at its end: what a product sticks to the top of the body stays at its
    very edge. -16: the gap of the body after it. */
 .t-sheet>.body::before,.t-sheet>form>.body::before{content:"";display:block;flex:none;height:4px;margin-bottom:-16px;pointer-events:none}
-/* On a phone the content is seen down to the bottom edge: the body takes the 20 of the sheet's end as a space after its last
+/* The content of a sheet is seen down to the bottom edge: the body takes the 20 of the sheet's end as a space after its last
    element, so what scrolls is not cut 20 above the edge, and it ends above the home indicator where there is one. A space, not a
    padding: what a product sticks to the bottom of the body stays at its very edge. -16: the gap of the body before it. */
-@media (max-width:1023px){
 .t-sheet>.body,.t-sheet>form>.body{margin-bottom:-20px}
 .t-sheet>.body::after,.t-sheet>form>.body::after{content:"";display:block;flex:none;height:max(20px,env(safe-area-inset-bottom));margin-top:-16px;pointer-events:none}
-}
-/* On a desktop, where the body has no space at its end, one that ends in a small button takes 2 there: its touch area reaches 2
-   below its box and would leave a sheet whose content fits with 2 to scroll. The body still ends 20 above the edge of the sheet */
-@media (min-width:1024px){
-:is(.t-sheet>.body:not(.t-sheet-body),.t-sheet>form>.body):has(>:is(.t-btn--small,.t-pill):nth-last-child(1 of :not(:where(.t-vh))),>:nth-last-child(1 of :not(:where(.t-vh))) :is(.t-btn--small,.t-pill))::after{content:"";display:block;flex:none;height:2px;margin-top:-16px;pointer-events:none}
-}
 /* A sheet with zones of the product: its head and its foot stay in sight and only its content scrolls. How each zone is arranged is of the
    product; a title in the head only takes its voice, with no weight */
 .t-sheet-header,.t-sheet-foot,.t-sheet-body{font:400 16px/24px var(--font-text);text-align:start;overflow-wrap:anywhere}
@@ -948,10 +941,6 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet>.t-sheet-body::after{margin-top:0}
 /* It goes from side to side of the sheet, so its ring goes inside, in the room it keeps */
 .t-sheet-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
-@media (min-width:1024px){
-.t-sheet>.t-sheet-body{margin-bottom:-4px}
-.t-sheet>.t-sheet-body::after{content:"";display:block;height:4px;pointer-events:none}
-}
 /* The foot takes the end of the sheet, and the body before it only keeps 4 for the focus outline of its last piece. A medium sheet of a
    phone goes on below the screen: the foot rises as much as the sheet sits lower, at the same pace, so it stays at the edge of the
    screen; it rises no more than that, so it leaves with a sheet that is pulled down. With `translate`, because `transform` is what a
@@ -961,8 +950,6 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-sheet>.body:has(+.t-sheet-foot),.t-sheet>form:has(+.t-sheet-foot)>.body{margin-bottom:0}
 .t-sheet>.body:has(+.t-sheet-foot)::after,.t-sheet>form:has(+.t-sheet-foot)>.body::after{content:"";display:block;flex:none;height:4px;margin-top:-16px;pointer-events:none}
 .t-sheet>.t-sheet-body:has(+.t-sheet-foot)::after{margin-top:0}
-/* Nothing goes under the foot of a centered sheet, and its background would cover the outline of the sheet in the dark */
-@media (min-width:1024px){.t-sheet-foot{background:none}}
 /* The reason of a button that cannot be used, centered under it */
 .t-btn-reason>.t-help{text-align:center;justify-content:center}
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
@@ -1216,8 +1203,6 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
 .t-dialog{box-shadow:var(--t-dark-outline)}
-/* The sheet and the action sheet of a phone sit on the edge of the screen, where the veil already separates them. */
-@media (min-width:1024px){.t-sheet{box-shadow:var(--t-dark-outline)}}
 
 /* Icon button label (tooltip) */
 .t-tipwrap{position:relative;display:inline-flex}
@@ -1650,10 +1635,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}
 .t-dl-row--2 small,.t-foot .brand,.t-foot .about,.t-foot .strip>span{overflow-wrap:anywhere}
 .t-foot .strip>span{max-width:100%}
-/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. Only for the sheet that rises from the bottom. */
-@media (max-width:1023px){
+/* Sheet: its surface goes on below its edge, so pulling it up or the bounce of its release never shows a straight cut. */
 .t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
-}
 /* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
 .t-switch:checked::after{transform-origin:right center}
 .t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}

@@ -10,7 +10,7 @@ export const docs: Docs = {
 			components: ["Sheet"],
 			blocks: [
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene tres zonas: cabecera (<code>header</code>), contenido y pie (<code>footer</code>)." },
-				{ type: 'text', text: "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual." },
+				{ type: 'text', text: "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>." },
 				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El botón que termina la tarea lo pone el producto en el pie." },
 				{ type: 'rules', items: [
 					"<b>El producto llena las zonas.</b> Telar pone cómo sube, se arrastra, se desplaza y se cierra; lo que va en cada zona lo pone el producto.",
@@ -101,7 +101,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Section",
 			blocks: [
-				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura en el teléfono (en escritorio el panel sigue a su contenido, como siempre), y solo cambian la cabecera, el contenido y el pie." },
+				{ type: 'text', text: "Una sección no abre otra hoja ni desliza una sobre otra: es la misma hoja, en el mismo lugar y con la misma altura, y solo cambian la cabecera, el contenido y el pie." },
 				{ type: 'rules', items: [
 					"<b>La X pasa a ser flecha.</b> Con ella se regresa; el título dice la sección y la línea de abajo, de dónde viene.",
 					"<b>La misma altura.</b> Una sección conserva la altura de su hoja, salvo que la persona la cambie: entonces se queda como la dejó (el <code>size</code> de la sección se ignora).",
@@ -166,7 +166,7 @@ export const docs: Docs = {
 					"<b>Un corte limpio.</b> La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.",
 					"<b>Se toma de arriba.</b> El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.",
 					"<b>Nada se mueve detrás.</b> Mientras hay una capa abierta, la página de atrás queda quieta, también en el iPhone y con el teclado abierto: arrastrar sobre el velo o la cabeza no la mueve y el contenido de la hoja se desplaza solo dentro de ella. Al cerrar la última capa, la página queda donde estaba.",
-					"<b>En computadora, un diálogo.</b> En computadora, hasta la v0.16.0, la hoja es un panel centrado de 560 de ancho; los estados y las secciones funcionan igual, sin el indicador. En su lugar va un <code>Dialog</code>."
+					"<b>En computadora, un diálogo.</b> En computadora la misma tarea va en un <code>Dialog</code>, y el producto elige cuál abre: <code>Sheet</code> no cambia con el ancho de la ventana."
 				] },
 			]
 		},

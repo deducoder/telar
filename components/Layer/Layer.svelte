@@ -191,7 +191,7 @@
 		beforeclose?: (by: 'veil' | 'escape') => boolean;
 		from?: 'right';
 		/**
-		 * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,
+		 * `sheet` rises from below, as 05b Sheets sets it; `panel` fades up,
 		 * as a dialog does. Without it the layer just appears.
 		 */
 		motion?: 'sheet' | 'panel';
@@ -234,16 +234,15 @@
 	type Part = 'veil' | 'panel';
 
 	// The Movement table of 05b Sheets, with its values read from the motion tokens of the page, which are 120 ms with less motion.
-	// On a phone a sheet rises from below (400 slide, --ease-out) and goes back down in 260 (--motion-exit) with --ease-exit, which
-	// keeps accelerating; a section enters from the right and leaves the same way, and its veil does not move. On desktop, and for
-	// a dialog always, the panel fades in while it rises 8 (200 base, --ease-out) and leaves the way it came, going back down 8
-	// while it fades, faster (150 fast, --ease-in), as 12 Motion sets it. Less motion is only a fade.
+	// A sheet rises from below (400 slide, --ease-out) and goes back down in 260 (--motion-exit) with --ease-exit, which keeps
+	// accelerating; a section enters from the right and leaves the same way, and its veil does not move. A dialog fades in while it
+	// rises 8 (200 base, --ease-out) and leaves the way it came, going back down 8 while it fades, faster (150 fast, --ease-in), as
+	// 12 Motion sets it. Less motion is only a fade.
 	function play(node: Element, part: Part, entering: boolean) {
 		if (!motion && !from) return { duration: 0 };
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		const wide = window.matchMedia?.('(min-width: 1024px)').matches;
 		if (part === 'veil' && from) return { duration: 0 };
-		const rises = !from && (motion === 'panel' || wide);
+		const rises = !from && motion === 'panel';
 		const sheetExit = !entering && !from && !rises;
 		const name = entering ? (rises ? 'base' : 'slide') : sheetExit ? 'exit' : rises ? 'fast' : 'base';
 		const duration = milliseconds(token(node, `--motion-${name}`));

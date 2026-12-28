@@ -13,7 +13,7 @@ describe('Sheet without a straight cut', () => {
 		return { content: s.content, top: s.top, height: s.height, background: s.backgroundColor, shadow: s.boxShadow };
 	};
 
-	it('carries its own surface from 1 px above its bottom edge on a phone, and not on a desktop', async () => {
+	it('carries its own surface from 1 px above its bottom edge on a phone and in a wide window', async () => {
 		const phoneSheet = await openFixture('SheetFixture', phone);
 		try {
 			const sheet = await phoneSheet.rect('.t-sheet');
@@ -28,7 +28,8 @@ describe('Sheet without a straight cut', () => {
 		const desktop = await openFixture('SheetFixture', { width: 1280, height: 800 });
 		try {
 			const after = await desktop.evaluate(below);
-			expect(after.content).toBe('none');
+			expect(after.content).not.toBe('none');
+			expect(after.background).not.toBe('rgba(0, 0, 0, 0)');
 		} finally {
 			await desktop.close();
 		}
@@ -119,15 +120,14 @@ describe('Sheet with a finger', () => {
 	});
 });
 
-describe('a tall sheet on desktop', () => {
+describe('a tall sheet in a wide window', () => {
 	it('fits inside the window, with the body scrolling and the close button in view', async () => {
 		const page = await openFixture('SheetFixture', { width: 1280, height: 720 });
 		try {
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			const sheet = await page.rect('.t-sheet');
-			expect(sheet.height).toBeLessThanOrEqual(720 - 48 + 0.5);
-			expect(sheet.top).toBeGreaterThanOrEqual(0);
-			expect(sheet.bottom).toBeLessThanOrEqual(720);
+			expect(Math.round(sheet.top)).toBe(240);
+			await expect.poll(async () => Math.round((await page.rect('.t-sheet')).bottom)).toBe(720);
 			const close = await page.rect('.t-sheet-head .t-iconbtn');
 			expect(close.top).toBeGreaterThanOrEqual(0);
 			expect(close.bottom).toBeLessThanOrEqual(720);

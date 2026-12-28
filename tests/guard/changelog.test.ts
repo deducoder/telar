@@ -177,6 +177,11 @@ describe('what v0.16.0 removes', () => {
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});
+
+	it('tells under Changed that a Sheet is no longer centered in a wide window, which has no name to look for', () => {
+		const item = release.lists.find((list) => list.title === 'Changed')!.items.find((one) => one.text.startsWith('`Sheet`') && one.text.includes('ya no se centra'))!;
+		for (const said of ['1024', '`Dialog`', '`telar-check`', '`t-sheet`']) expect(item.details.join(' '), said).toContain(said);
+	});
 });
 
 describe('the version of package.json', () => {

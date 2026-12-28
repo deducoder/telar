@@ -94,11 +94,10 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(text).toMatch(/Con <code>beforeclose<\/code>, al cerrar el <code>Dialog<\/code> el foco regresa a donde estaba/);
 	});
 
-	it('says the sheet is of the phone, and that on a computer it is centered only until v0.16.0, with Dialog in its place', () => {
+	it('says the sheet is of the phone, with Dialog in its place on a tablet and a computer, and that no width changes how it is drawn', () => {
 		expect(said[1]).toMatch(/^La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog<\/code>/);
-		const centered = said.filter((one) => /centrad[ao]/.test(one));
-		expect(centered).toHaveLength(2);
-		for (const one of centered) for (const name of ['v0.16.0', '<code>Dialog</code>']) expect(one).toContain(name);
+		expect(said.filter((one) => /centrad[ao]|v0\.16\.0/.test(one))).toEqual([]);
+		expect(rules.join('\n')).toMatch(/En computadora la misma tarea va en un <code>Dialog<\/code>, y el producto elige cuál abre: <code>Sheet<\/code> no cambia con el ancho de la ventana/);
 	});
 
 	it('says a sheet of only switches has no button to save', () => {

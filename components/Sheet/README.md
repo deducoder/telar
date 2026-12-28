@@ -27,7 +27,7 @@ import Sheet from "@deducoder/telar/components/Sheet.svelte";
 
 El producto pone los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Telar pone el velo, el movimiento, las dos alturas, el arrastre, el foco y el cierre con Escape, tocando fuera o arrastrando.
 
-`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro.
+`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro, y en una ventana ancha la hoja sigue anclada abajo, de lado a lado.
 
 ### Head drawn by Telar
 
@@ -85,7 +85,7 @@ En una lista, la fila (`t-row t-row--open`) abre la hoja del elemento y su botó
 - Si el contenido no cabe, se desplaza solo él; cuando no tiene nada que enfocar, se llega a él con Tab y se mueve con las flechas.
 - La página de atrás queda quieta mientras la hoja está abierta.
 - En un teléfono, a media altura, lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla.
-- La hoja se arrastra también desde la cabecera. El contenido la arrastra hacia abajo solo si está al principio, y nunca si el dedo empieza en algo que se mueve por su cuenta (`touch-action: none`), como un `CropFrame`.
+- La hoja se arrastra desde el asa y la cabecera, con el dedo, un lápiz o el ratón. El contenido la arrastra hacia abajo solo con el dedo o un lápiz y si está al principio; con el ratón se selecciona su texto. Tampoco la arrastra un dedo que empieza en algo que se mueve por su cuenta (`touch-action: none`), como un `CropFrame`.
 
 ### Low windows
 
@@ -119,14 +119,6 @@ En una ventana de 440 de alto o menos, como un teléfono de lado, una hoja con `
 | `beforeclose` | `(by: 'escape' \| 'veil' \| 'drag' \| 'close') => boolean \| void` | antes de que la persona la cierre o regrese de una sección; dice cómo lo hizo, y `false` la deja abierta |
 | `onclose` | `() => void` | cuando se cerró: la cerró la persona, otra hoja que se abrió, o era una cuarta sección, que no se abre. No se llama si el producto la cierra con `open` |
 
-## Deprecated
-
-Desde 1024 de ancho la hoja se dibuja centrada, y el panel sigue a su contenido, también con una sección. Mientras tanto funciona igual y avisa una vez, en desarrollo, cuando se dibuja así; en producción no avisa.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| la forma centrada | `Dialog` en tableta y computadora; el producto elige cuál monta | v0.16.0 |
-
 ## Internal props
 
 No son API pública. Ningún componente de Telar las usa.
@@ -135,7 +127,7 @@ No son API pública. Ningún componente de Telar las usa.
 |---|---|
 | `internalHeadEnd` | lo que va a la derecha de la cabecera |
 | `internalHeadStatus` | el estado del detalle, en la línea bajo el título |
-| `internalDetail` | una hoja de detalle, con 24 arriba y abajo de su contenido, que no avisa de la forma centrada |
+| `internalDetail` | una hoja de detalle, con 24 arriba y abajo de su contenido |
 
 ## Internal pieces
 
@@ -149,22 +141,21 @@ No son API pública. Ningún componente de Telar las usa.
 - `shared/in-sheet`: le dice a lo que está escrito dentro que está en una hoja
 - `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
 - `shared/reach`: hace que se llegue con Tab a un contenido que se desplaza y no tiene nada que enfocar
-- `shared/deprecated`: avisa en desarrollo de lo que se quita
 
 ## Tests
 
 | File | Description |
 |---|---|
-| `tests/Sheet.edge.browser.test.ts` | en teléfono el contenido se ve hasta el borde de abajo y termina completo 20 arriba de él; en escritorio no cambia |
+| `tests/Sheet.edge.browser.test.ts` | el contenido se ve hasta el borde de abajo y termina completo 20 arriba de él, también en una ventana ancha |
 | `tests/Sheet.form.browser.test.ts` | el formulario del producto en el contenido: sin JavaScript, la foto y los demás campos viajan en un solo envío; con JavaScript, su `onsubmit` lee la foto del mismo formulario |
 | `tests/Sheet.svelte.test.ts` | cabecera, cierre, secciones, teclado y `busy` (jsdom) |
 | `tests/Sheet.rejected.browser.test.ts` | un guardado que el servidor rechaza por un día o por una hora: el foco que pone el producto en el campo se queda ahí cuando la hoja deja de estar ocupada |
 | `tests/Sheet.zones.browser.test.ts` | la cabecera, el contenido y el pie del producto: qué se ve en cada uno, el pie a la vista a media altura y extendida, arrastrar desde la cabecera, las secciones, el teclado del teléfono, llegar al contenido con Tab, y un gesto que toma el navegador, que deja la hoja donde estaba |
 | `tests/Sheet.low.browser.test.ts` | en una ventana baja, la hoja con zonas se abre completa, sin media altura, también con una sección; sin zonas no cambia, y con lugar regresa a su altura |
-| `tests/Sheet.leaving.svelte.test.ts` | la forma centrada, que se quita, funciona igual y avisa una vez en desarrollo, nunca en producción ni por una hoja que es de Telar; lo que se queda no avisa (jsdom) |
-| `tests/Sheet.centered.browser.test.ts` | el aviso de que la forma centrada se quita: a 1023 no, a 1024 sí, una sola vez al cambiar el ancho con la hoja abierta, y nunca por la foto que encuadra `Upload` |
+| `tests/Sheet.leaving.svelte.test.ts` | que la hoja no avisa nada: ni con la cabecera de Telar ni con zonas, a ningún ancho, ni la que abre un `Choice` (jsdom) |
+| `tests/Sheet.wide.browser.test.ts` | en una ventana ancha, la misma hoja: anclada abajo y de lado a lado desde 1023 hasta 1440, a dos tercios o completa, arrastrada con el mouse desde la cabecera y nunca desde el contenido, y también cuando la ventana cambia de ancho, o de alto mientras se escribe |
 | `tests/Sheet.leave.browser.test.ts` | `beforeclose`: qué oye el producto antes de cerrar o de regresar de una sección, y que con `false` la hoja se queda donde estaba y con lo escrito, también con una pregunta encima: el campo sigue a la vista |
-| `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en escritorio, y el formulario del producto con su botón en la cabecera, también mientras guarda |
+| `tests/Sheet.browser.test.ts` | superficie, gestos táctiles, alto en una ventana ancha, y el formulario del producto con su botón en la cabecera, también mientras guarda |
 | `tests/Sheet.content.browser.test.ts` | el contenido que se va sale antes de que entre el nuevo, el título y la línea de abajo en secuencia, un toque a medio camino y menos movimiento; la tercera sección entra y se va como la segunda, a la misma altura |
 | `tests/Sheet.icon.browser.test.ts` | la X se vuelve flecha y la flecha X sin deformarse, y cada una termina como su icono de Material Symbols |
 | `tests/morph.test.ts` | los trazados de `morph`: los extremos son los iconos de `tokens.json` y en medio hay tres barras del mismo grosor |

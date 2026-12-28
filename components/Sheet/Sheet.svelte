@@ -10,7 +10,6 @@
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
 	import { WITHIN } from '../shared/in-sheet';
-	import { warnOnce } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
 
 	interface Props {
@@ -205,21 +204,15 @@
 			footZone = undefined;
 		};
 	}
-	const wide = new MediaQuery('min-width: 1024px');
-	const desktop = $derived(wide.current);
-	// The centered form leaves in v0.16.0: it says so when it is drawn. A section in the frame of another sheet leaves it to that sheet,
-	// and the sheet of a piece of Telar says nothing: the product cannot change it.
-	$effect(() => {
-		if (open && desktop && !handed && !internalDetail) warnOnce('Sheet', 'the centered form it takes from 1024 is deprecated, use `Dialog`; it is removed in v0.16.0.');
-	});
 	// A section with a sheet under it sits where that sheet sits; one opened from the page (nothing under it) measures its content.
-	const stage = $derived(!desktop && (!section || sections.under !== undefined));
+	const stage = $derived(!section || sections.under !== undefined);
 
 	// The visible screen can end above the layout or below it (the browser bar coming and going): a sheet that sits on the
 	// bottom edge, and its veil, follow the bottom edge of the visible screen in both directions. The phone keyboard is another
 	// thing: a sheet on a phone (`stage`) stays where it is and as tall as it is, its head in sight, and only its body makes room
 	// for the keyboard. Safari shrinks `innerHeight` too and scrolls the view, so what the keyboard covers is measured against the
-	// tallest screen seen while the sheet is open, never against the `innerHeight` of the moment.
+	// tallest screen seen while the sheet is open, never against the `innerHeight` of the moment. Where a mouse is the main pointer no
+	// keyboard shrinks the window: a shorter one is a window the person made smaller, so there the screen is the `innerHeight` of the moment.
 	// More than this much of the screen taken at the bottom is a keyboard, not a bar of the browser (as in FlowScreen).
 	const KEYBOARD = 150;
 	// Only a field that takes text brings the keyboard: without one, a shorter screen is a turned phone or a smaller window.
@@ -233,10 +226,11 @@
 
 	$effect(() => {
 		const visual = window.visualViewport;
-		if (!open || handed || desktop || !visual) return;
+		if (!open || handed || !visual) return;
 		const follow = (to: Element | null = document.activeElement) => {
 			// A phone that turns starts its tallest screen again.
-			const tallest = Math.max(window.innerWidth === across ? untrack(() => rest) : 0, window.innerHeight);
+			const same = window.innerWidth === across && !window.matchMedia?.('(pointer: fine)').matches;
+			const tallest = Math.max(same ? untrack(() => rest) : 0, window.innerHeight);
 			rest = tallest;
 			across = window.innerWidth;
 			// A pinch zoom shrinks the visible screen by its scale: that is not a keyboard.
@@ -677,7 +671,8 @@
 	}
 
 	function down(event: PointerEvent, fromBody = false) {
-		if (desktop || section || taken(event.target, event.currentTarget as Element)) return;
+		// A mouse on the content selects its text and scrolls with its wheel: it only drags the sheet by its handle and its head
+		if (section || (fromBody && event.pointerType === 'mouse') || taken(event.target, event.currentTarget as Element)) return;
 		sprung = false;
 		const target = event.currentTarget as HTMLElement;
 		if (fromBody && target.scrollTop > 0) return;
@@ -795,7 +790,7 @@
 	function taps(node: HTMLElement) {
 		let pressed: { x: number; y: number } | undefined;
 		const press = (event: TouchEvent) => {
-			pressed = desktop ? undefined : { x: event.touches[0].clientX, y: event.touches[0].clientY };
+			pressed = { x: event.touches[0].clientX, y: event.touches[0].clientY };
 		};
 		const slide = (event: TouchEvent) => {
 			if (pressed && Math.hypot(event.touches[0].clientX - pressed.x, event.touches[0].clientY - pressed.y) > TAP_SLOP) pressed = undefined;
@@ -828,7 +823,7 @@
 		let touch: { startY: number; startAt: number; dragging: boolean; delta: number } | undefined;
 		const start = (event: TouchEvent) => {
 			// With several fingers down, one that is on such a piece is enough: the gesture is that piece's
-			if (desktop || section || [...event.touches].some((finger) => taken(finger.target, node))) return;
+			if (section || [...event.touches].some((finger) => taken(finger.target, node))) return;
 			sprung = false;
 			touch = { startY: event.touches[0].clientY, startAt: performance.now(), dragging: false, delta: 0 };
 		};
@@ -1025,9 +1020,6 @@
 	// A drag follows the finger with no transition; letting go, growing and stepping aside to a section
 	// use the 400 slide of 05b Sheets.
 	const layout = $derived.by(() => {
-		if (desktop) {
-			return 'left:50%;right:auto;bottom:auto;top:50%;width:560px;max-width:100%;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border-radius:var(--radius-block)';
-		}
 		const duration = shift !== undefined ? '0s' : 'var(--motion-slide)';
 		const curve = `var(${sprung ? '--spring' : '--ease-out'})`;
 		if (stage && settled) {
@@ -1058,10 +1050,9 @@
 	let reveal: { animation: Animation; panel: HTMLElement; hold?: number; box: number } | undefined;
 
 	// A change of height never animates the height (12 Motion): the box is the new one from the first frame and a clip shows the
-	// size it had and moves to the size it has, from the bottom edge when the sheet sits on it and from the middle when it is
-	// centered. A sheet that gets shorter keeps its old box until the clip ends. The box is held in the inline style, which the
-	// layout of the sheet owns: when that changes the hold is put back over it, and when the clip ends the layout of that moment
-	// is read again, never a copy taken before.
+	// size it had and moves to the size it has, from the bottom edge the sheet sits on. A sheet that gets shorter keeps its old box
+	// until the clip ends. The box is held in the inline style, which the layout of the sheet owns: when that changes the hold is
+	// put back over it, and when the clip ends the layout of that moment is read again, never a copy taken before.
 	const declared = (name: string) => {
 		const found = untrack(() => layout)
 			.split(';')
@@ -1098,8 +1089,7 @@
 		void size;
 		const panel = bounds?.closest<HTMLElement>('[role="dialog"]');
 		// A sheet of a phone is as tall at medium as expanded: only where it sits changes, and nothing is clipped. Its box at
-		// rest (`settled`) is shorter only because it stops at the bottom edge. A window that stops being a phone one measures
-		// its height again, so its next change of size is clipped.
+		// rest (`settled`) is shorter only because it stops at the bottom edge.
 		if (!panel || stage) {
 			settle();
 			height = 0;
@@ -1115,10 +1105,9 @@
 		if (!before || Math.abs(before - height) < 0.5 || !duration || calm || !panel.animate) return;
 		const radius = getComputedStyle(panel).borderRadius;
 		const delta = Math.abs(height - before);
-		const centered = untrack(() => desktop);
-		const clip = (top: number, bottom: number) => `inset(${top}px 0px ${bottom}px 0px round ${radius})`;
-		const hidden = clip(centered ? delta / 2 : delta, centered ? delta / 2 : 0);
-		const whole = clip(0, 0);
+		const clip = (top: number) => `inset(${top}px 0px 0px 0px round ${radius})`;
+		const hidden = clip(delta);
+		const whole = clip(0);
 		const growing = height > before;
 		const animation = panel.animate(
 			{ clipPath: growing ? [hidden, whole] : [whole, hidden] },
@@ -1178,11 +1167,11 @@
 {:else if drawn}
 <Layer
 	bind:open
-	class={['t-sheet', stage && 't-sheet--stage', stands === 'full' && !desktop && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
+	class={['t-sheet', stage && 't-sheet--stage', stands === 'full' && 't-sheet--full', internalDetail && 't-sheet--detail'].filter(Boolean).join(' ')}
 	label={head.label}
 	motion="sheet"
 	style={layout}
-	veilStyle={lift && !desktop ? `bottom:${lift}px` : undefined}
+	veilStyle={lift ? `bottom:${lift}px` : undefined}
 	floor={stage && !settled && shift === undefined}
 	from={section ? 'right' : undefined}
 	beforeclose={(by) => {

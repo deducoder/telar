@@ -305,21 +305,19 @@ describe('Sheet', () => {
 		expect(sheet().getAttribute('style')).not.toContain('--sheet-pad:calc');
 	});
 
-	it('does not move the desktop panel, and stops listening when it closes', () => {
-		viewport(true);
+	it('stops listening when it closes', () => {
 		const phone = keyboard();
 		show();
-		phone.set(480);
-		expect(sheet().style.bottom).toBe('auto');
+		expect(phone.listeners()).toBeGreaterThan(0);
 		for (const m of mounted.splice(0)) unmount(m);
 		expect(phone.listeners()).toBe(0);
 	});
 
-	it('is a centered panel of 560 from 1024 up', () => {
+	it('is the same sheet in a wide window, with no width nor place of its own', () => {
 		viewport(true);
 		show();
-		expect(sheet().style.width).toBe('560px');
-		expect(sheet().style.left).toBe('50%');
+		expect(sheet().className).toContain('t-sheet--stage');
+		expect([sheet().style.width, sheet().style.left]).toEqual(['', '']);
 	});
 });
 

@@ -247,13 +247,13 @@ describe('sheet exit', () => {
 		}
 	});
 
-	it('leaves in 150 ms as the dialog does on a desktop', async () => {
+	it('leaves in 260 ms in a wide window too', async () => {
 		const page = await openFixture('SheetMotionFixture', { width: 1100, height: 760 });
 		try {
 			await page.raw.click('#open');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
 			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
-			expect(sheetOf(all)!.duration).toBe(150);
+			expect(sheetOf(all)!.duration).toBe(260);
 		} finally {
 			await page.close();
 		}

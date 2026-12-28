@@ -64,15 +64,15 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toMatch(/\.t-(float-in|sumbar-wrap)\{[^}]*z-index:\d/);
 	});
 
-	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
+	it('keeps a pulled-up sheet without a straight cut, at any width', () => {
 		expect(css).toContain(
-			'@media (max-width:1023px){\n.t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n}'
+			'\n.t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n'
 		);
 	});
 
 	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
 	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outlines of dialog and sheets and how the band of a time paints its numbers', () => {
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outline of the dialog and how the band of a time paints its numbers', () => {
 		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}';
 		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}';
 		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
@@ -85,7 +85,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}');
 		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).toContain('@media (min-width:1024px){.t-sheet{box-shadow:var(--t-dark-outline)}}');
+		expect(css).not.toMatch(/\.t-sheet\{[^}]*box-shadow/);
+		expect(css).not.toMatch(/@media \((min|max)-width:102[34]px\)\{\s*\.t-sheet/);
 	});
 
 	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
@@ -94,9 +95,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;');
 	});
 
-	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
+	it('keeps the dark outline on the dialog, and none on the sheet at any width', () => {
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).toContain('@media (min-width:1024px){.t-sheet{box-shadow:var(--t-dark-outline)}}');
+		expect(css).not.toMatch(/\.t-sheet\{[^}]*box-shadow/);
+		expect(css).not.toMatch(/@media \((min|max)-width:102[34]px\)\{\s*\.t-sheet/);
 		expect(css).not.toContain('::after{box-shadow');
 	});
 

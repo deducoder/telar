@@ -18,10 +18,22 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
   - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
+- `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
+  - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
+  - Después: sube entera desde abajo y se va por ahí, como en un teléfono.
+  - Revisa: cada `Layer` que lleve `motion="sheet"` y se abra en una ventana ancha; si es un diálogo, usa `motion="panel"`.
 - `OnThisPage` con `compact`: desde 600 de ancho abre la lista en un diálogo.
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
   - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
+- `Sheet`: desde 1024 de ancho ya no se centra.
+  - Antes: en una ventana de 1024 o más, un panel de 560 al centro, sin media altura ni arrastre, deprecado desde v0.15.0.
+  - Después: la hoja es la misma en cualquier ancho: anclada abajo, de lado a lado, con su media altura y su arrastre. Usa `Dialog` en tableta y computadora; el producto elige cuál monta.
+  - Revisa: cada `Sheet` que también se abre en una ventana ancha; no se quita ningún nombre, así que `telar-check` no lo dice. Si dibujas tú una `t-sheet`, desde 1024 ya no lleva contorno en oscuro y su contenido llega hasta su borde de abajo. En tus pruebas a 1024 o más, cambian su lugar, su ancho y su entrada, que sube desde abajo.
+- `Sheet`: con el ratón se arrastra solo desde el asa y la cabecera.
+  - Antes: también la arrastraba el ratón sobre el contenido, así que seleccionar un texto podía cerrarla.
+  - Después: sobre el contenido, el ratón selecciona el texto. Con el dedo o un lápiz se arrastra igual que antes.
+  - Revisa: una prueba tuya que arrastre el contenido con el ratón; arrastra la cabecera.
 - `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.

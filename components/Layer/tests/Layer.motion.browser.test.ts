@@ -5,7 +5,7 @@ import { playing, type Playing } from '../../../tests/browser/motion';
 afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 } as const;
-const desktop = { width: 1100, height: 760 } as const;
+const wide = { width: 1100, height: 760 } as const;
 const panelOf = (all: Playing[], cls: string) => all.find((one) => one.layer.includes(cls));
 const transforms = (one?: Playing) => (one?.frames ?? []).join(' ');
 const click = (selector: string) => `() => document.querySelector('${selector}').click()`;
@@ -48,37 +48,17 @@ describe('dialog movement of the canvas', () => {
 	});
 });
 
-describe('sheet movement on a phone', () => {
-	it('rises in 400 ms and goes down in 260 ms', async () => {
-		const page = await openFixture('LayersFixture', phone);
+describe('sheet movement', () => {
+	it.each([['a phone', phone], ['a wide window', wide]])('rises whole in 400 ms and goes down in 260 ms, on %s', async (_, size) => {
+		const page = await openFixture('LayersFixture', size);
 		try {
 			const opening = (await page.raw.evaluate(playing(click('#open-sheet')))) as Playing[];
 			await page.raw.waitForSelector('.t-sheet');
 			expect(panelOf(opening, 't-sheet')?.duration).toBe(400);
-			expect(transforms(panelOf(opening, 't-sheet'))).toContain('translateY');
+			expect(panelOf(opening, 't-sheet')!.frames[0]).toBe('translateY(100%)');
 			await settle(page, '.t-sheet');
 			const closing = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet .t-sheet-head button').click()`))) as Playing[];
 			expect(panelOf(closing, 't-sheet')?.duration).toBe(260);
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('sheet movement on desktop', () => {
-	it('fades in while it rises 8 in 200 ms and goes back down 8 in 150 ms, centered', async () => {
-		const page = await openFixture('LayersFixture', desktop);
-		try {
-			const opening = (await page.raw.evaluate(playing(click('#open-sheet')))) as Playing[];
-			expect(panelOf(opening, 't-sheet')?.duration).toBe(200);
-			expect(transforms(panelOf(opening, 't-sheet'))).toContain('translateY');
-			expect(transforms(panelOf(opening, 't-sheet'))).not.toContain('matrix');
-			await settle(page, '.t-sheet');
-			const box = await page.rect('.t-sheet');
-			expect((box.left + box.right) / 2).toBeCloseTo(550, 0);
-			const closing = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
-			expect(panelOf(closing, 't-sheet')?.duration).toBe(150);
-			expect(transforms(panelOf(closing, 't-sheet'))).toContain('translateY(8px)');
 		} finally {
 			await page.close();
 		}

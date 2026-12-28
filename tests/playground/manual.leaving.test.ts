@@ -1,4 +1,4 @@
-// What leaves Telar in v0.16.0 says so where the manual shows it, and nowhere else
+// What left Telar in v0.16.0 is not told any more as something that will leave
 import { describe, expect, it } from 'vitest';
 import type { Docs } from './manual/docs/types';
 
@@ -12,14 +12,12 @@ const told = Object.entries(pages)
 		)
 	);
 
-describe('the manual says what leaves in v0.16.0', () => {
-	it('in the section that shows each piece, with what replaces it', () => {
-		expect(told.sort(([a], [b]) => a.localeCompare(b))).toEqual([
-			['sheets', 'sheet', "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. La forma centrada que toma <code>Sheet</code> en una ventana ancha se quita en la v0.16.0. Mientras tanto funciona igual."]
-		]);
+describe('the manual after v0.16.0 removed what it announced', () => {
+	it('announces nothing that leaves in it', () => {
+		expect(told).toEqual([]);
 	});
 
-	it('and the examples of the actions of a page head put the buttons of the product in HeadPill', () => {
+	it('puts, in the examples of the actions of a page head, the buttons of the product in HeadPill', () => {
 		const sources = import.meta.glob<string>('./manual/docs/navigation/header-{pill,open,long}.svelte', { eager: true, query: '?raw', import: 'default' });
 		expect(Object.keys(sources)).toHaveLength(3);
 		for (const [file, source] of Object.entries(sources)) {
