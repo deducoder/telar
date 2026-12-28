@@ -19,6 +19,14 @@ describe('what a person reaches with the keyboard inside a layer', () => {
 		expect(focusable(document.querySelector('#in')!).map((one) => one.id)).toEqual(['a']);
 	});
 
+	it('leaves out the button a select draws itself with', () => {
+		document.body.innerHTML = '<div id="in"><button id="a"></button></div>';
+		const pick = document.querySelector('#in')!.appendChild(document.createElement('select'));
+		pick.id = 'b';
+		pick.appendChild(document.createElement('button'));
+		expect(focusable(document.querySelector('#in')!).map((one) => one.id)).toEqual(['a', 'b']);
+	});
+
 	it('is told from the layer inwards: one that is inert for now has the same', () => {
 		document.body.innerHTML = '<div inert><div id="in" inert><button id="a"></button></div></div>';
 		expect(focusable(document.querySelector('#in')!).map((one) => one.id)).toEqual(['a']);

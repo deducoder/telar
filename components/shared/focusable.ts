@@ -7,6 +7,8 @@ const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea,
 export function focusable(layer: Element): HTMLElement[] {
 	return Array.from(layer.querySelectorAll<HTMLElement>(CONTROLS)).filter((one) => {
 		if (one.getAttribute('tabindex') === '-1' || one.matches(':disabled')) return false;
+		// The button a `select` draws itself with never takes the focus
+		if (one.parentElement?.closest('select')) return false;
 		// Asked only where there are boxes to ask for
 		if (one.checkVisibility?.({ visibilityProperty: true }) === false) return false;
 		const off = one.closest('[inert], [aria-hidden="true"]');

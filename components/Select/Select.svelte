@@ -6,6 +6,7 @@
 	import { answers } from '../shared/answers.svelte';
 	import { onForm } from '../shared/form';
 	import { milliseconds, token } from '../shared/motion';
+	import { opensOwn } from '../shared/over-layer';
 	import FieldFrame, { type Answer } from '../FieldFrame/FieldFrame.svelte';
 
 	interface Option {
@@ -128,6 +129,10 @@
 			break;
 		}
 		return () => watch.disconnect();
+	});
+	// While it is open it goes before the layer it is in, and the browser closes it
+	$effect(() => {
+		if (own && control) return opensOwn(control);
 	});
 
 	/**

@@ -7,6 +7,7 @@
 	import { shape } from './morph';
 	import { release, EXPAND_DISTANCE, CLOSE_SPEED } from '../shared/sheet-drag';
 	import { contentArrives, contentLeaves } from '../shared/content-change';
+	import { inOwnList } from '../shared/own-list';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
 	import { WITHIN } from '../shared/in-sheet';
@@ -662,8 +663,9 @@
 		if (open) untrack(() => (shift = undefined));
 	});
 
-	/** What the pointer is on, inside the content, moves by itself (`touch-action: none`), as an image being framed: its drag is not the sheet's. */
+	/** What the pointer is on, inside the content, moves by itself (`touch-action: none`), as an image being framed, or is the open list of a `select`: its drag is not the sheet's. */
 	function taken(target: EventTarget | null, content: Element) {
+		if (inOwnList(target)) return true;
 		for (let one = target instanceof Element ? target : null; one && one !== content; one = one.parentElement) {
 			if (getComputedStyle(one).touchAction === 'none') return true;
 		}

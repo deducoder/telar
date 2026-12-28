@@ -89,6 +89,7 @@
 		// A layer of Telar, or one of the product's own (a palette) that says it is a dialog
 		const layer = start?.closest('[aria-modal="true"],[role="dialog"],[role="alertdialog"]');
 		if (!layer) return false;
+		if (inOwnList(start)) return true;
 		// Sideways on a field the finger moves its caret, its selection or the thumb of a range
 		if (axis === 'x' && start?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
 		const [overflow, size, view, at] =
@@ -166,6 +167,7 @@
 	import { getContext, setContext, tick, untrack } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable } from '../shared/focusable';
+	import { inOwnList } from '../shared/own-list';
 	import { escapeCloses, pressCloses } from '../shared/over-layer';
 
 	interface Props {
@@ -344,7 +346,7 @@
 		if (stack[stack.length - 1]?.id !== id || answered.has(event)) return;
 		answered.add(event);
 		if (event.key === 'Escape') {
-			event.preventDefault();
+			if (!panel) event.preventDefault();
 			if (!panel || !escapeCloses(panel, event)) close('escape');
 			return;
 		}
