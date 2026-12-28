@@ -79,6 +79,14 @@ describe('the types of the code a product copies', () => {
 		expect(unknown.join()).toContain('foot');
 		expect(loose.join()).toContain('children');
 	});
+
+	it('are read in each one of a list, with what it holds and a text with a value in it', () => {
+		const chips = (props: string) => `<script>\n\timport Chip from '@deducoder/telar/components/Chip.svelte';\n\tlet tags = $state([{ name: 'Uno', count: 1 }]);\n\tconst seen = $derived(tags.filter((one) => one.count));\n</script>\n\n{#each seen as tag (tag.name)}<Chip ${props} />{/each}`;
+		const [right, unknown, other] = codeErrors([chips('label={tag.name} removeLabel="Quitar {tag.name}" onremove={() => {}}'), chips('label={tag.title}'), chips('label={tag.name} count={tag.name}')]);
+		expect(right).toEqual([]);
+		expect(unknown.join()).toContain('title');
+		expect(other.join()).toContain('number');
+	});
 });
 
 describe('the types of IconButton', () => {

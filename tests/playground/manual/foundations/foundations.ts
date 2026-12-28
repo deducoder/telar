@@ -250,6 +250,8 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Botón que copia', piece: 'CopyButton', moments: ['Toque'], note: 'Su ícono sigue el patrón Entrada y salida de una acción, y su texto solo se desvanece.' },
 			{ name: 'Campo', piece: 'Field', moments: ['Toque'], note: 'Su botón de borrar y su ojo siguen el patrón Entrada y salida de una acción; su ayuda y su error cambian sin animación.' },
 			{ name: 'Calendario', piece: 'Calendar', moments: ['Toque'], note: 'Al ir a los años o a los meses cambia como las secciones de una hoja; a otro mes, solo se desplazan los días.' },
+			{ name: 'Filtro o etiqueta', piece: 'Chip', moments: ['Toque'], note: 'Al encenderlo, su palomita llega en el lugar que ya tenía y el texto se corre un poco: el ancho no cambia.' },
+			{ name: 'Grupo de filtros o etiquetas', piece: 'ChipGroup', moments: ['Toque'], note: 'El que se quita se desvanece en su lugar y después los demás se deslizan para cerrar el hueco.' },
 			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
 			{ name: 'Opción', piece: 't-choice', moments: ['Toque'] },
