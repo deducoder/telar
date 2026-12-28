@@ -29,7 +29,10 @@ export function codeErrors(codes: string[]): string[][] {
 			if (node.type !== 'Component') return;
 			used.add(node.name);
 			const props = node.attributes.map((one: any) => (one.type === 'BindDirective' ? `${JSON.stringify(one.name)}: ${source(one.expression)}` : one.type === 'SpreadAttribute' ? `...${source(one.expression)}` : `${JSON.stringify(one.name)}: ${given(one.value)}`));
-			if (node.fragment.nodes.length) props.push('children: text');
+			// A named snippet is the prop of its name; what else is inside is its content
+			const inside = node.fragment.nodes.filter((one: any) => one.type !== 'Comment' && !(one.type === 'Text' && !one.data.trim()));
+			for (const one of inside) if (one.type === 'SnippetBlock') props.push(`${JSON.stringify(one.expression.name)}: text`);
+			if (inside.some((one: any) => one.type !== 'SnippetBlock')) props.push('children: text');
 			pieces.push(`const piece${pieces.length}: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} };`);
 		});
 		const script = (ast.instance?.content.body ?? []).filter((one: any) => one.type !== 'ImportDeclaration').map((one: any) => source(one));
