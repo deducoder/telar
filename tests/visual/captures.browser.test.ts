@@ -83,9 +83,18 @@ inChromium('the states a gallery opens with a tap', () => {
 		expect(captures.filter((capture) => capture.opens)).toHaveLength(opened.length * 4);
 	});
 
-	it('are captured as each width draws them: the long list of Choice is a sheet on a phone and a dialog on a desktop', async () => {
-		for (const width of [390, 1280])
-			await expect(takeCapture(captures.find((one) => one.name === `Choice.many-options-open.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
+	it.each([['Choice', 'many-options-open'], ['OnThisPage', 'row']])('are captured as each width draws them: what %s opens is a sheet on a phone and a dialog on a desktop', async (piece, state) => {
+		for (const [width, layer] of [[390, 'sheet'], [1280, 'dialog']] as const) {
+			let drawn: string[] = [];
+			await takeCapture(captures.find((one) => one.name === `${piece}.${state}.light.${width}.png`)!, async (page) => {
+				const photograph = page.screenshot.bind(page);
+				page.screenshot = async (options) => {
+					drawn = await page.evaluate(() => ['sheet', 'dialog'].filter((one) => document.querySelector(`.t-${one}`)));
+					return photograph(options);
+				};
+			});
+			expect(drawn, `${width}`).toEqual([layer]);
+		}
 	}, 120000);
 
 	it('are captured as they opened, however long the photo takes: what a timer would take away stays', async () => {
