@@ -90,6 +90,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 24/32, o 20/28 en un panel angosto.
   - Después: 22/28 en cualquier ancho.
   - Revisa: un título largo en un panel angosto, que ahora mide 2 más. Si le pones tu propio tamaño, el tuyo sigue ganando.
+- `TabBar` y `SideNav` plegada: los nombres de la barra y el número sobre un ícono miden 13.
+  - Antes: los nombres y el número de `TabBar` medían 12, y el número de `SideNav` plegada, 11.
+  - Después: miden 13. Con cinco lugares en una pantalla de menos de 360 de ancho, los nombres miden 12. El número sigue en 18 de alto.
+  - Revisa: con cinco lugares, que el nombre más largo quepa en el suyo a 360 de ancho: tiene unos 63, y «Productos» mide 61 cuando es el lugar abierto.
 - `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
