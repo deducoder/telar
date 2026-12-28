@@ -77,7 +77,7 @@
 	{/each}
 {/each}
 
-{#if tried}
+{#if tried && presented.some((name) => docs.apis[name].length)}
 	<!-- Its props are at the end of the page, as a section of it. The title of the section is the one of the props of a component alone -->
 	<section data-section="props">
 		<h2 id="props">Props<a class="anchor" href="#props" aria-label="Enlace a Props">#</a></h2>

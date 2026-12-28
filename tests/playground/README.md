@@ -20,6 +20,8 @@ La página de un componente nuevo empieza con un ejemplo que se prueba. `Select`
    - States: una frase y el bloque `state-table`.
    - `which` y `rules`. Las props salen solas de su README.
 
+Un componente que no declara props (`interface Props` sin miembros, y de `$props()` solo lo que pasa de largo) tiene dos excepciones: no tiene controles (`picks` y `toggles` van vacíos y el ejemplo ocupa toda su caja) ni sección States, porque su único estado es el que ya dibuja Try it. Tampoco llevan Props su README ni su página. Lo dice su fuente (`manual/props.ts`), no la página.
+
 El código se escribe con las mismas props con que se dibuja. `manual.attempt.test.ts` prueba cada opción, sola y con cada otra: que lo copiado dibuje lo mismo y que sus tipos existan.
 
 Las páginas anteriores a esta forma están en la lista de `manual.component-page.test.ts`, que solo se acorta.

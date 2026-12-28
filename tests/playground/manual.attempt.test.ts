@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { codeErrors } from '../guard/types';
 import { fresh, propsOf, type Attempt, type Chosen } from './manual/attempt';
 import { codeOf } from './manual/attempt-code';
+import { controlProblems } from './manual/props';
 import { exampleOfDemo } from './manual/code';
 
 const attempts = import.meta.glob<Attempt>('./manual/docs/*/*.ts', { eager: true, import: 'attempt' });
@@ -59,15 +60,8 @@ describe('the code of an example that a person tries', () => {
 
 	it.each(all)('has a control for every prop of the README of its component, but for the ones named here, in $file', ({ file, attempt }) => {
 		const name = sourceOf(file).match(/^\s*import (\w+) from .*components\/\1\/\1\.svelte';$/m)![1];
-		const table = sourceOf(`../../components/${name}/README.md`).split('## Props')[1].split('\n## ')[0];
-		const props = [...table.matchAll(/^\| `(\w+)` \|/gm)].map(([, prop]) => prop);
-		// What an option can carry (`detail?`) is chosen too, as `options.detail`
-		const carried = [...(table.match(/^\| `options` \|.*$/m)?.[0] ?? '').matchAll(/(\w+)\?:/g)].map(([, field]) => field);
 		const says = [...attempt.picks, ...attempt.toggles].flatMap(({ prop }) => prop.split(', '));
-		const controlled = says.map((one) => one.split('.')[0]);
-		expect(carried.filter((field) => !says.includes(`options.${field}`))).toEqual([]);
-		expect(props.length).toBeGreaterThan(0);
-		expect(props.filter((prop) => !controlled.includes(prop))).toEqual(UNCONTROLLED[name] ?? []);
+		expect(controlProblems(sourceOf(`../../components/${name}/${name}.svelte`), sourceOf(`../../components/${name}/README.md`), says, UNCONTROLLED[name])).toEqual([]);
 	});
 
 	it.each(all)('uses only props that the published component has, with their types, in $file', ({ file, attempt }) => {
@@ -99,5 +93,36 @@ describe('the code of the examples that go with one that a person tries', () => 
 	it('would not pass with a prop that does not exist or a value of another type', () => {
 		const code = (attributes: string) => `<script>\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n<Select label="Uno" options={[]} ${attributes} />`;
 		expect(codeErrors([code(''), code('sise="big"'), code('compact="yes"')]).map((found) => found.length > 0)).toEqual([false, true, true]);
+	});
+});
+
+describe('the controls a component asks for', () => {
+	const component = (props: string, takes: string) => `<script lang="ts">\n\tinterface Props extends Omit<HTMLAttributes<HTMLElement>, 'class'> {${props}}\n\tlet { ${takes} }: Props = $props();\n</script>`;
+	const readme = (rows: string) => `# Probe\n\n## Props\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n${rows}\n## Tests\n`;
+	const one = component(' one?: string; ', 'one, ...rest');
+	const none = component('', '...rest');
+
+	it('are one for each prop of its README when its source declares props', () => {
+		expect(controlProblems(one, readme('| `one` | `string` | | what |\n'), ['one'])).toEqual([]);
+		expect(controlProblems(one, readme('| `one` | `string` | | what |\n'), [])).toEqual(['no control for `one`']);
+		expect(controlProblems(one, '# Probe\n\n## Tests\n', [])).toEqual(['its README has no table of its props']);
+		expect(controlProblems(one, readme(''), [])).toEqual(['its README has no table of its props']);
+	});
+
+	it('are none, with no table, when its source declares no props', () => {
+		expect(controlProblems(none, '# Probe\n\n## Tests\n', [])).toEqual([]);
+		expect(controlProblems(none, readme(''), [])).toEqual(['it declares no props and its README has a Props section']);
+		expect(controlProblems(none, '# Probe\n', ['one'])).toEqual(['it declares no props and has a control for `one`']);
+	});
+
+	it('does not take for a component with no props one that says them in another way', () => {
+		for (const source of ['<script lang="ts">\n\tlet { one }: { one?: string } = $props();\n</script>', component('', 'one, ...rest')]) {
+			expect(controlProblems(source, '# Probe\n', [])).toEqual(['its README has no table of its props']);
+		}
+	});
+
+	it('write in one tag the code of a component that has nothing to choose', () => {
+		const source = "<script lang=\"ts\">\n\timport Divider from '../../../../../components/Divider/Divider.svelte';\n\n\tlet { ...props }: { [prop: string]: any } = $props();\n</script>\n\n<p>Uno</p>\n<Divider {...props} />\n<p>Dos</p>\n";
+		expect(codeOf(source, {}, {}, 'Divider.svelte').svelte).toBe("<script>\n  import Divider from '@deducoder/telar/components/Divider.svelte';\n</script>\n\n<p>Uno</p>\n<Divider />\n<p>Dos</p>");
 	});
 });

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { apiOf } from './api';
 import { parseChangelog } from './changelog';
 import { headingId } from './contents';
 import { literal } from './declared';
@@ -55,12 +56,15 @@ function addressed(titles: string[]): SectionFact[] {
 	});
 }
 
+/** Whether the README of a component writes props, snippets or events, which the page then shows. */
+const hasApi = (component: string): boolean => apiOf(readFileSync(join(here, '..', '..', '..', 'components', component, 'README.md'), 'utf8')).length > 0;
+
 /** The sections a page of components takes from its data (`docs/<name>.ts`), with the address each one declares. */
 function documented(source: string): SectionFact[] {
 	const docs = literal<Docs>(source.slice(source.indexOf('=', source.indexOf('export const docs')) + 1));
 	return [
 		...docs.sections.map(({ id, title }) => ({ id, title })),
-		...(docs.sections.some(({ blocks }) => blocks.some(({ type }) => type === 'try')) ? [{ id: 'props', title: 'Props' }] : []),
+		...(docs.sections.some(({ blocks }) => blocks.some(({ type }) => type === 'try')) && docs.sections.some(({ components }) => components?.some(hasApi)) ? [{ id: 'props', title: 'Props' }] : []),
 		...(docs.which ? [{ id: 'which-one', title: 'Which one' }] : []),
 		...(docs.rules ? [{ id: 'rules', title: 'Rules' }] : [])
 	];
