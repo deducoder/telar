@@ -37,6 +37,21 @@ Recibe además los atributos de un `span`. Su `style` va al final, así que gana
 
 Dale a cada forma el lugar de lo que va a llegar: el mismo alto y los mismos espacios. Una línea mide 12, así que en un texto de 24 de alto lleva `style="margin-block:6px"`.
 
+### Screen readers
+
+Un lector de pantalla no oye nada de él. Que algo está cargando lo dicen el contenedor, con `aria-busy`, y el producto: un texto que diga qué se carga, en una región que se anuncia.
+
+```svelte
+<span class="t-vh" role="status">{loading ? 'Cargando tus mensajes' : ''}</span>
+<div aria-busy={loading}>
+	{#if loading}
+		<Skeleton shape="line" width="60%" />
+	{:else}
+		<p>No tienes mensajes nuevos.</p>
+	{/if}
+</div>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -55,4 +70,4 @@ Dale a cada forma el lugar de lo que va a llegar: el mismo alto y los mismos esp
 
 | File | Description |
 |---|---|
-| `tests/Skeleton.svelte.test.ts` | que es el `span` de `t-skel`, con la clase de cada forma; las esquinas de cada `radius`, que solo van en un `rectangle`; su tamaño, con número o con texto; que al círculo le basta una medida; que recibe los atributos y el `style` del producto, y el aviso de una forma sin alto (jsdom) |
+| `tests/Skeleton.svelte.test.ts` | que es el `span` de `t-skel`, con la clase de cada forma; las esquinas de cada `radius`, que solo van en un `rectangle`; su tamaño, con número o con texto; que al círculo le basta una medida; que recibe los atributos y el `style` del producto, que un lector de pantalla no oye nada de él, y el aviso de una forma sin alto (jsdom) |

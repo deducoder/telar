@@ -52,6 +52,12 @@ describe('Skeleton', () => {
 		expect([block.style.width, block.style.height, block.style.marginBlock]).toEqual(['48px', '64px', '6px']);
 	});
 
+	it('is nothing for a screen reader, whatever the product passes', () => {
+		expect(show({ height: 96 }).getAttribute('aria-hidden')).toBe('true');
+		expect(show({ shape: 'line', 'aria-hidden': 'false' }).getAttribute('aria-hidden')).toBe('true');
+		expect(document.querySelector('.t-skel')!.textContent).toBe('');
+	});
+
 	it('is a circle from one measure, width or height, and from the width when it is given both', () => {
 		const size = (props: Record<string, unknown>) => {
 			const { width, height } = show({ shape: 'circle', ...props }).style;

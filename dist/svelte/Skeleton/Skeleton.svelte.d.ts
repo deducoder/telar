@@ -1,6 +1,6 @@
 import '../shared/hold.js';
 import type { HTMLAttributes } from 'svelte/elements';
-interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children'> {
+interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children' | 'aria-hidden'> {
     /** The form of what will arrive: a rectangle unless another is asked for. A `line` is one of text, 12 high. */
     shape?: 'rectangle' | 'line' | 'pill' | 'circle';
     /** The corners of a `rectangle`, named as their radius token: those of a card without it. With another shape it does nothing. */
