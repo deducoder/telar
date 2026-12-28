@@ -75,6 +75,18 @@ for (const theme of behaviorThemes) {
 			expect(await read(ids)).toEqual(all(ids, 'text 500 16px/24px'));
 		});
 
+		it('sets the name of a group the same in a menu, a contents list, the palette, On this page and the list of a field: sans 500, at 13/18, in gray', async () => {
+			const ids = ['group-nav', 'group-contents', 'group-contents-link', 'group-palette', 'group-toc', 'group-select'];
+			const page = await openFixture('TypeVoiceFixture', { theme, width: 390, height: 900 });
+			try {
+				expect(await voices(page, ids)).toEqual(all(ids, 'text 500 13px/18px'));
+				const { color } = await page.style('#muted', ['color']);
+				for (const id of ids) expect((await page.style(`#${id}`, ['color'])).color, id).toBe(color);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('sets the figure that is read first, in a tile and in the figures, in sans 500, at 24/32', async () => {
 			const ids = ['tile', 'figs'];
 			expect(await read(ids)).toEqual(all(ids, 'text 500 24px/32px'));

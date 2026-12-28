@@ -1933,7 +1933,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-select>select option:checked{font-weight:500}
 .t-select>select option::checkmark{content:"";order:1;flex:none;width:20px;height:20px;margin:1px 0 1px auto;background:var(--accent);--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico) center/20px no-repeat;mask:var(--ico) center/20px no-repeat}
 .t-select>select optgroup{background:none;font:inherit;margin:0;padding:0;border:0}
-.t-select>select legend{box-sizing:border-box;width:100%;padding:8px 12px 4px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-select>select legend{box-sizing:border-box;width:100%;padding:8px 12px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-select>select optgroup:not(:first-of-type)>legend{margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
 @media (forced-colors:active){.t-select>select option::checkmark{forced-color-adjust:none;background:CanvasText}.t-select>select option:focus-visible{outline:2px solid Highlight}.t-select>select option:disabled,.t-select>select option:disabled :is(small,.t-ico){color:GrayText}}
 }
@@ -2224,12 +2224,11 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
    of the side nav of an app, which it shares. A long name goes on to a second line, never cut */
 .t-contents>[role="group"]{display:flex;flex-direction:column;gap:2px}
 /* The name of a section does not fold: a line sets it apart from what goes before, if anything does */
-.t-contents-group{display:block;margin-top:16px;padding:16px 12px 4px;border-top:1px solid var(--line);font:500 13px/20px var(--font-text);color:var(--text)}
+.t-contents-group{display:block;margin-top:16px;padding:16px 12px 4px;border-top:1px solid var(--line);font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-contents>:first-child>.t-contents-group{margin-top:0;padding-top:8px;border-top:0}
 div.t-contents-group{padding:8px 0 0}
 .t-contents>:first-child>div.t-contents-group{padding-top:0}
-div.t-contents-group>a{font:500 13px/20px var(--font-text)}
-div.t-contents-group>a:not([aria-current="page"]){color:var(--text)}
+div.t-contents-group>a{font:500 13px/18px var(--font-text)}
 /* What goes after the groups of a section, as a section that folds, is set apart by a line too: without it, it reads as one more group */
 .t-contents>[role="group"]:has(+:not([role="group"])){margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 /* The row that folds: its arrow, drawn down, points to the right while it is closed */
@@ -2331,7 +2330,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-palette-field:focus-within{border-color:var(--accent)}
 .t-palette-results{min-height:48px;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-block)}
 .t-palette-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px}
-.t-palette-group{padding:12px 10px 4px;font:600 12px/16px var(--font-text);color:var(--text-muted)}
+.t-palette-group{padding:12px 10px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-palette-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);text-align:left;text-decoration:none;cursor:pointer;scroll-margin:36px 0 8px}
 .t-palette-tile{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 9%,transparent)}
 .t-palette-tile>.t-ico{width:18px;height:18px}

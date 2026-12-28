@@ -36,6 +36,13 @@
 	<div class="t-card t-card--act"><div class="t-card-head"><div><h4 id="cardact">Tarjeta con acciones</h4></div></div></div>
 	<button type="button" class="t-disc"><span class="t-disc-t" id="disclosure">Se despliega</span></button>
 
+	<span class="t-sidenav-group" id="group-nav">Catálogo</span>
+	<nav class="t-contents"><div role="group"><span class="t-contents-group" id="group-contents">Catálogo</span></div><div role="group"><div class="t-contents-group"><a id="group-contents-link" href="#section">Catálogo</a></div></div></nav>
+	<div class="t-palette-group" id="group-palette">Catálogo</div>
+	<div class="t-toc-h" id="group-toc">Catálogo</div>
+	<div class="t-select"><select class="t-input" aria-label="Opción"><optgroup><legend id="group-select">Catálogo</legend><option>Opción uno</option></optgroup></select></div>
+	<p id="muted" style="color:var(--text-muted)">Gris</p>
+
 	<button type="button" class="t-tile"><b id="tile">Aa</b><span>Mosaico</span></button>
 	<dl class="t-figs"><div><dt>Total</dt><dd id="figs">12</dd></div></dl>
 

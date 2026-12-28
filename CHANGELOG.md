@@ -70,6 +70,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: arrastrarla desde el título dejaba el texto seleccionado, y un arrastre desde ese texto ya no movía la hoja.
   - Después: el texto de la cabecera no se selecciona. Lo que se escribe en un campo de la cabecera del producto y el texto del contenido se seleccionan como siempre.
   - Revisa: un dato de la cabecera del producto que la persona tenga que copiar; pásalo al contenido o dale un botón para copiarlo.
+- El nombre de un grupo se ve igual en `SideNav`, `Contents`, `CommandPalette`, `OnThisPage` y `Select`.
+  - Antes: en `Contents` iba en el color del texto y con 20 de renglón, en `CommandPalette` medía 12/16 en peso 600 y en `Select` iba en peso 400.
+  - Después: en todos va en 13/18, peso 500, en gris.
+  - Revisa: el CSS propio que cambie `t-contents-group`, `t-palette-group` o el `legend` de un `Select`.
 - `SidePanel` y la clase `t-sidepanel`: su título mide lo mismo que el de `Sheet` y `Dialog`.
   - Antes: 24/32, o 20/28 en un panel angosto.
   - Después: 22/28 en cualquier ancho.
