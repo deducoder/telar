@@ -12,8 +12,12 @@ interface Props {
     align?: 'start' | 'center' | 'end';
     /** What is seen in the button: a text or an icon. */
     trigger: Snippet;
+    /** Over the content, always in sight. */
+    header?: Snippet;
     /** What scrolls when it does not fit in the window. */
     children: Snippet;
+    /** Under the content, always in sight. */
+    footer?: Snippet;
 }
 declare const Popover: import("svelte").Component<Props, {}, "open">;
 type Popover = ReturnType<typeof Popover>;

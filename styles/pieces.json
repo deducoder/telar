@@ -236,6 +236,8 @@
 	"t-place-text": "public",
 	"t-popover": "internal",
 	"t-popover-body": "internal",
+	"t-popover-foot": "internal",
+	"t-popover-head": "internal",
 	"t-popover-wrap": "internal",
 	"t-progress": "internal",
 	"t-progress--danger": "internal",

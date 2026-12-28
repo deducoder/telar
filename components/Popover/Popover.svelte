@@ -18,11 +18,15 @@
 		align?: 'start' | 'center' | 'end';
 		/** What is seen in the button: a text or an icon. */
 		trigger: Snippet;
+		/** Over the content, always in sight. */
+		header?: Snippet;
 		/** What scrolls when it does not fit in the window. */
 		children: Snippet;
+		/** Under the content, always in sight. */
+		footer?: Snippet;
 	}
 
-	let { label, open = $bindable(false), triggerClass = '', side = 'bottom', align = 'end', trigger, children }: Props = $props();
+	let { label, open = $bindable(false), triggerClass = '', side = 'bottom', align = 'end', trigger, header, children, footer }: Props = $props();
 
 	const uid = $props.id();
 	let wrap = $state<HTMLElement>();
@@ -145,6 +149,7 @@
 	>
 		<span class="t-menu-shadow"></span>
 		<div bind:this={panel} id="{uid}-box" class="t-popover" role="dialog" aria-label={label} tabindex="-1">
+			{#if header}<div class="t-popover-head">{@render header()}</div>{/if}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div
 				bind:this={body}
@@ -157,6 +162,7 @@
 			>
 				{@render children()}
 			</div>
+			{#if footer}<div class="t-popover-foot">{@render footer()}</div>{/if}
 		</div>
 		{#if place.points !== null}<span class={['t-arrow', place.up && 't-arrow--down']} style:left={place.points === undefined ? undefined : `${place.points}px`}></span>{/if}
 	</div>

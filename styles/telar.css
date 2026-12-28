@@ -1717,18 +1717,30 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-menu-wrap>.t-menu.is-tall{box-sizing:border-box;padding:8px;border:1px solid var(--line);background:var(--surface-raised) padding-box;overflow:hidden scroll;overscroll-behavior:contain;touch-action:pan-y}
 .t-menu.is-tall>:is(button,a){flex:none}
 .t-menu.is-tall>.t-menu-fill{display:none}
-/* Popover: the surface and the motion of the menu with free content. */
+/* Popover: the surface and the motion of the menu with free content. Its head and its foot are always whole; only its content scrolls */
 .t-popover-wrap{width:max-content;max-width:calc(100vw - 32px)}
 /* Closed, it goes to the side too: with its own width it would make the page wider next to the right edge */
 .t-menu-wrap.t-popover-wrap.is-closed{transform:translate(-100vw,calc(-100% - 8px));transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast),transform 0s linear var(--motion-fast)}
 .t-popover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-width:min(220px,calc(100vw - 32px));max-width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised) padding-box;color:var(--text);font:400 15px/22px var(--font-text);text-align:start;white-space:normal;overflow-wrap:break-word;outline:none}
 .t-popover:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-popover-head,.t-popover-foot{flex:none}
+.t-popover-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 0}
+.t-popover-head:has(button){min-height:44px;padding:8px 8px 0 16px}
+.t-popover-head>:where(h1,h2,h3,h4){min-width:0;margin:0;font:500 16px/24px var(--font-text);overflow-wrap:anywhere}
 .t-popover-body{flex:0 1 auto;min-height:0;box-sizing:border-box;padding:16px;overflow:auto;overscroll-behavior:contain;border-radius:calc(var(--radius-card) - 1px);outline:none}
 .t-popover-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-popover.is-tall>.t-popover-body{touch-action:pan-y}
+.t-popover-head+.t-popover-body{padding-top:8px}
+.t-popover-head:has(button)+.t-popover-body{padding-top:4px}
+.t-popover-head:has(button)+.t-popover-body:has(.t-input){padding-top:8px}
+.t-popover-body:has(+.t-popover-foot){padding-bottom:8px}
+.t-popover-foot{padding:8px 16px 16px}
+.t-popover-foot>.t-decide{padding-top:0}
 .t-popover-body>p{margin:0;color:var(--text-muted)}
 .t-popover-body>p+p{margin-top:8px}
 .t-popover-body:has(>.t-line){padding-block:8px}
+.t-popover-head+.t-popover-body:has(>.t-line){padding-top:0}
+.t-popover-body:has(>.t-line):has(+.t-popover-foot){padding-bottom:0}
 .t-popover-body>.t-line{min-height:44px;padding:0;gap:24px;font-size:15px}
 .t-popover-body>.t-line+.t-line{border-top:1px solid var(--line)}
 /* The detail of a value: each part with its amount, and the total apart */

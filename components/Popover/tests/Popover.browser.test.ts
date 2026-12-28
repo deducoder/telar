@@ -202,6 +202,33 @@ describe('the size of a popover', () => {
 		}
 	});
 
+	it('goes over its button, without its arrow, in a window with no room at either side of it', async () => {
+		const page = await start({ inside: 'tall', zones: '1', y: '70' }, { height: 230 });
+		try {
+			await open(page);
+			const box = await page.rect(BOX);
+			expect(box.top).toBeGreaterThanOrEqual(7.5);
+			expect(box.bottom).toBeLessThanOrEqual(222.5);
+			expect((await page.rect('.t-popover-body')).height).toBeGreaterThanOrEqual(64);
+			expect(await page.raw.locator(`${WRAP}:not(.is-closed) .t-arrow`).count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('scrolls inside, next to its button and with its arrow, when it is only a few px taller than its room', async () => {
+		const page = await start({ zones: '1', side: 'top', y: '190' }, { height: 420 });
+		try {
+			await open(page);
+			const { button, box, tip } = await places(page);
+			expect(button.top - box.bottom).toBeCloseTo(8, 0);
+			expect(tip.y).toBeCloseTo(box.bottom, 0);
+			expect(await page.raw.evaluate(() => { const body = document.querySelector('.t-popover-body')!; return body.scrollHeight - body.clientHeight; })).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('stays next to its button when its content grows', async () => {
 		const page = await start({ inside: 'lines', side: 'top' });
 		try {
@@ -209,6 +236,36 @@ describe('the size of a popover', () => {
 			await page.raw.evaluate(() => (window as unknown as { __lines: (count: number) => void }).__lines(5));
 			await expect.poll(async () => (await page.rect(BOX)).height).toBeGreaterThan(150);
 			await expect.poll(async () => { const { button, box } = await places(page); return Math.round(button.top - box.bottom); }).toBe(8);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the head and the foot of a popover', () => {
+	it('stay in sight while the content scrolls, with the arrow whole', async () => {
+		const page = await start({ inside: 'tall', zones: '1', y: '40' }, { height: 700 });
+		try {
+			await open(page);
+			const zones = async () => [await page.rect('.t-popover-head'), await page.rect('.t-popover-foot'), await page.rect('.t-arrow')];
+			const before = await zones();
+			await page.raw.evaluate(() => (document.querySelector('.t-popover-body')!.scrollTop = 500));
+			expect(await zones()).toEqual(before);
+			const box = await page.rect(BOX);
+			expect(before[0].top).toBeCloseTo(box.top + 1, 0);
+			expect(before[1].bottom).toBeCloseTo(box.bottom - 1, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leave no room when they are not written', async () => {
+		const page = await start({ inside: 'text' });
+		try {
+			await open(page);
+			const [box, body] = [await page.rect(BOX), await page.rect('.t-popover-body')];
+			expect([body.top - box.top, box.bottom - body.bottom].map(Math.round)).toEqual([1, 1]);
+			expect(await page.raw.locator('.t-popover-head,.t-popover-foot').count()).toBe(0);
 		} finally {
 			await page.close();
 		}

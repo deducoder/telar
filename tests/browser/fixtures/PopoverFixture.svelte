@@ -11,9 +11,9 @@
 
 	// A popover next to its button. `x` and `y`: where its button is, from the left and the top of the page. `box`: on the `page`, in a
 	// `sheet`, in a `dialog`, in a box of the product that scrolls (`plain`), or in one that only cuts what goes out of it (`clip`). `inside`: `text`, `long`, `switches`, `field`, `tall`, or `pieces`, which open
-	// something of their own. `start`: open from the start. `icon`: its
+	// something of their own. `zones`: with a head and a foot. `start`: open from the start. `icon`: its
 	// button has only an icon, of 44. `wide`: how wide its button is. `loose`: the dialog it opens is written out of it
-	let { theme = 'light', x = '400', y = '300', side = 'bottom', align = 'end', box = 'page', inside = 'switches', start = '', icon = '', wide = '', loose = '', after = '900' }: { theme?: string; x?: string; y?: string; side?: string; align?: string; box?: string; inside?: string; start?: string; icon?: string; wide?: string; loose?: string; after?: string } = $props();
+	let { theme = 'light', x = '400', y = '300', side = 'bottom', align = 'end', box = 'page', inside = 'switches', zones = '', start = '', icon = '', wide = '', loose = '', after = '900' }: { theme?: string; x?: string; y?: string; side?: string; align?: string; box?: string; inside?: string; zones?: string; start?: string; icon?: string; wide?: string; loose?: string; after?: string } = $props();
 	let open = $state(false);
 	let other = $state(false);
 	let layer = $state(true);
@@ -39,6 +39,8 @@
 		{#snippet footer()}<button type="button" class="t-btn" id="answer" onclick={() => (asking = false)}>Quitar</button>{/snippet}
 	</Dialog>
 {/snippet}
+{#snippet head()}<h3>Avisos</h3><IconButton label="Cerrar" variant="text" onclick={() => (open = false)}><span>x</span></IconButton>{/snippet}
+{#snippet foot()}<div class="t-decide"><button type="button" class="t-btn t-btn--primary t-btn--small" id="save" onclick={() => (open = false)}>Listo</button></div>{/snippet}
 {#snippet popover()}
 	<Popover
 		bind:open
@@ -46,6 +48,8 @@
 		triggerClass={icon ? 't-iconbtn' : 't-btn t-btn--secondary'}
 		side={side as 'bottom'}
 		align={align as 'end'}
+		header={zones ? head : undefined}
+		footer={zones ? foot : undefined}
 	>
 		{#snippet trigger()}{#if icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-280h80v-240h-80v240Z" /></svg>{:else}<span id="says" style:min-width={wide ? `${wide}px` : undefined}>Avisos</span>{/if}{/snippet}
 		{#if inside === 'text'}<p>Hola</p>

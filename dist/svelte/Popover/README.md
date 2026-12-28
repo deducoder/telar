@@ -30,6 +30,10 @@ Se abre al tocar su botón, nunca al pasar el puntero, y otro toque la cierra. N
 
 La caja toma el ancho de su contenido, entre 220 y 320. Un texto en `<p>` va en muted. Los `Switch` y los `Checkbox` escritos uno tras otro van en filas de 44 con su línea. Un desglose se escribe con `<dl>`: cada `<dt>` con su `<dd>`, y el total con la clase `is-total` en los dos.
 
+### Header and footer
+
+`header` y `footer` quedan siempre a la vista; solo se desplaza el contenido. La zona que no se escribe no deja espacio. En `header` van un título (`<h3>`) y, si hace falta, un `IconButton` que la cierra. En `footer` va el botón que guarda, dentro de `t-decide`.
+
 ### Position
 
 Sale a 8 de su botón. `side` dice de qué lado y `align` con qué parte del botón se alinea. Si no cabe de ese lado, sale del otro. Deja siempre 16 a los lados de la ventana, y se recorre lo necesario para no cruzarlos.
@@ -64,6 +68,8 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 |---|---|
 | `trigger` | obligatorio; lo que se ve dentro del botón: un texto o un ícono |
 | `children` | obligatorio; el contenido, que se desplaza si no cabe |
+| `header` | la cabecera, siempre a la vista |
+| `footer` | el pie, siempre a la vista |
 
 ## Internal pieces
 
