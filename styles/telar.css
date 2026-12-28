@@ -1199,10 +1199,10 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 /* Lazy image: the real img stays in the flow with its ratio class; the skeleton covers it until it loads */
 .t-imgwrap>.t-skel{position:absolute;inset:0}
 
-:is(.t-menu,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
+:is(.t-menu,.t-popover,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
 /* The tonal ones keep answering there: the veil of the pointer and of the press goes over the inset fill */
-:is(.t-menu,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}}
-:is(.t-menu,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,var(--surface-inset))}
+:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}}
+:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,var(--surface-inset))}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}.t-skel{animation:none}}
 
 /* Fill inside an elevated surface: one step toward the background */
@@ -1717,6 +1717,29 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-menu-wrap>.t-menu.is-tall{box-sizing:border-box;padding:8px;border:1px solid var(--line);background:var(--surface-raised) padding-box;overflow:hidden scroll;overscroll-behavior:contain;touch-action:pan-y}
 .t-menu.is-tall>:is(button,a){flex:none}
 .t-menu.is-tall>.t-menu-fill{display:none}
+/* Popover: the surface and the motion of the menu with free content. */
+.t-popover-wrap{width:max-content;max-width:calc(100vw - 32px)}
+/* Closed, it goes to the side too: with its own width it would make the page wider next to the right edge */
+.t-menu-wrap.t-popover-wrap.is-closed{transform:translate(-100vw,calc(-100% - 8px));transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast),transform 0s linear var(--motion-fast)}
+.t-popover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-width:min(220px,calc(100vw - 32px));max-width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised) padding-box;color:var(--text);font:400 15px/22px var(--font-text);text-align:start;white-space:normal;overflow-wrap:break-word;outline:none}
+.t-popover:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-popover-body{flex:0 1 auto;min-height:0;box-sizing:border-box;padding:16px;overflow:auto;overscroll-behavior:contain;border-radius:calc(var(--radius-card) - 1px);outline:none}
+.t-popover-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-popover.is-tall>.t-popover-body{touch-action:pan-y}
+.t-popover-body>p{margin:0;color:var(--text-muted)}
+.t-popover-body>p+p{margin-top:8px}
+.t-popover-body:has(>.t-line){padding-block:8px}
+.t-popover-body>.t-line{min-height:44px;padding:0;gap:24px;font-size:15px}
+.t-popover-body>.t-line+.t-line{border-top:1px solid var(--line)}
+/* The detail of a value: each part with its amount, and the total apart */
+.t-popover-body>dl{display:grid;grid-template-columns:1fr auto;gap:8px 0;margin:0}
+.t-popover-body>dl>dt{padding-inline-end:32px;color:var(--text-muted)}
+.t-popover-body>dl>dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.t-popover-body>dl>.is-total{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--text);font-weight:500}
+/* The arrow of what speaks of its button: a corner of the box, of its same line and surface, over the edge. `--t-arrow` is its size */
+.t-arrow{position:absolute;left:50%;top:calc(var(--t-arrow,12px) / -2);box-sizing:border-box;width:var(--t-arrow,12px);height:var(--t-arrow,12px);margin-left:calc(var(--t-arrow,12px) / -2);border:1px solid var(--line);border-width:1px 0 0 1px;border-top-left-radius:3px;background:var(--surface-raised);rotate:45deg}
+.t-arrow--down{top:auto;bottom:calc(var(--t-arrow,12px) / -2);border-width:0 1px 1px 0;border-radius:0 0 3px}
+@media (forced-colors:active){.t-popover,.t-arrow{border-color:CanvasText}}
 /* What catches a touch outside the menu of a held link that is in that layer: still the whole window, and nothing to see */
 .t-holdmenu-catch[popover]{width:auto;height:auto;margin:0;padding:0;border:0;background:none}
 
