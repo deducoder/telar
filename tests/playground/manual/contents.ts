@@ -17,9 +17,9 @@ export function headingId(title: string, taken: (id: string) => boolean): string
 	return id;
 }
 
-/** Whether a heading belongs to an example (a state of a gallery, a demo of a page of components, a frame in a mode of its own) and not to the page. */
+/** Whether a heading belongs to an example (a state of a gallery, a demo of a page of components or its table of states, a frame in a mode of its own) and not to the page. */
 const inExample = (heading: Element, root: Element): boolean => {
-	const frame = heading.parentElement?.closest('[data-state], [data-theme], [data-demo]');
+	const frame = heading.parentElement?.closest('[data-state], [data-theme], [data-demo], [data-stage]');
 	return !!frame && root.contains(frame);
 };
 

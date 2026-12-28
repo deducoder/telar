@@ -2,6 +2,8 @@
 export declare const byKeyboard: () => boolean;
 /** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
 export declare const layerIsOpen: () => boolean;
+/** Whether the layer on top is over a piece: neither the one that holds it nor one that opened inside it. */
+export declare function isUnder(piece: Element): boolean;
 import '../shared/hold.js';
 import type { Snippet } from 'svelte';
 interface Props {

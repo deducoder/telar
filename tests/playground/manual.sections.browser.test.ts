@@ -21,7 +21,7 @@ describe('the sections the search of the manual knows', () => {
 				const drawn = () =>
 					page.raw.evaluate(() =>
 						Array.from(document.querySelectorAll('main h2, main h3'))
-							.filter((one) => !one.parentElement?.closest('[data-state], [data-theme], [data-demo]')?.closest('main'))
+							.filter((one) => !one.parentElement?.closest('[data-state], [data-theme], [data-demo], [data-stage]')?.closest('main'))
 							.map((one) => {
 								const clone = one.cloneNode(true) as HTMLElement;
 								clone.querySelectorAll('a.anchor').forEach((anchor) => anchor.remove());
@@ -30,7 +30,7 @@ describe('the sections the search of the manual knows', () => {
 					);
 				const wanted = index[path].map((one) => `${one.id} ${one.title}`);
 				// The ids of a page are put once its headings are drawn
-				await page.raw.waitForFunction(() => Array.from(document.querySelectorAll('main h2')).every((one) => one.closest('main [data-state], main [data-theme], main [data-demo]') || one.id));
+				await page.raw.waitForFunction(() => Array.from(document.querySelectorAll('main h2')).every((one) => one.closest('main [data-state], main [data-theme], main [data-demo], main [data-stage]') || one.id));
 				const seen = await drawn();
 				if (JSON.stringify(seen) !== JSON.stringify(wanted)) wrong[path] = { seen, wanted };
 			}

@@ -1,11 +1,14 @@
 import { flushSync, tick } from 'svelte';
-import { around, floor, opensUp } from './floor';
+import { around, floor, opensUp, otherRoom, roomNow, view, type Room } from './floor';
 import { opens } from './over-layer';
-import { boxesOf, clips, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
+import { boxesOf, clips, covered, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
 
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
 export const GAP = 8;
+
+// How near its corners a panel with an arrow lets it go. A button of 44 at an edge of the panel has its middle here
+const CORNER = 22;
 
 // Every menu of Telar sits at the right edge of what opens it, so the options are always where the hand looks for them; only when it
 // would cross the left margin of the screen from there does it sit at that margin instead
@@ -31,12 +34,14 @@ function boxed(piece: Element): boolean {
 	return false;
 }
 
-/** What a person sees of the window: a keyboard, or the view that Safari scrolls for it, leaves part of it out. A page made bigger with two fingers loses nothing. */
-function view(): { start: number; end: number } {
-	const seen = window.visualViewport;
-	if (!seen || Math.abs(seen.scale - 1) > 0.01) return { start: 0, end: window.innerHeight };
-	return { start: seen.offsetTop, end: seen.offsetTop + seen.height };
+/** Whether what holds a piece moves it in the page while the page scrolls: a layer that stays in the window, or a bar that stops at its edge. */
+function stays(piece: Element): boolean {
+	for (let one: Element | null = piece; one && one !== document.documentElement; one = one.parentElement) if (/fixed|sticky/.test(getComputedStyle(one).position)) return true;
+	return false;
 }
+
+/** How long a window takes to be still after it changes: a keyboard that arrives moves what is seen too. */
+const STILL = 300;
 
 /** Where the page ends in the window. Safari shortens `innerHeight` with its keyboard and scrolls the view over the page, which keeps its size. */
 const lowest = () => Math.max(window.innerHeight, document.documentElement.clientHeight, view().end);
@@ -62,6 +67,21 @@ interface Piece {
 	 * over it. `up` is where it is now, when it is already open.
 	 */
 	readonly fit?: (above: number, below: number, up?: boolean) => boolean;
+	/**
+	 * For a panel of `over`: the edge of its trigger it goes at, or its middle. It moves from there only as far as the margins of the window
+	 * ask, and `points` says where its arrow goes.
+	 */
+	readonly align?: 'start' | 'center' | 'end';
+	/** The side it goes to in a browser that cannot take it over the box that holds it, while it fits there. `fit` says it everywhere else. */
+	readonly side?: 'bottom' | 'top';
+	/**
+	 * For a panel of `over` with `align` and `fit`: it chooses its side and its size when it opens, and again only when its room changes, never because
+	 * something scrolls. Between those it goes with its trigger as it is, even out of the window, and closes when the trigger is out of sight, or under a bar that stays.
+	 * A finger out of it closes it as it lifts: one that scrolls is not a press.
+	 */
+	readonly steady?: boolean;
+	/** Asked before Escape or a press out of it closes the panel: `false` keeps it open, with the focus where it is. */
+	readonly beforeclose?: (by: 'escape' | 'outside') => boolean | void;
 	open: boolean;
 }
 
@@ -79,12 +99,22 @@ export function anchored(piece: Piece) {
 	// Whether nothing but the window cuts a panel that asks for `over`: false in a box when the browser has no top layer to lift it to, and
 	// for one of `cut` that nothing cuts. There it opens as one that does not ask, and its box scrolls to it
 	let free = false;
+	// Where the arrow of a panel with `align` goes, from the left of the panel: `null` when the panel is over its trigger
+	let points = $state<number | null>();
+	// One that is `steady` and lifted from boxes that do not scroll is placed in the page, which moves it with its trigger: then `top` and
+	// `left` are from the page
+	let paged = $state(false);
+	// What a `steady` one chose: how far it is from its trigger, how wide the trigger was, and the room it had
+	let chosen: { room: Room; down: number; along: number; width: number; until: number } | undefined;
 
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
 		piece.open = false;
 		if (returnFocus) tick().then(() => piece.trigger?.focus({ preventScroll: still }));
 	}
+
+	/** What closes the panel is the person: the product may keep it open. */
+	const asked = (by: 'escape' | 'outside') => piece.beforeclose?.(by) !== false;
 
 	/** Takes the panel to the top layer of the browser, over every other one, without moving it in the document: the focus, the keys and the theme are those of its place. */
 	function lift(): boolean {
@@ -186,25 +216,77 @@ export function anchored(piece: Piece) {
 		return { above: trigger.top - start - GAP - gap, below: end - trigger.bottom - GAP - gap, start, end };
 	}
 
+	/** Where a panel with `align` starts, from the window: whole between its margins. Its arrow goes to the middle of its trigger or, when the trigger is the wider one, to the middle of what they share. */
+	function aligned(trigger: DOMRect, width: number, over = false): number {
+		const { left, right } = trigger;
+		const wanted = piece.align === 'start' ? left : piece.align === 'center' ? (left + right - width) / 2 : right - width;
+		const from = Math.max(EDGE, Math.min(wanted, document.documentElement.clientWidth - EDGE - width));
+		const middle = trigger.width > width ? (Math.max(left, from) + Math.min(right, from + width)) / 2 : (left + right) / 2;
+		const by = scale();
+		points = over ? null : Math.max(CORNER, Math.min((middle - from) / by, width / by - CORNER));
+		return from;
+	}
+
+	/** Writes a place of the window for a `steady` one. While it follows, only when it is another: the page that scrolls moves it on its own. */
+	function put(x: number, y: number, least = 0) {
+		const by = scale();
+		const from = lifted ? (paged ? { left: -window.scrollX, top: -window.scrollY } : { left: 0, top: 0 }) : piece.wrap!.getBoundingClientRect();
+		const [across, down] = [(x - from.left) / by, (y - from.top) / by];
+		if (left === undefined || Math.abs(left - across) > least) left = across;
+		if (top === undefined || Math.abs(top - down) > least) top = down;
+	}
+
+	/** A `steady` one chooses its side, its size and its place next to its trigger, for the room there is now. */
+	function choose(first = false) {
+		const trigger = piece.trigger!.getBoundingClientRect();
+		const { above, below } = rooms(trigger);
+		up = piece.fit!(above / scale(), below / scale(), first ? undefined : up);
+		paged = lifted && !boxesOf(piece.wrap!).scrolls && !stays(piece.wrap!);
+		const { width, height } = piece.panel!.getBoundingClientRect();
+		const { y, over } = beside(trigger, height);
+		const x = aligned(trigger, width, over);
+		const room = roomNow(first ? undefined : chosen?.room.bars);
+		const until = chosen && !first && !otherRoom(chosen.room, room) ? chosen.until : first ? 0 : performance.now() + STILL;
+		chosen = { room, down: y - (up ? trigger.top : trigger.bottom), along: x - trigger.left, width: trigger.width, until };
+		put(x, y);
+	}
+
+	/** A `steady` one goes with its trigger: a scroll changes neither its side nor its size. */
+	function follow() {
+		if (!chosen || otherRoom(chosen.room, roomNow(chosen.room.bars)) || performance.now() < chosen.until) return choose();
+		const trigger = piece.trigger!.getBoundingClientRect();
+		if (Math.abs(trigger.width - chosen.width) > 0.5) return choose();
+		put(trigger.left + chosen.along, (up ? trigger.top : trigger.bottom) + chosen.down, 0.1);
+	}
+
+	/** Where a panel this tall goes in the window at its side. With room at neither side it goes over part of its trigger, only as far as it needs to be whole. */
+	function beside(trigger: DOMRect, height: number) {
+		const gap = GAP * scale();
+		const next = up ? trigger.top - gap - height : trigger.bottom + gap;
+		const { start, end } = rooms(trigger);
+		const y = Math.max(start + GAP, Math.min(next, end - GAP - height));
+		return { y, over: Math.abs(y - next) > 1 };
+	}
+
 	/** Next to what opens it, in its column. With room at neither side it goes over part of it, only as far as it needs to be whole in the window. */
 	function stand() {
 		const trigger = piece.trigger!.getBoundingClientRect();
 		const { width, height } = piece.panel!.getBoundingClientRect();
 		const by = scale();
-		const beside = up ? trigger.top - GAP * by - height : trigger.bottom + GAP * by;
-		const { start, end } = rooms(trigger);
-		const from = Math.max(start + GAP, Math.min(beside, end - GAP - height));
+		const { y: from, over } = beside(trigger, height);
 		if (!lifted) {
 			top = (from - piece.wrap!.getBoundingClientRect().top) / by;
-			return side();
+			return side(over);
 		}
 		top = from / by;
+		if (piece.align) return void (left = aligned(trigger, width, over) / by);
 		const right = document.documentElement.clientWidth - EDGE;
 		left = Math.max(EDGE, Math.min(piece.start && trigger.left + width <= right ? trigger.left : trigger.right - width, right - width)) / by;
 	}
 
 	/** An open panel changes sides only when it is no longer whole at its own and it is at the other. */
 	function turn() {
+		if (piece.steady) return choose();
 		if (piece.over === 'cut') return hold();
 		const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
 		if (piece.fit) {
@@ -220,6 +302,7 @@ export function anchored(piece: Piece) {
 		const trigger = piece.trigger!.getBoundingClientRect();
 		if (piece.over === true) {
 			lifted = lift();
+			if (free && piece.steady) return choose(true);
 			if (free) {
 				const { above, below } = rooms(trigger);
 				up = piece.fit?.(above / scale(), below / scale()) ?? (piece.panel!.getBoundingClientRect().height > below && above > below);
@@ -231,18 +314,21 @@ export function anchored(piece: Piece) {
 			release();
 			free = lifted = false;
 		}
-		up = opensUp(trigger, piece.panel!.getBoundingClientRect().height, GAP * scale(), around(piece.wrap!));
+		const { height } = piece.panel!.getBoundingClientRect();
+		const [gap, box] = [GAP * scale(), around(piece.wrap!)];
+		up = opensUp(trigger, height, gap, box) || (piece.side === 'top' && height <= trigger.top - gap - box.top);
 		if (piece.over === 'cut' && liftCut()) return;
 		side();
 	}
 
 	/** Where it starts, so it stays inside the screen. */
-	function side() {
+	function side(over = false) {
 		const trigger = piece.trigger!.getBoundingClientRect();
 		const size = piece.panel!.getBoundingClientRect();
 		const room = around(piece.wrap!);
 		const from = piece.wrap!.getBoundingClientRect().left;
-		if (piece.start && trigger.left + size.width <= room.right - EDGE) left = (trigger.left - from) / scale();
+		if (piece.align) left = (aligned(trigger, size.width, over) - from) / scale();
+		else if (piece.start && trigger.left + size.width <= room.right - EDGE) left = (trigger.left - from) / scale();
 		else left = !piece.center && !fitsAtRight(trigger, size.width) ? (EDGE - from) / scale() : undefined;
 	}
 
@@ -262,12 +348,23 @@ export function anchored(piece: Piece) {
 		if (piece.open && piece.over && free && piece.trigger && piece.panel) flushSync(turn);
 	}
 
+	/** A closed one that was lifted goes back to its box, once it is not seen: a place in the page would make the page longer. */
+	function rest() {
+		if (piece.open || !lifted || !piece.panel) return;
+		placeClosed(piece.panel.parentElement!, () => {
+			settle(piece.panel!.parentElement!);
+			lifted = paged = false;
+			left = top = undefined;
+			flushSync();
+		});
+	}
+
 	// Escape with the panel open, from its trigger or from inside it, closes only the panel: the layer under it never hears it.
 	function onescape(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || !piece.open) return;
 		event.preventDefault();
 		event.stopPropagation();
-		close();
+		if (asked('escape')) close();
 	}
 
 	// Opened by the product through `open`: placed first, shown on the next frame
@@ -285,30 +382,52 @@ export function anchored(piece: Piece) {
 		return () => cancelAnimationFrame(frame);
 	});
 
+	$effect(() => {
+		if (!piece.steady || piece.open || shown || !lifted || !piece.panel) return;
+		let here = true;
+		const leaving = piece.panel.parentElement!.getAnimations?.() ?? [];
+		void Promise.allSettled(leaving.map((one) => one.finished)).then(() => here && rest());
+		return () => (here = false);
+	});
+
 	// The layer that holds it closes it before itself
 	$effect(() => {
-		if (piece.open && piece.wrap) return opens({ piece: piece.wrap, close, pressed: true });
+		if (piece.open && piece.wrap) return opens({ piece: piece.wrap, close: () => asked('escape') && close(), pressed: true });
 	});
 
 	$effect(() => {
 		if (!piece.open) return;
-		const outside = (event: Event) => {
+		// Where the finger that is down out of a `steady` one was put
+		let finger: Event | undefined;
+		const lifts = () => {
+			const event = finger;
+			finger = undefined;
+			if (event) press(event);
+		};
+		const outside = (event: PointerEvent) => {
+			if (!piece.steady || event.pointerType !== 'touch') return press(event);
+			finger = event.isPrimary ? event : undefined;
+		};
+		const scrolls = () => (finger = undefined);
+		const press = (event: Event) => {
 			// The name of a field is one more place of its button, which closes the panel with the click that follows
 			const names = (piece.trigger as HTMLButtonElement | undefined)?.labels ?? [];
 			if ([...names].some((name) => name.contains(event.target as Node))) return;
 			// A page that moved between the press and its end would take what is pressed from under it
-			if (!piece.wrap?.contains(event.target as Node)) close(true, true);
+			if (!piece.wrap?.contains(event.target as Node) && asked('outside')) close(true, true);
 		};
 		// A window that changes could leave an open panel past its side. One that asks for `over` stays whole too, at the other side of its
 		// trigger if it has to, and closes when the window leaves its trigger out of sight. One lifted over its box is looked at in every frame
 		const resized = () => {
-			if (!piece.trigger || !piece.panel || lifted) return;
+			if (!piece.trigger || !piece.panel || lifted || (piece.steady && free)) return;
 			if (!piece.over || !free) return side();
 			const { top, bottom } = piece.trigger.getBoundingClientRect();
 			if (bottom <= 0 || top >= lowest()) return close(true, true);
 			turn();
 		};
 		document.addEventListener('pointerdown', outside);
+		document.addEventListener('pointerup', lifts);
+		document.addEventListener('pointercancel', scrolls);
 		window.addEventListener('resize', resized);
 		// The keyboard of a phone takes room without changing the window
 		const seen = piece.over === true ? window.visualViewport : undefined;
@@ -318,21 +437,26 @@ export function anchored(piece: Piece) {
 			seen?.removeEventListener('resize', resized);
 			seen?.removeEventListener('scroll', resized);
 			document.removeEventListener('pointerdown', outside);
+			document.removeEventListener('pointerup', lifts);
+			document.removeEventListener('pointercancel', scrolls);
 			window.removeEventListener('resize', resized);
 		};
 	});
 
 	// Over its box, the panel does not move with what opens it, which goes away with a scroll, a sheet that is dragged or a keyboard
 	// that leaves: it is looked at in every frame while the panel is open. One of `cut` that is still in its box is looked at too: a window
-	// that changes, or a box that does, can come to cut it
+	// that changes, or a box that does, can come to cut it. A `steady` one is looked at wherever it is: it goes with its trigger, and with its room
 	$effect(() => {
-		if (!piece.open || (!lifted && piece.over !== 'cut')) return;
+		if (!piece.open || (!lifted && piece.over !== 'cut' && !piece.steady)) return;
+		let gone = false;
+		let was: DOMRect | undefined;
 		let frame = requestAnimationFrame(function look() {
 			frame = requestAnimationFrame(look);
 			if (!piece.trigger || !piece.panel) return;
-			if (!lifted) return void (piece.wrap!.closest('[inert]') || liftCut());
+			if (piece.steady && !free) return;
+			if (!lifted && !piece.steady) return void (piece.wrap!.closest('[inert]') || liftCut());
 			// The layer that holds it is leaving. Nothing in it is drawn again from its state, so the panel is told here to leave too
-			if (piece.wrap!.closest('[inert]')) {
+			if (lifted && piece.wrap!.closest('[inert]')) {
 				cancelAnimationFrame(frame);
 				piece.panel.parentElement!.classList.add('is-closed');
 				return close(false);
@@ -340,7 +464,19 @@ export function anchored(piece: Piece) {
 			const trigger = piece.trigger.getBoundingClientRect();
 			const box = boxesOf(piece.wrap!);
 			// Without what opens it in sight, it would be next to nothing
-			if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) })) return close(true, true);
+			if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) })) {
+				// A sheet holds its body out of the window for one frame when one of its fields is tapped. A panel with fields waits for the next one
+				if (!piece.align || gone || !stays(piece.wrap!) || (trigger.bottom > 0 && trigger.top < lowest())) return close(true, true);
+				gone = true;
+				return;
+			}
+			gone = false;
+			if (piece.steady) {
+				const moved = was && (Math.abs(was.top - trigger.top) > 0.1 || Math.abs(was.left - trigger.left) > 0.1);
+				was = trigger;
+				if (moved && covered(piece.trigger, piece.panel.parentElement!)) return close(true, true);
+				return follow();
+			}
 			turn();
 		});
 		return () => cancelAnimationFrame(frame);
@@ -362,6 +498,14 @@ export function anchored(piece: Piece) {
 		/** Over the box that holds it: `top` and `left` are from the window. */
 		get lifted() {
 			return lifted;
+		},
+		/** Lifted, and placed in the page: `top` and `left` are from its start, and the page moves it. */
+		get paged() {
+			return paged;
+		},
+		/** Where the arrow of a panel with `align` goes, from the left of the panel: `null` while the panel covers its trigger, and nothing before it is placed. */
+		get points() {
+			return points;
 		},
 		close,
 		toggle,

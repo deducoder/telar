@@ -36,7 +36,7 @@
 		if (open) void load();
 	});
 	const file = $derived(`${piece}.svelte`);
-	const write = (from: string) => codeOf(from, props, attempt.names, file);
+	const write = (from: string) => codeOf(from, props, attempt.names, file, attempt.parts);
 	const example = $derived(source === undefined ? undefined : write(source));
 	const text = () => example?.svelte ?? load().then((ready) => write(ready).svelte);
 

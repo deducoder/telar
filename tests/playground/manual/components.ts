@@ -44,6 +44,7 @@ export const offCanvas: Board[] = [
 	{ board: 'Time left', path: 'components/time-left' },
 	{ board: 'QR code', path: 'components/qr-code' },
 	{ board: 'Menus', path: 'components/menus-and-dialogs' },
+	{ board: 'Popover', path: 'components/popover' },
 	{ board: 'Dialog', path: 'components/dialog' },
 	{ board: 'Side panel', path: 'components/side-panel' },
 	{ board: 'Tab screen', path: 'components/tab-screen' },

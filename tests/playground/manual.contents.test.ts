@@ -30,6 +30,11 @@ describe('readHeadings', () => {
 		]);
 	});
 
+	it('leaves out the titles that an example or a table of states draws, also in the mode of the page', () => {
+		const root = page('<h2>Uno</h2><div data-state-table><div class="telar" data-stage><h3>Filtros</h3></div></div><h3>Dos</h3>');
+		expect(readHeadings(root).map(({ title }) => title)).toEqual(['Uno', 'Dos']);
+	});
+
 	it('gives each heading an id made of its text, and the id of the list is the one of the heading', () => {
 		const root = page('<h2>Pill and segmented</h2><h3>Common choices</h3>');
 		const sections = readHeadings(root);

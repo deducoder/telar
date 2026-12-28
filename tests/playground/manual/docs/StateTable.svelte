@@ -12,7 +12,7 @@
 	const mode = ownMode();
 	/** A state of the pointer or the keyboard, held as the gallery of the piece does. */
 	const held = (name?: string) => (cell: HTMLElement) => {
-		if (name) cell.querySelector(states.control)!.classList.add(name);
+		if (name) for (const one of cell.querySelectorAll(states.control)) one.classList.add(...name.split(' '));
 	};
 </script>
 
@@ -82,6 +82,28 @@
 		max-width: 100%;
 		opacity: 1 !important;
 		visibility: visible !important;
+	}
+	/* The box of a popover, held open: under its button and in the cell, not over the page */
+	td > div:has(> :global(div > .t-popover-wrap.is-on)) > :global(div) {
+		display: grid !important;
+		justify-items: start;
+		gap: 8px;
+	}
+	tr:has(:global(.t-popover-wrap.is-on)) > * {
+		vertical-align: top;
+	}
+	/* The middle of its button, which starts where the box does */
+	td :global(.t-popover-wrap.is-on > .t-arrow) {
+		left: 48px;
+	}
+	td :global(.t-popover-wrap.is-on) {
+		position: relative !important;
+		inset: auto !important;
+		max-width: 100%;
+		opacity: 1 !important;
+		visibility: visible !important;
+		transform: none !important;
+		translate: none !important;
 	}
 	/* On a phone each state is its name with its forms under it */
 	@media (max-width: 719px) {
