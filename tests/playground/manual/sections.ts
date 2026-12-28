@@ -60,6 +60,7 @@ function documented(source: string): SectionFact[] {
 	const docs = literal<Docs>(source.slice(source.indexOf('=', source.indexOf('export const docs')) + 1));
 	return [
 		...docs.sections.map(({ id, title }) => ({ id, title })),
+		...(docs.sections.some(({ blocks }) => blocks.some(({ type }) => type === 'try')) ? [{ id: 'props', title: 'Props' }] : []),
 		...(docs.which ? [{ id: 'which-one', title: 'Which one' }] : []),
 		...(docs.rules ? [{ id: 'rules', title: 'Rules' }] : [])
 	];

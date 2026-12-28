@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { parse } from 'svelte/compiler';
 import ts from 'typescript';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -11,6 +12,37 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 export function typeErrors(component: string, cases: string[]): string[][] {
 	const head = `import type { ComponentProps, Snippet } from 'svelte'; ${imported(component)} declare const text: Snippet; declare const call: () => void; type Props = ComponentProps<typeof ${component}>;`;
 	return compiled(head, cases.map((one, at) => `export const case${at}: Props = ${one};`));
+}
+
+/**
+ * What the compiler says of each code that a product copies, against the types that are published: the props each component of its markup
+ * takes, what its script does with them, and what it uses without declaring it. A code comes as a product pastes it, whole.
+ */
+export function codeErrors(codes: string[]): string[][] {
+	const read = codes.map((code) => ({ code, ast: parse(code, { modern: true }) }));
+	const used = new Set<string>();
+	const cases = read.map(({ code, ast }, at) => {
+		const source = (node: { start: number; end: number }) => code.slice(node.start, node.end);
+		const pieces: string[] = [];
+		const given = (value: any): string => (value === true ? 'true' : Array.isArray(value) ? (value.length === 1 && value[0].type === 'Text' ? JSON.stringify(value[0].data) : given(value[0])) : source(value.expression));
+		walk(ast.fragment, (node) => {
+			if (node.type !== 'Component') return;
+			used.add(node.name);
+			const props = node.attributes.map((one: any) => (one.type === 'BindDirective' ? `${JSON.stringify(one.name)}: ${source(one.expression)}` : one.type === 'SpreadAttribute' ? `...${source(one.expression)}` : `${JSON.stringify(one.name)}: ${given(one.value)}`));
+			if (node.fragment.nodes.length) props.push('children: text');
+			pieces.push(`const piece${pieces.length}: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} };`);
+		});
+		const script = (ast.instance?.content.body ?? []).filter((one: any) => one.type !== 'ImportDeclaration').map((one: any) => source(one));
+		return `export function case${at}() { ${[...script, ...pieces].join(' ')} }`.replace(/\s*\n\s*/g, ' ');
+	});
+	return compiled(`import type { ComponentProps, Snippet } from 'svelte'; ${[...used].map(imported).join(' ')} declare const text: Snippet; declare function $state<T>(value: T): T;`, cases);
+}
+
+/** Calls `visit` with each node of a markup, the ones inside others too. */
+function walk(node: any, visit: (node: any) => void): void {
+	if (!node || typeof node !== 'object') return;
+	if (typeof node.type === 'string') visit(node);
+	for (const inside of Object.values(node)) for (const one of Array.isArray(inside) ? inside : [inside]) walk(one, visit);
 }
 
 const imported = (component: string) => `import ${component} from '../../dist/svelte/${component}/${component}.svelte';`;

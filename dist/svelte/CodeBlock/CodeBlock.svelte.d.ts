@@ -11,9 +11,10 @@ interface Props {
     kind?: string;
     /** The name of the code for a screen reader. */
     label: string;
-    copyLabel: string;
+    /** The name of its copy button. Without it there is none: for a page that already copies the code from another place. */
+    copyLabel?: string;
     /** What the head says for 2 s after copying. */
-    copiedLabel: string;
+    copiedLabel?: string;
     /** For a phone: no kind, narrower line numbers. */
     compact?: boolean;
     /** The version that shows. */

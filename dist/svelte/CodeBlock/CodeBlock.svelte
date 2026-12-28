@@ -17,9 +17,10 @@
 		kind?: string;
 		/** The name of the code for a screen reader. */
 		label: string;
-		copyLabel: string;
+		/** The name of its copy button. Without it there is none: for a page that already copies the code from another place. */
+		copyLabel?: string;
 		/** What the head says for 2 s after copying. */
-		copiedLabel: string;
+		copiedLabel?: string;
 		/** For a phone: no kind, narrower line numbers. */
 		compact?: boolean;
 		/** The version that shows. */
@@ -91,9 +92,11 @@
 			{#if kind !== undefined}<span class="t-codeblock-kind">{kind}</span>{/if}
 			{#if copied}<span class="t-codeblock-copied" role="status">{copiedLabel}</span>{/if}
 		</div>
-		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={copyLabel} onclick={copy}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
-		</button>
+		{#if copyLabel}
+			<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={copyLabel} onclick={copy}>
+				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
+			</button>
+		{/if}
 	</div>
 	<pre id="{uid}-code" tabindex="0" aria-label={label} {...versions.length > 1 ? { role: 'tabpanel', 'aria-labelledby': `${uid}-${shown}` } : { role: 'region' }}><code>{#each lines as tokens, index}<span class="ln"><i aria-hidden="true">{index + 1}</i>{#each tokens as token}{#if token.kind}<span class="t-sx-{token.kind}">{token.text}</span>{:else}{token.text}{/if}{/each}</span>{/each}</code></pre>
 </div>

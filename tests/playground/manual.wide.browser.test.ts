@@ -26,7 +26,7 @@ describe('an example of the manual wider than the phone', () => {
 					const failures: string[] = [];
 					// A box that covers its screen (a sheet, a veil) draws its layer inside it and clips it on purpose
 					for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]:not(.screen)')) {
-						const demo = stage.closest('[data-demo]')!.getAttribute('data-demo')!;
+						const demo = stage.closest('[data-demo]')?.getAttribute('data-demo') ?? 'the table of states';
 						stage.scrollIntoView({ block: 'center' });
 						stage.scrollLeft = 0;
 						await frame();

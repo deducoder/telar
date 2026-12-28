@@ -11,42 +11,6 @@ const sizes: [string, { width: number; height: number; touch?: boolean }][] = [
 describe('the page of Select in the manual', () => {
 	const demo = (page: FixturePage, id: string) => page.raw.locator(`[data-demo="${id}"]`);
 
-	it.each(sizes)('lets a person try it with its controls on %s, each one changing the piece', async (_, size) => {
-		const page = await openManual('components/select', size);
-		try {
-			const box = demo(page, 'select');
-			const piece = box.locator('[data-try]');
-			const pick = piece.locator('select');
-			const set = (name: string, label: string) => box.getByRole('combobox', { name, exact: true }).selectOption({ label });
-			const turn = (name: string) => box.getByRole('switch', { name }).click();
-			await expect.poll(() => piece.locator('.t-field').count()).toBe(1);
-
-			await turn('Segunda línea');
-			await expect.poll(() => pick.locator('option small').count()).toBeGreaterThan(0);
-			await turn('Grupos');
-			await expect.poll(() => pick.locator('optgroup').count()).toBe(2);
-			await turn('Una deshabilitada');
-			await expect.poll(() => pick.locator('option:disabled:not([hidden])').count()).toBe(1);
-			await turn('Opcional');
-			await expect.poll(() => piece.locator('.t-label-opt').count()).toBe(1);
-			await set('Ícono', 'Propio');
-			await expect.poll(() => piece.locator('.t-select-sign').count()).toBe(1);
-			await set('Respuesta', 'Error');
-			await expect.poll(() => piece.locator('.t-help--error').count()).toBe(1);
-
-			await set('Forma', 'Suelta');
-			await expect.poll(() => piece.locator('.t-select--compact').count()).toBe(1);
-			expect(await piece.locator('.t-field').count()).toBe(0);
-			expect(await pick.getAttribute('aria-invalid')).toBe('true');
-			await set('La lista', 'Al centro');
-			await expect.poll(() => piece.locator('.t-select--center').count()).toBe(1);
-			await turn('Desactivado');
-			await expect.poll(() => pick.isDisabled()).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('says what is missing in its form, and what it sent', async () => {
 		const page = await openManual('components/select', sizes[1][1]);
 		try {

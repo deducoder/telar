@@ -30,7 +30,7 @@ Los colores salen de los tokens `--code-keyword`, `--code-tag`, `--code-attr` y 
 
 ### Copy
 
-El botón de copiar deja en el portapapeles el código de la pestaña elegida, sin los números de línea; si la página no tiene portapapeles (una dirección que no es segura) copia con la orden antigua.
+El botón de copiar deja en el portapapeles el código de la pestaña elegida, sin los números de línea. Si la página ya copia ese código desde otro lugar, no pases `copyLabel` y el bloque va sin botón. Si la página no tiene portapapeles (una dirección que no es segura) copia con la orden antigua.
 
 Al copiar, el icono pasa a check y la cabecera dice `copiedLabel` por 2 s, anunciado como estado; después vuelve sola, y copiar otra vez antes empieza los 2 s de nuevo. `oncopy` y `oncopyerror` avisan con el código y la pestaña.
 
@@ -43,8 +43,8 @@ Al copiar, el icono pasa a check y la cabecera dice `copiedLabel` por 2 s, anunc
 | `file` | `string` | obligatorio | el nombre del archivo |
 | `kind` | `string` | | el tipo, si lo hay ("Componente OptionGroup", "Solo clases") |
 | `label` | `string` | obligatorio | el nombre del código para un lector de pantalla |
-| `copyLabel` | `string` | obligatorio | el nombre del botón de copiar, que solo muestra su ícono, para un lector de pantalla, como "Copiar código" |
-| `copiedLabel` | `string` | obligatorio | lo que dice la cabecera al copiar |
+| `copyLabel` | `string` | | el nombre del botón de copiar, que solo muestra su ícono, para un lector de pantalla, como "Copiar código"; sin él no hay botón |
+| `copiedLabel` | `string` | | lo que dice la cabecera al copiar |
 | `compact` | `boolean` | `false` | con `compact` (en el teléfono; el ancho en que se compacta lo decide quien lo usa) no muestra el tipo y estrecha los números de línea |
 | `tab` | `Version` | `'svelte'` | la versión que se ve, `'svelte'` o `'html'`; enlazable. Si esa no se pasó, se ve la otra |
 

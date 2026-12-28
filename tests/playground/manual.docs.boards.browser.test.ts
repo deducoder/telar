@@ -17,7 +17,7 @@ describe.each(names)('the page of the board %s is written from its board and dra
 	const load = async () => (await import(`./manual/docs/${name}.ts`)).docs as Docs;
 	const demos = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap(examplesOf));
 	/** The boxes of the page: one for each example, and one for all the states of a screen. */
-	const boxes = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' ? [block.id] : [])));
+	const boxes = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' || block.type === 'try' ? [block.id] : [])));
 
 	it('has only classes of Telar (and the states a piece sets, `is-…`), and every svg with its viewBox, in the code of its examples', async () => {
 		for (const id of demos(await load())) {
@@ -36,7 +36,7 @@ describe.each(names)('the page of the board %s is written from its board and dra
 		const page = await openManual(`components/${name}`, { ...size });
 		try {
 			const titles = (await page.raw.locator('main h2:not([data-demo] *), main h3:not([data-demo] *)').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
-			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
+			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(docs.sections.some((one) => one.blocks.some((block) => block.type === 'try')) ? ['Props'] : []), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
 			expect(await page.raw.locator('[data-demo]').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')))).toEqual(boxes(docs));
 			expect(await page.raw.locator('[data-states] .t-pill').count()).toBe(docs.sections.flatMap((one) => one.blocks).flatMap((block) => (block.type === 'states' ? block.states : [])).length);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

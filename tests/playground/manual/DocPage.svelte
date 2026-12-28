@@ -7,6 +7,14 @@
 	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
 	let { page, docs }: { page: ManualPage; docs: LoadedDocs } = $props();
 
+	/** Whether it presents its component with an example to try: the others go in the same box as that one. */
+	const tried = $derived(docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
+
+	// Only a page that uses them brings them: the others do not pay for the controls
+	const { TryIt, StateTable } = $derived(docs.trying ?? {});
+
+	const presented = $derived(docs.sections.flatMap(({ components }) => components ?? []));
+
 	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
 	const endingAt = (index: number) =>
 		docs.sections.flatMap(({ components, level }, at) => {
@@ -25,6 +33,18 @@
 	<div class="scroll"><table><thead><tr>{#each head as cell}<th>{@html cell}</th>{/each}</tr></thead><tbody>{#each rows as row}<tr>{#each row as cell}<td>{@html cell}</td>{/each}</tr>{/each}</tbody></table></div>
 {/snippet}
 
+<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
+{#snippet api(name: string, level: number, title: (part: string) => string | undefined)}
+	{#each docs.apis[name] as { heading, blocks } (heading)}
+		{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
+		{@const says = title(heading)}
+		{#if says}<h4 {id} class:sub={level === 3} aria-level={level + 1}>{says} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>{/if}
+		{#each blocks as block}
+			{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
+		{/each}
+	{/each}
+{/snippet}
+
 {#each docs.sections as section, index (section.id)}
 	<section data-section={section.id}>
 		<svelte:element this={`h${section.level}`} id={section.id}>
@@ -38,7 +58,11 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} />
+				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} inset={docs.trying?.Inset} />
+			{:else if block.type === 'try' && TryIt}
+				<TryIt id={block.id} piece={block.piece} loaded={docs.attempts[block.id]} />
+			{:else if block.type === 'state-table' && StateTable}
+				<StateTable loaded={docs.attempts[block.id]} />
 			{:else if block.type === 'states'}
 				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
 			{:else if block.type === 'rules'}
@@ -48,19 +72,20 @@
 			{/if}
 		{/each}
 	</section>
-	{#each endingAt(index) as { name, level, title } (name)}
-		<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
-		<section data-api={name}>
-			{#each docs.apis[name] as { heading, blocks } (heading)}
-				{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
-				<h4 {id} class:sub={level === 3} aria-level={level + 1}>{title(heading)} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>
-				{#each blocks as block}
-					{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
-				{/each}
-			{/each}
-		</section>
+	{#each tried ? [] : endingAt(index) as { name, level, title } (name)}
+		<section data-api={name}>{@render api(name, level, title)}</section>
 	{/each}
 {/each}
+
+{#if tried}
+	<!-- Its props are at the end of the page, as a section of it. The title of the section is the one of the props of a component alone -->
+	<section data-section="props">
+		<h2 id="props">Props<a class="anchor" href="#props" aria-label="Enlace a Props">#</a></h2>
+		{#each presented as name (name)}
+			<div data-api={name}>{@render api(name, 2, (part) => (presented.length > 1 ? `${name} ${part.toLowerCase()}` : part === 'Props' ? undefined : part))}</div>
+		{/each}
+	</section>
+{/if}
 
 {#if docs.which}
 	<section data-section="which-one">

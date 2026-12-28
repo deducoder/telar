@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
-	import { copyText } from '../../../../components/shared/clipboard';
+	import type CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import { useTheme } from '../../theme.svelte';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import type { LoadedDemo } from '../documents';
 	import { stayInPlace } from '../place';
+	import ExampleBar from './ExampleBar.svelte';
+	import type Inset from './Inset.svelte';
 
 	interface Props {
 		id: string;
@@ -18,12 +19,13 @@
 		screen?: number;
 		flush?: boolean;
 		drawn?: number | [wide: number, narrow: number];
+		/** The box of the example that a person tries, in a page that has one: it goes in the same, with only its Svelte to copy. */
+		inset?: typeof Inset;
 	}
 
 	/** An example of a page of components: the pills of its states, its stage, its caption and, under it, the bar with its code. */
-	let { id, views, title, caption, screen, flush, drawn }: Props = $props();
+	let { id, views, title, caption, screen, flush, drawn, inset }: Props = $props();
 
-	const uid = $props.id();
 	const theme = useTheme();
 	// An address names a state as it names an example (`#demo-bottom-action-busy`): it opens in that one
 	let chosen = $state(Math.max(0, untrack(() => views.findIndex((one) => location.hash === `#demo-${one.id}`))));
@@ -37,46 +39,29 @@
 	const source = $derived(sources[view.id]);
 	const file = $derived(`${view.id.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase())}.svelte`);
 	const example = $derived(source === undefined ? undefined : exampleOfDemo(source, file));
-	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
-	const CHEVRON_UP = 'm296-345-56-56 240-240 240 240-56 56-184-184-184 184Z';
-
-	const COPY = 'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z';
-	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-
-	// The arrow turns back, against the clock: the example goes back to how it opened
-	const RESET = 'M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z';
-
 	let open = $state(false);
 	// Each time it is reset the example is born again, as the page opened it: what was chosen, written, removed and opened goes back
 	let turn = $state(0);
 	const heights = $derived(drawn === undefined ? undefined : [drawn].flat());
 	const covered = $derived(screen !== undefined || drawn !== undefined);
-	let bar = $state<HTMLElement>();
-	let copied = $state(false);
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	$effect(() => () => clearTimeout(timer));
-
 	/** The file of the example is asked for as the pointer or the focus comes to Copiar, so it is here by the time it is pressed. */
 	const load = async () => {
 		const { id, demo } = view;
 		return (sources[id] ??= await demo.source());
 	};
 
-	/** Copies the Svelte of the example, its code closed, as the copy of the code block does: the clipboard or, when the browser does not give it, the old command. */
-	async function copy() {
-		// Asked for at once, inside the press, even when the file of the example is still on its way
-		const text = source === undefined ? load().then((ready) => exampleOfDemo(ready, file).svelte) : exampleOfDemo(source, file).svelte;
-		if (!(await copyText(text, bar!))) return;
-		copied = true;
-		clearTimeout(timer);
-		timer = setTimeout(() => (copied = false), 2000);
-	}
+	/** The Svelte of the example, or the promise of it when it is copied before its file is here. */
+	const text = () => (source === undefined ? load().then((ready) => exampleOfDemo(ready, file).svelte) : exampleOfDemo(source, file).svelte);
 	let tab = $state<'svelte' | 'html'>('svelte');
 	let html = $state<string>();
 	let stage = $state<HTMLElement>();
 
+	// What draws the code comes the first time it is opened: a page opens with it closed
+	let Code = $state.raw<typeof CodeBlock>();
 	$effect(() => {
-		if (open) void load();
+		if (!open) return;
+		void load();
+		void import('../../../../components/CodeBlock/CodeBlock.svelte').then((one) => (Code = one.default));
 	});
 
 	const read = () => {
@@ -113,36 +98,28 @@
 			<p class="t-help" role="status"><span>{@html view.text}</span></p>
 		</div>
 	{/if}
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
-	<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
-		{#if heights}
-			<!-- Its window is as tall as the board says and as wide as the box: nothing of a phone is drawn around it -->
-			<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:--wide="{heights[0]}px" style:--narrow="{heights.at(-1)}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
-		{:else}
-			{#key `${view.id} ${turn}`}<Demo />{/key}
-		{/if}
-		{#if caption && !covered}{@render note()}{/if}
-	</div>
+	{#if inset && !covered && !flush}
+		{@const Box = inset}
+		<Box>{#key turn}<Demo />{/key}</Box>
+	{:else}
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
+		<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
+			{#if heights}
+				<!-- Its window is as tall as the board says and as wide as the box: nothing of a phone is drawn around it -->
+				<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:--wide="{heights[0]}px" style:--narrow="{heights.at(-1)}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
+			{:else}
+				{#key `${view.id} ${turn}`}<Demo />{/key}
+			{/if}
+			{#if caption && !covered}{@render note()}{/if}
+		</div>
+	{/if}
 	<!-- A drawn screen cuts and covers what is in it: its caption goes under it -->
 	{#if caption && covered}{@render note()}{/if}
-	<div class="bar" data-bar bind:this={bar}>
-		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
-			{open ? 'Ocultar código' : 'Ver código'}
-		</button>
-		<span class="said" role="status">{copied ? 'Copiado' : ''}</span>
-		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={load} onfocus={load}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
-		</button>
-		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={() => turn++}>
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
-		</button>
-	</div>
-	<div id="{uid}-code" data-code hidden={!open}>
-		{#if open && example}
-			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
+	<ExampleBar bind:open {text} onnear={load} onreset={() => turn++}>
+		{#if example && Code}
+			<Code bind:tab svelte={example.svelte} html={example.scripted && !inset ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel={inset ? undefined : 'Copiar código'} copiedLabel="Copiado" compact={narrow.current} />
 		{/if}
-	</div>
+	</ExampleBar>
 </div>
 
 <style>
@@ -247,39 +224,6 @@
 		max-width: none;
 		align-self: stretch;
 		padding: 12px 16px;
-		border-top: 1px solid var(--line);
-	}
-	.bar {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		padding: 4px 8px 4px 12px;
-		border-top: 1px solid var(--line);
-	}
-	/* The room between View code and the actions; what Copiar says is heard, not seen, so the bar keeps its size */
-	.said {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-	.bar > button {
-		padding: 0 12px;
-		gap: 6px;
-		font: 500 14px/20px var(--font-text);
-	}
-	/* It opens the code under it, not a menu: open, it keeps the look it has closed and is pressed only while pressed */
-	.bar > button[aria-expanded='true']:not(:active) {
-		background: none;
-	}
-	@media (hover: hover) {
-		.bar > button[aria-expanded='true']:not(:active):hover {
-			background: color-mix(in srgb, var(--text) 6%, transparent);
-		}
-	}
-	[data-code] :global(.t-codeblock) {
-		border-radius: 0;
 		border-top: 1px solid var(--line);
 	}
 	@media (max-width: 719px) {
