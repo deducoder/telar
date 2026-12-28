@@ -36,6 +36,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: también la arrastraba el ratón sobre el contenido, así que seleccionar un texto podía cerrarla.
   - Después: sobre el contenido, el ratón selecciona el texto. Con el dedo o un lápiz se arrastra igual que antes.
   - Revisa: una prueba tuya que arrastre el contenido con el ratón; arrastra la cabecera.
+- `Sheet` y las clases `t-sheet-head` y `t-sheet-header`: al arrastrar la hoja con el mouse desde su cabecera ya no se selecciona texto, y el segundo arrastre vuelve a moverla.
+  - Antes: arrastrarla desde el título dejaba el texto seleccionado, y un arrastre desde ese texto ya no movía la hoja.
+  - Después: el texto de la cabecera no se selecciona. Lo que se escribe en un campo de la cabecera del producto y el texto del contenido se seleccionan como siempre.
+  - Revisa: un dato de la cabecera del producto que la persona tenga que copiar; pásalo al contenido o dale un botón para copiarlo.
 - `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
