@@ -4,7 +4,7 @@
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import Select from '../../../../components/Select/Select.svelte';
 	import Switch from '../../../../components/Switch/Switch.svelte';
-	import { fresh, propsOf } from '../attempt';
+	import { fresh, propsOf, settled } from '../attempt';
 	import { codeOf } from '../attempt-code';
 	import type { LoadedAttempt } from '../documents';
 	import ExampleBar from './ExampleBar.svelte';
@@ -13,13 +13,15 @@
 	/** The example a person tries: the piece, a control for each of its options next to it, and the code of what is chosen now. */
 	let { id, piece, loaded }: { id: string; piece: string; loaded: LoadedAttempt } = $props();
 
+	const uid = $props.id();
 	const Drawn = $derived(loaded.component);
 	const attempt = $derived(loaded.attempt);
 	let chosen = $state(untrack(() => fresh(loaded.attempt)));
 	// Each time it is reset the piece is born again, as the page opened it
 	let turn = $state(0);
+	const now = $derived(settled(attempt, chosen));
 	const props = $derived(propsOf(attempt, chosen));
-	const form = $derived(`${turn} ${attempt.shape ? chosen.pick[attempt.shape] : ''}`);
+	const form = $derived(`${turn} ${attempt.shape ? now.pick[attempt.shape] : ''}`);
 
 	const narrow = new MediaQuery('max-width: 719px');
 	let open = $state(untrack(() => !narrow.current));
@@ -43,14 +45,17 @@
 	<div class="top">
 		<Inset>{#key form}<Drawn {...props} />{/key}</Inset>
 		<div class="panel" role="group" aria-label="Opciones de {piece}">
-			{#each attempt.picks as { name, prop, options } (name)}
-				<div class="t-line">
-					<span>{name}<small>{prop}</small></span>
-					<Select compact align="end" label={name} options={options.map(([one]) => ({ value: one, label: one }))} bind:value={() => chosen.pick[name], (next) => (chosen.pick[name] = next!)} />
+			{#each attempt.picks as { name, prop, options, off, only }, at (name)}
+				{@const why = off?.(chosen)}
+				{@const there = only?.(chosen)}
+				<div class="t-line" class:is-off={why}>
+					<span>{name}<small id="{uid}-{at}">{why || prop}</small></span>
+					<Select compact align="end" label={name} disabled={!!why} aria-describedby="{uid}-{at}" options={options.filter(([one]) => there?.includes(one) ?? true).map(([one]) => ({ value: one, label: one }))} bind:value={() => now.pick[name], (next) => (chosen.pick[name] = next!)} />
 				</div>
 			{/each}
-			{#each attempt.toggles as { name, prop } (name)}
-				<Switch label={name} detail={prop} bind:checked={() => chosen.on[name], (next) => (chosen.on[name] = next)} />
+			{#each attempt.toggles as { name, prop, off } (name)}
+				{@const why = off?.(chosen)}
+				<Switch label={name} detail={why || prop} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
 			{/each}
 		</div>
 	</div>

@@ -36,7 +36,7 @@ describe('the example of a component that a person tries', () => {
 			const pick = (name: string, label: string) => panel(page).getByRole('combobox', { name, exact: true }).selectOption({ label });
 			await pick('Forma', 'Suelta');
 			await expect.poll(() => piece.locator('.t-select--compact').count()).toBe(1);
-			expect(await code(page)).toMatch(/^ {2}compact$/m);
+			expect(await code(page)).toMatch(/<Select[^>]*\scompact\b/);
 			await pick('La lista', 'Al centro');
 			await expect.poll(() => code(page)).toContain('align="center"');
 			expect(await piece.locator('.t-select--center').count()).toBe(1);
@@ -45,7 +45,7 @@ describe('the example of a component that a person tries', () => {
 			expect(await code(page)).not.toContain('group:');
 			await panel(page).getByRole('switch', { name: 'Desactivado' }).click();
 			await expect.poll(() => piece.locator('select').isDisabled()).toBe(true);
-			expect(await code(page)).toMatch(/^ {2}disabled$/m);
+			expect(await code(page)).toMatch(/<Select[^>]*\sdisabled\b/);
 		} finally {
 			await page.close();
 		}
@@ -76,6 +76,37 @@ describe('the example of a component that a person tries', () => {
 			await panel(page).getByRole('switch', { name: 'Opcional' }).click();
 			await box(page).getByRole('button', { name: 'Copiar código' }).click();
 			await expect.poll(() => page.raw.evaluate(() => Reflect.get(window, '__copied') as string)).toContain('optional="opcional"');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('turns off the control that does not apply and says why, to the eye and to a screen reader', async () => {
+		const page = await openManual('components/select', { width: 1440, height: 900 });
+		try {
+			const pick = (name: string) => panel(page).getByRole('combobox', { name, exact: true });
+			const line = (name: string) => panel(page).locator('.t-line').filter({ has: page.raw.getByLabel(name, { exact: true }) });
+			const heard = (control: ReturnType<typeof pick>) => control.evaluate((one) => (one.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' '));
+			expect(await pick('La lista').isDisabled()).toBe(true);
+			expect(await line('La lista').innerText()).toContain('Solo en la suelta');
+			expect(await heard(pick('La lista'))).toContain('Solo en la suelta');
+			const help = panel(page).getByRole('switch', { name: 'Ayuda' });
+			expect([await help.isEnabled(), await help.isChecked()]).toEqual([true, true]);
+
+			await pick('Forma').selectOption({ label: 'Suelta' });
+			await expect.poll(() => pick('La lista').isEnabled()).toBe(true);
+			expect(await line('La lista').innerText()).not.toContain('Solo en la suelta');
+			expect([await help.isDisabled(), await help.isChecked()]).toEqual([true, false]);
+			expect(await heard(help)).toContain('Solo en el campo');
+			expect(await line('Al abrir').innerText()).toContain('Siempre trae una');
+			// Some of its answers do not apply either: they are not there to choose
+			expect(await pick('Respuesta').locator('option').allInnerTexts()).toEqual(['Ninguna', 'Error']);
+			expect(await code(page)).not.toContain('help=');
+
+			// What was chosen comes back with the form it applies to
+			await pick('Forma').selectOption({ label: 'Campo' });
+			await expect.poll(() => help.isChecked()).toBe(true);
+			expect(await code(page)).toContain('help=');
 		} finally {
 			await page.close();
 		}

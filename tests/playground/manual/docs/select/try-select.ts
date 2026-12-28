@@ -1,4 +1,4 @@
-import type { Attempt } from '../../attempt';
+import type { Attempt, Chosen } from '../../attempt';
 
 const MAIL = 'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z';
 const SMS = 'M320-520q17 0 28.5-11.5T360-560q0-17-11.5-28.5T320-600q-17 0-28.5 11.5T280-560q0 17 11.5 28.5T320-520Zm160 0q17 0 28.5-11.5T520-560q0-17-11.5-28.5T480-600q-17 0-28.5 11.5T440-560q0 17 11.5 28.5T480-520Zm160 0q17 0 28.5-11.5T680-560q0-17-11.5-28.5T640-600q-17 0-28.5 11.5T600-560q0 17 11.5 28.5T640-520ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z';
@@ -27,21 +27,23 @@ const optionsWith = ({ icon, detail, off, group }: Record<string, unknown>) =>
 		...(off && one.disabled ? { disabled: true } : {})
 	}));
 
+const loose = ({ pick }: Chosen) => pick.Forma === 'Suelta';
+
 export const attempt: Attempt = {
 	names: { BELL, SMS, CALL, MAIL, WEB },
 	shape: 'Forma',
 	picks: [
 		{ name: 'Forma', prop: 'compact', options: [['Campo', {}], ['Suelta', { compact: true }]] },
-		{ name: 'La lista', prop: 'align', options: [['Automática', {}], ['Al inicio', { align: 'start' }], ['Al centro', { align: 'center' }], ['Al final', { align: 'end' }]] },
-		{ name: 'Al abrir', prop: 'value', options: [['Sin elegir', {}], ['Con una elegida', { value: 'mail' }]] },
-		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Elige cómo avisarte.', submitted: true }], ['Revisando', { checking: 'Guardando…' }], ['Correcto', { success: 'Te mandamos uno de prueba.' }]] },
+		{ name: 'La lista', prop: 'align', options: [['Automática', {}], ['Al inicio', { align: 'start' }], ['Al centro', { align: 'center' }], ['Al final', { align: 'end' }]], off: (chosen) => !loose(chosen) && 'Solo en la suelta' },
+		{ name: 'Al abrir', prop: 'value', options: [['Sin elegir', {}], ['Con una elegida', { value: 'mail' }]], off: (chosen) => loose(chosen) && 'Siempre trae una' },
+		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Elige cómo avisarte.', submitted: true }], ['Revisando', { checking: 'Guardando…' }], ['Correcto', { success: 'Te mandamos uno de prueba.' }]], only: (chosen) => (loose(chosen) ? ['Ninguna', 'Error'] : undefined) },
 		{ name: 'Ícono', prop: 'icon', options: [['Del campo', { icon: BELL }], ['En cada opción', { $icon: true }], ['Ninguno', {}]] }
 	],
 	toggles: [
 		{ name: 'Segunda línea', prop: 'options.detail', props: { $detail: true }, on: true },
 		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true }, on: true },
 		{ name: 'Grupos', prop: 'options.group', props: { $group: true }, on: true },
-		{ name: 'Ayuda', prop: 'help', props: { help: 'Puedes cambiarlo después.' }, on: true },
+		{ name: 'Ayuda', prop: 'help', props: { help: 'Puedes cambiarlo después.' }, on: true, off: (chosen) => loose(chosen) && 'Solo en el campo' },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
 	],

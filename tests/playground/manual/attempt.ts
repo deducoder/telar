@@ -7,12 +7,18 @@ export interface Chosen {
 	on: Record<string, boolean>;
 }
 
+/** Why a control does not apply with what is chosen, as a person reads it, or nothing when it does. */
+type Off = (chosen: Chosen) => string | false;
+
 /** A control that chooses one of several options, each one with the props it gives. */
 export interface Pick {
 	name: string;
 	/** The prop it changes, as the control says it. */
 	prop: string;
 	options: [name: string, props: Props][];
+	off?: Off;
+	/** The options that apply with what is chosen, when they are not all: the others are not there to choose. */
+	only?: (chosen: Chosen) => string[] | undefined;
 }
 
 /** A control that turns its props on and off. */
@@ -22,6 +28,7 @@ export interface Toggle {
 	props: Props;
 	/** Whether the example starts with it on. */
 	on?: boolean;
+	off?: Off;
 }
 
 /** The controls of an example that a person tries (`docs/<page>/<id>.ts`, next to the `<id>.svelte` that draws it). */
@@ -42,8 +49,19 @@ export const fresh = ({ picks, toggles }: Attempt): Chosen => ({
 	on: Object.fromEntries(toggles.map(({ name, on }) => [name, !!on]))
 });
 
+/**
+ * What the controls say now: one that does not apply, or whose option does not, says its first one, or is off. What a person chose is kept
+ * apart, so it comes back when it applies again.
+ */
+export const settled = ({ picks, toggles }: Attempt, chosen: Chosen): Chosen => ({
+	pick: Object.fromEntries(picks.map(({ name, options, off, only }) => [name, off?.(chosen) || only?.(chosen)?.includes(chosen.pick[name]) === false ? options[0][0] : chosen.pick[name]])),
+	on: Object.fromEntries(toggles.map(({ name, off }) => [name, chosen.on[name] && !off?.(chosen)]))
+});
+
 /** The props that what is chosen gives: the piece is drawn with them and its code is written with them. */
-export function propsOf({ picks, toggles, make }: Attempt, chosen: Chosen): Props {
+export function propsOf(attempt: Attempt, wanted: Chosen): Props {
+	const { picks, toggles, make } = attempt;
+	const chosen = settled(attempt, wanted);
 	const given: Props = {};
 	for (const { name, options } of picks) Object.assign(given, options.find(([one]) => one === chosen.pick[name])![1]);
 	for (const { name, props } of toggles) if (chosen.on[name]) Object.assign(given, props);
