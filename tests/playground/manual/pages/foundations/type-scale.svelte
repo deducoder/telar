@@ -33,14 +33,14 @@
 	};
 	const uses: Record<string, string> = {
 		'screen-title': 'Título de pantalla.',
-		'section-title': 'Título de hoja, de diálogo y de pantalla vacía.',
+		'section-title': 'Título de lo que se abre: hoja, diálogo, panel lateral. También el de una pantalla vacía.',
 		'group-title': 'Título de sección y de grupo de opciones.',
 		'item-title': 'Título de tarjeta y de lo que se despliega.',
 		'group-name': 'Nombre de un grupo de un menú o de una lista. En gris.',
 		text: 'Texto, campos y botones.',
-		'text-small': 'Avisos, pastillas, filas secundarias.',
-		caption: 'Notas, ayuda, subtítulo de hoja.',
-		figure: 'Cifra destacada: precio, total, contador. 500 con tabular-nums; destaca por peso, no por tamaño.',
+		'text-small': 'Etiqueta de un campo, texto bajo un título, avisos y pastillas.',
+		caption: 'Ayuda, error, segunda línea de una fila, estados y barra de pestañas.',
+		figure: 'Cifra destacada: precio, total, contador. Con tabular-nums.',
 		display: 'Titular principal, una vez por página.',
 		'display-italic': 'El mismo titular en itálica completa; solo titular y cierre.',
 		title: 'Título de sección.',
@@ -53,7 +53,7 @@
 		code: 'Bloques y fragmentos de código.'
 	};
 	const heads: Record<string, { title: string; lede: string }> = {
-		interface: { title: 'Interface scale', lede: 'El título de la vista en --font-title, todo lo demás en --font-text.' },
+		interface: { title: 'Interface scale', lede: 'Nueve estilos para todo texto de un componente. La serif va solo en el título de la vista.' },
 		editorial: { title: 'Editorial scale', lede: 'Un solo peso, Regular, todo en serif. Entre paréntesis, el tamaño en móvil.' },
 		data: { title: 'Data', lede: '' }
 	};
@@ -71,7 +71,7 @@
 					<article class="card" data-style={style.name}>
 						<div class="demo" class:head={style.name === 'table-head'}><Sample {style} text={texts[style.name]} /></div>
 						<div class="about">
-							<span class="meta"><code>{style.name}</code> <b><span data-size>{sizeOf(style)}</span>{#if style.mobile}<small> ({style.mobile})</small>{/if}</b></span>
+							<span class="meta"><code>{style.name}</code> <b><span data-size>{sizeOf(style)}</span>{#if style.mobile}<small>{` (${style.mobile})`}</small>{/if}{#if style.desktop}<small>{` (${style.desktop} en computadora)`}</small>{/if}</b></span>
 							<p data-use>{uses[style.name]}</p>
 						</div>
 					</article>
@@ -99,7 +99,9 @@
 		<h2>Rules</h2>
 		<ol class="rules">
 			<li><b>Interfaz por defecto</b><span>Un producto usa la escala de interfaz. La editorial entra solo en páginas de lectura (sitio, ayuda, legales largos).</span></li>
-			<li><b>Nada bajo {tokens.type.minSize.replace('px', ' px')}</b><span>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}.</span></li>
+			<li><b>Solo estos nueve estilos</b><span>Cada texto de un componente usa uno de los nueve, según lo que es y no según su nivel de encabezado. Si un texto de Telar usa otro tamaño, una prueba falla y dice cuál.</span></li>
+			<li><b>La página que se lee es aparte</b><span>Una pantalla que se usa tiene una sola serif por vista. Una página que se lee, como este manual, usa la escala editorial: sus títulos van todos en serif.</span></li>
+			<li><b>Nada bajo {tokens.type.minSize.replace('px', ' px')}</b><span>Nada por debajo de {tokens.type.minSize.replace('px', ' px')}. Solo los nombres de la barra de pestañas bajan uno, con cinco lugares en el teléfono más angosto.</span></li>
 			<li><b>Líneas de {tokens.type.readingMeasure.characters}</b><span>Cuerpo de lectura: máximo {tokens.type.readingMeasure.characters} caracteres por línea.</span></li>
 		</ol>
 		<See items={[{ what: 'El contraste que piden las etiquetas y el texto que no se corta', path: 'foundations/accessibility', where: 'Accessibility' }]} />

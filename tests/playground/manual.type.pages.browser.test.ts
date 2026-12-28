@@ -7,7 +7,7 @@ afterAll(closeHarness);
 /** The titles of the rules of each page, in order: each one stands over its whole explanation. */
 const rules: Record<string, { title: string; titles: string[] }> = {
 	typography: { title: 'Typography', titles: ['Una serif por vista', 'La interfaz es la base', 'Un titular, un estilo', 'Sin antetítulos', 'Botones en Sans 400', 'Cambia el par, no la escala'] },
-	'type-scale': { title: 'Type scale', titles: ['Interfaz por defecto', 'Nada bajo 13 px', 'Líneas de 62'] }
+	'type-scale': { title: 'Type scale', titles: ['Interfaz por defecto', 'Solo estos nueve estilos', 'La página que se lee es aparte', 'Nada bajo 13 px', 'Líneas de 62'] }
 };
 
 describe('the frame of the typography pages (TELAR-279)', () => {
@@ -63,7 +63,7 @@ describe('the voices of Typography (TELAR-279)', () => {
 					expect(cards[index].value).toBe(font.value);
 					for (const part of [font.name, font.token, font.value, ['Voice', 'Interface', 'Code'][index]]) expect(cards[index].text).toContain(part);
 				}
-				expect(cards[1].text).toContain('No se usa 600 fuera de encabezados de tabla.');
+				expect(cards[1].text).toContain('El énfasis va siempre en 500.');
 				// One specimen per voice on the whole page
 				expect(await page.raw.locator('main .aa').count()).toBe(3);
 				expect(await page.raw.locator('main [data-example="families"]').count()).toBe(0);
@@ -117,16 +117,42 @@ describe('the styles of Type scale (TELAR-279)', () => {
 					expect(cards[index].use.length, one.name).toBeGreaterThan(5);
 				}
 				const use = (name: string) => cards.find((card) => card.name === name)!.use;
-				expect(use('figure')).toBe('Cifra destacada: precio, total, contador. 500 con tabular-nums; destaca por peso, no por tamaño.');
+				expect(use('figure')).toBe('Cifra destacada: precio, total, contador. Con tabular-nums.');
 				expect(use('body')).toBe('Cuerpo de lectura.');
 				const text = await textOf(page);
 				for (const style of styles.filter((one) => one.mobile)) expect(text).toContain(`(${style.mobile})`);
+				expect(styles.filter((one) => one.desktop).map((one) => one.name)).toEqual(['screen-title']);
+				expect(text).toContain('28/36 (32/40 en computadora)');
 				expect(await page.raw.locator('main table').count()).toBe(0);
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
+
+	it('says the nine styles of the interface, when each one goes, and that a page to read has its own scale', async () => {
+		const page = await read('type-scale');
+		try {
+			const section = page.raw.locator('main section', { has: page.raw.locator('h2', { hasText: 'Interface scale' }) });
+			expect(await section.locator('> p').first().textContent()).toBe('Nueve estilos para todo texto de un componente. La serif va solo en el título de la vista.');
+			expect(await section.locator('article[data-style]').evaluateAll((all) => all.map((one) => [(one as HTMLElement).dataset.style, one.querySelector('[data-use]')!.textContent]))).toEqual([
+				['screen-title', 'Título de pantalla.'],
+				['section-title', 'Título de lo que se abre: hoja, diálogo, panel lateral. También el de una pantalla vacía.'],
+				['group-title', 'Título de sección y de grupo de opciones.'],
+				['item-title', 'Título de tarjeta y de lo que se despliega.'],
+				['group-name', 'Nombre de un grupo de un menú o de una lista. En gris.'],
+				['text', 'Texto, campos y botones.'],
+				['text-small', 'Etiqueta de un campo, texto bajo un título, avisos y pastillas.'],
+				['caption', 'Ayuda, error, segunda línea de una fila, estados y barra de pestañas.'],
+				['figure', 'Cifra destacada: precio, total, contador. Con tabular-nums.']
+			]);
+			const rules = await page.raw.$$eval('main .rules > li', (nodes) => nodes.map((node) => node.textContent!.replace(/\s+/g, ' ').trim()));
+			expect(rules[1]).toContain('una prueba falla y dice cuál');
+			expect(rules[2]).toContain('sus títulos van todos en serif');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 
 	it('tells each fact once: what Accessibility and Typography tell is linked, and the reading measure stays in its rule', async () => {
 		const page = await read('type-scale');

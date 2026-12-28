@@ -12,7 +12,7 @@
 	type Voice = 'Voz' | 'Interfaz' | 'Code';
 	const uses: Record<string, { role: string; voice: Voice; use: string }> = {
 		'--font-title': { role: 'Voice', voice: 'Voz', use: 'El título de la pantalla, la hoja, el diálogo o la pantalla vacía, y el nombre de la marca. 400 e itálica 400.' },
-		'--font-text': { role: 'Interface', voice: 'Interfaz', use: 'Títulos de adentro, párrafos, interfaz, botones, campos, tablas. 400; 500 para énfasis y cifras. No se usa 600 fuera de encabezados de tabla.' },
+		'--font-text': { role: 'Interface', voice: 'Interfaz', use: 'Títulos de adentro, párrafos, interfaz, botones, campos, tablas. 400; 500 para títulos y cifras. El énfasis va siempre en 500.' },
 		'--font-mono': { role: 'Code', voice: 'Code', use: 'Código, comandos y lo que se copia letra por letra.' }
 	};
 	const chosen: [string, Voice, string][] = [
