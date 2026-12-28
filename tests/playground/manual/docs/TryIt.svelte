@@ -4,6 +4,7 @@
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import Select from '../../../../components/Select/Select.svelte';
 	import Switch from '../../../../components/Switch/Switch.svelte';
+	import { useTheme } from '../../theme.svelte';
 	import { fresh, propsOf, settled } from '../attempt';
 	import { codeOf } from '../attempt-code';
 	import type { LoadedAttempt } from '../documents';
@@ -23,6 +24,14 @@
 	const props = $derived(propsOf(attempt, chosen));
 	const form = $derived(`${turn} ${attempt.shape ? now.pick[attempt.shape] : ''}`);
 
+	// Its own mode lasts until the page changes the one of everything
+	const page = useTheme();
+	let mode = $state<'light' | 'dark'>();
+	$effect(() => {
+		void page.mode;
+		mode = undefined;
+	});
+
 	const narrow = new MediaQuery('max-width: 719px');
 	let open = $state(untrack(() => !narrow.current));
 	let source = $state<string>();
@@ -37,13 +46,14 @@
 
 	function reset() {
 		chosen = fresh(attempt);
+		mode = undefined;
 		turn++;
 	}
 </script>
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
 	<div class="top">
-		<Inset>{#key form}<Drawn {...props} />{/key}</Inset>
+		<Inset theme={mode}>{#key form}<Drawn {...props} />{/key}</Inset>
 		<div class="panel" role="group" aria-label="Opciones de {piece}">
 			{#each attempt.picks as { name, prop, options, off, only }, at (name)}
 				{@const why = off?.(chosen)}
@@ -59,7 +69,7 @@
 			{/each}
 		</div>
 	</div>
-	<ExampleBar bind:open {text} onnear={load} onreset={reset}>
+	<ExampleBar bind:open {text} onnear={load} onmode={() => (mode = (mode ?? page.mode) === 'dark' ? 'light' : 'dark')} onreset={reset}>
 		{#if example}
 			<CodeBlock svelte={example.svelte} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
 		{/if}

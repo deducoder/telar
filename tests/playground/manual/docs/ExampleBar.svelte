@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { icons } from '../../icons';
 	import { copyText } from '../../../../components/shared/clipboard';
 
 	interface Props {
@@ -8,13 +9,15 @@
 		text: () => string | Promise<string>;
 		/** The pointer or the focus comes to Copiar: its text can be asked for before it is pressed. */
 		onnear?: () => void;
+		/** Changes the mode of the example alone. */
+		onmode?: () => void;
 		onreset: () => void;
 		/** The open code. */
 		children: Snippet;
 	}
 
-	/** The bar under an example, with its code under it: Ver código, Copiar and Reiniciar. */
-	let { open = $bindable(false), text, onnear, onreset, children }: Props = $props();
+	/** The bar under an example, with its code under it: Ver código, Copiar, the mode where the example has one, and Reiniciar. */
+	let { open = $bindable(false), text, onnear, onmode, onreset, children }: Props = $props();
 
 	const uid = $props.id();
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
@@ -48,6 +51,11 @@
 	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={onnear} onfocus={onnear}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
 	</button>
+	{#if onmode}
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Cambiar el modo del ejemplo" onclick={onmode}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icons.contrast} /></svg>
+		</button>
+	{/if}
 	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={onreset}>
 		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
 	</button>

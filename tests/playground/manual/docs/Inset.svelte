@@ -2,16 +2,20 @@
 	import type { Snippet } from 'svelte';
 	import { stayInPlace } from '../place';
 
-	/** Where an example is drawn, inside its box and apart from the frame of it: a box of its own in the color of the page. */
-	let { children }: { children: Snippet } = $props();
+	/** Where an example is drawn, inside its box and apart from the frame of it: a box of its own in the color of the page, or of the mode it is given, which never paints the frame. */
+	let { theme, children }: { theme?: 'light' | 'dark'; children: Snippet } = $props();
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
-<div class="inset" data-stage onclick={stayInPlace}>
+<div class="inset telar" data-stage data-theme={theme} onclick={stayInPlace}>
 	<div>{@render children()}</div>
 </div>
 
 <style>
+	/* It carries `telar` for its mode, which in the manual is as tall as the window */
+	.inset.telar {
+		min-height: 0;
+	}
 	.inset {
 		display: grid;
 		align-items: center;

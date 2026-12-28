@@ -21,6 +21,8 @@ describe('the example of a component that a person tries', () => {
 			// Its code starts open on a computer and closed on a phone
 			expect(await box(page).locator('[data-code]').isVisible()).toBe(width >= 720);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+			// Its box is as tall as the piece asks for, not as the window
+			if (!beside) expect(stage.height).toBeLessThan(260);
 			// A name of a control and its value are read whole
 			expect(await panel(page).locator('.t-line').evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth + 1).length)).toBe(0);
 		} finally {
@@ -107,6 +109,35 @@ describe('the example of a component that a person tries', () => {
 			await pick('Forma').selectOption({ label: 'Campo' });
 			await expect.poll(() => help.isChecked()).toBe(true);
 			expect(await code(page)).toContain('help=');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('changes the mode of its piece alone, not the one of its frame, until the page changes its own', async () => {
+		const page = await openManual('components/select', { width: 1440, height: 900, theme: 'light' });
+		try {
+			const color = (selector: string) => page.raw.locator(selector).first().evaluate((one) => getComputedStyle(one).backgroundColor);
+			const stage = () => color('[data-try] [data-stage]');
+			const others = async () => [await color('main'), await page.raw.locator('[data-try]').evaluate((one) => getComputedStyle(one).borderTopColor), await color('[data-try] .t-switch'), await color('[data-try] .t-codeblock')];
+			const [light, frame] = [await stage(), await others()];
+			const mode = box(page).getByRole('button', { name: 'Cambiar el modo del ejemplo' });
+			await mode.click();
+			await expect.poll(stage).not.toBe(light);
+			const dark = await stage();
+			expect(await others()).toEqual(frame);
+			expect(await page.raw.locator('html').evaluate((one) => one.style.colorScheme)).toBe('light');
+			await mode.click();
+			await expect.poll(stage).toBe(light);
+			// Reiniciar takes it back too, and so does the button of the page
+			await mode.click();
+			await box(page).getByRole('button', { name: 'Reiniciar ejemplo' }).click();
+			await expect.poll(stage).toBe(light);
+			await mode.click();
+			await page.raw.locator('header').getByRole('button', { name: 'Usar tema oscuro' }).click();
+			await expect.poll(async () => (await color('.telar')) === dark && (await stage()) === dark).toBe(true);
+			await mode.click();
+			await expect.poll(stage).toBe(light);
 		} finally {
 			await page.close();
 		}
