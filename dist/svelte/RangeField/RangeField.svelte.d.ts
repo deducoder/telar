@@ -1,14 +1,13 @@
 type Numeric = 'quantity' | 'number' | 'money' | 'percent';
+type RangeType = Numeric | 'date' | 'time';
 import '../shared/hold.js';
-import type { Snippet } from 'svelte';
-import type { HTMLInputAttributes } from 'svelte/elements';
-declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'>(): {
+declare function $$render<T extends RangeType>(): {
     props: {
         /** The datum both boxes ask for: it brings its icon or its sign, its format and what it opens. */
-        type?: T;
+        type: T;
         /** The two ends: a number in `quantity`, `number`, `money` and `percent`, where emptied it is `null`; a text in the others, where emptied it is `''`. */
-        start?: (T extends Numeric ? number | (T extends "number" ? string : never) : string) | null;
-        end?: (T extends Numeric ? number | (T extends "number" ? string : never) : string) | null;
+        start?: (T extends Numeric ? number : string) | null;
+        end?: (T extends Numeric ? number : string) | null;
         /** The name of the period, over its two boxes. */
         label?: string;
         /** The id of the name, when the product draws it, as in a line with an action. */
@@ -67,15 +66,13 @@ declare function $$render<T extends Numeric | (HTMLInputAttributes['type'] & str
         nextLabel?: (step: "month" | "year" | "years") => string;
         /** What the browser hears of a day a box cannot take, when `invalidText` does not say it. */
         refusedText?: string;
-        /** Deprecated: each type brings its own. */
-        icon?: Snippet;
     };
     exports: {};
     bindings: "start" | "end";
     slots: {};
     events: {};
 };
-declare class __sveltets_Render<T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'> {
+declare class __sveltets_Render<T extends RangeType> {
     props(): ReturnType<typeof $$render<T>>['props'];
     events(): ReturnType<typeof $$render<T>>['events'];
     slots(): ReturnType<typeof $$render<T>>['slots'];
@@ -83,12 +80,12 @@ declare class __sveltets_Render<T extends Numeric | (HTMLInputAttributes['type']
     exports(): {};
 }
 interface $$IsomorphicComponent {
-    new <T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'>(options: import('svelte').ComponentConstructorOptions<ReturnType<__sveltets_Render<T>['props']>>): import('svelte').SvelteComponent<ReturnType<__sveltets_Render<T>['props']>, ReturnType<__sveltets_Render<T>['events']>, ReturnType<__sveltets_Render<T>['slots']>> & {
+    new <T extends RangeType>(options: import('svelte').ComponentConstructorOptions<ReturnType<__sveltets_Render<T>['props']>>): import('svelte').SvelteComponent<ReturnType<__sveltets_Render<T>['props']>, ReturnType<__sveltets_Render<T>['events']>, ReturnType<__sveltets_Render<T>['slots']>> & {
         $$bindings?: ReturnType<__sveltets_Render<T>['bindings']>;
     } & ReturnType<__sveltets_Render<T>['exports']>;
-    <T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'>(internal: unknown, props: ReturnType<__sveltets_Render<T>['props']> & {}): ReturnType<__sveltets_Render<T>['exports']>;
+    <T extends RangeType>(internal: unknown, props: ReturnType<__sveltets_Render<T>['props']> & {}): ReturnType<__sveltets_Render<T>['exports']>;
     z_$$bindings?: ReturnType<__sveltets_Render<any>['bindings']>;
 }
 declare const RangeField: $$IsomorphicComponent;
-type RangeField<T extends Numeric | (HTMLInputAttributes['type'] & string) = 'text'> = InstanceType<typeof RangeField<T>>;
+type RangeField<T extends RangeType> = InstanceType<typeof RangeField<T>>;
 export default RangeField;

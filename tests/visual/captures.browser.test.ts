@@ -25,7 +25,7 @@ const paintRed =
 		);
 
 /** The layers of SidePanel, only in the pages its windows load: the page of the gallery draws none of them. */
-const repaintInside = paintRed('.t-sidepanel, .t-sheet, .t-dialog', 'fixture=SidePanelPiece');
+const repaintInside = paintRed('.t-sidepanel, .t-dialog', 'fixture=SidePanelPiece');
 
 inChromium('a capture of a piece whose states are windows of their own', () => {
 	const capture = captures.find((one) => one.name === 'SidePanel.light.390.png')!;
@@ -47,7 +47,6 @@ const repaintSheet = paintRed('.t-sheet');
 inChromium('the states a gallery opens with a tap', () => {
 	/** Each state a gallery names in `opens`: what a person only sees after a tap. */
 	const opened = [
-		['ActionSheet', 'with-actions'],
 		['Choice', 'many-options-open'],
 		['CodeBlock', 'copied'],
 		['CommandPalette', 'open'],
@@ -55,7 +54,6 @@ inChromium('the states a gallery opens with a tap', () => {
 		['CopyButton', 'icon-only-copied'],
 		['CopyButton', 'not-copied'],
 		['Dialog', 'confirmation'],
-		['Dialog', 'destructive'],
 		['Dialog', 'stacked'],
 		['Dialog', 'one-answer'],
 		['Dialog', 'long-message'],
@@ -67,12 +65,8 @@ inChromium('the states a gallery opens with a tap', () => {
 		['Menu', 'disabled-option-with-reason'],
 		['Menu', 'with-danger-and-separator'],
 		['OnThisPage', 'row'],
-		['Scanner', 'no-camera-access'],
 		['Sheet', 'half-sheet'],
 		['Sheet', 'full-screen'],
-		['Sheet', 'with-subtitle'],
-		['Sheet', 'with-check'],
-		['Sheet', 'saving'],
 		['Sheet', 'section'],
 		['Sheet', 'switches-only'],
 		['Sheet', 'delete-at-the-end'],
@@ -89,9 +83,9 @@ inChromium('the states a gallery opens with a tap', () => {
 		expect(captures.filter((capture) => capture.opens)).toHaveLength(opened.length * 4);
 	});
 
-	it('are captured as each width draws them: the actions are a sheet on a phone and a menu on a desktop', async () => {
+	it('are captured as each width draws them: the long list of Choice is a sheet on a phone and a dialog on a desktop', async () => {
 		for (const width of [390, 1280])
-			await expect(takeCapture(captures.find((one) => one.name === `ActionSheet.with-actions.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
+			await expect(takeCapture(captures.find((one) => one.name === `Choice.many-options-open.light.${width}.png`)!)).resolves.toBeInstanceOf(Buffer);
 	}, 120000);
 
 	it('are captured as they opened, however long the photo takes: what a timer would take away stays', async () => {
@@ -116,11 +110,11 @@ inChromium('the states a gallery opens with a tap', () => {
 });
 
 describe('the windows of SidePanel', () => {
-	it('write the content of a sheet in the family and the color of the text, as a product does', async () => {
+	it('write the content of the panel in the family of Telar and the color of the text, in a page with a letter of its own', async () => {
 		for (const theme of ['light', 'dark'] as const) {
-			const page = await openFixture('SidePanelPiece', { theme, width: 390, height: 640 });
+			const page = await openFixture('SidePanelPiece', { theme, width: 1024, height: 520 });
 			try {
-				const content = await page.style('.t-sheet p', ['fontFamily', 'color']);
+				const content = await page.style('.t-sidepanel p', ['fontFamily', 'color']);
 				expect(content.fontFamily, theme).toContain('IBM Plex Sans');
 				expect(content.color, theme).toBe((await page.style('.telar', ['color'])).color);
 			} finally {

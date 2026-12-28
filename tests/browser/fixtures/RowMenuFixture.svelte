@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ActionSheet from '../../../components/ActionSheet/ActionSheet.svelte';
+	import Menu from '../../../components/Menu/Menu.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	const w = window as unknown as { __opened: string[]; __chosen: string[] };
@@ -13,9 +13,9 @@
 	{#each names as name (name)}
 		<div class="t-row t-row--open">
 			<button type="button" class="t-row-open" onclick={() => w.__opened.push(name)}>{name}<small>Detalle breve</small></button>
-			<ActionSheet {actions} title={name} closeLabel="Cerrar" label="Opciones de {name}" triggerClass="t-iconbtn t-iconbtn--plain" onselect={(value) => w.__chosen.push(`${name}: ${value}`)}>
+			<Menu items={actions} label="Opciones de {name}" triggerClass="t-iconbtn t-iconbtn--plain" onselect={(value) => w.__chosen.push(`${name}: ${value}`)}>
 				{#snippet trigger()}⋮{/snippet}
-			</ActionSheet>
+			</Menu>
 		</div>
 	{/each}
 </div>

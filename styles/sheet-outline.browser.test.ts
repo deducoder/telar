@@ -4,26 +4,16 @@ import { closeHarness, openFixture } from '../tests/browser/harness';
 afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 } as const;
-const desktop = { width: 1100, height: 760 } as const;
+const wide = { width: 1100, height: 760 } as const;
 const shadow = (selector: string, pseudo = '') =>
 	`(() => getComputedStyle(document.querySelector('${selector}')${pseudo ? `, '${pseudo}'` : ''}).boxShadow)()`;
 
 describe('outline of a level 3 surface in dark', () => {
-	it.each(['SheetFixture', 'ActionSheetFixture'])('%s on a phone has no outline, nor under its edge', async (fixture) => {
-		const page = await openFixture(fixture, { ...phone, theme: 'dark' });
+	it.each([['a phone', phone], ['a wide window', wide]])('the sheet has no outline, nor under its edge, on %s', async (_, size) => {
+		const page = await openFixture('SheetFixture', { ...size, theme: 'dark' });
 		try {
-			const panel = fixture === 'SheetFixture' ? '.t-sheet' : '.t-actsheet';
-			expect(await page.raw.evaluate(shadow(panel))).toBe('none');
-			expect(await page.raw.evaluate(shadow(panel, '::after'))).toBe('none');
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('the sheet on desktop keeps its outline', async () => {
-		const page = await openFixture('SheetFixture', { ...desktop, theme: 'dark' });
-		try {
-			expect(await page.raw.evaluate(shadow('.t-sheet'))).not.toBe('none');
+			expect(await page.raw.evaluate(shadow('.t-sheet'))).toBe('none');
+			expect(await page.raw.evaluate(shadow('.t-sheet', '::after'))).toBe('none');
 		} finally {
 			await page.close();
 		}

@@ -50,10 +50,10 @@ const leaving = (page: FixturePage, button: string, selector: string) =>
 
 describe('the calendar of a DatePicker in a short sheet', () => {
 	it.each([
-		['0', 1280, 800],
 		['1', 1280, 800],
+		['2', 1280, 800],
 		['3', 1440, 900],
-		['0', 1024, 768]
+		['2', 1024, 768]
 	])('is over it, whole and 8 over its field, and moves nothing of the sheet, with %s lines before it at %i by %i', async (lines, width, height) => {
 		const page = await openFixture('SheetDateFixture', { width, height, props: { lines } });
 		try {
@@ -132,10 +132,10 @@ describe('the sheet under the calendar of a DatePicker', () => {
 			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
 			expect(await page.raw.textContent('#closed')).toBe('false');
 			await open(page);
-			await page.raw.mouse.click(20, 700);
+			await page.raw.mouse.click(20, 60);
 			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
 			expect(await page.raw.textContent('#closed')).toBe('false');
-			await page.raw.mouse.click(20, 700);
+			await page.raw.mouse.click(20, 60);
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			expect([await page.raw.textContent('#closed'), await page.raw.locator('.t-cal').count()]).toEqual(['true', 0]);
 		} finally {
@@ -144,7 +144,7 @@ describe('the sheet under the calendar of a DatePicker', () => {
 	});
 
 	it('has the calendar over a section of it too, and Escape closes the calendar and not the section', async () => {
-		const page = await sheet();
+		const page = await sheet(1280, 900);
 		try {
 			await page.raw.click('#open-section');
 			await page.raw.waitForSelector('button#inside');
@@ -156,7 +156,7 @@ describe('the sheet under the calendar of a DatePicker', () => {
 			const after = await place();
 			expect(after.still).toEqual(before.still);
 			expect([after.fieldSeen, after.whole]).toEqual([true, true]);
-			expect(after.still.field.top - after.calendar!.bottom).toBeCloseTo(8, 1);
+			expect(after.calendar!.top - after.still.field.bottom).toBeCloseTo(8, 1);
 			await page.raw.keyboard.press('Escape');
 			expect(await expanded(page, 'inside')).toBe('false');
 			expect(await page.raw.textContent('.t-sheet-head h4')).toBe('Section');
@@ -202,9 +202,9 @@ describe('the sheet under the calendar of a DatePicker', () => {
 
 describe('the calendar of a DatePicker in another box', () => {
 	it.each([
-		['panel', '.t-sidepanel', '.t-sidepanel'],
-		['view', '.t-dialog', '.t-sidepanel-body'],
-		['dialog', '.t-dialog', '.t-dialog']
+		['panel', '.t-sidepanel', '.t-sidepanel-body'],
+		['wide', '.t-dialog', '.t-dialog-body'],
+		['dialog', '.t-dialog', '.t-dialog-body']
 	])('is over the %s, whole and next to its field, and moves nothing of it', async (box, selector, scrolls) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height: 900, props: { box } });
 		try {
@@ -224,9 +224,9 @@ describe('the calendar of a DatePicker in another box', () => {
 
 	// 378 of the calendar and 16 around it fit neither under the field nor over it
 	it.each([
-		['panel', '.t-sidepanel', '.t-sidepanel', 650, '4'],
-		['view', '.t-dialog', '.t-sidepanel-body', 650, '0'],
-		['dialog', '.t-dialog', '.t-dialog', 800, '0']
+		['panel', '.t-sidepanel', '.t-sidepanel-body', 650, '5'],
+		['wide', '.t-dialog', '.t-dialog-body', 650, '0'],
+		['dialog', '.t-dialog', '.t-dialog-body', 800, '0']
 	])('moves nothing of the %s either where it does not fit beside its field, and is whole', async (box, selector, scrolls, height, lines) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height, props: { box, lines } });
 		try {
@@ -246,7 +246,7 @@ describe('the calendar of a DatePicker in another box', () => {
 
 	it.each([
 		['panel', '.t-sidepanel'],
-		['view', '.t-dialog'],
+		['wide', '.t-dialog'],
 		['dialog', '.t-dialog']
 	])('leaves with the %s that the product closes', async (box, selector) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height: 900, props: { box } });
@@ -293,7 +293,7 @@ describe('the calendar of a DatePicker in another box', () => {
 	});
 
 	it('has the room of the whole window in a dialog: a bar of the page under its veil takes nothing', async () => {
-		const page = await openFixture('DateBoxFixture', { width: 1280, height: 1000, props: { box: 'dialog', bar: 'yes' } });
+		const page = await openFixture('DateBoxFixture', { width: 1280, height: 980, props: { box: 'dialog', bar: 'yes' } });
 		try {
 			await page.raw.waitForSelector('button#day');
 			await still(page.raw, '.t-dialog');

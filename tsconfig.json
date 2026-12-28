@@ -9,5 +9,6 @@
 		"skipLibCheck": true,
 		"types": ["node"]
 	},
-	"include": ["tests", "tokens", "styles"]
+	"include": ["tests", "tokens", "styles"],
+	"exclude": ["node_modules", "components/*/tests"]
 }

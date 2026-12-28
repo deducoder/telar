@@ -17,8 +17,6 @@ interface Props extends Omit<HTMLTextareaAttributes, 'value' | 'class'> {
     success?: string;
     /** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
     submitted?: boolean;
-    /** What is wrong, at once: the error border, and the message under it as its description. Deprecated: `error` says it after leaving the field. */
-    invalid?: string;
 }
 declare const TextArea: import("svelte").Component<Props, {}, "value">;
 type TextArea = ReturnType<typeof TextArea>;

@@ -50,9 +50,10 @@ describe('the README of each component', () => {
 
 	it('says what leaves, what to use and the version that removes it, as its component and the changelog do', () => {
 		const props = new Map(names.map((name) => [name, declaredProps(read(name, `${name}.svelte`)).map((one) => one.name)]));
-		// The changelog also lists what a call does not name one by one; what is already gone is not asked for
+		// The changelog also lists what a call does not name one by one; what is already gone is not asked for, nor a value that is gone of a prop that stays
+		const gone = JSON.parse(readFileSync(join(root, 'check', 'removed.json'), 'utf8')) as Record<string, { removedIn?: string }>;
 		const listedToo = deprecationItems(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'))
-			.filter(({ name }) => !name.includes('.internal') && props.get(name.split('.')[0])?.includes(name.split('.')[1]))
+			.filter(({ name }) => !name.includes('.internal') && !gone[name]?.removedIn && props.get(name.split('.')[0])?.includes(name.split('.')[1]))
 			.map(({ name, text }) => ({ name, removedIn: text.match(/se quita en v([\d.]+\d)/)![1] }));
 		expect(names.flatMap((name) => untoldLeaving(name, readme(name), [...deprecatedNames(worktree(root)), ...listedToo])), `Follow ${TEMPLATE}`).toEqual([]);
 	});
@@ -117,18 +118,13 @@ describe('what the README of each component says', () => {
 			CopyButton: ['copiedLabel', 'errorLabel'],
 			DatePicker: ['refusedText', 'placeholder', 'clearLabel', 'yearsLabel', 'prevLabel', 'nextLabel'],
 			Field: ['clearLabel', 'showLabel', 'hideLabel'],
-			OverviewCard: ['settingsLabel'],
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
-			Scanner: ['label'],
 			Sheet: ['backLabel'],
 			Stepper: ['removeLabel'],
 			Steps: ['statusLabels', 'countLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']
 		});
-		// The ones that leave have no row with their text: `Deprecated` says it
-		for (const text of ['¿Descartar los cambios?', 'Los cambios que no guardaste se perderán.', 'Descartar', 'Seguir editando']) expect(said('Sheet')).toContain(text);
 		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');
-		expect(row('SheetDelete', 'confirm')).toContain('`cancelLabel` es "Cancelar" por omisión');
 		expect(row('TimePicker', 'invalidText')).toContain('Sin él lo dice Telar');
 	});
 
@@ -181,28 +177,6 @@ describe('what the README of each component says', () => {
 		expect(said('Disclosure')).toMatch(/prefers-reduced-motion[^.]*120 ms/);
 	});
 
-	it('CardRow: its class, its cards and its label', () => {
-		expect(said('CardRow')).toContain('`t-cardrow`');
-		expect(said('CardRow')).toContain('t-card--feature');
-		expect(said('CardRow')).toContain('`label`');
-	});
-
-	it('CardRow: it is for 2 to 6 items and the component does not enforce it', () => {
-		expect(said('CardRow')).toContain('Es para 2 a 6 elementos');
-		expect(said('CardRow')).toContain('el componente no los cuenta ni los limita');
-	});
-
-	it('CardRow: it stops at each card, 16 from the edge, and it never advances by itself', () => {
-		expect(said('CardRow')).toContain('se detiene en cada tarjeta, alineada al inicio, a 16 del borde');
-		expect(said('CardRow')).toContain('Ninguna fila avanza sola');
-	});
-
-	it('CardRow: it runs to the edge of the screen, the next card peeks and there is no scrollbar', () => {
-		expect(said('CardRow')).toContain('Llega hasta el borde de la pantalla');
-		expect(said('CardRow')).toContain('la tarjeta siguiente se asoma');
-		expect(said('CardRow')).toContain('no se ve la barra de desplazamiento');
-	});
-
 	it('TimeLeft: which texts are functions, what each one receives and which one is optional', () => {
 		expect(row('TimeLeft', 'label')).toContain('una función que recibe los minutos y arma el texto junto al reloj, por ejemplo "12 min"');
 		expect(row('TimeLeft', 'announce')).toContain('otra función de los minutos que arma la frase que oyen los lectores de pantalla (por omisión, `label`)');
@@ -252,18 +226,6 @@ describe('what the README of each component says', () => {
 		expect(said('Layer')).toMatch(/primera tecla/i);
 	});
 
-	it('Sheet: doneLabel is the text of the check, with no fixed action and the migration from action and headerEnd', () => {
-		expect(said('Sheet')).toContain('`doneLabel`');
-		expect(said('Sheet')).toContain('t-iconbtn--primary');
-		expect(said('Sheet')).toContain('ninguna fija abajo');
-		expect(said('Sheet')).toContain('`action` y `headerEnd` ya no existen');
-	});
-
-	it('Sheet: the head has at most one button on the right, never a menu, and the section has its check', () => {
-		expect(said('Sheet')).toContain('a lo más un botón a la derecha, nunca un menú');
-		expect(said('Sheet')).toContain('Su check lo nombra el producto con `doneLabel`');
-	});
-
 	it('Sheet: the row opens the item, its menu has the rest, Eliminar is confirmed and Agregar goes at the end of the list', () => {
 		expect(said('Sheet')).toContain('`t-row t-row--open`');
 		expect(said('Sheet')).toContain('`Menu`');
@@ -273,9 +235,9 @@ describe('what the README of each component says', () => {
 		expect(said('Sheet')).toContain('`ItemRows`');
 	});
 
-	it('Sheet: one of switches has no check, and a mixed one saves only its fields with it', () => {
-		expect(said('Sheet')).toContain('Una hoja hecha solo de switches no lleva `doneLabel`: no hay check');
-		expect(said('Sheet')).toContain('el check de `doneLabel` guarda solo los campos');
+	it('Sheet: one of switches has no button to save, and a mixed one saves only its fields with it', () => {
+		expect(said('Sheet')).toContain('Una hoja hecha solo de switches no lleva botón de guardar: cada switch aplica al tocarlo');
+		expect(said('Sheet')).toContain('el botón guarda solo los campos');
 		expect(everywhere).not.toMatch(/no lleva `action`|`action` guarda/);
 	});
 
@@ -283,40 +245,8 @@ describe('what the README of each component says', () => {
 		expect(said('Sheet')).toContain('lo que se trae a la vista dentro de ella queda sobre el borde de la pantalla');
 	});
 
-	it('SidePanel: the actions go at the end of the content, in two columns or full width, scrolling with it and never fixed', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('`actions` cierra el contenido de la hoja');
-		expect(panel).toContain('las acciones son el par de decisiones (`t-decide`): dos van en dos columnas iguales, la secundaria a la izquierda y la principal a la derecha, y si alguna etiqueta no cabe en media fila se apilan a todo el ancho con la principal arriba');
-		expect(panel).toContain('una sola va a todo el ancho');
-		expect(panel).toContain('nunca fijo abajo');
-	});
-
-	it('SidePanel: the head has close, title and time, at most the view mode at the right, no check and no menu, and the options live in the card', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('cerrar a la izquierda, el título y la hora al centro');
-		expect(panel).toContain('en tableta (600 o más) el modo de vista (`open_in_full`');
-		expect(panel).toContain('en el teléfono nada; no lleva check ni menú');
-		expect(panel).toContain('solo el panel de escritorio conserva su botón de opciones');
-		expect(everywhere).not.toContain('La hoja de `SidePanel` en el teléfono conserva su cabecera');
-	});
-
-	it('SidePanel: while a decision is busy the detail does not close and the product keeps the other decision still', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('Con `busy` (una decisión está corriendo) el detalle no se cierra');
-		expect(panel).toContain('ni ella, ni Escape, ni el velo, ni deslizar hacia abajo cierran');
-		expect(panel).toContain('deja sin responder la otra decisión');
-	});
-
-	it('SidePanel: it names the DetailSheet scenario and leaves leaving the column and the toast to the product', () => {
-		expect(said('SidePanel')).toContain('El escenario `DetailSheet` muestra la composición completa de una lista');
-		expect(said('SidePanel')).toContain('es del producto, no de `SidePanel`');
-	});
-
-	it('SidePanel: onoptions is not called below 1024, declared as a breaking change with how to migrate', () => {
-		const panel = said('SidePanel');
-		expect(panel).toContain('**Cambio incompatible:** `onoptions` ya no se llama por debajo de 1024');
-		expect(panel).toContain('las opciones de un elemento se abren desde el menú de su tarjeta o fila');
-		expect(panel).toContain('en la hoja de teléfono y tableta no hay botón de opciones');
+	it('SidePanel: it names the DetailSheet scenario, which shows the detail in the piece of each size', () => {
+		expect(said('SidePanel')).toContain('El escenario `DetailSheet` muestra la composición completa de una lista, con el detalle en la pieza de cada tamaño');
 	});
 
 	it('SideNav: its width is measured just before the change and not at mount, for a screen Safari mounts before its styles apply', () => {
@@ -325,8 +255,8 @@ describe('what the README of each component says', () => {
 
 	it('OnThisPage: how the bar with progress is chosen, the texts of the product it takes and what it shows and does', () => {
 		const text = said('OnThisPage');
-		for (const one of ['`progress`', '`where`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(text, one).toContain(one);
-		for (const prop of ['progress', 'where', 'title', 'position', 'address']) expect(explains(readme('OnThisPage'), prop), prop).toBe(true);
+		for (const one of ['`progress`', '`breadcrumbs`', '`title`', '`position`', '`t-tocbar`', '`address={false}`']) expect(text, one).toContain(one);
+		for (const prop of ['progress', 'breadcrumbs', 'title', 'position', 'address']) expect(explains(readme('OnThisPage'), prop), prop).toBe(true);
 		expect(text).not.toContain('`rail`');
 		expect(text).toContain('la sección en pantalla, su posición entre el total (las subsecciones también cuentan) y un segmento de avance por sección');
 		expect(text).toContain('La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila');

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import Autocomplete from '../../../components/Autocomplete/Autocomplete.svelte';
 
@@ -16,9 +16,9 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh;display:flex;justify-content:flex-end">
 	{#if box === 'dialog'}
-		<Dialog bind:open title="Title" message={field} confirmLabel="Confirm" cancelLabel="Cancel" />
+		<Question bind:open title="Title" message={field} yes="Confirm" no="Cancel" />
 	{:else if box === 'panel'}
-		<SidePanel title="Title" label="Detail" optionsLabel="Options" viewLabel="View" closeLabel="Close">{@render field()}</SidePanel>
+		<SidePanel label="Detail">{#snippet header()}<h2>Title</h2>{/snippet}{@render field()}</SidePanel>
 	{:else}
 		<Sheet bind:open size="half" title="Title" closeLabel="Close" onclose={() => (closed = true)}>
 			{@render field()}

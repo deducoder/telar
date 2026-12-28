@@ -11,19 +11,21 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import { tick } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Breadcrumbs, { shownLevels, type Breadcrumb } from '../Breadcrumbs/Breadcrumbs.svelte';
+	import Dialog from '../Dialog/Dialog.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import { layerIsOpen } from '../Layer/Layer.svelte';
-	import { deprecated, warnOnce } from '../shared/deprecated';
+	import { warnOnce } from '../shared/deprecated';
 	import { TOLERANCE, visibleIndex } from './on-this-page';
 
 	interface Props {
 		sections: PageSection[];
-		/** "En esta página": the heading of the rail, the name of the nav, the line of the row and the title of the sheet. */
+		/** "En esta página": the heading of the rail, the name of the nav, the line of the row and the title of the sheet or the dialog. */
 		label: string;
-		/** The name of the close button of the sheet. */
+		/** The name of the close button of the sheet or the dialog. */
 		closeLabel: string;
-		/** A phone: a row that says where you are and opens the list in a sheet, instead of the rail. */
+		/** A phone: a row that says where you are and opens the list, in a sheet or, from 600, in a dialog, instead of the rail. */
 		compact?: boolean;
 		/** A bar that says the section on screen, which one it is of all of them and how far the person is. It opens nothing: beside it, the rail or the row are where a section is chosen. */
 		progress?: boolean;
@@ -33,8 +35,6 @@
 		breadcrumbs?: Breadcrumb[];
 		/** The name of that route for a screen reader: "Dónde estás". It goes with `breadcrumbs`. */
 		breadcrumbsLabel?: string;
-		/** Deprecated: use `breadcrumbs`. The crumbs of the page as one text ("Foundations / Radius"). */
-		where?: string;
 		/** The `id` of the title of the page, whose leaving brings the crumbs. */
 		title?: string;
 		/** The position among the sections, sub-sections counted ("5 de 10"). The bar needs it. */
@@ -45,22 +45,24 @@
 		current?: string;
 	}
 
-	let { sections, label, closeLabel, compact = false, progress = false, breadcrumbs, breadcrumbsLabel, where, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
+	let { sections, label, closeLabel, compact = false, progress = false, breadcrumbs, breadcrumbsLabel, title, pills = false, position, address = true, current = $bindable() }: Props = $props();
 
 	$effect.pre(() => {
-		if (where !== undefined) deprecated({ component: 'OnThisPage', name: 'where', replacement: 'breadcrumbs', removedIn: '0.16.0' });
 		if (breadcrumbs?.length && !breadcrumbsLabel) warnOnce('OnThisPage', '`breadcrumbs` needs `breadcrumbsLabel`, the name of the route for a screen reader.');
 	});
 	/** The route as text: what a phone says. */
-	const said = $derived(breadcrumbs?.length ? shownLevels(breadcrumbs).map((one) => one.label).join(' / ') : where);
+	const said = $derived(breadcrumbs?.length ? shownLevels(breadcrumbs).map((one) => one.label).join(' / ') : undefined);
 
 	const LIST = 'M120-200v-80h720v80H120Zm0-240v-80h720v80H120Zm0-240v-80h720v80H120Z';
 	const CHEVRON = 'M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z';
+	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 
 	let open = $state(false);
 	let bar = $state<HTMLElement>();
-	/** The variant opens its sections in a sheet: only the row. The bar only says where the page is. */
+	/** The variant opens its sections over the page: only the row. The bar only says where the page is. */
 	const sheeted = $derived(!pills && !progress && compact);
+	/** Asked only by the variant that opens them: where there is no `matchMedia`, the rest is drawn too. */
+	const tablet = $derived(sheeted ? new MediaQuery('min-width: 600px') : undefined);
 
 	// What was open belongs to the variant and to the list it was opened with: another one starts closed
 	const shape = $derived(`${progress} ${compact} ${sections.length > 1}`);
@@ -184,7 +186,7 @@
 			nearest = Infinity;
 		}
 		if (sheeted) {
-			// The sheet leaves and gives the focus back to the row before the page moves, or that focus would pull the page back
+			// What it opened leaves and gives the focus back to the row before the page moves, or that focus would pull the page back
 			open = false;
 			await tick();
 			await tick();
@@ -291,8 +293,18 @@
 {:else}
 	{@render list(false)}
 {/if}
-{#if sheeted}
-	<Sheet bind:open title={label} {closeLabel} internalHead>
+{#if sheeted && tablet?.current}
+	<Dialog bind:open {label}>
+		{#snippet header()}
+			<div class="t-dialog-title">
+				<h4>{label}</h4>
+				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={closeLabel} onclick={() => (open = false)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
+			</div>
+		{/snippet}
+		{@render list(true)}
+	</Dialog>
+{:else if sheeted}
+	<Sheet bind:open title={label} {closeLabel}>
 		{@render list(true)}
 	</Sheet>
 {/if}

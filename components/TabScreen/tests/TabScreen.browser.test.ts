@@ -32,7 +32,7 @@ describe('TabScreen', () => {
 	for (const [name, props] of [
 		['a long list', { lines: '30' }],
 		['a summary bar over the tabs', { lines: '30', summary: 'yes' }],
-		['a summary bar that carries a tracker', { lines: '30', summary: 'yes', over: 'yes' }],
+		['a summary bar that carries something above it', { lines: '30', summary: 'yes', over: 'yes' }],
 		['a single thing', { short: 'yes' }]
 	] as const) {
 		for (const width of [390, 1024]) {
@@ -48,7 +48,7 @@ describe('TabScreen', () => {
 	for (const [name, props] of [
 		['a long list', { lines: '30' }],
 		['a summary bar', { lines: '30', summary: 'yes' }],
-		['a summary bar that carries a tracker', { lines: '30', summary: 'yes', over: 'yes' }]
+		['a summary bar that carries something above it', { lines: '30', summary: 'yes', over: 'yes' }]
 	] as const) {
 		it(`draws with no tabs the same frame and the same room below as the classes alone, with ${name}`, async () => {
 			const classes = await frame({ ...props, bare: 'yes' }, 390);
@@ -101,8 +101,8 @@ describe('the focus at the foot of a tab screen (TELAR-465)', () => {
 		['the tab bar', { lines: '30', field: 'yes' }, '.t-tabbar-wrap'],
 		['a summary bar over the tabs', { lines: '30', field: 'yes', summary: 'yes' }, '.t-sumbar-wrap'],
 		['the summary bar of a screen with no tabs', { lines: '30', field: 'yes', summary: 'yes', bare: 'yes' }, '.t-sumbar-wrap'],
-		['the tracker that a summary bar over the tabs carries', { lines: '30', field: 'yes', summary: 'yes', over: 'yes' }, '.t-tracker'],
-		['the tracker that the summary bar of a screen with no tabs carries', { lines: '30', field: 'yes', summary: 'yes', over: 'yes', bare: 'yes' }, '.t-tracker']
+		['what a summary bar over the tabs carries above it', { lines: '30', field: 'yes', summary: 'yes', over: 'yes' }, '#above'],
+		['what the summary bar of a screen with no tabs carries above it', { lines: '30', field: 'yes', summary: 'yes', over: 'yes', bare: 'yes' }, '#above']
 	] as const) {
 		for (const component of ['', 'yes']) {
 			it(`brings the field that takes the focus above ${name}, with its error line in view${component ? ' (component)' : ''}`, async () => {
@@ -130,7 +130,7 @@ describe('the focus at the foot of a tab screen (TELAR-465)', () => {
 
 	for (const bare of ['', 'yes']) {
 		for (const component of ['', 'yes']) {
-			it(`brings the last row that takes the focus above the tracker of the summary bar${bare ? ' with no tabs' : ''}${component ? ' (component)' : ''}`, async () => {
+			it(`brings the last row that takes the focus above what the summary bar carries${bare ? ' with no tabs' : ''}${component ? ' (component)' : ''}`, async () => {
 				const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { lines: '30', summary: 'yes', over: 'yes', bare, component } });
 				try {
 					await page.evaluate(() => document.querySelector<HTMLElement>('#list > :nth-last-child(2)')!.focus({ preventScroll: true }));
@@ -139,9 +139,9 @@ describe('the focus at the foot of a tab screen (TELAR-465)', () => {
 					await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === at))); }));
 					await page.raw.waitForTimeout(200);
 					const row = await page.rect('#list > :last-child');
-					const tracker = await page.rect('.t-tracker');
+					const above = await page.rect('#above');
 					// The ring of the focus goes around the row, so it needs air too
-					expect(Math.round(tracker.top - row.bottom)).toBeGreaterThanOrEqual(4);
+					expect(Math.round(above.top - row.bottom)).toBeGreaterThanOrEqual(4);
 				} finally {
 					await page.close();
 				}

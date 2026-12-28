@@ -10,9 +10,9 @@ export interface SheetHelper {
 	root: Locator;
 	/** Waits until the sheet shows and has stopped moving: after opening it, and after anything that changes its height or its section (the sheet stays and its title changes). */
 	opened(): Promise<void>;
-	/** The button of its head that closes it, or goes back from a section. A sheet with changes then asks before closing. Only with the head that Telar draws: in one of yours, look for your own button in `root`. */
+	/** The button of its head that closes it, or goes back from a section. Only in a head that Telar draws: in one of yours, look for your own button in `root`. */
 	close(): Promise<void>;
-	/** The check of its head. Only with the head that Telar draws. */
+	/** The check of the sheet that `Choice` and `Upload` open. In a sheet of yours, look for your own button in `root`. */
 	done(): Promise<void>;
 	/** Waits until the sheet is gone from the page. */
 	closed(): Promise<void>;
@@ -49,7 +49,7 @@ export interface TabBarHelper {
 export function tabBar(page: Page, label: string, options?: Options): TabBarHelper;
 
 export interface MenuHelper {
-	/** The menu, or the sheet of actions on a phone. */
+	/** The menu. */
 	root: Locator;
 	/** An option, by its whole text. */
 	item(label: string): Locator;
@@ -63,6 +63,3 @@ export interface MenuHelper {
 
 /** A `Menu`, found by the name of its trigger. */
 export function menu(page: Page, trigger: string, options?: Options): MenuHelper;
-
-/** An `ActionSheet`, found by the name of its trigger: a sheet on a phone and a menu from 1024 px. */
-export function actionSheet(page: Page, trigger: string, options?: Options): MenuHelper;

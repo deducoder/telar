@@ -1,7 +1,7 @@
 <script lang="ts">
 	import RangeField from '../RangeField.svelte';
 
-	/** Two periods as a product of v0.14.0 writes them: with texts, and with their name in a `t-field` of its own. */
+	/** Two periods with texts, and with their name in a `t-field` of its own. */
 	let { startsOn = '2026-12-14', endsOn = '2026-12-18', opens = '09:00', closes = '13:00', wrong }: { startsOn?: string; endsOn?: string; opens?: string; closes?: string; wrong?: string } = $props();
 	// svelte-ignore state_referenced_locally
 	let ends = $state({ startsOn, endsOn, opens, closes });

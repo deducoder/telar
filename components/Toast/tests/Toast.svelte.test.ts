@@ -2,9 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Toast from '../Toast.svelte';
-import { forgetDeprecations, mode } from '../../shared/deprecated';
 
-type Message = { id: number; tone: 'success' | 'info' | 'warning' | 'danger' | 'ok' | 'error'; text: string };
+type Message = { id: number; tone: 'success' | 'info' | 'warning' | 'danger'; text: string };
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -31,7 +30,7 @@ function show(toast: Message | null, ondismiss = vi.fn()) {
 }
 
 const toast = () => document.querySelector('.t-toast') as HTMLElement | null;
-const ok: Message = { id: 1, tone: 'ok', text: 'Saved' };
+const ok: Message = { id: 1, tone: 'success', text: 'Saved' };
 
 beforeEach(() => {
 	viewport(false);
@@ -62,13 +61,13 @@ describe('Toast', () => {
 	it('is a status for success and information, and an alert for an error', () => {
 		const view = show(ok);
 		expect(toast()?.getAttribute('role')).toBe('status');
-		expect(toast()?.classList.contains('t-notice--ok')).toBe(true);
+		expect(toast()?.classList.contains('t-notice--success')).toBe(true);
 		expect(toast()?.querySelector('span')?.textContent).toBe('Saved');
 		view.set({ id: 2, tone: 'info', text: 'Syncing' });
 		expect(toast()?.getAttribute('role')).toBe('status');
-		view.set({ id: 3, tone: 'error', text: 'Failed' });
+		view.set({ id: 3, tone: 'danger', text: 'Failed' });
 		expect(toast()?.getAttribute('role')).toBe('alert');
-		expect(toast()?.classList.contains('t-notice--error')).toBe(true);
+		expect(toast()?.classList.contains('t-notice--danger')).toBe(true);
 	});
 
 	it('goes away by itself after 4 s', () => {
@@ -81,7 +80,7 @@ describe('Toast', () => {
 
 	it('only confirms: it has no button and lasts 4 s whatever it says', () => {
 		const view = show(null);
-		for (const [id, tone] of [[1, 'ok'], [2, 'info'], [3, 'error']] as const) {
+		for (const [id, tone] of [[1, 'success'], [2, 'info'], [3, 'danger']] as const) {
 			view.set({ id, tone, text: 'Algo pasó' });
 			expect(toast()!.querySelectorAll('button, a, [tabindex]')).toHaveLength(0);
 			vi.advanceTimersByTime(3999);
@@ -151,40 +150,12 @@ describe('the tones of a Toast', () => {
 	}
 });
 
-describe('the tones a Toast had before, deprecated', () => {
-	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-	beforeEach(() => {
-		forgetDeprecations();
-		warn.mockClear();
-	});
-	afterEach(() => {
-		mode.development = true;
-	});
-
-	for (const [tone, now] of [['ok', 'success'], ['error', 'danger']] as const) {
-		it(`${tone} looks as before and warns once in development that ${now} replaces it and when it is removed`, () => {
-			const view = show({ id: 1, tone, text: 'Texto' });
-			expect(toast()!.classList.contains(`t-notice--${tone}`)).toBe(true);
-			view.set({ id: 2, tone, text: 'Otro' });
-			expect(warn.mock.calls).toEqual([[`Toast: \`tone.${tone}\` is deprecated, use \`tone.${now}\`; it is removed in v0.16.0.`]]);
-		});
-	}
-
-	it('does not warn in production, nor with the names of today', () => {
-		const view = show(null);
-		for (const [id, tone] of [[1, 'info'], [2, 'success'], [3, 'warning'], [4, 'danger']] as const) view.set({ id, tone, text: 'Texto' });
-		mode.development = false;
-		for (const [id, tone] of [[5, 'ok'], [6, 'error']] as const) view.set({ id, tone, text: 'Texto' });
-		expect(warn).not.toHaveBeenCalled();
-	});
-});
-
 describe('Toast symbols', () => {
-	it('draws ok and error with the same symbol as the badges of done and failed', async () => {
+	it('draws success and danger with the same symbol as the badges of done and failed', async () => {
 		const { STATUS_SYMBOLS } = await import('../../shared/status');
 		const view = show(ok);
 		expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS.done.shapes[0].d);
-		view.set({ id: 2, tone: 'error', text: 'Failed' });
+		view.set({ id: 2, tone: 'danger', text: 'Failed' });
 		expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS.failed.shapes[0].d);
 	});
 

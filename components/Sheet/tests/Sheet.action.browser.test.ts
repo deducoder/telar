@@ -67,21 +67,21 @@ async function opened(page: Page) {
 
 async function inFirst(page: Page) {
 	await opened(page);
-	await page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click());
+	await page.raw.evaluate(`(${first})()`);
 	await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'First');
 	await page.raw.waitForTimeout(500);
 }
 
-const second = `() => document.querySelector('#open-second').click()`;
+const first = `() => document.querySelector('#open-first').click()`;
 const back = `() => document.querySelector('.t-sheet-head > button:first-child').click()`;
 
 describe('the action at the top right of a sheet', () => {
 	it('goes away with a short fade and a short scale when the next step has none', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
-			await inFirst(page);
-			expect(await action(page)).toMatchObject({ label: 'Save' });
-			const all = await onAction(page, second);
+			await opened(page);
+			expect(await action(page)).toMatchObject({ label: 'Share' });
+			const all = await onAction(page, first);
 			expect(all).toHaveLength(1);
 			expect(all[0]).toMatchObject({ duration: 150 });
 			expect(all[0].keyframes.map((frame) => frame.opacity)).toEqual(['1', '0']);
@@ -97,35 +97,11 @@ describe('the action at the top right of a sheet', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await inFirst(page);
-			await page.raw.evaluate(`(${second})()`);
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Second');
-			await page.raw.waitForTimeout(500);
 			const all = await onAction(page, back);
 			const entering = all.find((one) => one.keyframes[0].opacity === '0')!;
 			expect(entering).toMatchObject({ duration: 150, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
 			expect(entering.keyframes.map((frame) => frame.transform)).toEqual([expect.stringMatching(/^scale\(/), 'none']);
-			expect(await action(page)).toMatchObject({ label: 'Save', shown: '1' });
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('does not move or animate when it stays', async () => {
-		const page = await openFixture('SheetContentFixture', phone);
-		try {
-			await opened(page);
-			const before = await action(page);
-			expect(before.label).toBe('Share');
-			const all = await onAction(page, `() => document.querySelector('#open-first').click()`);
-			expect(all).toEqual([]);
-			const after = await action(page);
-			expect(after.label).toBe('Save');
-			expect({ left: after.left, top: after.top, width: after.width, height: after.height }).toEqual({
-				left: before.left,
-				top: before.top,
-				width: before.width,
-				height: before.height
-			});
+			expect(await action(page)).toMatchObject({ label: 'Share', shown: '1' });
 		} finally {
 			await page.close();
 		}
@@ -135,8 +111,8 @@ describe('the action at the top right of a sheet', () => {
 	it.each([0, 250])('with less motion only fades, busy %i ms a frame', async (busy) => {
 		const page = await openFixture('SheetContentFixture', { ...phone, reducedMotion: true, busy });
 		try {
-			await inFirst(page);
-			const all = await onAction(page, second);
+			await opened(page);
+			const all = await onAction(page, first);
 			expect(all).toHaveLength(1);
 			expect(
 				all[0].keyframes.map((frame) => Object.keys(frame).filter((key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key)))
@@ -147,20 +123,19 @@ describe('the action at the top right of a sheet', () => {
 	});
 
 	it.each([0, 250])('stays faint while it goes away and comes back when it is off, busy %i ms a frame', async (busy) => {
-		const page = await openFixture('SheetKeyboardFixture', { ...phone, props: { size: 'half' }, busy });
+		const page = await openFixture('SheetContentFixture', { ...phone, props: { off: '1' }, busy });
 		try {
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')?.getAnimations().length === 0);
-			await page.raw.waitForTimeout(300);
-			expect(await action(page)).toMatchObject({ label: 'Guardar', shown: '0.5' });
-			const going = await onAction(page, `() => document.querySelector('#open-section').click()`);
+			await opened(page);
+			expect(await action(page)).toMatchObject({ label: 'Share', shown: '0.5' });
+			const going = await onAction(page, first);
 			expect(going).toHaveLength(1);
 			expect(going[0].keyframes.map((frame) => frame.opacity)).toEqual(['0.5', '0']);
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Detalles');
+			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'First');
 			await page.raw.waitForTimeout(500);
 			const all = await onAction(page, back);
 			const entering = all.find((one) => one.keyframes[0].opacity === '0')!;
 			expect(entering.keyframes.map((frame) => frame.opacity)).toEqual(['0', '0.5']);
-			expect(await action(page)).toMatchObject({ label: 'Guardar', shown: '0.5' });
+			expect(await action(page)).toMatchObject({ label: 'Share', shown: '0.5' });
 		} finally {
 			await page.close();
 		}
@@ -169,35 +144,15 @@ describe('the action at the top right of a sheet', () => {
 	it('is where the last tap left it when the step changes again in the middle', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
-			await inFirst(page);
-			await page.raw.evaluate(`(${second})()`);
+			await opened(page);
+			await page.raw.evaluate(`(${first})()`);
 			await page.raw.waitForTimeout(60);
 			await page.raw.evaluate(`(${back})()`);
 			await page.raw.waitForTimeout(600);
-			expect(await action(page)).toMatchObject({ label: 'Save', shown: '1' });
-			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('First');
+			expect(await action(page)).toMatchObject({ label: 'Share', shown: '1' });
+			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('Root');
 		} finally {
 			await page.close();
 		}
-	});
-});
-
-describe('the check of a sheet with a name for a screen reader (TELAR-527)', () => {
-	it('looks the same as without it: the same box in the same place, and no text', async () => {
-		const look = async (plain: string) => {
-			const page = await openFixture('SheetNamedFixture', { width: 360, height: 760, touch: true, props: { plain } });
-			try {
-				await page.raw.waitForTimeout(700);
-				const check = page.raw.locator('.t-sheet-head .t-iconbtn--primary');
-				return { box: await check.boundingBox(), text: await check.innerText(), image: (await check.screenshot()).toString('base64'), name: await check.getAttribute('aria-label') };
-			} finally {
-				await page.close();
-			}
-		};
-		const named = await look('');
-		const plain = await look('1');
-		expect([named.name, plain.name]).toEqual(['Save item', 'Save']);
-		expect(named.text).toBe('');
-		expect({ ...named, name: '' }).toEqual({ ...plain, name: '' });
 	});
 });

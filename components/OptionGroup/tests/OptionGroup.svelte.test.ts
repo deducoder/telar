@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
-import { forgetDeprecations, mode } from '../../shared/deprecated';
 import OptionGroup from '../OptionGroup.svelte';
 
 const options = [
@@ -146,44 +145,6 @@ describe('OptionGroup', () => {
 	});
 });
 
-describe('OptionGroup kind="rows"', () => {
-	const priced = [
-		{ value: 'a', label: 'Alpha', trailing: '$10' },
-		{ value: 'b', label: 'Beta', trailing: '14 días' },
-		{ value: 'c', label: 'Gamma', disabled: true }
-	];
-	const rows = () => [...document.querySelectorAll<HTMLElement>('.t-choice')];
-
-	it('renders each option as a .t-choice with a real radio and its trailing text on the right', () => {
-		render({ kind: 'rows', options: priced });
-		expect(document.querySelector('[role="radiogroup"]')!.getAttribute('aria-label')).toBe('Pick one');
-		expect(rows()).toHaveLength(3);
-		const inputs = rows().map((r) => r.querySelector<HTMLInputElement>('input[type="radio"].t-radio')!);
-		expect(inputs.every(Boolean)).toBe(true);
-		expect(inputs.map((i) => i.checked)).toEqual([false, true, false]);
-		expect(new Set(inputs.map((i) => i.name)).size).toBe(1);
-		expect(rows()[0].querySelector('span:not(.x)')!.textContent).toBe('Alpha');
-		expect(rows()[1].querySelector('.x')!.textContent).toBe('14 días');
-		expect(rows()[2].querySelector('.x')).toBeNull();
-	});
-
-	it('marks a disabled option with .is-off and disables its radio', () => {
-		render({ kind: 'rows', options: priced });
-		expect(rows().map((r) => r.classList.contains('is-off'))).toEqual([false, false, true]);
-		expect(rows()[2].querySelector<HTMLInputElement>('input')!.disabled).toBe(true);
-	});
-
-	it('changes the value and calls onchange when a row is chosen', () => {
-		let seen = '';
-		const state = render({ kind: 'rows', options: priced, onchange: (v: string) => (seen = v) });
-		const input = rows()[0].querySelector<HTMLInputElement>('input')!;
-		input.click();
-		flushSync();
-		expect(state.value).toBe('a');
-		expect(seen).toBe('a');
-	});
-});
-
 describe('OptionGroup in a form without script', () => {
 	it.each(['swatches', 'tiles'])('sends the current value of %s through its radios, named by name, with no hidden input', (kind) => {
 		const form = document.body.appendChild(document.createElement('form'));
@@ -192,13 +153,6 @@ describe('OptionGroup in a form without script', () => {
 		expect(new FormData(form).get('plan')).toBe('b');
 		expect(form.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
 		expect(form.querySelectorAll('input[type="radio"][name="plan"]')).toHaveLength(options.length);
-	});
-
-	it('sends the chosen row of rows through its radios, named by name', () => {
-		const form = document.body.appendChild(document.createElement('form'));
-		cmp = mount(OptionGroup, { target: form, props: { label: 'Pick one', options, value: 'c', kind: 'rows', name: 'plan' } as never });
-		flushSync();
-		expect(new FormData(form).get('plan')).toBe('c');
 	});
 });
 
@@ -251,53 +205,5 @@ describe('OptionGroup kind="segmented" and what is available', () => {
 		render({ options: [options[0], { ...options[1], disabled: true }, { ...options[2], disabled: true }], value: 'a' });
 		expect(document.querySelector('.t-seg')).toBeNull();
 		expect(document.querySelector('[role="radiogroup"]')).toBeNull();
-	});
-});
-
-describe('OptionGroup kind="rows" with an option that is not available', () => {
-	it('says why at the right of its row', () => {
-		render({ kind: 'rows', options: [{ value: 'a', label: 'Envío', trailing: '$50' }, { value: 'b', label: 'Recoger', disabled: true, reason: 'Cerrado hoy', trailing: '$0' }], value: 'a' });
-		const off = document.querySelector('.t-choice.is-off')!;
-		expect(off.querySelector('.x')!.textContent).toBe('Cerrado hoy');
-	});
-});
-
-describe('OptionGroup in rows, deprecated', () => {
-	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-	beforeEach(() => {
-		forgetDeprecations();
-		warn.mockClear();
-	});
-	afterEach(() => {
-		mode.development = true;
-	});
-
-	it('warns once in development that Choice replaces them and when they are removed, and works the same', () => {
-		render({ kind: 'rows' });
-		flushSync();
-		unmount(cmp!);
-		const state = render({ kind: 'rows' });
-		flushSync();
-		expect(warn.mock.calls).toEqual([['OptionGroup: `kind.rows` is deprecated, use `Choice`; it is removed in v0.16.0.']]);
-		document.querySelectorAll<HTMLInputElement>('.t-choice > .t-radio')[2].click();
-		flushSync();
-		expect(state.value).toBe('c');
-	});
-
-	it('does not warn in its other kinds, which stay', () => {
-		for (const kind of [undefined, 'segmented', 'swatches', 'tiles']) {
-			render({ kind });
-			flushSync();
-			unmount(cmp!);
-		}
-		cmp = undefined;
-		expect(warn).not.toHaveBeenCalled();
-	});
-
-	it('does not warn in production', () => {
-		mode.development = false;
-		render({ kind: 'rows' });
-		flushSync();
-		expect(warn).not.toHaveBeenCalled();
 	});
 });

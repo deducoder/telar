@@ -30,39 +30,39 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('measures 252 with content and `fixed`, with its actions at the bottom', async () => {
+		it('measures what it holds, with its actions at the bottom, 20 from its edge', async () => {
 			const page = await open();
 			try {
-				for (const card of ['#fixed', '#fixed-actions']) expect((await page.rect(`${card} article`)).height, card).toBe(252);
-				const [card, foot] = [await page.rect('#fixed-actions article'), await page.rect('#fixed-actions .t-card-foot')];
-				expect(card.bottom - foot.bottom).toBe(20);
+				const [card, head, foot] = [await page.rect('#actions article'), await page.rect('#actions .t-card-head'), await page.rect('#actions .t-card-foot')];
+				expect([head.top - card.top, card.bottom - foot.bottom]).toEqual([20, 20]);
+				expect(await gaps(page, '#actions')).toEqual([16, 16]);
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('opens its detail from its empty part with `fixed`, and its ring of focus goes around the whole card, not cut', async () => {
+		it('opens its detail from its empty part, and its ring of focus goes around the whole card, not cut', async () => {
 			const page = await open();
 			try {
 				await page.raw.keyboard.press(page.engine === 'webkit' ? 'Alt+Tab' : 'Tab');
 				expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('#taller');
-				// What is under the head is cut inside the card, so the ring is the card's own and not the one of the link
-				expect(await page.style('#fixed article', ['overflow', 'outlineStyle', 'outlineOffset'])).toEqual({ overflow: 'visible', outlineStyle: 'solid', outlineOffset: '2px' });
-				expect((await page.style('#fixed .t-card-clip', ['overflow'])).overflow).toBe('hidden');
-				expect((await page.style('#fixed a', ['outlineStyle'])).outlineStyle).toBe('none');
-				const card = await page.rect('#fixed article');
-				await page.raw.touchscreen.tap(card.left + 60, card.bottom - 20);
+				expect(await page.style('#open article', ['overflow', 'outlineStyle', 'outlineOffset'])).toEqual({ overflow: 'visible', outlineStyle: 'solid', outlineOffset: '2px' });
+				expect((await page.style('#open a', ['outlineStyle'])).outlineStyle).toBe('none');
+				const card = await page.rect('#open article');
+				await page.raw.touchscreen.tap(card.left + 60, card.bottom - 10);
 				await expect.poll(() => page.evaluate(() => location.hash)).toBe('#taller');
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('puts the summary of before, its content and the total in that order, 16 apart', async () => {
+		it('puts its head, its content and its foot in that order, 16 apart, as the blocks of its content', async () => {
 			const page = await open();
 			try {
-				expect(await page.raw.locator('#mixed article').evaluate((el) => Array.from(el.children).map((part) => part.className))).toEqual(['t-card-head', 't-card-sum', 't-card-body', 't-total', 't-card-foot']);
-				expect((await gaps(page, '#mixed')).slice(0, 3)).toEqual([16, 16, 16]);
+				expect(await page.raw.locator('#mixed article').evaluate((el) => Array.from(el.children).map((part) => part.className))).toEqual(['t-card-head', 't-card-body', 't-card-foot']);
+				expect(await gaps(page, '#mixed')).toEqual([16, 16]);
+				const [line, total] = [await page.rect('#mixed .t-card-body > p'), await page.rect('#mixed .t-card-body > .t-total')];
+				expect(total.top - line.bottom).toBe(16);
 			} finally {
 				await page.close();
 			}

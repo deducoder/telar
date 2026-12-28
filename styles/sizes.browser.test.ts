@@ -57,7 +57,7 @@ describe('a pill', () => {
 		}
 	});
 
-	for (const [id, name] of [['#toolbar', 'the pills of a toolbar'], ['#fixed', 'a fixed card'], ['#sidepanel', 'a side panel'], ['#sheet-top', 'the top of the body of a sheet']]) {
+	for (const [id, name] of [['#toolbar', 'the pills of a toolbar'], ['#sidepanel', 'a side panel'], ['#sheet-top', 'the top of the body of a sheet']]) {
 		it(`is still touched in 44 in ${name}, which hides what leaves it, with nothing left out of sight`, async () => {
 			const page = await open('clips');
 			try {
@@ -130,7 +130,7 @@ describe('a loose row', () => {
 	it('of one line is 52, as a field or an option, also with a control, a lock or in the place of what was removed', async () => {
 		const page = await open('rows');
 		try {
-			const names = ['text', 'chevron', 'badge', 'icon button', 'menu', 'switch', 'small button', 'locked', 'opens', 'sell', 'removed'];
+			const names = ['text', 'chevron', 'badge', 'icon button', 'menu', 'switch', 'small button', 'locked', 'opens', 'removed'];
 			// Any control up to 52 high, directly or in a wrapper, and the place of what was removed with one
 			names.push('button', 'large icon button', 'stepper', 'wrapped in a div', 'wrapped in a span', 'pill', 'segmented control', 'removed with a large button', 'sheet of actions');
 			expect(await heights(page, 'one')).toEqual(Object.fromEntries(names.map((name) => [name, 52])));
@@ -149,10 +149,10 @@ describe('a loose row', () => {
 		}
 	});
 
-	it('with a second line, a photo or its place, a struck price or tags keeps its height', async () => {
+	it('with a second line or a photo keeps its height', async () => {
 		const page = await open('rows');
 		try {
-			expect(await heights(page, 'more')).toEqual({ detail: 72, 'opens with detail': 72, photo: 72, image: 72, 'place of a photo': 72, 'struck price': 72, tags: 74 });
+			expect(await heights(page, 'more')).toEqual({ detail: 72, 'opens with detail': 72, photo: 72, image: 72 });
 		} finally {
 			await page.close();
 		}

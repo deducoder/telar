@@ -29,7 +29,7 @@ export const docs: Docs = {
 			id: "editable-list",
 			level: 2,
 			title: "Editable list",
-			components: ["EditableList", "SecondLanguageList"],
+			components: ["EditableList"],
 			blocks: [
 				{ type: 'text', text: "Una lista de filas de campos que se agregan, se quitan y se ordenan (<code>EditableList</code>): un nombre y, si se pide, un monto." },
 				{ type: 'rules', items: [
@@ -42,13 +42,12 @@ export const docs: Docs = {
 					{ id: "editable-list-error", name: "Con error", text: "Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>." },
 					{ id: "editable-list-empty", name: "Sin filas", text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
 				] },
-				{ type: 'text', text: "Los nombres en un segundo idioma van en su propia lista (<code>SecondLanguageList</code>): un campo por fila de la lista principal, en su orden, con el nombre principal de ejemplo mientras está vacío." },
+				{ type: 'text', text: "Los nombres en un segundo idioma van en sus propios campos (<code>Field</code>), debajo de la lista: uno por fila de la principal, en su orden, con el nombre principal de ejemplo mientras está vacío." },
 				{ type: 'rules', items: [
-					"<b>Las filas van a la par.</b> Sigue a la principal cuando agrega, quita o mueve una fila, y lo escrito se queda con su fila. No tiene agregar, quitar ni mover.",
-					"<b>Se envía todo junto.</b> Con <code>name</code> sus nombres viajan con el mismo formulario, también sin JavaScript.",
+					"<b>Las filas van a la par.</b> El producto dibuja un campo por cada fila y guarda lo escrito con el <code>id</code> de la suya, así que siguen a la lista cuando agrega, quita o mueve una. No tienen agregar, quitar ni mover.",
+					"<b>Se envía todo junto.</b> Con <code>name</code> viajan con el mismo formulario, también sin JavaScript.",
 					"<b>Cambiar de idioma va aparte.</b> El selector de idioma lo pone el producto."
 				] },
-				{ type: 'text', text: "<code>SecondLanguageList</code> se quita en la v0.16.0: usa <code>Field</code>, que tiene su página. Mientras tanto funciona igual." },
 				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList", caption: "Los tamaños y sus nombres en inglés." },
 				{ type: 'rules', items: [
 					"<b>Nunca una lista a medias.</b> Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."
@@ -106,16 +105,16 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Una foto redonda se recorta por sus lados para llenar el círculo." },
 				{ type: 'rules', items: [
-					"<b>La persona elige qué queda.</b> Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre una hoja con el marco, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo.",
+					"<b>La persona elige qué queda.</b> Con <code>round</code> y <code>crop</code>, la persona elige qué parte queda: al elegir una imagen se abre el marco, en una hoja en un teléfono y en un diálogo en una tableta o una computadora, donde la imagen llega centrada y llenando el círculo y lo que queda fuera se ve bajo el velo.",
 					"<b>Con dedos, teclado o botones.</b> La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño.",
 					"<b>El círculo siempre se llena.</b> Nunca queda un hueco dentro del círculo."
 				] },
-				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco de la hoja: el círculo es lo que se usa." },
+				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco: el círculo es lo que se usa." },
 				{ type: 'rules', items: [
-					"<b>Cerrar no cambia la foto.</b> El botón que guarda la hoja usa la foto como se ve; cerrar la hoja conserva la que había.",
+					"<b>Cerrar no cambia la foto.</b> El botón que termina usa la foto como se ve; cerrar conserva la que había.",
 					"<b>El zoom tiene límites.</b> En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.",
 					"<b>También sin JavaScript.</b> Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.",
-					"<b>La hoja no se pierde.</b> Dentro de una hoja, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
+					"<b>La hoja no se pierde.</b> Dentro de una hoja, en un teléfono, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
 					"<b>Lo que no se dibuja, fuera.</b> Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.",
 					"<b>Solo lo redondo se encuadra.</b> Solo para una foto que se muestra en un círculo: un cuadro que no es redondo no se encuadra."
 				] },

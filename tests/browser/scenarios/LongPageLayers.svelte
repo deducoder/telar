@@ -11,8 +11,9 @@
 </script>
 
 <script lang="ts">
+	import Button from '../../../components/Button/Button.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from '../fixtures/Question.svelte';
 	import Toast from '../../../components/Toast/Toast.svelte';
 	import { onMount } from 'svelte';
 
@@ -43,7 +44,8 @@
 			</a>
 		{/each}
 	</div>
-	<Sheet bind:open={sheet} title="Editar elemento" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => (sheet = false)}>
+	<Sheet bind:open={sheet} title="Editar elemento" closeLabel="Cerrar">
+		<form id="item" style="display:flex;flex-direction:column;gap:16px" onsubmit={(event) => { event.preventDefault(); sheet = false; }}>
 		<div class="t-field">
 			<label class="t-label" for="l-name">Nombre</label>
 			<input id="l-name" class="t-input" value="Elemento uno" />
@@ -52,7 +54,9 @@
 			<label class="t-label" for="l-price">Monto</label>
 			<div class="t-affix"><span class="pre">$</span><input id="l-price" class="t-input" inputmode="decimal" value="45.00" /></div>
 		</div>
+		</form>
+		{#snippet footer()}<Button block type="submit" form="item">Guardar</Button>{/snippet}
 	</Sheet>
-	<Dialog bind:open={question} destructive title="¿Eliminar este elemento?" message="Se quita de tu cuenta y no se puede deshacer." confirmLabel="Eliminar" cancelLabel="Cancelar" />
+	<Question bind:open={question} destructive title="¿Eliminar este elemento?" message="Se quita de tu cuenta y no se puede deshacer." yes="Eliminar" no="Cancelar" />
 	<Toast {toast} />
 </div>

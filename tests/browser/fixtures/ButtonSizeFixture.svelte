@@ -31,12 +31,6 @@
 				{/if}
 			</div>
 		</div>
-	{:else if part === 'fixed'}
-		<!-- Fixed cards: one with its two answers and one with the help that stands in their place -->
-		<div style="width:360px;padding:16px;display:flex;flex-direction:column;gap:12px">
-			<article class="t-card t-card--act t-card--fixed"><div class="t-card-foot" id="fixed-foot"><button type="button" class="t-btn t-btn--secondary" id="fixed-no">Rechazar</button><button type="button" class="t-btn t-btn--primary" id="fixed-yes">Aceptar</button></div></article>
-			<article class="t-card t-card--act t-card--fixed"><div class="t-card-foot" id="help-foot"><span class="t-help">Se entrega con su código</span></div></article>
-		</div>
 	{:else if part === 'menu'}
 		<div class="t-menu" id="menu" style="width:240px"><button type="button" id="option">Editar</button><button type="button">Duplicar</button></div>
 	{:else if part === 'buttons'}
@@ -49,9 +43,6 @@
 			<article class="t-card t-card--act" style="align-self:stretch">
 				<div class="t-card-foot"><button type="button" class="t-btn t-btn--secondary" id="card-no">Rechazar</button><button type="button" class="t-btn t-btn--primary" id="card-yes">Aceptar</button></div>
 			</article>
-			<div class="t-card t-card--photo t-card--sell" style="width:220px">
-				<div class="t-card-foot-sell"><button type="button" class="t-btn t-btn--primary" id="sell">Pedir</button></div>
-			</div>
 		</div>
 	{:else}
 		<div style="display:flex;flex-direction:column;gap:16px;padding:16px">

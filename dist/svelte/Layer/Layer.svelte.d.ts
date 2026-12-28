@@ -27,7 +27,7 @@ interface Props {
     beforeclose?: (by: 'veil' | 'escape') => boolean;
     from?: 'right';
     /**
-     * `sheet` rises from below on a phone and fades up on desktop, as 05b Sheets sets it; `panel` always fades up,
+     * `sheet` rises from below, as 05b Sheets sets it; `panel` fades up,
      * as a dialog does. Without it the layer just appears.
      */
     motion?: 'sheet' | 'panel';

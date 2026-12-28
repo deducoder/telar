@@ -24,7 +24,6 @@ export const docs: Docs = {
 			id: "action-sheet",
 			level: 2,
 			title: "Action sheet",
-			components: ["ActionSheet"],
 			blocks: [
 				{ type: 'text', text: "Una lista corta de acciones sobre un elemento, en móvil: va en una <code>Sheet</code> que abre el producto." },
 				{ type: 'rules', items: [
@@ -34,11 +33,10 @@ export const docs: Docs = {
 					"<b>En desktop, un menú.</b> En desktop va un <code>Menu</code> anclado a su botón: el producto elige cuál monta, ninguna se convierte en la otra."
 				] },
 				{ type: 'demo', id: "action-sheet", piece: "Sheet", drawn: 516 },
-				{ type: 'text', text: "<code>ActionSheet</code> se quita en la v0.16.0: usa <code>Sheet</code>, como en este ejemplo, y <code>Menu</code> donde quieras un menú. Mientras tanto funciona igual." },
 			]
 		},
 	],
-	which: { head: ["Need", "Use", "Level"], rows: [["Acciones sobre un elemento, desktop", "Menu", "2"], ["Acciones sobre un elemento, móvil", "Sheet", "3"], ["Un paso corto sin salir de la pantalla, en el teléfono: editar, elegir, filtrar", "Sheet", "3"]] },
+	which: { head: ["Need", "Use", "Level"], rows: [["Acciones sobre un elemento, desktop", "Menu", "2"], ["Acciones sobre un elemento, móvil", "Sheet", "3"], ["Un paso corto sin salir de la pantalla, en el teléfono: editar, elegir, filtrar", "Sheet", "3"], ["El mismo paso, en tableta y computadora", "Dialog", "3"]] },
 	rules: [
 		"<b>Nunca una hoja sobre otra hoja.</b> Un paso más dentro de una hoja es una sección (Sheet states). Un diálogo sí puede abrirse sobre una hoja, para confirmar.",
 		"<b>Tres formas de cerrar.</b> Toda superficie de nivel 3 se cierra con Escape, con el velo y con su botón de cerrar.",

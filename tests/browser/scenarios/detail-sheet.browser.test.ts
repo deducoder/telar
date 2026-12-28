@@ -4,7 +4,7 @@ import { closeHarness, openFixture, behaviorThemes } from '../harness';
 afterAll(closeHarness);
 
 const phone = { width: 390, height: 844, touch: true } as const;
-// The tablet of 15c Desktop screens: 768 wide, a single column with the segmented control and the detail as a sheet.
+// The tablet of 15c Desktop screens: 768 wide, a single column with the segmented control and the detail as a dialog.
 const tablet = { width: 768, height: 1024, touch: true } as const;
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
@@ -12,6 +12,8 @@ type Page = Awaited<ReturnType<typeof openFixture>>;
 const card = (page: Page, id: string) => page.raw.locator(`article.t-card:has(h4:text-is("Solicitud ${id}"))`);
 /** The sheet has finished moving: what is measured now is where it rests. */
 const settled = (page: Page) => page.raw.waitForFunction(() => { const sheet = document.querySelector('.t-sheet'); return !!sheet && sheet.getAnimations().length === 0; });
+const still = (page: Page, selector: string) => page.raw.waitForFunction((css) => !!document.querySelector(css) && document.querySelector(css)!.getAnimations().length === 0, selector);
+const QUESTION = '[role="alertdialog"]';
 const gone = (page: Page, selector: string) => page.raw.waitForFunction((css) => !document.querySelector(css), selector);
 
 for (const theme of behaviorThemes) {
@@ -25,11 +27,11 @@ for (const theme of behaviorThemes) {
 				const sheet = await page.rect('.t-sheet');
 				// Medium: it reaches up to a third of the screen, less the 24 that an expanded sheet leaves.
 				expect(Math.abs(sheet.top - 844 / 3)).toBeLessThan(2);
-				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head h4')!.textContent)).toBe('Solicitud 7F3K');
-				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sheet .t-sheet-head button')].map((button) => button.getAttribute('aria-label')))).toEqual(['Cerrar']);
+				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-header h2')!.textContent)).toBe('Solicitud 7F3K');
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sheet .t-sheet-header button')].map((button) => button.getAttribute('aria-label')))).toEqual(['Cerrar']);
 				const text = await page.evaluate(() => document.querySelector('.t-sheet .body')!.textContent!);
-				// The status is in the head, first in its detail line; the body starts with what the element carries.
-				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-head .t-sheet-sub > .t-badge')!.textContent!.trim())).toBe('Quedan 12 min');
+				// The status is in the head, under the title and before the time; the body starts with what the element carries.
+				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sheet-header h2 + p > .t-badge:first-child')!.textContent!.trim())).toBe('Quedan 12 min');
 				expect(text).not.toContain('Quedan 12 min');
 				for (const part of ['Elemento uno', 'Sin cebolla', 'Elemento dos', '$145.00', 'Rechazar', 'Aceptar']) expect(text).toContain(part);
 				// The card marks the one that is open and keeps the same two decisions.
@@ -44,16 +46,16 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('DetailSheet', { ...phone, theme });
 			try {
 				await card(page, '7F3K').locator('h4').tap();
-				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				await page.raw.waitForSelector('.t-sheet .t-decide');
 				await settled(page);
-				expect((await page.rect('.t-sheet .t-sidepanel-acts > .t-btn--primary')).bottom).toBeLessThanOrEqual(844);
+				expect((await page.rect('.t-sheet .t-decide > .t-btn--primary')).bottom).toBeLessThanOrEqual(844);
 				expect(await page.evaluate(() => { const body = document.querySelector('.t-sheet .body')!; return body.scrollHeight <= body.clientHeight; })).toBe(true);
 				await page.raw.keyboard.press('Escape');
 				await gone(page, '.t-sheet');
 				await card(page, '2HC5').locator('h4').tap();
-				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				await page.raw.waitForSelector('.t-sheet .t-decide');
 				await settled(page);
-				expect((await page.rect('.t-sheet .t-sidepanel-acts > .t-btn--primary')).top).toBeGreaterThan(844);
+				expect((await page.rect('.t-sheet .t-decide > .t-btn--primary')).top).toBeGreaterThan(844);
 				expect(await page.evaluate(() => { const body = document.querySelector('.t-sheet .body')!; return body.scrollHeight > body.clientHeight; })).toBe(true);
 			} finally {
 				await page.close();
@@ -64,19 +66,19 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('DetailSheet', { ...phone, theme, props: { wait: '3000' } });
 			try {
 				await card(page, '7F3K').locator('h4').tap();
-				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
-				await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--primary').tap();
+				await page.raw.waitForSelector('.t-sheet .t-decide');
+				await page.raw.locator('.t-sheet .t-decide .t-btn--primary').tap();
 				// Right away it only stops answering; the indicator waits 300 ms (01 Buttons).
-				expect(await page.attribute('.t-sheet .t-sidepanel-acts .t-btn--primary', 'aria-disabled')).toBe('true');
-				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sidepanel-acts .t-btn--primary')!.classList.contains('is-busy'))).toBe(false);
-				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts .t-btn--primary.is-busy');
-				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-sidepanel-acts .t-btn--primary')!.textContent!.trim())).toBe('Aceptando');
+				expect(await page.attribute('.t-sheet .t-decide .t-btn--primary', 'aria-disabled')).toBe('true');
+				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-decide .t-btn--primary')!.classList.contains('is-busy'))).toBe(false);
+				await page.raw.waitForSelector('.t-sheet .t-decide .t-btn--primary.is-busy');
+				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-decide .t-btn--primary')!.textContent!.trim())).toBe('Aceptando');
 				expect(await page.attribute('.t-sheet [aria-label="Cerrar"]', 'aria-disabled')).toBe('true');
-				expect(await page.attribute('.t-sheet .t-sidepanel-acts .t-btn--secondary', 'aria-disabled')).toBe('true');
-				await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--secondary').tap({ force: true });
+				expect(await page.attribute('.t-sheet .t-decide .t-btn--secondary', 'aria-disabled')).toBe('true');
+				await page.raw.locator('.t-sheet .t-decide .t-btn--secondary').tap({ force: true });
 				await page.raw.locator('.t-sheet [aria-label="Cerrar"]').tap({ force: true });
 				await page.raw.keyboard.press('Escape');
-				const head = await page.rect('.t-sheet .t-sheet-head h4');
+				const head = await page.rect('.t-sheet .t-sheet-header h2');
 				await page.swipe({ x: head.left + head.width / 2, y: head.top + 4 }, { x: head.left + head.width / 2, y: head.top + 320 });
 				expect(await page.evaluate(() => !!document.querySelector('.t-sheet') && !document.querySelector('[role="alertdialog"]'))).toBe(true);
 				await gone(page, '.t-sheet');
@@ -93,10 +95,10 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('DetailSheet', { ...phone, theme });
 			try {
 				await card(page, '7F3K').locator('h4').tap();
-				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+				await page.raw.waitForSelector('.t-sheet .t-decide');
 				await settled(page);
 				const before = await page.rect('.t-sheet');
-				await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--secondary').tap();
+				await page.raw.locator('.t-sheet .t-decide .t-btn--secondary').tap();
 				await page.raw.waitForSelector('[role="alertdialog"]');
 				expect(await page.evaluate(() => document.querySelector('[role="alertdialog"] h4')!.textContent)).toBe('¿Rechazar la solicitud 7F3K?');
 				expect(await page.evaluate(() => !!document.querySelector('.t-sheet'))).toBe(true);
@@ -104,7 +106,8 @@ for (const theme of behaviorThemes) {
 				await gone(page, '[role="alertdialog"]');
 				await page.raw.waitForTimeout(450);
 				expect(await page.rect('.t-sheet')).toEqual(before);
-				await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--secondary').tap();
+				expect(await page.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Rechazar');
+				await page.raw.locator('.t-sheet .t-decide .t-btn--secondary').tap();
 				await page.raw.locator('[role="alertdialog"] .t-btn--destructive').tap();
 				await gone(page, '.t-sheet');
 				await page.raw.waitForSelector('.t-toast');
@@ -120,49 +123,90 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.locator('[role="radio"] >> text=En curso').tap();
 				await card(page, '4MA1').locator('h4').tap();
-				await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
-				const only = await page.rect('.t-sheet .t-sidepanel-acts > .t-btn');
+				await page.raw.waitForSelector('.t-sheet .t-decide');
+				const only = await page.rect('.t-sheet .t-decide > .t-btn');
 				const body = await page.rect('.t-sheet .body');
-				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet .t-sidepanel-acts > .t-btn').length)).toBe(1);
+				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet .t-decide > .t-btn').length)).toBe(1);
 				expect(Math.round(only.width)).toBe(Math.round(body.width - 32));
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('opens the options of an element from the menu of its card, as an action sheet, with the destructive one last and confirmed; a card without options has no menu', async () => {
+		it('opens the options of an element from the button of its card, as a sheet, with the destructive one last and confirmed; a card without options has no menu', async () => {
 			const page = await openFixture('DetailSheet', { ...phone, theme });
 			try {
 				expect(await card(page, '2HC5').locator('[aria-label^="Opciones"]').count()).toBe(0);
 				await card(page, '7F3K').locator('[aria-label^="Opciones"]').tap();
-				await page.raw.waitForSelector('.t-actsheet');
-				expect(await page.evaluate(() => [...document.querySelectorAll('.t-actsheet button')].map((button) => button.textContent!.trim()).filter(Boolean))).toEqual(['Compartir', 'Imprimir comprobante', 'Ver historial', 'Cancelar solicitud']);
-				await page.raw.locator('.t-actsheet >> text=Cancelar solicitud').tap();
+				await page.raw.waitForSelector('.t-sheet');
+				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sheet button')].map((button) => button.textContent!.trim()).filter(Boolean))).toEqual(['Compartir', 'Imprimir comprobante', 'Ver historial', 'Cancelar solicitud']);
+				await page.raw.locator('.t-sheet >> text=Cancelar solicitud').tap();
 				await page.raw.waitForSelector('[role="alertdialog"]');
 				expect(await page.evaluate(() => document.querySelector('[role="alertdialog"] h4')!.textContent)).toBe('¿Cancelar la solicitud 7F3K?');
 				// The sheet of the detail has no menu: opening the detail leaves the options only in the card.
 				await page.raw.locator('[role="alertdialog"] >> text=Volver').tap();
 				await gone(page, '[role="alertdialog"]');
+				await gone(page, '.t-sheet');
 				await card(page, '7F3K').locator('h4').tap();
 				await page.raw.waitForSelector('.t-sheet');
-				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet [aria-label^="Opciones"], .t-sheet .t-actsheet').length)).toBe(0);
+				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet [aria-label^="Opciones"], .t-sheet .t-row-open').length)).toBe(0);
 			} finally {
 				await page.close();
 			}
 		});
 	});
 
-	describe(`the detail of an element as a sheet on a tablet (${theme})`, () => {
-		it('has the view mode at the right of the head, which turns the sheet into the dialog of 560 and keeps the decisions', async () => {
-			const page = await openFixture('DetailSheet', { ...tablet, theme });
+	describe(`the question over a long detail (${theme})`, () => {
+		it.each([
+			['sheet', phone, '.t-sheet', '.t-sheet .body'],
+			['dialog', tablet, '.t-dialog--zones', '.t-dialog-body']
+		])('leaves the %s where the person was reading', async (_, size, layer, scrolls) => {
+			// A window where even the tablet has to scroll the detail
+			const page = await openFixture('DetailSheet', { ...size, height: 560, theme });
+			try {
+				await card(page, '2HC5').locator('h4').tap();
+				await page.raw.waitForSelector(layer);
+				await still(page, layer);
+				const before = await page.rect(layer);
+				await page.raw.locator(scrolls).evaluate((body) => (body.scrollTop = 1e6));
+				const scrolled = await page.raw.locator(scrolls).evaluate((body) => body.scrollTop);
+				expect(scrolled).toBeGreaterThan(100);
+				await page.raw.locator(`${layer} .t-decide .t-btn--secondary`).tap();
+				await page.raw.waitForSelector(QUESTION);
+				await still(page, QUESTION);
+				// It is the last layer and the one that is hit
+				expect(await page.evaluate(`(() => { const box = document.querySelector('${QUESTION}').getBoundingClientRect(); return !!document.elementFromPoint(box.left + box.width / 2, box.top + 20)?.closest('${QUESTION}'); })()`)).toBe(true);
+				expect(await page.rect(layer)).toEqual(before);
+				await page.raw.locator(`${QUESTION} >> text=Volver`).tap();
+				await gone(page, QUESTION);
+				await still(page, layer);
+				expect(await page.rect(layer)).toEqual(before);
+				expect(await page.raw.locator(scrolls).evaluate((body) => body.scrollTop)).toBe(scrolled);
+			} finally {
+				await page.close();
+			}
+		});
+	});
+
+	describe(`the detail of an element on a tablet (${theme})`, () => {
+		it('is a dialog of 560 with the same head and its decisions in sight, that waits while one runs', async () => {
+			const page = await openFixture('DetailSheet', { ...tablet, theme, props: { wait: '1500' } });
 			try {
 				await card(page, '7F3K').locator('h4').tap();
-				await page.raw.waitForSelector('.t-sheet');
-				expect(await page.evaluate(() => [...document.querySelectorAll('.t-sheet .t-sheet-head button')].map((button) => button.getAttribute('aria-label')))).toEqual(['Cerrar', 'Ver en diálogo']);
-				await page.raw.locator('.t-sheet [aria-label="Ver en diálogo"]').tap();
-				await page.raw.waitForSelector('.t-dialog--view');
-				expect(Math.round((await page.rect('.t-dialog--view')).width)).toBe(560);
-				expect(await page.evaluate(() => document.querySelector('.t-dialog--view .t-sidepanel-acts')!.textContent)).toContain('Aceptar');
+				await page.raw.waitForSelector('.t-dialog');
+				await still(page, '.t-dialog');
+				const box = await page.rect('.t-dialog');
+				expect([box.width, box.left + box.width / 2].map(Math.round)).toEqual([560, 384]);
+				expect(await page.evaluate(() => document.querySelectorAll('.t-sheet, .t-sidepanel').length)).toBe(0);
+				expect(await page.evaluate(() => document.querySelector('.t-dialog-head')!.textContent)).toContain('Solicitud 7F3K');
+				expect(await page.raw.locator('.t-dialog-foot .t-btn').allTextContents()).toEqual(['Rechazar', 'Aceptar']);
+				await page.raw.locator('.t-dialog-foot .t-btn--primary').tap();
+				expect(await page.attribute('.t-dialog [aria-label="Cerrar"]', 'aria-disabled')).toBe('true');
+				await page.raw.locator('.t-dialog [aria-label="Cerrar"]').tap({ force: true });
+				await page.raw.keyboard.press('Escape');
+				expect(await page.evaluate(() => !!document.querySelector('.t-dialog:not([inert])') && !document.querySelector('.t-toast'))).toBe(true);
+				await page.raw.waitForSelector('.t-toast');
+				await gone(page, '.t-dialog');
 			} finally {
 				await page.close();
 			}
@@ -209,8 +253,8 @@ describe('a list of elements with a detail open beside it', () => {
 			await card(page, '2HC5').locator('h4').click();
 			await page.raw.waitForSelector('.t-sidepanel');
 			expect(await page.attribute('.t-sidepanel [aria-label="Cerrar"]', 'aria-disabled')).toBeNull();
-			expect(await page.attribute('.t-sidepanel .t-sidepanel-acts .t-btn--secondary', 'aria-disabled')).toBeNull();
-			await page.raw.locator('.t-sidepanel .t-sidepanel-acts .t-btn--secondary').click();
+			expect(await page.attribute('.t-sidepanel-foot .t-decide .t-btn--secondary', 'aria-disabled')).toBeNull();
+			await page.raw.locator('.t-sidepanel-foot .t-decide .t-btn--secondary').click();
 			await page.raw.waitForSelector('[role="alertdialog"]');
 		} finally {
 			await page.close();
@@ -252,7 +296,7 @@ describe('the detail sheet when its element is decided', () => {
 		const page = await openFixture('DetailSheet', { ...phone, busy, props: { wait: '300' } });
 		try {
 			await card(page, '7F3K').locator('h4').tap();
-			await page.raw.waitForSelector('.t-sheet .t-sidepanel-acts');
+			await page.raw.waitForSelector('.t-sheet .t-decide');
 			await settled(page);
 			// Once the toast is there, the animation with time that the sheet is given is its exit: it is held as it is created, so the
 			// frame that comes late cannot find it ended
@@ -275,7 +319,7 @@ describe('the detail sheet when its element is decided', () => {
 				});
 				watch.observe(document.body, { childList: true, subtree: true });
 			});
-			await page.raw.locator('.t-sheet .t-sidepanel-acts .t-btn--primary').tap();
+			await page.raw.locator('.t-sheet .t-decide .t-btn--primary').tap();
 			// An exit that never starts is a failure of the test, said soon
 			await page.raw.waitForFunction(() => (window as unknown as { __exit?: unknown }).__exit !== undefined, undefined, { timeout: 15_000 });
 			// What the sheet does through its exit, read at its start, its middle and its end: it is leaving, not gone

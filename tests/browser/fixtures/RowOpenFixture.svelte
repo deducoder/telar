@@ -11,7 +11,7 @@
 		<div class="t-row t-row--open" data-name={name}>
 			<span class="ph t-img" data-part="thumb"></span>
 			<button type="button" class="t-row-open" onclick={() => w.__opened.push(name)}>{name}<small>Detalle breve</small></button>
-			<span class="t-row-price" data-part="price"><b>$45</b></span>
+			<span data-part="price">$45</span>
 			<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Opciones de {name}" onclick={() => w.__menu.push(name)}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={OPTIONS} /></svg>
 			</button>

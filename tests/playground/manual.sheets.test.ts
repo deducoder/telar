@@ -18,13 +18,13 @@ const said = saidIn(blocks);
 const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
 
 describe('the Sheets page of the manual documents the sheet as it behaves', () => {
-	it('lets the product decide with zones what goes in the foot, and gives the check only to the head that Telar draws', () => {
+	it('lets the product decide with zones what goes in the head and the foot, and gives no check to the head that Telar draws', () => {
 		expect(rules.join('\n')).toMatch(/Con <code>header<\/code> y <code>footer<\/code>, el producto decide qué acciones lleva la hoja y dónde van/);
 		for (const one of said) expect(one).not.toMatch(/nunca quedan fijas|La acción que termina la hoja es el check de su cabecera/);
-		expect(rules.filter((one) => /es el check|a lo más un botón|junto al check/.test(one)).every((one) => /cabecera que dibuja Telar/.test(one))).toBe(true);
+		expect(rules.filter((one) => /el check/.test(one))).toEqual([]);
 	});
 
-	it('names the check of the heads that Telar draws in its examples, and has no action that ends a sheet as a block button by hand', () => {
+	it('names the button at the right of the heads its examples draw by hand, and has no action that ends a sheet as a block button by hand', () => {
 		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
 		for (const { id, code } of examples) {
 			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
@@ -33,12 +33,11 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(examples.flatMap((one) => heads(one.code)).length).toBeGreaterThanOrEqual(3);
 	});
 
-	it('says the right of the head takes at most one button and never a menu, and the rest is in the menu of the row', () => {
-		expect(said.join('\n')).toMatch(/a lo más un botón, nunca un menú/);
+	it('says the head of a sheet never has a menu, and the rest is in the menu of the row', () => {
+		expect(said.join('\n')).toMatch(/La cabecera de una hoja no lleva menú/);
 		expect(said.join('\n')).toMatch(/las demás acciones del elemento están en el menú de su fila/);
 		for (const one of said) expect(one).not.toMatch(/menú de la esquina|a la derecha, menú|se usa el menú/i);
 		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
-		for (const { id, code } of examples) expect(code, id).not.toMatch(/t-actsheet/);
 	});
 
 	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {
@@ -51,8 +50,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const name of ['Button', 'Dialog', 'disabledReason', 'formaction']) expect(text).toContain(`<code>${name}</code>`);
 		expect(text).toMatch(/se desplaza con él/);
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
-		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/<Button [\s\S]*<\/div>\s*<\/Sheet>/);
-		expect(code('delete')).toMatch(/popovertarget="([^"]+)"[\s\S]*<Dialog\s+id="\1"[\s\S]*formaction=/);
+		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/<Button [\s\S]*<\/(div|form)>\s*\{#snippet footer/);
+		expect(code('delete')).toMatch(/<\/Sheet>\s*<Dialog bind:open=\{asking\} role="alertdialog"[\s\S]*variant="destructive"/);
 		expect(code('delete-disabled')).toMatch(/disabled disabledReason="/);
 		for (const one of [...said, ...examples.map(({ code }) => code)]) expect(one).not.toMatch(/SheetDelete|t-sheet-delete/);
 	});
@@ -90,21 +89,19 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of said) expect(one).not.toMatch(/también regresa un paso en vez de cerrar/);
 	});
 
-	it('says where choosing keep editing takes the person: the last text field typed in, on the nearest screen with changes', () => {
+	it('says where choosing keep editing takes the person: where the focus was', () => {
 		const text = rules.join('\n');
-		expect(text).toMatch(/Seguir editando regresa al último campo de texto en el que se escribió, en la pantalla más cercana con cambios sin guardar/);
-		expect(text).toMatch(/la visible primero/);
+		expect(text).toMatch(/Con <code>beforeclose<\/code>, al cerrar el <code>Dialog<\/code> el foco regresa a donde estaba/);
 	});
 
-	it('says the sheet is of the phone, and that on a computer it is centered only until v0.16.0, with Dialog in its place', () => {
+	it('says the sheet is of the phone, with Dialog in its place on a tablet and a computer, and that no width changes how it is drawn', () => {
 		expect(said[1]).toMatch(/^La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog<\/code>/);
-		const centered = said.filter((one) => /centrad[ao]/.test(one));
-		expect(centered).toHaveLength(2);
-		for (const one of centered) for (const name of ['v0.16.0', '<code>Dialog</code>']) expect(one).toContain(name);
+		expect(said.filter((one) => /centrad[ao]|v0\.16\.0/.test(one))).toEqual([]);
+		expect(rules.join('\n')).toMatch(/En tableta y en computadora la misma tarea va en un <code>Dialog<\/code>, y el producto elige cuál abre: <code>Sheet<\/code> no cambia con el ancho de la ventana/);
 	});
 
-	it('says a sheet of only switches has no check', () => {
-		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva check: cada switch aplica al tocarlo y la hoja se cierra con la X/);
+	it('says a sheet of only switches has no button to save', () => {
+		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva botón de guardar: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});
 	it('says how to disable the button that saves while there is nothing to save, with its rule and an example of the real sheet', () => {
 		expect(said.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada/);
@@ -116,7 +113,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	});
 	it('says how to put one action in the head of a sheet with nothing to save, with its rule and an example of the real sheet', () => {
 		expect(said.join('\n')).toMatch(/En su cabecera puede ir una acción sobre lo que muestra/);
-		expect(rules.join('\n')).toMatch(/Una hoja de consulta, sin check, puede llevar a la derecha de la cabecera una sola acción sobre lo que muestra/);
+		expect(rules.join('\n')).toMatch(/Una hoja de consulta puede llevar en su cabecera una sola acción sobre lo que muestra/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'head-action')).toBe(true);
 		const code = examples.find((one) => one.id === 'head-action')?.code ?? '';
 		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);
@@ -144,11 +141,11 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(code('save-photo-rejected')).toMatch(/error=\{error/);
 	});
 
-	it('builds a task, a list of actions and a detail with the three zones, and with nothing of what leaves in v0.16.0', () => {
+	it('builds a task, a list of actions and a detail with the three zones, and no example with a prop that v0.16.0 removed', () => {
 		const zoned = ['sheet-task', 'sheet-actions', 'nothing-to-save', 'head-action', 'save-photo', 'save-photo-busy', 'save-photo-rejected'];
 		const written = examples.filter(({ id }) => zoned.includes(id));
 		expect(written.map(({ id }) => id).sort()).toEqual([...zoned].sort());
-		for (const { id, code } of written) expect(code, id).not.toMatch(/doneLabel|doneDisabled|headAction|\sdirty|discard|subtitle=/);
+		for (const { id, code } of examples) expect(code, id).not.toMatch(/doneLabel|doneDisabled|headAction|\sdirty|discard|subtitle=/);
 	});
 
 	it('says that the page behind an open layer stays still and is where it was once it closes', () => {

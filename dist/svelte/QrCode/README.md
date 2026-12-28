@@ -33,7 +33,7 @@ Un `value` que no cabe avisa una vez en la consola, solo en desarrollo, y qué d
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: dice si es desarrollo, donde avisa una vez de un valor que no cabe
-- `shared/qr`: arma los cuadritos del QR de un texto
+- `qr`: arma los cuadritos del QR de un texto
 
 ## Tests
 

@@ -57,7 +57,7 @@ describe('the answers of a Dialog', () => {
 		expect(buttons.map((button) => [button.text, button.width])).toEqual([['Entendido', Math.round(content.right - content.left)]]);
 	});
 
-	it('keep 24 under the message', async () => {
-		expect((await read('pair')).gap).toBe(24);
+	it('keep 16 under the message', async () => {
+		expect((await read('pair')).gap).toBe(16);
 	});
 });

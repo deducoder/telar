@@ -1,7 +1,9 @@
 <script lang="ts">
 	let { theme = 'light' }: { theme?: string } = $props();
 	// Every box a control can sit in, besides the page itself
-	const boxes = ['t-card', 't-group', 't-row', 't-choice', 't-sidepanel', 't-sidenav', 't-wrow', 't-week-day', 't-card t-card--anil', 't-card t-card--teja', 't-card t-card--encino'];
+	const boxes = ['t-card', 't-group', 't-row', 't-choice', 't-sidepanel', 't-sidenav', 't-wrow', 't-week-day', 't-card --tint-anil', 't-card --tint-teja', 't-card --tint-encino'];
+	/** The color a product gives its card, one of the tints of Telar. */
+	const tint = (box: string) => /--tint-\w+/.exec(box)?.[0];
 </script>
 
 {#snippet controls()}
@@ -15,7 +17,6 @@
 	<button type="button" class="t-iconbtn" data-c="tonal" aria-label="Cerrar"></button>
 	<span class="t-skel" data-c="skel" style="width:40px;height:12px"></span>
 	<span class="t-img t-img--empty" data-c="img" style="width:40px;height:40px"></span>
-	<span class="t-thumb-empty" data-c="thumb"></span>
 	<button type="button" class="t-upload" data-c="upload" aria-label="Subir"></button>
 	<div class="t-code-input" style="--n:1"><span data-c="code">1</span></div>
 	<button type="button" class="t-search" data-c="search" style="width:120px"><span>Buscar</span></button>
@@ -45,12 +46,11 @@
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);width:360px">
 	<div data-box="page" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">{@render controls()}{@render chosen()}{@render states()}</div>
 	{#each boxes as box (box)}
-		<div class={box} data-box={box} style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;width:auto;margin-top:8px">{@render controls()}{@render chosen()}{@render states()}</div>
+		<div class={box.split(' ')[0]} data-box={box} style:background={tint(box) && `var(${tint(box)})`} style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;width:auto;margin-top:8px">{@render controls()}{@render chosen()}{@render states()}</div>
 	{/each}
 	<div data-box="page-meter">{@render meter()}</div>
 	<div class="t-group" data-box="group-meter">{@render meter()}</div>
 	<div class="t-week-day" style="height:80px;margin-top:8px"><div class="t-week-ev" data-c="event" style="top:8px;height:40px">Junta</div></div>
-	<div class="t-card t-card--photo t-card--sell"><span class="t-card-ph"><span class="ph t-img"></span><span class="t-card-tag"><span class="t-badge" data-photo="badge">Nuevo</span></span></span></div>
 	<div data-surface="sheet" class="t-sheet" style="position:static">Hoja</div>
 	<div data-surface="header" class="t-header">Encabezado</div>
 	<div data-surface="card" class="t-card">Tarjeta</div>

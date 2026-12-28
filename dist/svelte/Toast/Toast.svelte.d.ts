@@ -1,8 +1,7 @@
 import '../shared/hold.js';
 interface Message {
     id: string | number;
-    /** `ok` and `error` are the old names of `success` and `danger`, until v0.16.0. */
-    tone: 'success' | 'info' | 'warning' | 'danger' | 'ok' | 'error';
+    tone: 'success' | 'info' | 'warning' | 'danger';
     text: string;
 }
 interface Props {

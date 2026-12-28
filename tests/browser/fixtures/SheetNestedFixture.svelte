@@ -1,6 +1,7 @@
 <script lang="ts">
-	import MultiChoice from '../../../components/MultiChoice/MultiChoice.svelte';
+	import Choice from '../../../components/Choice/Choice.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import SheetTaskHead from './SheetTaskHead.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
 	let open = $state(true);
@@ -14,8 +15,11 @@
 
 <!-- The section is rendered where the product writes it: inside the body of the sheet under it. -->
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
-	<Sheet bind:open size="full" title="Item" closeLabel="Close" doneLabel="Save" onsubmit={() => (w.__saved += 1)}>
-		<MultiChoice
+	<Sheet bind:open size="full" label="Item">
+		{#snippet header()}<SheetTaskHead title="Item" onclose={() => (open = false)} done="Save" form="item" />{/snippet}
+		<form id="item" onsubmit={(event) => { event.preventDefault(); w.__saved += 1; }}>
+		<Choice
+			multiple
 			bind:value
 			{options}
 			label="Categories"
@@ -24,9 +28,11 @@
 			summary={(chosen) => chosen.map((option) => option.label).join(', ')}
 			count={(chosen, total) => `${chosen} of ${total}`}
 		/>
+		</form>
 		<button type="button" id="own" onclick={() => (section = true)}>Own section</button>
-		<Sheet bind:open={section} section title="Own" closeLabel="Close" backLabel="Back" doneLabel="Ready" onsubmit={() => (w.__inner += 1)}>
-			<input id="inner" class="t-input" aria-label="Inner" />
+		<Sheet bind:open={section} section label="Own">
+			{#snippet header()}<SheetTaskHead title="Own" back close="Back" onclose={() => (section = false)} done="Ready" form="own-form" />{/snippet}
+			<form id="own-form" onsubmit={(event) => { event.preventDefault(); w.__inner += 1; section = false; }}><input id="inner" class="t-input" aria-label="Inner" /></form>
 		</Sheet>
 	</Sheet>
 	<button type="button" id="shut" onclick={() => (open = false)}>Shut</button>

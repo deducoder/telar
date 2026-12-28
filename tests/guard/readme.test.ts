@@ -391,38 +391,6 @@ describe('The README of tests/playground says how to open the playground and the
 	});
 });
 
-describe('The README of styles says how the wide photo card works', () => {
-	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
-
-	it('names its classes, its photo, its plate, its lines and its icon button', () => {
-		expect(readme).toContain('`t-card--wide`');
-		expect(readme).toContain('`t-card-desc`');
-		expect(readme).toContain('ocupa toda la columna con foto 1:1');
-		expect(readme).toContain('`t-card-plate`, a 16 de los bordes');
-		expect(readme).toContain('el botón de icono de su acción');
-	});
-
-	it('says that with two or more items to highlight the product uses the featured row instead', () => {
-		expect(readme).toContain('Con dos o más elementos que destacar, el producto usa la fila de destacados en lugar de la tarjeta ancha');
-	});
-
-	it('says that the section head can show until when the wide card is valid, with the text of the product', () => {
-		expect(readme).toContain('El encabezado de la sección que lleva la tarjeta ancha puede decir hasta cuándo vale');
-		expect(readme).toContain('con el texto que da el producto');
-	});
-});
-
-describe('The README of styles says how the featured photo card works', () => {
-	const readme = readFileSync(join(root, 'styles/README.md'), 'utf8');
-
-	it('names its class, its width, its photo, its lines and the foot of the grid', () => {
-		expect(readme).toContain('`t-card--feature`');
-		expect(readme).toContain('mide una vez y media la de la rejilla');
-		expect(readme).toContain('foto 1:1, nombre hasta en dos renglones y descripción hasta en dos');
-		expect(readme).toContain('el pie de la cuadrícula');
-	});
-});
-
 describe('The README of tests/playground says in which language the controls of the manual are', () => {
 	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 
@@ -483,9 +451,9 @@ describe('The README of tests/playground says each component page of the manual 
 	});
 
 	it('says there are also pages the canvas does not draw, listed apart', () => {
-		expect(text).toContain('Además hay veintitrés páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, TimePicker, RangeField, Autocomplete, Figures, Badges, QR code, Menus, Dialog, Side panel, Tab screen, Steps, Tabs, Progress, Meter, Pagination, Breadcrumbs, Choice, Checkbox y Switch (`offCanvas`, en el mismo archivo)');
+		expect(text).toContain('Además hay veinticinco páginas que el canvas no dibuja aparte, Command palette, Copy button, Field, DatePicker, TimePicker, RangeField, Autocomplete, Figures, Badges, Page dots, Time left, QR code, Menus, Dialog, Side panel, Tab screen, Steps, Tabs, Progress, Meter, Pagination, Breadcrumbs, Choice, Checkbox y Switch (`offCanvas`, en el mismo archivo)');
 		expect(text).not.toContain('sumar un tablero al canvas es sumarlo ahí');
-		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Figures', 'Badges', 'QR code', 'Menus', 'Dialog', 'Side panel', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs', 'Choice', 'Checkbox', 'Switch']);
+		expect(offCanvas.map((one) => one.board)).toEqual(['Command palette', 'Copy button', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Figures', 'Badges', 'Page dots', 'Time left', 'QR code', 'Menus', 'Dialog', 'Side panel', 'Tab screen', 'Steps', 'Tabs', 'Progress', 'Meter', 'Pagination', 'Breadcrumbs', 'Choice', 'Checkbox', 'Switch']);
 	});
 
 	it('says each example has its code block, with the Svelte of its file and the HTML from what it draws', () => {
@@ -629,12 +597,14 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 	});
 
 	it('names the pieces of the table that also have a component, which exists, and counts them', () => {
-		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Public page header (`PubHead`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Overview card (`OverviewCard`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Full-width row and its dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.';
+		const sentence = 'Algunas también tienen componente: Button (`Button`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Position dots (`PageDots`). Las demás no tienen; de esas veintidós, aquí van sus clases.';
 		expect(pieces).toContain(sentence);
 		const named = [...sentence.matchAll(/\(`(\w+)`\)/g)].map((found) => found[1]);
-		expect(named.length).toBe(19);
+		expect(named.length).toBe(17);
 		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(named.map((name) => `${name}.svelte`)));
 		const rows = pieces.split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|')[1].trim());
+		// The two first rows are its head
+		expect(rows.length - 2 - named.length).toBe(22);
 		for (const piece of sentence.split(': ').slice(1).join(': ').split(' (`').slice(0, -1).map((part) => part.replace(/^.*`\)(, | y )/, ''))) expect(rows, piece).toContain(piece);
 	});
 
@@ -728,6 +698,6 @@ describe('The README of testing says how a product tests its screens with @deduc
 
 	it('shows the import and names every helper', () => {
 		expect(text()).toContain("from '@deducoder/telar/testing'");
-		for (const one of ['sheet(', 'toast(', 'menu(', 'actionSheet(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
+		for (const one of ['sheet(', 'toast(', 'menu(', 'tabBar(']) expect(text(), one).toContain(`\`${one}`);
 	});
 });

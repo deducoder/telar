@@ -12,7 +12,7 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 	'foundations/screens-and-order': {
 		kinds: [
 			['Página.', 'Un lugar principal de la app. Se llega a él desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora. A él se vuelve y lo que guarda sigue ahí.'],
-			['Hoja.', 'Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta y computadora, el producto elige un diálogo o un panel lateral.'],
+			['Hoja.', 'Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta, el producto usa un diálogo, y en computadora, un diálogo o un panel lateral.'],
 			['Sección.', 'Un paso dentro de la tarea de una hoja. Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.'],
 			['Diálogo.', 'Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.'],
 			['¿Regresas o vuelves?', 'Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.'],
@@ -35,9 +35,8 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 		],
 		places: [
 			['En el pie.', 'Lo que decide el producto, siempre a la vista: la acción que termina la hoja u otra sobre todo el elemento, como Guardar o Eliminar.'],
-			['Arriba a la derecha, el check.', 'Solo en la cabecera que dibuja Telar, hasta la v0.16.0: la acción que termina la hoja, como Guardar, Crear o Listo. Su nombre accesible es el verbo.'],
 			['Arriba a la izquierda.', 'Salir: cerrar con la X o regresar con la flecha.'],
-			['Arriba a la derecha, sin check.', 'Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.'],
+			['En la cabecera.', 'Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.'],
 			['En el menú de la fila.', 'Acciones sobre todo el elemento que no son el fin de la hoja, como Duplicar, Compartir, Ocultar o Eliminar. La destructiva va al final, separada.'],
 			['En el cuerpo, en su fila.', 'Acciones sobre una parte del elemento, como quitar una opción con un botón de ícono de peligro.'],
 			['Al final del contenido.', 'Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.'],
@@ -48,7 +47,7 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Secundaria.', 'Una, como máximo, y solo junto a la primaria: la otra respuesta de la misma decisión. Forman el par.'],
 			['Terciaria.', 'Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.'],
 			['De ícono, en la cabecera.', 'Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.'],
-			['De ícono, en una tarjeta.', 'Una: los ajustes de la cosa misma (tarjeta de resumen).'],
+			['De ícono, en una tarjeta.', 'Una: los ajustes de la cosa misma.'],
 			['En una hoja con decisiones.', 'Por ejemplo, una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.'],
 			['Juntos, iguales.', 'Botones juntos siempre miden lo mismo.']
 		],
@@ -69,10 +68,6 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Un orden declarado.', 'Cada lista dice su orden: tiempo, alfabético o el que eligió quien la administra. Nunca como salga.'],
 			['Las pestañas.', 'La tab bar lleva a los 3 a 5 lugares que se visitan cada semana (06 Navigation).'],
 			['Lo que configura un lugar.', 'Lo que configura un lugar cuelga de él. Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.']
-		],
-		cards: [
-			['De mayor a menor.', 'Una pantalla que empuja elementos va en este orden: grande, destacadas y base. Cada nivel es opcional.'],
-			['Una sola forma por sección.', 'Una sección usa una sola forma y un solo tamaño.']
 		],
 		empty: [
 			['Centrado en lo libre.', 'En una pantalla de pestaña, el vacío de una lista se centra solo en el espacio entre los filtros y la barra de abajo: es el último bloque del contenido y toma el aire de arriba y de abajo por igual.'],
@@ -156,7 +151,7 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 		],
 		dialog: [
 			['Modo de vista.', 'En computadora, el producto puede poner junto a cerrar un botón (open_in_full) que cambia el panel por un diálogo centrado de 560 con velo; close_fullscreen lo regresa. Se recuerda para el siguiente. La tableta solo tiene el diálogo y el teléfono, solo la hoja.'],
-			['Un diálogo a la vez.', 'La confirmación es un Dialog. Sobre un panel o una hoja aparece encima. Si el detalle está en diálogo, la confirmación lo reemplaza bajo el mismo velo y Volver lo regresa como estaba. Nunca un diálogo sobre otro.']
+			['Una pregunta a la vez.', 'La confirmación es un Dialog. Aparece encima del panel, de la hoja o del diálogo del detalle, y Volver lo deja como estaba. Nunca dos preguntas a la vez.']
 		],
 		tablet: [
 			['Una columna.', 'El tablero va en una columna con el control segmentado.'],

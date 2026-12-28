@@ -65,8 +65,8 @@ const openAndSettle = async (page: Awaited<ReturnType<typeof openFixture>>) => {
 };
 
 const cases = [
-	{ name: 'a section opened from the page on a phone', options: { width: 360, height: 760, touch: true, props: { section: '1' } }, anchored: 'bottom' },
-	{ name: 'a sheet on the desktop', options: { width: 1100, height: 760 }, anchored: 'center' }
+	{ name: 'a section opened from the page on a phone', options: { width: 360, height: 760, touch: true, props: { section: '1' } } },
+	{ name: 'a section opened from the page in a wide window', options: { width: 1100, height: 760, props: { section: '1' } } }
 ] as const;
 
 for (const one of cases) {
@@ -98,13 +98,8 @@ for (const one of cases) {
 				expect(run.start.height).toBeCloseTo(run.after.height, 0);
 				const [top, , bottom] = sides(run.clipStart);
 				expect(run.after.height - top - bottom).toBeCloseTo(run.before.height, 0);
-				if (one.anchored === 'bottom') {
-					expect(top).toBeCloseTo(taller, 0);
-					expect(bottom).toBe(0);
-				} else {
-					expect(top).toBeCloseTo(taller / 2, 0);
-					expect(bottom).toBeCloseTo(taller / 2, 0);
-				}
+				expect(top).toBeCloseTo(taller, 0);
+				expect(bottom).toBe(0);
 				expect(sides(run.clipEnd)).toEqual([0, 0, 0, 0]);
 				expect(run.rest).toBe('none');
 			} finally {
@@ -235,7 +230,7 @@ describe('a sheet whose clip is running', () => {
 	});
 
 	it('keeps from one opening to the next nothing of what it measured', async () => {
-		const page = await openFixture('SheetGrowFixture', { width: 1100, height: 760 });
+		const page = await openFixture('SheetGrowFixture', { width: 1100, height: 760, props: { section: '1' } });
 		try {
 			await openAndSettle(page);
 			await page.raw.click('#grow');

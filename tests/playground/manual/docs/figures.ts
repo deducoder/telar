@@ -1,6 +1,6 @@
 import type { Docs } from './types';
 
-/** The page of Figures: a few numbers with their names. The canvas draws them only inside the overview card; here they have their own page. */
+/** The page of Figures: a few numbers with their names. The canvas does not draw them apart; here they have their own page. */
 export const docs: Docs = {
 	sections: [
 		{

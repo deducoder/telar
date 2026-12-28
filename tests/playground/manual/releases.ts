@@ -33,6 +33,11 @@ export interface Release {
 /** The last five versions that bring something new, from the newest, as the Start page tells them. Every detail is in `CHANGELOG.md`; the ones that only fix are only there. */
 export const releases: Release[] = [
 	{
+		version: '0.16.0',
+		title: 'Cada pantalla con su superficie',
+		summary: 'Una lista larga abre una hoja en el teléfono y un diálogo en tableta y computadora.'
+	},
+	{
 		version: '0.15.0',
 		title: 'Los campos y las piezas que faltaban',
 		summary: 'Field, DatePicker, Autocomplete, Steps, Tabs y más. Dialog, Sheet y SidePanel ahora tienen cabecera, contenido y pie libres.'
@@ -51,10 +56,5 @@ export const releases: Release[] = [
 		version: '0.12.0',
 		title: 'Lo que un producto tenía que parchar',
 		summary: 'Páginas con flecha atrás, tarjetas sin foto, filas que se deslizan y un stepper que se detiene en su límite.'
-	},
-	{
-		version: '0.11.0',
-		title: 'Formularios que viajan sin JavaScript',
-		summary: 'La foto, los rangos y las listas se envían con su formulario, y la página se queda quieta bajo las capas.'
 	}
 ];

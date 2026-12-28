@@ -51,51 +51,6 @@ export const docs: Docs = {
 				] },
 			]
 		},
-		{
-			id: "brand-tints",
-			level: 2,
-			title: "Brand tints",
-			blocks: [
-				{ type: 'text', text: "Los tres tintes de marca sirven para separar bloques de lectura, nunca para el acento." },
-				{ type: 'text', text: "Los tintes de marca (<code>t-card--anil</code>, <code>t-card--teja</code> y <code>t-card--encino</code>) se quitan en la v0.16.0. Mientras tanto se ven igual." },
-				{ type: 'demo', id: "brand-tints", piece: "Card" },
-			]
-		},
-		{
-			id: "fixed-card",
-			level: 2,
-			title: "Fixed card",
-			blocks: [
-				{ type: 'text', text: "La tarjeta con acciones a alto fijo de 252 (<code>fixed</code>), igual en teléfono, tablet y escritorio." },
-				{ type: 'rules', items: [
-					"<b>Siempre las mismas partes.</b> Encabezado, una línea con lo que contiene (cortada con puntos), total con su ayuda y, abajo, sus acciones o una ayuda.",
-					"<b>Se ve cuál está abierta.</b> La abierta lleva el contorno del acento."
-				] },
-				{ type: 'text', text: "<code>fixed</code>, <code>t-card--fixed</code> y <code>t-card-clip</code> se quitan en la v0.16.0, con el contorno de acento de la tarjeta abierta. Mientras tanto se ven igual." },
-				{ type: 'demo', id: "fixed-card", piece: "Card" },
-			]
-		},
-		{
-			id: "overview-card",
-			level: 2,
-			title: "Overview card",
-			components: ["OverviewCard"],
-			blocks: [
-				{ type: 'text', text: "Dice cómo va algo que la persona tiene funcionando (<code>OverviewCard</code>, o las clases <code>t-card--overview</code> y <code>t-figs</code>)." },
-				{ type: 'rules', items: [
-					"<b>Arriba, quién es y cómo está.</b> En la cabeza va su nombre y, en la línea de detalle, su estado con símbolo y nombre y su regla; al final de la cabeza, sus ajustes.",
-					"<b>Abajo, tres cifras.</b> Dicen cómo va, cada una con su etiqueta."
-				] },
-				{ type: 'text', text: "<code>OverviewCard</code> se quita en la v0.16.0: usa <code>Card</code> y <code>Figures</code>, que tienen su página. Mientras tanto funciona igual." },
-				{ type: 'demo', id: "overview-card", piece: "CardAct" },
-				{ type: 'text', text: "En pausa, las cifras se quedan y el estado lo dice. Programada, no hay cifras: una línea dice cuándo empieza. Terminada, las cifras finales se quedan como resultado. Un nombre largo baja a dos líneas sin chocar con los ajustes." },
-				{ type: 'rules', items: [
-					"<b>Los ajustes, en su tarjeta.</b> Los ajustes de la cosa van dentro de su tarjeta, al final de la cabeza, en terciaria y solo con el ícono, también cuando hay una sola: así nada cambia de lugar cuando llega la segunda. La cabecera de la página es para lo de la página.",
-					"<b>Nada más que los ajustes.</b> Una tarjeta lleva un solo botón de ícono: los ajustes de la cosa misma.",
-					"<b>El estado se ve primero.</b> El estado va con símbolo y nombre, sin relleno, en la línea de detalle, antes de la regla."
-				] },
-			]
-		},
 	],
 	which: { head: ["Need", "Use", "Level"], rows: [["Agrupar contenido en la página", "Card", "1"]] },
 	rules: [

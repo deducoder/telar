@@ -53,7 +53,7 @@ describe('the page of Side panel in the manual', () => {
 		const page = await openManual('components/side-panel', { width: 1280, height: 800 });
 		try {
 			const uses = await page.raw.locator('[data-which] tbody tr td:nth-child(2)').allTextContents();
-			expect(uses).toEqual(['Side panel', 'Dialog', 'Sheet', 'Dialog']);
+			expect(uses).toEqual(['Side panel', 'Dialog', 'Sheet', 'Dialog', 'Sheet', 'Dialog', 'Dialog']);
 		} finally {
 			await page.close();
 		}

@@ -67,9 +67,9 @@ function textsOf(node) {
 const valuesOf = ({ value }) => (value === true || !value ? [] : [value].flat().flatMap((part) => (part.type === 'Text' ? [part.data] : textsOf(part.expression))));
 
 /**
- * Each prop passed to a component of Telar, as `Component.prop` with its line and the texts it is given.
+ * Each prop passed to a component of Telar, as `Component.prop` with its line, the texts it is given and the ones its `type` is given.
  * @param {Svelte} svelte
- * @returns {{ name: string, line: number, values?: string[] }[]}
+ * @returns {{ name: string, line: number, values?: string[], types?: string[] }[]}
  */
 export function passedProps({ ast, imported, lineOf }) {
 	const passed = [];
@@ -78,8 +78,10 @@ export function passedProps({ ast, imported, lineOf }) {
 		const local = node.type === 'Component' ? node.name : node.type === 'SvelteComponent' ? node.expression.name : undefined;
 		if (!imported.has(local)) return;
 		const component = imported.get(local);
+		const type = node.attributes.find((one) => one.type === 'Attribute' && one.name === 'type');
+		const types = type ? valuesOf(type) : [];
 		for (const attribute of node.attributes) {
-			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute), values: attribute.type === 'Attribute' ? valuesOf(attribute) : [] });
+			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute), types, values: attribute.type === 'Attribute' ? valuesOf(attribute) : [] });
 		}
 		const content = node.fragment.nodes.find((child) => child.type !== 'SnippetBlock' && child.type !== 'Comment' && !(child.type === 'Text' && !child.data.trim()));
 		if (content) passed.push({ name: `${component}.children`, line: lineOf(content) });
@@ -114,7 +116,7 @@ export function messageValues({ ast, lineOf }, field) {
 /** @typedef {Awaited<ReturnType<typeof readSvelte>>} Svelte */
 
 /** The components of Telar that draw a field (`t-field`). */
-const FIELDS = new Set(['Autocomplete', 'Checkbox', 'Choice', 'CodeInput', 'Days', 'Field', 'MultiChoice', 'NumberPair', 'OneChoice', 'OptionGroup', 'PasswordField', 'Stepper']);
+const FIELDS = new Set(['Autocomplete', 'Checkbox', 'Choice', 'CodeInput', 'Days', 'Field', 'NumberPair', 'OptionGroup', 'Stepper']);
 
 /** Whether a component of Telar draws a field here: a TextArea only does with a name, and without it the product wrote the field around. */
 const drawsField = (component, node) => FIELDS.has(component) || (component === 'TextArea' && node.attributes.some((one) => one.name === 'label'));
@@ -150,7 +152,7 @@ export function groupedFields({ ast, imported, lineOf }) {
 	walk(ast.fragment, (group) => {
 		if (!isElement(group) || !classes(group).includes('t-group')) return;
 		for (const node of children(group.fragment)) {
-			// `<svelte:component this={PasswordField}>` names the component in an expression
+			// `<svelte:component this={Field}>` names the component in an expression
 			const component = imported.get(node.type === 'Component' ? node.name : node.type === 'SvelteComponent' ? node.expression?.name : undefined);
 			if (isElement(node) && classes(node).includes('t-field')) found.push({ name: 't-field', line: lineOf(node) });
 			else if (drawsField(component, node)) found.push({ name: component, line: lineOf(node) });

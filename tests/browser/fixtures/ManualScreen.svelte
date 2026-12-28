@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FlowScreen from '../../../components/FlowScreen/FlowScreen.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import SheetTaskHead from './SheetTaskHead.svelte';
 	import TabBar from '../../../components/TabBar/TabBar.svelte';
 	import TabScreen from '../../../components/TabScreen/TabScreen.svelte';
 	import { baseSet } from '../../playground/manual/icons/icons';
@@ -67,20 +68,23 @@
 		</main>
 		<TabBar label="Secciones" current={2} {tabs} />
 		{#if screen === 'settings'}
-			<Sheet bind:open={settings} title="Ajustes de agenda" subtitle="Agenda" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => (settings = false)}>
-				<div class="t-sechead"><h3>Recepción</h3></div>
-				<div class="t-group">
-					<label class="t-line"><span>Recibir solicitudes<small>Si las pausas, nadie puede enviar nuevas.</small></span><input type="checkbox" class="t-switch" role="switch" checked /></label>
-				</div>
-				<div class="t-sechead"><h3>Avisos</h3></div>
-				<div class="t-group">
-					<label class="t-line"><span>Solicitudes nuevas<small>En este teléfono</small></span><input type="checkbox" class="t-switch" role="switch" checked /></label>
-				</div>
-				<div class="t-sechead"><h3>Dónde y cuándo</h3></div>
-				<div class="t-group">
-					<a class="t-line" href="#lugares"><span>Lugares</span><span>6</span>{@render glyph('chevron_right')}</a>
-					<a class="t-line" href="#horarios"><span>Horarios</span>{@render glyph('chevron_right')}</a>
-				</div>
+			<Sheet bind:open={settings} label="Ajustes de agenda">
+				{#snippet header()}<SheetTaskHead title="Ajustes de agenda" detail="Agenda" close="Cerrar" onclose={() => (settings = false)} done="Guardar" form="settings" />{/snippet}
+				<form id="settings" style="display:flex;flex-direction:column;gap:16px" onsubmit={(event) => { event.preventDefault(); settings = false; }}>
+					<div class="t-sechead"><h3>Recepción</h3></div>
+					<div class="t-group">
+						<label class="t-line"><span>Recibir solicitudes<small>Si las pausas, nadie puede enviar nuevas.</small></span><input type="checkbox" class="t-switch" role="switch" checked /></label>
+					</div>
+					<div class="t-sechead"><h3>Avisos</h3></div>
+					<div class="t-group">
+						<label class="t-line"><span>Solicitudes nuevas<small>En este teléfono</small></span><input type="checkbox" class="t-switch" role="switch" checked /></label>
+					</div>
+					<div class="t-sechead"><h3>Dónde y cuándo</h3></div>
+					<div class="t-group">
+						<a class="t-line" href="#lugares"><span>Lugares</span><span>6</span>{@render glyph('chevron_right')}</a>
+						<a class="t-line" href="#horarios"><span>Horarios</span>{@render glyph('chevron_right')}</a>
+					</div>
+				</form>
 			</Sheet>
 		{/if}
 	{:else if screen === 'flow-high'}
@@ -199,7 +203,8 @@
 				{#each ['uno', 'dos', 'tres'] as name (name)}<a class="t-line" href="#{name}"><span>Elemento {name}<small>Detalle breve</small></span>{@render glyph('chevron_right')}</a>{/each}
 			</div>
 		</main>
-		<Sheet bind:open={news} title="Lo nuevo" subtitle="Versión 2.4" closeLabel="Cerrar">
+		<Sheet bind:open={news} label="Lo nuevo">
+				{#snippet header()}<SheetTaskHead title="Lo nuevo" detail="Versión 2.4" close="Cerrar" onclose={() => (news = false)} />{/snippet}
 			{#each [['calendar_month', 'Horario por día', 'Desde Ajustes'], ['image', 'Fotos en tus elementos', 'Desde cada elemento'], ['qr_code_2', 'Código para compartir', 'Desde Inicio']] as [name, text, where] (name)}
 				<div class="t-line"><span class="t-icircle">{@render glyph(name)}</span><span>{text}<small>{where}</small></span></div>
 			{/each}

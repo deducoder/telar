@@ -133,9 +133,9 @@ describe('SummaryBar', () => {
 		expect(bar()!.classList.contains('t-sumbar--wide')).toBe(true);
 	});
 
-	it('holds in its own zone what goes above the bar, like the tracker', () => {
-		render({ above: createRawSnippet(() => ({ render: () => '<a class="t-tracker" href="#">estado</a>' })) });
+	it('holds in its own zone what goes above the bar', () => {
+		render({ above: createRawSnippet(() => ({ render: () => '<a class="state" href="#">estado</a>' })) });
 		const wrap = document.querySelector('.t-sumbar-wrap')!;
-		expect([...wrap.children].map((el) => el.className.split(' ')[0])).toEqual(['t-tracker', 't-sumbar']);
+		expect([...wrap.children].map((el) => el.className.split(' ')[0])).toEqual(['state', 't-sumbar']);
 	});
 });

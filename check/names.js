@@ -22,6 +22,8 @@ export function loadNames(root) {
 	const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 	// A prop that only changes its type, or a name that only changes what it does, is still there
 	const listed = (path, state) => Object.entries(json(path)).filter(([, entry]) => !entry.retyped && !entry.changed).map(([name, { replacedBy, removedIn }]) => ({ name, replacedBy, removedIn, state }));
+	// A prop that is still there and takes less than before: only some texts, or no text with some types
+	const narrowed = Object.entries(json('check/removed.json')).filter(([, entry]) => entry.only || entry.number).map(([name, { since, only, number }]) => ({ name, since, only, number }));
 	// A prop is deprecated where its component says so
 	const props = readdirSync(join(root, 'dist/svelte'), { recursive: true, encoding: 'utf8' })
 		// svelte-package turns a script in TypeScript into `.js`
@@ -30,6 +32,7 @@ export function loadNames(root) {
 		.flatMap((path) => [...readFileSync(join(root, 'dist/svelte', path), 'utf8').matchAll(CALL)])
 		.map(([, component, name, written, removedIn]) => ({ name: publicName(component, name), replacedBy: listOf(replacementsOf(written)) || undefined, removedIn, state: /** @type {const} */ ('deprecated') }));
 	return {
+		narrowed,
 		gone: [...listed('check/removed.json', 'removed'), ...listed('styles/deprecated.json', 'deprecated'), ...listed('tokens/deprecated.json', 'deprecated'), ...props],
 		internal: Object.entries(json('styles/pieces.json'))
 			.filter(([, scope]) => scope === 'internal')

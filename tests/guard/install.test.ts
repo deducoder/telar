@@ -48,6 +48,36 @@ describe('a product that installs Telar by its tag', () => {
 		expect(() => resolveFromProduct(`${pkg.name}/components/Fab.svelte`)).toThrow();
 	});
 
+	it('has no action sheet, removed in v0.16.0: importing ActionSheet finds nothing', () => {
+		expect(() => resolveFromProduct(`${pkg.name}/components/Sheet.svelte`)).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/ActionSheet.svelte`)).toThrow();
+	});
+
+	it.each(['OneChoice', 'MultiChoice'])('has no %s, removed in v0.16.0: importing it finds nothing', (name) => {
+		expect(() => resolveFromProduct(`${pkg.name}/components/Choice.svelte`)).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
+	});
+
+	it.each(['PasswordField', 'SecondLanguageList'])('has no %s, removed in v0.16.0: importing it finds nothing', (name) => {
+		expect(() => resolveFromProduct(`${pkg.name}/components/Field.svelte`)).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
+	});
+
+	it.each(['CodeDisplay', 'StampCard', 'WalletButton', 'Scanner', 'Tracker', 'PubHead'])('has no %s, removed in v0.16.0: importing it finds nothing', (name) => {
+		expect(() => resolveFromProduct(`${pkg.name}/components/QrCode.svelte`)).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
+	});
+
+	it.each(['CardRow', 'OverviewCard'])('has no %s, removed in v0.16.0: importing it finds nothing', (name) => {
+		for (const stays of ['Card', 'Figures', 'PageDots']) expect(() => resolveFromProduct(`${pkg.name}/components/${stays}.svelte`), stays).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/${name}.svelte`)).toThrow();
+	});
+
+	it('has no SheetDelete, removed in v0.16.0: importing it finds nothing', () => {
+		for (const stays of ['Sheet', 'Button', 'Dialog', 'SidePanel']) expect(() => resolveFromProduct(`${pkg.name}/components/${stays}.svelte`), stays).not.toThrow();
+		expect(() => resolveFromProduct(`${pkg.name}/components/SheetDelete.svelte`)).toThrow();
+	});
+
 	it('loads tokens.css and telar.css', () => {
 		for (const [specifier, file] of [
 			[`${pkg.name}/tokens.css`, 'tokens.css'],
@@ -112,7 +142,7 @@ describe('a product that installs Telar by its tag', () => {
 
 	it('imports the helpers of its tests from @deducoder/telar/testing, with their types', () => {
 		const run = execFileSync(process.execPath, ['--input-type=module', '-e', `import * as testing from '${pkg.name}/testing'; console.log(Object.keys(testing).join())`], { cwd: consumer, encoding: 'utf8' });
-		expect(run.trim().split(',').sort()).toEqual(['actionSheet', 'menu', 'sheet', 'tabBar', 'toast']);
+		expect(run.trim().split(',').sort()).toEqual(['menu', 'sheet', 'tabBar', 'toast']);
 		// The Playwright a product has: the types of the helpers speak of its pages
 		symlinkSync(join(root, 'node_modules', 'playwright-core'), join(consumer, 'node_modules', 'playwright-core'), 'dir');
 		const file = join(consumer, 'screen.spec.ts');

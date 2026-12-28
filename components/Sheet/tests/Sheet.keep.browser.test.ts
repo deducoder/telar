@@ -27,15 +27,15 @@ describe('the sheet while a section shows', () => {
 			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#open-one')!.click());
 			await goes(page, 'One');
 			await settle(page);
-			expect(await page.raw.locator(rootBody).evaluate((el) => getComputedStyle(el).display)).toBe('none');
+			expect(await page.raw.locator(rootBody).first().evaluate((el) => getComputedStyle(el).display)).toBe('none');
 			expect(await page.raw.evaluate(() => document.querySelector('#name') !== null)).toBe(true);
-			expect(await page.raw.evaluate(() => document.activeElement?.closest('.body') === document.querySelector('.t-sheet > form > .body, .t-sheet > .body:not([style*="none"])'))).toBe(true);
+			expect(await page.raw.evaluate(() => document.activeElement?.closest('.body') === document.querySelector('.t-sheet > .body:not([style*="none"])'))).toBe(true);
 			await page.raw.getByRole('button', { name: 'Back' }).click();
 			await goes(page, 'Item');
 			await settle(page);
 			expect(await page.raw.inputValue('#name')).toBe('Ana');
 			expect(await page.raw.evaluate(() => (document.querySelector('#name') as HTMLElement & { __mark?: number }).__mark)).toBe(7);
-			expect(await page.raw.locator(rootBody).evaluate((el) => el.scrollTop)).toBe(240);
+			expect(await page.raw.locator(rootBody).first().evaluate((el) => el.scrollTop)).toBe(240);
 			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('open-one');
 		} finally {
 			await page.close();

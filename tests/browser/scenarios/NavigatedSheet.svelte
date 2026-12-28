@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+	import Button from '../../../components/Button/Button.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	// A requests screen: a product closes the detail sheet when the history changes (the back gesture of the phone), and its own X goes back too.
@@ -66,12 +67,14 @@
 		</a>
 	{/each}
 
-	<Sheet bind:open title="Solicitud #{current.id}" subtitle={current.name} closeLabel="Cerrar" doneLabel="Marcar como lista" onclose={leave} onsubmit={() => history.back()}>
+	<Sheet bind:open title="Solicitud #{current.id}" closeLabel="Cerrar" onclose={leave}>
+		<p class="t-help">{current.name}</p>
 		<dl class="t-dl">
 			{#each current.items as item (item.name)}
 				<div><dt>{item.qty} × {item.name}</dt><dd>{money(item.qty * item.price)}</dd></div>
 			{/each}
 			<div><dt>Total</dt><dd>{money(current.total)}</dd></div>
 		</dl>
+		{#snippet footer()}<Button block onclick={() => history.back()}>Marcar como lista</Button>{/snippet}
 	</Sheet>
 </div>

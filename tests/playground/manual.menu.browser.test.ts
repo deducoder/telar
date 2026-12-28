@@ -14,8 +14,8 @@ type Place = keyof typeof places;
 /** The groups of each section, in their order, and the pages of each one. */
 const wanted: Record<string, [string, string[]][]> = {
 	Components: [
-		['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs', 'Scanner']],
-		['Contenido', ['Lists', 'Line items', 'Locked row', 'Photo cards', 'Images', 'Badges', 'Code display', 'QR code', 'Tracker compact', 'Figures', 'Meter']],
+		['Acciones y entrada', ['Buttons', 'Copy button', 'Selection', 'Choice', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Inputs']],
+		['Contenido', ['Lists', 'Line items', 'Locked row', 'Page dots', 'Images', 'Badges', 'Time left', 'QR code', 'Figures', 'Meter']],
 		['Avisos', ['Toast', 'Feedback', 'Progress']],
 		['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
 		['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
@@ -97,7 +97,7 @@ for (const place of ['phone', 'desktop'] as const) {
 		}, 60000);
 
 		it('stay in view with a press after the longest one was read to its end, and nothing goes out at a side', async () => {
-			const page = await openMenu('components/scanner', place, { height: 568 });
+			const page = await openMenu('components/inputs', place, { height: 568 });
 			try {
 				for (const group of ['Contenido', 'Contrato', 'Acciones y entrada', 'Color']) {
 					await press(page, place, group);

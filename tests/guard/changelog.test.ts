@@ -77,6 +77,113 @@ describe('the removal of the floating button in v0.15.0', () => {
 	});
 });
 
+describe('what v0.16.0 removes', () => {
+	// At the release `## Unreleased` takes the number of the version
+	const release = sections.find((one) => one.title === 'v0.16.0') ?? sections.find((one) => one.title === 'Unreleased')!;
+	const told = (name: string) => {
+		const item = release.lists.find((list) => list.title === 'Breaking')!.items.find((one) => one.text.startsWith(`\`${name}\``));
+		return [item?.text, ...(item?.details ?? [])].join(' ');
+	};
+
+	it.each([
+		['ActionSheet', ['se quitó', '`Sheet`', '`Menu`', 'Eliminar', '`actionSheet`', '@deducoder/telar/testing', '`telar-check`']],
+		['t-actsheet', ['se quitó', '`Sheet`', '`telar-check`']],
+		['HeadPill.actions', ['se quitó', '`children`', '`t-iconbtn t-iconbtn--plain`', '`Menu`', '`telar-check`']],
+		['MultiChoice', ['se quitó', '`Choice`', '`multiple`', '`section`', '`telar-check`']],
+		['OneChoice', ['se quitó', '`Choice`', '`null`', '`section`', '`telar-check`']],
+		['OptionGroup.kind.rows', ['se quitó', '`Choice`', '`trailing`', '`reason`', '`detail`', '`telar-check`']],
+		['PasswordField', ['se quitó', '`Field`', '`type="password"`', '`label`', '`null`', '`telar-check`']],
+		['SecondLanguageList', ['se quitó', '`Field`', '`telar-check`']],
+		['TextArea.invalid', ['se quitó', '`error`', '`submitted`', '`telar-check`']],
+		['RangeField.type', ['`quantity`', '`number`', '`money`', '`percent`', '`date`', '`time`', 'obligatorio', '`telar-check`']],
+		['RangeField.type.text', ['se quitó', '`telar-check`']],
+		['RangeField.icon', ['se quitó', '`telar-check`']],
+		['RangeField.start', ['texto', '`null`', '`telar-check`', 'variable']],
+		['RangeField.end', ['texto', '`null`', '`telar-check`', 'variable']],
+		['CodeDisplay', ['se quitó', '`QrCode`', '`CopyButton`', 'Nada reemplaza la tarjeta de recompensa', '`telar-check`']],
+		['StampCard', ['se quitó', 'nada la reemplaza', '`telar-check`']],
+		['WalletButton', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
+		['Scanner', ['se quitó', 'nada la reemplaza', '`jsqr`', '`telar-check`']],
+		['t-qrgrid', ['se quitó', 'nada la reemplaza', '`telar-check`']],
+		['t-qrtile', ['interna', '`QrCode`', '`telar-check`']],
+		['Tracker', ['se quitó', '`Steps`', '`above`', '`telar-check`']],
+		['PubHead', ['se quitó', 'nada la reemplaza', '`telar-check`']],
+		['Notice.tone', ['ya no acepta', '`ok`', '`error`']],
+		['Notice.tone.ok', ['`tone="success"`', '`telar-check`']],
+		['Notice.tone.error', ['`tone="danger"`', '`telar-check`']],
+		['t-notice--ok', ['`t-notice--success`', '`telar-check`']],
+		['t-notice--error', ['`t-notice--danger`', '`telar-check`']],
+		['Toast.tone.ok', ["`tone: 'success'`", '`telar-check`']],
+		['Toast.tone.error', ["`tone: 'danger'`", '`telar-check`']],
+		['OnThisPage.where', ['`breadcrumbs`', '`breadcrumbsLabel`', '`telar-check`']],
+		['Card.fixed', ['se quitó', 'nada lo reemplaza', '`current`', 'contorno de acento', '`telar-check`']],
+		['Card.summary', ['se quitó', '`children`', '`telar-check`']],
+		['Card.total', ['se quitó', '`children`', 'class="t-total"', '`telar-check`']],
+		['Card.totalLabel', ['`children`', '`telar-check`']],
+		['Card.totalHelp', ['`children`', '`telar-check`']],
+		['Card.time', ['`detail`', '`telar-check`']],
+		['Card.end', ['`options`', '`status`', '`telar-check`']],
+		['t-card--compact', ['`Card`', '`title`', '`telar-check`']],
+		['t-card--sell', ['nada la reemplaza', 'v0.15.0', '`telar-check`']],
+		['t-card--anil', ['nada la reemplaza', '`--tint-anil`', '`telar-check`']],
+		['t-card-clip', ['nada la reemplaza', '`telar-check`']],
+		['t-row--sell', ['nada la reemplaza', '`telar-check`']],
+		['t-detail-price', ['nada la reemplaza', '`telar-check`']],
+		['CardRow', ['se quitó', 'nada la reemplaza', '`PageDots`', '`telar-check`']],
+		['OverviewCard', ['se quitó', '`Card`', '`Figures`', '`telar-check`']],
+		['RemovedPlace.shape', ['ya no acepta', '`card`']],
+		['RemovedPlace.shape.card', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
+		['t-removed-over', ['nada la reemplaza', '`telar-check`']],
+		['SheetDelete', ['se quitó', '`Sheet`', '`Button`', '`block`', '`variant="text"`', '`danger`', '`disabledReason`', '`Dialog`', '`formaction`', '`telar-check`']],
+		['t-sheet-delete', ['se quitó', '`t-btn-reason`', '`telar-check`']],
+		['SidePanel.title', ['se quitó', '`header`', '`children`', '`footer`', '`Sheet`', '`Dialog`', '1024', '`telar-check`']],
+		['SidePanel.time', ['se quitó', '`header`', '`telar-check`']],
+		['SidePanel.optionsLabel', ['se quitó', '`header`', '`telar-check`']],
+		['SidePanel.viewLabel', ['se quitó', '`Dialog`', '`width`', '`telar-check`']],
+		['SidePanel.panelLabel', ['se quitó', '`Dialog`', '`width`', '`telar-check`']],
+		['SidePanel.closeLabel', ['se quitó', '`header`', '`telar-check`']],
+		['SidePanel.status', ['se quitó', '`header`', '`children`', '`telar-check`']],
+		['SidePanel.actions', ['se quitó', '`footer`', '`t-decide`', '`telar-check`']],
+		['SidePanel.busy', ['se quitó', 'nada lo reemplaza', 'no lo cierres', '`telar-check`']],
+		['SidePanel.view', ['se quitó', '`Dialog`', '`width`', '`telar-check`']],
+		['SidePanel.viewKey', ['se quitó', 'nada lo reemplaza', '`telar-check`']],
+		['SidePanel.confirmation', ['se quitó', '`role="alertdialog"`', '`telar-check`']],
+		['SidePanel.onoptions', ['se quitó', '`onclick`', '`telar-check`']],
+		['SidePanel.onview', ['se quitó', '`onclick`', '`telar-check`']],
+		['SidePanel.onclose', ['se quitó', '`onclick`', '`telar-check`']],
+		['Sheet.doneLabel', ['se quitó', '`header`', '`children`', '`footer`', '`form`', '`done()`', '`telar-check`']],
+		['Sheet.doneName', ['se quitó', '`aria-label`', '`telar-check`']],
+		['Sheet.doneDisabled', ['se quitó', '`disabled`', '`telar-check`']],
+		['Sheet.onsubmit', ['se quitó', '`onsubmit`', '`event.preventDefault()`', '`formaction`', '`busy`', '`telar-check`']],
+		['Sheet.formaction', ['se quitó', '`action`', '`telar-check`']],
+		['Sheet.formmethod', ['se quitó', '`method`', '`enctype="multipart/form-data"`', '`telar-check`']],
+		['Sheet.headAction', ['se quitó', '`header`', '`telar-check`']],
+		['Sheet.subtitle', ['se quitó', '`header`', '`telar-check`']],
+		['Sheet.dirty', ['se quitó', '`beforeclose`', '`false`', '`Dialog`', '`role="alertdialog"`', '`telar-check`']],
+		['Sheet.discardTitle', ['se quitó', '`Dialog`', '`telar-check`']],
+		['Sheet.discardMessage', ['se quitó', '`Dialog`', '`telar-check`']],
+		['Sheet.discardLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']],
+		['Sheet.keepLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']],
+		['Dialog.message', ['se quitó', '`header`', '`children`', '`footer`', '`role="alertdialog"`', '`telar-check`']],
+		['Dialog.title', ['se quitó', '`header`', '`label`', '`telar-check`']],
+		['Dialog.confirmLabel', ['se quitó', '`footer`', '`t-decide`', '`telar-check`']],
+		['Dialog.cancelLabel', ['se quitó', '`footer`', '`t-decide`', '`telar-check`']],
+		['Dialog.destructive', ['se quitó', '`variant="destructive"`', '`role="alertdialog"`', '`data-initial`', '`telar-check`']],
+		['Dialog.onconfirm', ['se quitó', '`onclick`', '`open`', '`telar-check`']],
+		['Dialog.oncancel', ['se quitó', '`onclick`', '`beforeclose`', '`telar-check`']],
+		['Dialog.id', ['se quitó', '`t-dialog`', '`popover`', '`telar-check`']],
+		['Dialog.formaction', ['se quitó', '`formaction`', '`form`', '`formnovalidate`', '`t-dialog`', '`telar-check`']],
+		['Dialog.formmethod', ['se quitó', '`formmethod`', '`post`', '`telar-check`']]
+	])('is told under Breaking for %s, with what to use instead', (name, words) => {
+		for (const said of words) expect(told(name), said).toContain(said);
+	});
+
+	it('tells under Changed that a Sheet is no longer centered in a wide window, which has no name to look for', () => {
+		const item = release.lists.find((list) => list.title === 'Changed')!.items.find((one) => one.text.startsWith('`Sheet`') && one.text.includes('ya no se centra'))!;
+		for (const said of ['1024', '`Dialog`', '`telar-check`', '`t-sheet`']) expect(item.details.join(' '), said).toContain(said);
+	});
+});
+
 describe('the version of package.json', () => {
 	const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 

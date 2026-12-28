@@ -53,9 +53,6 @@ describe('RemovedPlace', () => {
 			expect(undo).toEqual([{ frames: ['translateX(8px)', 'none'], easing: expect.stringMatching(/^cubic-bezier\(/) }]);
 			expect(await times(page, '#rows .t-removed-undo')).toEqual([[200, 80]]);
 			expect(await page.raw.evaluate(() => document.querySelector('#rows .t-removed')!.getAnimations().some((a) => (a.effect as KeyframeEffect).getKeyframes().some((k) => k.backgroundColor)))).toBe(true);
-			await page.raw.click('#rm-card-dos');
-			// Over the photo of a card it slides in too, never grows
-			expect((await transforms(page, '#cards .t-removed-over')).map(({ frames }) => frames)).toEqual([['translateX(8px)', 'none']]);
 		} finally {
 			await page.close();
 		}
@@ -144,7 +141,7 @@ describe('RemovedPlace', () => {
 		}
 	});
 
-	it('moves each card of a grid from its old place to its new one, also from one column to another', async () => {
+	it('moves each row of a grid from its old place to its new one, also from one column to another', async () => {
 		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400 });
 		try {
 			const card = await rects(page, '#card-uno');
@@ -175,10 +172,10 @@ describe('RemovedPlace', () => {
 		}
 	});
 
-	it('starts each card from where it is seen when the grid scrolls inside itself', async () => {
+	it('starts each row from where it is seen when the grid scrolls inside itself', async () => {
 		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400 });
 		try {
-			await page.raw.evaluate(() => Object.assign(document.getElementById('cards')!.style, { height: '320px', overflowY: 'auto' }));
+			await page.raw.evaluate(() => Object.assign(document.getElementById('cards')!.style, { height: '80px', overflowY: 'auto' }));
 			await page.raw.click('#rm-card-dos');
 			await settle(page);
 			await page.raw.evaluate(() => (document.getElementById('cards')!.scrollTop = 60));

@@ -11,6 +11,7 @@
 	<section class="t-section">
 		<div class="t-sechead" id="section"><h4>Sección uno</h4>{@render add()}</div>
 	</section>
+	<div class="t-sechead" id="said"><h3>Hoy</h3><span>Hasta las 17:00</span></div>
 	<section class="t-section"><h4 id="plain">Sección dos</h4></section>
 	<div class="t-sechead" id="page"><h3>Elementos</h3>{@render add()}</div>
 </div>

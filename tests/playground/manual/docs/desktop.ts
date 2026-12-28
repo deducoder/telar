@@ -23,13 +23,13 @@ export const docs: Docs = {
 			level: 2,
 			title: "View dialog",
 			blocks: [
-				{ type: 'text', text: "El mismo contenido en un diálogo centrado con velo." },
-				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Ancho", "560"], ["Tamaño al que se muestra aquí", "80 %"]] },
+				{ type: 'text', text: "El mismo contenido en un <code>Dialog</code>, para verlo más ancho en una computadora o abrirlo en una tableta." },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Ancho", "560"]] },
 				{ type: 'rules', items: [
-					"<b>Se puede volver al panel.</b> close_fullscreen lo regresa al panel.",
+					"<b>El producto elige.</b> El panel no se vuelve diálogo solo: si ofreces los dos, el botón que cambia de uno a otro es tuyo.",
 					"<b>El pie es del producto.</b> Las acciones van en el pie y el producto las acomoda."
 				] },
-				{ type: 'demo', id: "view-dialog", piece: "WeekView" },
+				{ type: 'demo', id: "view-dialog", piece: "Dialog", drawn: [420, 420] },
 			]
 		},
 		{

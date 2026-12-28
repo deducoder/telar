@@ -29,12 +29,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
 	});
 
-	it('lays small QR tiles two per row, centered and 16 apart, each with its name 8 under it, with a class', () => {
-		expect(css).toContain('.t-qrgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0;padding:0}');
-		expect(css).toContain('.t-qrgrid>figure{display:flex;flex-direction:column;align-items:center;gap:8px;width:160px;margin:0}');
-		expect(css).toContain('.t-qrgrid figcaption{max-width:100%;font:400 15px/22px var(--font-text);color:var(--text);text-align:center;overflow-wrap:anywhere}');
-	});
-
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});
@@ -53,12 +47,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toMatch(/:has\(\+\.t-btn--primary\)/);
 	});
 
-	it('anchors the veil, the sheet, the action sheet and the dialog to the window, the dialog above the sheet', () => {
-		for (const piece of ['.t-veil', '.t-sheet', '.t-actsheet', '.t-dialog']) {
+	it('anchors the veil, the sheet and the dialog to the window, the dialog above the sheet', () => {
+		for (const piece of ['.t-veil', '.t-sheet', '.t-dialog']) {
 			const rule = css.match(new RegExp(`(^|\\n)\\${piece}\\{[^}]*\\}`));
 			expect(rule?.[0], piece).toContain('position:fixed');
 		}
-		expect(css).toContain('.t-veil,.t-sheet,.t-actsheet{z-index:var(--z-sheet)}');
+		expect(css).toContain('.t-veil,.t-sheet{z-index:var(--z-sheet)}');
 		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}');
 		expect(css).toContain('--z-sheet:3');
 	});
@@ -70,15 +64,15 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toMatch(/\.t-(float-in|sumbar-wrap)\{[^}]*z-index:\d/);
 	});
 
-	it('keeps a pulled-up sheet and action sheet without a straight cut on a phone', () => {
+	it('keeps a pulled-up sheet without a straight cut, at any width', () => {
 		expect(css).toContain(
-			'@media (max-width:1023px){\n.t-sheet::after,.t-actsheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n}'
+			'\n.t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}\n'
 		);
 	});
 
 	// The tests of behavior run in one theme, so what dark draws apart from its tokens is checked here, rule by rule: it is set
 	// in each of the four places of a mode, beside the color scheme, and the pieces read it from there
-	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outlines of dialog and sheets and how the band of a time paints its numbers', () => {
+	it('draws in dark apart from the tokens only its color scheme, the QR tile without its outline, the outline of the dialog and how the band of a time paints its numbers', () => {
 		const light = 'color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}';
 		const dark = 'color-scheme:dark;--t-qr-outline:none;--t-dark-outline:inset 0 0 0 1px var(--line);--t-band-blend:darken}';
 		expect(css).toContain(`.telar{background:var(--surface);color:var(--text);${light}`);
@@ -91,7 +85,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-times::after{background:var(--accent);mix-blend-mode:var(--t-band-blend)}');
 		expect(css).toContain('.t-qrtile{box-shadow:var(--t-qr-outline)}');
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
+		expect(css).not.toMatch(/\.t-sheet\{[^}]*box-shadow/);
+		expect(css).not.toMatch(/@media \((min|max)-width:102[34]px\)\{\s*\.t-sheet/);
 	});
 
 	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
@@ -100,9 +95,10 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;');
 	});
 
-	it('keeps the dark outline only on the dialog and on the sheets of desktop', () => {
+	it('keeps the dark outline on the dialog, and none on the sheet at any width', () => {
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).toContain('@media (min-width:1024px){:is(.t-sheet,.t-actsheet){box-shadow:var(--t-dark-outline)}}');
+		expect(css).not.toMatch(/\.t-sheet\{[^}]*box-shadow/);
+		expect(css).not.toMatch(/@media \((min|max)-width:102[34]px\)\{\s*\.t-sheet/);
 		expect(css).not.toContain('::after{box-shadow');
 	});
 
@@ -140,18 +136,11 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}');
 	});
 
-	it('lays selling cards in a grid of two equal columns 16 apart, with the name in the sans of the text', () => {
-		expect(css).toContain('.t-cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}');
+	it('sets the name of a photo card that a product writes in the sans of the text', () => {
 		expect(css).toContain('.t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}');
-		expect(css).toContain('.t-card--sell{padding:8px}');
-		expect(css).toContain('.t-card--feature{flex:none;width:calc((100% - 16px) / 2 * 1.5)}');
-		expect(css).toContain('.t-card--side>.t-card-ph{flex:none;width:136px}');
-		expect(css).toContain('.t-card--side-sm>.t-card-ph{width:88px}');
-		expect(css).toContain('.t-card-plate{position:absolute;left:16px;right:16px;bottom:16px;padding:8px;border-radius:calc(var(--radius-block) - 16px);background:var(--surface-alt)}');
 	});
 
-	it('slides a full-width row one card at a time and draws its position dots under it', () => {
-		expect(css).toContain('.t-cardrow.t-cardrow--full{gap:32px;scroll-snap-stop:always}');
+	it('draws the position dots of a row, the current one longer', () => {
 		expect(css).toContain('.t-dots>span[aria-current="true"]{background:var(--text);clip-path:inset(0 0 0 0 round 4px)}');
 		expect(css).toContain('.t-dots>span[aria-current="true"]~span{translate:12px 0}');
 		expect(css).toContain('@media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}');
@@ -178,19 +167,6 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
 		expect(css).toContain('.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}');
-	});
-
-	it('shows the price of a detail large in the text type with tabular figures', () => {
-		expect(css).toContain('.t-detail-price b{font:500 24px/32px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text)}');
-	});
-
-	it('strikes the former price beside the price of a detail, smaller and secondary, with its discount after it', () => {
-		expect(css).toContain('.t-detail-price s{font:400 15px/22px var(--font-text);font-variant-numeric:tabular-nums;color:var(--text-muted);text-decoration:line-through}');
-	});
-
-	it('drops the discount of a detail price below when the row is narrow, never cutting a price', () => {
-		expect(css).toContain('.t-detail-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-variant-numeric:tabular-nums}');
-		expect(css).toContain('.t-detail-price>*{white-space:nowrap}');
 	});
 
 	it('dims a line item that ran out with its stepper', () => {
@@ -221,13 +197,12 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-dialog[popover]::backdrop{background:var(--veil)}');
 	});
 
-	it('puts delete at the end of a sheet, 24 under what is above it, with its reason centered under it', () => {
-		expect(css).toContain('.t-sheet-delete{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}');
-		expect(css).toContain('.t-sheet-delete>.t-help{text-align:center;justify-content:center}');
+	it('centers the reason of a button that cannot be used under it', () => {
+		expect(css).toContain('.t-btn-reason{display:flex;flex-direction:column;gap:8px;');
+		expect(css).toContain('.t-btn-reason>.t-help{text-align:center;justify-content:center}');
 	});
 
-	it('draws the overview card with its name in sans and its figures sharing its width, each under its label and never narrower than what it says', () => {
-		expect(css).toContain(':is(.t-card--compact,.t-card--overview) .t-card-head h4{font:500 16px/22px var(--font-text)}');
+	it('draws the figures sharing the width of their place, each under its label and never narrower than what it says', () => {
 		expect(css).toContain('.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}');
 		expect(css).toContain('.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}');
 		expect(css).toContain('.t-figs dd{margin:auto 0 0;font:500 24px/32px var(--font-text);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}');
@@ -242,8 +217,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 	});
 
-	it('draws the separator of the menu and of the action sheet with one rule, as the canvas does from v103', () => {
-		expect(css).toContain('.t-menu hr,.t-actsheet hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
+	it('draws the separator of the menu with one rule, as the canvas does from v103', () => {
+		expect(css).toContain('.t-menu hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
 	});
 
 	it('has what the canvas added in v108: radio state by aria-checked and the sliding segmented indicator', () => {
@@ -294,11 +269,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(expected).toContain('t-img--failed');
 		expect(css).toContain('.t-img--failed{color:var(--danger)}');
 		expect(css).toContain('.t-imgwrap>.t-skel{position:absolute;inset:0}');
-	});
-
-	it('has what the canvas added in v118: the camera fills the scanner', () => {
-		expect(css).toContain('.t-scanner>.cam{position:absolute;inset:0}');
-		expect(css).toContain('.t-scanner>.cam>video{display:block;width:100%;height:100%;object-fit:cover}');
 	});
 
 	it('has what the canvas added in v104 to v106: the field stepper, the tab page head and one row measure in a group', () => {

@@ -16,7 +16,7 @@ const between = async (page: FixturePage) => {
 
 /** A sheet that starts with a day and has much more under it. */
 async function long(): Promise<FixturePage> {
-	const page = await openFixture('SheetDateFixture', { width: 1280, height: 800, props: { lines: '0' } });
+	const page = await openFixture('SheetDateFixture', { width: 1280, height: 900, props: { lines: '0' } });
 	await page.raw.waitForSelector('button#day');
 	await page.raw.evaluate(() => {
 		const more = document.createElement('div');
@@ -58,16 +58,16 @@ describe('an open calendar over the box of its DatePicker', () => {
 	});
 
 	it('stays next to its field when the window changes and moves the sheet', async () => {
-		const page = await openFixture('SheetDateFixture', { width: 1280, height: 800, props: { lines: '0' } });
+		const page = await openFixture('SheetDateFixture', { width: 1280, height: 900, props: { lines: '0' } });
 		try {
 			await page.raw.waitForSelector('button#day');
 			await still(page.raw, '.t-sheet');
 			await open(page);
 			await page.raw.setViewportSize({ width: 1100, height: 1000 });
-			await page.raw.waitForFunction(() => Math.round(document.querySelector('.t-sheet')!.getBoundingClientRect().left) === 270);
+			await page.raw.waitForFunction(() => Math.round(document.querySelector('.t-sheet')!.getBoundingClientRect().top) === 333);
 			await frames(page);
 			const after = await between(page);
-			expect(after.over).toBeCloseTo(8, 1);
+			expect(after.under).toBeCloseTo(8, 1);
 			expect(after.left).toBe(0);
 		} finally {
 			await page.close();
@@ -75,7 +75,7 @@ describe('an open calendar over the box of its DatePicker', () => {
 	});
 
 	it('goes to the other side only when the window leaves it no room to be whole', async () => {
-		const page = await openFixture('DateBoxFixture', { width: 1280, height: 1400 });
+		const page = await openFixture('DateBoxFixture', { width: 1280, height: 1400, props: { lines: '24' } });
 		try {
 			await page.raw.waitForSelector('button#day');
 			await open(page);
@@ -114,12 +114,12 @@ describe('a drag that starts on the calendar of a DatePicker in a sheet', () => 
 		return by;
 	};
 
-	it('does not move the sheet, which its content still does, with a mouse', async () => {
+	it('does not move the sheet, which its head still does, with a mouse', async () => {
 		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024, touch: true });
 		try {
 			await page.raw.waitForSelector('button#day');
 			await still(page.raw, '.t-sheet');
-			expect(await dragged(page, '.t-sheet .body p')).toBe(80);
+			expect(await dragged(page, '.t-sheet-head h4')).toBe(80);
 			await still(page.raw, '.t-sheet');
 			await open(page);
 			expect(await dragged(page, '.t-cal-week')).toBe(0);

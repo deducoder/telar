@@ -88,7 +88,7 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 			const count = (demo: string, selector: string) => page.raw.locator(`[data-demo="${demo}"] ${selector}`).count();
 			expect(await count('badge-in-a-list', '.t-dl-row > .t-badge--compact[role="img"][aria-label]'), 'the list: symbols alone').toBe(3);
 			expect(await count('badge-in-a-list', '.t-badge:not(.t-badge--compact)'), 'the list has no text one').toBe(0);
-			expect(await count('badge-in-a-detail', '.t-sidepanel > .t-badge--plain'), 'the detail: symbol with its name, plain').toBe(1);
+			expect(await count('badge-in-a-detail', '.t-sidepanel-head h2 + .t-badge--plain'), 'the detail: symbol with its name, plain').toBe(1);
 			expect(await count('badge-in-a-card', '.t-card-head > div > span > .t-badge--plain'), 'the card: in its line of detail').toBe(2);
 			expect(await count('badge-in-a-card', '.t-card-head > .t-badge'), 'not at the end of the head').toBe(0);
 			expect(await page.raw.locator('[data-demo="badge-in-a-detail"] .t-badge--plain').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');

@@ -33,7 +33,7 @@ describe('the components the sections of the manual present', () => {
 	it('are none in what is only classes, a rule or a screen made of other pieces', () => {
 		const without = ['footer', 'locked-row'];
 		expect(pages.filter(({ docs }) => !docs.sections.some((section) => section.components)).map(({ name }) => name).sort()).toEqual(without.sort());
-		const classes = { buttons: ['link', 'decision-pair'], feedback: ['empty-state', 'state-head', 'loading-and-progress'], lists: ['row', 'section-head'], selection: ['check-and-radio', 'choice-row', 'swatch'], surfaces: ['brand-tints'], 'photo-cards': ['grid', 'price-in-the-detail'] };
+		const classes = { buttons: ['link', 'decision-pair'], feedback: ['empty-state', 'state-head', 'loading-and-progress'], lists: ['row', 'section-head'], 'menus-and-dialogs': ['action-sheet'], selection: ['check-and-radio', 'choice-row', 'swatch'] };
 		for (const [name, ids] of Object.entries(classes)) for (const id of ids) {
 			const section = pages.find((page) => page.name === name)!.docs.sections.find((one) => one.id === id);
 			expect(section, `${name}#${id}`).toBeDefined();
@@ -106,7 +106,7 @@ describe('the examples of the pages of components', () => {
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
 			'inputs/editable-list-states': ['Con filas', 'Con error', 'Sin filas'],
 			'navigation/summary-bar-states': ['Normal', 'Deshabilitada', 'Cifras grandes', 'En computadora'],
-			'photo-cards/position-dots-states': ['Primera', 'Última'],
+			'page-dots/position-dots-states': ['Primera', 'Última'],
 			'sheets/save-photo-states': ['Lista', 'Guardando', 'Rechazada'],
 			'sheets/delete-states': ['Se puede', 'No se puede'],
 			'tab-screen/tab-screen-states': ['Al desplazar', 'Con resumen', 'Al final']

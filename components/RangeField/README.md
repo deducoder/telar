@@ -60,7 +60,7 @@ Con `invalid`, las dos cajas quedan en rojo con ese mensaje debajo, y vuelven a 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `type` | `'quantity' \| 'number' \| 'money' \| 'percent' \| 'date' \| 'time'` | | el dato de las dos cajas; escríbelo siempre |
+| `type` | `'quantity' \| 'number' \| 'money' \| 'percent' \| 'date' \| 'time'` | obligatorio | el dato de las dos cajas |
 | `start` | `number \| string \| null` | | enlazable; un número en `number`, `money` y `percent`, donde vacío es `null`, y en `quantity`, que siempre lo pide: sin él muestra `min` y avisa en desarrollo; un texto en `date` (`YYYY-MM-DD`) y `time` (`HH:MM`), donde vacío es `''` |
 | `end` | `number \| string \| null` | | enlazable, como `start` |
 | `label` | `string` | | el nombre del periodo, sobre sus cajas |
@@ -98,19 +98,6 @@ Con `invalid`, las dos cajas quedan en rojo con ese mensaje debajo, y vuelven a 
 | `nextLabel` | `(step: 'month' \| 'year' \| 'years') => string` | | el nombre de la flecha derecha del calendario, como en `DatePicker` |
 | `refusedText` | `string` | `'Revisa esta fecha.'` | lo que el navegador sabe de un día que la caja no puede tomar, como en `DatePicker` |
 
-## Deprecated
-
-Los tipos que salen dibujan un `<input>` de ese tipo, con el `icon` del producto. Mientras tanto se ven y funcionan igual, y cada cosa de esta tabla avisa una vez en desarrollo.
-
-Un texto en `start` o `end` de un tipo que pide un número sigue funcionando y, al cambiarlo, vuelve como texto.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `type="text"` | el dato que pides: `quantity`, `number`, `money`, `percent`, `date` o `time` | v0.16.0 |
-| Los demás tipos de un `<input>`, o ninguno | lo mismo que en `type="text"` | v0.16.0 |
-| Un texto en `start` o `end` de un tipo que pide un número | un número, o `null` si está vacío | v0.16.0 |
-| `icon` | Nada lo reemplaza: cada tipo trae el suyo | v0.16.0 |
-
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
@@ -130,7 +117,7 @@ Un texto en `start` o `end` de un tipo que pide un número sigue funcionando y, 
 | File | Description |
 |---|---|
 | `tests/RangeField.svelte.test.ts` | las dos cajas de cada tipo, su nombre, su ayuda y su error una sola vez, cuándo aparece o se quita el error y que viajan con su formulario (jsdom) |
-| `tests/RangeField.deprecated.svelte.test.ts` | que funcione igual con lo que un producto ya le daba, y qué avisa de lo que se quita (jsdom) |
+| `tests/RangeField.loose.svelte.test.ts` | que funcione con el nombre que dibuja el producto y con textos en fechas y horas (jsdom) |
 | `tests/Loose.test.svelte` | el formulario de esa prueba |
 | `tests/RangeField.server.test.ts` | dibujado en el servidor, el inicio y el final llevan su nombre y su valor, para enviarse sin JavaScript, y el error del producto ya marcado |
 | `tests/RangeField.browser.test.ts` | que lo que lleva cada caja quepa, también a 320 px (navegador real) |

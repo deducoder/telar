@@ -17,16 +17,15 @@ test('edita un elemento', async ({ page }) => {
   const edit = sheet(page, 'Editar');
   await edit.opened();
   await edit.root.getByLabel('Nombre').fill('Ana');
-  await edit.done();
+  await edit.root.getByRole('button', { name: 'Guardar' }).click();
   await edit.closed();
 });`;
 
 	// Each helper `@deducoder/telar/testing` exports; the test of this page fails when one is missing here
 	const helpers = [
-		['sheet', 'sheet(page, title?)', 'La hoja: espera a que esté quieta, la cierra, toca su check y espera a que se vaya.'],
+		['sheet', 'sheet(page, title?)', 'La hoja: espera a que esté quieta, la cierra, toca el check de la que abren Choice y Upload, y espera a que se vaya.'],
 		['toast', 'toast(page)', 'El toast: espera a que se vea, lee su texto, toca su acción y espera a que se vaya.'],
 		['menu', 'menu(page, trigger)', 'El menú: lo abre, elige una opción por su texto y espera a que cierre.'],
-		['actionSheet', 'actionSheet(page, trigger)', 'La hoja de acciones, igual que el menú: es una hoja en el teléfono y un menú desde 1024 px.'],
 		['tabBar', 'tabBar(page, label)', 'La barra de pestañas: dice cuál es la actual y va a otra por su nombre.']
 	];
 </script>

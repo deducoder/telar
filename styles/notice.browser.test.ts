@@ -126,7 +126,7 @@ for (const theme of behaviorThemes) {
 
 describe('the tones of a notice', () => {
 	for (const theme of ['light', 'dark'] as const) {
-		it(`paints success and danger as ok and error, in the color of its tone over its tint (${theme})`, async () => {
+		it(`paints success and danger in the color of its tone over its tint (${theme})`, async () => {
 			const page = await openFixture('NoticeActionFixture', { theme, width: 390, height: 700 });
 			try {
 				const paint = (tone: string) =>
@@ -139,9 +139,8 @@ describe('the tones of a notice', () => {
 						holder.remove();
 						return found;
 					}, tone);
-				for (const [tone, old] of [['success', 'ok'], ['danger', 'error']] as const) {
+				for (const tone of ['success', 'danger'] as const) {
 					const now = await paint(tone);
-					expect(now, tone).toEqual(await paint(old));
 					expect([now.icon, now.title], tone).toEqual([now[tone], now[tone]]);
 					expect(now.fill, tone).not.toBe('rgba(0, 0, 0, 0)');
 				}

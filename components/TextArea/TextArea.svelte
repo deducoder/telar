@@ -2,7 +2,6 @@
 	import '../shared/hold.js';
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
-	import { deprecated } from '../shared/deprecated';
 	import { onForm } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 
@@ -23,24 +22,14 @@
 		success?: string;
 		/** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
 		submitted?: boolean;
-		/** What is wrong, at once: the error border, and the message under it as its description. Deprecated: `error` says it after leaving the field. */
-		invalid?: string;
 	}
 
-	let { value = $bindable(''), invalid, ...given }: Props = $props();
+	let { value = $bindable(''), ...given }: Props = $props();
 	const { label, help, optional, count, error, checking, success, submitted, ...rest } = $derived(given);
 	/** It was written with a part of a field, whatever it says now: the text area is not drawn again when an answer arrives. */
 	const framed = $derived(['label', 'help', 'optional', 'count', 'error', 'checking', 'success', 'submitted'].some((name) => name in given));
 
-	$effect.pre(() => {
-		if (invalid !== undefined) deprecated({ component: 'TextArea', name: 'invalid', replacement: 'error', removedIn: '0.16.0' });
-	});
-
 	const uid = $props.id();
-	const CANCEL =
-		'm336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z';
-	// The error is read first, then any help the product already tied to it
-	const described = $derived(invalid ? [`${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') : rest['aria-describedby']);
 
 	let area = $state<HTMLTextAreaElement>();
 	let frame = $state<ReturnType<typeof FieldFrame>>();
@@ -64,7 +53,7 @@
 		const mine = (leaving = onLeft(area, check));
 		return () => mine.stop();
 	});
-	const wrong = $derived(invalid || (left || submitted ? error : undefined));
+	const wrong = $derived(left || submitted ? error : undefined);
 
 	/** The stylesheet clamps the result between 104 and 240. */
 	function fit() {
@@ -115,18 +104,10 @@
 		bind:this={area}
 		bind:value
 		class="t-input t-area"
-		class:is-error={!!invalid}
 		{...rest}
-		aria-invalid={invalid ? 'true' : rest['aria-invalid']}
-		aria-describedby={described}
 		oninput={(event) => {
 			fit();
 			rest.oninput?.(event);
 		}}
 	></textarea>
-	{#if invalid}
-		<span class="t-help t-help--error" id="{uid}-error">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CANCEL} /></svg>{invalid}
-		</span>
-	{/if}
 {/if}

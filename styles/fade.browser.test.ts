@@ -50,8 +50,8 @@ const screens: { name: string; fixture: string; props: Record<string, string>; h
 	{ name: 'the tab bar', fixture: 'TabScreenFixture', props: { lines: '30' }, height: 144, bar: '.t-tabbar-wrap' },
 	{ name: 'the summary bar over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes' }, height: 224, bar: '.t-sumbar-wrap' },
 	{ name: 'the summary bar with no tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', bare: 'yes' }, height: 144, bar: '.t-sumbar-wrap' },
-	{ name: 'the summary bar that carries a tracker over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'yes' }, height: 296, over: true, bar: '.t-sumbar-wrap' },
-	{ name: 'the summary bar that carries a tracker with no tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'yes', bare: 'yes' }, height: 216, over: true, bar: '.t-sumbar-wrap' },
+	{ name: 'the summary bar that carries something above it over the tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'yes' }, height: 296, over: true, bar: '.t-sumbar-wrap' },
+	{ name: 'the summary bar that carries something above it with no tabs', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'yes', bare: 'yes' }, height: 216, over: true, bar: '.t-sumbar-wrap' },
 	{ name: 'the summary bar over the tabs with something hidden before it', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'hidden' }, height: 224, bar: '.t-sumbar-wrap' },
 	{ name: 'the summary bar with no tabs and something hidden before it', fixture: 'TabScreenFixture', props: { lines: '30', summary: 'yes', over: 'hidden', bare: 'yes' }, height: 144, bar: '.t-sumbar-wrap' },
 	{ name: 'the bottom action', fixture: 'ActionBarFixture', props: { lines: '30' }, height: 128, bar: '#action' }
@@ -74,9 +74,9 @@ for (const theme of ['light', 'dark'] as const) {
 					const stop = new RegExp(`${drawn.page.replace(/[()]/g, '\\$&')} ([\\d.]+)px\\)$`).exec(drawn.image!);
 					expect(stop, drawn.image).not.toBeNull();
 					if (screen.over) {
-						// Over a tracker it is solid before the gap between the two starts, wherever the tracker really ends
-						const tracker = await page.rect('.t-tracker');
-						expect(phone.height - drawn.height! + Number(stop![1])).toBeLessThanOrEqual(tracker.bottom + 0.5);
+						// Over what the bar carries it is solid before the gap between the two starts, wherever that really ends
+						const above = await page.rect('#above');
+						expect(phone.height - drawn.height! + Number(stop![1])).toBeLessThanOrEqual(above.bottom + 0.5);
 					} else expect(Number(stop![1])).toBeCloseTo(screen.height * 0.7, 0);
 				} finally {
 					await page.close();
@@ -101,12 +101,12 @@ for (const theme of ['light', 'dark'] as const) {
 		}
 
 		for (const screen of screens.filter((one) => one.over)) {
-			it(`shows only the color of the page in the gap between the tracker and the bar while a row passes under it, with ${screen.name}`, async () => {
+			it(`shows only the color of the page in the gap between the bar and what it carries above it while a row passes under it, with ${screen.name}`, async () => {
 				const page = await openFixture(screen.fixture, { ...phone, theme, props: screen.props });
 				try {
 					// The shadows of the two pieces fall in the gap: without them, what is left there is the page and what passes under it
-					await page.raw.addStyleTag({ content: '.t-tracker,.t-sumbar{box-shadow:none!important}' });
-					const gap = { top: (await page.rect('.t-tracker')).bottom, bottom: (await page.rect('.t-sumbar')).top };
+					await page.raw.addStyleTag({ content: '#above,.t-sumbar{box-shadow:none!important}' });
+					const gap = { top: (await page.rect('#above')).bottom, bottom: (await page.rect('.t-sumbar')).top };
 					expect(Math.round(gap.bottom - gap.top)).toBe(8);
 					// The middle of a row, where its text is, goes to the middle of the gap
 					const row = await page.rect('#list > :nth-child(20)');

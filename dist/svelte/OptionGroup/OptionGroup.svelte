@@ -2,7 +2,6 @@
 	import '../shared/hold.js';
 	import { travel } from '../shared/travel.svelte';
 	import { byKeyboard } from '../Layer/Layer.svelte';
-	import { deprecated } from '../shared/deprecated';
 	interface Option {
 		value: string;
 		label: string;
@@ -13,18 +12,13 @@
 		sample?: string;
 		/** Tiles: the CSS font family the sample is written in, like `Georgia, serif`. The label stays in Telar's. */
 		font?: string;
-		/** Rows: the text at the right, like a price or "14 días". */
-		trailing?: string;
-		/** Rows: why a disabled option cannot be chosen, said at the right instead of its trailing text. A segmented control has no place
-		 * for it: it leaves out what is not available. */
-		reason?: string;
 	}
 
 	interface Props {
 		options: Option[];
 		value: string;
 		label: string;
-		kind?: 'segmented' | 'swatches' | 'tiles' | 'rows';
+		kind?: 'segmented' | 'swatches' | 'tiles';
 		onchange?: (value: string) => void;
 		/** Sends the value in a form, also without script. Every kind draws real radios named by it, so the option is chosen and sent
 		 * with no script; without a name, swatches, tiles and the segmented control are buttons. */
@@ -32,10 +26,6 @@
 	}
 
 	let { options, value = $bindable(), label, kind = 'segmented', onchange, name }: Props = $props();
-
-	$effect(() => {
-		if (kind === 'rows') deprecated({ component: 'OptionGroup', name: 'kind.rows', replacement: 'Choice', removedIn: '0.16.0' });
-	});
 
 	// A segmented control is a control: it shows only what can be chosen, and with fewer than two it is not drawn
 	const segments = $derived(options.filter((o) => !o.disabled));
@@ -72,7 +62,6 @@
 	const groupClass = $derived(
 		kind === 'swatches' ? 't-swatches' : kind === 'tiles' ? 't-tiles' : 't-seg'
 	);
-	const uid = $props.id();
 	const shown = $derived(drawn.findIndex((o) => o.value === value));
 	// The mark slides only once the page runs: without JavaScript the radios move it with CSS alone, and it jumps
 	let live = $state(false);
@@ -87,17 +76,7 @@
 	const itemClass = $derived(kind === 'swatches' ? 't-swatch' : kind === 'tiles' ? 't-tile' : '');
 </script>
 
-{#if kind === 'rows'}
-	<div class="t-field" role="radiogroup" aria-label={label}>
-		{#each options as o (o.value)}
-			<label class="t-choice" class:is-off={o.disabled}>
-				<input type="radio" class="t-radio" name={name ?? uid} value={o.value} checked={o.value === value} disabled={o.disabled} onchange={() => choose(o)} />
-				<span>{o.label}</span>
-				{#if o.disabled && o.reason}<span class="x">{o.reason}</span>{:else if o.trailing}<span class="x">{o.trailing}</span>{/if}
-			</label>
-		{/each}
-	</div>
-{:else if kind === 'segmented' && segments.length < 2}
+{#if kind === 'segmented' && segments.length < 2}
 	<!-- Nothing to choose -->
 {:else if kind === 'segmented' && name}
 	<div class="t-seg" role="radiogroup" aria-label={label} data-dir={way.dir} data-live={live ? '' : undefined} style="--segs:{segments.length}">
@@ -106,7 +85,7 @@
 			<label><input type="radio" {name} value={o.value} checked={o.value === value} class:is-focus={keyed === o.value} onchange={() => choose(o)} onfocus={() => (keyed = byKeyboard() ? o.value : undefined)} onblur={() => (keyed = undefined)} /><span>{o.label}</span></label>
 		{/each}
 	</div>
-{:else if name && kind !== 'segmented'}
+{:else if name}
 	<!-- With a name each swatch or tile is a real radio under its label, so it is chosen and sent without JavaScript too -->
 	<div class={groupClass} role="radiogroup" aria-label={label}>
 		{#each options as o (o.value)}

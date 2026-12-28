@@ -58,6 +58,28 @@ describe('figures with their names', () => {
 		expect(wide['long-four']).toEqual({ lines: [4], whole: true });
 	});
 
+	it('shares its line in equal columns 16 apart, each value in 24/32 at 500 under its label in 13/18', async () => {
+		const page = await openFixture('FigsFixture', { width: 390, height: 1200, theme: behaviorThemes[0] });
+		try {
+			const figures = await page.raw.locator('#three > div').evaluateAll((all) =>
+				all.map((one) => {
+					const [label, value] = [one.querySelector('dt')!, one.querySelector('dd')!];
+					const [l, v] = [getComputedStyle(label), getComputedStyle(value)];
+					const { left, width } = one.getBoundingClientRect();
+					return { left, width, above: label.getBoundingClientRect().bottom <= value.getBoundingClientRect().top, label: `${l.fontSize}/${l.lineHeight}`, value: `${v.fontWeight} ${v.fontSize}/${v.lineHeight}`, numbers: v.fontVariantNumeric };
+				})
+			);
+			expect(figures).toHaveLength(3);
+			for (const [at, figure] of figures.entries()) {
+				expect(figure).toMatchObject({ above: true, label: '13px/18px', value: '500 24px/32px', numbers: 'tabular-nums' });
+				expect(figure.width).toBeCloseTo(figures[0].width, 0);
+				if (at) expect(figure.left - figures[at - 1].left - figures[at - 1].width).toBeCloseTo(16, 0);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('draws the change of a figure in gray under its value, and keeps the values of a line at the same height', async () => {
 		const page = await openFixture('FigsFixture', { width: 390, height: 1200, theme: behaviorThemes[0] });
 		try {

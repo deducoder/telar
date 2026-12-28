@@ -3,8 +3,7 @@ import { closeHarness, openFixture } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
-// `ok` and `error` are the names of success and danger until v0.16.0
-const TONES = { success: '--success', info: '--info', warning: '--warning', danger: '--danger', ok: '--success', error: '--danger' } as const;
+const TONES = { success: '--success', info: '--info', warning: '--warning', danger: '--danger' } as const;
 
 for (const theme of ['light', 'dark']) {
 	describe(`a toast as a compact pill (${theme})`, () => {

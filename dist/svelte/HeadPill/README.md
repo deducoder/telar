@@ -43,31 +43,15 @@ Va dentro de la cabecera (`t-pagehead`), a la derecha de su título, o en `actio
 |---|---|
 | `children` | obligatorio; los botones de ícono, de izquierda a derecha |
 
-## Deprecated
-
-`actions` es la misma lista de botones escrita como datos, y nunca va junto con el contenido. Mientras tanto funciona igual y avisa una vez en desarrollo; en producción no avisa.
-
-Su tipo es `{ label: string; icon: string; href?: string; onclick?: () => void; menu?: { title: string; closeLabel: string; actions: Action[]; onselect?: (value: string) => void }; disabled?: boolean }[]`, de izquierda a derecha. En cada acción:
-
-- Su nombre accesible es `label`, e `icon`, el `d` de un trazo en el viewBox `0 -960 960 960`.
-- Con `onclick` es un botón que actúa ahí mismo; con `href`, un enlace, también sin JavaScript; con `disabled`, un botón deshabilitado, también con `href`.
-- Con `menu` abre sus opciones con `ActionSheet` (`actions` como las suyas), en una hoja en teléfono y en un menú desde 1024, y `onselect` dice cuál se eligió.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `actions` | `children`: escribe tus botones dentro de `HeadPill`, con un `<a>` para la que llevaba `href` y un `Menu`, o un botón que abre tu `Sheet`, para la que llevaba `menu` | v0.16.0 |
-
 ## Internal pieces
 
-- `ActionSheet`: las opciones de una acción con `menu`
-- `shared/deprecated`: avisa una vez en desarrollo que `actions` se quita
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
 
 | File | Description |
 |---|---|
-| `tests/HeadPill.svelte.test.ts` | el grupo con su nombre, el mismo marcado que la pastilla escrita a mano, el nombre y el ícono de cada acción, la acción al tocar un botón, el enlace con `href` y el botón deshabilitado, también con `href`, y la acción con `menu` que abre sus opciones y dice cuál se eligió; los botones del producto en su orden, su `Menu` y su `Sheet`, y el aviso de que `actions` se quita (jsdom) |
+| `tests/HeadPill.svelte.test.ts` | los botones del producto en su orden, en un grupo con su nombre y sin nada más dentro; su `Menu`, a cualquier ancho, y el botón que abre su `Sheet` (jsdom) |
 | `tests/HeadPill.server.test.ts` | la pastilla que dibuja el servidor, con el enlace que lleva a su página sin JavaScript |
-| `tests/HeadPill.browser.test.ts` | el mismo tamaño que la pastilla escrita a mano, y el de cada acción, también el de la que abre un menú, que dice la opción elegida; los botones del producto miden lo mismo, también dentro de un `Menu` o un `Tooltip`, en teléfono y en computadora |
-| `tests/Own.test.svelte` | la pastilla con un enlace, un `Menu` y un botón que abre una `Sheet`, para `tests/HeadPill.svelte.test.ts` |
+| `tests/HeadPill.browser.test.ts` | el mismo tamaño que la pastilla escrita a mano, y el de cada botón, también dentro de un `Menu` o un `Tooltip`, en teléfono y en computadora; el `Menu` dice la opción elegida |
+| `tests/Own.test.svelte` | la pastilla con un enlace, un `Menu` y un botón que abre una `Sheet`, para `tests/HeadPill.svelte.test.ts` y `tests/HeadPill.server.test.ts` |

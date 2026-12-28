@@ -9,8 +9,8 @@
 	<div {id}><article class="t-card t-card--act"><div class="t-card-head"><div><h4>{title}</h4><span>Hoy, 16:10</span></div><span class="t-badge t-badge--warning">{label}</span></div></article></div>
 {/snippet}
 {#snippet card(id: string, title: string, label: string)}
-	{#snippet end()}<span class="t-badge t-badge--warning">{label}</span>{/snippet}
-	<div {id}><Card {title} detail="Hoy, 16:10" {end} /></div>
+	{#snippet options()}<span class="t-badge t-badge--warning">{label}</span>{/snippet}
+	<div {id}><Card {title} detail="Hoy, 16:10" {options} /></div>
 {/snippet}
 
 <!-- A status with fill of a few words beside its title, by hand and through Card, and a long one beside a title with a very long word -->

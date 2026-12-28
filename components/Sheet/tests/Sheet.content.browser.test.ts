@@ -124,7 +124,8 @@ describe('the content of a sheet that changes with a section', () => {
 			// It never comes in while the old content is still leaving.
 			expect(into!.earlier).not.toContain(out!.target);
 			expect(into!.start).toBeGreaterThanOrEqual(out!.start + out!.duration);
-			for (const one of all) expect(JSON.stringify(one.keyframes)).not.toMatch(/scale/);
+			// What is at the right of the head is an icon, not text: it may change its size
+			for (const one of all) if (one.target !== 'action') expect(JSON.stringify(one.keyframes)).not.toMatch(/scale/);
 			expect(await page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-sheet-head h4')!).fontSize)).toBe(size);
 			expect(await text(page, '.t-sheet-head h4')).toBe('First');
 		} finally {
@@ -153,7 +154,6 @@ describe('the content of a sheet that changes with a section', () => {
 
 	for (const [way, act] of [
 		['the arrow', `() => document.querySelector('.t-sheet-head button').click()`],
-		['the check', `() => document.querySelector('.t-sheet-head button[type="submit"]').click()`],
 		['Escape', `() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`]
 	] as const) {
 		it(`moves the content back from a section that the product takes away when it closes, with ${way}`, async () => {
@@ -176,6 +176,23 @@ describe('the content of a sheet that changes with a section', () => {
 		});
 	}
 
+	it('moves the content back from a section that the product closes with `open`, as when it saves', async () => {
+		const page = await openFixture('SheetContentFixture', phone);
+		try {
+			await opened(page);
+			await watch(page, `() => document.querySelector('#open-first').click()`);
+			const back = await watch(page, `() => document.querySelector('.t-sheet .body button[type="submit"]').click()`);
+			const goes = back.find((one) => one.target.startsWith('body:First'))!;
+			const returns = back.find((one) => one.target.startsWith('body:Root'))!;
+			expect(goes?.keyframes.map((frame) => frame.transform)).toEqual(['none', 'translateX(16px)']);
+			expect(returns?.keyframes.map((frame) => frame.transform)).toEqual(['translateX(-16px)', 'none']);
+			expect(await text(page, '.t-sheet-head h4')).toBe('Root');
+			expect(await page.raw.locator('.t-sheet .body:visible').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	});
+
 	// A loaded machine paints few frames, far apart: the test reads the same with the page busy every frame
 	it.each([0, 250])('moves the content back from a second section that the product takes away to the first, busy %i ms a frame', async (busy) => {
 		const page = await openFixture('SheetUnmountFixture', { ...phone, busy });
@@ -194,11 +211,12 @@ describe('the content of a sheet that changes with a section', () => {
 		}
 	});
 
-	it('brings the title in first and the subtitle 80 ms later, with the same movement', async () => {
+	it('brings the title in first and what is under it 80 ms later, with the same movement', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			const all = await watch(page, `() => document.querySelector('#open-first').click()`);
+			await watch(page, `() => document.querySelector('#open-first').click()`);
+			const all = await watch(page, `() => document.querySelector('.t-sheet-head button').click()`);
 			const title = all.filter((one) => one.target === 'title');
 			const subtitle = all.filter((one) => one.target === 'subtitle');
 			const [titleIn, subtitleIn] = [title[title.length - 1], subtitle[subtitle.length - 1]];
@@ -215,8 +233,8 @@ describe('the content of a sheet that changes with a section', () => {
 				duration: 200,
 				easing: 'cubic-bezier(0.32, 0.72, 0, 1)'
 			});
-			expect(await text(page, '.t-sheet-head h4')).toBe('First');
-			expect(await text(page, '.t-sheet-head div > span')).toBe('First detail');
+			expect(await text(page, '.t-sheet-head h4')).toBe('Root');
+			expect(await text(page, '.t-sheet-head div > span')).toBe('Root detail');
 			expect(await page.raw.locator('.t-sheet-head h4').count()).toBe(1);
 		} finally {
 			await page.close();
@@ -300,11 +318,9 @@ describe('the content of a sheet that changes with a section', () => {
 });
 
 describe('the way in and out of a third section (TELAR-530)', () => {
-	/** What moves in a step, without the words of each screen; the check of One is left out, as Two and Three have none. */
+	/** What moves in a step, without the words of each screen. */
 	const steps = (seen: Seen[]) =>
-		seen
-			.filter((one) => one.target !== 'action')
-			.map(({ target, duration, delay, easing, keyframes }) => ({ target: target.replace(/^body:.*/, 'body'), duration, delay, easing, keyframes }));
+		seen.map(({ target, duration, delay, easing, keyframes }) => ({ target: target.replace(/^body:.*/, 'body'), duration, delay, easing, keyframes }));
 	const box = (page: Page) => page.rect('.t-sheet').then(({ top, left, height }) => ({ top, left, height }));
 	const back = `() => document.querySelector('.t-sheet-head button').click()`;
 	const press = (id: string) => `() => document.querySelector('${id}').click()`;

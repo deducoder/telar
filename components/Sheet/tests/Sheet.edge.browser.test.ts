@@ -11,7 +11,7 @@ const rest = (page: Page) =>
 	page.raw.waitForFunction(() => {
 		const sheet = document.querySelector<HTMLElement>('.t-sheet');
 		if (!sheet || sheet.getAnimations().length) return false;
-		return innerWidth >= 1024 || sheet.matches('.t-sheet--full') || sheet.style.transform === 'none';
+		return sheet.matches('.t-sheet--full') || sheet.style.transform === 'none';
 	});
 
 /** Where the body of the sheet and its last line end, against the bottom of the screen and of the sheet. */
@@ -29,7 +29,7 @@ const ends = (page: Page) =>
 		};
 	});
 
-describe('the content of a sheet at the bottom edge of a phone', () => {
+describe('the content of a sheet at the bottom edge', () => {
 	for (const size of ['half', 'full']) {
 		it(`is seen down to the edge of the screen, and ends whole 20 above it (${size})`, async () => {
 			const page = await openFixture('SheetFixture', { ...phone, props: { lines: '40', size } });
@@ -64,12 +64,12 @@ describe('the content of a sheet at the bottom edge of a phone', () => {
 		}
 	});
 
-	it('leaves a sheet on a desktop as it was: its body ends 20 above its rounded edge', async () => {
+	it('is seen down to the edge of a wide window too', async () => {
 		const page = await openFixture('SheetFixture', { width: 1280, height: 800, props: { lines: '40' } });
 		try {
 			await rest(page);
 			const at = await ends(page);
-			expect(at.body).toBe(at.sheet - 20);
+			expect([at.sheet, at.body]).toEqual([at.screen, at.screen]);
 		} finally {
 			await page.close();
 		}

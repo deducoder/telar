@@ -16,11 +16,14 @@ async function open(theme: 'light' | 'dark') {
 	browser ??= await (engine === 'webkit' ? webkit : chromium).launch();
 	const context = await browser.newContext({ ...(engine === 'webkit' ? devices['iPhone 13'] : {}), viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
 	const page = await context.newPage();
-	await page.route('http://telar.test/**', (route) =>
-		route.fulfill({
+	const posts: string[] = [];
+	await page.route('http://telar.test/**', (route) => {
+		if (route.request().method() === 'POST') posts.push(`${new URL(route.request().url()).pathname} ${route.request().postData()}`);
+		return route.fulfill({
 			contentType: 'text/html',
 			body: `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${css}</style></head><body style="margin:0">
 <div class="telar" data-theme="${theme}" style="height:100vh;background:var(--surface)">
+	<form id="edit" method="post"><input id="name" name="name" /><input name="price" required /></form>
 	<button type="button" id="ask" popovertarget="confirm">Eliminar</button>
 	<div class="t-veil" id="veil" style="display:none"></div>
 	<div popover id="confirm" class="t-dialog" role="alertdialog">
@@ -28,14 +31,14 @@ async function open(theme: 'light' | 'dark') {
 		<p>Se elimina para siempre.</p>
 		<div class="t-decide">
 			<button type="button" class="t-btn t-btn--text" popovertarget="confirm" popovertargetaction="hide">Cancelar</button>
-			<button type="button" class="t-btn t-btn--destructive">Eliminar</button>
+			<button type="submit" form="edit" formaction="/sections/1/delete" formnovalidate class="t-btn t-btn--destructive">Eliminar</button>
 		</div>
 	</div>
 </div></body></html>`
-		})
-	);
+		});
+	});
 	await page.goto('http://telar.test/sheet');
-	return { page, context };
+	return { page, context, posts };
 }
 
 describe('a confirmation dialog as a popover, without JavaScript', () => {
@@ -72,6 +75,21 @@ describe('a confirmation dialog as a popover, without JavaScript', () => {
 			}
 		}, 60000);
 	}
+
+	it('keeps the fields when it is cancelled, and its answer sends them to its own address without checking them', async () => {
+		const { page, context, posts } = await open('light');
+		try {
+			await page.fill('#name', 'Uno');
+			await page.click('#ask');
+			await page.click('#confirm .t-btn--text');
+			expect([await page.inputValue('#name'), posts]).toEqual(['Uno', []]);
+			await page.click('#ask');
+			await Promise.all([page.waitForNavigation(), page.click('#confirm .t-btn--destructive')]);
+			expect(posts).toEqual(['/sections/1/delete name=Uno&price=']);
+		} finally {
+			await context.close();
+		}
+	}, 60000);
 
 	it('stays in a low window, where it scrolls to its answers', async () => {
 		const { page, context } = await open('light');

@@ -256,7 +256,7 @@ describe('the rules of Desktop screens (TELAR-281)', () => {
 				['panel', 'en computadora, un panel a la derecha (400; 360 en una ventana de menos de 1280); en tableta, un Dialog, y en el teléfono, una Sheet.'],
 				['narrow', 'caben de al menos 280'],
 				['dialog', 'un diálogo centrado de 560 con velo'],
-				['dialog', 'Nunca un diálogo sobre otro.']
+				['dialog', 'Nunca dos preguntas a la vez.']
 			];
 			for (const [section, fact] of told) expect(await textOf(page, `section[data-section="${section}"]`), fact).toContain(fact);
 		} finally {

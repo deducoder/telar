@@ -6,12 +6,11 @@ import { describe, expect, it } from 'vitest';
 const here = fileURLToPath(new URL('.', import.meta.url));
 
 /**
- * The places a text may end in an ellipsis: the text of the toast, the one-line name of a row that sells (canvas v140) and, on
- * desktop (canvas v157, 09 Desktop), the name of the navigation, the title of the side panel and the fixed card, whose lines
- * are one each so that every card has the same height; and the file name of a compact code block (10 Docs), which shares its
+ * The places a text may end in an ellipsis: the text of the toast and, on desktop (canvas v157, 09 Desktop), the name of the
+ * navigation and the title of the side panel; and the file name of a compact code block (10 Docs), which shares its
  * row with the tabs and the copy button on a phone; and the title of the head of a tab screen (v0.11.0), which is cut before the
  * actions at its right move or shrink; and the second line of a fixed row (v0.12.0), which the product asks for with its class
- * so that the rows of a list have the same height, as the fixed card does; and what was removed in the place it leaves in a row
+ * so that the rows of a list have the same height; and what was removed in the place it leaves in a row
  * (v0.13.0), where Deshacer takes more room than its menu and the place keeps the height of its row; the value of a pair of
  * a description list marked of one line (v0.13.0), which the product asks for with its class so its name stays whole; and the
  * part of the second line of a row that the product marks to cut (v0.13.0), so the part after it, such as a price, stays in view; and
@@ -28,12 +27,8 @@ const toastText = new RegExp(
 	'^(' +
 		[
 			'\\.t-toast\\s*>\\s*span',
-			'\\.t-row--sell\\s+\\.t-row-n',
 			'\\.t-sidenav-id\\s+b',
 			':where\\(:not\\(\\.t-sidepanel--zones\\)\\)\\s*>\\s*\\.t-sidepanel-head\\s+h2',
-			'\\.t-card--fixed\\s+\\.t-card-head\\s+h4',
-			'\\.t-card--fixed\\s*>\\s*(\\.t-card-clip\\s*>\\s*)?\\.t-card-sum',
-			'\\.t-card--fixed\\s+\\.t-total\\s+small',
 			'\\.t-codeblock--compact\\s+\\.t-codeblock-file',
 			'\\.t-pagehead--tab\\s*>\\s*h1',
 			'\\.t-row--fixed\\s+small',
@@ -43,7 +38,7 @@ const toastText = new RegExp(
 			'\\.t-row\\s+small\\s*>\\s*\\.t-row-cut',
 			'\\.t-crumbs-gone',
 			'\\.t-crumbs\\s+\\[aria-current\\]\\s*>\\s*span',
-			'\\.t-card:not\\(\\.t-card--overview\\)\\s+\\.t-card-head\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\)',
+			'\\.t-card\\s+\\.t-card-head\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\)',
 			'\\.t-date\\s*>\\s*span',
 			'\\.t-time\\s*>\\s*\\.t-affix\\s*>\\s*\\.t-input\\[type="text"\\]',
 			'\\.t-(row|dl-row|line)\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)',
@@ -62,7 +57,7 @@ function ellipsisOutsideToast(css: string): string[] {
 		.filter((selector) => !toastText.test(selector));
 }
 
-describe('telar.css cuts no text with an ellipsis outside the toast and the name of a row that sells', () => {
+describe('telar.css cuts no text with an ellipsis outside the toast and the places that ask for it', () => {
 	it('has no text-overflow: ellipsis except on the toast text', () => {
 		expect(ellipsisOutsideToast(readFileSync(join(here, 'telar.css'), 'utf8'))).toEqual([]);
 	});
@@ -80,12 +75,8 @@ describe('telar.css cuts no text with an ellipsis outside the toast and the name
 		expect(ellipsisOutsideToast('.t-toast>span{flex:1;overflow:hidden;text-overflow:ellipsis}')).toEqual([]);
 	});
 
-	it('passes the one-line name of a row that sells', () => {
-		expect(ellipsisOutsideToast('.t-row--sell .t-row-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}')).toEqual([]);
-	});
-
 	it('passes a status with fill in the head of a card', () => {
-		expect(ellipsisOutsideToast('.t-card:not(.t-card--overview) .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){text-overflow:ellipsis}')).toEqual([]);
+		expect(ellipsisOutsideToast('.t-card .t-card-head>.t-badge:not(.t-badge--compact):not(.t-badge--plain){text-overflow:ellipsis}')).toEqual([]);
 	});
 
 	it('passes text-overflow: clip anywhere', () => {

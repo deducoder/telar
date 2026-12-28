@@ -5,13 +5,9 @@
 	let pressed = $state(0);
 </script>
 
-<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;display:flex;flex-direction:column;gap:16px">
+<div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:calc(100vh + 160px);padding:16px;display:flex;flex-direction:column;gap:16px">
 	<a id="row-out" class="t-row" href="https://example.com/item"><span>Another site</span></a>
-	<div id="card-out" class="t-card t-card--photo t-card--sell" style="width:180px">
-		<a class="t-card-ph" href="https://example.com/card"><span class="ph t-img"></span></a>
-		<h4><a href="https://example.com/card">Card</a></h4>
-		<div class="t-card-foot-sell"><span class="t-card-price"><b>$45</b></span></div>
-	</div>
+	<a id="card-out" class="t-card t-card--photo" style="width:180px" href="https://example.com/card"><span class="ph t-img"></span><h4>Card</h4></a>
 	<div><a id="button-out" class="t-btn t-btn--primary" href="https://wa.me/520000000000">Write</a></div>
 	<p>Read the <a id="text-out" class="t-link t-link--inline" href="https://example.com/terms">terms</a> of the service.</p>
 	<a id="phone" class="t-row" href="tel:+52%20555%20000%200000"><span>Call</span></a>

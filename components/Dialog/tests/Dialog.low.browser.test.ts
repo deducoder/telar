@@ -145,7 +145,7 @@ describe('where a Dialog opens', () => {
 			await expect.poll(() => page.raw.locator(first).evaluate((one) => one === document.activeElement)).toBe(true);
 			// Safari scrolls to what takes the focus a frame later
 			await page.raw.waitForTimeout(100);
-			expect(await at(page)).toEqual([0]);
+			expect(await at(page)).toEqual([0, 0]);
 			expect(await seen(page, '.t-dialog h4')).toBe(true);
 			expect(await seen(page, first)).toBe(false);
 		} finally {

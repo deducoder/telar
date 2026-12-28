@@ -7,7 +7,7 @@ const layers = [
 	{ name: 'sheet', open: '#open-sheet', first: '.t-sheet-head button' },
 	{ name: 'dialog', open: '#open-dialog', first: '.t-dialog .t-btn--primary' },
 	{ name: 'destructive dialog', open: '#open-destructive', first: '.t-dialog .t-btn--secondary' },
-	{ name: 'action sheet', open: '#open-actions', first: '.t-actsheet [data-initial]' }
+	{ name: 'sheet with the actions of the product', open: '#open-actions', first: '.t-sheet [data-initial]' }
 ];
 
 // What the focused control draws: an outline of none is no ring, in either engine

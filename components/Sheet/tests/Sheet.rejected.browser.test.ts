@@ -3,8 +3,8 @@ import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
-describe('a save the server rejects for a field with a panel of Telar', () => {
-	it.each(['day', 'time'])('gives the focus to the %s that a person reaches, not to the field of the browser under it', async (of) => {
+describe('a save the server rejects, whose field the product gives the focus to', () => {
+	it.each(['day', 'time'])('leaves the focus on the %s once the sheet is no longer busy', async (of) => {
 		const page = await openFixture('SheetRejectedPickerFixture', { width: 1280, height: 800, props: { of } });
 		try {
 			await page.raw.locator(`#${of}`).waitFor();

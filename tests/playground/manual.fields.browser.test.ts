@@ -10,22 +10,22 @@ describe('the rule of fields and boxes in the manual', () => {
 			await page.raw.waitForSelector('section[data-section="fields-and-cards"] [data-stage]');
 			const section = await page.raw.$eval('section[data-section="fields-and-cards"]', (node) => ({
 				rules: [...node.querySelectorAll('.rules > li')].map((li) => li.textContent!.trim()),
-				// What the examples draw: a card that holds a part of the page with its fields, and a compact card for each set that repeats
-				part: [...node.querySelectorAll('[data-stage] .t-card:not(.t-card--compact)')].filter((card) => card.querySelector('.t-field')).length,
-				compact: [...node.querySelectorAll('[data-stage] .t-card--compact')].filter((card) => card.querySelector(':scope > .t-card-head h4') && card.querySelectorAll(':scope > .t-field').length >= 2).length,
+				// What the examples draw: a card that holds a part of the page with its fields, and a card with its title for each set that repeats
+				part: [...node.querySelectorAll('[data-demo="fields-and-cards-part"] .t-card')].filter((card) => card.querySelector('.t-field')).length,
+				set: [...node.querySelectorAll('[data-demo="fields-and-cards-repeat"] .t-card')].filter((card) => card.querySelector(':scope > .t-card-head h4') && card.querySelectorAll(':scope > .t-card-body > .t-field').length >= 2).length,
 				grouped: node.querySelectorAll('[data-stage] .t-group .t-field').length
 			}));
 			const says = (...words: string[]) => section.rules.filter((rule) => words.every((word) => rule.includes(word)));
 			expect(says('Card', 'separa', 'misma pantalla u hoja')).toHaveLength(1);
 			expect(says('es el formulario', 'sueltos')).toHaveLength(1);
 			expect(says('parte de una página', 'tarjeta')).toHaveLength(1);
-			expect(says('se repite', 'tarjeta compacta', 'título dentro', 'uno solo')).toHaveLength(1);
+			expect(says('se repite', 'su propia Card', 'título en su cabecera', 'uno solo')).toHaveLength(1);
 			expect(says('no puede repetirse', 'sueltos')).toHaveLength(1);
 			expect(says('un solo campo', 'sueltos')).toHaveLength(1);
 			expect(says('switch', 'debajo del grupo')).toHaveLength(1);
 			expect(says('temas distintos', 'títulos de sección')).toHaveLength(1);
 			expect(section.part).toBe(1);
-			expect(section.compact).toBeGreaterThanOrEqual(2);
+			expect(section.set).toBeGreaterThanOrEqual(2);
 			expect(section.grouped).toBe(0);
 		} finally {
 			await page.close();

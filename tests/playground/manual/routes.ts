@@ -36,7 +36,6 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#summary-bar-3': '#demo-summary-bar-states',
 		'#summary-bar-4': '#demo-summary-bar-desktop'
 	},
-	'components/photo-cards': { '#in-a-screen': 'foundations/screens-and-order#photo-cards-in-a-screen' },
 	'components/sheets': {
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
 		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',

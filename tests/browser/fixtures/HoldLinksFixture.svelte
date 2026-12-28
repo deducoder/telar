@@ -16,11 +16,9 @@
 	<div data-control="the contents of a page"><nav class="t-toc"><a href="#a">Section</a></nav></div>
 	<div data-control="a link row"><div class="t-dl"><a class="t-dl-row" href="#a">Access</a></div></div>
 	<div data-control="a row locked by the plan"><a class="t-row t-row--locked" href="#a">Locked</a></div>
-	<div data-control="a tracker"><a class="t-tracker" href="#a">Status</a></div>
 	<div data-control="a notice with an action"><a class="t-notice t-notice--info t-notice--action" href="#a">Notice</a></div>
 	<div data-control="an option of a menu"><div class="t-menu" style="position:static"><a role="menuitem" href="#a">Share</a></div></div>
 	<div data-control="an option of the palette"><a class="t-palette-item" href="#a">Result</a></div>
-	<div data-control="the wallet button"><div class="t-wallet"><a href="#a">Wallet</a></div></div>
 	<div data-control="a link of a link selector"><nav class="t-seg-scroll"><div class="t-seg"><a href="#a" aria-current="page">Page</a><a href="#b">Other</a></div></nav></div>
 
 	<!-- What leads to another screen of the same app: a control too -->
@@ -37,9 +35,8 @@
 	<!-- A piece with a shape is held without the menu even when it leaves the app: what the browser marks is never its shape -->
 	<div data-control="the row of an item on another site"><a class="t-row" href="https://example.com/item">Item</a></div>
 	<div data-control="the card of an item on another site"><a class="t-card--photo" href="https://example.com/item">Card</a></div>
-	<div data-words data-control="the photo of a card on another site"><div class="t-card t-card--photo"><a class="t-card-ph" href="https://example.com/item">Photo</a></div></div>
+	<div data-words data-control="the photo of a card on another site"><div class="t-card t-card--photo"><a href="https://example.com/item">Photo</a></div></div>
 	<div data-words data-control="the name of a card on another site"><div class="t-card t-card--photo"><h4><a href="https://example.com/item">Name</a></h4></div></div>
-	<div data-control="a card that sells, pressed whole"><div class="t-card t-card--photo t-card--sell"><a class="t-card-ph" href="/item"><span class="ph t-img"></span></a><h4><a href="/item">Sold whole</a></h4><div class="t-card-foot-sell"><span class="t-card-price"><b>$45</b></span></div></div></div>
 	<div data-control="a card that opens its detail, pressed whole"><article class="t-card t-card--open"><div class="t-card-head"><div><h4><a href="/item">Opened whole</a></h4></div></div><div class="t-card-body"><p>Its content</p></div></article></div>
 	<div data-control="a wide row on another site"><a class="t-wrow" href="https://example.com/record">Record</a></div>
 	<div data-control="a notice with an action to a chat"><a class="t-notice t-notice--info t-notice--action" href="https://wa.me/520000000000">Write us</a></div>

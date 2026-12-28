@@ -75,40 +75,20 @@ El estado con relleno, al final de la cabecera de una tarjeta escrita a mano (`t
 |---|---|---|
 | `onopen` | `() => void` | al tocar la tarjeta fuera de sus botones, enlaces y campos, o con Enter o espacio cuando tiene el foco; con `href` y `title` no se llama |
 
-## Deprecated
-
-Mientras tanto todo se ve igual y cada una avisa una vez en desarrollo.
-
-Con `fixed` la tarjeta siempre mide 252 de alto (`t-card--fixed`), y lo que va bajo la cabecera va en `t-card-clip`, que corta lo que no cabe sin cortar el menú de sus opciones. Sin decirlo, también la mide una tarjeta con `summary`, `total` o `totalLabel` y sin contenido. Solo con ese alto `current` dibuja el contorno de acento. Se quitan también las dos clases y ese contorno; `current` se queda.
-
-Decide `fixed` desde el inicio: si cambia con la tarjeta ya en pantalla (también porque le llega `summary` o `total`), lo que va bajo la cabecera se vuelve a montar y pierde lo escrito y el foco; la cabecera y su menú se quedan como están. Si escribes esa tarjeta a mano con las clases, agrega `t-card-clip`; sin ella la tarjeta se ve como antes y su menú se corta en el borde.
-
-`summary` es una línea con lo que hay en la tarjeta; `total`, una cifra con su nombre (`totalLabel`) y su ayuda debajo (`totalHelp`). Si llegan `detail` y `time`, se escribe `detail`; si llegan `options` y `end`, se dibuja `options`.
-
-| Name | Use instead | Removed in |
-|---|---|---|
-| `fixed` | nada lo reemplaza: si quieres tarjetas del mismo alto, ponlo en tu código | v0.16.0 |
-| `summary` | `children`: escríbelo en el contenido | v0.16.0 |
-| `total` | `children`: escríbelo en el contenido, con `t-total` si quieres el mismo dibujo | v0.16.0 |
-| `totalLabel` | `children`, junto con el total | v0.16.0 |
-| `totalHelp` | `children`, junto con el total | v0.16.0 |
-| `time` | `detail` | v0.16.0 |
-| `end` | `options`, o `status` si llevaba una insignia de estado | v0.16.0 |
-
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/deprecated`: avisa una vez en desarrollo de cada prop que se quita, y de lo que no puede usar: `href` sin `title`, o `actions` con `href`
+- `shared/deprecated`: avisa una vez en desarrollo de lo que no puede usar: `href` sin `title`, o `actions` con `href`
 
 ## Tests
 
 | File | Description |
 |---|---|
-| `tests/Card.svelte.test.ts` | sus tres partes y que cada una sale solo si trae algo, sus textos, el estado en la línea de detalle, cómo se abre su detalle, que con `href` no dibuja `actions` y sin `title` no dibuja el enlace, que `fixed` avisa solo cuando la pasa el producto y `current` sigue sin ella, y las props que se quitan, que se ven igual, ceden ante las nuevas y avisan una vez, y que un cambio de alto fijo no vuelve a montar la cabecera ni su menú (jsdom) |
-| `tests/Card.browser.test.ts` | el alto fijo, el corte del resumen, el contorno de la tarjeta abierta, el título a todo el ancho con el estado bajo él, la letra del título y los botones de 40 que se tocan en 44 |
+| `tests/Card.svelte.test.ts` | sus tres partes y que cada una sale solo si trae algo, sus textos, el estado en la línea de detalle, cómo se abre su detalle, que con `href` no dibuja `actions` y sin `title` no dibuja el enlace y que `current` lo dice al lector de pantalla (jsdom) |
+| `tests/Card.browser.test.ts` | el título a todo el ancho con el estado bajo él, la letra del título y los botones de 40 que se tocan en 44 |
 | `tests/CardOpen.browser.test.ts` | con `href`, que se abre al tocarla en cualquier parte, que sus opciones se tocan aparte y su menú queda sobre la tarjeta siguiente, que no lleva flecha, línea ni texto de acción, y que es un solo enlace con su título, para el teclado y el lector de pantalla |
 | `tests/CardOptions.browser.test.ts` | las opciones solas o dentro de una caja, un `Tooltip`, un `Button` o un `Menu`: actúan sin abrir el detalle, se ven de 40 y se tocan en 44, y su menú queda sobre la tarjeta siguiente |
-| `tests/CardParts.browser.test.ts` | la letra del título, de la línea de detalle y de la ayuda, el alto fijo con contenido y con `href`, el orden del resumen, el contenido y el total, y que un contenido vacío no deja hueco |
-| `tests/CardCut.browser.test.ts` | con alto fijo, que lo que no cabe se corta en su borde, con las esquinas redondas, con el menú cerrado y abierto, y que el menú de sus opciones se ve completo, también al recorrerlo con el teclado, al cerrarse y con `href`; que una cabecera que no cabe, a lo ancho o a lo alto, se corta sin salirse, y que los anillos de foco quedan enteros |
+| `tests/CardParts.browser.test.ts` | la letra del título, de la línea de detalle y de la ayuda, que mide lo que su contenido, el orden de sus partes y que un contenido vacío no deja hueco |
+| `tests/CardMenu.browser.test.ts` | el menú de sus opciones: se ve completo sobre lo que sigue, también al recorrerlo con el teclado, al cerrarse y con `href`, y los anillos de foco quedan enteros |
 | `tests/Card.server.test.ts` | el enlace en el HTML del servidor |
 | `tests/CardFoot.browser.test.ts` | que dos botones de decisión quepan en el pie de columnas angostas |

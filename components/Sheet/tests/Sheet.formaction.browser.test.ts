@@ -8,7 +8,7 @@ const settle = (page: Page) => page.raw.waitForFunction(() => Array.from(documen
 
 describe('a button of a section of a sheet with its own formaction', () => {
 	for (const under of ['', 'yes']) {
-		it(`sends the fields of the section there and never saves, and its check goes back without sending (${under ? 'over a sheet' : 'opened from the page'})`, async () => {
+		it(`sends the fields of the section there and never saves, and the button of its head goes back without sending (${under ? 'over a sheet' : 'opened from the page'})`, async () => {
 			const page = await openFixture('SheetSectionFormactionFixture', { width: 390, height: 844, theme: behaviorThemes[0], props: { under } });
 			try {
 				const posts: string[] = [];

@@ -1,54 +1,71 @@
 import { describe, expect, it } from 'vitest';
-import { typeErrors } from './types';
+import removed from '../../check/removed.json';
+import { stillTaken, typeErrors } from './types';
+import { goneProps } from './removed';
 
-/** A component with the zones of the product and a fixed form that leaves: what each one asks for, and what it takes from the other. */
-interface Forms {
-	component: string;
-	/** What is enough with zones. */
-	zones: string;
-	/** What else it takes with zones. */
-	more: string;
-	/** The whole fixed form. */
-	fixed: string;
-	/** What the fixed form cannot go without, as it is written in `fixed`. */
-	asked: string[];
-	/** The names that only the fixed form has. */
-	leaving: string[];
-}
+describe('the props and the values that were removed', () => {
+	const gone = goneProps(removed);
 
-const forms: Forms[] = [
-	{
-		component: 'SidePanel',
-		zones: `label: '', children: text`,
-		more: 'open: true, width: 520, header: text, footer: text',
-		fixed: `label: '', children: text, title: '', optionsLabel: '', viewLabel: '', closeLabel: ''`,
-		asked: [`optionsLabel: ''`, `viewLabel: ''`, `closeLabel: ''`],
-		leaving: [`time: ''`, `optionsLabel: ''`, `viewLabel: ''`, `panelLabel: ''`, `closeLabel: ''`, 'status: text', 'actions: text', 'busy: true', `view: 'panel'`, `viewKey: ''`, `confirmation: { title: '', message: '', confirmLabel: '', cancelLabel: '' }`, 'onoptions: call', 'onview: call', 'onclose: call']
-	},
-	{
-		component: 'Sheet',
-		zones: `label: '', header: text, children: text`,
-		more: `open: true, size: 'full', footer: text, busy: true, backLabel: '', section: true, beforeclose: call, onclose: call`,
-		fixed: `children: text, title: '', closeLabel: ''`,
-		asked: [`title: ''`, `closeLabel: ''`],
-		leaving: [`title: ''`, `closeLabel: ''`, `subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`]
-	},
-	{
-		component: 'HeadPill',
-		zones: `label: '', children: text`,
-		more: '',
-		fixed: `label: '', actions: []`,
-		asked: ['actions: []'],
-		leaving: ['actions: []']
-	}
-];
+	it('are taken by no component any more: one that comes back is named here', () => {
+		expect(gone).toEqual(expect.arrayContaining(['Card.end', 'OnThisPage.where', 'TextArea.invalid', 'RangeField.icon', 'RangeField.type.text', 'OptionGroup.kind.rows', 'RemovedPlace.shape.card', 'Notice.tone.ok', 'Toast.tone.error']));
+		expect(stillTaken(gone)).toEqual([]);
+	});
 
-describe.each(forms)('the types of $component', ({ component, zones, more, fixed, asked, leaving }) => {
-	it('ask only for its name and its content with zones, and tell what only the fixed form has', () => {
-		const written = [`{ ${zones} }`, `{ ${zones}, ${more} }`, `{ ${fixed} }`, ...leaving.map((one) => `{ ${fixed.replace(`, ${one}`, '')}, ${one} }`)];
-		const refused = [`{ ${zones.replace(`label: '', `, '')} }`, ...asked.map((one) => `{ ${fixed.replace(`, ${one}`, '')} }`), ...leaving.flatMap((one) => [`{ ${zones}, ${one} }`, `{ ${zones}, header: text, ${one} }`]), `{ ${fixed}, header: text }`];
-		const errors = typeErrors(component, [...written, ...refused]);
+	it('are told apart from the ones that stay, in a component, in one of several forms and in the message of a Toast', () => {
+		const stay = ['Card.title', 'Sheet.closeLabel', 'Sheet.header', 'RangeField.start', 'RangeField.type.money', 'Notice.tone.success', 'Toast.text', 'Toast.tone.danger'];
+		expect(stillTaken(['Card.nothing', ...stay, 'Notice.tone.nothing', 'Toast.nothing'])).toEqual(stay);
+	});
+});
+
+describe('the types of Sheet', () => {
+	const zones = `label: '', header: text, children: text`;
+	const drawn = `children: text, title: '', closeLabel: ''`;
+
+	it('ask only for its name and its content with zones, or for the title and the close of the head that Telar draws', () => {
+		const written = [`{ ${zones} }`, `{ ${zones}, open: true, size: 'full', footer: text, busy: true, backLabel: '', section: true, beforeclose: call, onclose: call }`, `{ ${drawn} }`, `{ ${drawn}, footer: text }`];
+		const refused = [`{ header: text, children: text }`, `{ children: text, title: '' }`, `{ children: text, closeLabel: '' }`, `{ ${zones}, title: '' }`, `{ ${zones}, closeLabel: '' }`, `{ ${drawn}, header: text }`];
+		const errors = typeErrors('Sheet', [...written, ...refused]);
 		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+
+	it('take no longer the check, the question, the head action nor the subtitle, in either form', () => {
+		const gone = [`subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`];
+		const refused = gone.flatMap((one) => [`{ ${zones}, ${one} }`, `{ ${drawn}, ${one} }`]);
+		const errors = typeErrors('Sheet', refused);
+		expect(refused.filter((_, at) => !errors[at].length)).toEqual([]);
+	});
+});
+
+describe('the types of SidePanel', () => {
+	it('ask for its name and its content, take its zones, its width and `open`, and no longer anything of the fixed form', () => {
+		const zones = `label: '', children: text`;
+		const written = [`{ ${zones} }`, `{ ${zones}, open: true, width: 520, header: text, footer: text }`];
+		const gone = [`title: ''`, `time: ''`, `optionsLabel: ''`, `viewLabel: ''`, `panelLabel: ''`, `closeLabel: ''`, 'status: text', 'actions: text', 'busy: true', `view: 'panel'`, `viewKey: ''`, `confirmation: { title: '', message: '', confirmLabel: '', cancelLabel: '' }`, 'onoptions: call', 'onview: call', 'onclose: call'];
+		const refused = [`{ children: text }`, `{ label: '' }`, ...gone.map((one) => `{ ${zones}, ${one} }`), `{ ${zones}, title: '', optionsLabel: '', viewLabel: '', closeLabel: '' }`];
+		const errors = typeErrors('SidePanel', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
+describe('the types of Dialog', () => {
+	it('ask for its name and its content, take its zones, and no longer anything of the question form', () => {
+		const zones = `label: '', children: text`;
+		const written = [`{ ${zones} }`, `{ ${zones}, open: true, role: 'alertdialog', width: 560, header: text, footer: text, beforeclose: call }`];
+		const gone = [`title: ''`, `message: ''`, 'message: text', `confirmLabel: ''`, `cancelLabel: ''`, 'destructive: true', `id: ''`, `formaction: ''`, `formmethod: 'post'`, 'onconfirm: call', 'oncancel: call', 'internalQuestion: true'];
+		const refused = [`{ children: text }`, `{ label: '' }`, ...gone.map((one) => `{ ${zones}, ${one} }`), `{ title: '', message: '', confirmLabel: '' }`];
+		const errors = typeErrors('Dialog', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
+describe('the types of HeadPill', () => {
+	it('ask for its name and its content, and no longer take a list of actions', () => {
+		const refused = [`{ children: text }`, `{ label: '' }`, `{ label: '', actions: [] }`, `{ label: '', children: text, actions: [] }`];
+		const [written, ...errors] = typeErrors('HeadPill', [`{ label: '', children: text }`, ...refused]);
+		expect(written).toEqual([]);
+		expect(refused.filter((_, at) => !errors[at].length)).toEqual([]);
 	});
 });

@@ -8,12 +8,11 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
-	import { deprecated } from '../shared/deprecated';
 	import { STATUS_SYMBOLS, TONE_STATUS, symbolMarkup } from '../shared/status';
 
 	interface Props {
-		/** `info`, `success`, `warning` or `danger`: its tone and its icon. success, warning and danger carry the symbol of the badge of done, attention and failed. `ok` and `error` are the old names of success and danger, until v0.16.0. */
-		tone: 'info' | 'success' | 'warning' | 'danger' | 'ok' | 'error';
+		/** `info`, `success`, `warning` or `danger`: its tone and its icon. success, warning and danger carry the symbol of the badge of done, attention and failed. */
+		tone: 'info' | 'success' | 'warning' | 'danger';
 		/** What happened, in its title line. */
 		title?: string;
 		/** What to do, under the title. Or its children, for text with emphasis. */
@@ -33,11 +32,6 @@
 
 	let { tone, title, text, children, href, target, onactivate, busy = false, disabled = false }: Props = $props();
 
-	$effect(() => {
-		if (tone === 'ok') deprecated({ component: 'Notice', name: 'tone.ok', replacement: 'tone.success', removedIn: '0.16.0' });
-		if (tone === 'error') deprecated({ component: 'Notice', name: 'tone.error', replacement: 'tone.danger', removedIn: '0.16.0' });
-	});
-
 	const action = $derived(href !== undefined || onactivate !== undefined);
 	const classes = $derived(['t-notice', `t-notice--${tone}`, action && 't-notice--action']);
 </script>
@@ -53,5 +47,5 @@
 {:else if onactivate}
 	<button type="button" class={classes} {disabled} aria-disabled={busy || undefined} aria-busy={busy || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
 {:else}
-	<div class={classes} role={tone === 'danger' || tone === 'error' ? 'alert' : 'status'}>{@render body()}</div>
+	<div class={classes} role={tone === 'danger' ? 'alert' : 'status'}>{@render body()}</div>
 {/if}

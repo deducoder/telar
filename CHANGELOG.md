@@ -6,6 +6,606 @@ Cada elemento de Changed y de Breaking lleva debajo, en ese orden, `Antes:`, `De
 
 Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`: usa `t-new`; se quita en v0.10.0.``. Un nombre público se depreca en una versión y se quita en la siguiente.
 
+## Unreleased
+
+### Added
+
+- `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.
+
+### Changed
+
+- `Choice` con más de seis opciones: desde 600 de ancho las abre en un diálogo.
+  - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
+  - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
+  - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
+- `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
+  - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
+  - Después: sube entera desde abajo y se va por ahí, como en un teléfono.
+  - Revisa: cada `Layer` que lleve `motion="sheet"` y se abra en una ventana ancha; si es un diálogo, usa `motion="panel"`.
+- `OnThisPage` con `compact`: desde 600 de ancho abre la lista en un diálogo.
+  - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
+  - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
+  - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
+- `Sheet`: desde 1024 de ancho ya no se centra.
+  - Antes: en una ventana de 1024 o más, un panel de 560 al centro, sin media altura ni arrastre, deprecado desde v0.15.0.
+  - Después: la hoja es la misma en cualquier ancho: anclada abajo, de lado a lado, con su media altura y su arrastre. Usa `Dialog` en tableta y computadora; el producto elige cuál monta.
+  - Revisa: cada `Sheet` que también se abre en una ventana ancha; no se quita ningún nombre, así que `telar-check` no lo dice. Si dibujas tú una `t-sheet`, desde 1024 ya no lleva contorno en oscuro y su contenido llega hasta su borde de abajo. En tus pruebas a 1024 o más, cambian su lugar, su ancho y su entrada, que sube desde abajo.
+- `Sheet`: con el ratón se arrastra solo desde el asa y la cabecera.
+  - Antes: también la arrastraba el ratón sobre el contenido, así que seleccionar un texto podía cerrarla.
+  - Después: sobre el contenido, el ratón selecciona el texto. Con el dedo o un lápiz se arrastra igual que antes.
+  - Revisa: una prueba tuya que arrastre el contenido con el ratón; arrastra la cabecera.
+- `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
+  - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
+  - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
+  - Revisa: que `doneLabel` se lea bien como texto de un botón, porque en la hoja solo lo oía un lector de pantalla; y las pruebas que busquen `t-sheet` al encuadrar a 600 de ancho o más.
+
+### Breaking
+
+- `ActionSheet`: se quitó.
+  - Antes: una lista de acciones que era una hoja en el teléfono y un menú desde 1024, deprecada desde v0.15.0. En una prueba se usaba con la ayuda `actionSheet` de `@deducoder/telar/testing`.
+  - Después: ya no existe, ni la pieza ni su ayuda `actionSheet`. Tú eliges cuál montas: una `Sheet` con tus botones o un `Menu`.
+  - Revisa: cambia cada import de `ActionSheet`; `telar-check` los encuentra. En la `Sheet` pon las acciones como filas, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`. En tus pruebas cambia `actionSheet` por `sheet` o `menu`; `telar-check` encuentra dónde se importa.
+- `Card.end`: se quitó.
+  - Antes: lo que iba al final de la cabecera, deprecado desde v0.15.0.
+  - Después: usa `options`, que se dibuja en el mismo lugar, o `status` si llevaba una insignia de estado.
+  - Revisa: cambia cada `end`; `telar-check` los encuentra. Con `status` el estado va plano (`<Badge plain …>`), en la línea de detalle, y el título toma todo el ancho.
+- `Card.fixed`: se quitó.
+  - Antes: la tarjeta medía 252 de alto y cortaba lo que no cabía; sin decirlo, también la medía una con `summary`, `total` o `totalLabel` y sin contenido. Deprecado desde v0.15.0.
+  - Después: la tarjeta mide lo que su contenido; nada lo reemplaza.
+  - Revisa: quita cada `fixed`; `telar-check` los encuentra. Si quieres tarjetas del mismo alto, ponlo en tu código. `current` se queda y un lector de pantalla lo dice, pero ya no dibuja el contorno de acento, que solo salía con el alto fijo.
+- `Card.summary`: se quitó.
+  - Antes: una línea con lo que hay en la tarjeta, cortada con «…», deprecada desde v0.15.0.
+  - Después: escríbela en el contenido (`children`), dentro de `Card`.
+  - Revisa: cambia cada `summary` por tu propio texto; `telar-check` los encuentra. En el contenido el texto ya no se corta: usa todos los renglones que necesite.
+- `Card.time`: se quitó.
+  - Antes: el nombre de antes de `detail`, deprecado desde v0.15.0.
+  - Después: usa `detail`, que se ve igual.
+  - Revisa: cambia cada `time`; `telar-check` los encuentra.
+- `Card.total`: se quitó.
+  - Antes: una cifra con su nombre al final del contenido, deprecada desde v0.15.0.
+  - Después: escríbela en el contenido (`children`), dentro de `Card`.
+  - Revisa: cambia cada `total`; `telar-check` los encuentra. Para el mismo dibujo usa `<div class="t-total"><div><span>Total</span></div><span>$145</span></div>`.
+- `Card.totalHelp`: se quitó.
+  - Antes: la ayuda bajo el nombre del total, deprecada desde v0.15.0.
+  - Después: escríbela en el contenido (`children`), junto con el total.
+  - Revisa: cambia cada `totalHelp`; `telar-check` los encuentra. En `t-total` es un `small` después del nombre.
+- `Card.totalLabel`: se quitó.
+  - Antes: el nombre del total, deprecado desde v0.15.0.
+  - Después: escríbelo en el contenido (`children`), junto con el total.
+  - Revisa: cambia cada `totalLabel`; `telar-check` los encuentra. En `t-total` es el primer `span`.
+- `t-card--anil`: se quitó.
+  - Antes: una tarjeta con fondo del tinte añil.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--anil` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código; el token `--tint-anil` se queda.
+- `t-card--teja`: se quitó.
+  - Antes: una tarjeta con fondo del tinte teja.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--teja` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código; el token `--tint-teja` se queda.
+- `t-card--encino`: se quitó.
+  - Antes: una tarjeta con fondo del tinte encino.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--encino` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código; el token `--tint-encino` se queda.
+- `t-card--compact`: se quitó.
+  - Antes: una tarjeta con campos que se repiten y su título dentro.
+  - Después: la clase no existe; usa `Card`, con el título en `title` y los campos en su contenido.
+  - Revisa: cambia `t-card--compact` en tu marcado, tu CSS y tus pruebas; `telar-check` la encuentra. A mano basta `t-card`, con el mismo margen interior.
+- `t-card--fixed`: se quitó.
+  - Antes: la tarjeta de 252 de alto, con el contorno de acento de la abierta (`aria-current`).
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--fixed` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-clip`: se quitó.
+  - Antes: la parte de la tarjeta de alto fijo que cortaba lo que no cabía.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-clip` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--overview`: se quitó junto con `OverviewCard`.
+  - Antes: la tarjeta de resumen.
+  - Después: la clase no existe; usa `Card` y `Figures`.
+  - Revisa: quita `t-card--overview` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-card--sell`: se quitó.
+  - Antes: la tarjeta con foto de algo que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--sell` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--wide`: se quitó.
+  - Antes: la tarjeta con foto a todo el ancho.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--wide` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--side`: se quitó.
+  - Antes: la tarjeta con la foto a un lado.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--side` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--side-sm`: se quitó.
+  - Antes: la tarjeta chica con la foto a un lado.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--side-sm` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card--feature`: se quitó junto con `CardRow`.
+  - Antes: la tarjeta destacada de una fila que se desliza.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card--feature` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-ph`: se quitó.
+  - Antes: el lugar de la foto de una tarjeta.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-ph` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-tag`: se quitó.
+  - Antes: la marca sobre la foto de una tarjeta.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-tag` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-b`: se quitó.
+  - Antes: el texto junto a la foto de una tarjeta.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-b` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-plate`: se quitó.
+  - Antes: la placa con el texto sobre la foto de una tarjeta a todo el ancho.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-plate` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-desc`: se quitó.
+  - Antes: la descripción de una tarjeta con foto.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-desc` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-price`: se quitó.
+  - Antes: el precio de una tarjeta con foto.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-price` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-card-foot-sell`: se quitó.
+  - Antes: el pie de una tarjeta con foto, con su precio y su botón.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-card-foot-sell` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-cardgrid`: se quitó.
+  - Antes: la cuadrícula de tarjetas con foto, de dos columnas en un teléfono.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardgrid` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `CardRow`: se quitó.
+  - Antes: una fila de tarjetas que se desliza de lado, con sus puntos, deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza. `PageDots` se queda.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si la usas, copia la fila de la v0.15.0 a tu código con las reglas de `t-cardrow`, y pon debajo `PageDots` si llevaba puntos.
+- `CodeDisplay`: se quitó.
+  - Antes: un código con su QR, su texto grande y su botón de copiar, y con `title` una tarjeta de recompensa; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `QrCode` para el QR y `CopyButton` para copiar, con el código escrito en tu marcado. Nada reemplaza la tarjeta de recompensa.
+  - Revisa: cambia cada import; `telar-check` los encuentra. `qrValue` y `qrCorrection` son `value` y `correction` en `QrCode`, y `qrLabel` es su `label`. Escribe el código como texto, con un `aria-label` que lo diga letra por letra. Si usabas `title`, copia la tarjeta de la v0.15.0 a tu código.
+- `t-code`: se quitó junto con `CodeDisplay`.
+  - Antes: la columna centrada del QR, el código y su línea.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code--compact`: se quitó junto con `CodeDisplay`.
+  - Antes: el código en una fila, con el QR de 64.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code--compact` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code-t`: se quitó junto con `CodeDisplay`.
+  - Antes: el código y su línea en la fila.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code-t` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code-v`: se quitó junto con `CodeDisplay`.
+  - Antes: la línea del código grande con su botón de copiar.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code-v` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code-l`: se quitó junto con `CodeDisplay`.
+  - Antes: la línea bajo el código.
+  - Después: la clase no existe; usa `QrCode` y `CopyButton`.
+  - Revisa: quita `t-code-l` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-code--card`: se quitó junto con `StampCard`.
+  - Antes: la caja de la tarjeta de recompensa.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-code--card` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-code-head`: se quitó junto con `StampCard`.
+  - Antes: el título y el avance de la tarjeta de recompensa.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-code-head` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-code-logo`: se quitó junto con `StampCard`.
+  - Antes: el logotipo del negocio en la tarjeta de recompensa.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-code-logo` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `Dialog.message`: se quitó.
+  - Antes: la forma de pregunta: Telar dibujaba el título, el texto y las dos respuestas; deprecado desde v0.15.0.
+  - Después: usa `header`, `children` y `footer`, y arma la pregunta en las tres zonas, con `label` y `role="alertdialog"`. El contenido es obligatorio.
+  - Revisa: `telar-check` encuentra cada uno. El margen de arriba y el de los lados son de 24, el texto toma el color y la alineación que le des, y las respuestas quedan a 16 del texto, no a 24. En tus pruebas, el título ya no es siempre un `h4` ni `aria-labelledby` lo nombra: búscalo por el nombre que pones en `label`.
+- `Dialog.title`: se quitó.
+  - Antes: lo que preguntaba, deprecado desde v0.15.0.
+  - Después: usa `header` para el título que se ve y `label` para su nombre.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Dialog.confirmLabel`: se quitó.
+  - Antes: el botón que confirmaba, deprecado desde v0.15.0.
+  - Después: usa `footer`, con tus botones en un `t-decide` y el que confirma al final.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Dialog.cancelLabel`: se quitó.
+  - Antes: el botón que no confirmaba, deprecado desde v0.15.0.
+  - Después: usa `footer`, con ese botón primero en el `t-decide`.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Dialog.destructive`: se quitó.
+  - Antes: ponía en rojo el botón que confirmaba y empezaba el foco en el otro, deprecado desde v0.15.0.
+  - Después: usa un `Button` con `variant="destructive"` en `footer`, y `role="alertdialog"`.
+  - Revisa: `telar-check` encuentra cada uno. Pon `data-initial` en el otro botón, para que el foco no empiece en el que elimina.
+- `Dialog.onconfirm`: se quitó.
+  - Antes: lo que llamaba el botón que confirmaba, con el diálogo ya cerrado; deprecado desde v0.15.0.
+  - Después: usa el `onclick` de tu botón.
+  - Revisa: `telar-check` encuentra cada uno. Cierra tú el diálogo con `open`.
+- `Dialog.oncancel`: se quitó.
+  - Antes: lo que llamaban el otro botón, Escape y tocar fuera; deprecado desde v0.15.0.
+  - Después: usa el `onclick` de tu botón, y `beforeclose` para Escape y tocar fuera.
+  - Revisa: `telar-check` encuentra cada uno. `beforeclose` corre antes de que se cierre: si responde `false`, sigue abierto.
+- `Dialog.id`: se quitó.
+  - Antes: el nombre que abría la pregunta con `popovertarget`, también sin JavaScript; deprecado desde v0.15.0.
+  - Después: con JavaScript, abre el diálogo con `open`; sin él, usa un `div` con `popover`, `role="alertdialog"` y la clase `t-dialog`.
+  - Revisa: `telar-check` encuentra cada uno. Un botón con `popovertarget` hacia un `Dialog` ya no abre nada.
+- `Dialog.formaction`: se quitó.
+  - Antes: a dónde iban los campos al confirmar, también sin JavaScript; deprecado desde v0.15.0.
+  - Después: usa un botón con `type="submit"`, `formaction` y, en `form`, el `id` de tu formulario; sin JavaScript, el mismo botón en un popover con la clase `t-dialog`.
+  - Revisa: `telar-check` encuentra cada uno. Pon `formnovalidate` en el botón si no debe revisar los campos, como hacía Telar. Si no hay formulario, escribe uno en el diálogo: Telar ya no crea uno.
+- `Dialog.formmethod`: se quitó.
+  - Antes: cómo iban esos campos, `post` si no se decía; deprecado desde v0.15.0.
+  - Después: usa el `formmethod` de tu botón.
+  - Revisa: `telar-check` encuentra cada uno. Escribe `post` si no lo decías: sin él, el botón usa el `method` de tu formulario.
+- `Dialog.internalQuestion`: se quitó. No era API pública.
+  - Antes: lo usaba la pregunta que hacía `Sheet`, para no avisar de lo que se iba.
+  - Después: no existe.
+  - Revisa: nada, si no lo pasabas.
+- `Dialog.label`: es obligatorio.
+  - Antes: la forma de pregunta tomaba su nombre de `title`.
+  - Después: todo `Dialog` lleva `label`, su nombre para un lector de pantalla.
+  - Revisa: cada `Dialog` sin `label`; la revisión de tipos los encuentra, `telar-check` no.
+- `Dialog.children`: es obligatorio.
+  - Antes: sin contenido, era una pregunta.
+  - Después: todo `Dialog` lleva contenido.
+  - Revisa: cada `Dialog` sin contenido; la revisión de tipos los encuentra, `telar-check` no.
+- `HeadPill.actions`: se quitó.
+  - Antes: los botones de la pastilla como una lista de datos, deprecada desde v0.15.0.
+  - Después: `HeadPill` solo lleva `label` y su contenido (`children`).
+  - Revisa: escribe tus botones dentro de `HeadPill`, cada uno con `t-iconbtn t-iconbtn--plain` y su `aria-label`. Una acción con `href` es un `<a>`; una con `disabled`, un botón con `disabled`; una con `menu`, un `Menu` con esas clases en `triggerClass`, o un botón tuyo que abre una `Sheet`. `telar-check` encuentra cada `actions`.
+- `HeadPill.children`: es obligatorio.
+  - Antes: se podía dejar fuera si iba `actions`.
+  - Después: una pastilla sin contenido no pasa la revisión de tipos.
+  - Revisa: que cada `HeadPill` tenga tus botones dentro.
+- `MultiChoice`: se quitó.
+  - Antes: varias opciones de una lista, en filas de un grupo o, con más de seis, en una hoja; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Choice` con `multiple`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. En `Choice` el nombre del grupo se ve encima, `summary`, `count`, `doneLabel` y `closeLabel` son opcionales, y `section` no existe: quítalo.
+- `Notice.tone`: ya no acepta `ok` ni `error`.
+  - Antes: `'info'`, `'success'`, `'warning'`, `'danger'`, `'ok'` o `'error'`.
+  - Después: `'info'`, `'success'`, `'warning'` o `'danger'`.
+  - Revisa: si guardas el `tone` en una variable tuya, que su tipo no incluya `ok` ni `error`.
+- `Notice.tone.ok`: se quitó.
+  - Antes: el nombre de antes de `success`, deprecado desde v0.15.0.
+  - Después: usa `tone="success"`, que se ve igual.
+  - Revisa: cambia cada `tone="ok"`; `telar-check` los encuentra, menos los que llegan de una variable.
+- `Notice.tone.error`: se quitó.
+  - Antes: el nombre de antes de `danger`, deprecado desde v0.15.0.
+  - Después: usa `tone="danger"`, que se ve igual.
+  - Revisa: cambia cada `tone="error"`; `telar-check` los encuentra, menos los que llegan de una variable.
+- `t-notice--ok`: se quitó.
+  - Antes: el nombre de antes de `t-notice--success`, deprecado desde v0.15.0.
+  - Después: usa `t-notice--success`, que se ve igual.
+  - Revisa: cambia `t-notice--ok` en tu marcado, tu CSS y tus pruebas; `telar-check` la encuentra.
+- `t-notice--error`: se quitó.
+  - Antes: el nombre de antes de `t-notice--danger`, deprecado desde v0.15.0.
+  - Después: usa `t-notice--danger`, que se ve igual.
+  - Revisa: cambia `t-notice--error` en tu marcado, tu CSS y tus pruebas; `telar-check` la encuentra.
+- `OnThisPage.where`: se quitó.
+  - Antes: la ruta de la página en un solo texto, deprecada desde v0.15.0.
+  - Después: usa `breadcrumbs`, los niveles de la página con su nombre y su enlace, y `breadcrumbsLabel`. En un teléfono se lee igual; desde 1024 cada nivel de arriba es un enlace.
+  - Revisa: cambia cada `where`; `telar-check` los encuentra.
+- `OneChoice`: se quitó.
+  - Antes: una opción de una lista, en filas de un grupo o, con más de seis, en una hoja; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Choice`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. En `Choice` el nombre del grupo se ve encima, sin elegir el valor es `null` y no `undefined`, `placeholder`, `doneLabel` y `closeLabel` son opcionales, y `section` no existe: quítalo.
+- `OptionGroup.kind`: ya no acepta `rows`.
+  - Antes: `'segmented'`, `'swatches'`, `'tiles'` o `'rows'`.
+  - Después: `'segmented'`, `'swatches'` o `'tiles'`.
+  - Revisa: si guardas el `kind` en una variable tuya, que su tipo no incluya `rows`.
+- `OptionGroup.kind.rows`: se quitó, con `trailing` y `reason` de cada opción.
+  - Antes: `kind="rows"` dibujaba cada opción en un renglón con su `trailing` a la derecha o, si no se podía elegir, su `reason`; deprecado desde v0.15.0.
+  - Después: usa `Choice`. Los otros `kind` se quedan.
+  - Revisa: cambia cada `kind="rows"`; `telar-check` los encuentra. Lo que decían `trailing` y `reason` va en `detail`, la segunda línea de la opción en `Choice`.
+- `OverviewCard`: se quitó.
+  - Antes: el resumen de algo con sus cifras y sus ajustes, deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Card` con `Figures` en su contenido.
+  - Revisa: cambia cada import; `telar-check` los encuentra. `rule` es el `detail` de `Card`, el estado va en `status`, las cifras en `Figures`, y el botón de ajustes es tuyo y va en `options`.
+- `PasswordField`: se quitó.
+  - Antes: el campo de una contraseña, dentro de un `t-field` tuyo; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Field` con `type="password"` y su nombre en `label`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Quita el `t-field` y el `t-label` que escribiste alrededor. En `Field` un valor vacío es `null`, y `showLabel` y `hideLabel` son opcionales.
+- `PubHead`: se quitó.
+  - Antes: la cabecera de una página pública, con el idioma a la izquierda y el historial a la derecha; deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si la usas, escribe tus dos botones con `t-iconbtn`, o copia el componente y su clase de la v0.15.0 a tu código.
+- `t-qrgrid`: se quitó.
+  - Antes: la rejilla de varios QR chicos, dos por renglón en un teléfono, cada uno con su nombre debajo; deprecada desde v0.15.0.
+  - Después: la clase no existe y nada la reemplaza.
+  - Revisa: si la usas, copia sus reglas de la v0.15.0 a tu código, con un `QrCode` de `size="small"` en cada lugar; `telar-check` la encuentra.
+- `t-qrtile`: ya no se escribe a mano.
+  - Antes: la placa blanca del QR, en tu marcado; deprecada así desde v0.15.0.
+  - Después: es interna de `QrCode`, que la sigue dibujando igual.
+  - Revisa: cambia cada placa tuya por un `QrCode`; `telar-check` la encuentra.
+- `RangeField.end`: un número ya no puede llegar como texto.
+  - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
+  - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
+  - Revisa: cada `end` de un periodo de números. `telar-check` encuentra los escritos ahí mismo, como `end="10"`; el que llega en una variable, solo la revisión de tipos.
+- `RangeField.icon`: se quitó.
+  - Antes: el ícono de las cajas; deprecado desde v0.15.0.
+  - Después: nada lo reemplaza, porque cada tipo trae el suyo.
+  - Revisa: quita `icon` de cada `RangeField`; `telar-check` los encuentra.
+- `RangeField.start`: un número ya no puede llegar como texto.
+  - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
+  - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
+  - Revisa: cada `start` de un periodo de números. `telar-check` encuentra los escritos ahí mismo, como `start="10"`; el que llega en una variable, solo la revisión de tipos.
+- `RangeField.type`: es obligatorio y solo acepta `quantity`, `number`, `money`, `percent`, `date` y `time`.
+  - Antes: sin `type` era un texto, y aceptaba cualquier tipo de un `input`; deprecado desde v0.15.0.
+  - Después: sin uno de los seis no pasa la revisión de tipos y sus cajas salen vacías.
+  - Revisa: que cada `RangeField` lleve uno de los seis; `telar-check` encuentra uno escrito que no lo es, como `type="email"`; el que falta o llega en una variable, solo la revisión de tipos.
+- `RangeField.type.text`: se quitó.
+  - Antes: dos cajas de texto libre; deprecado desde v0.15.0.
+  - Después: usa el dato que pides: `quantity`, `number`, `money`, `percent`, `date` o `time`.
+  - Revisa: cambia cada `type="text"`; `telar-check` los encuentra.
+- `RemovedPlace.shape`: ya no acepta `card`.
+  - Antes: `'row'`, `'card'` o `'line'`.
+  - Después: `'row'` o `'line'`.
+  - Revisa: si guardas `shape` en una variable tuya, que su tipo no incluya `card`.
+- `RemovedPlace.shape.card`: se quitó.
+  - Antes: el lugar que dejaba una tarjeta con foto de una cuadrícula, deprecado desde v0.15.0.
+  - Después: nada lo reemplaza: `RemovedPlace` queda para una fila (`row`) o una línea de un pedido (`line`).
+  - Revisa: cambia cada `shape="card"`; `telar-check` los encuentra, menos los que llegan de una variable. Si lo usas, copia el lugar de la v0.15.0 a tu código.
+- `t-removed-over`: se quitó.
+  - Antes: Deshacer centrado sobre la foto de una tarjeta quitada.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-removed-over` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `Scanner`: se quitó.
+  - Antes: una pantalla completa que leía un QR con la cámara; deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza. Telar ya no instala `jsqr`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si lo usas, copia el componente, `scanner-detect` y sus clases de la v0.15.0 a tu código, e instala `jsqr` en tu producto.
+- `SecondLanguageList`: se quitó.
+  - Antes: un campo por fila de una lista, para su nombre en otro idioma; deprecado desde v0.15.0.
+  - Después: ya no existe; usa un `Field` por fila.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Guarda lo escrito con el `id` de su fila, para que la siga al moverse, y da a cada campo el mismo `name`: viajan en el orden de la lista.
+- `Sheet.internalHead`: se quitó. No era API pública.
+  - Antes: lo usaban `OneChoice` y `MultiChoice` para que su hoja no avisara de lo que se iba.
+  - Después: no existe.
+  - Revisa: nada, si no lo pasabas.
+- `Sheet.doneLabel`: se quitó.
+  - Antes: el verbo del check que dibujaba Telar a la derecha de la cabecera y que terminaba la hoja, deprecado desde v0.15.0.
+  - Después: usa `header`, `children` y `footer`: tu formulario va en el contenido, y el botón que lo envía, en la cabecera o en el pie, con `form` y el `id` del formulario. La cabecera que dibuja Telar con `title` y `closeLabel` sigue igual, sin nada a la derecha.
+  - Revisa: cambia cada hoja con `doneLabel`; `telar-check` encuentra cada uno. Cierra tú la hoja con `open` al terminar; en una sección, también: el check la regresaba solo. Si el servidor rechaza lo enviado, pon tú el foco en el campo con el error. En tus pruebas, `done()` de la ayuda `sheet` sirve para la hoja que abren `Choice` y `Upload`; en una tuya, toca tu botón.
+- `Sheet.doneName`: se quitó.
+  - Antes: lo que oía un lector de pantalla en el check, deprecado desde v0.15.0.
+  - Después: usa el `aria-label` de tu botón.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.doneDisabled`: se quitó.
+  - Antes: `true` dejaba el check sin responder, sin `disabled`, deprecado desde v0.15.0.
+  - Después: usa el `disabled` de tu botón: así Enter tampoco envía el formulario.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.onsubmit`: se quitó.
+  - Antes: lo que llamaba el check, con el envío nativo ya detenido, deprecado desde v0.15.0.
+  - Después: usa el `onsubmit` de tu formulario.
+  - Revisa: `telar-check` encuentra cada uno. Llama tú a `event.preventDefault()`. Un botón con su propio `formaction`, como el de eliminar, también pasa por ahí: deja su envío seguir. Si un botón con `formaction` está escrito antes que el tuyo, como cuando el tuyo va en el pie, ponlo en otro formulario: Enter en un campo usa el primer botón que envía. Mientras guardas, deshabilita tu botón para no enviar dos veces, y pasa `busy` para que la hoja no se cierre.
+- `Sheet.formaction`: se quitó.
+  - Antes: a dónde iba el formulario del check, deprecado desde v0.15.0.
+  - Después: usa el `action` de tu formulario.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.formmethod`: se quitó.
+  - Antes: cómo iba el formulario del check; con `post`, como `multipart/form-data`, deprecado desde v0.15.0.
+  - Después: usa el `method` de tu formulario.
+  - Revisa: `telar-check` encuentra cada uno. Si lleva una foto, escribe también `enctype="multipart/form-data"`.
+- `Sheet.headAction`: se quitó.
+  - Antes: la única acción a la derecha de la cabecera de una hoja sin check, deprecado desde v0.15.0.
+  - Después: usa `header`, con tu botón en ella.
+  - Revisa: `telar-check` encuentra cada uno. Pon en esa cabecera también tu título y tu botón de cerrar.
+- `Sheet.subtitle`: se quitó.
+  - Antes: la línea bajo el título de la cabecera que dibujaba Telar, deprecado desde v0.15.0.
+  - Después: usa `header`, con tu texto bajo el título.
+  - Revisa: `telar-check` encuentra cada uno. Pon en esa cabecera también tu botón de cerrar.
+- `Sheet.dirty`: se quitó.
+  - Antes: `true` hacía que la hoja preguntara antes de cerrarse, deprecado desde v0.15.0.
+  - Después: usa `beforeclose`, que con `false` deja la hoja abierta, y un `Dialog` con `role="alertdialog"` para preguntar.
+  - Revisa: `telar-check` encuentra cada uno. Escribe el `Dialog` después de la `Sheet`. Tu propio botón de cerrar no pasa por `beforeclose`: pregunta también desde él. Al cerrar la pregunta, el foco regresa a donde estaba; ya no busca el último campo en el que se escribió ni regresa solo de una sección a la pantalla con cambios.
+- `Sheet.discardTitle`: se quitó.
+  - Antes: el título de esa pregunta, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu título.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.discardMessage`: se quitó.
+  - Antes: el texto de esa pregunta, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu texto.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.discardLabel`: se quitó.
+  - Antes: el botón que descartaba los cambios, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu botón en `footer`.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Sheet.keepLabel`: se quitó.
+  - Antes: el botón que seguía editando, deprecado desde v0.15.0.
+  - Después: usa `Dialog`, con tu botón en `footer`.
+  - Revisa: `telar-check` encuentra cada uno.
+- `t-sheet-delete`: se quitó junto con `SheetDelete`.
+  - Antes: el lugar del botón de eliminar al final de una hoja, con su razón debajo.
+  - Después: la clase no existe; el botón va directo en el contenido y, con su razón, en un `t-btn-reason`.
+  - Revisa: quita `t-sheet-delete` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `SheetDelete`: se quitó.
+  - Antes: el botón de eliminar al final de una hoja, con su confirmación; deprecado desde v0.15.0.
+  - Después: usa `Sheet`, con un `Button` al final de su contenido con `block`, `variant="text"`, `danger` y, si no se puede usar, `disabledReason`; la confirmación es un `Dialog` con un botón `destructive`, que lleva `formaction` si envía el formulario; si tiene que abrir sin JavaScript, un popover con la clase `t-dialog`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. El botón queda a 16 de lo de arriba, la separación del contenido de la hoja; antes, a 24. Escribe el `Dialog` después de la `Sheet`: escrito antes, queda debajo.
+- `SidePanel.title`: se quitó.
+  - Antes: el título de la forma fija, con sus botones, sus acciones, su confirmación, su hoja y su diálogo; deprecado desde v0.15.0.
+  - Después: usa `header`, `children` y `footer`, y arma el detalle en las tres zonas. El panel es de la computadora y ya no cambia de forma: por debajo de 1024, usa `Dialog` en una tableta y `Sheet` en un teléfono.
+  - Revisa: cambia cada uno; `telar-check` los encuentra. Revisa tu detalle en un teléfono y en una tableta: sin otra pieza ahí, el panel se dibuja igual que en una computadora.
+- `SidePanel.time`: se quitó.
+  - Antes: el texto junto al título.
+  - Después: usa `header`, con el texto bajo tu título.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.optionsLabel`: se quitó.
+  - Antes: el nombre del botón de opciones.
+  - Después: usa `header`, con tu botón y su `aria-label`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.viewLabel`: se quitó.
+  - Antes: el nombre del botón que pasaba el detalle a un diálogo.
+  - Después: usa un `Dialog` con `width` para un detalle ancho.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.panelLabel`: se quitó.
+  - Antes: el nombre del botón que regresaba el detalle al panel.
+  - Después: usa un `Dialog` con `width` para un detalle ancho.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.closeLabel`: se quitó.
+  - Antes: el nombre de la X.
+  - Después: usa `header`, con tu botón de cerrar y su `aria-label`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.status`: se quitó.
+  - Antes: el estado, bajo el título.
+  - Después: usa `header`, o escríbelo en `children`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.actions`: se quitó.
+  - Antes: los botones al final del panel.
+  - Después: usa `footer`, con tus botones en un `t-decide`.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.busy`: se quitó.
+  - Antes: apagaba la X y el Escape mientras una acción corría.
+  - Después: nada lo reemplaza: al panel solo lo cierra el producto; no lo cierres mientras la acción corre. En la hoja del teléfono, `Sheet.busy` sigue igual.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.view`: se quitó.
+  - Antes: elegía entre el panel y el diálogo.
+  - Después: usa un `Dialog` con `width` para un detalle ancho.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.viewKey`: se quitó.
+  - Antes: el nombre con que se guardaba esa elección.
+  - Después: nada lo reemplaza; si ofreces la elección, guárdala en tu producto.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.confirmation`: se quitó.
+  - Antes: una pregunta sobre el panel, que en la hoja y en el diálogo tomaba el lugar del detalle.
+  - Después: usa un `Dialog` con `role="alertdialog"`, encima del detalle, que sigue abierto.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.onoptions`: se quitó.
+  - Antes: lo llamaba el botón de opciones.
+  - Después: usa el `onclick` de tu botón.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.onview`: se quitó.
+  - Antes: lo llamaba el botón de modo de vista.
+  - Después: usa el `onclick` de tu botón.
+  - Revisa: cambia cada uno; `telar-check` los encuentra.
+- `SidePanel.onclose`: se quitó.
+  - Antes: lo llamaba el panel al cerrarse con la X o con Escape.
+  - Después: usa el `onclick` de tu botón de cerrar.
+  - Revisa: cambia cada uno; `telar-check` los encuentra. `SidePanel` ya no se cierra con Escape: si lo quieres, escúchalo en tu producto.
+- `StampCard`: se quitó.
+  - Antes: la tarjeta de recompensa sin código, con sus sellos; deprecada desde v0.15.0.
+  - Después: ya no existe y nada la reemplaza.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si la usas, copia el componente y sus clases de la v0.15.0 a tu código.
+- `TextArea.invalid`: se quitó.
+  - Antes: el error y su borde salían de inmediato; deprecado desde v0.15.0.
+  - Después: usa `error`, que sale al salir del campo o al enviar su formulario; con `submitted`, de inmediato.
+  - Revisa: cambia cada `invalid` de un `TextArea`; `telar-check` los encuentra. Con `error`, `TextArea` dibuja su mensaje; si además le das `label`, quita el `t-field` y el `t-label` de alrededor.
+- `Toast.tone.ok`: se quitó del mensaje.
+  - Antes: el nombre de antes de `success`, deprecado desde v0.15.0.
+  - Después: usa `tone: 'success'`, que se ve igual.
+  - Revisa: cambia cada `tone: 'ok'` y el tipo de tus mensajes; `telar-check` los encuentra, menos los que llegan de una variable.
+- `Toast.tone.error`: se quitó del mensaje.
+  - Antes: el nombre de antes de `danger`, deprecado desde v0.15.0.
+  - Después: usa `tone: 'danger'`, que se ve igual.
+  - Revisa: cambia cada `tone: 'error'` y el tipo de tus mensajes; `telar-check` los encuentra, menos los que llegan de una variable.
+- `Tracker`: se quitó.
+  - Antes: un enlace en forma de pastilla con el estado, el código y los pasos de un proceso en curso; deprecado desde v0.15.0.
+  - Después: ya no existe; usa `Steps` para decir en qué paso va. Nada reemplaza la pastilla ni la cuenta de varios procesos de `many`.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Lo que iba arriba de una `SummaryBar` va en su `above`, que sigue igual, con tu propio marcado de 64 de alto. Si quieres la misma pastilla, copia el componente y sus clases de la v0.15.0 a tu código.
+- `WalletButton`: se quitó.
+  - Antes: el enlace con el botón oficial de Google Wallet; deprecado desde v0.15.0.
+  - Después: ya no existe y nada lo reemplaza.
+  - Revisa: cambia cada import; `telar-check` los encuentra. Si lo usas, copia el componente y su clase de la v0.15.0 a tu código.
+- `t-actsheet`: se quitó junto con `ActionSheet`.
+  - Antes: la superficie de la hoja de acciones.
+  - Después: la clase no existe; usa `Sheet`.
+  - Revisa: quita `t-actsheet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-cardrow`: se quitó junto con `CardRow`.
+  - Antes: la fila de tarjetas que se desliza.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardrow` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-cardrow--full`: se quitó junto con `CardRow`.
+  - Antes: la fila con una tarjeta a la vez, a todo el ancho.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardrow--full` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-cardrow--small`: se quitó junto con `CardRow`.
+  - Antes: la fila de tarjetas chicas.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-cardrow--small` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-detail-price`: se quitó.
+  - Antes: el precio del detalle de algo que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-detail-price` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-pubhead`: se quitó junto con `PubHead`.
+  - Antes: los dos lados de la cabecera de una página pública.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-pubhead` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia su regla de la v0.15.0 a tu código.
+- `t-row--sell`: se quitó.
+  - Antes: la fila de algo que se vende, con su foto y su precio.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row--sell` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-b`: se quitó.
+  - Antes: el texto de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-b` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-n`: se quitó.
+  - Antes: el nombre de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-n` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-tags`: se quitó.
+  - Antes: las etiquetas de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-tags` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-row-price`: se quitó.
+  - Antes: el precio de una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-row-price` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner`: se quitó junto con `Scanner`.
+  - Antes: la pantalla de la cámara.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-top`: se quitó junto con `Scanner`.
+  - Antes: los botones de arriba, sobre la cámara.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-top` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-mid`: se quitó junto con `Scanner`.
+  - Antes: el marco y la indicación, al centro.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-mid` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-vf`: se quitó junto con `Scanner`.
+  - Antes: las esquinas del marco.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-vf` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-hint`: se quitó junto con `Scanner`.
+  - Antes: la indicación bajo el marco.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-hint` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-scanner-bot`: se quitó junto con `Scanner`.
+  - Antes: el botón de abajo, sobre la cámara.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-scanner-bot` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-stamp`: se quitó junto con `StampCard`.
+  - Antes: un sello.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-stamp` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-stamp--gift`: se quitó junto con `StampCard`.
+  - Antes: el último sello, el del regalo.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-stamp--gift` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-stamps`: se quitó junto con `StampCard`.
+  - Antes: las cinco columnas de sellos.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-stamps` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-thumb-empty`: se quitó.
+  - Antes: el lugar de la foto que falta en una fila que se vende.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-thumb-empty` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `t-tracker`: se quitó junto con `Tracker`.
+  - Antes: la pastilla del proceso.
+  - Después: la clase no existe; usa `Steps`.
+  - Revisa: quita `t-tracker` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-tracker-t`: se quitó junto con `Tracker`.
+  - Antes: su texto y sus pasos.
+  - Después: la clase no existe; usa `Steps`.
+  - Revisa: quita `t-tracker-t` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-tracker-r`: se quitó junto con `Tracker`.
+  - Antes: el renglón del estado y el código.
+  - Después: la clase no existe; usa `Steps`.
+  - Revisa: quita `t-tracker-r` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
+- `t-wallet`: se quitó junto con `WalletButton`.
+  - Antes: el lugar del botón de Google Wallet.
+  - Después: la clase no existe; nada la reemplaza.
+  - Revisa: quita `t-wallet` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+
+### Deprecated
+
+- Nada todavía.
+
 ## v0.15.0
 
 ### Added

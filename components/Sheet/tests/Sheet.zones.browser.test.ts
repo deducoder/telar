@@ -102,18 +102,6 @@ describe('the zones of a Sheet', () => {
 		}
 	});
 
-	it('keeps the outline of the sheet in the dark on a desktop, foot and all', async () => {
-		const page = await openFixture('SheetZonesFixture', { width: 1280, height: 800, theme: 'dark' });
-		try {
-			await page.raw.click('#open');
-			await rest(page);
-			expect(await page.style('.t-sheet', ['boxShadow'])).toMatchObject({ boxShadow: expect.stringContaining('inset') });
-			expect(await page.style('.t-sheet-foot', ['backgroundColor'])).toEqual({ backgroundColor: 'rgba(0, 0, 0, 0)' });
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('does not break the label of a button next to a long title', async () => {
 		const page = await open({ word: 'Supercalifragilístico'.repeat(4) });
 		try {
@@ -155,15 +143,14 @@ describe('the zones of a Sheet with a content that does not fit', () => {
 		['at medium height', {}, 390],
 		['expanded', { size: 'full' }, 390],
 		['on a tablet at medium height', {}, 834],
-		['on a desktop', {}, 1280]
+		['in a wide window', {}, 1280]
 	] as [string, Record<string, string>, number][]) {
 		it(`keeps the head and the foot in sight and scrolls only what is between them, ${name}`, async () => {
 			for (const head of ['', 'none']) {
 				const page = await open({ lines: '60', head, ...props }, width);
 				try {
 					const before = await seen(page);
-					const edge = width < 1024 ? 800 : before.sheet.bottom;
-					expect(before.foot.bottom).toBe(edge);
+					expect(before.foot.bottom).toBe(800);
 					expect(await page.raw.evaluate(() => document.elementFromPoint(innerWidth / 2, document.querySelector('#save')!.getBoundingClientRect().top + 24)?.closest('.t-sheet-foot') !== null)).toBe(true);
 					await toEnd(page);
 					const after = await seen(page);
@@ -314,7 +301,8 @@ describe('a gesture on a Sheet that the browser takes away', () => {
 			for (const place of ['.t-sheet .grab', '.t-sheet-header', '.t-sheet .body']) {
 				await page.raw.evaluate((place) => {
 					const at = document.querySelector(place)!;
-					const say = (type: string, clientY: number) => at.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', clientY, bubbles: true }));
+					// The content is not dragged with a mouse
+					const say = (type: string, clientY: number) => at.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'pen', clientY, bubbles: true }));
 					say('pointerdown', 400);
 					say('pointermove', 420);
 					say('pointermove', 460);

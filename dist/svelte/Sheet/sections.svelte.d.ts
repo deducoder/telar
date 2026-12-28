@@ -32,29 +32,10 @@ export interface Hand {
     readonly title?: string;
     /** The product draws its head: the one of Telar is not shown. */
     readonly free: boolean;
-    readonly subtitle?: string;
     readonly backLabel: string;
-    readonly doneLabel?: string;
-    readonly doneName?: string;
-    /** The one action on the right of the head of a section with no check. */
-    readonly headAction?: {
-        icon: string;
-        label: string;
-        onclick: () => void;
-    };
-    /** The id of the form of the section, which its check submits. */
-    readonly formId: string;
     readonly busy: boolean;
-    /** The section has changes not yet confirmed with its check: a pull down that hides the sheet asks first. */
-    readonly dirty: boolean;
-    /** The last text field the person typed in on this screen: keeping on editing takes the focus back to it. */
-    readonly edited?: HTMLElement;
-    readonly off: boolean;
-    readonly waiting: boolean;
     /** Where the section drew its content, once it has been taken to the frame. */
     readonly pane?: HTMLElement;
-    /** The part of the pane that scrolls. */
-    readonly body?: HTMLElement;
     /** What the product wrote over the content and under it, in the frame too. */
     readonly header?: HTMLElement;
     readonly foot?: HTMLElement;
@@ -72,10 +53,8 @@ export declare const deck: {
     readonly rooted: boolean;
     /** The dialog of that sheet. */
     readonly panel: HTMLElement | undefined;
-    /** «Keep editing» in the notice of a screen: the sheet that shows the sections takes the person back to the nearest screen with a field typed in. */
-    resume(): void;
     /** An open sheet takes the sections. Returns what lets go of them: the sections it holds close, deepest first, and a sheet that opened later keeps what it took. */
-    claim(sheet: string, dialog: HTMLElement, keepEditing: () => void): () => void;
+    claim(sheet: string, dialog: HTMLElement): () => void;
     /** Hands a section to the open sheet, on top of the others and under the ones written in it, which may have opened with it. Returns what takes it out, or nothing when it does not fit. */
     add(hand: Hand): (() => void) | undefined;
 };

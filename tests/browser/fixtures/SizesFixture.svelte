@@ -51,7 +51,6 @@
 		<!-- A pill at the edge of each box of Telar that hides or scrolls what leaves it -->
 		<div style="display:flex;flex-direction:column;gap:24px;padding:16px">
 			<div class="t-toolbar"><div class="t-toolbar-pills" id="toolbar"><button type="button" class="t-pill">Todos</button><button type="button" class="t-pill">Activos</button></div></div>
-			<article class="t-card t-card--act t-card--fixed"><div id="fixed"><button type="button" class="t-pill">Todos</button></div></article>
 			<div class="t-sidepanel"><div id="sidepanel"><button type="button" class="t-pill">Todos</button></div></div>
 			<div class="t-sheet"><div class="t-sheet-head"><span></span><div><h4>Filtros</h4></div><span></span></div><div class="body"><div id="sheet-top"><button type="button" class="t-pill">Todos</button></div><p style="margin:0">Elige lo que quieres ver.</p></div></div>
 		</div>
@@ -99,7 +98,6 @@
 			<div class="t-row" data-one="small button"><span>Pedidos</span><button type="button" class="t-btn t-btn--secondary t-btn--small">Ver</button></div>
 			<a class="t-row t-row--locked" data-one="locked" href="#plan"><div class="t-lock">{@render ico(PLUS)}</div><span>Solicitudes</span>{@render ico(CHEVRON)}</a>
 			<div class="t-row t-row--open" data-one="opens"><button type="button" class="t-row-open">Lugares</button>{@render ico(CHEVRON)}</div>
-			<div class="t-row t-row--sell" data-one="sell"><span class="t-row-b"><span class="t-row-n">Elemento uno</span></span><span class="t-row-price"><b>$85</b></span></div>
 			<div class="t-row t-removed" data-one="removed" role="status"><span>Colores</span><button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo">Deshacer</button></div>
 
 			<!-- What a row may hold to the side, directly or in a wrapper, none of it taller than 52 -->
@@ -111,16 +109,13 @@
 			<div class="t-row" data-one="pill"><span>Zonas</span><button type="button" class="t-pill">Todas</button></div>
 			<div class="t-row" data-one="segmented control"><span>Vista</span><div class="t-seg"><button type="button" aria-pressed="true">Día</button><button type="button" aria-pressed="false">Mes</button></div></div>
 			<div class="t-row t-removed" data-one="removed with a large button" role="status"><span>Clientes</span><button type="button" class="t-iconbtn t-iconbtn--large" aria-label="Agregar">{@render ico(PLUS)}</button><button type="button" class="t-btn t-btn--text t-btn--small t-removed-undo">Deshacer</button></div>
-			<!-- A menu on a phone is its button and a closed layer beside it -->
-			<div class="t-row" data-one="sheet of actions"><span>Sedes</span><button type="button" class="t-iconbtn" aria-haspopup="dialog" aria-label="Opciones">{@render ico(PLUS)}</button><dialog class="t-actsheet"></dialog></div>
+			<!-- The options of a row on a phone are its button and the closed sheet of the product beside it -->
+			<div class="t-row" data-one="sheet of actions"><span>Sedes</span><button type="button" class="t-iconbtn" aria-haspopup="dialog" aria-label="Opciones">{@render ico(PLUS)}</button><dialog class="t-sheet"></dialog></div>
 
 			<div class="t-row" data-more="detail"><span>Ana López<small>Coordinación</small></span></div>
 			<div class="t-row t-row--open" data-more="opens with detail"><button type="button" class="t-row-open">Luis Pérez<small>Pintura</small></button></div>
 			<div class="t-row" data-more="photo"><span class="ph"></span><span>Elemento dos</span></div>
 			<div class="t-row" data-more="image"><span class="t-img t-img--thumb"></span><span>Elemento tres</span></div>
-			<div class="t-row t-row--sell" data-more="place of a photo"><span class="t-thumb-empty">{@render ico(PLUS)}</span><span class="t-row-b"><span class="t-row-n">Elemento cuatro</span></span><span class="t-row-price"><b>$35</b></span></div>
-			<div class="t-row t-row--sell" data-more="struck price"><span class="t-row-b"><span class="t-row-n">Elemento cinco</span></span><span class="t-row-price"><b>$45</b><s>$60</s></span></div>
-			<div class="t-row t-row--sell" data-more="tags"><span class="t-row-b"><span class="t-row-n">Elemento seis</span><span class="t-row-tags"><span class="t-badge t-badge--accent">2x1</span></span></span><span class="t-row-price"><b>$45</b></span></div>
 			<div class="t-row" id="long"><span>Un nombre tan largo que no cabe en una sola línea de la fila en un teléfono</span></div>
 		</div>
 	{:else if part === 'data'}

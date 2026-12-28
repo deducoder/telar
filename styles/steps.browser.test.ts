@@ -3,7 +3,7 @@ import { behaviorThemes, closeHarness, openFixture } from '../tests/browser/harn
 
 afterAll(closeHarness);
 
-describe('the steps written by hand with t-steps, as Tracker does', () => {
+describe('the steps written by hand with t-steps', () => {
 	it('draw a bar of 4 for each step, in the accent when it was reached and in danger where it stopped, with its name under it or hidden', async () => {
 		const page = await openFixture('StepsStyleFixture', { theme: behaviorThemes[0] });
 		try {

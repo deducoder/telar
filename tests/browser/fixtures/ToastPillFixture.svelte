@@ -6,9 +6,7 @@
 		['success', 'Guardado'],
 		['info', 'Copiado al portapapeles'],
 		['warning', 'Guardado sin foto'],
-		['danger', 'No se pudo guardar'],
-		['ok', 'Guardado'],
-		['error', 'No se pudo guardar']
+		['danger', 'No se pudo guardar']
 	] as const;
 </script>
 

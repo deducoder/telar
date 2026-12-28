@@ -14,8 +14,9 @@
 
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import SheetTaskHead from '../fixtures/SheetTaskHead.svelte';
 
-	// A form in an extended sheet: its details have a section of its own, and each ends with the check of its head.
+	// A form in an extended sheet: its details have a section of its own, and each is a form that ends with the check the product puts in its head.
 	let { theme = 'light' }: { theme?: string } = $props();
 	let open = $state(true);
 	let size = $state<'half' | 'full'>('full');
@@ -24,7 +25,9 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
-	<Sheet bind:open bind:size title="Nuevo elemento" closeLabel="Cerrar" doneLabel="Guardar" onsubmit={() => (open = false)}>
+	<Sheet bind:open bind:size label="Nuevo elemento">
+		{#snippet header()}<SheetTaskHead title="Nuevo elemento" close="Cerrar" onclose={() => (open = false)} done="Guardar" form="item" />{/snippet}
+		<form id="item" style="display:flex;flex-direction:column;gap:16px" onsubmit={(event) => { event.preventDefault(); open = false; }}>
 		<div class="t-field">
 			<label class="t-label" for="p-name">Nombre</label>
 			<input id="p-name" class="t-input" placeholder="Elemento uno" autocomplete="off" />
@@ -53,8 +56,11 @@
 			<label class="t-label" for="p-notes">Notas internas</label>
 			<textarea id="p-notes" class="t-input t-area" placeholder="Solo las ve tu equipo"></textarea>
 		</div>
+		</form>
 	</Sheet>
-	<Sheet bind:open={section} section title="Detalles" closeLabel="Cerrar" backLabel="Regresar" doneLabel="Listo">
+	<Sheet bind:open={section} section label="Detalles">
+		{#snippet header()}<SheetTaskHead title="Detalles" back close="Regresar" onclose={() => (section = false)} done="Listo" form="details" />{/snippet}
+		<form id="details" style="display:flex;flex-direction:column;gap:16px" onsubmit={(event) => { event.preventDefault(); section = false; }}>
 		<div class="t-field">
 			<label class="t-label" for="inside">Monto extra</label>
 			<div class="t-affix"><span class="pre">$</span><input id="inside" class="t-input" inputmode="decimal" placeholder="0.00" /></div>
@@ -64,5 +70,6 @@
 			<input id="p-eta" class="t-input" placeholder="30 min" autocomplete="off" />
 			<p class="t-help">Se muestra antes de guardar.</p>
 		</div>
+		</form>
 	</Sheet>
 </div>

@@ -61,7 +61,7 @@ Esa capa anidada queda siempre una posición por encima de la capa de la que sal
 
 ### Fields of a nested layer
 
-Al dejar de ser descendiente en el DOM, los campos con `name` de una capa anidada ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros. `MultiChoice` no lo sufre porque su valor se enlaza con `bind:value`.
+Al dejar de ser descendiente en el DOM, los campos con `name` de una capa anidada ya no son parte del `<form>` que rodea a la capa de abajo y sus eventos ya no suben por esos ancestros. `Choice` no lo sufre porque su valor se enlaza con `bind:value`.
 
 ## Props
 
@@ -78,7 +78,7 @@ Al dejar de ser descendiente en el DOM, los campos con `name` de una capa anidad
 | `veilStyle` | `string` | | los estilos del velo, para que siga a la pantalla visible como el panel |
 | `floor` | `boolean` | `false` | una franja quieta del color del panel en el borde de abajo, entre el velo y él: Safari del iPhone pinta su barra de abajo con ella, y no con el velo, mientras el panel sube |
 | `from` | `'right'` | | el panel entra desde la derecha y se va por ahí, y su velo aparece sin movimiento |
-| `motion` | `'sheet' \| 'panel'` | | `sheet` sube desde abajo en el teléfono, y desde 1024 aparece como `panel`; `panel` aparece mientras sube 8, como un diálogo. Sin él ni `from`, solo aparece |
+| `motion` | `'sheet' \| 'panel'` | | `sheet` sube desde abajo; `panel` aparece mientras sube 8, como un diálogo. Sin él ni `from`, solo aparece |
 
 ## Snippets
 

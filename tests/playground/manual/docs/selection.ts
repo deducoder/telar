@@ -132,38 +132,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "several-in-a-group",
-			level: 2,
-			title: "Several in a group",
-			components: ["MultiChoice"],
-			blocks: [
-				{ type: 'text', text: "<code>MultiChoice</code> se quita en la v0.16.0: usa <code>Choice</code> con <code>multiple</code>, que tiene su página. Mientras tanto funciona igual." },
-				{ type: 'text', text: "Para elegir varias opciones que se guardan con el formulario, MultiChoice: las opciones son filas de un grupo, separadas por una línea, con el nombre a la izquierda y el cuadro a la derecha." },
-				{ type: 'rules', items: [
-					"<b>Toda la fila se toca.</b> Toma la forma de una fila de enlace; el foco del teclado rodea la fila.",
-					"<b>La segunda línea explica.</b> La segunda línea (<code>detail</code>) dice qué hace la opción o por qué no se puede elegir.",
-					"<b>Las listas largas, aparte.</b> Con más de seis opciones, una fila con las elegidas abre su sección con las mismas filas."
-				] },
-				{ type: 'demo', id: "several-in-a-group", piece: "MultiChoice" },
-			]
-		},
-		{
-			id: "one-in-a-group",
-			level: 2,
-			title: "One in a group",
-			components: ["OneChoice"],
-			blocks: [
-				{ type: 'text', text: "<code>OneChoice</code> se quita en la v0.16.0: usa <code>Choice</code>, que tiene su página. Mientras tanto funciona igual." },
-				{ type: 'text', text: "Para elegir una opción de una lista que se guarda con el formulario, OneChoice: las opciones son filas de un grupo, separadas por una línea, con el nombre a la izquierda y el círculo a la derecha, igual que las de varias opciones." },
-				{ type: 'rules', items: [
-					"<b>Toda la fila se toca.</b> Toma la misma forma que una fila de varias y el foco del teclado rodea la fila; elegir una deja de elegir la otra.",
-					"<b>La segunda línea explica.</b> La segunda línea (<code>detail</code>) dice qué hace la opción o por qué no se puede elegir.",
-					"<b>Las listas largas, aparte.</b> Con más de seis opciones, una fila con la elegida abre su sección con las mismas filas, y la elegida vuelve a la fila con Listo."
-				] },
-				{ type: 'demo', id: "one-in-a-group", piece: "OneChoice" },
-			]
-		},
-		{
 			id: "group-of-options",
 			level: 2,
 			title: "Group of options",

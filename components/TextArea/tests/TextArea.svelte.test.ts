@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { forgetDeprecations } from '../../shared/deprecated';
 import TextArea from '../TextArea.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -81,24 +80,6 @@ describe('TextArea', () => {
 		type('Hola', 180);
 		expect(heard).toEqual(['Hola', 'Hola']);
 		expect(area().style.height).toBe('180px');
-	});
-
-	it('marks itself invalid with the error the product gives: the error border and the message under it', () => {
-		setup({ invalid: 'Escribe una dirección' });
-		expect(area().classList.contains('is-error')).toBe(true);
-		const help = area().nextElementSibling as HTMLElement;
-		expect(help.matches('span.t-help.t-help--error')).toBe(true);
-		expect(help.textContent?.trim()).toBe('Escribe una dirección');
-		expect(help.querySelector('svg.t-ico[aria-hidden="true"]')).not.toBeNull();
-	});
-
-	it('tells a screen reader it is invalid and reads the error as its description, after any help of the product', () => {
-		document.body.innerHTML = '<span id="hint">Calle y número</span>';
-		setup({ invalid: 'Escribe una dirección', 'aria-describedby': 'hint' });
-		expect(area().getAttribute('aria-invalid')).toBe('true');
-		const ids = area().getAttribute('aria-describedby')!.split(' ');
-		const description = ids.map((id) => document.getElementById(id)?.textContent?.trim()).join(' ');
-		expect(description).toBe('Escribe una dirección Calle y número');
 	});
 
 	it('looks as today without an error: no error border, no message and nothing said to a screen reader', () => {
@@ -199,15 +180,5 @@ describe('TextArea with the parts of a Field', () => {
 		expect(status()).toBe(region);
 		expect(answer().says).toBe('Mal');
 		expect(document.querySelector('.t-field')).toBeNull();
-	});
-
-	it('warns once in development that invalid is removed in v0.16.0 and that error replaces it', () => {
-		forgetDeprecations();
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		setup({ invalid: 'Escribe una dirección' });
-		unmount(mounted!);
-		setup({ invalid: 'Escribe una dirección' });
-		expect(warn.mock.calls).toEqual([['TextArea: `invalid` is deprecated, use `error`; it is removed in v0.16.0.']]);
-		warn.mockRestore();
 	});
 });

@@ -1,13 +1,4 @@
 {
-	"components/ActionSheet/tests/ActionSheet.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(300);",
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(200);",
-		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(200);"
-	],
 	"components/Autocomplete/tests/Autocomplete.browser.test.ts": [
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(100);",
@@ -71,7 +62,6 @@
 		"await page.raw.waitForTimeout(600);",
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(200);",
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(400);",
@@ -105,9 +95,6 @@
 	"components/Field/tests/Field.svelte.test.ts": [
 		"await new Promise((done) => setTimeout(done, 5));",
 		"await new Promise((done) => setTimeout(done, 5));"
-	],
-	"components/HeadPill/tests/HeadPill.svelte.test.ts": [
-		"await new Promise((done) => setTimeout(done, 400));"
 	],
 	"components/HoldMenu/tests/HoldMenu.browser.test.ts": [
 		"await page.raw.waitForTimeout(ms);",
@@ -157,13 +144,6 @@
 		"await page.raw.waitForTimeout(250);",
 		"await page.raw.waitForTimeout(250);"
 	],
-	"components/MultiChoice/tests/MultiChoice.browser.test.ts": [
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(600);"
-	],
-	"components/MultiChoice/tests/MultiChoice.svelte.test.ts": [
-		"await new Promise((resolve) => setTimeout(resolve, 600));"
-	],
 	"components/OnThisPage/tests/OnThisPage.browser.test.ts": [
 		"await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));",
 		"await page.raw.waitForTimeout(400);"
@@ -192,35 +172,15 @@
 	"components/RemovedPlace/tests/RemovedPlace.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);"
 	],
-	"components/Scanner/tests/Scanner.browser.test.ts": [
-		"await page.raw.waitForTimeout(600);"
-	],
-	"components/Scanner/tests/ScannerCamera.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);"
-	],
-	"components/SecondLanguageList/tests/SecondLanguageListForm.browser.test.ts": [
-		"await page.waitForTimeout(200);"
-	],
 	"components/Sheet/tests/Sheet.action.browser.test.ts": [
 		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(100);",
 		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(300);",
-		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(60);",
-		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(700);"
+		"await page.raw.waitForTimeout(600);"
 	],
 	"components/Sheet/tests/Sheet.back.browser.test.ts": [
 		"await page.raw.waitForTimeout(150);"
-	],
-	"components/Sheet/tests/Sheet.browser.test.ts": [
-		"await page.raw.waitForTimeout(600);"
-	],
-	"components/Sheet/tests/Sheet.centered.browser.test.ts": [
-		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(100);"
 	],
 	"components/Sheet/tests/Sheet.content.browser.test.ts": [
 		"await page.raw.waitForTimeout(40);",
@@ -260,25 +220,11 @@
 		"await page.raw.waitForTimeout(300);",
 		"await page.raw.waitForTimeout(300);",
 		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(500);"
-	],
-	"components/SheetDelete/tests/SheetDelete.browser.test.ts": [
 		"await page.raw.waitForTimeout(500);"
 	],
 	"components/SideNav/tests/SideNav.motion.browser.test.ts": [
 		"if (!folding().length) await new Promise((resolve) => setTimeout(resolve, 20));",
 		"if (${stall}) await new Promise((resolve) => setTimeout(resolve, ${stall}));"
-	],
-	"components/SidePanel/tests/SidePanel.confirm.browser.test.ts": [
-		"await page.raw.waitForTimeout(300);",
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(450);"
-	],
-	"components/SidePanel/tests/SidePanel.sheet.browser.test.ts": [
-		"await page.raw.waitForTimeout(600);",
-		"await page.raw.waitForTimeout(600);"
 	],
 	"components/SidePanel/tests/SidePanel.zones.browser.test.ts": [
 		"await page.raw.waitForTimeout(200);"
@@ -352,11 +298,6 @@
 	"styles/actionbar.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);"
 	],
-	"styles/actsheet-states.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(500);"
-	],
 	"styles/screen.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);",
 		"await page.raw.waitForTimeout(200);"
@@ -367,7 +308,6 @@
 		"await page.raw.waitForTimeout(450);"
 	],
 	"testing/menu.browser.test.ts": [
-		"await page.raw.waitForTimeout(700);",
 		"await page.raw.waitForTimeout(700);"
 	],
 	"testing/sheet.browser.test.ts": [

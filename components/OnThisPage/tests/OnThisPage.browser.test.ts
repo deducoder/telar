@@ -430,6 +430,53 @@ for (const theme of behaviorThemes) {
 	});
 }
 
+describe('where the row of On this page opens its list', () => {
+	const open = async (width: number) => {
+		const page = await openFixture('OnThisPageFixture', { width, height: 800, props: { compact: '1' }, reducedMotion: true });
+		await page.raw.click('.t-tocrow');
+		await page.raw.locator('[role="dialog"] nav.t-toc--sheet').waitFor();
+		await page.settled();
+		return page;
+	};
+	const drawn = (page: FixturePage) => page.raw.evaluate(() => [document.querySelectorAll('.t-sheet').length, document.querySelectorAll('.t-dialog').length]);
+
+	it.each([390, 599])('is a sheet at %s', async (width) => {
+		const page = await open(width);
+		try {
+			expect(await drawn(page)).toEqual([1, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([600, 800, 1280])('is a dialog at %s, with its title and the close over the sections and no foot', async (width) => {
+		const page = await open(width);
+		try {
+			expect(await drawn(page)).toEqual([0, 1]);
+			expect(await page.raw.textContent('.t-dialog-head h4')).toBe('En esta página');
+			expect(await page.raw.locator('.t-dialog-foot').count()).toBe(0);
+			expect(await page.raw.$$eval('.t-dialog nav a[aria-current]', (links) => links.map((link) => link.textContent))).toEqual(['Uno']);
+			await page.raw.getByRole('button', { name: 'Cerrar' }).click();
+			await page.raw.waitForSelector('.t-dialog', { state: 'detached' });
+			await page.raw.waitForFunction(() => document.activeElement?.matches('.t-tocrow'));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes the dialog and takes the page to the section that is chosen', async () => {
+		const page = await open(1280);
+		try {
+			await page.raw.locator('.t-dialog nav a', { hasText: 'Dos' }).click();
+			await page.raw.waitForSelector('.t-dialog', { state: 'detached' });
+			await page.raw.waitForFunction(() => Math.abs(document.getElementById('dos')!.getBoundingClientRect().top - 144) < 1);
+			expect(new URL(page.raw.url()).hash).toBe('#dos');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 for (const theme of behaviorThemes) {
 	describe(`On this page as pills that follow the content on a phone (${theme})`, () => {
 		const pills = { ...phone, theme, props: { pills: '1' } };

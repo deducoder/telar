@@ -283,6 +283,112 @@ describe('a Choice of more than six options in a real page', () => {
 	});
 });
 
+describe('where a Choice of more than six options opens them', () => {
+	const row = (page: Page, id: string) => page.raw.locator(`#${id} button.t-dl-row`);
+	const sheet = (page: Page) => page.raw.locator('.t-sheet[role="dialog"]');
+	const dialog = (page: Page) => page.raw.locator('.t-dialog[role="dialog"]');
+	const names = (page: Page) => page.raw.locator('[role="dialog"] button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent!.trim()));
+
+	it.each([390, 599])('is a sheet at %s, with the close, its name and the check in its head', async (width) => {
+		const page = await openFixture('ChoiceManyFixture', { width, height: 844, touch: true });
+		try {
+			await row(page, 'one').click();
+			await sheet(page).getByRole('heading', { name: 'Estado' }).waitFor();
+			await page.settled();
+			expect([await dialog(page).count(), await names(page)]).toEqual([0, ['Cerrar', 'Listo']]);
+			const [head, name] = [await page.rect('.t-sheet-header'), await page.rect('.t-sheet-header h4')];
+			expect(Math.abs((name.left + name.right) / 2 - (head.left + head.right) / 2)).toBeLessThan(1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([600, 800, 1280])('is a dialog at %s, with its name and the close over the options and one button under them', async (width) => {
+		const page = await openFixture('ChoiceManyFixture', { width, height: 800 });
+		try {
+			await row(page, 'one').click();
+			await dialog(page).getByRole('radiogroup', { name: 'Estado' }).waitFor();
+			await page.settled();
+			expect([await sheet(page).count(), await names(page)]).toEqual([0, ['Cerrar', 'Listo']]);
+			const [name, close, group, done, box] = [await page.rect('.t-dialog-head h4'), await page.rect('.t-dialog-head button'), await page.rect('.t-dialog-body .t-group'), await page.rect('.t-dialog-foot .t-btn--primary'), await page.rect('.t-dialog')];
+			expect([name.bottom < group.top, close.left > name.right - 1, done.top > group.bottom, box.right - done.right]).toEqual([true, true, true, 24]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is chosen in the dialog, sent once, and closed with its button, with the close and with Enter, without sending the form of the product', async () => {
+		const page = await openFixture('ChoiceManyFixture', { width: 1280, height: 800 });
+		const gone = () => dialog(page).waitFor({ state: 'detached' });
+		try {
+			await row(page, 'one').click();
+			await dialog(page).getByText('Cinco').click();
+			expect([(await held(page))[0], await sent(page, 'estado')]).toEqual(['v5', ['v5']]);
+			await dialog(page).getByRole('button', { name: 'Listo' }).click();
+			await gone();
+			expect(await page.raw.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Cinco');
+			await row(page, 'one').click();
+			await dialog(page).getByRole('button', { name: 'Cerrar' }).click();
+			await gone();
+			await row(page, 'one').click();
+			await dialog(page).getByRole('radio', { name: 'Cinco' }).focus();
+			await page.raw.keyboard.press('Enter');
+			await gone();
+			expect(await page.raw.textContent('#sends')).toBe('0');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes on in the other one when the window changes, with what was chosen, and gives the focus back to its row', async () => {
+		const page = await openFixture('ChoiceManyFixture', { width: 800, height: 800 });
+		try {
+			await row(page, 'one').click();
+			await dialog(page).getByText('Cinco').click();
+			await page.raw.setViewportSize({ width: 500, height: 800 });
+			await sheet(page).waitFor();
+			await dialog(page).waitFor({ state: 'detached' });
+			expect(await sheet(page).getByRole('radio', { name: 'Cinco' }).isChecked()).toBe(true);
+			await sheet(page).getByRole('button', { name: 'Listo' }).click();
+			await sheet(page).waitFor({ state: 'detached' });
+			expect(await page.raw.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Cinco');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is one more section of the sheet it is written in, on a phone, with the arrow that goes back to it', async () => {
+		const page = await openFixture('ChoiceInLayerFixture', { width: 390, height: 844, touch: true });
+		try {
+			await page.raw.click('#open');
+			await page.raw.locator('button.t-dl-row').click();
+			await sheet(page).getByText('Cinco').click();
+			expect(await sheet(page).count()).toBe(1);
+			expect(await page.raw.locator('.t-sheet-head button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Regresar', 'Listo']);
+			await sheet(page).getByRole('button', { name: 'Regresar' }).click();
+			await page.raw.locator('#task').waitFor();
+			await expect.poll(() => sheet(page).locator('button.t-dl-row').textContent()).toContain('Cinco');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is over the dialog it is written in, and Escape closes only the list', async () => {
+		const page = await openFixture('ChoiceInLayerFixture', { width: 1280, height: 800, props: { surface: 'dialog' } });
+		try {
+			await page.raw.click('#open');
+			await page.raw.locator('button.t-dl-row').click();
+			await dialog(page).getByText('Cinco').click();
+			expect(await dialog(page).count()).toBe(2);
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => dialog(page).count()).toBe(1);
+			expect([await page.raw.locator('#task').isVisible(), await page.raw.textContent('#value')]).toEqual([true, 'v5']);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the fields of an option of a Choice in a real page', () => {
 	const room = (page: Page, name: string) => page.raw.locator(`.t-line-fields:has([name="${name}"])`).evaluate((one) => (getComputedStyle(one).visibility === 'hidden' ? 0 : one.getBoundingClientRect().height));
 	const reset = (page: Page) => page.evaluate(`document.getElementById('form').reset()`);

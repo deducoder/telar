@@ -1,7 +1,6 @@
 <script lang="ts">
 	import TabScreen from '../../../components/TabScreen/TabScreen.svelte';
 	import SummaryBar from '../../../components/SummaryBar/SummaryBar.svelte';
-	import Tracker from '../../../components/Tracker/Tracker.svelte';
 
 	let { theme = 'light', lines = '3', summary = '', short = '', empty = '', component = '', back = '', field = '', bare = '', over = '' }: { theme?: string; lines?: string; summary?: string; short?: string; empty?: string; component?: string; back?: string; field?: string; bare?: string; over?: string } = $props();
 	const rows = $derived(Array.from({ length: Number(lines) }, (_, at) => at + 1));
@@ -37,8 +36,9 @@
 		{/if}
 	{/if}
 {/snippet}
-{#snippet tracker()}{#if over === 'hidden'}<div hidden>Sin proceso en curso</div>{:else if over === 'hidden-tracker'}<a class="t-tracker" href="#estado" hidden>Sin proceso en curso</a>{:else}<Tracker inline href="#estado" label="Ver estado" status="En proceso" code="7F3K" steps={['Recibido', 'En proceso', 'Listo', 'Entregado']} step={1} stepsLabel="Paso 2 de 4: En proceso" />{/if}{/snippet}
-{#snippet selection()}<SummaryBar visible title="2 elementos" actionLabel="Continuar" above={over ? tracker : undefined} />{/snippet}
+<!-- What a product puts above the bar, of the 64 that the zone counts -->
+{#snippet before()}{#if over === 'hidden'}<div hidden>Sin proceso en curso</div>{:else}<a id="above" href="#estado" style="display:flex;align-items:center;height:64px;box-sizing:border-box;padding:0 20px;border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--text)">En proceso</a>{/if}{/snippet}
+{#snippet selection()}<SummaryBar visible title="2 elementos" actionLabel="Continuar" above={over ? before : undefined} />{/snippet}
 
 <div class="telar" data-theme={theme}>
 	{#if component}
@@ -51,7 +51,7 @@
 				{@render content()}
 			</div>
 			{#if summary}
-				<div class="t-sumbar-wrap">{#if over}{@render tracker()}{/if}<div class="t-sumbar"><span class="t-sumbar-t"><b>2 elementos</b></span><button type="button" class="t-btn t-btn--primary">Continuar</button></div></div>
+				<div class="t-sumbar-wrap">{#if over}{@render before()}{/if}<div class="t-sumbar"><span class="t-sumbar-t"><b>2 elementos</b></span><button type="button" class="t-btn t-btn--primary">Continuar</button></div></div>
 			{/if}
 			{#if !bare}
 				<div class="t-tabbar-wrap">

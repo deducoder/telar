@@ -12,7 +12,7 @@
 		<h2>Page, sheet, section or dialog</h2>
 		<ul class="rules">
 			<li><b>Página.</b> Un lugar principal de la app. Se llega a él desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora. A él se vuelve y lo que guarda sigue ahí.</li>
-			<li><b>Hoja.</b> Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta y computadora, el producto elige un diálogo o un panel lateral.</li>
+			<li><b>Hoja.</b> Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta, el producto usa un diálogo, y en computadora, un diálogo o un panel lateral.</li>
 			<li><b>Sección.</b> Un paso dentro de la tarea de una hoja. Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.</li>
 			<li><b>Diálogo.</b> Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.</li>
 			<li><b>¿Regresas o vuelves?</b> Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.</li>
@@ -48,9 +48,8 @@
 		<h2>Where each action goes</h2>
 		<ul class="rules">
 			<li><b>En el pie.</b> Lo que decide el producto, siempre a la vista: la acción que termina la hoja u otra sobre todo el elemento, como Guardar o Eliminar.</li>
-			<li><b>Arriba a la derecha, el check.</b> Solo en la cabecera que dibuja Telar, hasta la v0.16.0: la acción que termina la hoja, como Guardar, Crear o Listo. Su nombre accesible es el verbo.</li>
 			<li><b>Arriba a la izquierda.</b> Salir: cerrar con la X o regresar con la flecha.</li>
-			<li><b>Arriba a la derecha, sin check.</b> Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.</li>
+			<li><b>En la cabecera.</b> Una sola acción sobre lo que la hoja muestra, en una hoja de consulta, como Compartir.</li>
 			<li><b>En el menú de la fila.</b> Acciones sobre todo el elemento que no son el fin de la hoja, como Duplicar, Compartir, Ocultar o Eliminar. La destructiva va al final, separada.</li>
 			<li><b>En el cuerpo, en su fila.</b> Acciones sobre una parte del elemento, como quitar una opción con un botón de ícono de peligro.</li>
 			<li><b>Al final del contenido.</b> Acciones sobre todo el elemento, en su hoja de edición, como Eliminar. Se desplazan con el contenido; la que debe verse siempre va en el pie.</li>
@@ -65,7 +64,7 @@
 			<li><b>Secundaria.</b> Una, como máximo, y solo junto a la primaria: la otra respuesta de la misma decisión. Forman el par.</li>
 			<li><b>Terciaria.</b> Las que hagan falta, de dos en dos como máximo por fila: acciones sobre un dato (llamar, ver ubicación) o la otra respuesta cuando ya hay una secundaria en pantalla. Con más de dos juntas, una lista de acciones o un menú.</li>
 			<li><b>De ícono, en la cabecera.</b> Una sola, o una pastilla de dos: a la izquierda, lo de más valor; a la derecha, la alternativa.</li>
-			<li><b>De ícono, en una tarjeta.</b> Una: los ajustes de la cosa misma (tarjeta de resumen).</li>
+			<li><b>De ícono, en una tarjeta.</b> Una: los ajustes de la cosa misma.</li>
 			<li><b>En una hoja con decisiones.</b> Por ejemplo, una primaria y una secundaria en ellas, y un par de terciarias para actuar sobre el lugar.</li>
 			<li><b>Juntos, iguales.</b> Botones juntos siempre miden lo mismo.</li>
 		</ul>
@@ -98,14 +97,6 @@
 			<li><b>Un orden declarado.</b> Cada lista dice su orden: tiempo, alfabético o el que eligió quien la administra. Nunca como salga.</li>
 			<li><b>Las pestañas.</b> La tab bar lleva a los 3 a 5 lugares que se visitan cada semana (06 Navigation).</li>
 			<li><b>Lo que configura un lugar.</b> Lo que configura un lugar cuelga de él. Si una pestaña solo configura a otra, es una pantalla bajo esa otra, con su entrada donde se usa.</li>
-		</ul>
-	</section>
-
-	<section data-section="cards">
-		<h2>Photo cards in a screen</h2>
-		<ul class="rules">
-			<li><b>De mayor a menor.</b> Una pantalla que empuja elementos va en este orden: grande, destacadas y base. Cada nivel es opcional.</li>
-			<li><b>Una sola forma por sección.</b> Una sección usa una sola forma y un solo tamaño.</li>
 		</ul>
 	</section>
 

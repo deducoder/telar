@@ -4,8 +4,8 @@
 	import Menu from '../../../components/Menu/Menu.svelte';
 	import Tooltip from '../../../components/Tooltip/Tooltip.svelte';
 
-	// The head of a tab with two buttons in the pill: with the buttons of the product (alone, and with one in a `Menu` or a `Tooltip` at each end), with the
-	// deprecated `actions` and with the classes only. The first one is a link
+	// The head of a tab with two buttons in the pill: with the buttons of the product (alone, and with one in a `Menu` or a `Tooltip` at each end) and with
+	// the classes only. The first one is a link
 	let { theme = 'light' }: { theme?: string } = $props();
 	let chosen = $state('');
 	const CODE = 'M120-520v-320h320v320H120Zm80-80h160v-160H200v160ZM120-120v-320h320v320H120Zm80-80h160v-160H200v160Zm320-320v-320h320v320H520Zm80-80h160v-160H600v160Z';
@@ -32,19 +32,7 @@
 {/snippet}
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);min-height:100vh;padding:24px 16px;box-sizing:border-box">
-	<div id="component">
-		<header class="t-pagehead t-pagehead--tab">
-			<h1>Solicitudes</h1>
-			<HeadPill label="Acciones de la página" actions={[{ label: 'Leer código', icon: CODE, href: '#codigo' }, { label: 'Más opciones', icon: MORE }]} />
-		</header>
-	</div>
-	<div id="menu">
-		<header class="t-pagehead t-pagehead--tab">
-			<h1>Solicitudes</h1>
-			<HeadPill label="Acciones de la página" actions={[{ label: 'Leer código', icon: CODE, href: '#codigo' }, { label: 'Más opciones', icon: MORE, menu: { title: 'Solicitudes', closeLabel: 'Cerrar', actions: [{ value: 'export', label: 'Exportar' }, { value: 'archive', label: 'Archivar' }], onselect: (value) => (chosen = value) } }]} />
-		</header>
-		<output id="chosen">{chosen}</output>
-	</div>
+	<output id="chosen">{chosen}</output>
 	{@render own('own', link, plain)}
 	{@render own('own-menu', link, menu)}
 	{@render own('own-menu-first', menu, link)}

@@ -27,7 +27,6 @@
 
 	<div class="t-card"><h4 id="card">Tarjeta</h4><p id="card-p">Párrafo de tarjeta.</p></div>
 	<div class="t-card t-card--act"><div class="t-card-head"><div><h4 id="cardact">Tarjeta con acciones</h4></div></div></div>
-	<div class="t-code t-code--card"><div class="t-code-head"><h3 id="reward">Tarjeta de sellos</h3></div></div>
 	<button type="button" class="t-disc"><span class="t-disc-t" id="disclosure">Se despliega</span></button>
 
 	<div class="t-week-head"><span></span><span>lun<b id="weekdate">22</b></span></div>
