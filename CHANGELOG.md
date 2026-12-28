@@ -34,6 +34,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
   - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
+- `DatePicker` y `Menu`: se cierran cuando una persona desplaza la página.
+  - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
+  - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes.
+  - Revisa: una prueba tuya que use la rueda o el dedo con uno de ellos abierto, y el texto de ayuda que diga que se queda.
 - `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
   - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
   - Después: sube entera desde abajo y se va por ahí, como en un teléfono.
@@ -42,10 +46,6 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: al abrirse, la página se cortaba arriba de la barra de abajo de Safari y quedaba una franja sólida.
   - Después: se ve igual abierto que cerrado. Un `Dialog` sigue oscureciendo la página.
   - Revisa: el CSS propio que le ponga color a `::backdrop` en una de estas piezas, porque ya no se dibuja.
-- `Menu`: se cierra cuando una persona desplaza la página.
-  - Antes: el menú abierto seguía ahí y podía pasar al otro lado de su botón mientras la página se movía.
-  - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Lo que mueve tu código no lo cierra: va junto a su botón, como antes.
-  - Revisa: una prueba tuya que use la rueda o el dedo con el menú abierto, y el texto de ayuda que diga que se queda.
 - `OnThisPage` con `compact`: desde 600 de ancho abre la lista en un diálogo.
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.

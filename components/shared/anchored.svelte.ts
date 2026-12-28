@@ -416,6 +416,7 @@ export function anchored(piece: Piece) {
 	function turn() {
 		if (piece.steady) return choose();
 		if (piece.over === 'cut') return hold();
+		if (starting()) return stand();
 		const { above, below } = rooms(piece.trigger!.getBoundingClientRect());
 		if (piece.fit) {
 			up = piece.fit(above / scale(), below / scale(), up);
@@ -525,7 +526,7 @@ export function anchored(piece: Piece) {
 
 	// One that is `steady` answers to a scroll on its own. Before what looks at a window that changes, so a view that moves never takes the panel to its other side
 	$effect(() => {
-		if (!piece.open || !piece.wrap || piece.over !== 'cut') return;
+		if (!piece.open || !piece.wrap || piece.steady) return;
 		const stop = onPersonScroll(piece.wrap, scrolled, () => {
 			started ??= piece.trigger && { top: piece.trigger.getBoundingClientRect().top, room: roomNow() };
 		});

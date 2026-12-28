@@ -1,4 +1,5 @@
-import type { FixturePage, Point } from './harness';
+import { describe, expect, it } from 'vitest';
+import { nativeTouch, openFixture, still, type FixturePage, type OpenOptions, type Point } from './harness';
 
 /** A panel that opens next to something: what opens it, its panel while it is open, and what holds them that scrolls (`null` is the page). */
 export interface Opened {
@@ -99,4 +100,91 @@ export async function drag(page: FixturePage, from: Point, by: number): Promise<
 		await frames(page);
 	}
 	await finger.up();
+}
+
+/** A field that opens a panel, in `MenuBoxFixture`: its `field` there, what opens the panel and what it starts with. */
+export interface FieldPiece {
+	field: 'date' | 'time' | 'city';
+	opener: string;
+	given: string;
+}
+
+export const SHEET = '.t-sheet>.body';
+const PAGE = { name: 'the page', props: { css: 'overflow:visible' }, holder: null, at: { x: 740, y: 860 } };
+const IN_SHEET = { name: 'a sheet', props: { box: 'sheet' }, holder: SHEET, at: { x: 740, y: 860 } };
+const PLACES = [PAGE, { name: 'a box of the product', props: { css: 'height:400px' }, holder: '#zone', at: { x: 700, y: 560 } }, IN_SHEET];
+type Place = { props: Record<string, string>; holder: string | null };
+
+/** The field with room under it for its panel, on the page or in what holds it, and more to scroll at both sides. */
+export async function fieldIn(piece: FieldPiece, place: Place = PAGE, options: OpenOptions = {}): Promise<[FixturePage, Opened]> {
+	const { field, given, opener } = piece;
+	const page = await openFixture('MenuBoxFixture', { width: 768, height: 900, props: { before: '900', after: '1400', field, given, ...place.props }, ...options });
+	await page.raw.waitForSelector(opener);
+	if (place.holder === SHEET) await still(page.raw, '.t-sheet');
+	await put(page, place.holder, (await scrolled(page, place.holder)) + (await page.rect(opener)).top - (place.holder === SHEET ? 400 : 250));
+	return [page, { opener, panel: PANEL, holder: place.holder }];
+}
+export const inSheet = (piece: FieldPiece, options?: OpenOptions) => fieldIn(piece, IN_SHEET, options);
+
+/** What every field that opens a panel does when a person scrolls. */
+export function closesWithTheScroll(piece: FieldPiece): void {
+	const { opener, given } = piece;
+	const value = (page: FixturePage) => page.raw.textContent('#value');
+	const focused = (page: FixturePage) => page.raw.evaluate((opener) => document.activeElement!.matches(opener), opener);
+
+	describe('its open panel when a person scrolls', () => {
+		it.each(PLACES)('closes at its side, with the same value, the focus in its field and no jump: the wheel over $name', async (place) => {
+			const [page, one] = await fieldIn(piece, place);
+			try {
+				await open(page, one);
+				const from = await scrolled(page, one.holder);
+				const seen = await sides(page, one);
+				await wheel(page, 40, place.at);
+				await expect.poll(() => isOpen(page)).toBe(false);
+				await expect.poll(() => focused(page)).toBe(true);
+				// It has gone, and the page did not move for it nor opened it again
+				await page.raw.waitForFunction(() => !document.querySelector('.t-menu-wrap'));
+				await page.settled();
+				expect([await scrolled(page, one.holder), await seen(), await value(page), await isOpen(page)]).toEqual([from + 40, ['under'], given, false]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('does not change sides before it closes, however little the first move is', async () => {
+			const [page, one] = await inSheet(piece);
+			try {
+				await open(page, one);
+				await nearTurn(page, one);
+				const from = await scrolled(page, SHEET);
+				const seen = await sides(page, one);
+				await wheel(page, -3, IN_SHEET.at);
+				await expect.poll(() => scrolled(page, SHEET)).toBe(from - 3);
+				await frames(page);
+				expect([await isOpen(page), await seen()]).toEqual([true, ['under']]);
+				await wheel(page, -40, IN_SHEET.at);
+				await expect.poll(() => isOpen(page)).toBe(false);
+				expect([await seen(), await value(page)]).toEqual([['under'], given]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		// WebKit of Playwright scrolls with no finger
+		it.runIf(nativeTouch()).each([PAGE, IN_SHEET])('closes with a finger that starts on its field and scrolls $name, and stays closed', async (place) => {
+			const [page, one] = await fieldIn(piece, place, { touch: true });
+			try {
+				await open(page, one);
+				const from = await scrolled(page, one.holder);
+				const seen = await sides(page, one);
+				await drag(page, await middle(page, opener), -60);
+				await expect.poll(() => isOpen(page)).toBe(false);
+				await page.settled();
+				expect(await scrolled(page, one.holder)).toBeGreaterThan(from + 20);
+				expect([await seen(), await value(page), await focused(page), await isOpen(page)]).toEqual([['under'], given, true, false]);
+			} finally {
+				await page.close();
+			}
+		});
+	});
 }
