@@ -200,7 +200,7 @@ describe('Chip that filters, with something at its start', () => {
 	it('has an Avatar at 32 whatever its size, and says its name only once', async () => {
 		const page = await open({ label: 'Ana Ruiz' }, { props: { begins: 'avatar' } });
 		try {
-			expect(await page.style('.t-avatar', ['width', 'fontSize'])).toEqual({ width: '32px', fontSize: '12px' });
+			expect(await page.style('.t-avatar', ['width', 'fontSize'])).toEqual({ width: '32px', fontSize: '13px' });
 			expect((await page.raw.locator('#box').ariaSnapshot()).split('\n')[0]).toBe('- button "Ana Ruiz"');
 		} finally {
 			await page.close();

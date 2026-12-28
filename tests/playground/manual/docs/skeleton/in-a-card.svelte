@@ -12,7 +12,7 @@
 			{#if loading}
 				<Skeleton radius="inner" style="aspect-ratio:4/3" />
 				<Skeleton shape="line" width="60%" style="margin:20px 14px 6px" />
-				<Skeleton shape="line" width="40%" style="margin:6px 14px 4px" />
+				<Skeleton shape="line" width="40%" style="margin:5px 14px 3px" />
 			{:else}
 				<span class="ph t-img"></span>
 				<h4>Elemento uno</h4>

@@ -224,7 +224,7 @@ for (const theme of behaviorThemes) {
 					// Less room than the bar gives it, so the name has to break
 					(name.closest('.t-tocbar-name') as HTMLElement).style.maxWidth = '180px';
 					name.textContent = 'With a tab bar · at the top';
-					return { lines: Math.round(name.getBoundingClientRect().height / 20), cut: name.scrollWidth > name.clientWidth && name.clientWidth > 0 };
+					return { lines: Math.round(name.getBoundingClientRect().height / 22), cut: name.scrollWidth > name.clientWidth && name.clientWidth > 0 };
 				});
 				expect(long).toEqual({ lines: 2, cut: false });
 				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
@@ -253,7 +253,7 @@ for (const theme of behaviorThemes) {
 				expect(await page.raw.locator('.t-tocbar small > span').isVisible()).toBe(false);
 				expect((await page.rect('.t-tocbar')).height).toBe(tall);
 				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
-				expect(await page.style('.t-tocbar .t-crumbs', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '13px', lineHeight: '16px' });
+				expect(await page.style('.t-tocbar .t-crumbs', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '13px', lineHeight: '18px' });
 				// In one line with the position, and 44 to touch each level
 				const [level, place] = [await page.rect('.t-tocbar .t-crumbs [aria-current]'), await page.rect('.t-tocbar small')];
 				expect(Math.abs((level.top + level.bottom) / 2 - (place.top + place.bottom) / 2)).toBeLessThan(1);
@@ -342,7 +342,7 @@ for (const theme of behaviorThemes) {
 				expect(cut).toEqual([false, false, false, true]);
 				const [place, bar] = [await page.rect('.t-tocbar small'), await page.rect('.t-tocbar')];
 				expect(place.right).toBeLessThanOrEqual(bar.right);
-				expect(place.height).toBe(16);
+				expect(place.height).toBe(18);
 			} finally {
 				await page.close();
 			}

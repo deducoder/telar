@@ -108,7 +108,7 @@ export const docs: Docs = {
 		"<b>Un título a la vez.</b> El título de la pantalla se escribe una vez: grande en el contenido y, solo al desplazar, corto en la barra fija. Nunca los dos a la vez.",
 		"<b>El título se lee completo.</b> Un título largo pasa a dos líneas y el header crece; no se corta (portada, Content fundamentals).",
 		"<b>Sin selección, no hay barra.</b> La barra de resumen aparece solo cuando hay una selección. Vacía no se dibuja ni reserva espacio.",
-		"<b>Cuenta, total y un verbo.</b> A la izquierda, la cuenta (15/20, 500) y el total (13/18, muted, tabular). A la derecha, un botón primario de 48 con un verbo. Nada más: nunca nombres de elementos, así nada se corta.",
+		"<b>Cuenta, total y un verbo.</b> A la izquierda, la cuenta (15/22, 500) y el total (13/18, muted, tabular). A la derecha, un botón primario de 48 con un verbo. Nada más: nunca nombres de elementos, así nada se corta.",
 		"<b>Un solo primario.</b> Es el único primario de la pantalla (portada, One main path).",
 		"<b>El resumen aparta su lugar.</b> Flota en nivel 2. El contenido reserva su altura más 24; con tab bar va 16 arriba de ella.",
 		"<b>Apagada, explica por qué.</b> Deshabilitada, conserva el resumen y su línea pequeña dice por qué no se puede seguir.",

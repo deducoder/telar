@@ -85,10 +85,11 @@
 		<button type="button" class="t-iconbtn" aria-label={nextLabel} onclick={() => onnext?.()}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={RIGHT} /></svg>
 		</button>
-		<span style="font:500 17px/24px var(--font-text);margin:0 8px">{title}</span>
+		<span style="font:500 16px/24px var(--font-text);margin:0 8px">{title}</span>
 		<button type="button" class="t-pill" onclick={() => ontoday?.()}>{todayLabel}</button>
-		<span class="t-toolbar-end"></span>
 		{#if views}
+			<!-- Only what goes at the end needs what pushes it there: alone it would take from the title the gap beside it -->
+			<span class="t-toolbar-end"></span>
 			<div><OptionGroup options={views} bind:value={view} label={viewsLabel ?? ''} onchange={(v) => onview?.(v)} /></div>
 		{/if}
 	</div>

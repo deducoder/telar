@@ -161,7 +161,7 @@ describe('Avatar with a photo', () => {
 
 describe('the size and the shape of Avatar', () => {
 	it.each([
-		['small', 32, '12px', '--radius-photo'],
+		['small', 32, '13px', '--radius-photo'],
 		['default', 48, '16px', '--radius-photo'],
 		['large', 120, '40px', '--radius-inner']
 	])('are %s: %i, a circle, or a square with the corners of Telar', async (size, side, letter, corners) => {

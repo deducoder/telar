@@ -27,3 +27,9 @@ Una prueba espera un resultado, nunca un tiempo fijo: en una máquina lenta el t
 Las que ya estaban viven en `tests/guard/fixed-waits.json`, por archivo y con el texto de su línea, así que moverlas de línea no cambia nada. Esa lista solo se acorta: la prueba también falla si nombra una espera que ya no existe, para que se borre, o si tiene una más que la de `develop` cuando salió la rama. Una espera puede irse con su prueba a otro archivo. Donde Git no tiene `develop`, como en el workflow `Deploy`, la lista no se compara con la suya.
 
 Cuando la prueba comprueba el tiempo mismo, como lo que tarda en salir una ayuda, la espera se queda y dice su razón en su línea o en la de arriba: `// fixed wait: <razón>`. Sin razón escrita, falla.
+
+## Type scale
+
+Todo texto de un componente usa uno de los nueve estilos de `type.interface` en `tokens/tokens.json`. `tests/guard/type-scale.test.ts` lee cada tamaño, renglón y peso de `styles/telar.css` y los que escribe un componente, y falla con el selector y la medida que no son de los nueve, o que usan otro peso que 400 y 500.
+
+Lo que se dibuja fuera de la escala está en la lista `APART` de esa prueba, cada uno con su razón: la marca, las iniciales de 120, la barra con cinco lugares en menos de 360 y los renglones que solo centran un texto en su caja. Un texto que puede usar uno de los nueve no va ahí. El código, en Plex Mono, tiene sus propias medidas.
