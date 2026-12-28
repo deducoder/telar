@@ -1689,6 +1689,20 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* What catches a touch outside the menu of a held link that is in that layer: still the whole window, and nothing to see */
 .t-holdmenu-catch[popover]{width:auto;height:auto;margin:0;padding:0;border:0;background:none}
 
+/* Select, the closed list of the browser drawn as a field of Telar (`t-input`): its value, its arrow and the texts of the field */
+.t-select{position:relative;display:block;min-width:0}
+.t-select>select{-webkit-appearance:none;appearance:none;display:block;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-align:left}
+.t-select>.t-input{padding-right:44px}
+.t-select.is-empty>select{color:var(--text-muted)}
+.t-select>select :is(option,optgroup){color:var(--text);background:var(--surface-raised)}
+.t-select>.t-ico{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;pointer-events:none;color:var(--text-muted)}
+.t-select-down{right:16px}
+.t-select>select:disabled{cursor:not-allowed;opacity:1}
+.t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}
+@media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}}
+.t-select>.t-input:is(:active,.is-active):enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
+@media (forced-colors:active){.t-select>.t-ico{color:ButtonText}.t-select>select:disabled{color:GrayText;border-color:GrayText}.t-select:has(>select:disabled)>.t-ico{color:GrayText}}
+
 /* The list of a field that finds its options as a person types: a menu as wide as its field. Five whole rows are seen, and its scroll
    stops in a whole one, so none is ever cut; every row is one line, and a longer name ends in «…». One row is marked at a time, the one
    Enter chooses: a pointer moves that mark, and draws none of its own */

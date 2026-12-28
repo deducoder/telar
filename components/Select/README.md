@@ -1,0 +1,64 @@
+# Select
+
+El campo para elegir una opción de una lista cerrada, sin tenerlas todas a la vista.
+
+## Import
+
+```js
+import Select from "@deducoder/telar/components/Select.svelte";
+```
+
+## Use
+
+```svelte
+<Select
+	label="Forma de pago"
+	options={[
+		{ value: 'cash', label: 'Efectivo' },
+		{ value: 'card', label: 'Tarjeta' },
+		{ value: 'transfer', label: 'Transferencia' }
+	]}
+	bind:value
+/>
+```
+
+Textos del producto: `label`, los nombres de las opciones y, si los lleva, `placeholder`, `help`, `optional`, `error`, `checking` y `success`, que se ven y funcionan como en `Field`.
+
+Una vez elegida una opción ya no se puede dejar vacío. Con `optional`, la primera de la lista es `placeholder` y lo deja en `null`.
+
+### Attributes
+
+Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y `class`. Si le pasas un evento que la pieza también usa, corren los dos: primero el suyo y luego el tuyo.
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `options` | `{ value: string; label: string }[]` | obligatorio | lo que se puede elegir, en el orden del producto |
+| `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
+| `label` | `string` | obligatorio | el nombre del campo |
+| `placeholder` | `string` | `'Elige una'` | lo que dice mientras no hay nada elegido |
+| `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
+| `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
+| `error` | `string` | | sale al salir del campo o al enviar su formulario |
+| `checking` | `string` | | lo que dice mientras el producto revisa lo elegido; el producto lo quita al terminar |
+| `success` | `string` | | lo que el producto comprobó; se quita al elegir otra |
+| `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
+
+## Events
+
+| Event | Signature | Description |
+|---|---|---|
+| `onchange` | `(value: string \| null) => void` | recibe lo que se eligió, o `null` si se dejó vacío |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`
+- `FieldFrame`: el nombre, la ayuda y la respuesta
+
+## Tests
+
+| File | Description |
+|---|---|
+| `tests/Select.svelte.test.ts` | qué se elige, qué queda en el campo y cómo responde, igual que `Field` (jsdom) |

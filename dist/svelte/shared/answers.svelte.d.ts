@@ -1,8 +1,8 @@
 interface Asked {
     /** The field of the browser, which its form sends. */
-    readonly input: HTMLInputElement | undefined;
+    readonly input: HTMLInputElement | HTMLSelectElement | undefined;
     /** What the person reaches: the field of the browser, or what takes its place. */
-    readonly control: HTMLInputElement | HTMLButtonElement | undefined;
+    readonly control: HTMLInputElement | HTMLSelectElement | HTMLButtonElement | undefined;
     readonly empty: boolean;
     /** The product says that the form was sent. */
     readonly submitted: boolean;

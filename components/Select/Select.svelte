@@ -1,0 +1,106 @@
+<script lang="ts">
+	import type { HTMLSelectAttributes } from 'svelte/elements';
+	import '../shared/hold.js';
+	import { answers } from '../shared/answers.svelte';
+	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
+
+	interface Option {
+		value: string;
+		label: string;
+	}
+
+	interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size' | 'class' | 'onchange' | 'children'> {
+		options: Option[];
+		/** The `value` of the option chosen; `null` while nothing is. It can start as `undefined`. */
+		value?: string | null;
+		/** Its name, over the field. */
+		label: string;
+		/** What it says while nothing is chosen. */
+		placeholder?: string;
+		help?: string;
+		/** That it can be left empty, in the words of the product: `opcional`. */
+		optional?: string;
+		/** What is wrong, in the words of the product. It shows after leaving the field or when its form is sent. */
+		error?: string;
+		/** What it is doing while the product checks what was chosen. */
+		checking?: string;
+		/** What the product found when it checked. It goes when another option is chosen. */
+		success?: string;
+		/** The product sets it when the form is sent, so the error shows even if nobody touched the field. */
+		submitted?: boolean;
+		onchange?: (value: string | null) => void;
+	}
+
+	let { options, value = $bindable(), label, placeholder = 'Elige una', help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
+
+	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
+	const uid = $props.id();
+	const id = $derived(rest.id ?? uid);
+
+	let control = $state<HTMLSelectElement>();
+	let frame = $state<ReturnType<typeof FieldFrame>>();
+	const chosen = $derived(options.find((one) => one.value === value));
+
+	const answer = answers({
+		get input() {
+			return control;
+		},
+		get control() {
+			return control;
+		},
+		get empty() {
+			return !chosen;
+		},
+		get submitted() {
+			return submitted;
+		},
+		get error() {
+			return error;
+		},
+		problem: undefined
+	});
+
+	// What it says while nothing is chosen comes and goes: the browser would choose another option when it is not there
+	$effect(() => {
+		void options;
+		if (control) control.value = chosen?.value ?? '';
+	});
+
+	function choose(next: string) {
+		value = next || null;
+		frame?.typed();
+		onchange?.(value);
+	}
+</script>
+
+{#snippet ico(d: string, name: string)}<svg class={['t-ico', name]} viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>{/snippet}
+
+<FieldFrame bind:this={frame} {label} for={id} {help} {optional} error={answer.wrong} {checking} {success}>
+	{#snippet children({ answer: says, describedby })}
+		<div class={['t-select', !chosen && 'is-empty']}>
+			<select
+				{...rest}
+				{id}
+				class={['t-input', says === 'error' && 'is-error', says === 'success' && 'is-ok']}
+				aria-invalid={says === 'error' ? 'true' : rest['aria-invalid']}
+				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
+				bind:this={control}
+				value={chosen?.value ?? ''}
+				onchange={(event) => choose(event.currentTarget.value)}
+				onblur={(event) => {
+					answer.left();
+					rest.onblur?.(event);
+				}}
+				oninvalid={(event) => {
+					answer.refuse(event);
+					rest.oninvalid?.(event);
+				}}
+			>
+				<!-- With `optional` it is one more choice, which leaves it empty again -->
+				{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{placeholder}</option>{/if}
+				{#each options as one (one.value)}<option value={one.value}>{one.label}</option>{/each}
+			</select>
+			{@render ico(DOWN, 't-select-down')}
+		</div>
+	{/snippet}
+</FieldFrame>

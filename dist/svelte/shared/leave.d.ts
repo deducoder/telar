@@ -1,5 +1,5 @@
 /** Any field of the browser that a person leaves, or the button that stands for one. */
-type Control = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement;
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement;
 /**
  * Waits for nobody to be pressing: what comes in or goes away moves what is below it, and a button that moves while it is pressed
  * loses its click. `hold` runs when a press starts, and `free` once it is over, before what waited.
