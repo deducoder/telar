@@ -15,7 +15,7 @@ interface Props {
     disabled?: boolean;
     /** The action is waiting on the server: taps are ignored at once and, past 300 ms, the button shows it. */
     busy?: boolean;
-    /** The verb in gerund («Enviando») the label becomes while busy; without it the label stays. */
+    /** The verb in gerund («Enviando») the label becomes while busy; without it the label stays. It goes always, not only while busy: the button keeps room for it. */
     busyLabel?: string;
 }
 declare const BottomAction: import("svelte").Component<Props, {}, "">;

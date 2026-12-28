@@ -478,13 +478,13 @@ in bands; `--t-shift` its icon */
 .t-place-text{display:flex;flex-direction:column;font:400 15px/22px var(--font-text)}
 .t-place-text>small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-place>.t-decide{padding-top:0}
-.t-place .t-btn>.t-ico{width:20px;height:20px}
+.t-place .t-btn>.t-ico,.t-place .t-btn-faces>*>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
 /* The small button, and the one in the foot of a card without asking for it: 40 to the eye and 44 to the finger, which its ::before
    reaches 3 above and below the box inside its border */
 .t-btn--small,.t-card-foot>.t-btn{position:relative;min-height:40px;padding:0 16px;font:400 15px/22px var(--font-text)}
 .t-btn--small::before,.t-card-foot>.t-btn::before{content:"";position:absolute;inset:-3px 0}
-.t-btn--small>.t-ico{width:20px;height:20px}
+.t-btn--small>.t-ico,.t-btn--small>.t-btn-faces>*>.t-ico{width:20px;height:20px}
 .t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}
 .t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}
 /* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
@@ -1597,6 +1597,21 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 :is(.t-btn--small,.t-card-foot>.t-btn,.t-place .t-btn) .t-spin{width:20px;height:20px}
 @media (forced-colors:active){.t-spin{forced-color-adjust:preserve-parent-color}}
 @keyframes t-spin{to{transform:rotate(360deg)}}
+/* What a button says and its wait share one place, so the button is as wide as the wider of the two from the start. The wait takes a part of
+   the room at the sides of the button; the one that says the same label takes just what the ring adds, so it never makes it wider. One goes
+   out and then the other comes in */
+.t-btn-faces{display:grid;justify-items:center;align-items:center;min-width:0}
+.t-btn-faces>*{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;transition:opacity var(--motion-fast) var(--ease-out) var(--motion-fast),visibility 0s linear var(--motion-fast)}
+.t-btn-wait{margin-inline:-12px}
+:is(.t-btn--small,.t-card-foot>.t-btn,.t-decide>.t-btn)>.t-btn-faces>.t-btn-wait{margin-inline:-5px}
+:is(.t-btn,.t-decide>.t-btn)>.t-btn-faces>.t-btn-wait--same{margin-inline:-13px}
+:is(.t-btn--small,.t-card-foot>.t-btn,.t-place .t-btn)>.t-btn-faces>.t-btn-wait--same{margin-inline:-11px}
+/* The ring takes the place of the icon of the label it repeats */
+.t-btn-wait--same>[data-copy]{display:contents}
+.t-btn-wait--same>[data-copy]>.t-ico{display:none}
+.t-btn-wait>[data-word]:empty::after{content:attr(data-word)}
+.t-btn:not(.is-busy)>.t-btn-faces>.t-btn-wait,.t-btn.is-busy>.t-btn-faces>:not(.t-btn-wait){opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast)}
+.t-btn:not(.is-busy)>.t-btn-faces .t-spin{animation-play-state:paused}
 /* The symbol of what is running, while a piece waits: only its arc turns, slower than the spin of a button. Field uses it while it checks; the badge stays still */
 .t-ico--running>path{transform-origin:12px 12px;animation:t-spin calc(var(--motion-spin)*2) linear infinite}
 .t-btn.is-busy,.t-iconbtn.is-busy{cursor:default;pointer-events:none}
@@ -1870,7 +1885,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-desk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:16px 0 0 8px;overflow:hidden}
 .t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
 .t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
-.t-desk-head .t-btn>.t-ico{margin-left:-4px}
+.t-desk-head .t-btn>.t-ico,.t-desk-head .t-btn-faces>*>.t-ico{margin-left:-4px}
 /* App shell: one markup for the two frames, so the server sends the frame of the width and the content is written once. Under 1024 it is the
    tab screen (t-screen) with no side navigation or panel; from 1024 the same blocks are drawn as the desktop (t-desk) and the tab bar goes away. */
 .t-app>:is(.t-app-nav,.t-app-panel){display:contents}
@@ -1882,7 +1897,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-app>.t-screen-body>.t-pagehead{flex-direction:row;align-items:center;gap:12px;min-height:48px}
 .t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
 .t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
-.t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico{margin-left:-4px}
+.t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico,.t-app>.t-screen-body>.t-pagehead .t-btn-faces>*>.t-ico{margin-left:-4px}
 .t-screen.t-app>.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
 }

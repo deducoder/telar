@@ -54,13 +54,13 @@ describe('BottomAction', () => {
 		action().click();
 		expect(onclick).not.toHaveBeenCalled();
 		expect(action().getAttribute('aria-disabled')).toBe('true');
-		expect(action().querySelector('.t-spin')).toBeNull();
+		expect(action().textContent!.trim()).toBe('Continuar');
 		vi.advanceTimersByTime(300);
 		flushSync();
 		expect(action().classList.contains('is-busy')).toBe(true);
 		expect(action().getAttribute('aria-busy')).toBe('true');
 		expect(action().querySelector('.t-spin')).not.toBeNull();
-		expect(action().textContent!.trim()).toBe('Enviando');
+		expect([...action().querySelectorAll('.t-btn-faces > :not([aria-hidden="true"])')].map((one) => one.textContent!.trim())).toEqual(['Enviando']);
 	});
 
 	it('does not respond when disabled, even with an address', () => {

@@ -16,6 +16,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Button` y `BottomAction` con `busy`: el botón no cambia de ancho al esperar.
+  - Antes: el anillo y `busyLabel` lo hacían crecer y movían lo de al lado, y en un diálogo angosto sus dos botones se apilaban.
+  - Después: desde el reposo mide lo que la más larga de sus dos palabras. Al esperar, sale su etiqueta y luego entra la espera; al terminar, al revés.
+  - Revisa: que `busyLabel` vaya siempre y no solo mientras espera, para que el botón le guarde su lugar. En tus pruebas, las dos palabras están en el botón mientras espera: búscalo por su nombre (`getByRole`) y no por todo su texto. El CSS propio que apunte a un hijo directo del botón (`.t-btn > svg`) ya no lo encuentra en uno con `busyLabel` o que ya esperó.
 - `Choice` con más de seis opciones: desde 600 de ancho las abre en un diálogo.
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.

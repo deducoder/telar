@@ -1,5 +1,10 @@
+<script lang="ts" module>
+	export { faces };
+</script>
+
 <script lang="ts">
 	import '../shared/hold.js';
+	import { createWait, type Wait } from '../shared/wait.svelte';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
@@ -11,7 +16,7 @@
 		small?: boolean;
 		/** The action is waiting on the server: taps are ignored at once and, past 300 ms, the button shows it. */
 		busy?: boolean;
-		/** The verb in gerund ("Guardando") the label becomes while busy; without it the label stays. */
+		/** The verb in gerund ("Guardando") the label becomes while busy; without it the label stays. The button keeps room for it from the start: it goes always, not only while busy. */
 		busyLabel?: string;
 		/** It cannot be used: it does not answer, and the keyboard goes past it. A wait is `busy`, which keeps the focus. */
 		disabled?: boolean;
@@ -20,7 +25,7 @@
 		children: Snippet;
 	}
 
-	let { variant = 'primary', danger = false, block = false, small = false, busy = false, busyLabel, disabled = false, disabledReason, type = 'button', onclick, children, 'aria-describedby': described, ...rest }: Props = $props();
+	let { variant = 'primary', danger = false, block = false, small = false, busy, busyLabel, disabled = false, disabledReason, type = 'button', onclick, children, 'aria-describedby': described, ...rest }: Props = $props();
 
 	const uid = $props.id();
 	const reason = $derived(disabled && block ? disabledReason : undefined);
@@ -29,33 +34,32 @@
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Button: `disabledReason` needs `block`; the reason of a button that is not at full width is not shown.');
 	});
 
-	// The wait shows only when it passes 300 ms; a shorter one never flashes the busy state.
-	let shown = $state(false);
-	$effect(() => {
-		if (!busy) {
-			shown = false;
-			return;
-		}
-		const timer = setTimeout(() => (shown = true), 300);
-		return () => clearTimeout(timer);
-	});
+	const wait = createWait(() => busy);
+	// One that can wait has room for its wait from the start, so what the product put in it is never made again
+	const waits = $derived(busy !== undefined || !!busyLabel);
 </script>
+
+<!-- What a button says and its wait, in the same place: it is as wide as the wider of the two from the start, so nothing moves when it waits.
+     The word of the wait is written only while it shows; until then the stylesheet draws it, out of sight, to keep its room -->
+{#snippet faces(label: Snippet, wait: Wait, waits: boolean, busyLabel?: string)}
+	{#if waits || wait.began}<span class="t-btn-faces" {@attach wait.attach}><span aria-hidden={wait.shown ? 'true' : undefined}>{@render label()}</span><span class={['t-btn-wait', !busyLabel && 't-btn-wait--same']} aria-hidden={wait.shown ? undefined : 'true'}><span class="t-spin" aria-hidden="true"></span>{#if busyLabel}<span data-word={busyLabel}>{wait.shown ? busyLabel : ''}</span>{:else if wait.drawn}<span data-copy {@attach wait.copy}></span>{/if}</span></span>{:else}{@render label()}{/if}
+{/snippet}
 
 {#snippet button()}
 	<button
 		{...rest}
 		{type}
 		{disabled}
-		class={['t-btn', `t-btn--${variant}`, variant === 'text' && danger && 't-btn--danger', block && 't-btn--block', small && 't-btn--small', shown && 'is-busy']}
+		class={['t-btn', `t-btn--${variant}`, variant === 'text' && danger && 't-btn--danger', block && 't-btn--block', small && 't-btn--small', wait.shown && 'is-busy']}
 		aria-describedby={reason ? [described, `${uid}-why`].filter(Boolean).join(' ') : described}
-		aria-busy={shown ? 'true' : undefined}
+		aria-busy={wait.shown ? 'true' : undefined}
 		aria-disabled={busy ? 'true' : undefined}
 		onclick={(event) => {
 			if (busy) return;
 			onclick?.(event);
 		}}
 	>
-		{#if shown}<span class="t-spin" aria-hidden="true"></span>{/if}{#if shown && busyLabel}{busyLabel}{:else}{@render children()}{/if}
+		{@render faces(children, wait, waits, busyLabel)}
 	</button>
 {/snippet}
 

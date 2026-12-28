@@ -72,7 +72,7 @@ for (const theme of behaviorThemes) {
 				expect(await page.attribute('.t-sheet .t-decide .t-btn--primary', 'aria-disabled')).toBe('true');
 				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-decide .t-btn--primary')!.classList.contains('is-busy'))).toBe(false);
 				await page.raw.waitForSelector('.t-sheet .t-decide .t-btn--primary.is-busy');
-				expect(await page.evaluate(() => document.querySelector('.t-sheet .t-decide .t-btn--primary')!.textContent!.trim())).toBe('Aceptando');
+				expect(await page.raw.locator('.t-sheet .t-decide').getByRole('button', { name: 'Aceptando', exact: true }).getAttribute('aria-busy')).toBe('true');
 				expect(await page.attribute('.t-sheet [aria-label="Cerrar"]', 'aria-disabled')).toBe('true');
 				expect(await page.attribute('.t-sheet .t-decide .t-btn--secondary', 'aria-disabled')).toBe('true');
 				await page.raw.locator('.t-sheet .t-decide .t-btn--secondary').tap({ force: true });
