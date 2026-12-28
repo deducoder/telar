@@ -65,7 +65,12 @@ export function covered(piece, panel) {
     let hidden = false;
     for (const y of [top + 2, (top + bottom) / 2, bottom - 2])
         for (const x of [left + 2, (left + right) / 2, right - 2]) {
-            const first = document.elementsFromPoint(x, y).find((one) => !panel.contains(one));
+            // A bar is also found where it only paints out of its box, as its shadow: there it covers nothing
+            const holds = (one) => {
+                const box = one.getBoundingClientRect();
+                return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+            };
+            const first = document.elementsFromPoint(x, y).find((one) => !panel.contains(one) && holds(one));
             // Nothing is found out of the window
             if (!first)
                 continue;

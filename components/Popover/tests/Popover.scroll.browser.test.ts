@@ -443,6 +443,29 @@ describe('a popover when a person scrolls', () => {
 			await page.close();
 		}
 	});
+
+	it.each([
+		{ follow: '1', keep: '' },
+		{ follow: '', keep: 'scroll' }
+	])('stays while its button is under what a bar only paints out of its box, and not under what sticks out of it (prop: "$follow")', async ({ follow, keep }) => {
+		const page = await start({ bar: 'top', y: '300', follow, keep });
+		try {
+			await page.raw.addStyleTag({ content: '#bar::after{content:"";position:absolute;top:100%;left:0;right:0;height:64px;background:linear-gradient(#0003,transparent)}' });
+			await open(page);
+			await wheel(page, 315);
+			await expect.poll(() => scrolled(page, null)).toBe(315);
+			await frames(page);
+			const [button, bar] = [await page.rect(BUTTON), await page.rect('#bar')];
+			// Whole under the shadow
+			expect([button.top >= bar.bottom, button.bottom <= bar.bottom + 64]).toEqual([true, true]);
+			expect(await isOpen(page)).toBe(true);
+			await page.raw.evaluate(() => document.getElementById('bar')!.insertAdjacentHTML('beforeend', '<div style="position:absolute;top:100%;left:0;right:0;height:64px;background:gray"></div>'));
+			await wheel(page, 1);
+			await expect.poll(() => isOpen(page)).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('a popover and a finger', () => {
