@@ -68,6 +68,8 @@
 	"t-check": "public",
 	"t-checkline": "public",
 	"t-chip": "internal",
+	"t-chip--small": "internal",
+	"t-chip-count": "internal",
 	"t-chip-label": "internal",
 	"t-chip-mark": "internal",
 	"t-chip-start": "internal",

@@ -1500,12 +1500,22 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip-mark>.t-ico{width:14px;height:14px}
 .t-pill.t-chip>.t-chip-mark{position:absolute;left:8px;transition:opacity var(--motion-fast) linear,scale var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
 .t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{opacity:0;scale:.6;translate:-6px}
-.t-pill.t-chip>.t-chip-label{transition:translate var(--motion-base) var(--ease-out)}
-.t-chip[aria-pressed="true"]>.t-chip-mark~.t-chip-label{translate:11px}
+.t-chip-count{flex:none;margin-left:6px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-chip[aria-pressed="true"]>.t-chip-count{color:inherit}
+.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:translate var(--motion-base) var(--ease-out)}
+.t-chip[aria-pressed="true"]>.t-chip-mark~*{translate:11px}
+/* 32 tall and still touched in 44, and in 44 across with a single letter */
+.t-pill.t-chip::before{inset:-2px min(0px,calc(50% - 22px))}
+.t-pill.t-chip--small{height:32px;padding:0 16px;font-size:14px;line-height:20px}
+.t-pill.t-chip--small::before{inset-block:-6px}
+.t-chip--small .t-chip-mark{width:16px;height:16px}.t-chip--small .t-chip-mark>.t-ico{width:12px;height:12px}
+.t-pill.t-chip--small>.t-chip-mark{left:6px}
+.t-chip--small[aria-pressed="true"]>.t-chip-mark~*{translate:10px}
 /* With something at its start the check takes its place, one after the other: not even the text moves. An avatar goes 4 from the edge, as
    round as the chip, and its check is as large as it */
 .t-chip-start{position:relative;display:grid;place-items:center;flex:none;width:20px;height:20px;margin-right:6px}
 .t-pill.t-chip:has(>.t-chip-start){padding:0 16px 0 12px}
+.t-pill.t-chip--small:has(>.t-chip-start){padding:0 12px 0 8px}
 .t-chip-start>*{grid-area:1/1}
 .t-chip-start>.t-ico{width:20px;height:20px;color:var(--text-muted)}
 .t-chip-start>.t-avatar{--t-avatar:32px;font-size:12px;font-weight:500}
@@ -1516,7 +1526,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-chip.t-pill:disabled:disabled{background:none}
 .t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
-@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>.t-chip-label{transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
+@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}

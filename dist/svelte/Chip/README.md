@@ -24,6 +24,14 @@ El producto guarda si está encendido y filtra al momento, sin botón de «Aplic
 
 `label` es corto, de una o dos palabras. Uno que no cabe se corta con «…», y un lector de pantalla lo oye completo.
 
+### How many there are
+
+`count` dice cuántos hay de lo que filtra, al final: así se sabe qué se va a encontrar antes de tocar. También con 0.
+
+### Size
+
+`size` es el alto: 40, o 32 con `small`, para una barra o una tarjeta. El dedo siempre tiene 44.
+
 ### Something at its start
 
 `start` lleva un símbolo (`t-ico`) o un `Avatar` antes del texto. Al encender el filtro, la palomita toma su lugar y el texto no se mueve. El `Avatar` mide 32 y va con `decorative`, porque su nombre ya está escrito al lado.
@@ -40,6 +48,8 @@ El producto guarda si está encendido y filtra al momento, sin botón de «Aplic
 |---|---|---|---|
 | `label` | `string` | obligatorio | lo que dice, en una o dos palabras |
 | `pressed` | `boolean` | `false` | si el filtro está encendido; enlazable |
+| `count` | `number` | | cuántos hay, al final |
+| `size` | `'small' \| 'default'` | `'default'` | 32 o 40 de alto |
 | `disabled` | `boolean` | `false` | se ve pero no se toca |
 
 ## Snippets
@@ -56,4 +66,4 @@ El producto guarda si está encendido y filtra al momento, sin botón de «Aplic
 
 | File | Description |
 |---|---|
-| `tests/Chip.browser.test.ts` | que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita, sola o en el lugar del símbolo o del `Avatar`; que sigue al producto; el teclado y su anillo; que no envía su formulario; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |
+| `tests/Chip.browser.test.ts` | que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita, sola o en el lugar del símbolo o del `Avatar`; que sigue al producto; cuántos hay, al final; sus dos tamaños y los 44 que toca el dedo; el teclado y su anillo; que no envía su formulario; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |

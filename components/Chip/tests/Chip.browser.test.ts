@@ -208,6 +208,104 @@ describe('Chip that filters, with something at its start', () => {
 	});
 });
 
+/** How much of the page around a control answers for it, by asking each half pixel what is there. */
+const touched = (page: FixturePage, selector: string) =>
+	page.raw.evaluate((selector) => {
+		const one = document.querySelector(selector)!;
+		const box = one.getBoundingClientRect();
+		const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+		const reach = (dx: number, dy: number) => {
+			let far = 0;
+			while (one.contains(document.elementFromPoint(x + dx * (far + 0.5), y + dy * (far + 0.5)))) far += 0.5;
+			return far;
+		};
+		return { width: Math.round(reach(-1, 0) + reach(1, 0)), height: Math.round(reach(0, -1) + reach(0, 1)) };
+	}, selector);
+
+describe('Chip that says how many there are', () => {
+	it.each([[false], [true]])('puts the number at the end, after the text, and says it with its name, on or off: %s', async (pressed) => {
+		const page = await open({ count: 12, pressed });
+		try {
+			const found = await page.raw.evaluate(() => {
+				const [box, label, count] = ['.t-chip', '.t-chip-label', '.t-chip-count'].map((one) => document.querySelector(one)!.getBoundingClientRect());
+				return { after: count.left - label.right, end: box.right - count.right, last: document.querySelector('.t-chip')!.lastElementChild!.className };
+			});
+			expect(found).toEqual({ after: 6, end: pressed ? 9 : 20, last: 't-chip-count' });
+			expect(await page.raw.getByRole('button', { name: 'Activos 12', exact: true }).count()).toBe(1);
+			const [chip, count] = [await page.style('.t-chip', ['color']), await page.style('.t-chip-count', ['color'])];
+			expect(chip.color === count.color).toBe(pressed);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says that there are none, and keeps the number whole when the text is cut', async () => {
+		const page = await open({ count: 0, label: 'Entregas programadas para la próxima semana' }, { props: { wide: '200' } });
+		try {
+			await page.raw.evaluate(() => document.querySelector('#next')!.remove());
+			const [box, count] = [await page.rect('.t-chip'), await page.rect('.t-chip-count')];
+			expect(await page.raw.locator('.t-chip-count').innerText()).toBe('0');
+			expect([box.width, Math.round(box.right - count.right)]).toEqual([200, 20]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Chip in its two sizes', () => {
+	it.each([
+		['default', 40, 20, { text: 31, after: 9, mark: [8, 18] }],
+		['small', 32, 16, { text: 26, after: 6, mark: [6, 16] }]
+	] as const)('%s is %i tall, keeps its width when it turns on, and is touched in 44', async (size, height, side, on) => {
+		for (const [, width] of widths) {
+			const page = await open({ size }, { width, touch: width < 720 });
+			try {
+				const off = await drawn(page);
+				expect(off).toMatchObject({ height, text: side, after: side });
+				expect((await touched(page, '.t-chip')).height).toBe(44);
+				await chip(page).click();
+				await page.settled();
+				expect(await drawn(page)).toEqual({ ...off, ...on });
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('is touched in 44 across too, with a single letter', async () => {
+		const page = await open({ size: 'small', label: 'I' });
+		try {
+			expect((await page.rect('.t-chip')).width).toBeLessThan(44);
+			expect(await touched(page, '.t-chip')).toEqual({ width: 44, height: 44 });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['symbol', [8, 6, 20, 20], [10, 8, 16, 16], 34],
+		['avatar', [0, 0, 32, 32], [0, 0, 32, 32], 40]
+	] as const)('small with a %s puts the check in its place too', async (begins, first, mark, text) => {
+		const page = await open({ size: 'small' }, { props: { begins } });
+		try {
+			const places = () =>
+				page.raw.evaluate(() => {
+					const box = document.querySelector('.t-chip')!.getBoundingClientRect();
+					return [...document.querySelector('.t-chip-start')!.children].map((one) => one.getBoundingClientRect()).map(({ left, top, width, height }) => [left - box.left, top - box.top, width, height]);
+				});
+			const off = await drawn(page);
+			expect(off).toMatchObject({ height: 32, text, after: 12 });
+			expect((await places())[0]).toEqual(first);
+			await chip(page).click();
+			await page.settled();
+			expect(await drawn(page)).toEqual({ ...off, mark: [mark[0], mark[2]] });
+			expect((await places())[1]).toEqual(mark);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Chip with a long text', () => {
 	const long = 'Entregas programadas para la próxima semana en la sucursal del centro';
 
