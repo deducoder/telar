@@ -248,3 +248,21 @@ describe('a list of Select with more than fits', () => {
 		}, { width: 1280, height: 760, props: { top: '560' } });
 	});
 });
+
+describe('the page behind the open list of Select', () => {
+	// Safari on an iPhone cuts the page under its toolbar where a background of the whole window ends
+	it('has no background of the browser over it', async () => {
+		await open({ value: 'card' }, async (page) => {
+			await page.raw.addStyleTag({ content: 'select::picker(select)::backdrop{background:rgb(255 0 0)!important}' });
+			const corner = async () => {
+				const { width, height } = page.raw.viewportSize()!;
+				const shot = await page.raw.screenshot({ clip: { x: width - 2, y: height - 2, width: 1, height: 1 } });
+				return shot.toString('base64');
+			};
+			const closed = await corner();
+			await unfold(page);
+			expect(await corner()).toBe(closed);
+			expect(await page.raw.evaluate(() => document.adoptedStyleSheets.length)).toBe(1);
+		});
+	});
+});
