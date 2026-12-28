@@ -1,0 +1,314 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, nativeTouch, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
+import { PANEL, drag, frames, isOpen, middle, open, put, scrolled, wheel } from '../../../tests/browser/scrolls';
+
+afterAll(closeHarness);
+
+const opener = 'button[aria-label="More"]';
+const MENU = `${PANEL}>.t-menu`;
+const one = { opener, panel: PANEL, holder: null };
+
+/** What a menu of so many options measures, whole. */
+const tall = (count: number) => count * 44 + 18;
+const PORTRAIT = { width: 390, height: 664, count: 8, top: 310 };
+const LANDSCAPE = { width: 844, height: 390, count: 4, top: 200 };
+type Case = typeof PORTRAIT;
+/** How far the page goes up for the menu to be whole, with 16 under it. */
+const needed = ({ height, count, top }: Case) => top + 44 + 8 + tall(count) + 16 - height;
+
+/** A menu on a page, in no box, with its button (44 tall) at `top`. `alter` changes the page first. */
+async function start({ width, height, count, top }: Case, alter = '', options: OpenOptions = {}): Promise<FixturePage> {
+	const page = await openFixture('MenuBoxFixture', { width, height, props: { css: 'overflow:visible', side: 'right', count: String(count), before: String(top - 200) }, ...options });
+	await page.raw.waitForSelector(opener);
+	if (alter) await page.raw.evaluate((alter) => new Function(alter)(), alter);
+	await frames(page);
+	return page;
+}
+/** A bar 56 tall that sticks at the top, `at` px down the page and over what is there. */
+const bar = (at: number) => `
+	const [app, bar, lead] = [document.querySelector('.telar'), document.createElement('div'), document.createElement('div')];
+	bar.style.cssText = 'position:sticky;top:0;height:56px;margin-bottom:-56px;z-index:9;background:gray';
+	lead.style.height = '${at}px';
+	app.firstElementChild.style.height = '${200 - at}px';
+	app.prepend(lead, bar)`;
+/** Leaves `after` px of page under the zone of the button. */
+const short = (after: number) => `document.querySelector('.telar').style.minHeight='0';const zone=document.querySelector('#zone');zone.style.height='auto';zone.nextElementSibling.style.height='${after}px'`;
+
+/** The page is where it goes and does not move from there. */
+async function rests(page: FixturePage, at: number): Promise<void> {
+	await expect.poll(() => scrolled(page, null)).toBe(at);
+	await page.settled();
+	await frames(page);
+	expect(await scrolled(page, null)).toBe(at);
+}
+/** As long as the whole way takes, and more. */
+const longer = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => { let left = 60; requestAnimationFrame(function next() { if (left--) requestAnimationFrame(next); else done(null); }); }));
+const seen = async (page: FixturePage) => {
+	const [button, menu] = [await page.rect(opener), await page.rect(MENU)];
+	return { button, menu, tall: await page.raw.$eval(MENU, (one) => one.classList.contains('is-tall')) };
+};
+/** Which part of its last option in sight a menu that scrolls shows: 0.5 is up to its middle. */
+const shows = (page: FixturePage) =>
+	page.raw.$eval(MENU, (menu) => {
+		const end = menu.getBoundingClientRect().bottom;
+		const last = [...menu.querySelectorAll('[role="menuitem"]')].map((one) => one.getBoundingClientRect()).find((one) => one.bottom > end)!;
+		return (end - last.top) / last.height;
+	});
+
+describe('a menu on a page that fits neither under nor over its button', () => {
+	it.each([
+		{ name: 'a phone, with its button at half of it', at: PORTRAIT },
+		{ name: 'a phone held sideways', at: LANDSCAPE }
+	])('takes the page up only as far as it needs to be whole with its button, and stays open: $name', async ({ at }) => {
+		const page = await start(at);
+		try {
+			await open(page, one);
+			await rests(page, needed(at));
+			const { button, menu, tall } = await seen(page);
+			expect([button.top, menu.top - button.bottom, menu.bottom, tall]).toEqual([at.top - needed(at), 8, at.height - 16, false]);
+			expect([await isOpen(page), await page.raw.evaluate(() => document.activeElement!.textContent!.trim())]).toEqual([true, 'Rename']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does the same when the product opens it', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await page.raw.evaluate(() => (window as unknown as { __open: (value: boolean) => void }).__open(true));
+			await rests(page, needed(PORTRAIT));
+			expect(await isOpen(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ reducedMotion: false, name: 'little by little' },
+		{ reducedMotion: true, name: 'at once with less motion' }
+	])('goes $name', async ({ reducedMotion }) => {
+		const page = await start(PORTRAIT, '', { reducedMotion });
+		try {
+			await page.raw.evaluate(() => {
+				const seen = new Set<number>();
+				Object.assign(window, { __tops: seen });
+				requestAnimationFrame(function look() {
+					seen.add(scrollY);
+					requestAnimationFrame(look);
+				});
+			});
+			await open(page, one);
+			await rests(page, needed(PORTRAIT));
+			const between = await page.raw.evaluate(() => [...(window as unknown as { __tops: Set<number> }).__tops].length - 2);
+			if (reducedMotion) expect(between).toBe(0);
+			else expect(between).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes little by little also when its first option, which takes the focus, starts out of the window', async () => {
+		const at = { ...LANDSCAPE, count: 8, top: 340 };
+		const page = await start(at);
+		try {
+			await page.raw.evaluate(() => {
+				const focus = HTMLElement.prototype.focus;
+				Object.assign(window, { __moved: [] });
+				HTMLElement.prototype.focus = function (options) {
+					const from = scrollY;
+					focus.call(this, options);
+					(window as unknown as { __moved: number[] }).__moved.push(scrollY - from);
+				};
+			});
+			await open(page, one);
+			await rests(page, at.top - 8);
+			expect(await page.raw.evaluate(() => (window as unknown as { __moved: number[] }).__moved)).toEqual([0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ name: 'the top of the window', alter: '', top: 8 },
+		{ name: 'a bar that is there', alter: bar(0), top: 64 },
+		{ name: 'a bar that gets there with the page', alter: bar(100), top: 64 }
+	])('leaves its button 8 under $name, and scrolls inside from there', async ({ alter, top }) => {
+		const at = { ...LANDSCAPE, count: 8 };
+		const page = await start(at, alter);
+		try {
+			await open(page, one);
+			await rests(page, at.top - top);
+			const { button, menu, tall } = await seen(page);
+			expect([button.top, menu.top - button.bottom, tall]).toEqual([top, 8, true]);
+			expect(menu.bottom).toBeLessThanOrEqual(at.height - 16);
+			expect(menu.bottom).toBeGreaterThan(at.height - 16 - 44);
+			expect(await shows(page)).toBeCloseTo(0.5, 1);
+			// All of it is reached, and the page stays
+			await wheel(page, 3000, await middle(page, MENU));
+			await expect.poll(() => page.raw.$eval(MENU, (one) => one.scrollHeight - one.clientHeight - one.scrollTop)).toBeLessThan(1);
+			expect([await isOpen(page), await scrolled(page, null)]).toEqual([true, at.top - top]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('scrolls inside where the page ends before it is whole, and does not make the page longer', async () => {
+		const page = await start(PORTRAIT, short(330));
+		try {
+			const left = 310 + 44 + 330 - 664;
+			await open(page, one);
+			await rests(page, left);
+			const { button, menu, tall } = await seen(page);
+			expect([button.top, tall]).toEqual([310 - left, true]);
+			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);
+			expect(await shows(page)).toBeCloseTo(0.5, 1);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(left);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('goes over its button, in sight, when the page ends under it', async () => {
+		const page = await start({ width: 390, height: 500, count: 12, top: 800 }, short(20));
+		try {
+			await put(page, null, 5000);
+			const from = await scrolled(page, null);
+			await open(page, one);
+			await page.settled();
+			const { button, menu, tall } = await seen(page);
+			expect([button.top - menu.bottom, tall]).toEqual([8, true]);
+			expect(menu.top).toBeGreaterThanOrEqual(16);
+			expect(button.bottom).toBeLessThanOrEqual(500);
+			expect(await shows(page)).toBeCloseTo(0.5, 1);
+			expect(await scrolled(page, null)).toBeLessThanOrEqual(from);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with the wheel once it has arrived, and the page stays where the person leaves it', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await open(page, one);
+			await rests(page, needed(PORTRAIT));
+			await wheel(page, 40, { x: 20, y: 600 });
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await rests(page, needed(PORTRAIT) + 40);
+			expect(await page.raw.evaluate(() => document.activeElement!.getAttribute('aria-label'))).toBe('More');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with the wheel while the page is still on its way, which it leaves', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await page.raw.mouse.move(20, 600);
+			await page.raw.evaluate((opener) => document.querySelector<HTMLElement>(opener)!.click(), opener);
+			await page.raw.waitForFunction(() => scrollY > 2);
+			await page.raw.mouse.wheel(0, -400);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await longer(page);
+			expect(await scrolled(page, null)).toBeLessThan(needed(PORTRAIT));
+			// And the wheel goes on from there
+			await wheel(page, -400, { x: 20, y: 600 });
+			await rests(page, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.runIf(nativeTouch())('closes with a finger that scrolls the page once it has arrived', async () => {
+		const page = await start(PORTRAIT, '', { touch: true });
+		try {
+			await open(page, one);
+			await rests(page, needed(PORTRAIT));
+			await drag(page, await middle(page, opener), -60);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			expect(await scrolled(page, null)).toBeGreaterThan(needed(PORTRAIT) + 20);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the page where it is when it closes: it never goes back', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await open(page, one);
+			await rests(page, needed(PORTRAIT));
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.getAnimations().length === 0);
+			await rests(page, needed(PORTRAIT));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stops the page when it closes on its way', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await page.raw.evaluate((opener) => {
+				document.querySelector<HTMLElement>(opener)!.click();
+				addEventListener('scroll', () => scrollY > 2 && document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+			}, opener);
+			await expect.poll(() => scrolled(page, null)).toBeGreaterThan(2);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			const at = await scrolled(page, null);
+			expect(at).toBeLessThan(needed(PORTRAIT));
+			await longer(page);
+			expect(await scrolled(page, null)).toBe(at);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('arrives at once when an arrow goes to an option that is not in sight yet', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await page.raw.evaluate((opener) => {
+				document.querySelector<HTMLElement>(opener)!.click();
+				addEventListener('scroll', () => scrollY > 2 && document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true })), { once: true });
+			}, opener);
+			await rests(page, needed(PORTRAIT));
+			expect([await isOpen(page), await page.raw.evaluate(() => document.activeElement!.textContent!.trim())]).toEqual([true, 'Option 8']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ place: 'top', gap: ({ button, menu }: Awaited<ReturnType<typeof seen>>) => menu.top - button.bottom },
+		{ place: 'bottom', gap: ({ button, menu }: Awaited<ReturnType<typeof seen>>) => button.top - menu.bottom }
+	])('scrolls inside, with the page still, when its button is in a bar at the $place of the window', async ({ place, gap }) => {
+		const page = await start({ ...LANDSCAPE, count: 10 }, `document.querySelector('#zone').style.cssText = 'position:fixed;${place}:0;left:0;right:0;height:60px'`);
+		try {
+			await open(page, one);
+			await longer(page);
+			const now = await seen(page);
+			expect([gap(now), now.tall, await scrolled(page, null)]).toEqual([8, true, 0]);
+			expect(now.menu.top).toBeGreaterThanOrEqual(16);
+			expect(now.menu.bottom).toBeLessThanOrEqual(LANDSCAPE.height - 16);
+			expect(await shows(page)).toBeCloseTo(0.5, 1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is still reached whole once the phone is turned', async () => {
+		const page = await start({ ...PORTRAIT, height: 844, top: 300 });
+		try {
+			await open(page, one);
+			expect(await scrolled(page, null)).toBe(0);
+			await page.raw.setViewportSize({ width: 844, height: 390 });
+			await expect.poll(async () => (await page.rect(opener)).top).toBe(8);
+			await page.settled();
+			const { button, menu, tall } = await seen(page);
+			expect([button.top, menu.top - button.bottom, tall, await isOpen(page)]).toEqual([8, 8, true, true]);
+			await page.raw.setViewportSize({ width: 390, height: 844 });
+			await expect.poll(async () => (await seen(page)).tall).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+});

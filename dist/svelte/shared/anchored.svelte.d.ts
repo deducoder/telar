@@ -62,6 +62,9 @@ export declare function anchored(piece: Piece): {
     readonly paged: boolean;
     /** Where the arrow of a panel with `align` goes, from the left of the panel: `null` while the panel covers its trigger, and nothing before it is placed. */
     readonly points: number | null | undefined;
+    /** It fitted at neither side in the page, which goes to show it: the focus must not take the page anywhere. */
+    readonly brought: boolean;
+    arrive: () => void;
     close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
     look: () => void;

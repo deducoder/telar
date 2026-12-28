@@ -1,5 +1,5 @@
 import { flushSync, tick } from 'svelte';
-import { around, floor, opensUp, otherRoom, roomNow, view, type Room } from './floor';
+import { around, floor, opensUp, otherRoom, rise, roomNow, view, type Room } from './floor';
 import { opens } from './over-layer';
 import { boxesOf, clips, covered, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
 
@@ -39,6 +39,11 @@ function stays(piece: Element): boolean {
 	for (let one: Element | null = piece; one && one !== document.documentElement; one = one.parentElement) if (/fixed|sticky/.test(getComputedStyle(one).position)) return true;
 	return false;
 }
+
+/** With less room than this under what opens it, where the page ends, a panel that scrolls inside goes over it: two options and a half. */
+const FEW = 120;
+/** How long a page takes, at most, to go where it is taken. */
+const TRIP = 1000;
 
 /** How long a window takes to be still after it changes: a keyboard that arrives moves what is seen too. */
 const STILL = 300;
@@ -236,6 +241,10 @@ export function anchored(piece: Piece) {
 	// What a `steady` one chose: how far it is from its trigger, how wide the trigger was, and the room it had
 	let chosen: { room: Room; down: number; along: number; width: number; until: number } | undefined;
 
+	// Whether a panel of `cut` fitted at neither side in the page, and where the page is going to show it, until it gets there
+	let brought = false;
+	let going: { top: number; until: number } | undefined;
+
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
 		piece.open = false;
@@ -309,10 +318,77 @@ export function anchored(piece: Piece) {
 		return tall;
 	}
 
-	/** Gives a panel of `cut` back to the page: in its box, with all its height. */
-	function release() {
+	/** Gives a panel of `cut` all its height. */
+	function full(): number {
 		piece.panel!.classList.remove('is-tall');
 		piece.panel!.style.maxHeight = '';
+		return piece.panel!.getBoundingClientRect().height;
+	}
+
+	/** Leaves a panel of `cut` this much room, up to the middle of an option: it shows that there are more, and it scrolls inside. */
+	function shorten(room: number) {
+		const panel = piece.panel!;
+		const by = scale();
+		const { top } = panel.getBoundingClientRect();
+		const middles = [...panel.querySelectorAll(':scope>:is(a,button)')].map((one) => one.getBoundingClientRect()).map((one) => one.top - top + Math.min(one.height, 44 * by) / 2);
+		panel.style.maxHeight = `${(middles.findLast((one) => one <= room) ?? middles[0] ?? room) / by}px`;
+		panel.classList.add('is-tall');
+	}
+
+	/** How far the page can still go down to its end, without the panel, which would make it longer. */
+	function toEnd() {
+		const wrap = piece.panel!.parentElement!;
+		const page = document.scrollingElement!;
+		wrap.style.position = 'fixed';
+		const left = page.scrollHeight - page.clientHeight - page.scrollTop;
+		wrap.style.position = '';
+		return left;
+	}
+
+	/** Takes the page to where it was going, at once, or leaves it where it is. */
+	function arrive(top = going?.top) {
+		if (going && top !== undefined && performance.now() < going.until) window.scrollTo({ top, behavior: 'instant' });
+		going = undefined;
+	}
+
+	/**
+	 * A panel of `cut` in the page that is whole neither under nor over its trigger goes under it, and the page goes up only as far as the
+	 * panel needs, with its trigger always in sight. With less room than that it scrolls inside. The page does not come back when it closes.
+	 */
+	function bring(height: number) {
+		brought = false;
+		const box = boxesOf(piece.wrap!);
+		if (box.scrolls || box.top !== -Infinity || box.bottom !== Infinity || piece.wrap!.closest('[aria-modal="true"],dialog')) return;
+		const gap = GAP * scale();
+		const fits = () => {
+			const { top, bottom } = piece.trigger!.getBoundingClientRect();
+			return { under: height <= floor(bottom) - bottom - gap, over: height <= top - gap };
+		};
+		const { under, over } = fits();
+		if (under || over) {
+			if (up ? !over : !under) up = over;
+			return;
+		}
+		brought = true;
+		const left = toEnd();
+		const trigger = piece.trigger!.getBoundingClientRect();
+		const end = floor(trigger.bottom) - EDGE;
+		const most = rise(piece.trigger!, gap);
+		// A bar that stays in the window does not go up with the page
+		let by = stays(piece.wrap!) ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
+		const [below, above] = [end - trigger.bottom - gap + by, most - EDGE];
+		up = below < FEW && above > below;
+		if (up) by = 0;
+		if (height > (up ? above : below) + 0.5) shorten(up ? above : below);
+		if (by < 1) return;
+		const top = window.scrollY + by;
+		going = { top, until: performance.now() + TRIP };
+		window.scrollTo({ top, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+	}
+
+	/** Gives a panel of `cut` back to the page: in its box, with all its height. */
+	function release() {
+		full();
 		settle(piece.panel!.parentElement!);
 		top = undefined;
 	}
@@ -456,12 +532,16 @@ export function anchored(piece: Piece) {
 		}
 		if (piece.over === 'cut') {
 			release();
-			free = lifted = false;
+			piece.panel!.scrollTop = 0;
+			free = lifted = brought = false;
 		}
 		const { height } = piece.panel!.getBoundingClientRect();
 		const [gap, box] = [GAP * scale(), around(piece.wrap!)];
 		up = opensUp(trigger, height, gap, box) || (piece.side === 'top' && height <= trigger.top - gap - box.top);
-		if (piece.over === 'cut' && liftCut()) return;
+		if (piece.over === 'cut') {
+			if (liftCut()) return;
+			bring(height);
+		}
 		side();
 	}
 
@@ -545,9 +625,16 @@ export function anchored(piece: Piece) {
 		const stop = onPersonScroll(piece.wrap, scrolled, () => {
 			started ??= piece.trigger && { top: piece.trigger.getBoundingClientRect().top, room: roomNow() };
 		});
+		const arrived = () => {
+			if (going && Math.abs(window.scrollY - going.top) < 1) going = undefined;
+		};
+		window.addEventListener('scroll', arrived, { passive: true });
 		return () => {
 			stop();
+			window.removeEventListener('scroll', arrived);
 			started = undefined;
+			// Closed on its way, also by a person who scrolls: the page is theirs, and it would go on without this
+			arrive(window.scrollY);
 		};
 	});
 
@@ -576,6 +663,7 @@ export function anchored(piece: Piece) {
 		// trigger if it has to, and closes when the window leaves its trigger out of sight. One lifted over its box is looked at in every frame
 		const resized = () => {
 			if (!piece.trigger || !piece.panel || lifted || (piece.steady && free)) return;
+			if (piece.over === 'cut') bring(full());
 			if (!piece.over || !free) return side();
 			const { top, bottom } = piece.trigger.getBoundingClientRect();
 			if (bottom <= 0 || top >= lowest()) return close(true, true);
@@ -663,6 +751,11 @@ export function anchored(piece: Piece) {
 		get points() {
 			return points;
 		},
+		/** It fitted at neither side in the page, which goes to show it: the focus must not take the page anywhere. */
+		get brought() {
+			return brought;
+		},
+		arrive: () => arrive(),
 		close,
 		toggle,
 		look,

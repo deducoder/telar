@@ -12,6 +12,30 @@ export function floor(from: number, end = window.innerHeight): number {
 	return line;
 }
 
+/**
+ * How far the page can go up before `piece` is `gap` under the bars at the top of the window, or under its edge: also the ones that only get
+ * there as the page moves. Less than 0 when it is already nearer.
+ */
+export function rise(piece: Element, gap: number): number {
+	const at = piece.getBoundingClientRect();
+	let most = at.top - gap;
+	for (const one of document.body.querySelectorAll('*')) {
+		const { position, visibility, opacity, top } = getComputedStyle(one);
+		if ((position !== 'fixed' && position !== 'sticky') || one.contains(piece)) continue;
+		const box = one.getBoundingClientRect();
+		// What fills the window is no bar, and neither is what goes with the page out of the column of the piece or under it
+		if (!box.height || box.height > window.innerHeight / 2 || visibility === 'hidden' || opacity === '0' || box.top > at.top || box.right <= at.left || box.left >= at.right) continue;
+		let end = box.bottom;
+		if (position === 'sticky') {
+			// It leaves with what holds it, and one that sticks in a box that scrolls is not of the window
+			if (top === 'auto' || one.parentElement!.getBoundingClientRect().bottom <= at.top || around(one).bottom !== Infinity) continue;
+			end = parseFloat(top) + box.height;
+		}
+		most = Math.min(most, at.top - end - gap);
+	}
+	return most;
+}
+
 /** What cuts a panel that lives in the content: the box its nearest ancestor scrolls in, or the window, and how far each one is scrolled. */
 export function around(piece: Element): { top: number; right: number; bottom: number; before: number } {
 	for (let one = piece.parentElement; one && one !== document.body && one !== document.documentElement; one = one.parentElement) {

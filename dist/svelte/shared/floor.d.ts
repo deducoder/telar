@@ -1,4 +1,9 @@
 export declare function floor(from: number, end?: number): number;
+/**
+ * How far the page can go up before `piece` is `gap` under the bars at the top of the window, or under its edge: also the ones that only get
+ * there as the page moves. Less than 0 when it is already nearer.
+ */
+export declare function rise(piece: Element, gap: number): number;
 /** What cuts a panel that lives in the content: the box its nearest ancestor scrolls in, or the window, and how far each one is scrolled. */
 export declare function around(piece: Element): {
     top: number;
