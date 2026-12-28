@@ -54,13 +54,24 @@ function placeOf(one) {
     const top = one === document.scrollingElement ? Math.max(0, Math.min(one.scrollTop, one.scrollHeight - one.clientHeight)) : one.scrollTop;
     return [one.scrollLeft, top];
 }
+/** Whether `target` is in a box of `piece` that scrolls and keeps to itself what scrolls over it, also at its end: nothing around it moves. */
+function keeps(piece, target) {
+    if (!piece.contains(target))
+        return false;
+    for (let one = target; one && one !== piece; one = one.parentElement) {
+        const { overflowY, overscrollBehaviorY } = getComputedStyle(one);
+        if (/auto|scroll/.test(overflowY) && one.scrollHeight > one.clientHeight && overscrollBehaviorY !== 'auto')
+            return true;
+    }
+    return false;
+}
 /**
  * Calls `onscroll` once for each time a person scrolls what holds `piece`: with a finger, the wheel, the keys or the bar at the side. What the
  * browser or a script scrolls on its own is not one, as to show a field or for a keyboard, and neither is what scrolls inside the piece or a
  * page made bigger with two fingers. What it returns stops it.
  *
- * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`.
- * Page Up and Page Down are one also in a field or a menu, which leave them to the page.
+ * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`. What
+ * a box of the panel keeps to itself is then no sign, and Page Up and Page Down are one also in a field or a menu, which leave them to the page.
  */
 export function onPersonScroll(piece, onscroll, onstart) {
     // Where everything was the last time it was looked at. The page may already have moved when the first sign of a gesture arrives
@@ -93,7 +104,7 @@ export function onPersonScroll(piece, onscroll, onstart) {
     }
     function wheel(event) {
         // With Control it makes the page bigger
-        if (!event.ctrlKey)
+        if (!event.ctrlKey && !(onstart && keeps(piece, event.target)))
             sign();
     }
     function key(event) {
@@ -103,7 +114,7 @@ export function onPersonScroll(piece, onscroll, onstart) {
         sign();
     }
     function touch(event) {
-        held = event.touches.length === 1;
+        held = event.touches.length === 1 && !(onstart && keeps(piece, event.target));
         stop();
     }
     function drag() {

@@ -34,9 +34,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
   - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
-- `DatePicker` y `Menu`: se cierran cuando una persona desplaza la página.
+- `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
-  - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes.
+  - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.
   - Revisa: una prueba tuya que use la rueda o el dedo con uno de ellos abierto, y el texto de ayuda que diga que se queda.
 - `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
   - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
