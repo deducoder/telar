@@ -10,7 +10,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- `Select`: un campo para elegir una opción de una lista cerrada, sobre la lista del navegador. Lleva nombre, ayuda, opcional y respuestas como `Field`, y una vez elegida una opción ya no se queda vacío, salvo que sea opcional. Su formulario lo envía también sin JavaScript. En una computadora sale la lista de Telar, donde el navegador lo permite, con ícono, segunda línea y grupo en cada opción; en los demás, la del navegador con los nombres.
+- `Select`: un campo para elegir una opción de una lista cerrada, sobre la lista del navegador. Lleva nombre, ayuda, opcional y respuestas como `Field`, y una vez elegida una opción ya no se queda vacío, salvo que sea opcional. Su formulario lo envía también sin JavaScript. En una computadora sale la lista de Telar, donde el navegador lo permite, con ícono, segunda línea y grupo en cada opción; en un teléfono, solo si alguna opción lleva ícono o segunda línea. En los demás casos sale la del navegador con los nombres.
 - `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.
 
 ### Changed

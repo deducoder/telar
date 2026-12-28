@@ -91,3 +91,23 @@ describe('the list of Select on a computer', () => {
 		}, without as OpenOptions);
 	});
 });
+
+describe('the list of Select on a phone', () => {
+	const phone = { width: 390, height: 760, touch: true };
+
+	it('is the one of the phone while its options are only names', async () => {
+		await open({ options: full.map(({ value, label, group }) => ({ value, label, group })) }, async (page) => {
+			expect((await drawn(page)).appearance).not.toBe('base-select');
+			expect(await page.raw.locator('#pick :is(button, legend, svg)').count()).toBe(0);
+		}, phone);
+	});
+
+	it.each([['an icon', { icon: ICON }], ['a second line', { detail: 'Al recibir' }]])('is the one of Telar when an option has %s', async (_, more) => {
+		await open({ options: [{ value: 'cash', label: 'Efectivo', ...more }, { value: 'card', label: 'Tarjeta' }] }, async (page) => {
+			await unfold(page);
+			expect((await drawn(page)).appearance).toBe('base-select');
+			await page.raw.locator('#pick option', { hasText: 'Tarjeta' }).tap();
+			await expect.poll(() => page.raw.textContent('#value')).toBe('"card"');
+		}, phone);
+	});
+});

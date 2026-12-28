@@ -1703,9 +1703,10 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 @media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}}
 .t-select>.t-input:is(:active,.is-active):enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
 @media (forced-colors:active){.t-select>.t-ico{color:ButtonText}.t-select>select:disabled{color:GrayText;border-color:GrayText}.t-select:has(>select:disabled)>.t-ico{color:GrayText}}
-/* The list of Telar over the same select, where the browser can draw it: with a mouse */
+/* The list of Telar over the same select, where the browser can draw it: with a mouse always, and with a finger only when the options have an icon or a second line, which the list of the phone would leave out */
 @supports (appearance:base-select){
 @media (hover:hover) and (pointer:fine){.t-select>select,.t-select>select::picker(select){appearance:base-select}}
+.t-select--rich>select,.t-select--rich>select::picker(select){appearance:base-select}
 .t-select>select::picker-icon{display:none}
 .t-select>select{min-block-size:0;min-inline-size:0}
 .t-select>select.t-input{line-height:50px}

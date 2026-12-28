@@ -66,8 +66,10 @@
 	$effect(() => {
 		live = true;
 	});
-	/** The list is the one of Telar: with a mouse, where the browser can draw it. */
-	const own = $derived(live && !!fine?.current);
+	/** Options with more than a name: the list of a phone would leave it out. */
+	const rich = $derived(options.some((one) => one.detail || one.icon));
+	/** The list is the one of Telar, where the browser can draw it: with a mouse always, and with a finger when the options say more than a name. */
+	const own = $derived(live && able && (rich || !!fine?.current));
 
 	const groups = $derived.by(() => {
 		const all: { name?: string; options: Option[] }[] = [];
@@ -143,7 +145,7 @@
 
 <FieldFrame bind:this={frame} {label} for={id} {help} {optional} error={answer.wrong} {checking} {success}>
 	{#snippet children({ answer: now, describedby })}
-		<div class={['t-select', !chosen && 'is-empty', sign && 'has-icon']}>
+		<div class={['t-select', !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']}>
 			<select
 				{...rest}
 				{id}

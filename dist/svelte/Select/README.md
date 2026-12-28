@@ -28,7 +28,7 @@ Una vez elegida una opción ya no se puede dejar vacío. Con `optional`, la prim
 
 ### List
 
-En una computadora sale la lista de Telar, donde el navegador lo permite: cada opción con su `icon` y su `detail` en una segunda línea, y el nombre de su `group` arriba de las que van seguidas con el mismo. En los demás sale la lista del navegador, solo con los nombres y la razón de las deshabilitadas.
+En una computadora sale la lista de Telar, donde el navegador lo permite: cada opción con su `icon` y su `detail` en una segunda línea, y el nombre de su `group` arriba de las que van seguidas con el mismo. En un teléfono sale también, si alguna opción lleva `icon` o `detail`; con solo nombres sale la del teléfono. Donde el navegador no la dibuja queda la suya, con los nombres y la razón de las deshabilitadas.
 
 Cerrado, el campo muestra el ícono de la opción elegida y nunca su segunda línea. Con `icon` lleva un ícono propio, que se queda mientras la elegida no traiga el suyo. Cada ícono es el trazo de uno de 960 unidades y lo pone el producto.
 
