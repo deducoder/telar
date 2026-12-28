@@ -50,6 +50,8 @@ export interface Attempt {
 	names?: Record<string, string>;
 	/** The pick that turns the piece into another one: the example is drawn again at once instead of moving from one to the other. */
 	shape?: string;
+	/** What the example takes by name and is no prop: it chooses which part of it is drawn (`{#if inside === 'text'}`), and its code has only that part. */
+	parts?: string[];
 	/** The height of the tallest thing it draws: its box keeps the room for it, so nothing under it moves with what is chosen. */
 	tall?: number;
 	picks: Pick[];

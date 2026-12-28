@@ -188,7 +188,7 @@ const TREE: [string, [string, string][]][] = [
 	['Acciones y entrada', [['buttons', 'Buttons'], ['icon-button', 'Icon button'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['select', 'Select'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['autocomplete', 'Autocomplete'], ['inputs', 'Inputs']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['page-dots', 'Page dots'], ['images', 'Images'], ['badges', 'Badges'], ['time-left', 'Time left'], ['qr-code', 'QR code'], ['figures', 'Figures'], ['meter', 'Meter']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress'], ['skeleton', 'Skeleton'], ['tooltip', 'Tooltip']]],
-	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
+	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['popover', 'Popover'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
 	['Navegación', [['navigation', 'Navigation'], ['tab-screen', 'Tab screen'], ['steps', 'Steps'], ['pagination', 'Pagination'], ['tabs', 'Tabs'], ['breadcrumbs', 'Breadcrumbs'], ['on-this-page', 'On this page']]],
 	['Estructura', [['divider', 'Divider'], ['desktop', 'Desktop'], ['footer', 'Footer']]]
 ];
@@ -219,7 +219,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(46);
+		expect(leads.length).toBe(47);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

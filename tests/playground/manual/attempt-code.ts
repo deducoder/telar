@@ -12,9 +12,11 @@ const HOLE = /^(\t*)<(\w+) ([^\n]*)\{\.\.\.props\}([^\n]*?) ?(\/?)>$/m;
 /**
  * The code of an example that a person tries, from the same props it is drawn with: they are written where its file has `{...props}`, so the
  * piece and its code never say different things. `names` are the values written with a name, as the strokes of the icons; a list or an object
- * goes in a `const` of its own. What the file takes by name (`value`) is written as the state it is in a product.
+ * goes in a `const` of its own. What the file takes by name (`value`) is written as the state it is in a product, but for the `parts`: of those
+ * only what they choose is written.
  */
-export function codeOf(source: string, props: Props, names: Record<string, string> = {}, file: string): Example {
+export function codeOf(source: string, props: Props, names: Record<string, string> = {}, file: string, parts: string[] = []): Example {
+	source = partOf(source, props, parts);
 	const named = new Map(Object.entries(names).map(([name, value]) => [value, name]));
 	const used = new Set<string>();
 	const written = (value: unknown, depth = 0): string => {
@@ -31,12 +33,12 @@ export function codeOf(source: string, props: Props, names: Record<string, strin
 
 	const [, states = '', types = ''] = TAKES.exec(source)!;
 	const typeOf = Object.fromEntries(types.split('; ').map((one) => one.split(/\?: /)));
-	const state = states.split(', ').filter(Boolean).map((one) => one.split(' = '));
+	const state = states.split(', ').filter(Boolean).map((one) => one.split(' = ')).filter(([name]) => !parts.includes(name));
 	const held = state.map(([name, start]) => `\tlet ${name} = $state<${typeOf[name]}>(${name in props ? written(props[name]) : start});`);
 
 	const lists: string[] = [];
 	const attributes = Object.entries(props).flatMap(([name, value]) => {
-		if (value === undefined || state.some(([one]) => one === name)) return [];
+		if (value === undefined || parts.includes(name) || state.some(([one]) => one === name)) return [];
 		if (value === true) return [name];
 		if (typeof value === 'string' && !named.has(value) && !/["{]/.test(value)) return [`${name}="${value}"`];
 		// An empty list goes in the tag: a `const` of its own would have no type
@@ -57,6 +59,40 @@ export function codeOf(source: string, props: Props, names: Record<string, strin
 	const script = [...strokes, ...lists, ...held].join('\n');
 	// One with nothing to declare leaves no empty line where the props were taken
 	return exampleOfDemo(script ? tagged.replace(TAKES, () => script) : tagged.replace(new RegExp(`\\n${TAKES.source.slice(1)}\\n`, 'm'), ''), file);
+}
+
+/**
+ * The file of an example with only what its parts choose now: the branch of each `{#if inside === 'text'}`, the snippet of each
+ * `header={head ? header : undefined}` that is on, and none that nothing draws. A part that is not given is as the file starts it.
+ */
+function partOf(source: string, props: Props, parts: string[]): string {
+	if (!parts.length) return source;
+	const [, states] = TAKES.exec(source)!;
+	const starts = Object.fromEntries(states.split(', ').map((one) => one.split(' = ')).map(([name, start]) => [name, start === 'true' ? true : start === 'false' ? false : start.replace(/^'|'$/g, '')]));
+	const now = (name: string) => props[name] ?? starts[name];
+	const holds = (test?: string) => {
+		if (!test) return true;
+		const [, name, value] = /^(\w+)(?: === '([^']*)')?$/.exec(test)!;
+		return value === undefined ? !!now(name) : now(name) === value;
+	};
+	const about = parts.join('|');
+	const drawn: string[] = [];
+	const chosen = source
+		.replace(new RegExp(`([\\n\\t]*)\\{#if ((?:${about})\\b[^}]*)\\}([\\s\\S]*?)\\{/if\\}`, 'g'), (_, before: string, test: string, inside: string) => {
+			const branches = `{:else if ${test}}${inside}`.split(/\{:else(?: if ([^}]*))?\}/).slice(1);
+			const at = branches.findIndex((_, at) => at % 2 === 0 && holds(branches[at]));
+			const taken = at < 0 ? '' : branches[at + 1];
+			// A branch in lines of its own goes one step out, in the place of the block
+			return /^\n/.test(taken) ? taken.replace(/\n\t/g, '\n').replace(/\s+$/, '') : `${before}${taken}`;
+		})
+		.replace(new RegExp(` (\\w+)=\\{(${about}) \\? \\1 : undefined\\}`, 'g'), (_, snippet: string, part: string) => {
+			if (now(part)) drawn.push(snippet);
+			return '';
+		});
+	// A zone is written inside the tag, as a product writes it
+	const zones: Record<string, string> = {};
+	const alone = chosen.replace(/^\{#snippet (\w+)\(\)\}[\s\S]*?^\{\/snippet\}\n/gm, (all, name: string) => ((zones[name] = all), ''));
+	return alone.replace(/^<\w+ [^\n]*\{\.\.\.props\}[^\n]*\n/m, (tag) => tag + drawn.map((name) => zones[name].replace(/^(?=.)/gm, '\t')).join(''));
 }
 
 const quoted = (text: string) => `'${text.replace(/[\\']/g, '\\$&')}'`;

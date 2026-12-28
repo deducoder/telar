@@ -38,7 +38,7 @@ describe.each(names)('the page of the board %s is written from its board and dra
 		const docs = await load();
 		const page = await openManual(`components/${name}`, { ...size });
 		try {
-			const titles = (await page.raw.locator('main h2:not([data-demo] *), main h3:not([data-demo] *)').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
+			const titles = (await page.raw.locator('main h2:not([data-demo] *, [data-stage] *), main h3:not([data-demo] *, [data-stage] *)').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
 			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(hasProps(docs) ? ['Props'] : []), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
 			expect(await page.raw.locator('[data-demo]').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')))).toEqual(boxes(docs));
 			expect(await page.raw.locator('[data-states] .t-pill').count()).toBe(docs.sections.flatMap((one) => one.blocks).flatMap((block) => (block.type === 'states' ? block.states : [])).length);

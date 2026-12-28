@@ -38,11 +38,11 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
-/** The props that no control changes: the name of the piece, which is always there. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'] };
+/** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
@@ -50,7 +50,7 @@ describe('the code of an example that a person tries', () => {
 		const codes = new Set<string>();
 		for (const chosen of choices(attempt)) {
 			const props = propsOf(attempt, chosen);
-			const code = codeOf(sourceOf(file), props, attempt.names, 'Example.svelte').svelte;
+			const code = codeOf(sourceOf(file), props, attempt.names, 'Example.svelte', attempt.parts).svelte;
 			expect(drawn(code), JSON.stringify(chosen)).toBe(html(drawings[file], props));
 			codes.add(code);
 		}
@@ -65,7 +65,7 @@ describe('the code of an example that a person tries', () => {
 	});
 
 	it.each(all)('uses only props that the published component has, with their types, in $file', ({ file, attempt }) => {
-		const codes = [...new Set(choices(attempt).map((chosen) => codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte').svelte))];
+		const codes = [...new Set(choices(attempt).map((chosen) => codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts).svelte))];
 		expect(codeErrors(codes).flat()).toEqual([]);
 	});
 
@@ -89,6 +89,30 @@ describe('the code of a piece with something inside', () => {
 	it('keeps what it does declare as the state of the example, and breaks a long tag in lines', () => {
 		const long = 'Lo ven al instante todas las personas que tienen el enlace de esta página';
 		expect(code('tooltip', { text: long, disabled: true })).toMatch(new RegExp(`let disabled = \\$state(<boolean>)?\\(true\\);[^]*<Tooltip\\n {2}text="${long}"\\n>\\n {2}<Button variant="secondary" \\{disabled\\}>`));
+	});
+});
+
+describe('the code of a piece whose content is chosen', () => {
+	const { attempt } = { attempt: attempts['./manual/docs/popover/try-popover.ts'] };
+	const code = (props: Record<string, unknown>) => codeOf(sourceOf('./manual/docs/popover/try-popover.svelte'), props, {}, 'Popover.svelte', attempt.parts).svelte;
+
+	it('has only what is chosen, with no trace of the rest', () => {
+		expect(code({ inside: 'text', label: 'Más información' })).toBe(`<script>
+  import Popover from '@deducoder/telar/components/Popover.svelte';
+
+  let open = $state(false);
+</script>
+
+<Popover label="Más información" bind:open>
+  {#snippet trigger()}Más información{/snippet}
+  <p>El total incluye el envío. Se cobra al confirmar.</p>
+</Popover>`);
+	});
+
+	it('has the zones that are on, each one with the words of what is inside', () => {
+		const both = code({ inside: 'field', label: 'Cambiar nombre', head: true, foot: true });
+		expect(both).toMatch(/<Popover label="Cambiar nombre" bind:open>\n {2}\{#snippet header\(\)\}\n {4}<h3>Cambiar nombre<\/h3>\n[^]*\{#snippet footer\(\)\}[^]*>Guardar<\/button>/);
+		expect(both).not.toMatch(/#if|:else|undefined|Switch|stock|inside/);
 	});
 });
 

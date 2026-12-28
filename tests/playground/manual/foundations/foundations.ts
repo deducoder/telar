@@ -276,6 +276,7 @@ export const motionFamilies: MotionFamily[] = [
 		],
 		pieces: [
 			{ name: 'Menú', piece: 'Menu', moments: ['Toque'] },
+			{ name: 'Caja de un botón', piece: 'Popover', moments: ['Toque'], note: 'Llega como un menú, con su flecha.' },
 			{ name: 'Menú al mantener', piece: 'HoldMenu', moments: ['Toque'] },
 			{ name: 'Fecha', piece: 'DatePicker', moments: ['Toque'], note: 'Su calendario llega como un menú.' },
 			{ name: 'Hora', piece: 'TimePicker', moments: ['Toque', 'Arrastre'], note: 'Su panel llega como un menú. Sus columnas se deslizan con el desplazamiento del dispositivo, sin tokens.' },
