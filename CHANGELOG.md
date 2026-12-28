@@ -10,6 +10,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `Divider`: una línea que separa dos grupos, a todo lo ancho de donde está y sin margen propio. Es un `<hr>` con la clase `t-divider`, y un lector de pantalla la oye como separador. `Menu` separa sus opciones con ella y se ve igual.
 - `CodeBlock` sin `copyLabel` va sin su botón de copiar, para una página que ya copia ese código desde otro lugar.
 - `Select`: un campo para elegir una opción de una lista cerrada, sobre la lista del navegador. Lleva nombre, ayuda, opcional y respuestas como `Field`, y una vez elegida una opción ya no se queda vacío, salvo que sea opcional. Su formulario lo envía también sin JavaScript. En una computadora y en un teléfono sale la lista de Telar, con ícono, segunda línea y grupo en cada opción. Donde el navegador no la permite sale siempre la suya, con los nombres. Una lista larga abre con la elegida a la vista, sin cortar lo primero que se ve. Con `compact` es suelto: solo el valor y su flecha, para una fila, una barra o una cabecera.
 - `telar-check` encuentra un `Select` con forma de campo dentro de un grupo (`t-group`), como los demás campos. Uno suelto (`compact`) sí va ahí.

@@ -105,6 +105,7 @@
 	"t-disc-i": "internal",
 	"t-disc-s": "internal",
 	"t-disc-t": "internal",
+	"t-divider": "public",
 	"t-dl": "public",
 	"t-dl-1": "public",
 	"t-dl-2": "public",

@@ -911,7 +911,9 @@ div.t-dl-row:has(>.t-iconbtn){background-color:transparent;cursor:default}
 .t-menu :is(button,a).danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-menu :is(button,a).danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
 .t-menu :is(button,a):not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-menu :is(button,a).danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) 16%,transparent)}
-.t-menu hr{margin:4px 0;border:0;border-top:1px solid var(--line)}
+/* Divider, and the same line for an hr written by hand in a menu, which keeps its own space around it */
+.t-divider,.t-menu hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
+.t-menu hr{margin:4px 0}
 /* Sheet states: medium (content height, up to 2/3), expanded (24 from the top), section (same sheet, new content slides in) */
 .t-sheet>.grab{align-self:center;width:36px;height:4px;border-radius:999px;background:var(--line);margin:-6px 0 -4px;flex:none}
 @media (forced-colors:active){.t-sheet>.grab{background:CanvasText}}

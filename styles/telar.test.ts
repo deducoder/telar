@@ -218,7 +218,7 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('draws the separator of the menu with one rule, as the canvas does from v103', () => {
-		expect(css).toContain('.t-menu hr{margin:4px 0;border:0;border-top:1px solid var(--line)}');
+		expect(css).toContain('.t-divider,.t-menu hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}\n.t-menu hr{margin:4px 0}\n');
 	});
 
 	it('has what the canvas added in v108: radio state by aria-checked and the sliding segmented indicator', () => {

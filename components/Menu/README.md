@@ -102,6 +102,7 @@ Está siempre en la página: `t-menu-wrap` con su sombra `t-menu-shadow` y el me
 
 ## Internal pieces
 
+- `Divider`: la línea antes de una opción con `separated`
 - `shared/anchored`: coloca el menú a 8 de su botón, pegado a su borde derecho o al margen izquierdo de la pantalla y hacia donde hay lugar, y lo cierra con un toque afuera o con Escape; si una caja lo cortaría, lo dibuja encima de ella
 - `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, igual en los dos menús
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
