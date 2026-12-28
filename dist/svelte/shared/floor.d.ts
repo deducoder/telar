@@ -11,3 +11,18 @@ export declare function opensUp(piece: DOMRect, height: number, gap: number, roo
     bottom: number;
     before: number;
 }): boolean;
+/** What a person sees of the window: a keyboard, or the view that Safari scrolls for it, leaves part of it out. A page made bigger with two fingers loses nothing. */
+export declare function view(): {
+    start: number;
+    end: number;
+};
+/** The size of what is seen, and how much of its height is only the bars of the browser, which come and go while the page scrolls. */
+export interface Room {
+    width: number;
+    height: number;
+    bars: number;
+}
+/** The room there is now. The bars are measured only when they are not given. Two fingers that make the page bigger leave the same room. */
+export declare function roomNow(bars?: number): Room;
+/** Whether it is another room: a window with another size, a phone that turned or a keyboard. Where it is scrolled says nothing, and the bars that a scroll hides or brings back are the same room. */
+export declare const otherRoom: (before: Room, now: Room) => boolean;

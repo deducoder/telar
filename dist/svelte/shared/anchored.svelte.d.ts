@@ -23,6 +23,20 @@ interface Piece {
      * over it. `up` is where it is now, when it is already open.
      */
     readonly fit?: (above: number, below: number, up?: boolean) => boolean;
+    /**
+     * For a panel of `over`: the edge of its trigger it goes at, or its middle. It moves from there only as far as the margins of the window
+     * ask, and `points` says where its arrow goes.
+     */
+    readonly align?: 'start' | 'center' | 'end';
+    /** The side it goes to in a browser that cannot take it over the box that holds it, while it fits there. `fit` says it everywhere else. */
+    readonly side?: 'bottom' | 'top';
+    /**
+     * For a panel of `over` with `align` and `fit`: it chooses its side and its size when it opens, and again only when its room changes, never because
+     * something scrolls. Between those it goes with its trigger as it is, even out of the window, and closes when the trigger is out of sight.
+     */
+    readonly steady?: boolean;
+    /** Asked before Escape or a press out of it closes the panel: `false` keeps it open, with the focus where it is. */
+    readonly beforeclose?: (by: 'escape' | 'outside') => boolean | void;
     open: boolean;
 }
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */
@@ -33,6 +47,10 @@ export declare function anchored(piece: Piece): {
     readonly top: number | undefined;
     /** Over the box that holds it: `top` and `left` are from the window. */
     readonly lifted: boolean;
+    /** Lifted, and placed in the page: `top` and `left` are from its start, and the page moves it. */
+    readonly paged: boolean;
+    /** Where the arrow of a panel with `align` goes, from the left of the panel: `null` while the panel covers its trigger, and nothing before it is placed. */
+    readonly points: number | null | undefined;
     close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
     look: () => void;

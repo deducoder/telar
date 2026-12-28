@@ -29,3 +29,36 @@ export function opensUp(piece: DOMRect, height: number, gap: number, room = { to
 	const above = piece.top - gap - room.top;
 	return height > below && above > below && height <= above + room.before;
 }
+
+/** What a person sees of the window: a keyboard, or the view that Safari scrolls for it, leaves part of it out. A page made bigger with two fingers loses nothing. */
+export function view(): { start: number; end: number } {
+	const seen = window.visualViewport;
+	if (!seen || Math.abs(seen.scale - 1) > 0.01) return { start: 0, end: window.innerHeight };
+	return { start: seen.offsetTop, end: seen.offsetTop + seen.height };
+}
+
+/** The size of what is seen, and how much of its height is only the bars of the browser, which come and go while the page scrolls. */
+export interface Room {
+	width: number;
+	height: number;
+	bars: number;
+}
+
+/** How much taller the window gets when a phone hides the bars of its browser: nothing on a computer. */
+function barsOf(): number {
+	const probe = document.createElement('div');
+	probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:calc(100lvh - 100svh)';
+	document.body.append(probe);
+	const { height } = probe.getBoundingClientRect();
+	probe.remove();
+	return height;
+}
+
+/** The room there is now. The bars are measured only when they are not given. Two fingers that make the page bigger leave the same room. */
+export function roomNow(bars = barsOf()): Room {
+	const seen = window.visualViewport;
+	return { width: document.documentElement.clientWidth, height: seen ? seen.height * seen.scale : window.innerHeight, bars };
+}
+
+/** Whether it is another room: a window with another size, a phone that turned or a keyboard. Where it is scrolled says nothing, and the bars that a scroll hides or brings back are the same room. */
+export const otherRoom = (before: Room, now: Room): boolean => Math.abs(now.width - before.width) > 1 || Math.abs(now.height - before.height) > before.bars + 1;
