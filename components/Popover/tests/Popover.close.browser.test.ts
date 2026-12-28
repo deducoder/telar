@@ -352,3 +352,31 @@ describe('a popover open from the start', () => {
 		}
 	});
 });
+
+describe('popovers that open from others', () => {
+	const nest = (props: Record<string, string> = {}) => openFixture('PopoverNestFixture', { width: 1000, height: 800, props });
+	const opened = (page: FixturePage, which: string) => expect.poll(() => said(page, 'open')).toBe(which);
+	const press = async (page: FixturePage, id: string, which: string) => {
+		await page.raw.click(`button:has(>#${id})`);
+		await opened(page, which);
+		await page.settled();
+	};
+
+	it.each([true, false])('all close when one out of them opens, though the first one asks to stay (the inner one closed before: %s)', async (before) => {
+		const page = await nest({ keep: '1' });
+		try {
+			await press(page, 'a', 'a');
+			await press(page, 'b', 'a b');
+			if (before) {
+				await page.raw.keyboard.press('Escape');
+				await opened(page, 'a');
+			}
+			await page.raw.focus('button:has(>#c)');
+			await page.raw.keyboard.press('Enter');
+			await opened(page, 'c');
+		} finally {
+			await page.close();
+		}
+	});
+});
+

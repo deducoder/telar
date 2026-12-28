@@ -1,6 +1,6 @@
 <script module lang="ts">
-	// Only one is open at a time: the one that opens closes the other
-	let shown: { wrap: HTMLElement; close: () => void } | undefined;
+	// Only one is open at a time, with the ones that hold it: the one that opens closes the others
+	const opened = new Set<{ wrap: HTMLElement; close: () => void }>();
 </script>
 
 <script lang="ts">
@@ -164,11 +164,10 @@
 	$effect(() => {
 		if (!open || !wrap) return;
 		const mine = { wrap, close: () => place.close(false) };
-		if (shown && !shown.wrap.contains(wrap)) shown.close();
-		shown = mine;
-		return () => {
-			if (shown === mine) shown = undefined;
-		};
+		// The last one first: it can be inside another one that goes too
+		for (const one of [...opened].reverse()) if (!one.wrap.contains(wrap)) one.close();
+		opened.add(mine);
+		return () => void opened.delete(mine);
 	});
 
 	// What is in it can grow or shrink while it is open, and the product can ask for another place
