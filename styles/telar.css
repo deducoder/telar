@@ -1501,11 +1501,22 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-pill.t-chip>.t-chip-mark{position:absolute;left:8px;transition:opacity var(--motion-fast) linear,scale var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
 .t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{opacity:0;scale:.6;translate:-6px}
 .t-pill.t-chip>.t-chip-label{transition:translate var(--motion-base) var(--ease-out)}
-.t-chip[aria-pressed="true"]>.t-chip-label{translate:11px}
+.t-chip[aria-pressed="true"]>.t-chip-mark~.t-chip-label{translate:11px}
+/* With something at its start the check takes its place, one after the other: not even the text moves. An avatar goes 4 from the edge, as
+   round as the chip, and its check is as large as it */
+.t-chip-start{position:relative;display:grid;place-items:center;flex:none;width:20px;height:20px;margin-right:6px}
+.t-pill.t-chip:has(>.t-chip-start){padding:0 16px 0 12px}
+.t-chip-start>*{grid-area:1/1}
+.t-chip-start>.t-ico{width:20px;height:20px;color:var(--text-muted)}
+.t-chip-start>.t-avatar{--t-avatar:32px;font-size:12px;font-weight:500}
+.t-chip-start:has(>.t-avatar){width:32px;height:32px;margin:0 8px 0 -8px}
+.t-chip-start:has(>.t-avatar)>.t-chip-mark{width:32px;height:32px}.t-chip-start:has(>.t-avatar)>.t-chip-mark>.t-ico{width:20px;height:20px}
+.t-pill>.t-chip-start>*{transition:opacity calc(var(--motion-fast)/2) linear,scale calc(var(--motion-fast)/2) linear;transition-delay:calc(var(--motion-fast)/2)}
+.t-chip[aria-pressed="true"]>.t-chip-start>:not(.t-chip-mark),.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-start>.t-chip-mark{opacity:0;scale:.6;transition-delay:0s}
 .t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-chip.t-pill:disabled:disabled{background:none}
 .t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
-@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>.t-chip-label{transition:none}}
+@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>.t-chip-label{transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}

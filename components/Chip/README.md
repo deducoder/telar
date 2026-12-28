@@ -24,6 +24,16 @@ El producto guarda si está encendido y filtra al momento, sin botón de «Aplic
 
 `label` es corto, de una o dos palabras. Uno que no cabe se corta con «…», y un lector de pantalla lo oye completo.
 
+### Something at its start
+
+`start` lleva un símbolo (`t-ico`) o un `Avatar` antes del texto. Al encender el filtro, la palomita toma su lugar y el texto no se mueve. El `Avatar` mide 32 y va con `decorative`, porque su nombre ya está escrito al lado.
+
+```svelte
+<Chip label="Ana Ruiz" bind:pressed={ana}>
+	{#snippet start()}<Avatar name="Ana Ruiz" decorative />{/snippet}
+</Chip>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -31,6 +41,12 @@ El producto guarda si está encendido y filtra al momento, sin botón de «Aplic
 | `label` | `string` | obligatorio | lo que dice, en una o dos palabras |
 | `pressed` | `boolean` | `false` | si el filtro está encendido; enlazable |
 | `disabled` | `boolean` | `false` | se ve pero no se toca |
+
+## Snippets
+
+| Snippet | Description |
+|---|---|
+| `start` | un símbolo o un `Avatar` antes del texto; en un filtro encendido, la palomita toma su lugar |
 
 ## Internal pieces
 
@@ -40,4 +56,4 @@ El producto guarda si está encendido y filtra al momento, sin botón de «Aplic
 
 | File | Description |
 |---|---|
-| `tests/Chip.browser.test.ts` | que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita; que sigue al producto; el teclado y su anillo; que no envía su formulario; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |
+| `tests/Chip.browser.test.ts` | que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita, sola o en el lugar del símbolo o del `Avatar`; que sigue al producto; el teclado y su anillo; que no envía su formulario; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |

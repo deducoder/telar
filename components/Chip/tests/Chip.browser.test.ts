@@ -128,6 +128,86 @@ describe('Chip that filters', () => {
 	});
 });
 
+describe('Chip that filters, with something at its start', () => {
+	/** What goes at the start and its check, each one with how much of it is seen. */
+	const starts = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const box = document.querySelector('.t-chip')!.getBoundingClientRect();
+			const all = [...document.querySelector('.t-chip-start')!.children].map((one) => {
+				const { left, top, width, height } = one.getBoundingClientRect();
+				return { at: [left - box.left, top - box.top, width, height], seen: getComputedStyle(one).opacity };
+			});
+			return { first: all[0], mark: all[1] };
+		});
+
+	it.each([
+		['symbol', { at: [12, 10, 20, 20] }, [13, 11, 18, 18], 38, 16],
+		['avatar', { at: [4, 4, 32, 32] }, [4, 4, 32, 32], 44, 16]
+	] as const)('puts the check in the place of the %s, and moves neither the text nor what is next to it', async (begins, first, mark, text, after) => {
+		for (const [, width] of widths) {
+			const page = await open({}, { width, touch: width < 720, props: { begins } });
+			try {
+				const off = await drawn(page);
+				expect(off).toMatchObject({ height: 40, text, after });
+				expect(await starts(page)).toMatchObject({ first: { ...first, seen: '1' }, mark: { seen: '0' } });
+				await chip(page).click();
+				await page.settled();
+				expect(await drawn(page)).toEqual({ ...off, mark: [mark[0], mark[2]] });
+				expect(await starts(page)).toEqual({ first: { at: expect.anything(), seen: '0' }, mark: { at: mark, seen: '1' } });
+				await chip(page).click();
+				await page.settled();
+				expect(await drawn(page)).toEqual(off);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('goes from the symbol to the check one after the other, and never moves the text on the way', async () => {
+		const page = await open({}, { props: { begins: 'symbol' } });
+		try {
+			const found = await page.raw.evaluate(async () => {
+				const [one, symbol, mark, label] = ['.t-chip', '.t-chip-start>:first-child', '.t-chip-start>.t-chip-mark', '.t-chip-label'].map((each) => document.querySelector<HTMLElement>(each)!);
+				one.click();
+				await new Promise((done) => requestAnimationFrame(done));
+				const all = one.getAnimations({ subtree: true });
+				for (const each of all) each.pause();
+				const at = (time: number) => {
+					for (const each of all) each.currentTime = time;
+					return [symbol, mark].map((each) => Number(getComputedStyle(each).opacity));
+				};
+				const seen = [at(0), at(75), at(150)];
+				return { seen, text: label.getAnimations().length };
+			});
+			expect(found).toEqual({ seen: [[1, 0], [0, 0], [0, 1]], text: 0 });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('only fades from one to the other with less motion', async () => {
+		const page = await open({}, { reducedMotion: true, props: { begins: 'symbol' } });
+		try {
+			const scales = () => page.raw.locator('.t-chip-start>*').evaluateAll((all) => all.map((one) => [getComputedStyle(one).scale, getComputedStyle(one).transitionProperty]));
+			expect(await scales()).toEqual([['none', 'opacity'], ['none', 'opacity']]);
+			await chip(page).click();
+			expect(await scales()).toEqual([['none', 'opacity'], ['none', 'opacity']]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('has an Avatar at 32 whatever its size, and says its name only once', async () => {
+		const page = await open({ label: 'Ana Ruiz' }, { props: { begins: 'avatar' } });
+		try {
+			expect(await page.style('.t-avatar', ['width', 'fontSize'])).toEqual({ width: '32px', fontSize: '12px' });
+			expect((await page.raw.locator('#box').ariaSnapshot()).split('\n')[0]).toBe('- button "Ana Ruiz"');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Chip with a long text', () => {
 	const long = 'Entregas programadas para la próxima semana en la sucursal del centro';
 
@@ -151,6 +231,16 @@ describe('Chip with a long text', () => {
 });
 
 describe('Chip that is off', () => {
+	it('turns its symbol off with it', async () => {
+		const page = await open({ disabled: true, pressed: true }, { props: { begins: 'symbol' } });
+		try {
+			const [chip, mark] = [await page.style('.t-chip', ['color']), await page.style('.t-chip-mark', ['backgroundColor', 'opacity'])];
+			expect(mark).toEqual({ backgroundColor: chip.color, opacity: '1' });
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each([[false], [true]])('looks turned off and does not answer, pressed or not: %s', async (pressed) => {
 		const page = await open({ disabled: true, pressed });
 		try {

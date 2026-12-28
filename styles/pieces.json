@@ -70,6 +70,7 @@
 	"t-chip": "internal",
 	"t-chip-label": "internal",
 	"t-chip-mark": "internal",
+	"t-chip-start": "internal",
 	"t-choice": "public",
 	"t-choice--2": "public",
 	"t-code-input": "public",
