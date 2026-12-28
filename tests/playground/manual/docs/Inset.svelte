@@ -3,12 +3,12 @@
 	import { stayInPlace } from '../place';
 
 	/** Where an example is drawn, inside its box and apart from the frame of it: a box of its own in the color of the page, or of the mode it is given, which never paints the frame. */
-	let { theme, wide = false, children }: { theme?: 'light' | 'dark'; /** What it draws takes the whole box. */ wide?: boolean; children: Snippet } = $props();
+	let { theme, wide = false, tall, children }: { theme?: 'light' | 'dark'; /** What it draws takes the whole box. */ wide?: boolean; /** The room it keeps for what it draws, whatever that measures now. */ tall?: number; children: Snippet } = $props();
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 <div class="inset telar" data-stage data-theme={theme} onclick={stayInPlace}>
-	<div class:wide>{@render children()}</div>
+	<div class:wide class:tall style:min-height={tall && `${tall}px`}>{@render children()}</div>
 </div>
 
 <style>
@@ -36,6 +36,11 @@
 	}
 	.inset > div.wide {
 		max-width: none;
+	}
+	.inset > div.tall {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: center;
 	}
 	/* A piece as wide as what it says, alone in its example, goes in the middle of its box */
 	.inset > div:has(> :global(.t-select--compact:only-child)) {

@@ -35,6 +35,8 @@ export interface Toggle {
 export interface States {
 	/** What takes the class of a state inside the piece. */
 	control: string;
+	/** Its columns are narrow enough to stay side by side on a phone, where each state would otherwise go with its forms under it. */
+	columns?: boolean;
 	forms: { name: string; props: Props }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
 	rows: { name: string; held?: string; props?: Props }[];
@@ -46,6 +48,8 @@ export interface Attempt {
 	names?: Record<string, string>;
 	/** The pick that turns the piece into another one: the example is drawn again at once instead of moving from one to the other. */
 	shape?: string;
+	/** The height of the tallest thing it draws: its box keeps the room for it, so nothing under it moves with what is chosen. */
+	tall?: number;
 	picks: Pick[];
 	toggles: Toggle[];
 	/** The props of the piece from the ones the controls give. */

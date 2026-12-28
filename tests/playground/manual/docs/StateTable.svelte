@@ -18,7 +18,7 @@
 
 <div class="box" data-state-table>
 	<Inset theme={mode.now} wide>
-		<table>
+		<table class:columns={states.columns}>
 			<thead><tr><th scope="col"><span class="t-vh">Estado</span></th>{#each states.forms as { name } (name)}<th scope="col">{name}</th>{/each}</tr></thead>
 			<tbody>
 				{#each states.rows as { name, held: state, props } (name)}
@@ -71,25 +71,34 @@
 	}
 	/* On a phone each state is its name with its forms under it */
 	@media (max-width: 719px) {
-		table,
-		tbody,
-		tr,
-		tbody th,
-		td {
+		table:not(.columns),
+		table:not(.columns) :is(tbody, tr, tbody th, td) {
 			display: block;
 		}
-		thead {
+		table:not(.columns) thead {
 			position: absolute;
 			clip-path: inset(50%);
 		}
-		tr + tr {
+		table:not(.columns) tr + tr {
 			margin-top: 20px;
 		}
-		tbody th {
+		table:not(.columns) tbody th {
 			color: var(--text-muted);
 		}
-		td {
+		table:not(.columns) td {
 			margin-top: 8px;
+		}
+		/* Side by side, the only state needs no name in sight: its room goes to the columns */
+		/* The longest name of a column has to leave room before the next one */
+		.columns thead th {
+			font-size: 12px;
+		}
+		.columns thead th:first-child {
+			width: 0;
+		}
+		.columns tbody th {
+			position: absolute;
+			clip-path: inset(50%);
 		}
 	}
 </style>
