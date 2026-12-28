@@ -59,6 +59,74 @@ describe('Select in a form', () => {
 		});
 	});
 
+	it.each([['a computer', {}], ['a phone', { width: 390, height: 760, touch: true }]])('stays with the value the product puts back when it refuses a choice, on %s', async (_, size) => {
+		await open({ value: 'cash' }, async (page) => {
+			await page.raw.selectOption('#pick', 'card');
+			await expect.poll(() => said(page, 'heard')).toBe('["card"]');
+			expect([await said(page, 'value'), await page.raw.inputValue('#pick')]).toEqual(['"cash"', 'cash']);
+			await page.raw.click('#send');
+			await expect.poll(() => said(page, 'sent')).toBe('[["method","cash"]]');
+		}, { ...size, props: { refuse: 'cash' } });
+	});
+
+	it('chooses an option whose value is an empty text, which is not the same as nothing', async () => {
+		const options = [{ value: '', label: 'Todos' }, { value: 'card', label: 'Tarjeta' }];
+		for (const optional of [undefined, 'opcional']) {
+			await open({ options, optional, compact: !optional, value: 'card' }, async (page) => {
+				await page.raw.selectOption('#pick', { label: 'Todos' });
+				await expect.poll(() => said(page, 'value')).toBe('""');
+				expect(await page.raw.evaluate(() => document.querySelector<HTMLSelectElement>('#pick')!.selectedOptions[0].label.trim())).toBe('Todos');
+				expect(await said(page, 'heard')).toBe('[""]');
+			});
+		}
+	});
+
+	it('goes on saying its error when the product refuses a choice and leaves it empty again', async () => {
+		await open({}, async (page) => {
+			await page.raw.focus('#pick');
+			await page.raw.focus('#send');
+			await expect.poll(() => wrong(page)).toEqual(['Elige otra.']);
+			await page.raw.selectOption('#pick', 'card');
+			await expect.poll(() => said(page, 'heard')).toBe('["card"]');
+			expect([await said(page, 'value'), await page.raw.inputValue('#pick'), await wrong(page)]).toEqual(['null', '', ['Elige otra.']]);
+		}, { props: { refuse: 'nothing' } });
+	});
+
+	it.each([['a computer', {}], ['a phone', { width: 390, height: 760, touch: true }]])('stays in the option with an empty text when its options change, on %s', async (_, size) => {
+		const options = [{ value: '', label: 'Todos' }, { value: 'card', label: 'Tarjeta' }];
+		await open({ options, optional: 'opcional', value: '' }, async (page) => {
+			const shown = () => page.raw.evaluate(() => document.querySelector<HTMLSelectElement>('#pick')!.selectedOptions[0].label.trim());
+			await page.settled();
+			expect(await shown()).toBe('Todos');
+			await page.raw.evaluate((options) => (window as unknown as { change: (next: object) => void }).change({ options }), [...options, { value: 'cash', label: 'Efectivo' }]);
+			await page.settled();
+			expect(await shown()).toBe('Todos');
+		}, size);
+	});
+
+	it('is sent while it is required with the option with an empty text chosen', async () => {
+		await open({ options: [{ value: '', label: 'Todos' }, { value: 'card', label: 'Tarjeta' }], required: true }, async (page) => {
+			await page.raw.click('#send');
+			await expect.poll(async () => (await wrong(page)).join().trim().length).toBeGreaterThan(5);
+			await page.raw.selectOption('#pick', { label: 'Todos' });
+			await page.raw.click('#send');
+			await expect.poll(() => said(page, 'sent')).toBe('[["method",""]]');
+		});
+	});
+
+	it('says nothing when the product empties it, as after saving', async () => {
+		await open({ value: 'cash' }, async (page) => {
+			await page.raw.focus('#pick');
+			await page.raw.focus('#send');
+			await page.raw.evaluate(() => (window as unknown as { change: (next: object) => void }).change({ value: null, error: 'Elige cómo vas a pagar.' }));
+			await expect.poll(() => said(page, 'value')).toBe('null');
+			expect(await wrong(page)).toEqual([]);
+			await page.raw.focus('#pick');
+			await page.raw.focus('#send');
+			await expect.poll(() => wrong(page)).toHaveLength(1);
+		});
+	});
+
 	it('sends the option chosen though it was turned off afterwards', async () => {
 		await open({ value: 'card' }, async (page) => {
 			await page.raw.evaluate(() => (window as unknown as { change: (next: object) => void }).change({ options: [{ value: 'cash', label: 'Efectivo' }, { value: 'card', label: 'Tarjeta', disabled: true }] }));

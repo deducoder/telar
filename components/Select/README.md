@@ -56,6 +56,7 @@ Dentro de una hoja o de un diálogo, Escape o un toque fuera cierran primero la 
 - Una opción con `disabled` se ve en la lista, con la razón que diga su `detail`, y no se puede elegir.
 - Si se deshabilita después de elegida, sigue elegida y se envía. Al cambiarla por otra, ya no se puede volver a elegir.
 - Sin ninguna opción, el campo queda apagado y dice `emptyLabel`.
+- Si en `onchange` regresas el valor anterior, el campo se queda con él.
 - Un `value` que no está entre las opciones se ve como sin elegir. La pieza no lo cambia hasta que alguien elige.
 
 ### Motion
@@ -68,7 +69,7 @@ Con `name` lo envía su formulario, con el `value` de la opción. Con `required`
 
 ### Without JavaScript
 
-Es la lista del navegador, con las mismas opciones, y se envía igual.
+Es la lista del navegador, con las mismas opciones, y se envía igual. Lo que alguien elige antes de que la página termine de cargar se conserva, y `onchange` lo recibe.
 
 ### Attributes
 

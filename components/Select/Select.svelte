@@ -1,3 +1,8 @@
+<script module lang="ts">
+	/** The ones that a page already runs: any other was drawn by the server. */
+	const mine = new WeakSet<Element>();
+</script>
+
 <script lang="ts">
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
@@ -58,6 +63,13 @@
 	const id = $derived(rest.id ?? uid);
 
 	let control = $state<HTMLSelectElement>();
+	/** What a person chose in what the server drew, before the page ran: it is read before Svelte puts the value it came with. */
+	let early = untrack(() => {
+		const drawn = globalThis.document?.getElementById(id);
+		if (!drawn || mine.has(drawn) || !(drawn instanceof HTMLSelectElement)) return;
+		const one = drawn.selectedOptions[0];
+		return one && !one.defaultSelected && !one.disabled ? one.value : undefined;
+	});
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	const chosen = $derived(options.find((one) => one.value === value));
 
@@ -224,6 +236,11 @@
 		Promise.all(moves.map((one) => one.finished)).then(settle, () => {});
 	});
 
+	/** Before the options goes what it says while nothing is chosen. With `optional` it is one more choice. */
+	const blank = $derived(!!optional || !chosen);
+	/** The value of the option in a place of the list. By its place and not by its text: an option can have an empty one, which is not nothing. */
+	const at = (place: number) => options[place - (blank ? 1 : 0)]?.value ?? null;
+
 	/** An option that is turned off once it is chosen stays, and travels in its form, until another one takes its place. */
 	const off = (one: Option) => one.disabled && one !== chosen;
 	/** The list of the browser has only text: an option that is off says why next to its name. */
@@ -253,11 +270,42 @@
 
 	/** The browser shows what is chosen. What it says while nothing is comes and goes, and it would choose another option in its place. */
 	function show() {
-		if (control) control.value = chosen?.value ?? '';
+		if (control) control.selectedIndex = chosen ? options.indexOf(chosen) + (blank ? 1 : 0) : 0;
 	}
 	$effect(() => {
 		void options;
 		show();
+	});
+
+	/** The last value this piece gave: any other one was put by the product. */
+	let given = untrack(() => value);
+	$effect.pre(() => {
+		if (value === given) return;
+		given = value;
+		// When the product empties it, as after saving, nobody has touched it yet
+		if (value == null) answer.fresh();
+	});
+
+	$effect(() => {
+		if (control) mine.add(control);
+		if (early === undefined) return;
+		untrack(() => {
+			const next = options.some((one) => one.value === early) ? early! : null;
+			// Only what says that it is empty empties it: an option that is no longer there does not
+			const empties = early === '' && !!optional;
+			early = undefined;
+			if (next === (value ?? null) || (next === null && !empties)) return;
+			// Out of the effect, for the product to hear it as any other choice
+			queueMicrotask(() => control && choose(next));
+		});
+	});
+
+	// Svelte puts the option again by its text when the options change, and with an empty one it would take what says that nothing is chosen
+	$effect(() => {
+		if (!control) return;
+		const watch = new MutationObserver(show);
+		watch.observe(control, { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
+		return () => watch.disconnect();
 	});
 
 	/** What it came with: its form goes back to it when it is reset. */
@@ -274,11 +322,18 @@
 		})
 	);
 
-	function choose(next: string) {
+	function choose(next: string | null) {
+		const before = value ?? null;
 		picked = true;
-		value = next || null;
+		value = given = next;
 		frame?.typed();
 		onchange?.(value);
+		// Refused, it is as it was: what it says stays
+		if ((value ?? null) === before) given = value;
+		// The product can put back what there was: nothing changes for the piece, and the browser would keep what was chosen
+		flushSync();
+		picked = false;
+		show();
 	}
 </script>
 
@@ -301,15 +356,17 @@
 			aria-describedby={[describedby, failed && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 			bind:this={control}
 			disabled={rest.disabled || !options.length}
+			required={rest.required && chosen?.value !== ''}
 			value={chosen?.value ?? ''}
-			onchange={(event) => choose(event.currentTarget.value)}
+			onchange={(event) => choose(at(event.currentTarget.selectedIndex))}
 			onfocusin={(event) => {
 				if (!picked && !moves.length) wide = whole!.getBoundingClientRect().width;
 				rest.onfocusin?.(event);
 			}}
-			onblur={(event) => {
-				answer.left();
-				rest.onblur?.(event);
+			onfocusout={(event) => {
+				// Its options take the focus while its list is open: only going out of it is leaving it
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) answer.left();
+				rest.onfocusout?.(event);
 			}}
 			oninvalid={(event) => {
 				answer.refuse(event);
@@ -318,7 +375,7 @@
 		>
 			{#if own}<button type="button"><span>{says}</span></button>{/if}
 			<!-- With `optional` it is one more choice, which leaves it empty again -->
-			{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{options.length ? placeholder : emptyLabel}</option>{/if}
+			{#if blank}<option value="" disabled={!optional} hidden={!optional}>{options.length ? placeholder : emptyLabel}</option>{/if}
 			{#each groups as group, at (at)}
 				{#if group.name}<optgroup label={group.name}>{#if own}<legend>{group.name}</legend>{/if}{@render each(group.options)}</optgroup>{:else}{@render each(group.options)}{/if}
 			{/each}

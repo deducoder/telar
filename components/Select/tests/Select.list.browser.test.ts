@@ -47,6 +47,18 @@ describe('the list of Select on a computer', () => {
 		});
 	});
 
+	it('has only the names when the icon is its own, which stays on it whatever is chosen', async () => {
+		await open({ options: full.map(({ value, label }) => ({ value, label })), icon: ICON, value: 'cash' }, async (page) => {
+			const own = () => page.raw.locator('.t-select > .t-select-sign:not([data-was]) path').evaluateAll((all) => all.map((one) => one.getAttribute('d')));
+			await unfold(page);
+			expect((await drawn(page)).appearance).toBe('base-select');
+			expect((await rows(page)).map(({ text, icon }) => [text, icon])).toEqual([['Efectivo', false], ['Terminal', false], ['Tarjeta', false], ['Transferencia', false]]);
+			await page.raw.locator('#pick option', { hasText: 'Tarjeta' }).click();
+			await expect.poll(() => page.raw.textContent('#value')).toBe('"card"');
+			expect(await own()).toEqual([ICON]);
+		});
+	});
+
 	it('has the name of each group at the start, over its options', async () => {
 		await open({ options: full }, async (page) => {
 			await unfold(page);
@@ -70,6 +82,41 @@ describe('the list of Select on a computer', () => {
 			await unfold(page);
 			await page.raw.locator('#pick option', { hasText: 'Transferencia' }).click({ force: true });
 			expect(await page.raw.textContent('#value')).toBe('null');
+		});
+	});
+
+	it('does not say its error while its list is opened with the keyboard and gone through, only once it is left', async () => {
+		await open({ error: 'Elige cómo vas a pagar.' }, async (page) => {
+			await page.raw.focus('#pick');
+			await page.raw.keyboard.press('Space');
+			await expect.poll(() => page.raw.evaluate(() => document.querySelector('#pick')!.matches(':open'))).toBe(true);
+			await page.raw.keyboard.press('ArrowDown');
+			await page.settled();
+			expect(await page.raw.locator('.t-help--error').count()).toBe(0);
+		});
+	});
+
+	it('says its error when its list is closed with a press out of it and nothing is chosen', async () => {
+		await open({ error: 'Elige cómo vas a pagar.' }, async (page) => {
+			await unfold(page);
+			await page.raw.mouse.click(900, 600);
+			await expect.poll(() => rows(page)).toEqual([]);
+			await page.raw.mouse.click(900, 600);
+			await expect.poll(() => page.raw.locator('.t-help--error').count()).toBe(1);
+		});
+	});
+
+	it('does not say its error in the middle of a choice', async () => {
+		await open({ error: 'Elige cómo vas a pagar.' }, async (page) => {
+			await page.raw.evaluate(() => {
+				Object.assign(window, { seen: 0 });
+				new MutationObserver(() => document.querySelector('.t-help--error') && Object.assign(window, { seen: 1 })).observe(document.body, { subtree: true, childList: true });
+			});
+			await unfold(page);
+			await page.raw.locator('#pick option', { hasText: 'Tarjeta' }).click();
+			await expect.poll(() => page.raw.textContent('#value')).toBe('"card"');
+			await page.settled();
+			expect(await page.raw.evaluate(() => (window as unknown as { seen: number }).seen)).toBe(0);
 		});
 	});
 
