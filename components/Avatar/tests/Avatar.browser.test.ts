@@ -189,3 +189,24 @@ describe('the size and the shape of Avatar', () => {
 		}
 	});
 });
+
+describe('what a screen reader hears of Avatar', () => {
+	const heard = async (given: object) => {
+		const page = await open(given);
+		try {
+			if ('src' in given) await seen(page);
+			return (await page.raw.locator('.telar').ariaSnapshot()).trim();
+		} finally {
+			await page.close();
+		}
+	};
+
+	it('is the name, once, with its photo, with its initials and with the icon', async () => {
+		for (const given of [{ name: 'Ana Ruiz', src: '/photos/wide.svg' }, { name: 'Ana Ruiz' }]) expect(await heard(given)).toBe('- img "Ana Ruiz"');
+		expect(await heard({ name: '55 1234 5678' })).toBe('- img "55 1234 5678"');
+	});
+
+	it('is nothing when its name is written next to it, or when it has none', async () => {
+		for (const given of [{ decorative: true }, { decorative: true, src: '/photos/wide.svg' }, { decorative: true, name: '55 1234 5678' }, { name: ' ' }]) expect(await heard(given), JSON.stringify(given)).toBe('');
+	});
+});
