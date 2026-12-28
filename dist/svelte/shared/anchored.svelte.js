@@ -1,7 +1,7 @@
 import { flushSync, tick } from 'svelte';
 import { around, floor, opensUp, otherRoom, roomNow, view } from './floor';
 import { opens } from './over-layer';
-import { boxesOf, clips, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
+import { boxesOf, clips, covered, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
 export const GAP = 8;
@@ -351,7 +351,21 @@ export function anchored(piece) {
     $effect(() => {
         if (!piece.open)
             return;
+        // Where the finger that is down out of a `steady` one was put
+        let finger;
+        const lifts = () => {
+            const event = finger;
+            finger = undefined;
+            if (event)
+                press(event);
+        };
         const outside = (event) => {
+            if (!piece.steady || event.pointerType !== 'touch')
+                return press(event);
+            finger = event.isPrimary ? event : undefined;
+        };
+        const scrolls = () => (finger = undefined);
+        const press = (event) => {
             // The name of a field is one more place of its button, which closes the panel with the click that follows
             const names = piece.trigger?.labels ?? [];
             if ([...names].some((name) => name.contains(event.target)))
@@ -373,6 +387,8 @@ export function anchored(piece) {
             turn();
         };
         document.addEventListener('pointerdown', outside);
+        document.addEventListener('pointerup', lifts);
+        document.addEventListener('pointercancel', scrolls);
         window.addEventListener('resize', resized);
         // The keyboard of a phone takes room without changing the window
         const seen = piece.over === true ? window.visualViewport : undefined;
@@ -382,6 +398,8 @@ export function anchored(piece) {
             seen?.removeEventListener('resize', resized);
             seen?.removeEventListener('scroll', resized);
             document.removeEventListener('pointerdown', outside);
+            document.removeEventListener('pointerup', lifts);
+            document.removeEventListener('pointercancel', scrolls);
             window.removeEventListener('resize', resized);
         };
     });
@@ -391,6 +409,8 @@ export function anchored(piece) {
     $effect(() => {
         if (!piece.open || (!lifted && piece.over !== 'cut' && !piece.steady))
             return;
+        let gone = false;
+        let was;
         let frame = requestAnimationFrame(function look() {
             frame = requestAnimationFrame(look);
             if (!piece.trigger || !piece.panel)
@@ -408,10 +428,21 @@ export function anchored(piece) {
             const trigger = piece.trigger.getBoundingClientRect();
             const box = boxesOf(piece.wrap);
             // Without what opens it in sight, it would be next to nothing
-            if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) }))
-                return close(true, true);
-            if (piece.steady)
+            if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) })) {
+                // A sheet holds its body out of the window for one frame when one of its fields is tapped. A panel with fields waits for the next one
+                if (!piece.align || gone || !stays(piece.wrap) || (trigger.bottom > 0 && trigger.top < lowest()))
+                    return close(true, true);
+                gone = true;
+                return;
+            }
+            gone = false;
+            if (piece.steady) {
+                const moved = was && (Math.abs(was.top - trigger.top) > 0.1 || Math.abs(was.left - trigger.left) > 0.1);
+                was = trigger;
+                if (moved && covered(piece.trigger, piece.panel.parentElement))
+                    return close(true, true);
                 return follow();
+            }
             turn();
         });
         return () => cancelAnimationFrame(frame);

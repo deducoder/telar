@@ -58,6 +58,23 @@ export function boxesOf(piece) {
 export const wholeIn = (place, seen) => place.left >= seen.left - SAME && place.top >= seen.top - SAME && place.right <= seen.right + SAME && place.bottom <= seen.bottom + SAME;
 /** Whether nothing of a piece is in sight inside its boxes. */
 export const outOf = (place, seen) => place.right <= seen.left || place.left >= seen.right || place.bottom <= seen.top || place.top >= seen.bottom;
+/** Whether a bar of the page that stays, at an edge of the window or of a box, covers all that is left in sight of a piece. `panel` is over both and does not count. */
+export function covered(piece, panel) {
+    const { left, top, right, bottom } = piece.getBoundingClientRect();
+    const bar = (one) => !!one && !one.contains(piece) && (/fixed|sticky/.test(getComputedStyle(one).position) || bar(one.parentElement));
+    let hidden = false;
+    for (const y of [top + 2, (top + bottom) / 2, bottom - 2])
+        for (const x of [left + 2, (left + right) / 2, right - 2]) {
+            const first = document.elementsFromPoint(x, y).find((one) => !panel.contains(one));
+            // Nothing is found out of the window
+            if (!first)
+                continue;
+            if (!bar(first))
+                return false;
+            hidden = true;
+        }
+    return hidden;
+}
 /** Takes a panel to the top layer of the browser, over the boxes that hold it, without moving it in the document: the focus, the keys and the theme are those of its place. False in a browser that has none. */
 export function raise(panel) {
     if (!panel.showPopover)

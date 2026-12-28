@@ -23,6 +23,8 @@ export declare function boxesOf(piece: Element): Boxes;
 export declare const wholeIn: (place: Sides, seen: Sides) => boolean;
 /** Whether nothing of a piece is in sight inside its boxes. */
 export declare const outOf: (place: Sides, seen: Sides) => boolean;
+/** Whether a bar of the page that stays, at an edge of the window or of a box, covers all that is left in sight of a piece. `panel` is over both and does not count. */
+export declare function covered(piece: Element, panel: Element): boolean;
 /** Takes a panel to the top layer of the browser, over the boxes that hold it, without moving it in the document: the focus, the keys and the theme are those of its place. False in a browser that has none. */
 export declare function raise(panel: HTMLElement): boolean;
 /** Puts it back in the boxes that hold it. */

@@ -36,15 +36,22 @@ export function view() {
         return { start: 0, end: window.innerHeight };
     return { start: seen.offsetTop, end: seen.offsetTop + seen.height };
 }
-/** How much taller the window gets when a phone hides the bars of its browser: nothing on a computer. */
-function barsOf() {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:fixed;visibility:hidden;width:0;height:calc(100lvh - 100svh)';
-    document.body.append(probe);
-    const { height } = probe.getBoundingClientRect();
-    probe.remove();
-    return height;
+/** Whether the keyboard of a phone is open: it takes more of the window than any bar of the browser. */
+export function keyboardIsOpen() {
+    const seen = window.visualViewport;
+    return !!seen && seen.height * seen.scale < tall('100svh') - 60;
 }
+/** A height of the style, in px. */
+function tall(height) {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position:fixed;visibility:hidden;width:0;height:${height}`;
+    document.body.append(probe);
+    const px = probe.getBoundingClientRect().height;
+    probe.remove();
+    return px;
+}
+/** How much taller the window gets when a phone hides the bars of its browser: nothing on a computer. */
+const barsOf = () => tall('calc(100lvh - 100svh)');
 /** The room there is now. The bars are measured only when they are not given. Two fingers that make the page bigger leave the same room. */
 export function roomNow(bars = barsOf()) {
     const seen = window.visualViewport;

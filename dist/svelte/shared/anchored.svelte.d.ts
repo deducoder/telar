@@ -32,7 +32,8 @@ interface Piece {
     readonly side?: 'bottom' | 'top';
     /**
      * For a panel of `over` with `align` and `fit`: it chooses its side and its size when it opens, and again only when its room changes, never because
-     * something scrolls. Between those it goes with its trigger as it is, even out of the window, and closes when the trigger is out of sight.
+     * something scrolls. Between those it goes with its trigger as it is, even out of the window, and closes when the trigger is out of sight, or under a bar that stays.
+     * A finger out of it closes it as it lifts: one that scrolls is not a press.
      */
     readonly steady?: boolean;
     /** Asked before Escape or a press out of it closes the panel: `false` keeps it open, with the focus where it is. */

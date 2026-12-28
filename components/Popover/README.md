@@ -20,7 +20,7 @@ import Popover from "@deducoder/telar/components/Popover.svelte";
 
 El producto pone `label`, lo que se ve en el botón (`trigger`) y el contenido. Telar pone la caja, su flecha, su lugar, el foco y cuándo se cierra.
 
-Se abre al tocar su botón, nunca al pasar el puntero, y otro toque la cierra. No lleva velo: lo que está detrás se puede seguir usando.
+Se abre al tocar su botón, nunca al pasar el puntero, y otro toque la cierra. No lleva velo: lo que está detrás se puede seguir usando. Al usar algo de adentro sigue abierta; el producto la cierra con `open`.
 
 ### Name
 
@@ -44,9 +44,23 @@ Si no cabe entera de ningún lado, sale del que tiene más lugar y su contenido 
 
 ### Scrolling
 
-El lado y el alto se eligen al abrirla. Al desplazar la página no cambian: la caja se mueve con su botón, aunque una parte salga de la ventana, y se cierra cuando el botón deja de verse. Solo se eligen otra vez si cambia el lugar: la ventana, el giro del teléfono, un teclado, su contenido, `side` o `align`.
+Se cierra cuando una persona desplaza la página, o la caja en la que está su botón, con el dedo, la rueda o el teclado. No la cierran su propio contenido, un cambio de tamaño, un acercamiento con dos dedos ni lo que el navegador mueve solo. Con el teclado del teléfono abierto para un campo de la caja, sigue abierta.
+
+Con `keepOnScroll` sigue abierta: se mueve con su botón, aunque una parte salga de la ventana, y se cierra cuando el botón deja de verse, también bajo una barra fija. Igual si `beforeclose` responde `false`.
+
+El lado y el alto se eligen al abrirla y no cambian al desplazar. Solo se eligen otra vez si cambia el lugar: la ventana, el giro del teléfono, un teclado, su contenido, `side` o `align`.
 
 Dentro de algo que se desplaza o que la cortaría, como una hoja, se dibuja encima de esa caja y también sigue a su botón.
+
+### Focus and closing
+
+Al abrir, el foco va al primer control del contenido, o a la caja si no hay ninguno, sin mover la página.
+
+Escape y un toque afuera la cierran, y el foco regresa a su botón. Un dedo cuenta como toque al levantarse: si desplaza, no lo es. Si se tocó un campo, el foco se queda en ese campo. Salir de la caja con Tab cuenta como un toque afuera, y el foco sigue hacia donde iba.
+
+Dentro de una hoja o de un diálogo, Escape cierra solo la caja; el siguiente los cierra. Un menú, un calendario, una lista o un diálogo que se abre desde la caja no la cierra, y se cierra antes que ella.
+
+Solo hay una abierta a la vez: al abrir otra, la primera se cierra sin preguntar a `beforeclose`.
 
 ### Motion
 
@@ -61,6 +75,7 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 | `triggerClass` | `string` | `''` | las clases del botón que la abre, como `t-btn t-btn--secondary` |
 | `side` | `'bottom' \| 'top'` | `'bottom'` | de qué lado del botón sale; si no cabe, sale del otro |
 | `align` | `'end' \| 'start' \| 'center'` | `'end'` | con qué parte del botón se alinea: su final, su inicio o su centro |
+| `keepOnScroll` | `boolean` | `false` | sigue abierta, junto a su botón, al desplazar la página |
 
 ## Snippets
 
@@ -71,11 +86,20 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 | `header` | la cabecera, siempre a la vista |
 | `footer` | el pie, siempre a la vista |
 
+## Events
+
+| Event | Signature | Description |
+|---|---|---|
+| `beforeclose` | `(by: 'escape' \| 'outside' \| 'scroll') => boolean \| void` | antes de cerrarla con Escape, con un toque afuera o al desplazar, una vez por gesto; con `false` sigue abierta |
+
 ## Internal pieces
 
-- `Layer`: dice si se usa el teclado
+- `Layer`: dice si se usa el teclado y si hay una hoja o un diálogo encima de la caja
 - `shared/anchored`: coloca la caja junto a su botón, dice dónde va la flecha y la cierra con un toque afuera o con Escape
+- `person-scroll`: distingue lo que desplaza una persona de lo que mueve el navegador
+- `shared/floor`: dice si el teclado del teléfono está abierto
 - `shared/focusable`: encuentra el primer control del contenido
+- `shared/over-layer`: cierra primero lo que se abrió dentro de la caja
 - `shared/reach`: deja que el teclado llegue al contenido que se desplaza
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
@@ -87,4 +111,5 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 | `tests/Popover.svelte.test.ts` | el nombre de su botón y lo que dice a un lector de pantalla (jsdom) |
 | `tests/Popover.server.test.ts` | lo que dibuja el servidor, abierta desde el principio o no, y que el navegador lo tome sin avisos |
 | `tests/Popover.browser.test.ts` | que aparezca como un menú, sus lados, su flecha, su tamaño y lo que queda a la vista al desplazarse |
-| `tests/Popover.scroll.browser.test.ts` | que conserve su lado, su alto y su distancia al desplazar la página o lo que la contiene, y los elija de nuevo si cambia su lugar |
+| `tests/Popover.scroll.browser.test.ts` | que se cierre cuando una persona desplaza y no por otra cosa; abierta, que conserve su lado, su alto y su distancia al desplazar la página o lo que la contiene, y los elija de nuevo si cambia su lugar |
+| `tests/Popover.close.browser.test.ts` | el foco, qué la cierra y qué no, dentro de una hoja o un diálogo, y lo que se abre dentro de ella |

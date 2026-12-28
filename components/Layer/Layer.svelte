@@ -2,7 +2,7 @@
 	let locks = 0;
 	// The open layers, the one on top last: it is the one that answers to the keyboard and takes the focus
 	// `wants` is what gives it the focus it did not take when it opened, under a layer that opened with it
-	const stack: { id: symbol; within: symbol[]; wants?: () => void }[] = [];
+	const stack: { id: symbol; within: symbol[]; panel: () => HTMLElement | undefined; wants?: () => void }[] = [];
 	// Where the person was when they tapped the veil of a layer that stays open. The tap takes the focus away before the layer is
 	// told, so a layer that opens from there would not know what to give it back to
 	let left: HTMLElement | null = null;
@@ -154,6 +154,12 @@
 
 	/** Whether a layer is open: what a shortcut of the page checks before opening another one under or over it. */
 	export const layerIsOpen = (): boolean => stack.length > 0;
+
+	/** Whether the layer on top is over a piece: neither the one that holds it nor one that opened inside it. */
+	export function isUnder(piece: Element): boolean {
+		const top = stack[stack.length - 1]?.panel();
+		return !!top && !top.contains(piece) && !piece.contains(top);
+	}
 
 	const NESTING = Symbol('layer');
 
@@ -397,7 +403,7 @@
 		lock();
 		// A layer written in this one that opened with it is already there: it stays above
 		const inside = stack.findIndex((one) => one.within.includes(id));
-		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [] };
+		const entry: (typeof stack)[number] = { id, within: parent?.chain ?? [], panel: () => panel };
 		stack.splice(inside < 0 ? stack.length : inside, 0, entry);
 		const enter = () => {
 			const first = panel?.querySelector<HTMLElement>('[data-initial]') ?? firstControl() ?? panel;

@@ -1,10 +1,18 @@
+<script module lang="ts">
+	// Only one is open at a time: the one that opens closes the other
+	let shown: { wrap: HTMLElement; close: () => void } | undefined;
+</script>
+
 <script lang="ts">
 	import '../shared/hold.js';
-	import { untrack, type Snippet } from 'svelte';
-	import { byKeyboard } from '../Layer/Layer.svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
+	import { byKeyboard, isUnder, layerIsOpen } from '../Layer/Layer.svelte';
 	import { GAP, anchored } from '../shared/anchored.svelte';
 	import { focusable } from '../shared/focusable';
+	import { escapeCloses } from '../shared/over-layer';
+	import { keyboardIsOpen } from '../shared/floor';
 	import { reach } from '../shared/reach.svelte';
+	import { onPersonScroll } from './person-scroll';
 
 	interface Props {
 		/** What a screen reader calls the box, and its button when it only has an icon. It is not drawn. */
@@ -16,6 +24,10 @@
 		side?: 'bottom' | 'top';
 		/** Where it lines up with its button. */
 		align?: 'start' | 'center' | 'end';
+		/** It stays open, next to its button, while the page scrolls. Without it, a scroll closes it. */
+		keepOnScroll?: boolean;
+		/** Before Escape, a press out of it or a scroll closes it, with which of them it was; `false` keeps it open. It does not hear what the product closes. */
+		beforeclose?: (by: 'escape' | 'outside' | 'scroll') => boolean | void;
 		/** What is seen in the button: a text or an icon. */
 		trigger: Snippet;
 		/** Over the content, always in sight. */
@@ -26,7 +38,7 @@
 		footer?: Snippet;
 	}
 
-	let { label, open = $bindable(false), triggerClass = '', side = 'bottom', align = 'end', trigger, header, children, footer }: Props = $props();
+	let { label, open = $bindable(false), triggerClass = '', side = 'bottom', align = 'end', keepOnScroll = false, beforeclose, trigger, header, children, footer }: Props = $props();
 
 	const uid = $props.id();
 	let wrap = $state<HTMLElement>();
@@ -77,6 +89,11 @@
 		get panel() {
 			return panel;
 		},
+		// A layer that opened over it, as a question of the product, has the touches and the keys: they are not out of the box
+		beforeclose(by) {
+			if (isUnder(wrap!) || beforeclose?.(by) === false) return false;
+			if (by === 'outside') keepFocus();
+		},
 		get open() {
 			return open;
 		},
@@ -85,6 +102,46 @@
 		}
 	});
 
+	// A person who scrolls goes on to something else. With the keyboard of a phone open for a field of the box, they look for that field
+	$effect(() => {
+		if (!open || !wrap || keepOnScroll) return;
+		return untrack(() =>
+			onPersonScroll(wrap!, () => {
+				if ((wrap!.contains(document.activeElement) && keyboardIsOpen()) || isUnder(wrap!) || beforeclose?.('scroll') === false) return;
+				place.close(false);
+			})
+		);
+	});
+
+	/** The browser takes the focus from the button when what is pressed takes none; then it goes back to it. With a finger that comes only as it lifts. */
+	function keepFocus() {
+		const back = () => setTimeout(() => (!document.activeElement || document.activeElement === document.body) && button?.focus({ preventScroll: true }));
+		const stop = () => document.removeEventListener('mousedown', back);
+		document.addEventListener('mousedown', back, { once: true });
+		document.addEventListener('pointercancel', stop, { once: true });
+	}
+
+	/** Escape closes what is on top: something open inside it goes first, and a layer that opened in it answers on its own. */
+	function onkeydown(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !open || event.isComposing || isUnder(wrap!)) return;
+		const layer = (event.target as Element).closest('[aria-modal="true"]');
+		if (layer && wrap!.contains(layer)) return;
+		event.stopPropagation();
+		escapeCloses(wrap!, event);
+	}
+	/** The same key with the focus out of the box and of its button. Inside a layer, the layer sees to it. */
+	function elsewhere(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !open || event.defaultPrevented || event.isComposing || layerIsOpen()) return;
+		escapeCloses(wrap!, event);
+	}
+
+	/** The keyboard that leaves the box is as a touch out of it, and the focus goes on where it was going. */
+	function onfocusout(event: FocusEvent) {
+		const to = event.relatedTarget as Node | null;
+		if (!open || !to || wrap!.contains(to) || isUnder(wrap!) || (to as Element).closest?.('[aria-modal="true"]')?.contains(wrap!) === false) return;
+		if (beforeclose?.('outside') !== false) place.close(false);
+	}
+
 	$effect(() => {
 		if (!place.shown || !panel) return;
 		untrack(() => {
@@ -92,6 +149,26 @@
 			if (!byKeyboard()) first.setAttribute('data-quiet', '');
 			first.focus({ preventScroll: true });
 		});
+	});
+
+	// Closed by the product from inside the box, as with its X: what had the focus can no longer have it
+	let was = false;
+	$effect.pre(() => {
+		if (open) was = true;
+		else if (was) {
+			was = false;
+			if (panel?.contains(document.activeElement)) void tick().then(() => button?.focus({ preventScroll: true }));
+		}
+	});
+
+	$effect(() => {
+		if (!open || !wrap) return;
+		const mine = { wrap, close: () => place.close(false) };
+		if (shown && !shown.wrap.contains(wrap)) shown.close();
+		shown = mine;
+		return () => {
+			if (shown === mine) shown = undefined;
+		};
 	});
 
 	// What is in it can grow or shrink while it is open, and the product can ask for another place
@@ -110,6 +187,20 @@
 		return () => sizes.disconnect();
 	});
 
+	// Over the box that holds it, it would also be over a layer that opened later: it is not seen until that one goes
+	$effect(() => {
+		if (!open || !place.lifted) return;
+		const box = panel!.parentElement!;
+		let frame = requestAnimationFrame(function look() {
+			frame = requestAnimationFrame(look);
+			box.toggleAttribute('data-under', isUnder(box));
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+			box.removeAttribute('data-under');
+		};
+	});
+
 	/** A button with only an icon takes the name of the box; one with a text is named by it. */
 	let bare = $state(false);
 	function named(one: HTMLElement) {
@@ -121,7 +212,10 @@
 	}
 </script>
 
-<div bind:this={wrap} style="position:relative;display:inline-block">
+<svelte:document onkeydown={elsewhere} />
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div bind:this={wrap} style="position:relative;display:inline-block" {onkeydown} {onfocusout}>
 	<button
 		bind:this={button}
 		type="button"
@@ -130,7 +224,11 @@
 		aria-expanded={place.shown}
 		aria-controls="{uid}-box"
 		aria-label={bare ? label : undefined}
-		onclick={place.toggle}
+		onclick={() => {
+			place.toggle();
+			// Safari gives no focus to a button that is pressed
+			if (!open) button!.focus({ preventScroll: true });
+		}}
 		{@attach named}
 	>
 		{@render trigger()}

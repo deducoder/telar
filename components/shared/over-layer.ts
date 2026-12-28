@@ -41,7 +41,9 @@ export function escapeCloses(layer: Element, event: Event): boolean {
 		event.preventDefault();
 		return true;
 	}
-	const top = [...opened].reverse().find((one) => layer.contains(one.piece) && isOpen(one));
+	const inside = [...opened].reverse().filter((one) => layer.contains(one.piece) && isOpen(one));
+	// A `select` is known since it is in the page, so the box that holds it may have opened later: its open list is over it
+	const top = inside.find((one) => one.own) ?? inside[0];
 	if (!top?.own) event.preventDefault();
 	top?.close();
 	return !!top;

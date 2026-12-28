@@ -10,6 +10,10 @@ interface Props {
     side?: 'bottom' | 'top';
     /** Where it lines up with its button. */
     align?: 'start' | 'center' | 'end';
+    /** It stays open, next to its button, while the page scrolls. Without it, a scroll closes it. */
+    keepOnScroll?: boolean;
+    /** Before Escape, a press out of it or a scroll closes it, with which of them it was; `false` keeps it open. It does not hear what the product closes. */
+    beforeclose?: (by: 'escape' | 'outside' | 'scroll') => boolean | void;
     /** What is seen in the button: a text or an icon. */
     trigger: Snippet;
     /** Over the content, always in sight. */

@@ -22,6 +22,8 @@ export interface Room {
     height: number;
     bars: number;
 }
+/** Whether the keyboard of a phone is open: it takes more of the window than any bar of the browser. */
+export declare function keyboardIsOpen(): boolean;
 /** The room there is now. The bars are measured only when they are not given. Two fingers that make the page bigger leave the same room. */
 export declare function roomNow(bars?: number): Room;
 /** Whether it is another room: a window with another size, a phone that turned or a keyboard. Where it is scrolled says nothing, and the bars that a scroll hides or brings back are the same room. */

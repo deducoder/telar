@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -136,6 +136,20 @@ describe('a popover while the page scrolls', () => {
 			await page.close();
 		}
 	});
+
+	it('leaves no place of its own in the page once it is closed', async () => {
+		const page = await start({ box: 'clip', y: '600' });
+		try {
+			await page.scrollTo(300);
+			await open(page);
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => page.raw.evaluate((wrap) => document.querySelector(wrap)!.hasAttribute('popover'), WRAP)).toBe(false);
+			await open(page);
+			still((await moves(page, null, 24, 4, 'at once')).seen, 'under');
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('a popover in what scrolls on its own', () => {
@@ -152,6 +166,8 @@ describe('a popover in what scrolls on its own', () => {
 			const { seen } = await moves(page, holder, step, 60, 'drawn');
 			still(seen, goes);
 			expect(seen.length).toBeGreaterThan(2);
+			// What holds it did move
+			expect(Math.abs(seen[0].at - seen[2].at)).toBeCloseTo(24, 0);
 		} finally {
 			await page.close();
 		}
@@ -204,7 +220,7 @@ describe('a popover when its room changes', () => {
 		}
 	});
 
-	it.each(['page', 'clip'])('stays open with its field in sight and in focus when a keyboard takes part of the window, on a %s', async (box) => {
+	it.each(['page', 'clip', 'sheet'])('stays open with its field in sight and in focus when a keyboard takes part of the window, on a %s', async (box) => {
 		const page = await start({ box, inside: 'field', zones: '1', y: '440' }, { touch: true });
 		try {
 			await fake(page);
@@ -235,6 +251,285 @@ describe('a popover when its room changes', () => {
 				await see(page, { scale, height: 700 / scale, offsetTop: 700 - 700 / scale });
 				expect(await style()).toBe(before);
 			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+const frames = (page: FixturePage) => page.raw.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+describe('a popover when a person scrolls', () => {
+	const said = (page: FixturePage, id: string) => page.raw.textContent(`#${id}`);
+	const isOpen = async (page: FixturePage) => (await said(page, 'open')) === 'true';
+	/** The wheel over a point of the window. */
+	const wheel = async (page: FixturePage, by: number, at = { x: 30, y: 640 }) => {
+		await page.raw.mouse.move(at.x, at.y);
+		await page.raw.mouse.wheel(0, by);
+	};
+	/** What holds the button, and how far it is scrolled. */
+	const scrolled = (page: FixturePage, holder: string | null) => page.raw.evaluate((holder) => (holder ? document.querySelector(holder)!.scrollTop : scrollY), holder);
+	const holders = [
+		{ box: 'page', holder: null, at: { x: 30, y: 640 } },
+		{ box: 'clip', holder: null, at: { x: 30, y: 640 } },
+		{ box: 'plain', holder: '#holds', at: { x: 330, y: 200 } },
+		{ box: 'sheet', holder: '.t-sheet>.body', at: { x: 30, y: 640 } }
+	];
+
+	it.each(holders)('closes as it starts, with the focus back in its button and nothing moved for it, in a $box', async ({ box, holder, at }) => {
+		const page = await start({ box, y: box === 'plain' ? '20' : '300' });
+		try {
+			await open(page);
+			await wheel(page, 40, at);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			expect(await said(page, 'asked')).toBe('scroll');
+			await expect.poll(() => page.raw.evaluate((button) => document.activeElement!.matches(button), BUTTON)).toBe(true);
+			await page.settled();
+			expect(await scrolled(page, holder)).toBeCloseTo(40, 0);
+			expect(await page.raw.evaluate((wrap) => document.querySelector(wrap)!.classList.contains('is-closed'), WRAP)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves the focus where the person took it', async () => {
+		const page = await start({ y: '300', keep: 'outside' });
+		try {
+			await open(page);
+			await page.raw.click('#before');
+			expect(await isOpen(page)).toBe(true);
+			await page.raw.evaluate(() => document.getElementById('before')!.focus());
+			await wheel(page, 40);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await frames(page);
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('before');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays with less than 4 px, or with a scroll that no person made', async () => {
+		const page = await start({ y: '300' });
+		try {
+			await open(page);
+			await wheel(page, 2);
+			await expect.poll(() => scrolled(page, null)).toBe(2);
+			await page.raw.waitForTimeout(400); // fixed wait: the gesture of the wheel is over
+			await page.raw.evaluate(() => scrollBy({ top: 60, behavior: 'instant' }));
+			await frames(page);
+			expect([await isOpen(page), await said(page, 'asked')]).toEqual([true, '']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays while two fingers or the wheel with Control make the page bigger, though it moves', async () => {
+		const page = await start({ y: '300' });
+		try {
+			await open(page);
+			await page.raw.evaluate(async () => {
+				const on = document.getElementById('empty')!;
+				const pinch = (type: string, count: number) => on.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: Array(count).fill({}) }));
+				const move = () => new Promise<void>((done) => (scrollBy({ top: 30, behavior: 'instant' }), requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+				pinch('touchstart', 1);
+				pinch('touchstart', 2);
+				pinch('touchmove', 2);
+				await move();
+				pinch('touchend', 1);
+				pinch('touchmove', 1);
+				pinch('touchend', 0);
+				on.dispatchEvent(new WheelEvent('wheel', { bubbles: true, ctrlKey: true, deltaY: 30 }));
+				await move();
+			});
+			expect([await isOpen(page), await said(page, 'asked')]).toEqual([true, '']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays when a press on its field, still held, makes the browser bring it into sight', async () => {
+		const page = await start({ y: '300', inside: 'field' });
+		try {
+			await open(page);
+			await page.raw.evaluate(() => {
+				const field = document.getElementById('name')!;
+				field.blur();
+				field.addEventListener('focus', () => scrollBy({ top: 80, behavior: 'instant' }));
+			});
+			await page.raw.hover('#name');
+			await page.raw.mouse.down();
+			await expect.poll(() => scrolled(page, null)).toBe(80);
+			await frames(page);
+			await page.raw.mouse.up();
+			expect([await isOpen(page), await said(page, 'asked')]).toEqual([true, '']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes with the keys that scroll the page', async () => {
+		const page = await start({ y: '300', inside: 'text' });
+		try {
+			await open(page);
+			await page.raw.keyboard.press('PageDown');
+			await expect.poll(() => isOpen(page)).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays while its own content scrolls, and at the end of it', async () => {
+		const page = await start({ inside: 'tall', y: '40' });
+		try {
+			await open(page);
+			const box = await page.rect('.t-popover-body');
+			for (let turn = 0; turn < 8; turn++) await wheel(page, 600, { x: box.left + 60, y: box.top + 80 });
+			await expect.poll(() => page.raw.evaluate(() => { const body = document.querySelector('.t-popover-body')!; return body.scrollHeight - body.clientHeight - body.scrollTop; })).toBeLessThan(1);
+			await wheel(page, 600, { x: box.left + 60, y: box.top + 80 });
+			await frames(page);
+			expect([await isOpen(page), await scrolled(page, null)]).toEqual([true, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ keep: '1', follow: '', asked: 'scroll' },
+		{ keep: '', follow: '1', asked: '' }
+	])('goes on open next to its button when the product keeps it (asked: "$asked")', async ({ keep, follow, asked }) => {
+		const page = await start({ y: '300', keep, follow });
+		try {
+			await open(page);
+			for (let turn = 0; turn < 6; turn++) {
+				await wheel(page, 20);
+				await frames(page);
+			}
+			await expect.poll(() => scrolled(page, null)).toBe(120);
+			expect([await isOpen(page), await said(page, 'asked')]).toEqual([true, asked]);
+			const [button, box] = [await page.rect(BUTTON), await page.rect('.t-popover')];
+			expect(box.top - button.bottom).toBeCloseTo(8, 1);
+			await page.raw.waitForTimeout(400); // fixed wait: the next turn of the wheel is another gesture
+			await wheel(page, 20);
+			await expect.poll(() => said(page, 'asked')).toBe(asked && `${asked} ${asked}`);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ box: 'page', bar: 'top', step: 12, y: '300', holder: null },
+		{ box: 'clip', bar: 'top', step: 12, y: '300', holder: null },
+		{ box: 'clip', bar: 'bottom', step: -12, y: '700', holder: null },
+		{ box: 'sheet', bar: 'top', step: 12, y: '300', holder: '.t-sheet>.body' },
+		{ box: 'dialog', bar: 'top', step: 12, y: '300', holder: '.t-dialog-body' }
+	])('is kept open only until a bar at the $bar covers its button, on a $box', async ({ box, bar, step, y, holder }) => {
+		const page = await start({ box, bar, y, follow: '1' });
+		try {
+			await page.raw.evaluate(([holder, y]) => (holder ? document.querySelector(holder)! : document.scrollingElement!).scrollTop = y as number, [holder, bar === 'bottom' ? 400 : 0] as const);
+			await open(page);
+			const { seen } = await moves(page, holder, step, 80, 'drawn');
+			expect(await isOpen(page)).toBe(false);
+			const edge = await page.rect('#bar');
+			const [button, height] = [seen.at(-1)!.at, (await page.rect(BUTTON)).height];
+			// Something of its button was in sight until the end, and the next step left nothing
+			if (bar === 'top') {
+				expect(button + height).toBeGreaterThan(edge.bottom);
+				expect(button + height - 2 * step).toBeLessThanOrEqual(edge.bottom + 2);
+			} else {
+				expect(button).toBeLessThan(edge.top);
+				expect(button - 2 * step).toBeGreaterThanOrEqual(edge.top - 2);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a popover and a finger', () => {
+	const said = (page: FixturePage, id: string) => page.raw.textContent(`#${id}`);
+	const drag = async (page: FixturePage, x: number, y: number, by: number) => {
+		const finger = await page.finger();
+		await finger.down({ x, y });
+		for (let step = 1; step <= 10; step++) await finger.move({ x, y: y + (by * step) / 10 });
+		// It stops before it lifts, so the page does not go on
+		for (let step = 0; step < 20; step++) {
+			await finger.move({ x, y: y + by + (step % 2) });
+			await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+		}
+		return finger;
+	};
+
+	// WebKit of Playwright scrolls with no finger
+	it.runIf(currentEngine() === 'chromium').each([
+		{ props: {}, asked: 'scroll', stays: false },
+		{ props: { keep: '1' }, asked: 'scroll', stays: true },
+		{ props: { follow: '1' }, asked: '', stays: true }
+	])('is asked for the scroll, and not for a press out of it, once ($asked, stays: $stays)', async ({ props, asked, stays }) => {
+		const page = await start({ y: '300', ...props }, { touch: true });
+		try {
+			await open(page);
+			const finger = await drag(page, 40, 640, -60);
+			await expect.poll(() => page.raw.evaluate(() => scrollY)).toBeGreaterThan(20);
+			await finger.up();
+			await frames(page);
+			await expect.poll(() => said(page, 'open')).toBe(String(stays));
+			expect(await said(page, 'asked')).toBe(asked);
+			if (!stays) return;
+			// Another finger, that only presses
+			const press = await page.finger();
+			await press.down({ x: 40, y: 640 });
+			await press.up();
+			await expect.poll(() => said(page, 'asked')).toBe(`${asked} outside`.trim());
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('closes as it lifts when it only presses', async () => {
+		const page = await start({ y: '300' }, { touch: true });
+		try {
+			await open(page);
+			const finger = await page.finger();
+			await finger.down({ x: 40, y: 640 });
+			expect(await said(page, 'open')).toBe('true');
+			await finger.up();
+			await expect.poll(() => said(page, 'open')).toBe('false');
+			expect(await said(page, 'asked')).toBe('outside');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.runIf(currentEngine() === 'chromium')('stays while the keyboard is open for a field of the box, and closes once it is not', async () => {
+		const page = await start({ y: '300', inside: 'field' }, { touch: true });
+		try {
+			await fake(page);
+			await open(page);
+			await page.raw.tap('#name');
+			await see(page, { height: 380 });
+			await (await drag(page, 40, 640, -60)).up();
+			await expect.poll(() => page.raw.evaluate(() => scrollY)).toBeGreaterThan(20);
+			expect([await said(page, 'open'), await page.raw.evaluate(() => document.activeElement!.id)]).toEqual(['true', 'name']);
+			await see(page, { height: 700 });
+			await (await drag(page, 40, 640, -60)).up();
+			await expect.poll(() => said(page, 'open')).toBe('false');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.runIf(currentEngine() === 'chromium')('stays when the browser brings its field into sight', async () => {
+		const page = await start({ y: '300', inside: 'field' }, { touch: true });
+		try {
+			await open(page);
+			await page.raw.evaluate(() => {
+				const field = document.getElementById('name')!;
+				field.blur();
+				field.addEventListener('focus', () => scrollBy({ top: 80, behavior: 'instant' }));
+			});
+			await page.raw.tap('#name');
+			await expect.poll(() => page.raw.evaluate(() => scrollY)).toBe(80);
+			expect([await said(page, 'open'), await said(page, 'asked')]).toEqual(['true', '']);
 		} finally {
 			await page.close();
 		}

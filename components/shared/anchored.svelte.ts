@@ -1,7 +1,7 @@
 import { flushSync, tick } from 'svelte';
 import { around, floor, opensUp, otherRoom, roomNow, view, type Room } from './floor';
 import { opens } from './over-layer';
-import { boxesOf, clips, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
+import { boxesOf, clips, covered, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
 
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
 export const EDGE = 16;
@@ -76,7 +76,8 @@ interface Piece {
 	readonly side?: 'bottom' | 'top';
 	/**
 	 * For a panel of `over` with `align` and `fit`: it chooses its side and its size when it opens, and again only when its room changes, never because
-	 * something scrolls. Between those it goes with its trigger as it is, even out of the window, and closes when the trigger is out of sight.
+	 * something scrolls. Between those it goes with its trigger as it is, even out of the window, and closes when the trigger is out of sight, or under a bar that stays.
+	 * A finger out of it closes it as it lifts: one that scrolls is not a press.
 	 */
 	readonly steady?: boolean;
 	/** Asked before Escape or a press out of it closes the panel: `false` keeps it open, with the focus where it is. */
@@ -396,7 +397,19 @@ export function anchored(piece: Piece) {
 
 	$effect(() => {
 		if (!piece.open) return;
-		const outside = (event: Event) => {
+		// Where the finger that is down out of a `steady` one was put
+		let finger: Event | undefined;
+		const lifts = () => {
+			const event = finger;
+			finger = undefined;
+			if (event) press(event);
+		};
+		const outside = (event: PointerEvent) => {
+			if (!piece.steady || event.pointerType !== 'touch') return press(event);
+			finger = event.isPrimary ? event : undefined;
+		};
+		const scrolls = () => (finger = undefined);
+		const press = (event: Event) => {
 			// The name of a field is one more place of its button, which closes the panel with the click that follows
 			const names = (piece.trigger as HTMLButtonElement | undefined)?.labels ?? [];
 			if ([...names].some((name) => name.contains(event.target as Node))) return;
@@ -413,6 +426,8 @@ export function anchored(piece: Piece) {
 			turn();
 		};
 		document.addEventListener('pointerdown', outside);
+		document.addEventListener('pointerup', lifts);
+		document.addEventListener('pointercancel', scrolls);
 		window.addEventListener('resize', resized);
 		// The keyboard of a phone takes room without changing the window
 		const seen = piece.over === true ? window.visualViewport : undefined;
@@ -422,6 +437,8 @@ export function anchored(piece: Piece) {
 			seen?.removeEventListener('resize', resized);
 			seen?.removeEventListener('scroll', resized);
 			document.removeEventListener('pointerdown', outside);
+			document.removeEventListener('pointerup', lifts);
+			document.removeEventListener('pointercancel', scrolls);
 			window.removeEventListener('resize', resized);
 		};
 	});
@@ -431,6 +448,8 @@ export function anchored(piece: Piece) {
 	// that changes, or a box that does, can come to cut it. A `steady` one is looked at wherever it is: it goes with its trigger, and with its room
 	$effect(() => {
 		if (!piece.open || (!lifted && piece.over !== 'cut' && !piece.steady)) return;
+		let gone = false;
+		let was: DOMRect | undefined;
 		let frame = requestAnimationFrame(function look() {
 			frame = requestAnimationFrame(look);
 			if (!piece.trigger || !piece.panel) return;
@@ -445,8 +464,19 @@ export function anchored(piece: Piece) {
 			const trigger = piece.trigger.getBoundingClientRect();
 			const box = boxesOf(piece.wrap!);
 			// Without what opens it in sight, it would be next to nothing
-			if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) })) return close(true, true);
-			if (piece.steady) return follow();
+			if (outOf(trigger, { ...box, top: Math.max(box.top, 0), bottom: Math.min(box.bottom, lowest()) })) {
+				// A sheet holds its body out of the window for one frame when one of its fields is tapped. A panel with fields waits for the next one
+				if (!piece.align || gone || !stays(piece.wrap!) || (trigger.bottom > 0 && trigger.top < lowest())) return close(true, true);
+				gone = true;
+				return;
+			}
+			gone = false;
+			if (piece.steady) {
+				const moved = was && (Math.abs(was.top - trigger.top) > 0.1 || Math.abs(was.left - trigger.left) > 0.1);
+				was = trigger;
+				if (moved && covered(piece.trigger, piece.panel.parentElement!)) return close(true, true);
+				return follow();
+			}
 			turn();
 		});
 		return () => cancelAnimationFrame(frame);

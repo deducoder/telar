@@ -1721,6 +1721,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-popover-wrap{width:max-content;max-width:calc(100vw - 32px)}
 /* Closed, it goes to the side too: with its own width it would make the page wider next to the right edge */
 .t-menu-wrap.t-popover-wrap.is-closed{transform:translate(-100vw,calc(-100% - 8px));transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),visibility 0s linear var(--motion-fast),transform 0s linear var(--motion-fast)}
+/* Lifted over its box it would be over a layer that opened later too */
+.t-popover-wrap[data-under]{opacity:0;pointer-events:none}
 .t-popover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-width:min(220px,calc(100vw - 32px));max-width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised) padding-box;color:var(--text);font:400 15px/22px var(--font-text);text-align:start;white-space:normal;overflow-wrap:break-word;outline:none}
 .t-popover:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-popover-head,.t-popover-foot{flex:none}
