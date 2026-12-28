@@ -12,3 +12,18 @@ export function inOwnList(target) {
     const select = target instanceof Element ? target.closest('select') : null;
     return !!select && listIsOpen(select);
 }
+const cleared = new WeakSet();
+/**
+ * Takes away the background without color that the browser puts behind the open list of a `select`, as big as the window: Safari on an iPhone cuts
+ * the page under its toolbar where it ends. It goes here and not in `telar.css` because Lightning CSS, which minifies the CSS of a product with
+ * Vite, stops at this selector.
+ */
+export function keepPageInSight(select) {
+    const root = select.getRootNode();
+    if (cleared.has(root) || !root.adoptedStyleSheets)
+        return;
+    cleared.add(root);
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('.t-select>select::picker(select)::backdrop{display:none}');
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+}

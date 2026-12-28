@@ -11,6 +11,7 @@
 	import { onForm } from '../shared/form';
 	import { milliseconds, token } from '../shared/motion';
 	import { opensOwn } from '../shared/over-layer';
+	import { keepPageInSight, listIsOpen } from '../shared/own-list';
 	import FieldFrame, { type Answer } from '../FieldFrame/FieldFrame.svelte';
 
 	interface Option {
@@ -121,6 +122,7 @@
 		const rows = [...control!.options].filter((one) => one.offsetHeight);
 		if (!rows.length) return;
 		const box = control!.getBoundingClientRect();
+		opened = box.top;
 		const room = Math.max(box.top, document.documentElement.clientHeight - box.bottom) - 16;
 		const most = Math.min(MOST, room);
 		const at = rows.map((one) => {
@@ -166,9 +168,31 @@
 		}
 		return () => watch.disconnect();
 	});
+	/** Where its field was when its list opened. */
+	let opened = 0;
+	/** The browser closes a list only for a person, or when another thing of its kind opens: one that is never seen does it, and the value stays. */
+	function fold() {
+		const other = Object.assign(document.createElement('div'), { popover: 'auto' });
+		whole!.append(other);
+		other.showPopover();
+		other.remove();
+		control!.focus({ preventScroll: true });
+	}
+	// The browser places the list, and on an iPhone it comes late after a field that a scroll takes away. What scrolls with its field still, as the list or another box, does not close it
+	$effect(() => {
+		if (!own) return;
+		const scrolled = () => {
+			if (control && listIsOpen(control) && Math.abs(control.getBoundingClientRect().top - opened) > 4) fold();
+		};
+		document.addEventListener('scroll', scrolled, { capture: true, passive: true });
+		return () => document.removeEventListener('scroll', scrolled, { capture: true });
+	});
 	// While it is open it goes before the layer it is in, and the browser closes it
 	$effect(() => {
 		if (own && control) return opensOwn(control);
+	});
+	$effect(() => {
+		if (own && control) keepPageInSight(control);
 	});
 
 	/**
