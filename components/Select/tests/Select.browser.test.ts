@@ -58,4 +58,12 @@ describe('Select in a form', () => {
 			expect(await said(page, 'heard')).toBe('["transfer"]');
 		});
 	});
+
+	it('sends the option chosen though it was turned off afterwards', async () => {
+		await open({ value: 'card' }, async (page) => {
+			await page.raw.evaluate(() => (window as unknown as { change: (next: object) => void }).change({ options: [{ value: 'cash', label: 'Efectivo' }, { value: 'card', label: 'Tarjeta', disabled: true }] }));
+			await page.raw.click('#send');
+			await expect.poll(() => said(page, 'sent')).toBe('[["method","card"]]');
+		});
+	});
 });

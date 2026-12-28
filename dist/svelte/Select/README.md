@@ -26,6 +26,13 @@ Textos del producto: `label`, los nombres de las opciones y, si los lleva, `plac
 
 Una vez elegida una opción ya no se puede dejar vacío. Con `optional`, la primera de la lista es `placeholder` y lo deja en `null`.
 
+### Options that change
+
+- Una opción con `disabled` se ve en la lista, con la razón que diga su `detail`, y no se puede elegir.
+- Si se deshabilita después de elegida, sigue elegida y se envía. Al cambiarla por otra, ya no se puede volver a elegir.
+- Sin ninguna opción, el campo queda apagado y dice `emptyLabel`.
+- Un `value` que no está entre las opciones se ve como sin elegir. La pieza no lo cambia hasta que alguien elige.
+
 ### In a form
 
 Con `name` lo envía su formulario, con el `value` de la opción. Con `required` y sin elegir, no se envía: el campo dice debajo lo que falta, con `error` o, sin él, con el texto del navegador, y toma el foco. Al reiniciar el formulario vuelve al valor con que empezó.
@@ -42,10 +49,11 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `{ value: string; label: string }[]` | obligatorio | lo que se puede elegir, en el orden del producto |
+| `options` | `{ value: string; label: string; detail?: string; disabled?: boolean }[]` | obligatorio | lo que se puede elegir, en el orden del producto; `detail` dice por qué una con `disabled` no se puede elegir |
 | `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
 | `label` | `string` | obligatorio | el nombre del campo |
 | `placeholder` | `string` | `'Elige una'` | lo que dice mientras no hay nada elegido |
+| `emptyLabel` | `string` | `'No hay opciones'` | lo que dice cuando no tiene opciones |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |

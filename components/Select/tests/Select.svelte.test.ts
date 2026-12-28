@@ -111,3 +111,38 @@ describe('Select', () => {
 		expect(document.querySelector('.t-help--success')).toBeNull();
 	});
 });
+
+describe('Select when its options change', () => {
+	const off = (value: string, detail?: string) => methods.map((one) => (one.value === value ? { ...one, disabled: true, detail } : one));
+
+	it('shows an option that is off with its reason, and does not let it be chosen', () => {
+		draw({ options: off('card', 'No disponible hoy') });
+		expect(reached()).toEqual(['Efectivo', 'Transferencia']);
+		expect([...control().options].map((one) => one.textContent)).toContain('Tarjeta · No disponible hoy');
+	});
+
+	it('keeps the option chosen when it is turned off, and does not offer it once it is changed for another', () => {
+		const state = draw({ value: 'card' });
+		state.options = off('card', 'No disponible hoy');
+		flushSync();
+		expect([shown(), state.value, control().selectedOptions[0].disabled]).toEqual(['Tarjeta', 'card', false]);
+		choose('cash');
+		expect(reached()).toEqual(['Efectivo', 'Transferencia']);
+	});
+
+	it('is off with the text of the product while it has no options, and keeps its value for when they arrive', () => {
+		const state = draw({ options: [], value: 'card', emptyLabel: 'Aún no hay formas de pago' });
+		expect([shown(), control().disabled, state.value]).toEqual(['Aún no hay formas de pago', true, 'card']);
+		state.options = methods;
+		flushSync();
+		expect([shown(), control().disabled, state.value]).toEqual(['Tarjeta', false, 'card']);
+	});
+
+	it('shows nothing chosen when its value is not among the options, and does not change it until another is chosen', () => {
+		const heard: unknown[] = [];
+		const state = draw({ value: 'check', onchange: (value: unknown) => heard.push(value) });
+		expect([shown(), state.value, heard]).toEqual(['Elige una', 'check', []]);
+		choose('cash');
+		expect([shown(), state.value, heard]).toEqual(['Efectivo', 'cash', ['cash']]);
+	});
+});

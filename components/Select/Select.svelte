@@ -9,6 +9,9 @@
 	interface Option {
 		value: string;
 		label: string;
+		/** Why it cannot be chosen, while it is `disabled`. */
+		detail?: string;
+		disabled?: boolean;
 	}
 
 	interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size' | 'class' | 'onchange' | 'children'> {
@@ -19,6 +22,8 @@
 		label: string;
 		/** What it says while nothing is chosen. */
 		placeholder?: string;
+		/** What it says while it has no options, when it is off. */
+		emptyLabel?: string;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -33,7 +38,7 @@
 		onchange?: (value: string | null) => void;
 	}
 
-	let { options, value = $bindable(), label, placeholder = 'Elige una', help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, placeholder = 'Elige una', emptyLabel = 'No hay opciones', help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
 
 	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const uid = $props.id();
@@ -42,6 +47,11 @@
 	let control = $state<HTMLSelectElement>();
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	const chosen = $derived(options.find((one) => one.value === value));
+
+	/** An option that is turned off once it is chosen stays, and travels in its form, until another one takes its place. */
+	const off = (one: Option) => one.disabled && one !== chosen;
+	/** The list of the browser has only text: an option that is off says why next to its name. */
+	const text = (one: Option) => (off(one) && one.detail ? `${one.label} · ${one.detail}` : one.label);
 
 	const answer = answers({
 		get input() {
@@ -105,6 +115,7 @@
 				aria-invalid={says === 'error' ? 'true' : rest['aria-invalid']}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 				bind:this={control}
+				disabled={rest.disabled || !options.length}
 				value={chosen?.value ?? ''}
 				onchange={(event) => choose(event.currentTarget.value)}
 				onblur={(event) => {
@@ -117,8 +128,8 @@
 				}}
 			>
 				<!-- With `optional` it is one more choice, which leaves it empty again -->
-				{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{placeholder}</option>{/if}
-				{#each options as one (one.value)}<option value={one.value}>{one.label}</option>{/each}
+				{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{options.length ? placeholder : emptyLabel}</option>{/if}
+				{#each options as one (one.value)}<option value={one.value} disabled={off(one)}>{text(one)}</option>{/each}
 			</select>
 			{@render ico(DOWN, 't-select-down')}
 		</div>

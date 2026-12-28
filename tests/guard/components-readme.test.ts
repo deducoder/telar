@@ -119,7 +119,7 @@ describe('what the README of each component says', () => {
 			DatePicker: ['refusedText', 'placeholder', 'clearLabel', 'yearsLabel', 'prevLabel', 'nextLabel'],
 			Field: ['clearLabel', 'showLabel', 'hideLabel'],
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
-			Select: ['placeholder'],
+			Select: ['placeholder', 'emptyLabel'],
 			Sheet: ['backLabel'],
 			Stepper: ['removeLabel'],
 			Steps: ['statusLabels', 'countLabel'],

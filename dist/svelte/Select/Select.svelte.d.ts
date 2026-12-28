@@ -3,6 +3,9 @@ import '../shared/hold.js';
 interface Option {
     value: string;
     label: string;
+    /** Why it cannot be chosen, while it is `disabled`. */
+    detail?: string;
+    disabled?: boolean;
 }
 interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size' | 'class' | 'onchange' | 'children'> {
     options: Option[];
@@ -12,6 +15,8 @@ interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size'
     label: string;
     /** What it says while nothing is chosen. */
     placeholder?: string;
+    /** What it says while it has no options, when it is off. */
+    emptyLabel?: string;
     help?: string;
     /** That it can be left empty, in the words of the product: `opcional`. */
     optional?: string;
