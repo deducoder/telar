@@ -10,7 +10,7 @@
 		],
 		checks: {
 			'Rail': 'nav.t-toc > .t-toc-h ~ a[aria-current="true"]',
-			'Row': '.t-sheet nav.t-toc--sheet a[aria-current="true"]',
+			'Row': ':is(.t-sheet, .t-dialog) nav.t-toc--sheet a[aria-current="true"]',
 			'Bar': 'nav.t-tocbar .t-tocbar-line > div.t-tocbar-name b',
 			'Pills': 'nav.t-pills--follow > a.t-pill.is-on[aria-current="true"]'
 		},
