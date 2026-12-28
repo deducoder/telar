@@ -101,28 +101,47 @@
 	const AROUND = 9;
 	/** From the top of a row to the middle of its name, with a second line or without it. */
 	const NAME = 21;
-	/** Ends a list with more than fits in the middle of the name of a row, never between two, under a whole name nor in the name of a group. Its rows have a size only while it is open. */
+	/** From the edge of the list to its first row. */
+	const LEAD = 8;
+	/**
+	 * Ends a list with more than fits in the middle of the name of a row, never between two, under a whole name nor in the name of a group. It
+	 * starts in a whole row, or in the name of its group: the first one from which the option chosen is in sight. Its rows have a size only
+	 * while it is open.
+	 */
 	function cut() {
 		const rows = [...control!.options].filter((one) => one.offsetHeight);
 		if (!rows.length) return;
 		const box = control!.getBoundingClientRect();
 		const room = Math.max(box.top, document.documentElement.clientHeight - box.bottom) - 16;
-		const start = (rows[0].closest('optgroup') ?? rows[0]).getBoundingClientRect().top;
-		const at = rows.map((one) => one.getBoundingClientRect()).map(({ top, bottom }) => ({ middle: top + NAME - start + AROUND + 1, end: bottom - start + 2 * AROUND }));
 		const most = Math.min(MOST, room);
-		const tall = at.at(-1)!.end <= most ? at.at(-1)!.end : (at.findLast((one) => one.middle <= most) ?? at[0]).middle;
-		control!.style.setProperty('--t-select-tall', `${tall}px`);
+		const at = rows.map((one) => {
+			const { top, bottom } = one.getBoundingClientRect();
+			const name = one.previousElementSibling?.matches('legend') ? one.previousElementSibling : undefined;
+			// A group that follows another starts after its line, as far from its name as the first one
+			const start = name ? name.getBoundingClientRect().top + parseFloat(getComputedStyle(name).borderTopWidth) + parseFloat(getComputedStyle(name).paddingTop) - LEAD : top;
+			return { start, top, middle: top + NAME, bottom };
+		});
+		/** How tall it is when it starts in a row. */
+		const from = (first: number) => {
+			const { start } = at[first];
+			const end = at.at(-1)!.bottom - start + 2 * AROUND;
+			return end <= most ? end : (at.findLast((one, place) => place >= first && one.middle - start + AROUND + 1 <= most) ?? at[first]).middle - start + AROUND + 1;
+		};
+		const now = Math.max(0, rows.findIndex((one) => one.selected));
+		const first = Math.max(0, at.findIndex(({ start }, place) => place === now || at[now].bottom - start + AROUND <= from(place)));
+		control!.style.setProperty('--t-select-tall', `${from(first)}px`);
 		// The browser took the chosen one to its place in a list of another height. Only the list moves, never the page
-		const show = (one: HTMLElement) => one.scrollIntoView({ block: 'nearest', behavior: 'instant', container: 'nearest' } as ScrollIntoViewOptions);
-		const now = rows.findIndex((one) => one.selected);
 		const { scrollX: left, scrollY: top } = window;
-		show(rows[0]);
-		if (now > 0 && at[now].end - AROUND > tall) show(rows[now]);
+		const row = rows[first];
+		const { scrollPaddingTop } = getComputedStyle(control!, '::picker(select)');
+		row.style.scrollMarginTop = `${LEAD + at[first].top - at[first].start - (parseFloat(scrollPaddingTop) || 0)}px`;
+		row.scrollIntoView({ block: 'start', behavior: 'instant', container: 'nearest' } as ScrollIntoViewOptions);
+		row.style.scrollMarginTop = '';
 		if (window.scrollY !== top || window.scrollX !== left) window.scrollTo({ left, top, behavior: 'instant' });
 		// It comes from the side of its field and goes back to it
-		const from = rows[0].getBoundingClientRect().top < control!.getBoundingClientRect().top ? '8px' : '-8px';
-		if (from === (control!.style.getPropertyValue('--t-select-from') || '-8px')) return;
-		control!.style.setProperty('--t-select-from', from);
+		const side = row.getBoundingClientRect().top < control!.getBoundingClientRect().top ? '8px' : '-8px';
+		if (side === (control!.style.getPropertyValue('--t-select-from') || '-8px')) return;
+		control!.style.setProperty('--t-select-from', side);
 		control!.dataset.turn = '';
 		void getComputedStyle(control!, '::picker(select)').translate;
 		delete control!.dataset.turn;

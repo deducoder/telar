@@ -206,6 +206,36 @@ describe('a list of Select with more than fits', () => {
 		});
 	});
 
+	it.each([
+		['with names', names(20)],
+		['with a second line', names(20, { detail: 'Dice algo más' })],
+		['with groups', names(20).map((one, at) => ({ ...one, group: `Grupo ${Math.floor(at / 4)}` }))],
+		['with groups and a second line', names(9, { detail: 'Dice algo más' }).map((one, at) => ({ ...one, group: `Grupo ${Math.floor(at / 3)}` }))]
+	])('opens with the option chosen in sight and nothing cut at its top, %s', async (_, options) => {
+		for (const [at, size] of [[3, { width: 390, height: 844, touch: true }], [5, {}], [6, { width: 390, height: 844, touch: true }], [7, {}], [options.length - 2, {}], [options.length - 1, { width: 390, height: 844, touch: true }]] as [number, OpenOptions][]) {
+			await open({ options, value: `o${at}` }, async (page) => {
+				await unfold(page);
+				const seen = await page.raw.evaluate((at) => {
+					const pick = document.querySelector<HTMLSelectElement>('#pick')!;
+					// It opens 8 under its field, with a line of 1
+					const top = pick.getBoundingClientRect().bottom + 9;
+					const end = top + parseFloat(getComputedStyle(pick, '::picker(select)').height) - 2;
+					const box = (one: Element) => { const text = document.createRange(); text.selectNodeContents(one); return text.getBoundingClientRect(); };
+					const texts = [...pick.querySelectorAll('legend, option:not([hidden]) > span')].map(box).filter((one) => one.bottom > top);
+					const chosen = box(pick.querySelectorAll('option:not([hidden]) > span')[at]);
+					const halves = [...pick.querySelectorAll('option:not([hidden]) > span')].map((one) => box(one.firstChild!)).filter((one) => one.top < end && one.bottom > end);
+					return { first: Math.round(texts[0].top - top), chosen: chosen.top >= top && chosen.bottom <= end, more: halves.length, last: box([...pick.querySelectorAll('option > span')].at(-1)!).bottom <= end };
+				}, at);
+				// What is first is as far from the edge as in a list that starts at its beginning
+				expect(seen.first, `the option ${at}`).toBeGreaterThanOrEqual(12);
+				expect(seen.first, `the option ${at}`).toBeLessThanOrEqual(22);
+				expect(seen.chosen, `the option ${at}`).toBe(true);
+				// And it still ends in the middle of a name, unless it is the end
+				expect(seen.more === 1 || seen.last, `the option ${at}`).toBe(true);
+			}, size);
+		}
+	}, 90000);
+
 	it('opens down, and up only when it does not fit there, without moving the page', async () => {
 		await open({ options: names(20) }, async (page) => {
 			const { top, field, page: scrolled } = await shape(page);
