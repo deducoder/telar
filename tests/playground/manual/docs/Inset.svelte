@@ -43,7 +43,7 @@
 		align-items: center;
 	}
 	/* A piece as wide as what it says, alone in its example, goes in the middle of its box */
-	.inset > div:has(> :global(:is(.t-select--compact, .t-tipwrap, .t-tipped):only-child)) {
+	.inset > div:has(> :global(:is(.t-select--compact, .t-tipwrap, .t-tipped, .t-avatar, .t-avatars):only-child)) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;

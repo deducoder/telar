@@ -9,12 +9,19 @@ const TAKES = /^\tlet \{ (?:(.*?), )?\.\.\.props \}: \{ (?:(.*?); )?\[prop: stri
 /** The tag with the hole, alone in its line: whole, or the start of one with something inside. */
 const HOLE = /^(\t*)<(\w+) ([^\n]*)\{\.\.\.props\}([^\n]*?) ?(\/?)>$/m;
 
+/** An example drawn in two ways, by one of the props of the controls: the whole markup of its file is one or the other. */
+const WAYS = /^\{#if props\.(\w+)\}\n([^]*?)^\{:else\}\n([^]*?)^\{\/if\}$/m;
+/** The file with only the way it is drawn now, and the values of the props where it reads them. */
+const drawnNow = (source: string, props: Props) =>
+	source.replace(WAYS, (_, prop: string, on: string, off: string) => (props[prop] ? on : off).replace(/^\t/gm, '').trimEnd()).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+
 /**
  * The code of an example that a person tries, from the same props it is drawn with: they are written where its file has `{...props}`, so the
  * piece and its code never say different things. `names` are the values written with a name, as the strokes of the icons; a list or an object
  * goes in a `const` of its own. What the file takes by name (`value`) is written as the state it is in a product.
  */
-export function codeOf(source: string, props: Props, names: Record<string, string> = {}, file: string): Example {
+export function codeOf(from: string, props: Props, names: Record<string, string> = {}, file: string): Example {
+	const source = drawnNow(from, props);
 	const named = new Map(Object.entries(names).map(([name, value]) => [value, name]));
 	const used = new Set<string>();
 	const written = (value: unknown, depth = 0): string => {
