@@ -67,9 +67,9 @@ function textsOf(node) {
 const valuesOf = ({ value }) => (value === true || !value ? [] : [value].flat().flatMap((part) => (part.type === 'Text' ? [part.data] : textsOf(part.expression))));
 
 /**
- * Each prop passed to a component of Telar, as `Component.prop` with its line and the texts it is given.
+ * Each prop passed to a component of Telar, as `Component.prop` with its line, the texts it is given and the ones its `type` is given.
  * @param {Svelte} svelte
- * @returns {{ name: string, line: number, values?: string[] }[]}
+ * @returns {{ name: string, line: number, values?: string[], types?: string[] }[]}
  */
 export function passedProps({ ast, imported, lineOf }) {
 	const passed = [];
@@ -78,8 +78,10 @@ export function passedProps({ ast, imported, lineOf }) {
 		const local = node.type === 'Component' ? node.name : node.type === 'SvelteComponent' ? node.expression.name : undefined;
 		if (!imported.has(local)) return;
 		const component = imported.get(local);
+		const type = node.attributes.find((one) => one.type === 'Attribute' && one.name === 'type');
+		const types = type ? valuesOf(type) : [];
 		for (const attribute of node.attributes) {
-			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute), values: attribute.type === 'Attribute' ? valuesOf(attribute) : [] });
+			if (attribute.type === 'Attribute' || attribute.type === 'BindDirective') passed.push({ name: `${component}.${attribute.name}`, line: lineOf(attribute), types, values: attribute.type === 'Attribute' ? valuesOf(attribute) : [] });
 		}
 		const content = node.fragment.nodes.find((child) => child.type !== 'SnippetBlock' && child.type !== 'Comment' && !(child.type === 'Text' && !child.data.trim()));
 		if (content) passed.push({ name: `${component}.children`, line: lineOf(content) });

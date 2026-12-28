@@ -10,7 +10,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
-- Nada todavía.
+- `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.
 
 ### Changed
 
@@ -44,7 +44,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `ActionSheet`: se quitó.
   - Antes: una lista de acciones que era una hoja en el teléfono y un menú desde 1024, deprecada desde v0.15.0. En una prueba se usaba con la ayuda `actionSheet` de `@deducoder/telar/testing`.
   - Después: ya no existe, ni la pieza ni su ayuda `actionSheet`. Tú eliges cuál montas: una `Sheet` con tus botones o un `Menu`.
-  - Revisa: cambia cada import de `ActionSheet`; `telar-check` los encuentra. En la `Sheet` pon las acciones como filas, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`. En tus pruebas cambia `actionSheet` por `sheet` o `menu`; `telar-check` no busca esa ayuda, pero una prueba que la importa falla al empezar.
+  - Revisa: cambia cada import de `ActionSheet`; `telar-check` los encuentra. En la `Sheet` pon las acciones como filas, con Eliminar al final y separada; una acción que no aplica y dice por qué (`off` y `reason`) va como `Button` con `block`, `disabled` y `disabledReason`. En tus pruebas cambia `actionSheet` por `sheet` o `menu`; `telar-check` encuentra dónde se importa.
 - `Card.end`: se quitó.
   - Antes: lo que iba al final de la cabecera, deprecado desde v0.15.0.
   - Después: usa `options`, que se dibuja en el mismo lugar, o `status` si llevaba una insignia de estado.
@@ -316,7 +316,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `RangeField.end`: un número ya no puede llegar como texto.
   - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
   - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
-  - Revisa: cada `end` de un periodo de números; la revisión de tipos los encuentra, `telar-check` no.
+  - Revisa: cada `end` de un periodo de números. `telar-check` encuentra los escritos ahí mismo, como `end="10"`; el que llega en una variable, solo la revisión de tipos.
 - `RangeField.icon`: se quitó.
   - Antes: el ícono de las cajas; deprecado desde v0.15.0.
   - Después: nada lo reemplaza, porque cada tipo trae el suyo.
@@ -324,11 +324,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `RangeField.start`: un número ya no puede llegar como texto.
   - Antes: con `type="number"` aceptaba `'10'` y al cambiarlo volvía como texto; deprecado desde v0.15.0.
   - Después: un número, o `null` si está vacío. En `date` y `time` sigue siendo un texto.
-  - Revisa: cada `start` de un periodo de números; la revisión de tipos los encuentra, `telar-check` no.
+  - Revisa: cada `start` de un periodo de números. `telar-check` encuentra los escritos ahí mismo, como `start="10"`; el que llega en una variable, solo la revisión de tipos.
 - `RangeField.type`: es obligatorio y solo acepta `quantity`, `number`, `money`, `percent`, `date` y `time`.
   - Antes: sin `type` era un texto, y aceptaba cualquier tipo de un `input`; deprecado desde v0.15.0.
   - Después: sin uno de los seis no pasa la revisión de tipos y sus cajas salen vacías.
-  - Revisa: que cada `RangeField` lleve uno de los seis; `telar-check` solo encuentra `type="text"`.
+  - Revisa: que cada `RangeField` lleve uno de los seis; `telar-check` encuentra uno escrito que no lo es, como `type="email"`; el que falta o llega en una variable, solo la revisión de tipos.
 - `RangeField.type.text`: se quitó.
   - Antes: dos cajas de texto libre; deprecado desde v0.15.0.
   - Después: usa el dato que pides: `quantity`, `number`, `money`, `percent`, `date` o `time`.

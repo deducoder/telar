@@ -474,6 +474,56 @@ describe('telar-check finds what v0.16.0 removes', () => {
 	});
 });
 
+describe('telar-check finds the helper actionSheet of the tests, which v0.16.0 removes', () => {
+	const telar = () => ({ ...loadNames(join(import.meta.dirname, '..')), internal: [] });
+	const why = 'actionSheet is removed in v0.16.0: use sheet or menu, for the piece you draw now';
+
+	it('finds it in each way of importing it, with its line', async () => {
+		expect(
+			await found(
+				{
+					'tests/a.test.ts': "import { expect } from 'vitest';\nimport {\n\tsheet,\n\tactionSheet as actions\n} from '@deducoder/telar/testing';\n",
+					'tests/b.test.js': "const { actionSheet } = await import('@deducoder/telar/testing');\n",
+					'tests/c.test.ts': "import * as telar from '@deducoder/telar/testing';\n\nawait telar.actionSheet(page, 'Opciones').open();\n",
+					'tests/d.ts': "export { actionSheet } from 'telar/testing';\n"
+				},
+				telar()
+			)
+		).toEqual([`tests/a.test.ts:4 ${why}`, `tests/b.test.js:1 ${why}`, `tests/c.test.ts:3 ${why}`, `tests/d.ts:1 ${why}`]);
+	});
+
+	it('leaves alone one of the product, and the other helpers', async () => {
+		const code = "import { sheet, menu } from '@deducoder/telar/testing';\nimport { actionSheet } from './own';\nconst open = own.actionSheet;\nawait actionSheet(page);\n";
+		expect(await found({ 'tests/a.test.ts': code }, telar())).toEqual([]);
+	});
+});
+
+describe('telar-check finds what a RangeField no longer takes since v0.16.0', () => {
+	const telar = () => ({ ...loadNames(join(import.meta.dirname, '..')), internal: [] });
+	const page = (...lines: string[]) => ["<script>import RangeField from '@deducoder/telar/components/RangeField.svelte';</script>", ...lines, ''].join('\n');
+
+	it('finds a number written as a text in its start and its end, in the types of a number', async () => {
+		const why = 'is a number with type quantity, number, money or percent since v0.16.0: write it between braces, without quotes';
+		expect(
+			await found({ 'src/a.svelte': page('<RangeField type="number" start="10" end={20} />', '<RangeField', '\ttype={wide ? "money" : "percent"}', "\tend={'5'}", '/>', '<RangeField type="quantity" start={one ? "1" : 2} />') }, telar())
+		).toEqual([`src/a.svelte:2 RangeField.start ${why}`, `src/a.svelte:5 RangeField.end ${why}`, `src/a.svelte:7 RangeField.start ${why}`]);
+	});
+
+	it('finds a written type that is not one of its six, once', async () => {
+		const why = 'takes only quantity, number, money, percent, date or time since v0.16.0';
+		expect(await found({ 'src/a.svelte': page('<RangeField type="email" />', '<RangeField type={long ? "datetime-local" : "date"} />', '<RangeField type="text" start="a" />') }, telar())).toEqual([
+			`src/a.svelte:2 RangeField.type ${why}`,
+			`src/a.svelte:3 RangeField.type ${why}`,
+			'src/a.svelte:4 RangeField.type.text is removed in v0.16.0: use quantity, number, money, percent, date or time'
+		]);
+	});
+
+	it('leaves alone a day or a time, a number, and what comes in a variable', async () => {
+		const lines = ['<RangeField type="date" start="2026-12-01" end="2026-12-31" />', '<RangeField type="time" start="09:00" />', '<RangeField type="money" start={10} bind:end />', '<RangeField {type} {start} end={last} />'];
+		expect(await found({ 'src/a.svelte': page(...lines) }, telar())).toEqual([]);
+	});
+});
+
 describe('telar-check finds the code, the stamps, the wallet and the camera that v0.16.0 removes', () => {
 	it('lists each import and each class with its line and what to use, or that it is of the product now', async () => {
 		const telar = loadNames(join(import.meta.dirname, '..'));

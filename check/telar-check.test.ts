@@ -47,13 +47,14 @@ describe('the telar-check command', () => {
 describe('what telar-check looks for', () => {
 	it('is what Telar removed, what it deprecates in its three places and its internal classes', () => {
 		const root = product({
-			'check/removed.json': '{ "t-gone": { "replacedBy": "t-a", "removedIn": "0.7.0" } }',
+			'check/removed.json': '{ "t-gone": { "replacedBy": "t-a", "removedIn": "0.7.0" }, "Field.type": { "retyped": true, "since": "0.9.0", "only": ["a", "b"] }, "Field.end": { "retyped": true } }',
 			'styles/deprecated.json': '{ "t-soft": { "replacedBy": "t-b", "removedIn": "0.10.0" } }',
 			'tokens/deprecated.json': '{ "--soft": { "replacedBy": "--b", "removedIn": "0.10.0" } }',
 			'styles/pieces.json': '{ "t-a": "public", "t-in": "internal" }',
 			'dist/svelte/Sheet/Sheet.svelte': "<script>\n$effect(() => {\n\tif (x) deprecated({\n\t\tcomponent: 'Sheet',\n\t\tname: 'old',\n\t\treplacement: 'new',\n\t\tremovedIn: '0.10.0'\n\t});\n});\n</script>\n"
 		});
 		expect(loadNames(root)).toEqual({
+			narrowed: [{ name: 'Field.type', since: '0.9.0', only: ['a', 'b'], number: undefined }],
 			gone: [
 				{ name: 't-gone', replacedBy: 't-a', removedIn: '0.7.0', state: 'removed' },
 				{ name: 't-soft', replacedBy: 't-b', removedIn: '0.10.0', state: 'deprecated' },
