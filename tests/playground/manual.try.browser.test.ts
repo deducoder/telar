@@ -178,3 +178,24 @@ describe('the example of a component that a person tries', () => {
 		expect(propsOf(attempt, fresh(attempt))).toMatchObject({ help: 'Puedes cambiarlo después.', icon: attempt.names!.BELL });
 	});
 });
+
+describe('the example of a component with no props', () => {
+	it.each([[1280, 900], [390, 844]])('is its piece, its bar and its code, with no panel, column or section of props, at %i', async (width, height) => {
+		const page = await openManual('components/divider', { width, height, touch: width === 390 });
+		try {
+			expect(await box(page).getByRole('group').count()).toBe(0);
+			// The stage is the whole box but for its margin of 12 and the border
+			const [whole, stage] = [(await box(page).boundingBox())!, (await box(page).locator('[data-stage]').boundingBox())!];
+			expect([stage.x - whole.x, whole.x + whole.width - stage.x - stage.width].map(Math.round)).toEqual([13, 13]);
+			expect((await box(page).locator('[data-stage] hr').boundingBox())!.height).toBe(1);
+			expect(await box(page).locator('[data-bar] button').count()).toBeGreaterThanOrEqual(3);
+			if (width === 390) await box(page).getByRole('button', { name: 'Ver código' }).click();
+			await expect.poll(() => code(page)).toContain('<Divider />');
+			expect(await page.raw.locator('main h2').evaluateAll((all) => all.map((one) => one.id))).toEqual(['try-it', 'examples', 'which-one', 'rules']);
+			expect(await page.raw.locator('.t-toc a').allTextContents()).not.toContain('Props');
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

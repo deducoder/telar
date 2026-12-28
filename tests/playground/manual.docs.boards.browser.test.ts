@@ -5,6 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
 import { examplesOf } from './drawn';
 import type { Docs } from './manual/docs/types';
+import { takesNoProps } from './manual/props';
 
 afterAll(closeHarness);
 
@@ -16,6 +17,8 @@ const names = readdirSync(dir).filter((file) => file.endsWith('.ts') && file !==
 describe.each(names)('the page of the board %s is written from its board and draws what it says', (name) => {
 	const load = async () => (await import(`./manual/docs/${name}.ts`)).docs as Docs;
 	const demos = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap(examplesOf));
+	/** Whether the page has a section of props: it starts with an example to try and a component of it declares some. */
+	const hasProps = (docs: Docs) => docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')) && docs.sections.flatMap((section) => section.components ?? []).some((one) => !takesNoProps(readFileSync(new URL(`../../components/${one}/${one}.svelte`, import.meta.url), 'utf8')));
 	/** The boxes of the page: one for each example, and one for all the states of a screen. */
 	const boxes = (docs: Docs) => docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' || block.type === 'try' ? [block.id] : [])));
 
@@ -36,7 +39,7 @@ describe.each(names)('the page of the board %s is written from its board and dra
 		const page = await openManual(`components/${name}`, { ...size });
 		try {
 			const titles = (await page.raw.locator('main h2:not([data-demo] *), main h3:not([data-demo] *)').allTextContents()).map((one) => one.replace(/\s*#$/, ''));
-			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(docs.sections.some((one) => one.blocks.some((block) => block.type === 'try')) ? ['Props'] : []), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
+			expect(titles).toEqual([...docs.sections.map((one) => one.title), ...(hasProps(docs) ? ['Props'] : []), ...(docs.which ? ['Which one'] : []), ...(docs.rules ? ['Rules'] : [])]);
 			expect(await page.raw.locator('[data-demo]').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')))).toEqual(boxes(docs));
 			expect(await page.raw.locator('[data-states] .t-pill').count()).toBe(docs.sections.flatMap((one) => one.blocks).flatMap((block) => (block.type === 'states' ? block.states : [])).length);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

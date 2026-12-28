@@ -17,6 +17,8 @@
 	const uid = $props.id();
 	const Drawn = $derived(loaded.component);
 	const attempt = $derived(loaded.attempt);
+	// A component with no props has nothing to choose: its example takes the whole box
+	const controls = $derived(attempt.picks.length + attempt.toggles.length > 0);
 	let chosen = $state(untrack(() => fresh(loaded.attempt)));
 	// Each time it is reset the piece is born again, as the page opened it
 	let turn = $state(0);
@@ -46,22 +48,24 @@
 </script>
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
-	<div class="top">
+	<div class={['top', controls && 'beside']}>
 		<Inset theme={mode.now} tall={attempt.tall}>{#key form}<Drawn {...props} />{/key}</Inset>
-		<div class="panel" role="group" aria-label="Opciones de {piece}">
-			{#each attempt.picks as { name, prop, options, off, only }, at (name)}
-				{@const why = off?.(chosen)}
-				{@const there = only?.(chosen)}
-				<div class="t-line" class:is-off={why}>
-					<span>{name}<small id="{uid}-{at}">{why || prop}</small></span>
-					<Select compact align="end" label={name} disabled={!!why} aria-describedby="{uid}-{at}" options={options.filter(([one]) => there?.includes(one) ?? true).map(([one]) => ({ value: one, label: one }))} bind:value={() => now.pick[name], (next) => (chosen.pick[name] = next!)} />
-				</div>
-			{/each}
-			{#each attempt.toggles as { name, prop, off } (name)}
-				{@const why = off?.(chosen)}
-				<Switch label={name} detail={why || prop} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
-			{/each}
-		</div>
+		{#if controls}
+			<div class="panel" role="group" aria-label="Opciones de {piece}">
+				{#each attempt.picks as { name, prop, options, off, only }, at (name)}
+					{@const why = off?.(chosen)}
+					{@const there = only?.(chosen)}
+					<div class="t-line" class:is-off={why}>
+						<span>{name}<small id="{uid}-{at}">{why || prop}</small></span>
+						<Select compact align="end" label={name} disabled={!!why} aria-describedby="{uid}-{at}" options={options.filter(([one]) => there?.includes(one) ?? true).map(([one]) => ({ value: one, label: one }))} bind:value={() => now.pick[name], (next) => (chosen.pick[name] = next!)} />
+					</div>
+				{/each}
+				{#each attempt.toggles as { name, prop, off } (name)}
+					{@const why = off?.(chosen)}
+					<Switch label={name} detail={why || prop} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
+				{/each}
+			</div>
+		{/if}
 	</div>
 	<ExampleBar bind:open {text} onnear={load} onmode={mode.toggle} onreset={reset}>
 		{#if example}
@@ -105,11 +109,11 @@
 	}
 	/* Next to the example where the box has room for both, whatever the window measures */
 	@container (min-width: 600px) {
-		.top {
+		.top.beside {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) 304px;
 		}
-		.top > :global([data-stage]) {
+		.top.beside > :global([data-stage]) {
 			margin-right: 0;
 		}
 		.panel {

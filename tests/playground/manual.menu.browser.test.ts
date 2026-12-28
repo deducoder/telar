@@ -19,7 +19,7 @@ const wanted: Record<string, [string, string[]][]> = {
 		['Avisos', ['Toast', 'Feedback', 'Progress', 'Skeleton']],
 		['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
 		['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
-		['Estructura', ['Desktop', 'Footer']]
+		['Estructura', ['Divider', 'Desktop', 'Footer']]
 	],
 	Foundations: [
 		['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],

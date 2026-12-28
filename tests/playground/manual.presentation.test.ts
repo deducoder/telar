@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { components } from '../guard/components';
 import { listed } from '../guard/components-readme';
 import { apiOf } from './manual/api';
+import { takesNoProps } from './manual/props';
 import { examplesOf } from './drawn';
 import type { Docs } from './manual/docs/types';
 import { renamedSections } from './manual/routes';
@@ -69,7 +70,8 @@ describe('the props, the snippets and the events of a component, as its README w
 			const text = readFileSync(new URL(`../../components/${component}/README.md`, import.meta.url), 'utf8');
 			const tables = apiOf(text).flatMap(({ blocks }) => blocks.flatMap((block) => ('rows' in block ? [block] : [])));
 			expect(tables.flatMap(({ rows }) => rows.map(([name]) => name.replace(/<\/?code>/g, ''))), component).toEqual(listed(text, ['Props', 'Snippets', 'Events']));
-			expect(tables.length, component).toBeGreaterThan(0);
+			// Only a component whose source declares no props has no table
+			expect(tables.length > 0, component).toBe(!takesNoProps(readFileSync(new URL(`../../components/${component}/${component}.svelte`, import.meta.url), 'utf8')));
 			for (const { head, rows } of tables) for (const row of rows) expect(row.length, `${component}: ${row[0]}`).toBe(head.length);
 			// What this reader does not know how to draw would be read as text
 			expect(JSON.stringify(apiOf(text)), component).not.toMatch(/`|\]\(|\*\*|\\n- /);

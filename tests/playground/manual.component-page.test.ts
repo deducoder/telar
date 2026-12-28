@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { takesNoProps } from './manual/props';
 import { sectionsOfManual } from './manual/sections';
 import type { Docs } from './manual/docs/types';
 
@@ -7,6 +9,17 @@ const pages = Object.entries(import.meta.glob<Docs>('./manual/docs/*.ts', { eage
 	.map(([file, docs]) => ({ name: file.replace(/^.*\/|\.ts$/g, ''), docs }));
 /** The pages that start with an example to try. */
 const presented = pages.filter(({ docs }) => docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
+
+/** Whether every component a page presents declares no props: its only state is then the one its example to try draws. */
+const bare = (docs: Docs) => [docs.sections.flatMap((section) => section.components ?? [])].some((all) => all.length > 0 && all.every((one) => takesNoProps(readFileSync(new URL(`../../components/${one}/${one}.svelte`, import.meta.url), 'utf8'))));
+
+/** What the sections of a page lack or have too much of for its states: one table in `States`, after its examples, or none when its component has no props. */
+function stateProblems(sections: Docs['sections'], without: boolean): string[] {
+	const tables = sections.filter(({ blocks }) => blocks.some(({ type }) => type === 'state-table'));
+	if (without) return tables.length || sections.some(({ id }) => id === 'states') ? ['it has no props and has a section of states'] : [];
+	if (tables.length !== 1 || tables[0].id !== 'states' || tables[0].level !== 2) return ['its states are not in one `States` section'];
+	return sections.indexOf(tables[0]) > sections.findIndex(({ id }) => id === 'examples') ? [] : ['its states go after its examples'];
+}
 
 describe('the page of a component with an example to try', () => {
 	it.each(presented)('has from three to five more examples in $name, each one with its name and the sentence that explains it', ({ docs }) => {
@@ -23,14 +36,15 @@ describe('the page of a component with an example to try', () => {
 		}
 	});
 
-	it.each(presented)('gathers its states in one table after its examples in $name', ({ docs }) => {
-		const states = docs.sections.filter(({ blocks }) => blocks.some(({ type }) => type === 'state-table'));
-		expect(states.map(({ id, level }) => [id, level])).toEqual([['states', 2]]);
-		expect(docs.sections.indexOf(states[0])).toBeGreaterThan(docs.sections.findIndex(({ id }) => id === 'examples'));
+	it.each(presented)('gathers its states in one table after its examples in $name, unless it has no props', ({ docs }) => {
+		expect(stateProblems(docs.sections, bare(docs))).toEqual([]);
 	});
 
-	it.each(presented)('ends in the search with the props, which one and the rules of $name', ({ name }) => {
-		expect(sectionsOfManual()[`components/${name}`].slice(-3).map(({ title }) => title)).toEqual(['Props', 'Which one', 'Rules']);
+	it.each(presented)('ends in the search with its props, when it has them, which one and the rules of $name', ({ name, docs }) => {
+		const titles = sectionsOfManual()[`components/${name}`].map(({ title }) => title);
+		expect(titles.slice(-2)).toEqual(['Which one', 'Rules']);
+		// A component with no props has no section for them
+		expect(titles.indexOf('Props')).toBe(bare(docs) ? -1 : titles.length - 3);
 	});
 });
 
@@ -55,5 +69,22 @@ describe('a component that is new', () => {
 			expect(docs.which?.rows.length, name).toBeGreaterThan(1);
 			expect(docs.rules?.length, name).toBeGreaterThan(1);
 		}
+	});
+});
+
+describe('the states of a page', () => {
+	const examples = { id: 'examples', level: 2, title: 'Examples', blocks: [] } as const;
+	const states = { id: 'states', level: 2, title: 'States', blocks: [{ type: 'state-table', id: 'try-one', piece: 'One' }] } as const;
+	const problems = (sections: unknown, without: boolean) => stateProblems(sections as Docs['sections'], without);
+
+	it('are one table after the examples when the component has props', () => {
+		expect(problems([examples, states], false)).toEqual([]);
+		for (const wrong of [[examples], [examples, states, states], [examples, { ...states, level: 3 }]]) expect(problems(wrong, false)).toEqual(['its states are not in one `States` section']);
+		expect(problems([states, examples], false)).toEqual(['its states go after its examples']);
+	});
+
+	it('are no section when the component has no props', () => {
+		expect(problems([examples], true)).toEqual([]);
+		for (const wrong of [[examples, states], [examples, { ...states, blocks: [] }]]) expect(problems(wrong, true)).toEqual(['it has no props and has a section of states']);
 	});
 });

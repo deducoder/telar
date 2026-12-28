@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import Divider from '../Divider/Divider.svelte';
 	import type { Snippet } from 'svelte';
 	import { GAP, anchored } from '../shared/anchored.svelte';
 	import { moveInMenu } from '../shared/menu';
@@ -146,7 +147,7 @@
 		<div bind:this={panel} class="t-menu" role="menu" aria-label={label} {onkeydown}>
 			<span class="t-menu-fill"></span>
 			{#each items as item (item.value)}
-				{#if item.separated}<hr />{/if}
+				{#if item.separated}<Divider />{/if}
 				{#if item.href && !item.off}
 					<a
 						role="menuitem"

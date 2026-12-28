@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import removed from '../../check/removed.json';
-import { stillTaken, typeErrors } from './types';
+import { codeErrors, stillTaken, typeErrors } from './types';
 import { goneProps } from './removed';
 
 describe('the props and the values that were removed', () => {
@@ -67,5 +67,16 @@ describe('the types of HeadPill', () => {
 		const [written, ...errors] = typeErrors('HeadPill', [`{ label: '', children: text }`, ...refused]);
 		expect(written).toEqual([]);
 		expect(refused.filter((_, at) => !errors[at].length)).toEqual([]);
+	});
+});
+
+describe('the types of the code a product copies', () => {
+	const code = (inside: string) => `<script>\n  import Menu from '@deducoder/telar/components/Menu.svelte';\n</script>\n\n<Menu label="Uno" items={[]}>${inside}</Menu>`;
+
+	it('take each named snippet of a component as the prop of its name, and only the rest of what is inside as its content', () => {
+		const [named, unknown, loose] = codeErrors([code('\n\t{#snippet trigger()}Opciones{/snippet}\n'), code('{#snippet trigger()}a{/snippet}{#snippet foot()}b{/snippet}'), code('{#snippet trigger()}a{/snippet}<b>b</b>')]);
+		expect(named).toEqual([]);
+		expect(unknown.join()).toContain('foot');
+		expect(loose.join()).toContain('children');
 	});
 });
