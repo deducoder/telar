@@ -1490,6 +1490,22 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* A jump to what comes after the row leaves it under the row, 56 tall (8 + 40 + 8), not behind it. On what is jumped to, not on the page
    (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
 :where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
+/* Chip: a pill that filters. The mark goes in a circle and takes the room of the sides, which add up to the same on or off: the chip keeps
+   its width and nothing around it moves. The text slides to its right without changing the layout */
+.t-chip{max-width:100%}
+.t-pill.t-chip{gap:0;padding:0 20px;transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
+.t-chip.t-pill[aria-pressed="true"]{font-weight:400}
+.t-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-chip-mark{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent)}
+.t-chip-mark>.t-ico{width:14px;height:14px}
+.t-pill.t-chip>.t-chip-mark{position:absolute;left:8px;transition:opacity var(--motion-fast) linear,scale var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
+.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{opacity:0;scale:.6;translate:-6px}
+.t-pill.t-chip>.t-chip-label{transition:translate var(--motion-base) var(--ease-out)}
+.t-chip[aria-pressed="true"]>.t-chip-label{translate:11px}
+.t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-chip.t-pill:disabled:disabled{background:none}
+.t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
+@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>.t-chip-label{transition:none}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}

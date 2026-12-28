@@ -21,7 +21,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * and the text of a time field (v0.15.0), in a place narrower than what it says, while nobody writes in it; a status with
  * fill in a row, a data row or a line (v0.15.0), at its end or in its second line, for the same reason as in a card;
  * and a name in the list of a field (v0.15.0), which shows five whole rows of the same height and stops in a whole one as it scrolls;
- * and what is chosen in that field without a script (v0.15.0), a select, which has one line and ends before its arrow.
+ * and what is chosen in that field without a script (v0.15.0), a select, which has one line and ends before its arrow;
+ * and the text of a chip (v0.16.0), which is one or two words: a longer one is cut, so the chip keeps its shape and its height.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -46,7 +47,8 @@ const toastText = new RegExp(
 			'\\.t-autocomplete-list\\s*>\\s*button\\s*>\\s*span',
 			'\\.t-autocomplete-native',
 			'\\.t-select\\s*>\\s*select(\\s*>\\s*button\\s*>\\s*span)?',
-			'\\.t-select-says'
+			'\\.t-select-says',
+			'\\.t-chip-label'
 		].join('|') +
 		')$'
 );
