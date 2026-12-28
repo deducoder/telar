@@ -37,6 +37,9 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
+/** The props that no control changes: the name of the piece, which is always there. Any other prop needs its control. */
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'] };
+
 describe('the code of an example that a person tries', () => {
 	it('is there for the page of Select', () => {
 		expect(all.map(({ file }) => file)).toContain('./manual/docs/select/try-select.svelte');
@@ -52,6 +55,19 @@ describe('the code of an example that a person tries', () => {
 		}
 		// Each option says something in the code: one that changes nothing would pass unseen
 		expect(codes.size).toBeGreaterThan(choices(attempt).length / 3);
+	});
+
+	it.each(all)('has a control for every prop of the README of its component, but for the ones named here, in $file', ({ file, attempt }) => {
+		const name = sourceOf(file).match(/^\s*import (\w+) from .*components\/\1\/\1\.svelte';$/m)![1];
+		const table = sourceOf(`../../components/${name}/README.md`).split('## Props')[1].split('\n## ')[0];
+		const props = [...table.matchAll(/^\| `(\w+)` \|/gm)].map(([, prop]) => prop);
+		// What an option can carry (`detail?`) is chosen too, as `options.detail`
+		const carried = [...(table.match(/^\| `options` \|.*$/m)?.[0] ?? '').matchAll(/(\w+)\?:/g)].map(([, field]) => field);
+		const says = [...attempt.picks, ...attempt.toggles].flatMap(({ prop }) => prop.split(', '));
+		const controlled = says.map((one) => one.split('.')[0]);
+		expect(carried.filter((field) => !says.includes(`options.${field}`))).toEqual([]);
+		expect(props.length).toBeGreaterThan(0);
+		expect(props.filter((prop) => !controlled.includes(prop))).toEqual(UNCONTROLLED[name] ?? []);
 	});
 
 	it.each(all)('uses only props that the published component has, with their types, in $file', ({ file, attempt }) => {

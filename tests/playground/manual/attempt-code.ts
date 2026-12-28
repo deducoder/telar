@@ -39,7 +39,8 @@ export function codeOf(source: string, props: Props, names: Record<string, strin
 		if (value === undefined || state.some(([one]) => one === name)) return [];
 		if (value === true) return [name];
 		if (typeof value === 'string' && !named.has(value) && !/["{]/.test(value)) return [`${name}="${value}"`];
-		if (typeof value === 'object' && value) {
+		// An empty list goes in the tag: a `const` of its own would have no type
+		if (typeof value === 'object' && value && !(Array.isArray(value) && !value.length)) {
 			lists.push(`\tconst ${name} = ${written(value)};`);
 			return [`{${name}}`];
 		}

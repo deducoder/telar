@@ -53,6 +53,37 @@ describe('the example of a component that a person tries', () => {
 		}
 	}, 60000);
 
+	it('changes what it says with nothing chosen and with no options, and when its error comes out', async () => {
+		const page = await openManual('components/select', { width: 1440, height: 900 });
+		try {
+			const piece = box(page).locator('[data-stage]');
+			const flip = (name: string) => panel(page).getByRole('switch', { name }).click();
+			const off = (name: string) => panel(page).getByRole('switch', { name }).isDisabled();
+			await flip('Texto sin elegir');
+			await expect.poll(() => piece.innerText()).toContain('Elige cómo te avisamos');
+			expect(await code(page)).toContain('placeholder="Elige cómo te avisamos"');
+
+			// An error waits for the person to leave the field or to send its form: `submitted` is that it was sent
+			expect(await off('Enviado')).toBe(true);
+			await panel(page).getByRole('combobox', { name: 'Respuesta', exact: true }).selectOption({ label: 'Error' });
+			await expect.poll(() => piece.locator('.t-help--error').count()).toBe(1);
+			expect(await code(page)).toMatch(/<Select[^>]*\ssubmitted\b/);
+			await flip('Enviado');
+			await expect.poll(() => piece.locator('.t-help--error').count()).toBe(0);
+			expect(await code(page)).toContain('error=');
+
+			await flip('Sin opciones');
+			await expect.poll(() => piece.innerText()).toContain('Todavía no hay avisos');
+			expect(await piece.locator('optgroup, option:not([value=""])').count()).toBe(0);
+			expect(await code(page)).toContain('emptyLabel="Todavía no hay avisos"');
+			for (const name of ['Segunda línea', 'Una deshabilitada', 'Grupos', 'Texto sin elegir']) expect(await off(name), name).toBe(true);
+			await panel(page).getByRole('combobox', { name: 'Forma', exact: true }).selectOption({ label: 'Suelta' });
+			await expect.poll(() => piece.locator('.t-select--compact').innerText()).toContain('Todavía no hay avisos');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('keeps what a person chose in the piece while the controls change it, and Reiniciar takes everything back', async () => {
 		const page = await openManual('components/select', { width: 1440, height: 900 });
 		try {

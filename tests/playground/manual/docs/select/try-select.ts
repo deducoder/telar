@@ -28,6 +28,7 @@ const optionsWith = ({ icon, detail, off, group }: Record<string, unknown>) =>
 	}));
 
 const loose = ({ pick }: Chosen) => pick.Forma === 'Suelta';
+const none = ({ on }: Chosen) => on['Sin opciones'] && 'No hay opciones';
 
 export const attempt: Attempt = {
 	names: { BELL, SMS, CALL, MAIL, WEB },
@@ -35,16 +36,19 @@ export const attempt: Attempt = {
 	picks: [
 		{ name: 'Forma', prop: 'compact', options: [['Campo', {}], ['Suelta', { compact: true }]] },
 		{ name: 'La lista', prop: 'align', options: [['Automática', {}], ['Al inicio', { align: 'start' }], ['Al centro', { align: 'center' }], ['Al final', { align: 'end' }]], off: (chosen) => !loose(chosen) && 'Solo en la suelta' },
-		{ name: 'Al abrir', prop: 'value', options: [['Sin elegir', {}], ['Con una elegida', { value: 'mail' }]], off: (chosen) => loose(chosen) && 'Siempre trae una' },
-		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Elige cómo avisarte.', submitted: true }], ['Revisando', { checking: 'Guardando…' }], ['Correcto', { success: 'Te mandamos uno de prueba.' }]], only: (chosen) => (loose(chosen) ? ['Ninguna', 'Error'] : undefined) },
-		{ name: 'Ícono', prop: 'icon', options: [['Del campo', { icon: BELL }], ['En cada opción', { $icon: true }], ['Ninguno', {}]] }
+		{ name: 'Al abrir', prop: 'value', options: [['Sin elegir', {}], ['Con una elegida', { value: 'mail' }]], off: (chosen) => none(chosen) || (loose(chosen) && 'Siempre trae una') },
+		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Elige cómo avisarte.' }], ['Revisando', { checking: 'Guardando…' }], ['Correcto', { success: 'Te mandamos uno de prueba.' }]], only: (chosen) => (loose(chosen) ? ['Ninguna', 'Error'] : undefined) },
+		{ name: 'Ícono', prop: 'icon, options.icon', options: [['Del campo', { icon: BELL }], ['En cada opción', { $icon: true }], ['Ninguno', {}]], only: (chosen) => (none(chosen) ? ['Del campo', 'Ninguno'] : undefined) }
 	],
 	toggles: [
-		{ name: 'Segunda línea', prop: 'options.detail', props: { $detail: true }, on: true },
-		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true }, on: true },
-		{ name: 'Grupos', prop: 'options.group', props: { $group: true }, on: true },
+		{ name: 'Segunda línea', prop: 'options.detail', props: { $detail: true }, on: true, off: none },
+		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true }, on: true, off: none },
+		{ name: 'Grupos', prop: 'options.group', props: { $group: true }, on: true, off: none },
 		{ name: 'Ayuda', prop: 'help', props: { help: 'Puedes cambiarlo después.' }, on: true, off: (chosen) => loose(chosen) && 'Solo en el campo' },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
+		{ name: 'Texto sin elegir', prop: 'placeholder', props: { placeholder: 'Elige cómo te avisamos' }, off: (chosen) => none(chosen) || (loose(chosen) && 'Siempre trae una') || (chosen.pick['Al abrir'] === 'Con una elegida' && 'Ya hay una elegida') },
+		{ name: 'Sin opciones', prop: 'emptyLabel', props: { $none: true, emptyLabel: 'Todavía no hay avisos' } },
+		{ name: 'Enviado', prop: 'submitted', props: { submitted: true }, on: true, off: (chosen) => (loose(chosen) ? 'Solo en el campo' : chosen.pick.Respuesta !== 'Error' && 'Solo con un error') },
 		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
@@ -62,11 +66,11 @@ export const attempt: Attempt = {
 			{ name: 'Desactivado', props: { disabled: true } }
 		]
 	},
-	make: ({ $icon: icon, $detail: detail, $off: off, $group: group, ...props }) => {
-		const options = optionsWith({ icon, detail, off, group });
+	make: ({ $icon: icon, $detail: detail, $off: off, $group: group, $none: none, ...props }) => {
+		const options = none ? [] : optionsWith({ icon, detail, off, group });
 		if (!props.compact) return { ...props, options };
-		// The loose one always comes with a value: its error is that it was not saved
-		const { submitted: _, error, ...rest } = props;
-		return { ...rest, ...(error ? { error: 'No se guardó. Elige otra vez.' } : {}), value: 'mail', options };
+		// The loose one always comes with a value, when it has options: its error is that it was not saved
+		const { error, ...rest } = props;
+		return { ...rest, ...(error ? { error: 'No se guardó. Elige otra vez.' } : {}), ...(none ? {} : { value: 'mail' }), options };
 	}
 };
