@@ -1198,6 +1198,14 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-img--failed{color:var(--danger)}
 /* Lazy image: the real img stays in the flow with its ratio class; the skeleton covers it until it loads */
 .t-imgwrap>.t-skel{position:absolute;inset:0}
+/* A person: its photo, or the initials of its name. The letters are there from the start and the photo comes in over them, which go then:
+   a photo with a transparent part never shows them behind. Without a script nothing hides the photo */
+.t-avatar{--t-avatar:48px;position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:var(--t-avatar);height:var(--t-avatar);vertical-align:middle;border-radius:var(--radius-pill);overflow:hidden;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);font:500 16px/1 var(--font-text);letter-spacing:.01em;-webkit-user-select:none;user-select:none}
+.t-avatar>svg{width:50%;height:50%;fill:currentColor}
+.t-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.t-avatar>img.is-waiting{opacity:0}
+.t-avatar>img.is-in,.t-avatar:has(>img.is-in)>:not(img){transition:opacity var(--motion-base) var(--ease-out)}
+.t-avatar:has(>img.is-in)>:not(img){opacity:0}
 
 :is(.t-menu,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
 /* The tonal ones keep answering there: the veil of the pointer and of the press goes over the inset fill */
