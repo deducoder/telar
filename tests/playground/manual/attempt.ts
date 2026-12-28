@@ -31,6 +31,15 @@ export interface Toggle {
 	off?: Off;
 }
 
+/** The states of a piece, fixed, for its table: each form of the piece is a column. */
+export interface States {
+	/** What takes the class of a state inside the piece. */
+	control: string;
+	forms: { name: string; props: Props }[];
+	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
+	rows: { name: string; held?: string; props?: Props }[];
+}
+
 /** The controls of an example that a person tries (`docs/<page>/<id>.ts`, next to the `<id>.svelte` that draws it). */
 export interface Attempt {
 	/** The values that the code writes with a name (`BELL`), as the strokes of the icons. */
@@ -41,6 +50,7 @@ export interface Attempt {
 	toggles: Toggle[];
 	/** The props of the piece from the ones the controls give. */
 	make?: (props: Props) => Props;
+	states?: States;
 }
 
 /** What the controls say as the example opens. */

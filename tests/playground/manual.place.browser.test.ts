@@ -77,11 +77,11 @@ describe('a tap on an element of an example of the manual', () => {
 				let count = 0;
 				// Each example, and each state of the ones that gather several
 				const shown = [...document.querySelectorAll<HTMLElement>('[data-stage]')].flatMap((stage) => {
-					const pills = [...stage.closest('[data-demo]')!.querySelectorAll<HTMLElement>('[data-states] button')];
+					const pills = [...(stage.closest('[data-demo]')?.querySelectorAll<HTMLElement>('[data-states] button') ?? [])];
 					return pills.length ? pills.map((pill) => ({ stage, pill })) : [{ stage, pill: undefined }];
 				});
 				for (const { stage, pill } of shown) {
-					const demo = pill?.id ?? stage.closest('[data-demo]')!.getAttribute('data-demo');
+					const demo = pill?.id ?? stage.closest('[data-demo]')?.getAttribute('data-demo') ?? 'the table of states';
 					pill?.click();
 					await frame();
 					// A piece drawn open lives in a window of its own: its elements are the ones tapped

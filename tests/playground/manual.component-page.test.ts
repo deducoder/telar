@@ -21,4 +21,10 @@ describe('the page of a component with an example to try', () => {
 			expect(blocks[1], title).not.toHaveProperty('caption');
 		}
 	});
+
+	it.each(presented)('gathers its states in one table after its examples in $name', ({ docs }) => {
+		const states = docs.sections.filter(({ blocks }) => blocks.some(({ type }) => type === 'state-table'));
+		expect(states.map(({ id, level }) => [id, level])).toEqual([['states', 2]]);
+		expect(docs.sections.indexOf(states[0])).toBeGreaterThan(docs.sections.findIndex(({ id }) => id === 'examples'));
+	});
 });

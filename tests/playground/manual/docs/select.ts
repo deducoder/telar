@@ -64,6 +64,15 @@ export const docs: Docs = {
 				{ type: 'demo', id: "long-value", piece: "Select" },
 			]
 		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. El campo enfoca con su borde, igual que <code>Field</code>; la suelta, con el anillo por fuera, igual que el botón de texto." },
+				{ type: 'state-table', id: "try-select", piece: "Select" }
+			]
+		}
 	],
 	which: { head: ["Need", "Use"], rows: [["Elegir una de una lista cerrada, sin tenerlas todas a la vista", "Select"], ["Elegir una en una fila, una barra o una cabecera", "Select con compact"], ["Comparar hasta seis opciones antes de elegir, como planes o precios", "Choice"], ["Elegir varias, o una que abre sus propios campos", "Choice"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Hacer algo, no elegir un valor", "Menu"]] },
 	rules: [

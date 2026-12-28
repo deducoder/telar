@@ -16,6 +16,8 @@ export type Block =
 	| ({ type: 'demo'; id: string; /** The piece of the playground that holds the full gallery of states. */ piece: string; /** The sentence under the example. */ caption?: string } & Stage)
 	/** The example a person tries, first in the section of its component: `docs/<page>/<id>.svelte` draws it with the props that its controls (`docs/<page>/<id>.ts`) give, and its code is written with the same ones. */
 	| { type: 'try'; id: string; piece: string }
+	/** The states of the component in one table, from the `states` that the controls of its example to try (`id`) declare. */
+	| { type: 'state-table'; id: string; piece: string }
 	/** One screen in several states, in a single example with a pill for each state: a state is a file as the one of an example. For the same screen in which one thing changes; its `id` is not the one of any of its states. */
 	| ({ type: 'states'; id: string; piece: string; states: State[] } & Stage)
 	/** Rules in bullets: each one starts with its idea in bold, `<b>Idea.</b> rule`. */

@@ -47,6 +47,21 @@ export const attempt: Attempt = {
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
 	],
+	states: {
+		control: 'select',
+		forms: [
+			{ name: 'Campo', props: { options: [{ value: 'mail', label: 'Correo' }], value: 'mail' } },
+			{ name: 'Suelta', props: { options: [{ value: 'mail', label: 'Correo' }], value: 'mail', compact: true } }
+		],
+		rows: [
+			{ name: 'Reposo' },
+			{ name: 'Señalado', held: 'is-hover' },
+			{ name: 'Presionado', held: 'is-active' },
+			{ name: 'Foco', held: 'is-focus' },
+			{ name: 'Error', held: 'is-error' },
+			{ name: 'Desactivado', props: { disabled: true } }
+		]
+	},
 	make: ({ $icon: icon, $detail: detail, $off: off, $group: group, ...props }) => {
 		const options = optionsWith({ icon, detail, off, group });
 		if (!props.compact) return { ...props, options };

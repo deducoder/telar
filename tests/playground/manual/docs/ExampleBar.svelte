@@ -5,19 +5,20 @@
 
 	interface Props {
 		open?: boolean;
-		/** What Copiar copies: the text, or the promise of it while its file is on its way. */
-		text: () => string | Promise<string>;
+		/** What Copiar copies, for an example that has code: the text, or the promise of it while its file is on its way. */
+		text?: () => string | Promise<string>;
 		/** The pointer or the focus comes to Copiar: its text can be asked for before it is pressed. */
 		onnear?: () => void;
 		/** Changes the mode of the example alone. */
 		onmode?: () => void;
-		onreset: () => void;
+		modeLabel?: string;
+		onreset?: () => void;
 		/** The open code. */
-		children: Snippet;
+		children?: Snippet;
 	}
 
 	/** The bar under an example, with its code under it: Ver código, Copiar, the mode where the example has one, and Reiniciar. */
-	let { open = $bindable(false), text, onnear, onmode, onreset, children }: Props = $props();
+	let { open = $bindable(false), text, onnear, onmode, modeLabel = 'Cambiar el modo del ejemplo', onreset, children }: Props = $props();
 
 	const uid = $props.id();
 	const CHEVRON_DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
@@ -35,7 +36,7 @@
 	/** Copies the Svelte of the example, its code closed, as the copy of the code block does: the clipboard or, when the browser does not give it, the old command. */
 	async function copy() {
 		// Asked for at once, inside the press, even when the file of the example is still on its way
-		if (!(await copyText(text(), bar!))) return;
+		if (!(await copyText(text!(), bar!))) return;
 		copied = true;
 		clearTimeout(timer);
 		timer = setTimeout(() => (copied = false), 2000);
@@ -43,26 +44,34 @@
 </script>
 
 <div class="bar" data-bar bind:this={bar}>
-	<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
-		{open ? 'Ocultar código' : 'Ver código'}
-	</button>
+	{#if text}
+		<button type="button" class="t-btn t-btn--text t-btn--small" aria-expanded={open} aria-controls="{uid}-code" onclick={() => (open = !open)}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={open ? CHEVRON_UP : CHEVRON_DOWN} /></svg>
+			{open ? 'Ocultar código' : 'Ver código'}
+		</button>
+	{/if}
 	<span class="said" role="status">{copied ? 'Copiado' : ''}</span>
-	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={onnear} onfocus={onnear}>
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
-	</button>
+	{#if text}
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Copiar código" onclick={copy} onpointerenter={onnear} onfocus={onnear}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={copied ? CHECK : COPY} /></svg>
+		</button>
+	{/if}
 	{#if onmode}
-		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Cambiar el modo del ejemplo" onclick={onmode}>
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={modeLabel} onclick={onmode}>
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={icons.contrast} /></svg>
 		</button>
 	{/if}
-	<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={onreset}>
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
-	</button>
+	{#if onreset}
+		<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Reiniciar ejemplo" onclick={onreset}>
+			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path transform="matrix(-1 0 0 1 960 0)" d={RESET} /></svg>
+		</button>
+	{/if}
 </div>
-<div id="{uid}-code" data-code hidden={!open}>
-	{#if open}{@render children()}{/if}
-</div>
+{#if children}
+	<div id="{uid}-code" data-code hidden={!open}>
+		{#if open}{@render children()}{/if}
+	</div>
+{/if}
 
 <style>
 	.bar {

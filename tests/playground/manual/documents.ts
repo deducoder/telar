@@ -51,7 +51,7 @@ export async function docsOf(path: string): Promise<LoadedDocs | undefined> {
 	if (!load) return undefined;
 	const { docs } = await load();
 	const ids = docs.sections.flatMap((section) => section.blocks.flatMap(examplesOf));
-	const tries = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'try' ? [block.id] : [])));
+	const tries = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'try' || block.type === 'state-table' ? [block.id] : [])));
 	const presented = docs.sections.flatMap((section) => section.components ?? []);
 	const [demos, attempts, apis] = await Promise.all([
 		Promise.all(ids.map(async (id) => [id, (await demoOf(`${name}/${id}`))!] as const)).then(Object.fromEntries),

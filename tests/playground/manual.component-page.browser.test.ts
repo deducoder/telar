@@ -31,3 +31,32 @@ describe('the examples of a component', () => {
 		}
 	}, 60000);
 });
+
+describe('the states of a component', () => {
+	it.each(sizes)('are all in one table, in a box whose bar only changes its mode, on %s', async (_, size) => {
+		const page = await openManual('components/select', { ...size, theme: 'light' });
+		try {
+			const box = page.raw.locator('[data-state-table]');
+			expect(await box.count()).toBe(1);
+			const table = box.locator('table');
+			expect(await table.locator('thead th').allTextContents()).toEqual(['Estado', 'Campo', 'Suelta']);
+			expect(await table.locator('tbody th').allTextContents()).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Error', 'Desactivado']);
+			expect(await box.locator('[data-bar] button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Cambiar el modo de los estados']);
+
+			// Each one looks like its state, and none answers to a person
+			const looks = (column: number) => table.locator(`tbody td:nth-child(${column}) select`).evaluateAll((all) => all.map((one) => { const { backgroundColor, boxShadow, borderColor, outline, opacity, color } = getComputedStyle(one); return JSON.stringify([backgroundColor, boxShadow, borderColor, outline, opacity, color]); }));
+			for (const column of [2, 3]) expect(new Set(await looks(column)).size, `column ${column}`).toBe(6);
+			expect(await table.locator('select').evaluateAll((all) => all.every((one) => one.closest('[inert]')))).toBe(true);
+			const fits = await table.locator('.t-select').evaluateAll((all) => all.every((one) => one.getBoundingClientRect().right <= one.closest('[data-stage]')!.getBoundingClientRect().right));
+			expect(fits).toBe(true);
+
+			const color = (selector: string) => page.raw.locator(selector).first().evaluate((one) => getComputedStyle(one).backgroundColor);
+			const [light, frame] = [await color('[data-state-table] [data-stage]'), await color('main')];
+			await box.locator('[data-bar] button').click();
+			await expect.poll(() => color('[data-state-table] [data-stage]')).not.toBe(light);
+			expect([await color('main'), await color('[data-try] [data-stage]')]).toEqual([frame, light]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
