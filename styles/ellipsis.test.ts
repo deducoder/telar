@@ -45,7 +45,7 @@ const toastText = new RegExp(
 			'\\.t-(row:not\\(\\.t-row--fixed\\)|dl-row|line)\\s+small\\s*>\\s*\\.t-badge:not\\(\\.t-badge--compact\\):not\\(\\.t-badge--plain\\):not\\(:has\\(>:not\\(\\.t-ico\\)\\)\\)',
 			'\\.t-autocomplete-list\\s*>\\s*button\\s*>\\s*span',
 			'\\.t-autocomplete-native',
-			'\\.t-select\\s*>\\s*select'
+			'\\.t-select\\s*>\\s*select(\\s*>\\s*button\\s*>\\s*span)?'
 		].join('|') +
 		')$'
 );

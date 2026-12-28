@@ -26,6 +26,12 @@ Textos del producto: `label`, los nombres de las opciones y, si los lleva, `plac
 
 Una vez elegida una opción ya no se puede dejar vacío. Con `optional`, la primera de la lista es `placeholder` y lo deja en `null`.
 
+### List
+
+En una computadora sale la lista de Telar, donde el navegador lo permite: cada opción con su `icon` y su `detail` en una segunda línea, y el nombre de su `group` arriba de las que van seguidas con el mismo. En los demás sale la lista del navegador, solo con los nombres y la razón de las deshabilitadas.
+
+Cerrado, el campo muestra el ícono de la opción elegida y nunca su segunda línea. Con `icon` lleva un ícono propio, que se queda mientras la elegida no traiga el suyo. Cada ícono es el trazo de uno de 960 unidades y lo pone el producto.
+
 ### Options that change
 
 - Una opción con `disabled` se ve en la lista, con la razón que diga su `detail`, y no se puede elegir.
@@ -49,11 +55,12 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` | `{ value: string; label: string; detail?: string; disabled?: boolean }[]` | obligatorio | lo que se puede elegir, en el orden del producto; `detail` dice por qué una con `disabled` no se puede elegir |
+| `options` | `{ value: string; label: string; detail?: string; icon?: string; disabled?: boolean; group?: string }[]` | obligatorio | lo que se puede elegir, en el orden del producto; `detail` es la segunda línea y, con `disabled`, la razón |
 | `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
 | `label` | `string` | obligatorio | el nombre del campo |
 | `placeholder` | `string` | `'Elige una'` | lo que dice mientras no hay nada elegido |
 | `emptyLabel` | `string` | `'No hay opciones'` | lo que dice cuando no tiene opciones |
+| `icon` | `string` | | un ícono al inicio del campo, mientras la opción elegida no traiga el suyo |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |
@@ -81,3 +88,4 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `tests/Select.svelte.test.ts` | qué se elige, qué queda en el campo y cómo responde, igual que `Field` (jsdom) |
 | `tests/Select.browser.test.ts` | que su formulario envíe lo elegido, diga lo que falta y vuelva al inicio |
 | `tests/Select.server.test.ts` | que sin JavaScript funcione y se envíe |
+| `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige y qué sale donde el navegador no la dibuja |

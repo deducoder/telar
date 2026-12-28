@@ -1693,15 +1693,47 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select{position:relative;display:block;min-width:0}
 .t-select>select{-webkit-appearance:none;appearance:none;display:block;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-align:left}
 .t-select>.t-input{padding-right:44px}
+.t-select.has-icon>.t-input{padding-left:44px}
 .t-select.is-empty>select{color:var(--text-muted)}
 .t-select>select :is(option,optgroup){color:var(--text);background:var(--surface-raised)}
 .t-select>.t-ico{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;pointer-events:none;color:var(--text-muted)}
-.t-select-down{right:16px}
+.t-select-down{right:16px}.t-select-sign{left:16px}
 .t-select>select:disabled{cursor:not-allowed;opacity:1}
 .t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}
 @media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}}
 .t-select>.t-input:is(:active,.is-active):enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
 @media (forced-colors:active){.t-select>.t-ico{color:ButtonText}.t-select>select:disabled{color:GrayText;border-color:GrayText}.t-select:has(>select:disabled)>.t-ico{color:GrayText}}
+/* The list of Telar over the same select, where the browser can draw it: with a mouse */
+@supports (appearance:base-select){
+@media (hover:hover) and (pointer:fine){.t-select>select,.t-select>select::picker(select){appearance:base-select}}
+.t-select>select::picker-icon{display:none}
+.t-select>select{min-block-size:0;min-inline-size:0}
+.t-select>select.t-input{line-height:50px}
+.t-select>select>button{all:unset;display:block;width:100%;min-width:0;overflow:hidden}
+.t-select>select>button>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* No bar: it moves with the wheel, the finger or the keyboard, as the columns of the time */
+.t-select>select::picker(select){box-sizing:border-box;position-try-order:normal;min-width:anchor-size(width);max-width:max(296px,anchor-size(width));max-height:min(320px,calc(100dvh - 32px));margin-block:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);color:var(--text);box-shadow:var(--elevation);font:400 15px/22px var(--font-text);text-align:left;text-align-last:left;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:21px;scrollbar-width:none;
+background:var(--surface-raised);opacity:0;translate:0 -8px;transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),display var(--motion-fast) allow-discrete,overlay var(--motion-fast) allow-discrete}
+.t-select>select:open::picker(select){opacity:1;translate:0 0;transition:opacity var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
+@starting-style{.t-select>select:open::picker(select){opacity:0;translate:0 -8px}}
+.t-select>select option{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:var(--radius-photo);background:none;font:inherit;line-height:22px;white-space:normal;text-align:left;text-align-last:left;outline-offset:-2px;cursor:pointer}
+.t-select>select option[hidden]{display:none!important}
+.t-select>select option>span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.t-select>select option small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-select>select option>.t-ico{flex:none;width:20px;height:20px;color:var(--text-muted)}
+.t-select>select option:has(small){align-items:flex-start}.t-select>select option:has(small)>.t-ico{margin-top:1px}
+.t-select>select option:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.t-select>select option:focus-visible{outline:1.5px solid var(--line-strong)}
+.t-select>select option:active:enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-select>select option:disabled{color:var(--text-muted);cursor:not-allowed}
+.t-select>select option:checked{font-weight:500}
+.t-select>select option::checkmark{content:"";order:1;flex:none;width:20px;height:20px;margin:1px 0 1px auto;background:var(--accent);--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico) center/20px no-repeat;mask:var(--ico) center/20px no-repeat}
+.t-select>select optgroup{background:none;font:inherit;margin:0;padding:0;border:0}
+.t-select>select legend{box-sizing:border-box;width:100%;padding:8px 12px 4px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-select>select optgroup:not(:first-of-type)>legend{margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+@media (forced-colors:active){.t-select>select option::checkmark{forced-color-adjust:none;background:CanvasText}.t-select>select option:focus-visible{outline:2px solid Highlight}.t-select>select option:disabled,.t-select>select option:disabled :is(small,.t-ico){color:GrayText}}
+}
+@media (prefers-reduced-motion:reduce){.t-select>select::picker(select){translate:none!important}}
 
 /* The list of a field that finds its options as a person types: a menu as wide as its field. Five whole rows are seen, and its scroll
    stops in a whole one, so none is ever cut; every row is one line, and a longer name ends in «…». One row is marked at a time, the one

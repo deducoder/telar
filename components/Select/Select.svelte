@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
+	import { MediaQuery } from 'svelte/reactivity';
 	import '../shared/hold.js';
 	import { answers } from '../shared/answers.svelte';
 	import { onForm } from '../shared/form';
@@ -9,9 +10,13 @@
 	interface Option {
 		value: string;
 		label: string;
-		/** Why it cannot be chosen, while it is `disabled`. */
+		/** A second line in the list of Telar: what it does or, while it is `disabled`, why it cannot be chosen. */
 		detail?: string;
+		/** The drawing of an icon at its start. */
+		icon?: string;
 		disabled?: boolean;
+		/** The name of its group: the options that follow each other with the same one go under it. */
+		group?: string;
 	}
 
 	interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size' | 'class' | 'onchange' | 'children'> {
@@ -24,6 +29,8 @@
 		placeholder?: string;
 		/** What it says while it has no options, when it is off. */
 		emptyLabel?: string;
+		/** The drawing of an icon at the start, while the option chosen brings none. */
+		icon?: string;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -38,7 +45,7 @@
 		onchange?: (value: string | null) => void;
 	}
 
-	let { options, value = $bindable(), label, placeholder = 'Elige una', emptyLabel = 'No hay opciones', help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
 
 	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const uid = $props.id();
@@ -47,6 +54,29 @@
 	let control = $state<HTMLSelectElement>();
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	const chosen = $derived(options.find((one) => one.value === value));
+
+	const says = $derived(chosen?.label ?? (options.length ? placeholder : emptyLabel));
+	const sign = $derived(chosen?.icon ?? icon);
+
+	const able = !!globalThis.matchMedia && !!globalThis.CSS?.supports?.('appearance', 'base-select');
+	/** Asked only where it matters: a test of a product can run without `matchMedia`. */
+	const fine = able ? new MediaQuery('(hover:hover) and (pointer:fine)') : undefined;
+	/** What the server draws, and what is there until the page runs, is the list of the browser, with the text of each option. */
+	let live = $state(false);
+	$effect(() => {
+		live = true;
+	});
+	/** The list is the one of Telar: with a mouse, where the browser can draw it. */
+	const own = $derived(live && !!fine?.current);
+
+	const groups = $derived.by(() => {
+		const all: { name?: string; options: Option[] }[] = [];
+		for (const one of options) {
+			if (!all.length || all.at(-1)!.name !== one.group) all.push({ name: one.group, options: [] });
+			all.at(-1)!.options.push(one);
+		}
+		return all;
+	});
 
 	/** An option that is turned off once it is chosen stays, and travels in its form, until another one takes its place. */
 	const off = (one: Option) => one.disabled && one !== chosen;
@@ -103,16 +133,22 @@
 	}
 </script>
 
-{#snippet ico(d: string, name: string)}<svg class={['t-ico', name]} viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>{/snippet}
+{#snippet ico(d: string, name?: string)}<svg class={['t-ico', name]} viewBox="0 -960 960 960" aria-hidden="true"><path {d} /></svg>{/snippet}
+
+{#snippet each(all: Option[])}
+	{#each all as one (one.value)}
+		<option value={one.value} disabled={off(one)}>{#if own}{#if one.icon}{@render ico(one.icon)}{/if}<span>{one.label}{#if one.detail}{' '}<small>{one.detail}</small>{/if}</span>{:else}{text(one)}{/if}</option>
+	{/each}
+{/snippet}
 
 <FieldFrame bind:this={frame} {label} for={id} {help} {optional} error={answer.wrong} {checking} {success}>
-	{#snippet children({ answer: says, describedby })}
-		<div class={['t-select', !chosen && 'is-empty']}>
+	{#snippet children({ answer: now, describedby })}
+		<div class={['t-select', !chosen && 'is-empty', sign && 'has-icon']}>
 			<select
 				{...rest}
 				{id}
-				class={['t-input', says === 'error' && 'is-error', says === 'success' && 'is-ok']}
-				aria-invalid={says === 'error' ? 'true' : rest['aria-invalid']}
+				class={['t-input', now === 'error' && 'is-error', now === 'success' && 'is-ok']}
+				aria-invalid={now === 'error' ? 'true' : rest['aria-invalid']}
 				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
 				bind:this={control}
 				disabled={rest.disabled || !options.length}
@@ -127,10 +163,14 @@
 					rest.oninvalid?.(event);
 				}}
 			>
+				{#if own}<button type="button"><span>{says}</span></button>{/if}
 				<!-- With `optional` it is one more choice, which leaves it empty again -->
 				{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{options.length ? placeholder : emptyLabel}</option>{/if}
-				{#each options as one (one.value)}<option value={one.value} disabled={off(one)}>{text(one)}</option>{/each}
+				{#each groups as group, at (at)}
+					{#if group.name}<optgroup label={group.name}>{#if own}<legend>{group.name}</legend>{/if}{@render each(group.options)}</optgroup>{:else}{@render each(group.options)}{/if}
+				{/each}
 			</select>
+			{#if sign}{@render ico(sign, 't-select-sign')}{/if}
 			{@render ico(DOWN, 't-select-down')}
 		</div>
 	{/snippet}

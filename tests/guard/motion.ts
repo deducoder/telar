@@ -6,7 +6,7 @@ import { componentSources } from './components';
 /**
  * What a transition or an animation of Telar may change (12 Motion: only transform, opacity or a clip; never height, width,
  * padding, margin, gap, a grid or a position). Besides those, the colour, shadow and outline properties that give a control
- * its states (05 Interaction states), `visibility`, which only holds a faded layer in place until it has gone, the two
+ * its states (05 Interaction states), `visibility`, `display` and `overlay`, which only hold a faded layer in place until it has gone, the two
  * registered percentages `--t-l` and `--t-r`, which are the edges of the clip of an indicator, and the registered number
  * `--t-toast-fold`, which the pieces of a toast turn into their transforms so they move on one clock.
  */
@@ -18,6 +18,8 @@ export const ALLOWED = [
 	'opacity',
 	'clip-path',
 	'visibility',
+	'display',
+	'overlay',
 	'background-color',
 	'color',
 	'border-color',

@@ -3,9 +3,13 @@ import '../shared/hold.js';
 interface Option {
     value: string;
     label: string;
-    /** Why it cannot be chosen, while it is `disabled`. */
+    /** A second line in the list of Telar: what it does or, while it is `disabled`, why it cannot be chosen. */
     detail?: string;
+    /** The drawing of an icon at its start. */
+    icon?: string;
     disabled?: boolean;
+    /** The name of its group: the options that follow each other with the same one go under it. */
+    group?: string;
 }
 interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size' | 'class' | 'onchange' | 'children'> {
     options: Option[];
@@ -17,6 +21,8 @@ interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size'
     placeholder?: string;
     /** What it says while it has no options, when it is off. */
     emptyLabel?: string;
+    /** The drawing of an icon at the start, while the option chosen brings none. */
+    icon?: string;
     help?: string;
     /** That it can be left empty, in the words of the product: `opcional`. */
     optional?: string;

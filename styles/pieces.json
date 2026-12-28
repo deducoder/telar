@@ -263,6 +263,7 @@
 	"t-seg-scroll": "public",
 	"t-select": "internal",
 	"t-select-down": "internal",
+	"t-select-sign": "internal",
 	"t-sheet": "public",
 	"t-sheet--detail": "public",
 	"t-sheet--full": "public",

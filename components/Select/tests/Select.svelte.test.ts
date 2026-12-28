@@ -146,3 +146,33 @@ describe('Select when its options change', () => {
 		expect([shown(), state.value, heard]).toEqual(['Efectivo', 'cash', ['cash']]);
 	});
 });
+
+describe('Select with more than names', () => {
+	const sign = () => document.querySelector('.t-select > .t-select-sign path')?.getAttribute('d');
+
+	it('keeps its own icon whatever is chosen, while its options are only names', () => {
+		draw({ icon: 'M0 0h1' });
+		expect(sign()).toBe('M0 0h1');
+		choose('card');
+		expect(sign()).toBe('M0 0h1');
+		expect(control().querySelector('option svg')).toBeNull();
+	});
+
+	it('shows closed the icon of the option chosen in the place of its own', () => {
+		draw({ icon: 'M0 0h1', options: [{ value: 'cash', label: 'Efectivo' }, { value: 'card', label: 'Tarjeta', icon: 'M0 0h2' }] });
+		choose('card');
+		expect(sign()).toBe('M0 0h2');
+		choose('cash');
+		expect(sign()).toBe('M0 0h1');
+	});
+
+	it('puts under the name of their group the options that follow each other with it', () => {
+		draw({ options: [methods[0], { ...methods[1], group: 'Con banco' }, { ...methods[2], group: 'Con banco' }] });
+		expect([...control().children].filter((one) => !(one as HTMLElement).hidden).map((one) => (one instanceof HTMLOptGroupElement ? [one.label, one.querySelectorAll('option').length] : one.textContent))).toEqual(['Efectivo', ['Con banco', 2]]);
+	});
+
+	it('has only names in the list of a browser that cannot draw the one of Telar', () => {
+		draw({ options: [{ ...methods[0], icon: 'M0 0h2', detail: 'Al recibir' }] });
+		expect(reached()).toEqual(['Efectivo']);
+	});
+});
