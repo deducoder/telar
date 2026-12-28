@@ -51,6 +51,8 @@ const TOGETHER = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 const TAKES = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="combobox"],[role="listbox"],[role="menu"],[role="radiogroup"],[role="slider"],[role="spinbutton"],[role="tablist"]';
 /** How far something is scrolled. The page of an iPhone goes past its ends and comes back: that is no scroll. */
 function placeOf(one) {
+    if (!(one instanceof Element))
+        return [0, view().start];
     const top = one === document.scrollingElement ? Math.max(0, Math.min(one.scrollTop, one.scrollHeight - one.clientHeight)) : one.scrollTop;
     return [one.scrollLeft, top];
 }
@@ -71,13 +73,17 @@ function keeps(piece, target) {
  * page made bigger with two fingers. What it returns stops it.
  *
  * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`. What
- * a box of the panel keeps to itself is then no sign, and Page Up and Page Down are one also in a field or a menu, which leave them to the page.
+ * a box of the panel keeps to itself is then no sign, Page Up and Page Down are one also in a field or a menu, which leave them to the page, and
+ * what is seen of the page over the keyboard of a phone counts as the page.
  */
 export function onPersonScroll(piece, onscroll, onstart) {
     // Where everything was the last time it was looked at. The page may already have moved when the first sign of a gesture arrives
     const places = new Map();
     for (let one = piece.parentElement; one; one = one.parentElement)
         places.set(one, placeOf(one));
+    const seen = onstart && window.visualViewport;
+    if (seen)
+        places.set(seen, placeOf(seen));
     // Where it was when the gesture started, while there is one
     let from;
     let held = false;
@@ -165,6 +171,7 @@ export function onPersonScroll(piece, onscroll, onstart) {
     window.addEventListener('mouseup', up, on);
     window.addEventListener('focusin', focus, on);
     window.addEventListener('scroll', scroll, on);
+    seen?.addEventListener('scroll', scroll, on);
     return () => ends.abort();
 }
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */

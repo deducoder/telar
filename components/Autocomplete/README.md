@@ -37,6 +37,10 @@ Al volver a un campo que ya tiene algo elegido salen todas, y lo escrito toma el
 
 En un teléfono, la lista queda entera entre el campo y el teclado, con menos opciones a la vista si no caben cinco.
 
+### Scrolling
+
+La lista se cierra cuando una persona desplaza la página, o la caja donde está el campo, con el dedo, la rueda o el teclado. No elige nada: lo escrito y el foco se quedan en el campo, y la siguiente letra la vuelve a abrir. Desplazar la lista no la cierra, tampoco al llegar a su fin, ni el teclado de un teléfono que sale o se va.
+
 ### Keyboard
 
 Las flechas pasan de una opción a otra y Enter elige la que está marcada; la primera ya lo está al escribir. Escape cierra la lista sin salir del campo.
@@ -105,3 +109,4 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `tests/Autocomplete.browser.test.ts` | dónde aparece la lista, también sobre una hoja, un panel lateral y un diálogo, y cómo se abre y se cierra |
 | `tests/Autocomplete.motion.browser.test.ts` | cómo llega y se va la lista, y cómo cambia de alto |
 | `tests/Autocomplete.keyboard.browser.test.ts` | que la lista quede entera sobre el teclado de un teléfono |
+| `tests/Autocomplete.scroll.browser.test.ts` | que la lista se cierre cuando una persona desplaza la página o lo que contiene el campo, sin cambiar de lado y con lo escrito como estaba, y siga abierta al desplazarla y con el teclado de un teléfono que sale o se va |

@@ -8,7 +8,8 @@ export declare function placeClosed(wrap: HTMLElement, place: () => void): void;
  * page made bigger with two fingers. What it returns stops it.
  *
  * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`. What
- * a box of the panel keeps to itself is then no sign, and Page Up and Page Down are one also in a field or a menu, which leave them to the page.
+ * a box of the panel keeps to itself is then no sign, Page Up and Page Down are one also in a field or a menu, which leave them to the page, and
+ * what is seen of the page over the keyboard of a phone counts as the page.
  */
 export declare function onPersonScroll(piece: Element, onscroll: () => void, onstart?: () => void): () => void;
 interface Piece {
