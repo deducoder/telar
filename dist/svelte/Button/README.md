@@ -34,7 +34,7 @@ Conserva relleno, color y alto del reposo: no se atenúa. Conserva el foco, no r
 
 ### What turns
 
-Lo que gira va solo dentro de un botón que trabaja. Para cargar más usa `t-skel`; para abrir algo que aún no tiene forma, `Progress`; para revisar un dato, el `checking` de `Field`.
+Lo que gira va solo dentro de un botón que trabaja. Para cargar más usa `Skeleton`; para abrir algo que aún no tiene forma, `Progress`; para revisar un dato, el `checking` de `Field`.
 
 El `t-spin` da una vuelta en `--motion-spin` (800 ms) y el esqueleto `t-skel` late en `--motion-pulse` (1600 ms); con menos movimiento los dos quedan quietos, porque nada se repite.
 
