@@ -12,6 +12,8 @@
 	/** Whether it presents its component with an example to try: the others go in the same box as that one. */
 	const tried = $derived(docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
 
+	const presented = $derived(docs.sections.flatMap(({ components }) => components ?? []));
+
 	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
 	const endingAt = (index: number) =>
 		docs.sections.flatMap(({ components, level }, at) => {
@@ -28,6 +30,18 @@
 
 {#snippet grid(head: string[], rows: string[][])}
 	<div class="scroll"><table><thead><tr>{#each head as cell}<th>{@html cell}</th>{/each}</tr></thead><tbody>{#each rows as row}<tr>{#each row as cell}<td>{@html cell}</td>{/each}</tr>{/each}</tbody></table></div>
+{/snippet}
+
+<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
+{#snippet api(name: string, level: number, title: (part: string) => string | undefined)}
+	{#each docs.apis[name] as { heading, blocks } (heading)}
+		{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
+		{@const says = title(heading)}
+		{#if says}<h4 {id} class:sub={level === 3} aria-level={level + 1}>{says} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>{/if}
+		{#each blocks as block}
+			{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
+		{/each}
+	{/each}
 {/snippet}
 
 {#each docs.sections as section, index (section.id)}
@@ -57,19 +71,20 @@
 			{/if}
 		{/each}
 	</section>
-	{#each endingAt(index) as { name, level, title } (name)}
-		<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
-		<section data-api={name}>
-			{#each docs.apis[name] as { heading, blocks } (heading)}
-				{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
-				<h4 {id} class:sub={level === 3} aria-level={level + 1}>{title(heading)} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>
-				{#each blocks as block}
-					{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
-				{/each}
-			{/each}
-		</section>
+	{#each tried ? [] : endingAt(index) as { name, level, title } (name)}
+		<section data-api={name}>{@render api(name, level, title)}</section>
 	{/each}
 {/each}
+
+{#if tried}
+	<!-- Its props are at the end of the page, as a section of it. The title of the section is the one of the props of a component alone -->
+	<section data-section="props">
+		<h2 id="props">Props<a class="anchor" href="#props" aria-label="Enlace a Props">#</a></h2>
+		{#each presented as name (name)}
+			<div data-api={name}>{@render api(name, 2, (part) => (presented.length > 1 ? `${name} ${part.toLowerCase()}` : part === 'Props' ? undefined : part))}</div>
+		{/each}
+	</section>
+{/if}
 
 {#if docs.which}
 	<section data-section="which-one">

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sectionsOfManual } from './manual/sections';
 import type { Docs } from './manual/docs/types';
 
 const pages = Object.entries(import.meta.glob<Docs>('./manual/docs/*.ts', { eager: true, import: 'docs' }))
@@ -26,5 +27,9 @@ describe('the page of a component with an example to try', () => {
 		const states = docs.sections.filter(({ blocks }) => blocks.some(({ type }) => type === 'state-table'));
 		expect(states.map(({ id, level }) => [id, level])).toEqual([['states', 2]]);
 		expect(docs.sections.indexOf(states[0])).toBeGreaterThan(docs.sections.findIndex(({ id }) => id === 'examples'));
+	});
+
+	it.each(presented)('ends in the search with the props, which one and the rules of $name', ({ name }) => {
+		expect(sectionsOfManual()[`components/${name}`].slice(-3).map(({ title }) => title)).toEqual(['Props', 'Which one', 'Rules']);
 	});
 });

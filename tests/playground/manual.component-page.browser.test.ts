@@ -60,3 +60,25 @@ describe('the states of a component', () => {
 		}
 	}, 60000);
 });
+
+describe('the end of the page of a component', () => {
+	it('is its props, which one to use and its rules, as sections of the page', async () => {
+		const page = await openManual('components/select', { width: 1440, height: 900 });
+		try {
+			const sections = await page.raw.locator('main h2').evaluateAll((all) => all.map((one) => one.id));
+			expect(sections).toEqual(['try-it', 'examples', 'states', 'props', 'which-one', 'rules']);
+			expect(await page.raw.locator('.t-toc a').allTextContents()).toEqual(expect.arrayContaining(['Props', 'Which one', 'Rules']));
+			// Once, all in sight, with the events of the component after its props
+			const api = page.raw.locator('[data-api]');
+			expect(await api.count()).toBe(1);
+			expect(await api.evaluate((one) => one.closest<HTMLElement>('[data-section]')?.dataset.section)).toBe('props');
+			expect(await api.locator('table').count()).toBe(2);
+			expect(await api.locator('td code').allTextContents()).toEqual(expect.arrayContaining(['options', 'compact', 'align', 'onchange']));
+			expect(await page.raw.getByRole('heading', { name: /^Props/ }).count()).toBe(1);
+			expect(await page.raw.locator('#select-events').getAttribute('aria-level')).toBe('3');
+			expect(await page.raw.locator('[data-import]').count()).toBe(1);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
