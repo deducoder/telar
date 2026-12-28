@@ -4,7 +4,7 @@ interface Props {
     /** What a screen reader calls the box, and its button when it only has an icon. It is not drawn. */
     label: string;
     open?: boolean;
-    /** The classes of the button that opens it. */
+    /** The classes of the button that opens it. With `t-dl-row` or `t-row` the whole row is the button. */
     triggerClass?: string;
     /** The side it takes; the other one when it does not fit there. */
     side?: 'bottom' | 'top';

@@ -38,7 +38,7 @@ La caja toma el ancho de su contenido, entre 220 y 320. Un texto en `<p>` va en 
 
 Sale a 8 de su botón. `side` dice de qué lado y `align` con qué parte del botón se alinea. Si no cabe de ese lado, sale del otro. Deja siempre 16 a los lados de la ventana, y se recorre lo necesario para no cruzarlos.
 
-La flecha señala el centro de su botón también cuando la caja se recorre. Si el botón es más ancho que la caja, señala el centro de lo que comparten.
+La flecha señala el centro de su botón también cuando la caja se recorre. Si el botón es más ancho que la caja, como una fila, señala el centro de lo que comparten.
 
 Si no cabe entera de ningún lado, sale del que tiene más lugar y su contenido se desplaza por dentro, sin mover la página. En una ventana tan baja que no queda lugar para leerla, se pone encima de su botón, sin flecha.
 
@@ -51,6 +51,19 @@ Con `keepOnScroll` sigue abierta: se mueve con su botón, aunque una parte salga
 El lado y el alto se eligen al abrirla y no cambian al desplazar. Solo se eligen otra vez si cambia el lugar: la ventana, el giro del teléfono, un teclado, su contenido, `side` o `align`.
 
 Dentro de algo que se desplaza o que la cortaría, como una hoja, se dibuja encima de esa caja y también sigue a su botón.
+
+### Rows
+
+Con `t-dl-row` o `t-row` en `triggerClass`, toda la fila es el botón. Se ve y mide igual que una fila sin `Popover`, en `t-dl` y en `t-stack`, y mientras está abierta se queda presionada.
+
+```svelte
+<div class="t-dl">
+	<Popover label="Detalle del total" triggerClass="t-dl-row">
+		{#snippet trigger()}Total<span class="v">$540</span>{/snippet}
+		<p>Incluye el envío.</p>
+	</Popover>
+</div>
+```
 
 ### Focus and closing
 
@@ -72,7 +85,7 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 |---|---|---|---|
 | `label` | `string` | obligatorio | cómo llama un lector de pantalla a la caja, y a su botón si solo lleva un ícono; no se ve |
 | `open` | `boolean` | `false` | enlazable; si está abierta |
-| `triggerClass` | `string` | `''` | las clases del botón que la abre, como `t-btn t-btn--secondary` |
+| `triggerClass` | `string` | `''` | las clases del botón que la abre, como `t-btn t-btn--secondary`; con `t-dl-row` o `t-row`, toda la fila es el botón |
 | `side` | `'bottom' \| 'top'` | `'bottom'` | de qué lado del botón sale; si no cabe, sale del otro |
 | `align` | `'end' \| 'start' \| 'center'` | `'end'` | con qué parte del botón se alinea: su final, su inicio o su centro |
 | `keepOnScroll` | `boolean` | `false` | sigue abierta, junto a su botón, al desplazar la página |
@@ -81,7 +94,7 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 
 | Snippet | Description |
 |---|---|
-| `trigger` | obligatorio; lo que se ve dentro del botón: un texto o un ícono |
+| `trigger` | obligatorio; lo que se ve dentro del botón: un texto, un ícono o el contenido de una fila |
 | `children` | obligatorio; el contenido, que se desplaza si no cabe |
 | `header` | la cabecera, siempre a la vista |
 | `footer` | el pie, siempre a la vista |
@@ -113,3 +126,4 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 | `tests/Popover.browser.test.ts` | que aparezca como un menú, sus lados, su flecha, su tamaño y lo que queda a la vista al desplazarse |
 | `tests/Popover.scroll.browser.test.ts` | que se cierre cuando una persona desplaza y no por otra cosa; abierta, que conserve su lado, su alto y su distancia al desplazar la página o lo que la contiene, y los elija de nuevo si cambia su lugar |
 | `tests/Popover.close.browser.test.ts` | el foco, qué la cierra y qué no, dentro de una hoja o un diálogo, y lo que se abre dentro de ella |
+| `tests/Popover.rows.browser.test.ts` | que una fila se vea y mida igual que una sin `Popover`, y se abra en cualquier punto |

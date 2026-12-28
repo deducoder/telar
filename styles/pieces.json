@@ -238,6 +238,7 @@
 	"t-popover-body": "internal",
 	"t-popover-foot": "internal",
 	"t-popover-head": "internal",
+	"t-popover-row": "internal",
 	"t-popover-wrap": "internal",
 	"t-progress": "internal",
 	"t-progress--danger": "internal",
