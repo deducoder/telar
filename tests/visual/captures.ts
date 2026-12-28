@@ -107,6 +107,8 @@ export async function takeCapture({ piece, theme, width, height, touch, opens }:
 		await windowsDrawn(page.raw);
 		if (opens) await open(page.raw, opens);
 		await page.fontsDrawn();
+		// A photo is another file: it is captured once it has come and what holds it knows it
+		await page.raw.waitForFunction(() => [...document.images].every((one) => one.complete && !one.classList.contains('is-waiting')));
 		// A layer covers the window and not the page, so an open state is captured as the window shows it
 		const capture = await page.raw.screenshot({ fullPage: !opens, animations: 'disabled', caret: 'hide' });
 		if (missing.length) throw new Error(`The repo does not keep these fonts: ${missing.join(', ')}`);

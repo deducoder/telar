@@ -14,6 +14,8 @@ npm run test:browser
 
 El banco de pruebas está en `tests/browser/`: `openFixture('Nombre')` abre un archivo de `tests/browser/fixtures/` en el motor de la corrida, en claro u oscuro, a 360 o 1024 de ancho, con o sin pantalla táctil.
 
+Las fotos de muestra están en `tests/browser/public/` y se sirven desde la raíz (`/ana.jpg`), así que el código de un ejemplo se lee como el de un producto. Son dibujos: ahí no va la foto de una persona real.
+
 ## Release checklist on the iPhone
 
 Antes de cada release se revisan en un iPhone real los escenarios que marcan `export const device` en su `<script module>`, porque dependen de cosas que solo el teléfono tiene (teclado, gestos, barras de Safari). Cada escenario trae sus pasos en el playground, en `?scenario=Nombre`; aquí van su título (en inglés, como todos los nombres) y qué mirar:

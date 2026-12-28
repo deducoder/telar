@@ -42,7 +42,7 @@ const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file
 const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'avatar'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
@@ -89,6 +89,16 @@ describe('the code of a piece with something inside', () => {
 	it('keeps what it does declare as the state of the example, and breaks a long tag in lines', () => {
 		const long = 'Lo ven al instante todas las personas que tienen el enlace de esta página';
 		expect(code('tooltip', { text: long, disabled: true })).toMatch(new RegExp(`let disabled = \\$state(<boolean>)?\\(true\\);[^]*<Tooltip\\n {2}text="${long}"\\n>\\n {2}<Button variant="secondary" \\{disabled\\}>`));
+	});
+});
+
+describe('the code of an example that is drawn in two ways', () => {
+	const source = "<script lang=\"ts\">\n\timport Avatar from '../../../../../components/Avatar/Avatar.svelte';\n\n\tlet { ...props }: { [prop: string]: any } = $props();\n</script>\n\n{#if props.decorative}\n\t<p>\n\t\t<Avatar {...props} />\n\t\t{props.name}\n\t</p>\n{:else}\n\t<Avatar {...props} />\n{/if}\n";
+	const code = (props: Record<string, unknown>) => codeOf(source, props, {}, 'Avatar.svelte').svelte.split('</script>\n\n')[1];
+
+	it('has only the way it is drawn now, with the values where the example reads them', () => {
+		expect(code({ name: 'Uno Dos' })).toBe('<Avatar name="Uno Dos" />');
+		expect(code({ name: 'Uno Dos', decorative: true })).toBe('<p>\n  <Avatar name="Uno Dos" decorative />\n  Uno Dos\n</p>');
 	});
 });
 

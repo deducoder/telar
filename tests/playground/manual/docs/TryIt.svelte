@@ -60,9 +60,9 @@
 						<Select compact align="end" label={name} disabled={!!why} aria-describedby="{uid}-{at}" options={options.filter(([one]) => there?.includes(one) ?? true).map(([one]) => ({ value: one, label: one }))} bind:value={() => now.pick[name], (next) => (chosen.pick[name] = next!)} />
 					</div>
 				{/each}
-				{#each attempt.toggles as { name, prop, off } (name)}
+				{#each attempt.toggles as { name, prop, says, off } (name)}
 					{@const why = off?.(chosen)}
-					<Switch label={name} detail={why || prop} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
+					<Switch label={name} data-says={says && ''} detail={why || (says ? `${prop}\n${says(props)}` : prop)} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
 				{/each}
 			</div>
 		{/if}
@@ -102,6 +102,12 @@
 	.panel :global(small) {
 		font-size: 12px;
 		line-height: 16px;
+		/* What a control says besides its prop goes in a line of its own */
+		white-space: pre-line;
+	}
+	/* The room of its two lines, so nothing under it moves when it says something shorter */
+	.panel > :global(.t-line:has([data-says]) small) {
+		min-height: 48px;
 	}
 	/* A form with its own width, in the middle of its box: only here, so the code that is copied says nothing of it */
 	.top :global([data-stage] [aria-busy] > .t-skel) {
