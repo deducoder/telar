@@ -16,6 +16,12 @@ function setup(props: Record<string, unknown> = {}) {
 }
 
 const button = () => document.querySelector('button') as HTMLButtonElement;
+/** What the button says, without the word it keeps out of sight. */
+const said = () => {
+	const copy = button().cloneNode(true) as HTMLElement;
+	for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+	return copy.textContent;
+};
 const wait = (ms: number) => {
 	vi.advanceTimersByTime(ms);
 	flushSync();
@@ -76,17 +82,37 @@ describe('Button', () => {
 });
 
 describe('Button busy', () => {
-	it('shows nothing before 300 ms, and the spin with the gerund after', () => {
+	it('shows nothing before 300 ms, and the ring with the gerund after', () => {
 		setup({ busy: true });
 		wait(299);
 		expect(button().classList.contains('is-busy')).toBe(false);
-		expect(button().querySelector('.t-spin')).toBeNull();
+		expect(button().textContent).toBe('Guardar');
 		wait(1);
 		expect(button().classList.contains('is-busy')).toBe(true);
 		const spin = button().querySelector('.t-spin') as HTMLElement;
 		expect(spin.getAttribute('aria-hidden')).toBe('true');
-		expect(button().firstElementChild).toBe(spin);
-		expect(button().textContent).toBe('Guardando');
+		expect(spin.nextElementSibling!.textContent).toBe('Guardando');
+		expect(said()).toBe('Guardando');
+	});
+
+	it('keeps the room of its gerund from the start, without writing it in the button', () => {
+		setup();
+		expect(button().querySelector('[data-word="Guardando"]')!.closest('[aria-hidden="true"]')).not.toBeNull();
+		expect(button().textContent).toBe('Guardar');
+	});
+
+	it('does not send its form again while busy', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const sent = vi.fn((event: Event) => event.preventDefault());
+		form.addEventListener('submit', sent);
+		const state = setup({ type: 'submit', busy: true });
+		form.append(button());
+		button().click();
+		expect(sent).not.toHaveBeenCalled();
+		state.busy = false;
+		flushSync();
+		button().click();
+		expect(sent).toHaveBeenCalledOnce();
 	});
 
 	it('is disabled for assistive technology from the first instant and busy after 300 ms, never `disabled`', () => {
@@ -110,10 +136,15 @@ describe('Button busy', () => {
 		expect(onclick).not.toHaveBeenCalled();
 	});
 
-	it('keeps the normal label with the spin when the product sends no gerund', () => {
-		setup({ busy: true, busyLabel: undefined });
+	it('keeps the normal label with the ring when the product sends no gerund, and leaves it once after the wait', () => {
+		const state = setup({ busy: true, busyLabel: undefined });
 		wait(300);
 		expect(button().querySelector('.t-spin')).not.toBeNull();
+		expect(said()).toBe('Guardar');
+		state.busy = false;
+		flushSync();
+		expect(said()).toBe('Guardar');
+		wait(1000);
 		expect(button().textContent).toBe('Guardar');
 	});
 
@@ -124,8 +155,44 @@ describe('Button busy', () => {
 		flushSync();
 		wait(500);
 		expect(button().classList.contains('is-busy')).toBe(false);
-		expect(button().querySelector('.t-spin')).toBeNull();
 		expect(button().textContent).toBe('Guardar');
+	});
+
+	it('goes on waiting without a break when the product writes the same wait again', () => {
+		let order = $state.raw({ saving: true });
+		mounted = mount(Button, { target: document.body, props: { children: label, busyLabel: 'Guardando', get busy() { return order.saving; } } });
+		flushSync();
+		wait(300);
+		const again = () => ((order = { saving: true }), flushSync());
+		again();
+		expect(button().getAttribute('aria-busy')).toBe('true');
+		expect(said()).toBe('Guardando');
+	});
+
+	it('leaves what it says as the product put it, once, also when the product sends no gerund', () => {
+		const own = createRawSnippet(() => ({ render: () => '<span id="total">Pagar</span>' }));
+		const state = setup({ children: own, busy: false, busyLabel: undefined });
+		const total = document.querySelector('#total')!;
+		state.busy = true;
+		flushSync();
+		wait(300);
+		expect(document.querySelectorAll('#total')).toHaveLength(1);
+		expect(document.querySelector('#total')).toBe(total);
+		expect(said()).toBe('Pagar');
+		state.busy = false;
+		flushSync();
+		wait(1000);
+		expect(document.querySelector('#total')).toBe(total);
+		expect(button().textContent).toBe('Pagar');
+	});
+
+	it('says what its label says now while it waits with no gerund', async () => {
+		const own = createRawSnippet(() => ({ render: () => '<span id="total">10 %</span>' }));
+		setup({ children: own, busy: true, busyLabel: undefined });
+		wait(300);
+		document.querySelector('#total')!.textContent = '20 %';
+		await Promise.resolve();
+		expect(said()).toBe('20 %');
 	});
 
 	it('goes back to its verb when the wait ends, error included', () => {

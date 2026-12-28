@@ -16,6 +16,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Button` y `BottomAction` con `busy`: el botón no cambia de ancho al esperar.
+  - Antes: el anillo y `busyLabel` lo hacían crecer y movían lo de al lado, y en un diálogo angosto sus dos botones se apilaban. Uno con `type="submit"` volvía a enviar su formulario si se tocaba mientras esperaba.
+  - Después: desde el reposo mide lo que la más larga de sus dos palabras. Al esperar, sale su etiqueta y luego entra la espera; al terminar, al revés. Mientras espera no envía su formulario.
+  - Revisa: que `busyLabel` vaya siempre y no solo mientras espera, para que el botón le guarde su lugar. En tus pruebas, las dos palabras están en el botón mientras espera: búscalo por su nombre (`getByRole`) y no por todo su texto. El CSS propio que apunte a un hijo directo del botón (`.t-btn > svg`) ya no lo encuentra en uno con `busyLabel` o que ya esperó.
 - `Choice` con más de seis opciones: desde 600 de ancho las abre en un diálogo.
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
@@ -44,6 +48,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
   - Revisa: que `doneLabel` se lea bien como texto de un botón, porque en la hoja solo lo oía un lector de pantalla; y las pruebas que busquen `t-sheet` al encuadrar a 600 de ancho o más.
+- `t-spin`: la espera de un botón es el anillo de los símbolos de estado, también en la palomita de una hoja que guarda.
+  - Antes: un círculo de 20 con un hueco y extremos en corte, del mismo tamaño en un botón chico.
+  - Después: el camino completo tenue y un tramo que gira, con extremos redondos. Toma la caja del ícono de su botón: 24, y 20 en uno chico. Sigue siendo el mismo `span`, y con menos movimiento queda quieto.
+  - Revisa: el CSS propio que le cambie el borde o el tamaño, porque ya no se dibuja con `border`: su color es el del texto de su botón.
 
 ### Breaking
 

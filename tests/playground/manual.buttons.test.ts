@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { examplesOf } from './drawn';
 import { docs } from './manual/docs/buttons';
+import { docs as feedback } from './manual/docs/feedback';
 import { docs as navigation } from './manual/docs/navigation';
 import { said } from './written';
 
@@ -186,6 +187,21 @@ describe('the Buttons page of the manual shows a button that cannot be used and 
 		expect(text).toMatch(/un lector de pantalla/);
 		expect(text).toMatch(/par de decisiones[^.]*no/);
 		expect(readFileSync(file('disabled-with-its-reason'), 'utf8')).toMatch(/<Button block disabled disabledReason="/);
+	});
+});
+
+describe('the manual says how a button waits and what turns', () => {
+	it('in the states of Buttons: the ring and its word, the same width, and nothing before 300 ms', () => {
+		const text = said(section('states')!.blocks).join('\n');
+		expect(text).toMatch(/<code>busy<\/code> y <code>busyLabel<\/code>/);
+		expect(text).toMatch(/300 ms/);
+		expect(text).toMatch(/no cambia de ancho/);
+	});
+
+	it('in Feedback: what turns goes only inside a button that works, and what each other wait uses', () => {
+		const text = said(feedback.sections.find((one) => one.id === 'loading-and-progress')!.blocks).join('\n');
+		expect(text).toMatch(/Lo que gira va solo dentro de un botón que trabaja/);
+		for (const piece of ['Skeleton', 'Progress', 'Field']) expect(text).toMatch(new RegExp(`${piece}`));
 	});
 });
 

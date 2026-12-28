@@ -206,11 +206,13 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 				}
 			});
 
-			it('leaves the gap of the ring that turns while something waits, so it is seen to turn', async () => {
+			it('keeps the stretch of the ring apart from its path while something waits, so it is seen to turn', async () => {
 				const { image, at } = await seen(page, 'spin');
 				const middle = Math.floor(image.height / 2);
-				expect(near(at(1, middle), canvas)).toBe(false);
-				expect(near(at(image.width - 1, middle), canvas)).toBe(true);
+				const [path, stretch] = [at(3, middle), at(image.width - 3, middle)];
+				expect(near(path, canvas)).toBe(false);
+				expect(near(stretch, canvas)).toBe(false);
+				expect(near(path, stretch)).toBe(false);
 			});
 		});
 	}

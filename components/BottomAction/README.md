@@ -29,8 +29,8 @@ Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra d
 | `icon` | `string` | | la ruta de un ícono, que va antes de la etiqueta |
 | `quiet` | `boolean` | `false` | se ve a la mitad y sin sombra, pero responde: un lugar cerrado que aún deja ver lo elegido |
 | `disabled` | `boolean` | `false` | la deja a la mitad, sin sombra y sin responder, también con `href` |
-| `busy` | `boolean` | `false` | no acepta otro toque y, si la espera pasa de 300 ms, muestra el indicador (sin girar con movimiento reducido) y `busyLabel` |
-| `busyLabel` | `string` | | lo que dice el botón durante la espera, como "Enviando"; sin él sigue la etiqueta |
+| `busy` | `boolean` | `false` | no acepta otro toque y, si la espera pasa de 300 ms, muestra el anillo (sin girar con movimiento reducido) y `busyLabel`, sin cambiar de ancho, como `Button` |
+| `busyLabel` | `string` | | lo que dice el botón durante la espera, como "Enviando"; sin él sigue la etiqueta. Va siempre, no solo mientras espera |
 
 ## Events
 
@@ -41,6 +41,8 @@ Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra d
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/wait`: cuándo se muestra la espera, después de 300 ms, y cuándo termina de salir
+- `Button`: la etiqueta y la espera en el mismo lugar
 
 ## Tests
 
