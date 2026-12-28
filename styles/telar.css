@@ -1490,7 +1490,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* A jump to what comes after the row leaves it under the row, 56 tall (8 + 40 + 8), not behind it. On what is jumped to, not on the page
    (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
 :where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
-/* Chip: a pill that filters. The mark goes in a circle and takes the room of the sides, which add up to the same on or off: the chip keeps
+/* Chip: a word that filters, over a pill, or that is removed. The mark goes in a circle and takes the room of the sides, which add up to the same on or off: the chip keeps
    its width and nothing around it moves. The text slides to its right without changing the layout */
 .t-chip{max-width:100%}
 .t-pill.t-chip{gap:0;padding:0 20px;transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
@@ -1526,7 +1526,21 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-chip.t-pill:disabled:disabled{background:none}
 .t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
+/* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
+.t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
+.t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px;font-size:14px;line-height:20px}
+.t-chip--removable>.t-chip-start{margin-left:-4px}.t-chip--removable>.t-chip-start:has(>.t-avatar){margin-left:-12px}
+.t-chip-x{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0 0 0 4px;padding:0;border:0;border-radius:var(--radius-pill);background:none;cursor:pointer}
+.t-chip--small>.t-chip-x{width:28px;height:28px}
+.t-chip-x::before{content:"";position:absolute;inset:calc((100% - 44px)/2)}
+.t-chip-x>.t-chip-mark{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text);transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
+.t-chip-x.is-hover>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}@media (hover:hover){.t-chip-x:hover:not(:disabled)>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}}
+.t-chip-x:is(:active,.is-active):not(:disabled)>.t-chip-mark{background:var(--text);color:var(--surface)}
+.t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong)}
+.t-chip--removable.is-off{color:var(--text-muted)}
+.t-chip-x:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
+@media (forced-colors:active){.t-chip[aria-pressed="true"] .t-chip-mark{background:HighlightText;color:Highlight}.t-chip.t-pill:disabled:disabled{forced-color-adjust:auto;background:Canvas!important}.t-chip:disabled .t-chip-mark{forced-color-adjust:none;background:GrayText;color:Canvas}.t-chip--removable{border:1px solid}.t-chip--removable.is-off{color:GrayText}.t-chip-x>.t-chip-mark{outline:1px solid;outline-offset:-1px}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}

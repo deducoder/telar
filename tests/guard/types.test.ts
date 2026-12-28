@@ -100,3 +100,13 @@ describe('the types of Tooltip', () => {
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
 	});
 });
+
+describe('the types of Chip', () => {
+	it('take what filters or what is removed, never the two', () => {
+		const written = [`{ label: '' }`, `{ label: '', pressed: true, count: 0, size: 'small', disabled: true, start: text }`, `{ label: '', onremove: call, removeLabel: '' }`, `{ label: '', onremove: call, removeLabel: '', size: 'default', disabled: true, start: text }`];
+		const refused = [`{}`, `{ pressed: true }`, `{ label: '', onremove: call }`, `{ label: '', removeLabel: '' }`, `{ label: '', pressed: true, onremove: call, removeLabel: '' }`, `{ label: '', count: 1, onremove: call, removeLabel: '' }`, `{ label: '', size: 'large' }`];
+		const errors = typeErrors('Chip', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});

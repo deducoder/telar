@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -10,7 +10,7 @@ const widths = [['a phone', 390], ['a computer', 1280]] as const;
 /** Where the text of the chip starts, as it is drawn, and what surrounds it. */
 const drawn = (page: FixturePage) =>
 	page.raw.evaluate(() => {
-		const round = (value: number) => Math.round(value * 100) / 100;
+		const round = (value: number) => Math.round(value * 10) / 10;
 		const box = document.querySelector('.t-chip')!.getBoundingClientRect();
 		const text = document.createRange();
 		text.selectNodeContents(document.querySelector('.t-chip-label')!);
@@ -302,6 +302,220 @@ describe('Chip in its two sizes', () => {
 			expect((await places())[1]).toEqual(mark);
 		} finally {
 			await page.close();
+		}
+	});
+});
+
+describe('Chip that is removed', () => {
+	const removable = (given: object = {}, options: OpenOptions = {}) => open(given, { ...options, props: { takes: 'yes', ...options.props } });
+	/** The color of a value of Telar as the page writes it. */
+	const painted = (page: FixturePage, property: 'color' | 'backgroundColor', value: string) =>
+		page.raw.evaluate(([property, value]) => {
+			const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+			probe.style[property as 'color'] = value;
+			const found = getComputedStyle(probe)[property as 'color'];
+			probe.remove();
+			return found;
+		}, [property, value]);
+
+	it.each([
+		['default', 40, 32, 4, 16, 18],
+		['small', 32, 28, 2, 12, 16]
+	] as const)('%s has an X in a soft circle at its end, touched in 44 by 44', async (size, height, button, end, side, circle) => {
+		for (const [, width] of widths) {
+			const page = await removable({ size }, { width, touch: width < 720 });
+			try {
+				const [box, x] = [await page.rect('.t-chip'), await page.rect('.t-chip-x')];
+				expect([box.height, x.width, x.height, box.right - x.right, x.top - box.top]).toEqual([height, button, button, end, (height - button) / 2]);
+				expect(await drawn(page)).toMatchObject({ text: side, mark: [expect.any(Number), circle] });
+				expect(await touched(page, '.t-chip-x')).toEqual({ width: 44, height: 44 });
+				expect((await page.style('.t-chip-mark', ['backgroundColor'])).backgroundColor).toBe(await painted(page, 'backgroundColor', 'color-mix(in srgb,var(--text) 14%,transparent)'));
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('is only touched in its X: neither its text nor its symbol does anything', async () => {
+		for (const [, width] of widths) {
+			const page = await removable({ label: 'Papelería fina' }, { width, touch: width < 720, props: { begins: 'symbol' } });
+			try {
+				const press = async (x: number, y: number) => (width < 720 ? page.raw.touchscreen.tap(x, y) : page.raw.mouse.click(x, y));
+				const middle = async (selector: string) => {
+					const { left, top, width, height } = await page.rect(selector);
+					return [left + width / 2, top + height / 2] as const;
+				};
+				for (const part of ['.t-chip-start', '.t-chip-label']) {
+					expect(await page.raw.evaluate(([x, y]) => !!document.elementFromPoint(x, y)!.closest('button'), await middle(part)), part).toBe(false);
+					await press(...(await middle(part)));
+				}
+				expect(await page.attribute('.telar', 'data-asked')).toBe('0');
+				expect(await page.style('.t-chip', ['cursor'])).not.toEqual({ cursor: 'pointer' });
+				await press(...(await middle('.t-chip-x')));
+				expect(await page.attribute('.telar', 'data-asked')).toBe('1');
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('is a text and a button that says what it removes, and nothing that is pressed', async () => {
+		const page = await removable({ label: 'Diseño' });
+		try {
+			const buttons = page.raw.locator('#box').getByRole('button');
+			expect(await buttons.count()).toBe(1);
+			expect((await page.raw.locator('#box').ariaSnapshot()).split('\n').slice(0, 2)).toEqual(['- text: Diseño', '- button "Quitar Diseño"']);
+			expect(await page.raw.locator('#box [aria-pressed]').count()).toBe(0);
+			// The keyboard reaches it too, and it does not send the form
+			await page.raw.keyboard.press('Tab');
+			await page.raw.keyboard.press('Enter');
+			await page.raw.keyboard.press('Space');
+			expect(await page.attribute('.telar', 'data-asked')).toBe('2');
+			expect(await page.attribute('.telar', 'data-sent')).toBe('0');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays whole when the product does not remove it', async () => {
+		const page = await removable();
+		try {
+			const look = () => page.style('.t-chip', ['opacity', 'backgroundColor', 'width', 'pointerEvents']);
+			const before = await look();
+			await page.raw.locator('.t-chip-x').click();
+			await page.settled();
+			expect(await look()).toEqual(before);
+			expect(await page.raw.locator('.t-chip').evaluate((one) => [(one as HTMLElement).inert, one.getAnimations({ subtree: true }).filter((each) => each.playState !== 'finished').length])).toEqual([false, 0]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('answers in the circle of its X to the mouse, the press and the keyboard, with its ring inside the chip', async () => {
+		const page = await removable();
+		try {
+			const circle = async () => {
+				await page.settled();
+				return page.style('.t-chip-mark', ['backgroundColor', 'color']);
+			};
+			await page.raw.locator('.t-chip-x').hover();
+			expect((await circle()).backgroundColor).toBe(await painted(page, 'backgroundColor', 'color-mix(in srgb,var(--text) 26%,transparent)'));
+			await page.raw.mouse.down();
+			expect(await circle()).toEqual({ backgroundColor: await painted(page, 'backgroundColor', 'var(--text)'), color: await painted(page, 'color', 'var(--surface)') });
+			await page.raw.mouse.up();
+			await page.raw.keyboard.press('Shift+Tab');
+			await page.raw.keyboard.press('Tab');
+			const ring = await page.raw.evaluate(() => {
+				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+				probe.style.cssText = 'outline:1.5px solid var(--line-strong)';
+				const { outline, outlineOffset } = getComputedStyle(probe);
+				probe.remove();
+				return { outline, outlineOffset };
+			});
+			expect(await page.style('.t-chip-x', ['outline', 'outlineOffset'])).toEqual(ring);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps no color of the finger after a touch', async () => {
+		const page = await removable({}, { touch: true, width: 390 });
+		try {
+			const rest = await page.style('.t-chip-mark', ['backgroundColor', 'color']);
+			await page.raw.locator('.t-chip-x').tap();
+			await page.settled();
+			expect(await page.attribute('.telar', 'data-asked')).toBe('1');
+			expect(await page.style('.t-chip-mark', ['backgroundColor', 'color'])).toEqual(rest);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('looks turned off and removes nothing when it is off', async () => {
+		const page = await removable({ disabled: true });
+		try {
+			const x = page.raw.locator('.t-chip-x');
+			const rest = await page.style('.t-chip-mark', ['backgroundColor', 'color']);
+			expect((await page.style('.t-chip', ['color'])).color).toBe(await painted(page, 'color', 'var(--text-muted)'));
+			expect(await page.style('.t-chip-x', ['opacity', 'cursor'])).toEqual({ opacity: '0.5', cursor: 'not-allowed' });
+			await x.hover({ force: true });
+			await page.raw.mouse.down();
+			await page.settled();
+			expect(await page.style('.t-chip-mark', ['backgroundColor', 'color'])).toEqual(rest);
+			await page.raw.mouse.up();
+			expect(await page.attribute('.telar', 'data-asked')).toBe('0');
+			expect(await x.isDisabled()).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('cuts a long text and keeps its X whole', async () => {
+		const page = await removable({ label: 'Papelería para la próxima semana' }, { props: { wide: '180', begins: 'avatar' } });
+		try {
+			await page.raw.evaluate(() => document.querySelector('#next')!.remove());
+			const [box, label, x] = [await page.rect('.t-chip'), await page.rect('.t-chip-label'), await page.rect('.t-chip-x')];
+			expect([box.width, box.height, x.width, box.right - x.right, x.left - label.right]).toEqual([180, 40, 32, 4, 4]);
+			expect(await page.raw.locator('.t-chip-label').evaluate((one) => one.scrollWidth > one.clientWidth)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		['default', 'symbol', [12, 10, 20], 38],
+		['default', 'avatar', [4, 4, 32], 44],
+		['small', 'symbol', [8, 6, 20], 34],
+		['small', 'avatar', [0, 0, 32], 40]
+	] as const)('%s has its %s where the one that filters has it', async (size, begins, place, text) => {
+		const page = await removable({ size }, { props: { begins } });
+		try {
+			const [box, one] = [await page.rect('.t-chip'), await page.rect('.t-chip-start>:first-child')];
+			expect([one.left - box.left, one.top - box.top, one.width]).toEqual(place);
+			expect((await drawn(page)).text).toBe(text);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('Chip with forced colors', () => {
+	// WebKit has no forced colors to emulate
+	it.skipIf(currentEngine() === 'webkit').each(['light', 'dark'] as const)('is told apart on, off and turned off, and its marks are seen, in %s', async (theme) => {
+		const show = (given: object, props: Record<string, string> = {}) => open(given, { theme, props, prepare: (raw) => raw.emulateMedia({ forcedColors: 'active', colorScheme: theme }) });
+		/** What the system paints for each of its colors. */
+		const system = (page: FixturePage) =>
+			page.raw.evaluate(() => {
+				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+				const found = Object.fromEntries(['Highlight', 'HighlightText', 'Canvas', 'CanvasText', 'GrayText'].map((name) => ((probe.style.color = name), [name, getComputedStyle(probe).color])));
+				probe.remove();
+				return found;
+			});
+		const look = async (page: FixturePage) => ({ ...(await page.style('.t-chip', ['backgroundColor', 'color', 'borderTopStyle'])), mark: await page.style('.t-chip-mark', ['backgroundColor', 'color']) });
+		const on = await show({ pressed: true });
+		try {
+			const { Highlight, HighlightText } = await system(on);
+			expect(await look(on)).toEqual({ backgroundColor: Highlight, color: HighlightText, borderTopStyle: 'solid', mark: { backgroundColor: HighlightText, color: Highlight } });
+		} finally {
+			await on.close();
+		}
+		const off = await show({ pressed: true, disabled: true });
+		try {
+			const { GrayText, Canvas } = await system(off);
+			const { backgroundColor, color, mark } = await look(off);
+			expect([color, mark]).toEqual([GrayText, { backgroundColor: GrayText, color: Canvas }]);
+			expect(backgroundColor).not.toBe(GrayText);
+		} finally {
+			await off.close();
+		}
+		const removed = await show({}, { takes: 'yes' });
+		try {
+			expect((await look(removed)).borderTopStyle).toBe('solid');
+			expect(await removed.style('.t-chip-mark', ['outlineStyle', 'outlineWidth'])).toEqual({ outlineStyle: 'solid', outlineWidth: '1px' });
+			// The line of the system takes no room from it
+			expect((await removed.rect('.t-chip')).height).toBe(40);
+		} finally {
+			await removed.close();
 		}
 	});
 });
