@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { typeErrors } from './types';
+import removed from '../../check/removed.json';
+import { stillTaken, typeErrors } from './types';
+import { goneProps } from './removed';
+
+describe('the props and the values that were removed', () => {
+	const gone = goneProps(removed);
+
+	it('are taken by no component any more: one that comes back is named here', () => {
+		expect(gone).toEqual(expect.arrayContaining(['Card.end', 'OnThisPage.where', 'TextArea.invalid', 'RangeField.icon', 'RangeField.type.text', 'OptionGroup.kind.rows', 'RemovedPlace.shape.card', 'Notice.tone.ok', 'Toast.tone.error']));
+		expect(stillTaken(gone)).toEqual([]);
+	});
+
+	it('are told apart from the ones that stay, in a component, in one of several forms and in the message of a Toast', () => {
+		const stay = ['Card.title', 'Sheet.closeLabel', 'Sheet.header', 'RangeField.start', 'RangeField.type.money', 'Notice.tone.success', 'Toast.text', 'Toast.tone.danger'];
+		expect(stillTaken(['Card.nothing', ...stay, 'Notice.tone.nothing', 'Toast.nothing'])).toEqual(stay);
+	});
+});
 
 describe('the types of Sheet', () => {
 	const zones = `label: '', header: text, children: text`;
