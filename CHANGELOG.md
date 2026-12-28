@@ -10,6 +10,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `CodeBlock` sin `copyLabel` va sin su botón de copiar, para una página que ya copia ese código desde otro lugar.
 - `Select`: un campo para elegir una opción de una lista cerrada, sobre la lista del navegador. Lleva nombre, ayuda, opcional y respuestas como `Field`, y una vez elegida una opción ya no se queda vacío, salvo que sea opcional. Su formulario lo envía también sin JavaScript. En una computadora sale la lista de Telar, donde el navegador lo permite, con ícono, segunda línea y grupo en cada opción; en un teléfono, solo si alguna opción lleva ícono o segunda línea. En los demás casos sale la del navegador con los nombres. Con `compact` es suelto: solo el valor y su flecha, para una fila, una barra o una cabecera.
 - `telar-check` encuentra un `Select` con forma de campo dentro de un grupo (`t-group`), como los demás campos. Uno suelto (`compact`) sí va ahí.
 - `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.

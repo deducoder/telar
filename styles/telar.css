@@ -2015,6 +2015,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-codeblock{border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (forced-colors:active){.t-codeblock{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-codeblock-head{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line)}
+.t-codeblock-head:not(:has(button)){min-height:44px}
 .t-codeblock-tabs{display:flex;gap:4px}
 .t-codeblock-tabs button{position:relative;height:32px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font:500 13px/18px var(--font-text);cursor:pointer}
 .t-codeblock-tabs button::after{content:"";position:absolute;inset:-6px -2px}

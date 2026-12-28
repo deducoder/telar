@@ -203,3 +203,12 @@ describe('CodeBlock', () => {
 		expect(copied()!.textContent).toBe('Copied');
 	});
 });
+
+describe('CodeBlock where the page already copies', () => {
+	it('has no button of its own without `copyLabel`, and keeps its file and its tabs', () => {
+		setup({ copyLabel: undefined, copiedLabel: undefined });
+		expect(document.querySelectorAll('.t-codeblock-head button:not([role="tab"])')).toHaveLength(0);
+		expect(tabs()).toHaveLength(2);
+		expect(document.querySelector('.t-codeblock-file')!.textContent).toBe('Avisos.svelte');
+	});
+});
