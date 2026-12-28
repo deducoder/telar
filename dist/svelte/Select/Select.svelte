@@ -6,7 +6,6 @@
 <script lang="ts">
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
-	import { MediaQuery } from 'svelte/reactivity';
 	import '../shared/hold.js';
 	import { answers } from '../shared/answers.svelte';
 	import { onForm } from '../shared/form';
@@ -78,18 +77,15 @@
 	const says = $derived(chosen?.label ?? (options.length ? placeholder : emptyLabel));
 	const sign = $derived(chosen?.icon ?? icon);
 
-	const able = !!globalThis.matchMedia && !!globalThis.CSS?.supports?.('appearance', 'base-select');
-	/** Asked only where it matters: a test of a product can run without `matchMedia`. */
-	const fine = able ? new MediaQuery('(hover:hover) and (pointer:fine)') : undefined;
+	/** A test of a product runs where nothing is drawn, without `ResizeObserver`, and says that it can. */
+	const able = !!globalThis.ResizeObserver && !!globalThis.CSS?.supports?.('appearance', 'base-select');
 	/** What the server draws, and what is there until the page runs, is the list of the browser, with the text of each option. */
 	let live = $state(false);
 	$effect(() => {
 		live = true;
 	});
-	/** Options with more than a name: the list of a phone would leave it out. */
-	const rich = $derived(options.some((one) => one.detail || one.icon));
-	/** The list is the one of Telar, where the browser can draw it: with a mouse always, and with a finger when the options say more than a name. */
-	const own = $derived(live && able && (rich || !!fine?.current));
+	/** The list is the one of Telar wherever the browser can draw it, whatever its options say. */
+	const own = $derived(live && able);
 
 	const groups = $derived.by(() => {
 		const all: { name?: string; options: Option[] }[] = [];
@@ -346,7 +342,7 @@
 {/snippet}
 
 {#snippet piece(now?: Answer, describedby?: string)}
-	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']} bind:this={whole}>
+	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon']} bind:this={whole}>
 		<select
 			{...rest}
 			{id}

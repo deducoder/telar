@@ -93,12 +93,12 @@ describe('what Select does when its value changes', () => {
 		['a longer value, loose', true, 'day', 'month', 'Hoy', 'Últimos treinta días'],
 		['a shorter value, loose', true, 'month', 'day', 'Últimos treinta días', 'Hoy'],
 		['another value, in a field', false, 'day', 'month', 'Hoy', 'Últimos treinta días'],
-		['a longer value, loose, in the list of a phone', true, 'day', 'month', 'Hoy', 'Últimos treinta días', { width: 390, height: 760, touch: true }],
-		['a shorter value, loose, in the list of a phone', true, 'month', 'day', 'Últimos treinta días', 'Hoy', { width: 390, height: 760, touch: true }]
+		['a longer value, loose, in the list of the browser', true, 'day', 'month', 'Hoy', 'Últimos treinta días', { width: 390, height: 760, touch: true }],
+		['a shorter value, loose, in the list of the browser', true, 'month', 'day', 'Últimos treinta días', 'Hoy', { width: 390, height: 760, touch: true }]
 	] as [string, boolean, string, string, string, string, OpenOptions?][])('goes without a jump to what a person chooses in the list: %s', async (_, compact, from, to, old, next, phone) => {
 		await open({ compact, value: from }, async (page) => {
 			const before = (await page.rect('.t-select')).width;
-			// The list of a phone is of its system: it is chosen without drawing it
+			// The list of the browser cannot be opened in a test: it is chosen without drawing it
 			if (phone) await page.raw.focus('#pick');
 			else {
 				await page.raw.click('#pick');

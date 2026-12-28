@@ -41,7 +41,7 @@ No usa `help`, `checking`, `success` ni `submitted`.
 
 ### List
 
-En una computadora sale la lista de Telar, donde el navegador lo permite: cada opción con su `icon` y su `detail` en una segunda línea, y el nombre de su `group` arriba de las que van seguidas con el mismo. En un teléfono sale también, si alguna opción lleva `icon` o `detail`; con solo nombres sale la del teléfono. Donde el navegador no la dibuja queda la suya, con los nombres y la razón de las deshabilitadas.
+Sale la lista de Telar, en una computadora y en un teléfono, donde el navegador lo permite: cada opción con su `icon` y su `detail` en una segunda línea, y el nombre de su `group` arriba de las que van seguidas con el mismo. Es la misma aunque las opciones sean solo nombres. Donde el navegador no la dibuja sale siempre la suya, con los nombres y la razón de las deshabilitadas.
 
 Abre hacia abajo, y hacia arriba solo si no cabe. Con más opciones de las que caben termina a la mitad de una, sin barra de desplazamiento.
 

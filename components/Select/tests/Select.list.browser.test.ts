@@ -129,33 +129,33 @@ describe('the list of Select on a computer', () => {
 			await expect.poll(() => page.raw.locator('.t-help--error').count()).toBe(1);
 		});
 	});
-
-	it('is the one of the browser, with the names, where the browser cannot draw the one of Telar', async () => {
-		const without = { prepare: (page: { addInitScript: (fn: () => void) => Promise<unknown> }) => page.addInitScript(() => { const own = CSS.supports.bind(CSS) as (...all: string[]) => boolean; CSS.supports = ((...all: string[]) => !all.join().includes('base-select') && own(...all)) as typeof CSS.supports; }).then(() => {}) };
-		await open({ options: full }, async (page) => {
-			expect(await page.raw.locator('#pick option:not([hidden])').allTextContents()).toEqual(['Efectivo', 'Terminal', 'Tarjeta', 'Transferencia · No disponible hoy']);
-			expect(await page.raw.locator('#pick :is(button, legend, svg)').count()).toBe(0);
-		}, without as OpenOptions);
-	});
 });
 
 describe('the list of Select on a phone', () => {
 	const phone = { width: 390, height: 760, touch: true };
 
-	it('is the one of the phone while its options are only names', async () => {
-		await open({ options: full.map(({ value, label, group }) => ({ value, label, group })) }, async (page) => {
-			expect((await drawn(page)).appearance).not.toBe('base-select');
-			expect(await page.raw.locator('#pick :is(button, legend, svg)').count()).toBe(0);
-		}, phone);
-	});
-
-	it.each([['an icon', { icon: ICON }], ['a second line', { detail: 'Al recibir' }]])('is the one of Telar when an option has %s', async (_, more) => {
-		await open({ options: [{ value: 'cash', label: 'Efectivo', ...more }, { value: 'card', label: 'Tarjeta' }] }, async (page) => {
+	it.each([['with only names', {}, false], ['with only names, loose', {}, true], ['with an icon', { icon: ICON }, false], ['with a second line', { detail: 'Al recibir' }, true]])('is the one of Telar %s', async (_, more, compact) => {
+		await open({ compact, options: [{ value: 'cash', label: 'Efectivo', ...more }, { value: 'card', label: 'Tarjeta' }] }, async (page) => {
 			await unfold(page);
 			expect((await drawn(page)).appearance).toBe('base-select');
 			await page.raw.locator('#pick option', { hasText: 'Tarjeta' }).tap();
 			await expect.poll(() => page.raw.textContent('#value')).toBe('"card"');
 		}, phone);
+	});
+});
+
+describe('Select where the browser cannot draw the list of Telar', () => {
+	const without = { prepare: (page: { addInitScript: (fn: () => void) => Promise<unknown> }) => page.addInitScript(() => { const own = CSS.supports.bind(CSS) as (...all: string[]) => boolean; CSS.supports = ((...all: string[]) => !all.join().includes('base-select') && own(...all)) as typeof CSS.supports; }).then(() => {}) };
+
+	it.each([
+		['on a computer, with all they can have', full, {}, ['Efectivo', 'Terminal', 'Tarjeta', 'Transferencia · No disponible hoy']],
+		['on a phone, with all they can have', full, { width: 390, height: 760, touch: true }, ['Efectivo', 'Terminal', 'Tarjeta', 'Transferencia · No disponible hoy']],
+		['on a phone, with only names', full.map(({ value, label }) => ({ value, label })), { width: 390, height: 760, touch: true }, ['Efectivo', 'Terminal', 'Tarjeta', 'Transferencia']]
+	])('has the one of the browser, with the names, %s', async (_, options, size, names) => {
+		await open({ options }, async (page) => {
+			expect(await page.raw.locator('#pick option:not([hidden])').allTextContents()).toEqual(names);
+			expect(await page.raw.locator('#pick :is(button, legend, svg)').count()).toBe(0);
+		}, { ...size, ...without } as OpenOptions);
 	});
 });
 

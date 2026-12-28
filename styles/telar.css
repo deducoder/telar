@@ -1719,10 +1719,9 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select--compact>select:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-select--compact>select:disabled,.t-select--compact:has(>select:disabled)>.t-select-sign{color:var(--text-muted)}
 @media (forced-colors:active){.t-select--compact>select.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-select>.t-ico{color:ButtonText}.t-select>select:disabled{color:GrayText;border-color:GrayText}.t-select:has(>select:disabled)>.t-ico{color:GrayText}}
-/* The list of Telar over the same select, where the browser can draw it: with a mouse always, and with a finger only when the options have an icon or a second line, which the list of the phone would leave out */
+/* The list of Telar over the same select, on a computer and on a phone, where the browser can draw it. In the others it is its own, with the names */
 @supports (appearance:base-select){
-@media (hover:hover) and (pointer:fine){.t-select>select,.t-select>select::picker(select){appearance:base-select}}
-.t-select--rich>select,.t-select--rich>select::picker(select){appearance:base-select}
+.t-select>select,.t-select>select::picker(select){appearance:base-select}
 .t-select>select::picker-icon{display:none}
 .t-select>select{min-block-size:0;min-inline-size:0}
 .t-select>select.t-input{line-height:50px}
