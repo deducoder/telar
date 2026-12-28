@@ -134,6 +134,26 @@ describe('a popover that is open', () => {
 		}
 	});
 
+	it('leaves the next press alone when the one that closed it never came to be one of a mouse', async () => {
+		const page = await start({ box: 'page' }, { touch: true });
+		try {
+			await open(page);
+			// A finger held down on a text may lift with no `mousedown` after it
+			await page.raw.evaluate(() => {
+				for (const type of ['pointerdown', 'pointerup']) document.getElementById('empty')!.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true }));
+			});
+			await expect.poll(() => said(page, 'open')).toBe('false');
+			await page.settled();
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			const at = await page.rect('#empty');
+			await page.raw.touchscreen.tap(at.left + 20, at.top + 10);
+			await page.raw.waitForTimeout(100); // fixed wait: a focus that must not move
+			expect(await focused(page, 'body')).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each([false, true])('goes alone with a press on the veil of its sheet (finger: %s)', async (touch) => {
 		const page = await start({ box: 'sheet' }, { touch, width: 390 });
 		try {

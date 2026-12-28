@@ -115,10 +115,15 @@
 
 	/** The browser takes the focus from the button when what is pressed takes none; then it goes back to it. With a finger that comes only as it lifts. */
 	function keepFocus() {
-		const back = () => setTimeout(() => (!document.activeElement || document.activeElement === document.body) && button?.focus({ preventScroll: true }));
-		const stop = () => document.removeEventListener('mousedown', back);
-		document.addEventListener('mousedown', back, { once: true });
-		document.addEventListener('pointercancel', stop, { once: true });
+		const wait = new AbortController();
+		const { signal } = wait;
+		const back = () => {
+			wait.abort();
+			setTimeout(() => (!document.activeElement || document.activeElement === document.body) && button?.focus({ preventScroll: true }));
+		};
+		document.addEventListener('mousedown', back, { signal });
+		// A finger held down may lift without it: the next press is another one
+		for (const type of ['pointercancel', 'pointerdown']) document.addEventListener(type, () => wait.abort(), { signal, capture: true });
 	}
 
 	/** Escape closes what is on top: something open inside it goes first, and a layer that opened in it answers on its own. */
