@@ -9,14 +9,27 @@ const TAKES = /^\tlet \{ (?:(.*?), )?\.\.\.props \}: \{ (?:(.*?); )?\[prop: stri
 /** The tag with the hole, alone in its line: whole, or the start of one with something inside. */
 const HOLE = /^(\t*)<(\w+) ([^\n]*)\{\.\.\.props\}([^\n]*?) ?(\/?)>$/m;
 
+/** A part of an example drawn in two ways, by what the controls gave: `{#if props.decorative}`, `{#if begins}` or `{#if begins === 'symbol'}`. */
+const WAYS = /^(\t*)\{#if (props\.)?(\w+)(?: === '([^']*)')?\}\n([^]*?)^\1\{:else\}\n([^]*?)^\1\{\/if\}$/gm;
+/** The file with only the ways it is drawn now, and the values of the props where it reads them. What the example decides by itself stays. */
+function drawnNow(source: string, props: Props): string {
+	const taken = (TAKES.exec(source)?.[1] ?? '').split(', ').map((one) => one.split(' = ')[0]);
+	const chosen = (markup: string): string =>
+		markup.replace(WAYS, (_, pad: string, from: string | undefined, name: string, value: string | undefined, on: string, off: string) => {
+			if (!from && !taken.includes(name)) return `${pad}{#if ${name}${value === undefined ? '' : ` === '${value}'`}}\n${chosen(on)}${pad}{:else}\n${chosen(off)}${pad}{/if}`;
+			return chosen((value === undefined ? props[name] : props[name] === value) ? on : off).replace(/^\t/gm, '').trimEnd();
+		});
+	return chosen(source).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+}
+
 /**
  * The code of an example that a person tries, from the same props it is drawn with: they are written where its file has `{...props}`, so the
  * piece and its code never say different things. `names` are the values written with a name, as the strokes of the icons; a list or an object
  * goes in a `const` of its own. What the file takes by name (`value`) is written as the state it is in a product, but for the `parts`: of those
  * only what they choose is written.
  */
-export function codeOf(source: string, props: Props, names: Record<string, string> = {}, file: string, parts: string[] = []): Example {
-	source = partOf(source, props, parts);
+export function codeOf(from: string, props: Props, names: Record<string, string> = {}, file: string, parts: string[] = []): Example {
+	const source = parts.length ? partOf(from, props, parts) : drawnNow(from, props);
 	const named = new Map(Object.entries(names).map(([name, value]) => [value, name]));
 	const used = new Set<string>();
 	const written = (value: unknown, depth = 0): string => {
@@ -66,7 +79,6 @@ export function codeOf(source: string, props: Props, names: Record<string, strin
  * `header={head ? header : undefined}` that is on, and none that nothing draws. A part that is not given is as the file starts it.
  */
 function partOf(source: string, props: Props, parts: string[]): string {
-	if (!parts.length) return source;
 	const [, states] = TAKES.exec(source)!;
 	const starts = Object.fromEntries(states.split(', ').map((one) => one.split(' = ')).map(([name, start]) => [name, start === 'true' ? true : start === 'false' ? false : start.replace(/^'|'$/g, '')]));
 	const now = (name: string) => props[name] ?? starts[name];

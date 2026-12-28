@@ -15,3 +15,14 @@ export function focusable(layer: Element): HTMLElement[] {
 		return !off || off === layer || !layer.contains(off);
 	});
 }
+
+const heirs = new WeakMap<Element, () => HTMLElement | null | undefined>();
+
+/** Says who takes the place of a control that leaves the page: a layer that it opened gives the focus back to that one. It is asked then, not now. */
+export const leaveTo = (gone: Element, next: () => HTMLElement | null | undefined): void => void heirs.set(gone, next);
+
+/** The control itself while it is there, or who took its place. */
+export function heirOf(one: HTMLElement | null): HTMLElement | null {
+	if (!one || (one.isConnected && !one.closest('[inert]'))) return one;
+	return heirs.get(one)?.() ?? one;
+}

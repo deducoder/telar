@@ -26,6 +26,8 @@ export interface Toggle {
 	name: string;
 	prop: string;
 	props: Props;
+	/** What it changes that nobody sees, in words, under the name of its prop: it follows what is chosen. */
+	says?: (props: Props) => string;
 	/** Whether the example starts with it on. */
 	on?: boolean;
 	off?: Off;

@@ -10,6 +10,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `Avatar`: la foto de una persona o, mientras no hay o si no carga, las iniciales de su nombre. Un nombre sin letras, como un teléfono, lleva el ícono de persona. Mide 32, 48 o 120 (`size`), y con `shape="square"` lleva esquinas en lugar de círculo, para un equipo o un proyecto. Un lector de pantalla dice el nombre; con `decorative`, cuando ya está escrito al lado, no lo repite.
+- `AvatarGroup`: varias personas en poco espacio, las primeras y cuántas faltan. El producto elige cuántas se ven con `max`, y un lector de pantalla oye solo `label`.
+- `Chip`: una palabra que filtra al tocarla (`pressed`), o que se quita con su X (`onremove`), nunca las dos. Un filtro encendido lleva una palomita en un círculo y no cambia de ancho, así nada se mueve alrededor. Puede llevar al inicio un símbolo o un `Avatar` (`start`), y la palomita toma su lugar, y al final cuántos hay (`count`). En el que se quita solo se toca la X, que dice qué quita (`removeLabel`). Mide 40 o 32 de alto (`size`) y siempre se toca en 44. Un texto largo se corta con «…».
+- `ChipGroup`: varios `Chip` juntos, con su nombre para un lector de pantalla. Los que no caben bajan a otra línea o, con `scroll`, se desplazan de lado. Al quitar uno, los demás cierran el hueco y el foco pasa a la siguiente X.
 - `CodeBlock` sin `copyLabel` va sin su botón de copiar, para una página que ya copia ese código desde otro lugar.
 - `Divider`: una línea que separa dos grupos, a todo lo ancho de donde está y sin margen propio. Es un `<hr>` con la clase `t-divider`, y un lector de pantalla la oye como separador. `Menu` separa sus opciones con ella y se ve igual.
 - `IconButton`: el botón que solo lleva un ícono, con su nombre en `label`, que se oye en un lector de pantalla y aparece al lado con el puntero, el teclado o al mantener el dedo. Lleva las formas de `t-iconbtn` en `variant`, `danger` y `large`, espera al servidor con `busy` como `Button` y con `href` es un enlace.

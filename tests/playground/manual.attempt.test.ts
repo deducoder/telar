@@ -42,7 +42,7 @@ const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file
 const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
@@ -113,6 +113,27 @@ describe('the code of a piece whose content is chosen', () => {
 		const both = code({ inside: 'field', label: 'Cambiar nombre', head: true, foot: true });
 		expect(both).toMatch(/<Popover label="Cambiar nombre" bind:open>\n {2}\{#snippet header\(\)\}\n {4}<h3>Cambiar nombre<\/h3>\n[^]*\{#snippet footer\(\)\}[^]*>Guardar<\/button>/);
 		expect(both).not.toMatch(/#if|:else|undefined|Switch|stock|inside/);
+	});
+});
+
+describe('the code of an example that is drawn in two ways', () => {
+	const source = "<script lang=\"ts\">\n\timport Avatar from '../../../../../components/Avatar/Avatar.svelte';\n\n\tlet { ...props }: { [prop: string]: any } = $props();\n</script>\n\n{#if props.decorative}\n\t<p>\n\t\t<Avatar {...props} />\n\t\t{props.name}\n\t</p>\n{:else}\n\t<Avatar {...props} />\n{/if}\n";
+	const code = (props: Record<string, unknown>) => codeOf(source, props, {}, 'Avatar.svelte').svelte.split('</script>\n\n')[1];
+
+	it('has only the way it is drawn now, with the values where the example reads them', () => {
+		expect(code({ name: 'Uno Dos' })).toBe('<Avatar name="Uno Dos" />');
+		expect(code({ name: 'Uno Dos', decorative: true })).toBe('<p>\n  <Avatar name="Uno Dos" decorative />\n  Uno Dos\n</p>');
+	});
+});
+
+describe('the code of an example that is drawn in more than two ways', () => {
+	const source = "<script lang=\"ts\">\n\timport Chip from '../../../../../components/Chip/Chip.svelte';\n\n\tlet { kind = 'one', begins = '', ...props }: { kind?: string; begins?: string; [prop: string]: any } = $props();\n\tlet there = $state(true);\n</script>\n\n{#if kind === 'two'}\n\t{#if there}\n\t\t{#if begins}\n\t\t\t<Chip {...props}>\n\t\t\t\t{#if begins === 'a'}\n\t\t\t\t\t<i>A</i>\n\t\t\t\t{:else}\n\t\t\t\t\t<i title={props.label}>B {props.label}</i>\n\t\t\t\t{/if}\n\t\t\t</Chip>\n\t\t{:else}\n\t\t\t<Chip {...props} />\n\t\t{/if}\n\t{:else}\n\t\t<p>Nada</p>\n\t{/if}\n{:else}\n\t<Chip {...props} />\n{/if}\n";
+	const code = (props: Record<string, unknown>) => codeOf(source, props, {}, 'Chip.svelte').svelte;
+
+	it('has only the one that the controls chose, and keeps what the example decides by itself', () => {
+		expect(code({ label: 'Uno' })).toBe("<script>\n  import Chip from '@deducoder/telar/components/Chip.svelte';\n</script>\n\n<Chip label=\"Uno\" />");
+		expect(code({ kind: 'two', label: 'Uno' }).split('</script>\n\n')[1]).toBe('{#if there}\n  <Chip label="Uno" />\n{:else}\n  <p>Nada</p>\n{/if}');
+		expect(code({ kind: 'two', begins: 'b', label: 'Uno' })).toMatch(/let there = \$state\(true\);\n<\/script>\n\n\{#if there\}\n {2}<Chip label="Uno">\n {4}<i title="Uno">B Uno<\/i>\n {2}<\/Chip>\n\{:else\}/);
 	});
 });
 

@@ -10,6 +10,8 @@ const PHONE = { width: 390, height: 844, touch: true };
 const boards = readdirSync(fileURLToPath(new URL('./manual/docs/', import.meta.url)))
 	.filter((name) => name.endsWith('.ts') && name !== 'types.ts')
 	.map((name) => `components/${name.replace(/\.ts$/, '')}`);
+/** The pages whose examples have nothing to tap: a tap there has nowhere to go, and one that appears has to come out of this list. */
+const still = ['components/avatar'];
 /** What a person can tap in an example. */
 const TAPPABLE = 'a[href], button, summary, label, input, select, textarea, [role="button"], [role="tab"], [tabindex]';
 
@@ -130,7 +132,8 @@ describe('a tap on an element of an example of the manual', () => {
 				}
 				return { count, found };
 			}, TAPPABLE);
-			expect(found.count).toBeGreaterThan(0);
+			if (still.includes(path)) expect(found.count).toBe(0);
+			else expect(found.count).toBeGreaterThan(0);
 			expect(found.found).toEqual([]);
 		} finally {
 			await page.close();

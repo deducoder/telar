@@ -297,15 +297,15 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer;font-family:var(--font-text)}
 .t-tile b{font-weight:400;font-size:28px;line-height:36px}
-.t-tile span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-tile span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]){box-shadow:inset 0 0 0 1.5px var(--accent)}
-.t-tile:is([aria-pressed="true"],[aria-checked="true"]) span{color:var(--accent);font-weight:500}
+.t-tile:is([aria-pressed="true"],[aria-checked="true"]) span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){color:var(--accent);font-weight:500}
 .t-tile:is(:focus-visible,:has(>input:is(:focus-visible,.is-focus))){outline:1.5px solid var(--accent);outline-offset:2px}
 /* A swatch or a tile that is the label of a real radio: the radio is there for the form and the keyboard, and is not seen */
 label:is(.t-swatch,.t-tile){position:relative}
 label.t-swatch{display:block}
 .t-tile:has(>input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
-.t-tile:has(>input:checked) span{color:var(--accent);font-weight:500}
+.t-tile:has(>input:checked) span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-tile{border:1px solid}.t-tile:is([aria-pressed="true"],[aria-checked="true"],:has(>input:checked)){border:3px solid Highlight}}
 .t-swatch:has(>input:checked){box-shadow:0 0 0 3px var(--surface),0 0 0 4.5px var(--line-strong)}
 .t-swatch:has(>input:is(:focus-visible,.is-focus)){outline:1.5px solid var(--accent);outline-offset:6px}
@@ -364,8 +364,8 @@ in bands; `--t-shift` its icon */
 @media (forced-colors:active){.t-row{outline:1px solid CanvasText;outline-offset:-1px}}
 /* A row of one line is 52, as a field or an option: the 12 above and below belong to its name, so a name of two lines keeps them
    and what it holds to the side, up to 52 high, does not make it taller */
-.t-row:not(:has(>span small,>.t-row-open small,>.ph,>a>.ph,>.t-img)){min-height:52px;padding-block:0}
-.t-row:not(:has(>span small,>.t-row-open small,>.ph,>a>.ph,>.t-img))>:is(span:nth-child(1 of span:not(.t-badge,.t-skel,.t-vh)),.t-row-open){margin-block:12px}
+.t-row:not(:has(>span small,>.t-row-open small,>.ph,>a>.ph,>.t-img,>.t-avatar:not(.t-avatar--small),>.t-avatars:not(.t-avatars--small))){min-height:52px;padding-block:0}
+.t-row:not(:has(>span small,>.t-row-open small,>.ph,>a>.ph,>.t-img,>.t-avatar:not(.t-avatar--small),>.t-avatars:not(.t-avatars--small)))>:is(span:nth-child(1 of span:not(.t-badge,.t-skel,.t-vh,.t-avatar,.t-avatars)),.t-row-open){margin-block:12px}
 /* A stack (t-stack): rows and cards that follow one another go 8 apart, each as wide as the column. No margin of its own: the
    body of the screen or the section spaces it as any other block. */
 .t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
@@ -412,9 +412,9 @@ in bands; `--t-shift` its icon */
 @media (forced-colors:active){.t-choice{outline:1px solid CanvasText;outline-offset:-1px}.t-choice:has(input:checked){outline:2px solid Highlight;outline-offset:-2px}}
 .t-choice:has(input:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-choice:has(input:focus-visible) input{outline:0}
-.t-choice>span{flex:1;min-width:0}
+.t-choice>span:where(:not(.t-avatar,.t-avatars)){flex:1;min-width:0}
 /* When the name and the text at its end do not fit together, the name keeps its words whole and the end text wraps, aligned right */
-.t-choice>span:not(.x){min-width:min-content}
+.t-choice>span:not(.x,.t-avatar,.t-avatars){min-width:min-content}
 .t-choice .x{flex:0 1 auto;min-width:0;text-align:right;font:400 15px/20px var(--font-text);color:var(--text-muted)}
 
 /* A card that opens fields (t-opens): an option or a checkbox (t-choice) with the fields it opens inside its own card, under its
@@ -654,7 +654,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 
 /* Lists: row parts, line, group, description list, section, sortable */
 .t-row .ph{width:48px;height:48px;border-radius:var(--radius-photo);flex:none}
-.t-row>span:not(.ph,.t-badge,.t-skel,.t-tipwrap,.t-tipped){flex:1;min-width:0;display:flex;flex-direction:column;font:400 16px/24px var(--font-text)}
+.t-row>span:not(.ph,.t-badge,.t-skel,.t-avatar,.t-avatars,.t-tipwrap,.t-tipped){flex:1;min-width:0;display:flex;flex-direction:column;font:400 16px/24px var(--font-text)}
 .t-row small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The arrow at the end of a loose row is 20, as in a row of a group (04 Lists) */
 .t-row>.t-ico:last-child{width:20px;height:20px}
@@ -675,7 +675,7 @@ a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){
 .t-dl-row>span:not([class]):has(~.v){flex-basis:max-content;width:calc(60% - 56px);min-width:auto;overflow-wrap:break-word}
 .t-line{display:flex;align-items:center;gap:16px;min-height:52px;font:400 16px/24px var(--font-text);color:var(--text)}
 /* A long word, as an address, breaks inside its line, also in its second line and its error: it does not push the control out */
-.t-line>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.t-line>span:first-child:where(:not(.t-avatar,.t-avatars)){flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-line small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-line.is-off{color:var(--text-muted)}
 @media (forced-colors:active){.t-line.is-off{color:GrayText}}
@@ -765,10 +765,10 @@ a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){
 /* The badge of a row ends at the right edge, before the chevron or the menu, whatever the name or the badge */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge{margin-left:auto;flex:none}
 .t-dl-row>.t-badge+.t-ico{margin-left:0}
-.t-dl-row>span:not(.t-badge,.t-tipwrap,.t-tipped){min-width:0}
+.t-dl-row>span:not(.t-badge,.t-avatar,.t-avatars,.t-tipwrap,.t-tipped){min-width:0}
 /* A row with a button at its end, like removing what was chosen: the icon sits where the arrow of a link row sits, centered, and the 44 button does not make the row taller. Only the button acts, so the row shows no hover or press */
 .t-dl-row>.t-iconbtn,.t-dl-row>.t-tipwrap:where(:has(>.t-iconbtn)),.t-dl-row>:where(.t-tipped)>.t-iconbtn{margin:-10px 0 -10px auto;flex:none}
-.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn)>span:where(:not(.t-tipwrap,.t-tipped)){flex:1;overflow-wrap:anywhere}
+.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn)>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){flex:1;overflow-wrap:anywhere}
 div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dl-row.is-hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off).is-hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl-row:hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-dl-row:active,.t-dl-row.is-active,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
@@ -779,7 +779,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dl-row.is-off{color:var(--text-muted);pointer-events:none}
 .t-dl-row.is-off>.t-ico{color:var(--line)}
 @media (forced-colors:active){.t-dl-row.is-off{color:GrayText}}
-.t-dl-row--2>span:not(.t-badge){display:flex;flex-direction:column;gap:2px;min-width:0}
+.t-dl-row--2>span:not(.t-badge,.t-avatar,.t-avatars){display:flex;flex-direction:column;gap:2px;min-width:0}
 .t-dl-row--2 b{font:400 16px/24px var(--font-text)}
 .t-dl-row--2 small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* Grip: the same handle wherever rows are reordered; 44 x 44 target */
@@ -823,7 +823,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
 /* Inside a section the head is titled as the section is: with h4 */
 .t-sechead h4{margin:0;font:500 18px/26px var(--font-text)}
-.t-sechead>span:where(:not(.t-tipwrap,.t-tipped)){margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sechead>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:500 18px/26px var(--font-text)}
 .t-section>.t-help{margin:-4px 0 0}
@@ -835,7 +835,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sort{display:flex;flex-direction:column;gap:8px}
 .t-sort .it{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 0;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text)}
 @media (forced-colors:active){.t-sort .it{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-sort .it>span{flex:1;min-width:0}
+.t-sort .it>span:where(:not(.t-avatar,.t-avatars)){flex:1;min-width:0}
 .t-sort .it.no-grip{padding-left:16px}
 .t-sort .it small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-sort .grip{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--text-muted);cursor:grab;border-radius:999px}
@@ -865,7 +865,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-card--open.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-card--open:has(>.t-card-head h4>a:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
 .t-card--open:has(>.t-card-head h4>a:active),.t-card--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
 .t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-card-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-card-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
 .t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:40px;height:40px;flex:none}
 .t-card-head>.t-iconbtn::before,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *)::before{content:"";position:absolute;inset:-2px}
@@ -891,7 +891,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-total{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;font:400 15px/22px var(--font-text)}
 .t-total>div{display:flex;flex-direction:column}
 .t-total small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
-.t-total>span{font-weight:500}
+.t-total>span:where(:not(.t-avatar,.t-avatars)){font-weight:500}
 .t-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .t-card-foot:has(>:nth-child(1 of :not(:where(.t-vh))):where(:nth-last-child(1 of :not(:where(.t-vh))))){grid-template-columns:1fr}
 .t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{margin:0;width:100%;align-self:stretch}
@@ -961,25 +961,25 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-sheet-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The status of a detail sheet goes in its head: under the title, first in the detail line and centered with it, in its tone */
 .t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 /* The dot separates the status from the time: with no status drawn before it, the time is the first and goes alone */
-.t-sheet-sub>span:first-child:not(.t-badge)>[aria-hidden]{display:none}
+.t-sheet-sub>span:first-child:not(.t-badge,.t-avatar,.t-avatars)>[aria-hidden]{display:none}
 /* With its separator written after the status, the line flows as text. When it does not fit, it breaks at the separator: the
    status keeps a line and the rest goes below, whole unless it does not fit a line of its own. The space and the dot are drawn by
    the separator, 6 after the status; a space at the end of a line takes no room, so there the dot is not drawn. No font size
    outside the parts: the spaces of an indented markup take no room, and the zero-width space before the one of the separator keeps
    them from merging with it */
 .t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)){display:block;font-size:0}
-.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>*{vertical-align:top;font-size:13px}
+.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>:where(:not(.t-avatar,.t-avatars)){vertical-align:top;font-size:13px}
 .t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)) .t-badge{vertical-align:top}
 .t-sheet-sub>.t-sheet-sub-sep:not(:first-child){font-size:0}
 .t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
 @media (forced-colors:active){.t-sheet-sub>.t-sheet-sub-sep::after{forced-color-adjust:none;color:CanvasText}}
-.t-sheet-sub>.t-sheet-sub-sep+span{display:inline-block}
+.t-sheet-sub>.t-sheet-sub-sep+span:where(:not(.t-avatar,.t-avatars)){display:inline-block}
 /* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
-.t-sheet-sub>.t-sheet-sub-sep+span>span{white-space:nowrap}
+.t-sheet-sub>.t-sheet-sub-sep+span:where(:not(.t-avatar,.t-avatars))>span{white-space:nowrap}
 .t-sheet-sub>.t-sheet-sub-sep:first-child{display:none}
 /* A detail sheet frames its content with the same space above and below it: 24 under the head and 24 before its decisions */
 .t-sheet--detail>.t-sheet-head{margin-bottom:8px}
@@ -1014,7 +1014,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dialog-foot>.t-decide{padding-top:0}
 /* The head and the foot of the dialogs that Telar arranges: the title with the close at its right, which adds no height to it, and one button at the end */
 .t-dialog-title{display:flex;align-items:flex-start;gap:8px}
-.t-dialog-title>:first-child{flex:1;min-width:0}
+.t-dialog-title>:nth-child(1 of :not(:where(.t-avatar,.t-avatars))){flex:1;min-width:0}
 .t-dialog-title>.t-iconbtn,.t-dialog-title>.t-tipwrap:where(:has(>.t-iconbtn)),.t-dialog-title>:where(.t-tipped)>.t-iconbtn{margin-block:-8px}
 .t-dialog-end{display:flex;justify-content:flex-end}
 /* A confirmation that opens without JavaScript: a popover with the box of the dialog, over the veil */
@@ -1088,10 +1088,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 :is(.t-card-head>div>span,.t-row small,.t-line small):has(>.t-badge--plain){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 /* What follows the status in the head of a card stays on its line and takes the lines it needs there: its separator never starts a line */
 .t-card-head>div>span:has(>.t-badge--plain){align-items:flex-start}
-.t-card-head>div>span:has(>.t-badge--plain)>span:not(.t-badge){flex:1 1 0;min-width:0}
+.t-card-head>div>span:has(>.t-badge--plain)>span:not(.t-badge,.t-avatar,.t-avatars){flex:1 1 0;min-width:0}
 /* Written by hand with its dot in the text, what follows a status goes below when its longest word does not fit beside it;
    where it fits, it sits as before */
-.t-card .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge){min-width:auto;max-width:100%;overflow-wrap:break-word}
+.t-card .t-card-head>div>span:has(>.t-badge--plain):not(:has(>.t-card-sub-sep))>span:not(.t-badge,.t-avatar,.t-avatars){min-width:auto;max-width:100%;overflow-wrap:break-word}
 /* A status longer than its line, under the title of a card, takes the lines it needs, with its symbol by the first */
 .t-card .t-card-head>div>span>.t-badge.t-badge--plain{height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
 .t-card .t-card-head>div>span>.t-badge.t-badge--plain>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
@@ -1101,13 +1101,13 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    outside the parts: the spaces of an indented markup take no room, and the zero-width space before the one of the separator keeps
    them from merging with it */
 .t-card-head>div>span:has(>.t-card-sub-sep:not(:first-child)){display:block;font-size:0}
-.t-card-head>div>span:has(>.t-card-sub-sep:not(:first-child))>*{vertical-align:top;font-size:13px}
+.t-card-head>div>span:has(>.t-card-sub-sep:not(:first-child))>:where(:not(.t-avatar,.t-avatars)){vertical-align:top;font-size:13px}
 .t-card-head>div>span>.t-card-sub-sep:not(:first-child){font-size:0}
 .t-card-head>div>span>.t-card-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
 @media (forced-colors:active){.t-card-head>div>span>.t-card-sub-sep::after{forced-color-adjust:none;color:CanvasText}}
-.t-card-head>div>span>.t-card-sub-sep+span{display:inline-block}
+.t-card-head>div>span>.t-card-sub-sep+span:where(:not(.t-avatar,.t-avatars)){display:inline-block}
 /* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
-.t-card-head>div>span>.t-card-sub-sep+span>span{display:inline-block}
+.t-card-head>div>span>.t-card-sub-sep+span:where(:not(.t-avatar,.t-avatars))>span{display:inline-block}
 .t-card-head>div>span>.t-card-sub-sep:first-child{display:none}
 /* A status with fill, at the end of the head, is for a short text: one that does not fit keeps its line and its shape and is cut.
    It does not fit where it would leave the title less than its longest word, up to 128, or, in a card too narrow for that, up to
@@ -1133,8 +1133,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 :is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))){display:flex;align-items:baseline}
 :is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))):has(>.t-badge>.t-ico){align-items:flex-start}
 :is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico)))>.t-badge{min-width:44px}
-:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico)))>span:last-child{flex-shrink:.001}
-:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))):has(>.t-badge>.t-ico)>span:last-child{margin-top:7px}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico)))>span:last-child:where(:not(.t-avatar,.t-avatars)){flex-shrink:.001}
+:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small:has(>.t-badge:not(.t-badge--compact):not(.t-badge--plain)+span):not(:has(>.t-badge>:not(.t-ico))):has(>.t-badge>.t-ico)>span:last-child:where(:not(.t-avatar,.t-avatars)){margin-top:7px}
 /* A status without fill longer than its room, at the side of a name or in a second line, wraps, with its symbol by the first line */
 :is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact),:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact){flex:0 1 auto;height:auto;min-height:18px;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
 :is(.t-row,.t-dl-row,.t-line)>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico,:is(.t-row:not(.t-row--fixed),.t-dl-row,.t-line) small>.t-badge.t-badge--plain:not(.t-badge--compact)>.t-ico{flex:none;align-self:flex-start;margin-top:1px}
@@ -1145,7 +1145,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dl-row small>.t-badge--plain:has(+span){margin-bottom:4px}
 /* Beside a status of one line the date sits 4 under its text, on the foot of the symbol, as written in the line; beside one that
    wraps it is level with its first line. The date is as tall as the status, so it knows which: its own height says it */
-.t-dl-row small>.t-badge--plain+span{flex-shrink:.001;align-self:stretch;margin-bottom:4px;translate:0 clamp(0px,calc(36px - 100%),4px)}
+.t-dl-row small>.t-badge--plain+span:where(:not(.t-avatar,.t-avatars)){flex-shrink:.001;align-self:stretch;margin-bottom:4px;translate:0 clamp(0px,calc(36px - 100%),4px)}
 /* A symbol alone in a row that opens something: with a cursor it names its status over itself; on a touch screen there is nothing to reveal. */
 :is(.t-dl-row,.t-row,.t-line)>.t-badge--compact{position:relative}
 @media (hover:hover){:is(.t-dl-row,.t-row,.t-line)>.t-badge--compact:hover::after{content:attr(aria-label);position:absolute;right:0;bottom:calc(100% + 4px);padding:2px 8px;border-radius:var(--radius-photo);background:var(--surface-raised);color:var(--text);box-shadow:var(--elevation),inset 0 0 0 1px var(--line);font:400 13px/18px var(--font-text);white-space:nowrap;pointer-events:none}}
@@ -1198,6 +1198,30 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-img--failed{color:var(--danger)}
 /* Lazy image: the real img stays in the flow with its ratio class; the skeleton covers it until it loads */
 .t-imgwrap>.t-skel{position:absolute;inset:0}
+/* A person: its photo, or the initials of its name. The letters are there from the start and the photo comes in over them, which go then:
+   a photo with a transparent part never shows them behind. Without a script nothing hides the photo. It is not touched by itself: the
+   touch goes to the link, the button or the row it is in, and the photo is not dragged nor held as an image */
+.t-avatar{--t-avatar:48px;position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:var(--t-avatar);height:var(--t-avatar);vertical-align:middle;border-radius:var(--radius-pill);overflow:hidden;background:color-mix(in srgb,var(--t-avatar-ink,var(--text)) 10%,transparent);color:var(--t-avatar-ink,var(--text));font:500 16px/1 var(--font-text);letter-spacing:.01em;-webkit-user-select:none;user-select:none}
+/* Over a fill it takes the color of the text of the piece, and its circle too */
+:is(.t-btn--primary,.t-btn--destructive,.t-iconbtn--primary,.t-swipe-act,.t-palette-item[aria-selected="true"]){--t-avatar-ink:var(--on-accent)}
+.t-avatar--small{--t-avatar:32px;font-size:12px}
+.t-avatar--large{--t-avatar:120px;font-size:40px;font-weight:400}
+.t-avatar--square{border-radius:var(--radius-photo)}
+.t-avatar--square.t-avatar--large{border-radius:var(--radius-inner)}
+.t-avatar>svg{width:50%;height:50%;fill:currentColor}
+.t-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
+/* A row or a card that opens is pressed by a link that reaches over all of it: an avatar on it, outside a control of its own, lets the touch through */
+:is(.t-row--open,.t-card--open) :is(.t-avatar,.t-avatars):not(:is(a,button,label,[role="button"]) *){pointer-events:none}
+.t-avatar>img.is-waiting{opacity:0}
+.t-avatar>img.is-in,.t-avatar:has(>img.is-in)>:not(img){transition:opacity var(--motion-base) var(--ease-out)}
+.t-avatar:has(>img.is-in)>:not(img){opacity:0}
+@media (forced-colors:active){.t-avatar{forced-color-adjust:auto;background:Canvas;color:CanvasText}.t-avatar,.t-avatar>img{outline:1px solid CanvasText;outline-offset:-1px}}
+/* Several people: each circle goes over the one before it, which is cut 2 around it and not painted, so what is behind is seen between them
+   whatever it is */
+.t-avatars{--t-avatar:48px;--t-lap:8px;display:inline-flex;flex:none;width:fit-content;vertical-align:middle}
+.t-avatars--small{--t-avatar:32px;--t-lap:4px}
+.t-avatars>.t-avatar+.t-avatar{margin-left:calc(var(--t-lap)*-1)}
+.t-avatars>.t-avatar:not(:last-child){--t-cut:radial-gradient(circle calc(var(--t-avatar)/2 + 2px) at calc(var(--t-avatar)*1.5 - var(--t-lap)) 50%,transparent calc(100% - .5px),#000);-webkit-mask:var(--t-cut);mask:var(--t-cut)}
 
 :is(.t-menu,.t-popover,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
 /* The tonal ones keep answering there: the veil of the pointer and of the press goes over the inset fill */
@@ -1466,6 +1490,69 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* A jump to what comes after the row leaves it under the row, 56 tall (8 + 40 + 8), not behind it. On what is jumped to, not on the page
    (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
 :where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
+/* Chip: a word that filters, over a pill, or that is removed. The mark goes in a circle and takes the room of the sides, which add up to the same on or off: the chip keeps
+   its width and nothing around it moves. The text slides to its right without changing the layout */
+.t-chip{width:fit-content;max-width:100%}
+.t-pill.t-chip{gap:0;padding:0 20px;transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
+.t-chip.t-pill[aria-pressed="true"]{font-weight:400}
+.t-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-chip-mark{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent)}
+.t-chip-mark>.t-ico{width:14px;height:14px}
+.t-pill.t-chip>.t-chip-mark{position:absolute;left:8px;transition:opacity var(--motion-fast) linear,scale var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
+.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{opacity:0;scale:.6;translate:-6px}
+.t-chip-count{flex:none;margin-left:6px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-chip[aria-pressed="true"]>.t-chip-count{color:inherit}
+.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:translate var(--motion-base) var(--ease-out)}
+.t-chip[aria-pressed="true"]>.t-chip-mark~*{translate:11px}
+/* 32 tall and still touched in 44, and in 44 across with a single letter */
+.t-pill.t-chip::before{inset:-2px min(0px,calc(50% - 22px))}
+.t-pill.t-chip--small{height:32px;padding:0 16px;font-size:14px;line-height:20px}
+.t-pill.t-chip--small::before{inset-block:-6px}
+.t-chip--small .t-chip-mark{width:16px;height:16px}.t-chip--small .t-chip-mark>.t-ico{width:12px;height:12px}
+.t-pill.t-chip--small>.t-chip-mark{left:6px}
+.t-chip--small[aria-pressed="true"]>.t-chip-mark~*{translate:10px}
+/* With something at its start the check takes its place, one after the other: not even the text moves. An avatar goes 4 from the edge, as
+   round as the chip, and its check is as large as it */
+.t-chip-start{position:relative;display:grid;place-items:center;flex:none;width:20px;height:20px;margin-right:6px}
+.t-pill.t-chip:has(>.t-chip-start){padding:0 16px 0 12px}
+.t-pill.t-chip--small:has(>.t-chip-start){padding:0 12px 0 8px}
+.t-chip-start>*{grid-area:1/1}
+.t-chip-start>.t-ico{width:20px;height:20px;color:var(--text-muted)}
+.t-chip-start>.t-avatar{--t-avatar:32px;font-size:12px;font-weight:500}
+.t-chip-start:has(>.t-avatar){width:32px;height:32px;margin:0 8px 0 -8px}
+.t-chip-start:has(>.t-avatar)>.t-chip-mark{width:32px;height:32px}.t-chip-start:has(>.t-avatar)>.t-chip-mark>.t-ico{width:20px;height:20px}
+.t-pill>.t-chip-start>*{transition:opacity calc(var(--motion-fast)/2) linear,scale calc(var(--motion-fast)/2) linear;transition-delay:calc(var(--motion-fast)/2)}
+.t-chip[aria-pressed="true"]>.t-chip-start>:not(.t-chip-mark),.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-start>.t-chip-mark{opacity:0;scale:.6;transition-delay:0s}
+.t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-chip.t-pill:disabled:disabled{background:none}
+.t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
+/* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
+.t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
+.t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px;font-size:14px;line-height:20px}
+.t-chip--removable>.t-chip-start{margin-left:-4px}.t-chip--removable>.t-chip-start:has(>.t-avatar){margin-left:-12px}
+.t-chip-x{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0 0 0 4px;padding:0;border:0;border-radius:var(--radius-pill);background:none;cursor:pointer}
+.t-chip--small>.t-chip-x{width:28px;height:28px}
+.t-chip-x::before{content:"";position:absolute;inset:calc((100% - 44px)/2)}
+.t-chip-x>.t-chip-mark{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text);transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
+.t-chip-x.is-hover>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}@media (hover:hover){.t-chip-x:hover:not(:disabled)>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}}
+.t-chip-x:is(:active,.is-active):not(:disabled)>.t-chip-mark{background:var(--text);color:var(--surface)}
+.t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong)}
+.t-chip--removable.is-off{color:var(--text-muted)}
+.t-chip-x:disabled{opacity:.5;cursor:not-allowed}
+/* Several of them. Small ones go 12 from one line to the next, so what is touched of each, 44, never goes over another. The row that slides
+   reaches both edges of its margin, as the one of pills, and has inside it the ring of the keyboard and what is touched over and under each one */
+.t-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.t-chips:has(.t-chip--small){row-gap:12px}
+.t-chips>*,.t-chips .t-chip{flex:none;max-width:100%}
+.t-chips>:where(:not(.t-chip,.t-tipped)):has(>.t-chip){display:flex}
+.t-chips--scroll{flex-wrap:nowrap;box-sizing:border-box;max-width:calc(100% + 32px);margin:-2px -16px;padding:4px 16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.t-chips--scroll:has(.t-chip--small){margin-block:-4px;padding-block:6px}
+.t-chips--scroll::-webkit-scrollbar{display:none}
+.t-chips:focus{outline:0}
+/* Over a row or a card that opens, which is pressed by a link that reaches over all of it: a filter and an X answer on their own */
+:is(.t-row--open,.t-card--open) :is(.t-pill.t-chip,.t-chip-x){z-index:1}
+@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
+@media (forced-colors:active){.t-chip[aria-pressed="true"] .t-chip-mark{background:HighlightText;color:Highlight}.t-chip.t-pill:disabled:disabled{forced-color-adjust:auto;background:Canvas!important}.t-chip:disabled .t-chip-mark{forced-color-adjust:none;background:GrayText;color:Canvas}.t-chip--removable{border:1px solid}.t-chip--removable.is-off{color:GrayText}.t-chip-x>.t-chip-mark{outline:1px solid;outline-offset:-1px}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
@@ -1521,10 +1608,10 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-icircle{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--accent-tint);color:var(--accent);flex:none;font-style:normal}
 .t-icircle>.t-ico{width:20px;height:20px}
 .t-line>.t-icircle:first-child{flex:none;display:grid}
-.t-line>.t-icircle+span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.t-line>.t-icircle+span:where(:not(.t-avatar,.t-avatars)),.t-line>:is(.t-avatar,.t-avatars):where(:first-child)+span:where(:not(.t-avatar,.t-avatars,.t-badge,.t-iconbtn,.t-tipwrap,.t-tipped,.t-skel,.t-vh)){flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-checkline{display:flex;align-items:flex-start;gap:12px;min-height:44px;font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer}
 .t-checkline>.t-check{flex:none;margin-top:12px}
-.t-checkline>span{padding:10px 0;overflow-wrap:anywhere}
+.t-checkline>span:where(:not(.t-avatar,.t-avatars)){padding:10px 0;overflow-wrap:anywhere}
 .t-checkline small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-checkline.is-off{color:var(--text-muted);cursor:default}
 .t-legal{display:flex;flex-direction:column;gap:24px}
@@ -1542,8 +1629,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 
 /* Choice row with a second line (canvas v139) */
 .t-choice--2{padding-block:12px}
-.t-choice--2>span:first-of-type{display:flex;flex-direction:column}
-.t-choice--2>span:first-of-type small{font:400 13px/18px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.t-choice--2>:nth-child(1 of span:not(:where(.t-avatar,.t-avatars))){display:flex;flex-direction:column}
+.t-choice--2>:nth-child(1 of span:not(:where(.t-avatar,.t-avatars))) small{font:400 13px/18px var(--font-text);color:var(--text-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 
 /* Brand marks (canvas v139): one ink, a 20 glyph in a 24 box */
 .t-ico--brand,.t-icircle>.t-ico--brand{fill:currentColor;width:24px;height:24px;padding:2px}
@@ -1972,12 +2059,12 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-sidenav.is-collapsed{width:72px}
 .t-sidenav-id{display:flex;align-items:center;gap:8px;height:56px;margin-bottom:4px}
 .t-sidenav-id>.t-iconbtn,.t-sidenav-id>.t-tipwrap:where(:has(>.t-iconbtn)),.t-sidenav-id>:where(.t-tipped)>.t-iconbtn{flex:none;margin-left:2px}
-.t-sidenav-id>span:where(:not(.t-tipwrap,.t-tipped)){display:flex;flex-direction:column;min-width:0}
+.t-sidenav-id>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){display:flex;flex-direction:column;min-width:0}
 .t-sidenav-id b{font:400 20px/26px var(--font-title);overflow:hidden;text-overflow:ellipsis}
 .t-sidenav-id small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-sidenav-group{position:relative;display:block;height:40px;box-sizing:border-box;padding:16px 12px 6px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-sidenav a{position:relative;display:flex;align-items:center;gap:12px;flex:none;height:44px;box-sizing:border-box;padding:0 12px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}
-.t-sidenav a>span:not(.t-badge){flex:1;overflow:hidden}
+.t-sidenav a>span:not(.t-badge,.t-avatar,.t-avatars){flex:1;overflow:hidden}
 .t-sidenav a>.t-ico{flex:none;color:var(--text-muted)}
 .t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:500}
 @media (forced-colors:active){:is(.t-sidenav,.t-contents) a[aria-current="page"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-sidenav a>.t-badge{forced-color-adjust:auto}}
@@ -1990,7 +2077,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 :is(.t-sidenav,.t-contents) a[aria-current="page"]:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,var(--accent-tint))}
 a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-sidenav-end{margin-top:auto}
-.t-sidenav.is-collapsed :is(.t-sidenav-id>span:where(:not(.t-tipwrap,.t-tipped)),a>span:not(.t-badge)){display:none}
+.t-sidenav.is-collapsed :is(.t-sidenav-id>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)),a>span:not(.t-badge,.t-avatar,.t-avatars)){display:none}
 .t-sidenav.is-collapsed .t-sidenav-group{color:transparent}
 .t-sidenav.is-collapsed .t-sidenav-group::after{content:"";position:absolute;left:12px;bottom:16px;width:24px;height:1px;background:var(--line)}
 @media (forced-colors:active){.t-sidenav.is-collapsed .t-sidenav-group{color:Canvas}.t-sidenav.is-collapsed .t-sidenav-group::after{background:CanvasText}}
@@ -2004,7 +2091,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
-:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
 /* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
    top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
@@ -2092,7 +2179,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-topbar .t-iconbtn{flex:none}
 .t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer}
 @media (forced-colors:active){.t-search{border:1px solid}}
-.t-search>span{flex:1}
+.t-search>span:where(:not(.t-avatar,.t-avatars)){flex:1}
 .t-search kbd{font:500 12px/16px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
 .t-topbar--compact{height:56px;gap:4px;padding:0 8px}
 .t-topbar--compact .t-topbar-brand{gap:8px;margin-left:4px;font-size:22px;line-height:28px}

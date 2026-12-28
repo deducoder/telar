@@ -79,6 +79,14 @@ describe('the types of the code a product copies', () => {
 		expect(unknown.join()).toContain('foot');
 		expect(loose.join()).toContain('children');
 	});
+
+	it('are read in each one of a list, with what it holds and a text with a value in it', () => {
+		const chips = (props: string) => `<script>\n\timport Chip from '@deducoder/telar/components/Chip.svelte';\n\tlet tags = $state([{ name: 'Uno', count: 1 }]);\n\tconst seen = $derived(tags.filter((one) => one.count));\n</script>\n\n{#each seen as tag (tag.name)}<Chip ${props} />{/each}`;
+		const [right, unknown, other] = codeErrors([chips('label={tag.name} removeLabel="Quitar {tag.name}" onremove={() => {}}'), chips('label={tag.title}'), chips('label={tag.name} count={tag.name}')]);
+		expect(right).toEqual([]);
+		expect(unknown.join()).toContain('title');
+		expect(other.join()).toContain('number');
+	});
 });
 
 describe('the types of IconButton', () => {
@@ -96,6 +104,16 @@ describe('the types of Tooltip', () => {
 		const written = [`{ text: '', children: text }`, `{ label: '', children: text }`, `{ label: '', children: text, buttonClass: '', onclick: call, disabled: true }`];
 		const refused = [`{ children: text }`, `{ text: '' }`, `{ text: '', label: '', children: text }`, `{ text: '', buttonClass: '', children: text }`, `{ text: '', onclick: call, children: text }`];
 		const errors = typeErrors('Tooltip', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
+describe('the types of Chip', () => {
+	it('take what filters or what is removed, never the two', () => {
+		const written = [`{ label: '' }`, `{ label: '', pressed: true, count: 0, size: 'small', disabled: true, start: text }`, `{ label: '', onremove: call, removeLabel: '' }`, `{ label: '', onremove: call, removeLabel: '', size: 'default', disabled: true, start: text }`];
+		const refused = [`{}`, `{ pressed: true }`, `{ label: '', onremove: call }`, `{ label: '', removeLabel: '' }`, `{ label: '', pressed: true, onremove: call, removeLabel: '' }`, `{ label: '', count: 1, onremove: call, removeLabel: '' }`, `{ label: '', size: 'large' }`];
+		const errors = typeErrors('Chip', [...written, ...refused]);
 		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
 	});
