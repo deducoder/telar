@@ -378,6 +378,40 @@ describe('a popover when a person scrolls', () => {
 		}
 	});
 
+	// Each engine scrolls with its own keys, and with the Mac ones only some of them
+	const together = currentEngine() === 'webkit' ? ['Control+ArrowDown', 'Alt+ArrowDown', 'Meta+ArrowDown', 'Meta+ArrowUp'] : ['Control+End', 'Control+Home', 'Alt+ArrowDown', 'Alt+ArrowUp'];
+	it.each(together)('closes with the keys that scroll the page together: %s', async (keys) => {
+		const page = await start({ y: '900', inside: 'text' });
+		try {
+			await page.scrollTo(600);
+			await open(page);
+			await page.raw.keyboard.press(keys);
+			await expect.poll(() => scrolled(page, null)).not.toBe(600);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			expect(await said(page, 'asked')).toBe('scroll');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stays with the keys of a shortcut, though the page moves', async () => {
+		const page = await start({ y: '300', inside: 'text' });
+		try {
+			await open(page);
+			await page.raw.evaluate(async () => {
+				const keys = [...['+', '-', '0', 'c', 'PageUp', 'PageDown', 'ArrowLeft', 'ArrowRight', ' '].map((key) => ({ key, ctrlKey: true })), ...['+', '-', '0', 'c'].map((key) => ({ key, metaKey: true })), ...['ArrowLeft', 'ArrowRight'].map((key) => ({ key, altKey: true }))];
+				for (const one of keys) {
+					document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { ...one, bubbles: true }));
+					scrollBy({ top: 10, behavior: 'instant' });
+					await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+				}
+			});
+			expect([await scrolled(page, null), await isOpen(page), await said(page, 'asked')]).toEqual([150, true, '']);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('stays while its own content scrolls, and at the end of it', async () => {
 		const page = await start({ inside: 'tall', y: '40' });
 		try {

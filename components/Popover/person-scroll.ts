@@ -4,6 +4,8 @@ const LEAST = 4;
 const REST = 300;
 
 const KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+/** The ones that also scroll with Control or Alt. The others are then a shortcut, as to change the tab or to go back. */
+const TOGETHER = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 /** What takes those keys for itself, without scrolling the page. */
 const TAKES = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="combobox"],[role="listbox"],[role="menu"],[role="radiogroup"],[role="slider"],[role="spinbutton"],[role="tablist"]';
 
@@ -52,7 +54,7 @@ export function onPersonScroll(piece: Element, onscroll: () => void): () => void
 	}
 	function key(event: KeyboardEvent) {
 		const at = event.target as Element;
-		if (!KEYS.has(event.key) || event.ctrlKey || event.altKey || at.closest?.(TAKES) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]'))) return;
+		if (!KEYS.has(event.key) || ((event.ctrlKey || event.altKey) && !TOGETHER.has(event.key)) || at.closest?.(TAKES) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]'))) return;
 		sign();
 	}
 	function touch(event: TouchEvent) {

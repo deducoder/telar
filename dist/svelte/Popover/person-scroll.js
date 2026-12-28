@@ -3,6 +3,8 @@ const LEAST = 4;
 // How long after the last sign of a scroll the next one is another gesture: the page goes on a while after the finger or the wheel
 const REST = 300;
 const KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+/** The ones that also scroll with Control or Alt. The others are then a shortcut, as to change the tab or to go back. */
+const TOGETHER = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 /** What takes those keys for itself, without scrolling the page. */
 const TAKES = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="combobox"],[role="listbox"],[role="menu"],[role="radiogroup"],[role="slider"],[role="spinbutton"],[role="tablist"]';
 /** How far something is scrolled. The page of an iPhone goes past its ends and comes back: that is no scroll. */
@@ -51,7 +53,7 @@ export function onPersonScroll(piece, onscroll) {
     }
     function key(event) {
         const at = event.target;
-        if (!KEYS.has(event.key) || event.ctrlKey || event.altKey || at.closest?.(TAKES) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]')))
+        if (!KEYS.has(event.key) || ((event.ctrlKey || event.altKey) && !TOGETHER.has(event.key)) || at.closest?.(TAKES) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]')))
             return;
         sign();
     }
