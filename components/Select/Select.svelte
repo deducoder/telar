@@ -6,7 +6,6 @@
 <script lang="ts">
 	import { flushSync, untrack } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
-	import { MediaQuery } from 'svelte/reactivity';
 	import '../shared/hold.js';
 	import { answers } from '../shared/answers.svelte';
 	import { onForm } from '../shared/form';
@@ -70,6 +69,15 @@
 		const one = drawn.selectedOptions[0];
 		return one && !one.defaultSelected && !one.disabled ? one.value : undefined;
 	});
+	/** A finger or a mouse was the last to use it: Safari puts the ring of the keyboard on it all the same when its list closes. */
+	let pressed = $state(false);
+	// Any key of the page ends it, also the Tab that brings the focus here after a finger that only passed over it
+	$effect(() => {
+		if (!pressed) return;
+		const typing = () => (pressed = false);
+		document.addEventListener('keydown', typing, true);
+		return () => document.removeEventListener('keydown', typing, true);
+	});
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	const chosen = $derived(options.find((one) => one.value === value));
 
@@ -78,18 +86,15 @@
 	const says = $derived(chosen?.label ?? (options.length ? placeholder : emptyLabel));
 	const sign = $derived(chosen?.icon ?? icon);
 
-	const able = !!globalThis.matchMedia && !!globalThis.CSS?.supports?.('appearance', 'base-select');
-	/** Asked only where it matters: a test of a product can run without `matchMedia`. */
-	const fine = able ? new MediaQuery('(hover:hover) and (pointer:fine)') : undefined;
+	/** A test of a product runs where nothing is drawn, without `ResizeObserver`, and says that it can. */
+	const able = !!globalThis.ResizeObserver && !!globalThis.CSS?.supports?.('appearance', 'base-select');
 	/** What the server draws, and what is there until the page runs, is the list of the browser, with the text of each option. */
 	let live = $state(false);
 	$effect(() => {
 		live = true;
 	});
-	/** Options with more than a name: the list of a phone would leave it out. */
-	const rich = $derived(options.some((one) => one.detail || one.icon));
-	/** The list is the one of Telar, where the browser can draw it: with a mouse always, and with a finger when the options say more than a name. */
-	const own = $derived(live && able && (rich || !!fine?.current));
+	/** The list is the one of Telar wherever the browser can draw it, whatever its options say. */
+	const own = $derived(live && able);
 
 	const groups = $derived.by(() => {
 		const all: { name?: string; options: Option[] }[] = [];
@@ -105,28 +110,47 @@
 	const AROUND = 9;
 	/** From the top of a row to the middle of its name, with a second line or without it. */
 	const NAME = 21;
-	/** Ends a list with more than fits in the middle of the name of a row, never between two, under a whole name nor in the name of a group. Its rows have a size only while it is open. */
+	/** From the edge of the list to its first row. */
+	const LEAD = 8;
+	/**
+	 * Ends a list with more than fits in the middle of the name of a row, never between two, under a whole name nor in the name of a group. It
+	 * starts in a whole row, or in the name of its group: the first one from which the option chosen is in sight. Its rows have a size only
+	 * while it is open.
+	 */
 	function cut() {
 		const rows = [...control!.options].filter((one) => one.offsetHeight);
 		if (!rows.length) return;
 		const box = control!.getBoundingClientRect();
 		const room = Math.max(box.top, document.documentElement.clientHeight - box.bottom) - 16;
-		const start = (rows[0].closest('optgroup') ?? rows[0]).getBoundingClientRect().top;
-		const at = rows.map((one) => one.getBoundingClientRect()).map(({ top, bottom }) => ({ middle: top + NAME - start + AROUND + 1, end: bottom - start + 2 * AROUND }));
 		const most = Math.min(MOST, room);
-		const tall = at.at(-1)!.end <= most ? at.at(-1)!.end : (at.findLast((one) => one.middle <= most) ?? at[0]).middle;
-		control!.style.setProperty('--t-select-tall', `${tall}px`);
+		const at = rows.map((one) => {
+			const { top, bottom } = one.getBoundingClientRect();
+			const name = one.previousElementSibling?.matches('legend') ? one.previousElementSibling : undefined;
+			// A group that follows another starts after its line, as far from its name as the first one
+			const start = name ? name.getBoundingClientRect().top + parseFloat(getComputedStyle(name).borderTopWidth) + parseFloat(getComputedStyle(name).paddingTop) - LEAD : top;
+			return { start, top, middle: top + NAME, bottom };
+		});
+		/** How tall it is when it starts in a row. */
+		const from = (first: number) => {
+			const { start } = at[first];
+			const end = at.at(-1)!.bottom - start + 2 * AROUND;
+			return end <= most ? end : (at.findLast((one, place) => place >= first && one.middle - start + AROUND + 1 <= most) ?? at[first]).middle - start + AROUND + 1;
+		};
+		const now = Math.max(0, rows.findIndex((one) => one.selected));
+		const first = Math.max(0, at.findIndex(({ start }, place) => place === now || at[now].bottom - start + AROUND <= from(place)));
+		control!.style.setProperty('--t-select-tall', `${from(first)}px`);
 		// The browser took the chosen one to its place in a list of another height. Only the list moves, never the page
-		const show = (one: HTMLElement) => one.scrollIntoView({ block: 'nearest', behavior: 'instant', container: 'nearest' } as ScrollIntoViewOptions);
-		const now = rows.findIndex((one) => one.selected);
 		const { scrollX: left, scrollY: top } = window;
-		show(rows[0]);
-		if (now > 0 && at[now].end - AROUND > tall) show(rows[now]);
+		const row = rows[first];
+		const { scrollPaddingTop } = getComputedStyle(control!, '::picker(select)');
+		row.style.scrollMarginTop = `${LEAD + at[first].top - at[first].start - (parseFloat(scrollPaddingTop) || 0)}px`;
+		row.scrollIntoView({ block: 'start', behavior: 'instant', container: 'nearest' } as ScrollIntoViewOptions);
+		row.style.scrollMarginTop = '';
 		if (window.scrollY !== top || window.scrollX !== left) window.scrollTo({ left, top, behavior: 'instant' });
 		// It comes from the side of its field and goes back to it
-		const from = rows[0].getBoundingClientRect().top < control!.getBoundingClientRect().top ? '8px' : '-8px';
-		if (from === (control!.style.getPropertyValue('--t-select-from') || '-8px')) return;
-		control!.style.setProperty('--t-select-from', from);
+		const side = row.getBoundingClientRect().top < control!.getBoundingClientRect().top ? '8px' : '-8px';
+		if (side === (control!.style.getPropertyValue('--t-select-from') || '-8px')) return;
+		control!.style.setProperty('--t-select-from', side);
 		control!.dataset.turn = '';
 		void getComputedStyle(control!, '::picker(select)').translate;
 		delete control!.dataset.turn;
@@ -346,7 +370,7 @@
 {/snippet}
 
 {#snippet piece(now?: Answer, describedby?: string)}
-	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']} bind:this={whole}>
+	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon']} bind:this={whole}>
 		<select
 			{...rest}
 			{id}
@@ -359,13 +383,21 @@
 			required={rest.required && chosen?.value !== ''}
 			value={chosen?.value ?? ''}
 			onchange={(event) => choose(at(event.currentTarget.selectedIndex))}
+			data-pressed={pressed ? '' : undefined}
+			onpointerdown={(event) => {
+				pressed = true;
+				rest.onpointerdown?.(event);
+			}}
 			onfocusin={(event) => {
 				if (!picked && !moves.length) wide = whole!.getBoundingClientRect().width;
 				rest.onfocusin?.(event);
 			}}
 			onfocusout={(event) => {
 				// Its options take the focus while its list is open: only going out of it is leaving it
-				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) answer.left();
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+					pressed = false;
+					answer.left();
+				}
 				rest.onfocusout?.(event);
 			}}
 			oninvalid={(event) => {

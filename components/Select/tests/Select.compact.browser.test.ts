@@ -151,3 +151,62 @@ describe('where the list of a loose Select goes', () => {
 		}, { width: 340, height: 760, props: { left: left === '900' ? '0' : left } });
 	});
 });
+
+describe('the ring of a loose Select', () => {
+	const ring = (page: FixturePage) => page.raw.evaluate(() => getComputedStyle(document.querySelector('#pick')!).outlineStyle);
+	const listed = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('#pick')!.matches(':open'));
+
+	it('is not on it after a finger chooses or closes its list', async () => {
+		await open({}, async (page) => {
+			await page.raw.tap('#pick');
+			await expect.poll(() => listed(page)).toBe(true);
+			expect(await ring(page)).toBe('none');
+			await page.raw.locator('#pick option:not([hidden])').nth(1).tap();
+			await expect.poll(() => listed(page)).toBe(false);
+			// It keeps the focus, for who goes on with a keyboard
+			expect([await ring(page), await page.raw.evaluate(() => document.activeElement!.id)]).toEqual(['none', 'pick']);
+			await page.raw.tap('#pick');
+			await expect.poll(() => listed(page)).toBe(true);
+			await page.raw.touchscreen.tap(380, 740);
+			await expect.poll(() => listed(page)).toBe(false);
+			expect(await ring(page)).toBe('none');
+		}, phone);
+	});
+
+	it('is on it when it is opened, gone through and closed with the keyboard, also after a finger', async () => {
+		await open({}, async (page) => {
+			await page.raw.tap('#pick');
+			await expect.poll(() => listed(page)).toBe(true);
+			await page.raw.locator('#pick option:not([hidden])').first().tap();
+			await expect.poll(() => listed(page)).toBe(false);
+			await page.raw.keyboard.press('Shift+Tab');
+			await page.raw.focus('#pick');
+			await page.raw.keyboard.press('Space');
+			await expect.poll(() => listed(page)).toBe(true);
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => listed(page)).toBe(false);
+			expect(await ring(page)).toBe('solid');
+		}, phone);
+	});
+
+	it('is on it when the keyboard reaches it after a finger that only passed over it', async () => {
+		await open({}, async (page) => {
+			// A finger that starts to scroll on it presses it, and never gives it the focus
+			await page.raw.dispatchEvent('#pick', 'pointerdown', { pointerType: 'touch', bubbles: true });
+			await page.raw.dispatchEvent('#pick', 'pointercancel', { pointerType: 'touch', bubbles: true });
+			for (let i = 0; i < 9 && (await page.raw.evaluate(() => document.activeElement!.id)) !== 'pick'; i++) await page.raw.keyboard.press('Tab');
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('pick');
+			expect(await ring(page)).toBe('solid');
+		}, phone);
+	});
+
+	it('is not on it where the list is the one of the browser, which takes the focus of a finger as the one of a keyboard', async () => {
+		await open({}, async (page) => {
+			await page.raw.keyboard.press('Tab');
+			await page.raw.focus('#pick');
+			expect(await ring(page)).toBe('solid');
+			await page.raw.dispatchEvent('#pick', 'pointerdown', { pointerType: 'touch', bubbles: true });
+			await expect.poll(() => ring(page)).toBe('none');
+		}, phone);
+	});
+});

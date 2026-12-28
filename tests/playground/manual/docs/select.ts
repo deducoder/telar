@@ -12,7 +12,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Un campo que dice lo elegido y abre una lista con todas las opciones. La forma suelta (<code>compact</code>) es solo el valor y su flecha, para una fila, una barra o una cabecera." },
 				{ type: 'demo', id: "select", piece: "Select", caption: "Cambia los controles y abre la lista." },
 				{ type: 'rules', items: [
-					"<b>La lista depende del equipo.</b> En una computadora sale la de Telar. En un teléfono sale la suya, salvo que alguna opción lleve ícono o segunda línea.",
+					"<b>Una sola lista.</b> En una computadora y en un teléfono sale la de Telar, también con opciones de solo nombre.",
 					"<b>Donde no se puede, la del navegador.</b> Un navegador que no dibuja la lista de Telar muestra la suya, solo con los nombres y la razón de las deshabilitadas.",
 					"<b>Ya no se queda vacío.</b> Al elegir una, ya no se puede quitar, salvo que sea opcional.",
 					"<b>Hay más si se ve media.</b> Una lista larga termina con una opción a la mitad.",
