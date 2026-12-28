@@ -158,3 +158,34 @@ describe('Avatar with a photo', () => {
 		}
 	});
 });
+
+describe('the size and the shape of Avatar', () => {
+	it.each([
+		['small', 32, '12px', '--radius-photo'],
+		['default', 48, '16px', '--radius-photo'],
+		['large', 120, '40px', '--radius-inner']
+	])('are %s: %i, a circle, or a square with the corners of Telar', async (size, side, letter, corners) => {
+		const page = await open({ size });
+		try {
+			const { width, height } = await page.rect('.t-avatar');
+			expect([width, height]).toEqual([side, side]);
+			expect(await page.style('.t-avatar', ['fontSize', 'borderRadius'])).toEqual({ fontSize: letter, borderRadius: await page.variable('.telar', '--radius-pill') });
+			await change(page, { shape: 'square', src: '/photos/wide.svg' });
+			expect((await page.style('.t-avatar', ['borderRadius'])).borderRadius).toBe(await page.variable('.telar', corners));
+			// Its photo too: near a corner there is photo, and in the corner there is none
+			await seen(page);
+			expect(await colors(page, [[0.5, 0.01], [0.005, 0.005]])).toEqual(['green', 'none']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('are 48 and a circle when nobody says', async () => {
+		const page = await open({});
+		try {
+			expect([(await page.rect('.t-avatar')).width, await page.attribute('.t-avatar', 'class')]).toEqual([48, 't-avatar']);
+		} finally {
+			await page.close();
+		}
+	});
+});

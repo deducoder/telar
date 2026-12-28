@@ -7,9 +7,13 @@
 		name: string;
 		/** The address of the photo. Without it, or if it does not load, the initials stay. */
 		src?: string;
+		/** 32 next to a text, 48 in a row or 120 at the head of a profile. */
+		size?: 'small' | 'default' | 'large';
+		/** `square` for what is not a person, as a team or a project. */
+		shape?: 'circle' | 'square';
 	}
 
-	let { name, src }: Props = $props();
+	let { name, src, size = 'default', shape = 'circle' }: Props = $props();
 
 	const PERSON = 'M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Z';
 
@@ -47,7 +51,7 @@
 	}
 </script>
 
-<span class="t-avatar">
+<span class={['t-avatar', size !== 'default' && `t-avatar--${size}`, shape === 'square' && 't-avatar--square']}>
 	{#if letters}<span>{letters}</span>{:else}<svg viewBox="0 -960 960 960" aria-hidden="true"><path d={PERSON} /></svg>{/if}
 	{#if src && now !== 'failed'}
 		{#key src}<img class={[now === 'waiting' && 'is-waiting', now === 'there' && 'is-in']} {src} alt="" {@attach follow(src)} />{/key}
