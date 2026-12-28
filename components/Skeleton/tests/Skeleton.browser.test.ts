@@ -40,6 +40,21 @@ describe('Skeleton, as it is drawn', () => {
 		}
 	});
 
+	it.each([
+		['light', [0.08, 0.07, 0.06, 0.05]],
+		['dark', [0.98, 0.96, 0.93, 0.05]]
+	] as const)('leaves the classes a product writes by hand as they were in v0.15.0, in %s', async (theme, veil) => {
+		const page = await openFixture('SkeletonFixture', { theme });
+		try {
+			const same = { display: 'block', animationName: 't-pulse', animationDuration: '1.6s', animationIterationCount: 'infinite', outlineStyle: 'none' };
+			expect(await page.style('#rectangle-class', [...DRAWN])).toMatchObject({ ...same, height: '96px', borderRadius: '16px' });
+			expect(await page.style('#line-class', [...DRAWN])).toMatchObject({ ...same, height: '12px', borderRadius: '999px' });
+			for (const id of ['rectangle-class', 'line-class']) expect((await drawn(page, id)).backgroundColor.match(/[\d.]+/g)!.map((part) => Math.round(Number(part) * 100) / 100), id).toEqual(veil);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('has in each form and radius the corners of its token', async () => {
 		const page = await openFixture('SkeletonFixture', { reducedMotion: true });
 		try {
