@@ -6,8 +6,11 @@ export declare function placeClosed(wrap: HTMLElement, place: () => void): void;
  * Calls `onscroll` once for each time a person scrolls what holds `piece`: with a finger, the wheel, the keys or the bar at the side. What the
  * browser or a script scrolls on its own is not one, as to show a field or for a keyboard, and neither is what scrolls inside the piece or a
  * page made bigger with two fingers. What it returns stops it.
+ *
+ * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`.
+ * Page Up and Page Down are one also in a field or a menu, which leave them to the page.
  */
-export declare function onPersonScroll(piece: Element, onscroll: () => void): () => void;
+export declare function onPersonScroll(piece: Element, onscroll: () => void, onstart?: () => void): () => void;
 interface Piece {
     /** What holds the trigger and the panel: a touch out of it closes the panel. */
     readonly wrap: HTMLElement | undefined;

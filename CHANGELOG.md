@@ -42,6 +42,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: al abrirse, la página se cortaba arriba de la barra de abajo de Safari y quedaba una franja sólida.
   - Después: se ve igual abierto que cerrado. Un `Dialog` sigue oscureciendo la página.
   - Revisa: el CSS propio que le ponga color a `::backdrop` en una de estas piezas, porque ya no se dibuja.
+- `Menu`: se cierra cuando una persona desplaza la página.
+  - Antes: el menú abierto seguía ahí y podía pasar al otro lado de su botón mientras la página se movía.
+  - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Lo que mueve tu código no lo cierra: va junto a su botón, como antes.
+  - Revisa: una prueba tuya que use la rueda o el dedo con el menú abierto, y el texto de ayuda que diga que se queda.
 - `OnThisPage` con `compact`: desde 600 de ancho abre la lista en un diálogo.
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.

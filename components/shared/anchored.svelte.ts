@@ -67,13 +67,16 @@ function placeOf(one: Element): [number, number] {
  * Calls `onscroll` once for each time a person scrolls what holds `piece`: with a finger, the wheel, the keys or the bar at the side. What the
  * browser or a script scrolls on its own is not one, as to show a field or for a keyboard, and neither is what scrolls inside the piece or a
  * page made bigger with two fingers. What it returns stops it.
+ *
+ * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`.
+ * Page Up and Page Down are one also in a field or a menu, which leave them to the page.
  */
-export function onPersonScroll(piece: Element, onscroll: () => void): () => void {
+export function onPersonScroll(piece: Element, onscroll: () => void, onstart?: () => void): () => void {
 	// Where everything was the last time it was looked at. The page may already have moved when the first sign of a gesture arrives
 	const places = new Map<Element, [number, number]>();
 	for (let one = piece.parentElement; one; one = one.parentElement) places.set(one, placeOf(one));
 	// Where it was when the gesture started, while there is one
-	let from: Map<Element, [number, number]> | undefined;
+	let from: typeof places | undefined;
 	let held = false;
 	let moved = false;
 	let told = false;
@@ -102,7 +105,7 @@ export function onPersonScroll(piece: Element, onscroll: () => void): () => void
 	}
 	function key(event: KeyboardEvent) {
 		const at = event.target as Element;
-		if (!KEYS.has(event.key) || ((event.ctrlKey || event.altKey) && !TOGETHER.has(event.key)) || at.closest?.(TAKES) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]'))) return;
+		if (!KEYS.has(event.key) || ((event.ctrlKey || event.altKey) && !TOGETHER.has(event.key)) || (at.closest?.(TAKES) && !(onstart && event.key.startsWith('Page'))) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]'))) return;
 		sign();
 	}
 	function touch(event: TouchEvent) {
@@ -133,6 +136,7 @@ export function onPersonScroll(piece: Element, onscroll: () => void): () => void
 		if (!was || rests()) return;
 		last = performance.now();
 		moved = true;
+		onstart?.();
 		if (told || Math.max(Math.abs(now[0] - was[0]), Math.abs(now[1] - was[1])) < LEAST) return;
 		told = true;
 		onscroll();
@@ -212,6 +216,8 @@ export function anchored(piece: Piece) {
 	// One that is `steady` and lifted from boxes that do not scroll is placed in the page, which moves it with its trigger: then `top` and
 	// `left` are from the page
 	let paged = $state(false);
+	// Where the trigger of one that is not `steady` was, and the room it had, when a person started to scroll
+	let started: { top: number; room: Room } | undefined;
 	// What a `steady` one chose: how far it is from its trigger, how wide the trigger was, and the room it had
 	let chosen: { room: Room; down: number; along: number; width: number; until: number } | undefined;
 
@@ -219,6 +225,20 @@ export function anchored(piece: Piece) {
 	function close(returnFocus = true, still = false) {
 		piece.open = false;
 		if (returnFocus) tick().then(() => piece.trigger?.focus({ preventScroll: still }));
+	}
+
+	/** A person who scrolls goes on to something else. What had the focus in the panel gives it back to what opened it, and a focus that is anywhere else stays there. */
+	function scrolled() {
+		const at = document.activeElement;
+		close(!at || at.contains(piece.wrap!) || piece.panel!.contains(at), true);
+	}
+
+	/** Whether a person has started to scroll and has not gone far enough to close the panel: until then it keeps its side. */
+	function starting(): boolean {
+		if (!started) return false;
+		const same = Math.abs(piece.trigger!.getBoundingClientRect().top - started.top) < LEAST && !otherRoom(started.room, roomNow(started.room.bars));
+		if (!same) started = undefined;
+		return same;
 	}
 
 	/** What closes the panel is the person: the product may keep it open. */
@@ -288,7 +308,7 @@ export function anchored(piece: Piece) {
 		const margin = trim(window) ? EDGE : GAP;
 		// Only the height chooses the side: a width that does not fit is the same at both
 		const fits = () => wholeIn({ ...natural(), left: 0, right: 0 }, window);
-		if (!fits()) {
+		if (!starting() && !fits()) {
 			up = !up;
 			if (!fits()) up = !up;
 		}
@@ -501,6 +521,18 @@ export function anchored(piece: Piece) {
 	// The layer that holds it closes it before itself
 	$effect(() => {
 		if (piece.open && piece.wrap) return opens({ piece: piece.wrap, close: () => asked('escape') && close(), pressed: true });
+	});
+
+	// One that is `steady` answers to a scroll on its own. Before what looks at a window that changes, so a view that moves never takes the panel to its other side
+	$effect(() => {
+		if (!piece.open || !piece.wrap || piece.over !== 'cut') return;
+		const stop = onPersonScroll(piece.wrap, scrolled, () => {
+			started ??= piece.trigger && { top: piece.trigger.getBoundingClientRect().top, room: roomNow() };
+		});
+		return () => {
+			stop();
+			started = undefined;
+		};
 	});
 
 	$effect(() => {
