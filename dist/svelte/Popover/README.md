@@ -108,8 +108,7 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 ## Internal pieces
 
 - `Layer`: dice si se usa el teclado y si hay una hoja o un diálogo encima de la caja
-- `shared/anchored`: coloca la caja junto a su botón, dice dónde va la flecha y la cierra con un toque afuera o con Escape
-- `person-scroll`: distingue lo que desplaza una persona de lo que mueve el navegador
+- `shared/anchored`: coloca la caja junto a su botón, dice dónde va la flecha y la cierra con un toque afuera o con Escape; también distingue lo que desplaza una persona de lo que mueve el navegador
 - `shared/floor`: dice si el teclado del teléfono está abierto
 - `shared/focusable`: encuentra el primer control del contenido
 - `shared/over-layer`: cierra primero lo que se abrió dentro de la caja
