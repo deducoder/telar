@@ -41,7 +41,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "More than six",
 			blocks: [
-				{ type: 'text', text: "Con más de seis opciones queda una sola fila que dice lo elegido y abre todas: en una hoja en un teléfono y en un diálogo en una tableta o una computadora." },
+				{ type: 'text', text: "Con <code>multiple</code> y más de seis opciones queda una sola fila que dice las elegidas y abre todas: en una hoja en un teléfono y en un diálogo en una tableta o una computadora. Para elegir una entre más de seis usa Select." },
 				{ type: 'demo', id: "more-than-six", piece: "Choice" },
 			]
 		},
@@ -55,7 +55,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Elegir una opción de una lista en un formulario", "Choice"], ["Elegir varias opciones de una lista en un formulario", "Choice con multiple"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Aceptar una sola cosa, como unos términos", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"]] },
+	which: { head: ["Need", "Use"], rows: [["Elegir una opción de una lista en un formulario", "Choice"], ["Elegir varias opciones de una lista en un formulario", "Choice con multiple"], ["Elegir una de una lista cerrada, sin tenerlas todas a la vista", "Select"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Aceptar una sola cosa, como unos términos", "Checkbox"], ["Prender o apagar algo que aplica ya", "Switch"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"]] },
 	rules: [
 		"<b>Lo elegido espera a Guardar.</b> Si aplica al tocarlo, es Switch.",
 		"<b>Se explica, no se esconde.</b> Una opción que no se puede elegir se queda a la vista, apagada, y su segunda línea dice por qué.",

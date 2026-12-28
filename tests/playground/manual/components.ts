@@ -51,6 +51,7 @@ export const offCanvas: Board[] = [
 	{ board: 'Pagination', path: 'components/pagination' },
 	{ board: 'Breadcrumbs', path: 'components/breadcrumbs' },
 	{ board: 'Choice', path: 'components/choice' },
+	{ board: 'Select', path: 'components/select' },
 	{ board: 'Checkbox', path: 'components/checkbox' },
 	{ board: 'Switch', path: 'components/switch' }
 ];

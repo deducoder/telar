@@ -25,6 +25,7 @@ import { docs as progress } from './manual/docs/progress';
 import { docs as choice } from './manual/docs/choice';
 import { docs as checkbox } from './manual/docs/checkbox';
 import { docs as lists } from './manual/docs/lists';
+import { docs as select } from './manual/docs/select';
 import { docs as selection } from './manual/docs/selection';
 import { docs as switchPage } from './manual/docs/switch';
 import { docs as meter } from './manual/docs/meter';
@@ -93,6 +94,13 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		}
 		// What is not a field of one line stays in Inputs
 		expect(titles(inputs)).toEqual(expect.arrayContaining(['Text area', 'Code field']));
+	});
+
+	it('gives Select its own page, which says when to use it and each piece next to it, and those send there', () => {
+		expect(titles(select)).toEqual(['Select', 'In a header', 'In a bar', 'In a row', 'In a form', 'Long value']);
+		const uses = select.which!.rows.map(([, use]) => use);
+		for (const piece of ['Select', 'Select con compact', 'Choice', 'OptionGroup', 'Autocomplete', 'Menu']) expect(uses).toContain(piece);
+		for (const page of [choice, selection, autocomplete]) expect(page.which?.rows.map(([, use]) => use)).toContain('Select');
 	});
 
 	it('gives Autocomplete its own page, and the pages next to it send there what is found among many options', () => {
@@ -177,7 +185,7 @@ const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
-	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['autocomplete', 'Autocomplete'], ['inputs', 'Inputs']]],
+	['Acciones y entrada', [['buttons', 'Buttons'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['select', 'Select'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['autocomplete', 'Autocomplete'], ['inputs', 'Inputs']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['page-dots', 'Page dots'], ['images', 'Images'], ['badges', 'Badges'], ['time-left', 'Time left'], ['qr-code', 'QR code'], ['figures', 'Figures'], ['meter', 'Meter']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
@@ -199,8 +207,8 @@ describe('Components is read in six families, each page in the one it belongs to
 		}
 	});
 
-	it('has the 41 pages and no other', () => {
-		expect(TREE.flatMap(([, pages]) => pages).length).toBe(41);
+	it('has the 42 pages and no other', () => {
+		expect(TREE.flatMap(([, pages]) => pages).length).toBe(42);
 	});
 });
 
@@ -210,7 +218,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(41);
+		expect(leads.length).toBe(42);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);
