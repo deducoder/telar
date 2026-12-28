@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import Toast from '../../../components/Toast/Toast.svelte';
 
@@ -18,12 +18,6 @@
 	</div>
 
 	<Sheet bind:open={sheet} title="Title" closeLabel="Close"><p>Content</p></Sheet>
-	<Dialog
-		bind:open={dialog}
-		title="Question"
-		message="Are you sure?"
-		confirmLabel="Yes"
-		cancelLabel="No"
-	/>
+	<Question bind:open={dialog} title="Question" message="Are you sure?" yes="Yes" no="No" />
 	<Toast {toast} ondismiss={() => (toast = null)} />
 </div>

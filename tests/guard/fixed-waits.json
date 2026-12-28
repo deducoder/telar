@@ -62,7 +62,6 @@
 		"await page.raw.waitForTimeout(600);",
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(200);",
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(400);",
 		"await page.raw.waitForTimeout(400);",

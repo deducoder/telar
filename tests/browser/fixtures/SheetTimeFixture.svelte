@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import TimePicker from '../../../components/TimePicker/TimePicker.svelte';
 
@@ -15,7 +15,7 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh;display:flex;justify-content:flex-end">
 	{#if box === 'dialog'}
-		<Dialog bind:open title="Title" message={field} confirmLabel="Confirm" cancelLabel="Cancel" />
+		<Question bind:open title="Title" message={field} yes="Confirm" no="Cancel" />
 	{:else if box === 'panel'}
 		<SidePanel label="Detail">{#snippet header()}<h2>Title</h2>{/snippet}{@render field()}</SidePanel>
 	{:else}

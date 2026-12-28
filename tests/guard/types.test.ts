@@ -33,6 +33,18 @@ describe('the types of SidePanel', () => {
 	});
 });
 
+describe('the types of Dialog', () => {
+	it('ask for its name and its content, take its zones, and no longer anything of the question form', () => {
+		const zones = `label: '', children: text`;
+		const written = [`{ ${zones} }`, `{ ${zones}, open: true, role: 'alertdialog', width: 560, header: text, footer: text, beforeclose: call }`];
+		const gone = [`title: ''`, `message: ''`, 'message: text', `confirmLabel: ''`, `cancelLabel: ''`, 'destructive: true', `id: ''`, `formaction: ''`, `formmethod: 'post'`, 'onconfirm: call', 'oncancel: call', 'internalQuestion: true'];
+		const refused = [`{ children: text }`, `{ label: '' }`, ...gone.map((one) => `{ ${zones}, ${one} }`), `{ title: '', message: '', confirmLabel: '' }`];
+		const errors = typeErrors('Dialog', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
 describe('the types of HeadPill', () => {
 	it('ask for its name and its content, and no longer take a list of actions', () => {
 		const refused = [`{ children: text }`, `{ label: '' }`, `{ label: '', actions: [] }`, `{ label: '', children: text, actions: [] }`];

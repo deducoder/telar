@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SheetTaskHead from '../fixtures/SheetTaskHead.svelte';
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from '../fixtures/Question.svelte';
 
 	// A page that does not reset `box-sizing`: padding and border add to the width of whatever has one.
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -16,5 +16,5 @@
 		<textarea class="t-input" aria-label="Notes"></textarea>
 		</form>
 	</Sheet>
-	<Dialog open title="Sure?" message="This cannot be undone." confirmLabel="Yes" cancelLabel="No" />
+	<Question open title="Sure?" message="This cannot be undone." yes="Yes" no="No" />
 </div>

@@ -204,7 +204,7 @@ describe('the calendar of a DatePicker in another box', () => {
 	it.each([
 		['panel', '.t-sidepanel', '.t-sidepanel-body'],
 		['wide', '.t-dialog', '.t-dialog-body'],
-		['dialog', '.t-dialog', '.t-dialog']
+		['dialog', '.t-dialog', '.t-dialog-body']
 	])('is over the %s, whole and next to its field, and moves nothing of it', async (box, selector, scrolls) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height: 900, props: { box } });
 		try {
@@ -226,7 +226,7 @@ describe('the calendar of a DatePicker in another box', () => {
 	it.each([
 		['panel', '.t-sidepanel', '.t-sidepanel-body', 650, '5'],
 		['wide', '.t-dialog', '.t-dialog-body', 650, '0'],
-		['dialog', '.t-dialog', '.t-dialog', 800, '0']
+		['dialog', '.t-dialog', '.t-dialog-body', 800, '0']
 	])('moves nothing of the %s either where it does not fit beside its field, and is whole', async (box, selector, scrolls, height, lines) => {
 		const page = await openFixture('DateBoxFixture', { width: 1280, height, props: { box, lines } });
 		try {
@@ -293,7 +293,7 @@ describe('the calendar of a DatePicker in another box', () => {
 	});
 
 	it('has the room of the whole window in a dialog: a bar of the page under its veil takes nothing', async () => {
-		const page = await openFixture('DateBoxFixture', { width: 1280, height: 1000, props: { box: 'dialog', bar: 'yes' } });
+		const page = await openFixture('DateBoxFixture', { width: 1280, height: 980, props: { box: 'dialog', bar: 'yes' } });
 		try {
 			await page.raw.waitForSelector('button#day');
 			await still(page.raw, '.t-dialog');

@@ -125,9 +125,10 @@ export const docs: Docs = {
 					{ id: "delete", name: "Se puede", text: "Toca Eliminar para ver su confirmación." },
 					{ id: "delete-disabled", name: "No se puede", text: "Si no se puede eliminar, el botón lleva <code>disabled</code> y su razón en <code>disabledReason</code>: queda a la mitad, no responde y debajo dice por qué." },
 				] },
-				{ type: 'text', text: "La confirmación es un <code>Dialog</code> escrito junto a su botón, y se abre sobre la hoja: Cancelar y Eliminar del mismo ancho, como todo par de decisiones." },
+				{ type: 'text', text: "La confirmación es un <code>Dialog</code> escrito después de la hoja, y se abre sobre ella: Cancelar y Eliminar del mismo ancho, como todo par de decisiones." },
 				{ type: 'rules', items: [
-					"<b>Cancelar no cambia nada.</b> Cancelar regresa a la hoja como estaba; Eliminar elimina, también en una página sin JavaScript cuando el diálogo lleva <code>formaction</code>."
+					"<b>Cancelar no cambia nada.</b> Cancelar regresa a la hoja como estaba; Eliminar elimina.",
+					"<b>También sin JavaScript.</b> En una página sin JavaScript, la pregunta es un popover con la clase <code>t-dialog</code>, y su botón envía con <code>formaction</code>."
 				] },
 				{ type: 'demo', id: "delete-confirm", piece: "Sheet", flush: true },
 			]

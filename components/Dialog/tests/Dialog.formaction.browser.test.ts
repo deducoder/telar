@@ -1,21 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { render } from 'svelte/server';
-import { chromium, devices, webkit, type Browser } from 'playwright';
 import { behaviorThemes, closeHarness, currentEngine, openFixture } from '../../../tests/browser/harness';
-import DialogFormactionFixture from '../../../tests/browser/fixtures/DialogFormactionFixture.svelte';
-import Dialog from '../Dialog.svelte';
 
-let bare: Browser | undefined;
-afterAll(async () => {
-	await bare?.close();
-	await closeHarness();
-});
+afterAll(closeHarness);
 
 const theme = behaviorThemes[0];
 type Page = Awaited<ReturnType<typeof openFixture>>;
-const LAYER = '.t-dialog:not([popover])';
+const LAYER = '.t-dialog';
 
 async function open(props: Record<string, string> = {}): Promise<{ page: Page; posts: string[] }> {
 	const page = await openFixture('DialogFormactionFixture', { width: 390, height: 844, theme, props });
@@ -33,17 +23,17 @@ const ask = async (page: Page) => {
 	await page.raw.waitForTimeout(400);
 };
 
-describe('a Dialog with formaction written in a sheet', () => {
+describe('a question over a sheet whose answer sends the form of the sheet to an address of its own', () => {
 	it('is asked by its button, over the sheet and only once', async () => {
 		const { page } = await open();
 		try {
 			await ask(page);
 			const shown = await page.raw.evaluate(() => {
-				const boxes = [...document.querySelectorAll<HTMLElement>('.t-dialog')].filter((one) => one.getBoundingClientRect().width > 0);
+				const boxes = [...document.querySelectorAll<HTMLElement>('.t-dialog')];
 				const box = boxes[0].getBoundingClientRect();
-				return { count: boxes.length, plain: boxes[0].hasAttribute('popover'), onTop: boxes[0].contains(document.elementFromPoint(box.left + box.width / 2, box.top + 20)), focus: document.activeElement?.textContent };
+				return { count: boxes.length, onTop: boxes[0].contains(document.elementFromPoint(box.left + box.width / 2, box.top + 20)), focus: document.activeElement?.textContent };
 			});
-			expect(shown).toEqual({ count: 1, plain: false, onTop: true, focus: 'Cancelar' });
+			expect(shown).toEqual({ count: 1, onTop: true, focus: 'Cancelar' });
 		} finally {
 			await page.close();
 		}
@@ -170,7 +160,7 @@ describe('a Dialog with formaction written in a sheet', () => {
 		}
 	});
 
-	it('sends there too from a sheet that has no form', async () => {
+	it('sends a form of the question itself, when the sheet has none', async () => {
 		const { page, posts } = await open({ ends: 'none' });
 		try {
 			await ask(page);
@@ -179,19 +169,6 @@ describe('a Dialog with formaction written in a sheet', () => {
 			await sent;
 			await expect.poll(() => posts.length).toBe(1);
 			expect(posts[0]).toMatch(/^POST /);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('calls onconfirm instead of sending when the product gives it', async () => {
-		const { page, posts } = await open({ calls: 'yes' });
-		try {
-			await ask(page);
-			await page.raw.click(`${LAYER} .t-btn--destructive`);
-			await page.raw.waitForFunction(() => document.querySelector('#called')?.textContent === '1');
-			await page.raw.waitForTimeout(200);
-			expect(posts).toEqual([]);
 		} finally {
 			await page.close();
 		}
@@ -306,60 +283,6 @@ describe('a Dialog with formaction written in a sheet', () => {
 			expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('ask');
 		} finally {
 			await page.close();
-		}
-	});
-
-	it('that was asked before the script arrived goes on in the layer of Telar', async () => {
-		const props = { id: 'late', title: '¿Eliminar?', message: 'Para siempre.', confirmLabel: 'Eliminar', cancelLabel: 'Cancelar', formaction: '/late' };
-		const html = render(Dialog, { props: { ...props, destructive: true } }).body;
-		const page = await openFixture('DialogHydrateFixture', { width: 390, height: 844, theme, props: { ...props, html } });
-		try {
-			await page.raw.click('#ask');
-			expect(await page.raw.locator('#late').isVisible()).toBe(true);
-			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#arrive')!.click());
-			await page.raw.locator(LAYER).waitFor();
-			expect(await page.raw.locator('#late').isVisible()).toBe(false);
-			await page.raw.click(`${LAYER} .t-btn--secondary`);
-			await page.raw.locator(LAYER).waitFor({ state: 'detached' });
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('a Dialog with formaction on a page without JavaScript', () => {
-	it('is asked by its button, closes with Cancel leaving the fields, and sends them with its answer', async () => {
-		const engine = currentEngine();
-		bare ??= await (engine === 'webkit' ? webkit : chromium).launch();
-		const context = await bare.newContext({ ...(engine === 'webkit' ? devices['iPhone 13'] : {}), viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
-		const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
-		const css = read('../../../dist/tokens.css') + read('../../../styles/telar.css');
-		const { body } = render(DialogFormactionFixture, { props: {} });
-		const posts: string[] = [];
-		const page = await context.newPage();
-		await page.route('http://telar.test/**', (route) => {
-			if (route.request().method() === 'POST') posts.push(`${new URL(route.request().url()).pathname} ${route.request().postData()}`);
-			return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${css}</style></head><body style="margin:0">${body}</body></html>` });
-		});
-		try {
-			await page.goto('http://telar.test/sections/1');
-			const box = page.locator('#confirm-delete');
-			expect(await box.isVisible()).toBe(false);
-			await page.fill('#name', 'Uno');
-			await page.click('#ask');
-			expect(await box.isVisible()).toBe(true);
-			const widths = await box.locator('.t-decide > button').evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().width)));
-			expect(widths[0]).toBe(widths[1]);
-			await box.locator('.t-btn--secondary').click();
-			expect(await box.isVisible()).toBe(false);
-			expect(await page.inputValue('#name')).toBe('Uno');
-			await page.click('#ask');
-			await Promise.all([page.waitForNavigation(), box.locator('.t-btn--destructive').click()]);
-			expect(posts).toHaveLength(1);
-			expect(posts[0]).toMatch(/^\/sections\/1\/delete /);
-			expect(posts[0]).toContain('Uno');
-		} finally {
-			await context.close();
 		}
 	});
 });

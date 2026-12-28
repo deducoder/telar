@@ -127,9 +127,9 @@ for (const theme of behaviorThemes) {
 				const remove = frame.locator('.t-sheet .body .t-btn--danger');
 				expect(await remove.isEnabled()).toBe(true);
 				// It is asked over the sheet: Cancel leaves the sheet as it was, and only the other answer ends it
-				const asked = frame.locator('.t-dialog:not([popover]):not([data-drawn] .t-dialog)');
+				const asked = frame.locator('.t-dialog');
 				await remove.click();
-				await asked.locator('.t-decide > .t-btn--secondary').click();
+				await asked.locator('.t-decide > .t-btn--text').click();
 				await asked.waitFor({ state: 'detached' });
 				expect(await frame.locator('.t-sheet').count()).toBe(1);
 				await remove.click();

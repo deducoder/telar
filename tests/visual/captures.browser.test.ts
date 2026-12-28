@@ -54,7 +54,6 @@ inChromium('the states a gallery opens with a tap', () => {
 		['CopyButton', 'icon-only-copied'],
 		['CopyButton', 'not-copied'],
 		['Dialog', 'confirmation'],
-		['Dialog', 'destructive'],
 		['Dialog', 'stacked'],
 		['Dialog', 'one-answer'],
 		['Dialog', 'long-message'],

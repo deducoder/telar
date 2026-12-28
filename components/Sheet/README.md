@@ -61,7 +61,7 @@ Una hoja hecha solo de switches no lleva botón de guardar: cada switch aplica a
 
 El teclado del teléfono tapa el pie, y al cerrarlo el pie sigue en su lugar. El campo en el que se escribe y el final del contenido quedan arriba del teclado, y Enter envía el formulario.
 
-Enter usa el primer botón que envía ese formulario: si el tuyo va en el pie, un `Dialog` con `formaction` va en otro formulario, para que Enter no elimine.
+Enter usa el primer botón que envía ese formulario: si el tuyo va en el pie, un botón con `formaction` escrito antes, como el que elimina, va en otro formulario, para que Enter no elimine.
 
 Un botón que se tiene que ver mientras se escribe va en la cabecera; un campo va en el contenido o en la cabecera, no en el pie.
 

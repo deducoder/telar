@@ -181,6 +181,58 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el logotipo del negocio en la tarjeta de recompensa.
   - Después: la clase no existe; nada la reemplaza.
   - Revisa: quita `t-code-logo` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra. Si la usas, copia sus reglas de la v0.15.0 a tu código.
+- `Dialog.message`: se quitó.
+  - Antes: la forma de pregunta: Telar dibujaba el título, el texto y las dos respuestas; deprecado desde v0.15.0.
+  - Después: usa `header`, `children` y `footer`, y arma la pregunta en las tres zonas, con `label` y `role="alertdialog"`. El contenido es obligatorio.
+  - Revisa: `telar-check` encuentra cada uno. El margen de arriba y el de los lados son de 24, el texto toma el color y la alineación que le des, y las respuestas quedan a 16 del texto, no a 24. En tus pruebas, el título ya no es siempre un `h4` ni `aria-labelledby` lo nombra: búscalo por el nombre que pones en `label`.
+- `Dialog.title`: se quitó.
+  - Antes: lo que preguntaba, deprecado desde v0.15.0.
+  - Después: usa `header` para el título que se ve y `label` para su nombre.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Dialog.confirmLabel`: se quitó.
+  - Antes: el botón que confirmaba, deprecado desde v0.15.0.
+  - Después: usa `footer`, con tus botones en un `t-decide` y el que confirma al final.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Dialog.cancelLabel`: se quitó.
+  - Antes: el botón que no confirmaba, deprecado desde v0.15.0.
+  - Después: usa `footer`, con ese botón primero en el `t-decide`.
+  - Revisa: `telar-check` encuentra cada uno.
+- `Dialog.destructive`: se quitó.
+  - Antes: ponía en rojo el botón que confirmaba y empezaba el foco en el otro, deprecado desde v0.15.0.
+  - Después: usa un `Button` con `variant="destructive"` en `footer`, y `role="alertdialog"`.
+  - Revisa: `telar-check` encuentra cada uno. Pon `data-initial` en el otro botón, para que el foco no empiece en el que elimina.
+- `Dialog.onconfirm`: se quitó.
+  - Antes: lo que llamaba el botón que confirmaba, con el diálogo ya cerrado; deprecado desde v0.15.0.
+  - Después: usa el `onclick` de tu botón.
+  - Revisa: `telar-check` encuentra cada uno. Cierra tú el diálogo con `open`.
+- `Dialog.oncancel`: se quitó.
+  - Antes: lo que llamaban el otro botón, Escape y tocar fuera; deprecado desde v0.15.0.
+  - Después: usa el `onclick` de tu botón, y `beforeclose` para Escape y tocar fuera.
+  - Revisa: `telar-check` encuentra cada uno. `beforeclose` corre antes de que se cierre: si responde `false`, sigue abierto.
+- `Dialog.id`: se quitó.
+  - Antes: el nombre que abría la pregunta con `popovertarget`, también sin JavaScript; deprecado desde v0.15.0.
+  - Después: con JavaScript, abre el diálogo con `open`; sin él, usa un `div` con `popover`, `role="alertdialog"` y la clase `t-dialog`.
+  - Revisa: `telar-check` encuentra cada uno. Un botón con `popovertarget` hacia un `Dialog` ya no abre nada.
+- `Dialog.formaction`: se quitó.
+  - Antes: a dónde iban los campos al confirmar, también sin JavaScript; deprecado desde v0.15.0.
+  - Después: usa un botón con `type="submit"`, `formaction` y, en `form`, el `id` de tu formulario; sin JavaScript, el mismo botón en un popover con la clase `t-dialog`.
+  - Revisa: `telar-check` encuentra cada uno. Pon `formnovalidate` en el botón si no debe revisar los campos, como hacía Telar. Si no hay formulario, escribe uno en el diálogo: Telar ya no crea uno.
+- `Dialog.formmethod`: se quitó.
+  - Antes: cómo iban esos campos, `post` si no se decía; deprecado desde v0.15.0.
+  - Después: usa el `formmethod` de tu botón.
+  - Revisa: `telar-check` encuentra cada uno. Escribe `post` si no lo decías: sin él, el botón usa el `method` de tu formulario.
+- `Dialog.internalQuestion`: se quitó. No era API pública.
+  - Antes: lo usaba la pregunta que hacía `Sheet`, para no avisar de lo que se iba.
+  - Después: no existe.
+  - Revisa: nada, si no lo pasabas.
+- `Dialog.label`: es obligatorio.
+  - Antes: la forma de pregunta tomaba su nombre de `title`.
+  - Después: todo `Dialog` lleva `label`, su nombre para un lector de pantalla.
+  - Revisa: cada `Dialog` sin `label`; la revisión de tipos los encuentra, `telar-check` no.
+- `Dialog.children`: es obligatorio.
+  - Antes: sin contenido, era una pregunta.
+  - Después: todo `Dialog` lleva contenido.
+  - Revisa: cada `Dialog` sin contenido; la revisión de tipos los encuentra, `telar-check` no.
 - `HeadPill.actions`: se quitó.
   - Antes: los botones de la pastilla como una lista de datos, deprecada desde v0.15.0.
   - Después: `HeadPill` solo lleva `label` y su contenido (`children`).
@@ -308,7 +360,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Sheet.onsubmit`: se quitó.
   - Antes: lo que llamaba el check, con el envío nativo ya detenido, deprecado desde v0.15.0.
   - Después: usa el `onsubmit` de tu formulario.
-  - Revisa: `telar-check` encuentra cada uno. Llama tú a `event.preventDefault()`. Un botón con su propio `formaction`, como el de eliminar, también pasa por ahí: deja su envío seguir. Si un `Dialog` con `formaction` está escrito antes que tu botón, como cuando el tuyo va en el pie, ponlo en otro formulario: Enter en un campo usa el primer botón que envía. Mientras guardas, deshabilita tu botón para no enviar dos veces, y pasa `busy` para que la hoja no se cierre.
+  - Revisa: `telar-check` encuentra cada uno. Llama tú a `event.preventDefault()`. Un botón con su propio `formaction`, como el de eliminar, también pasa por ahí: deja su envío seguir. Si un botón con `formaction` está escrito antes que el tuyo, como cuando el tuyo va en el pie, ponlo en otro formulario: Enter en un campo usa el primer botón que envía. Mientras guardas, deshabilita tu botón para no enviar dos veces, y pasa `busy` para que la hoja no se cierre.
 - `Sheet.formaction`: se quitó.
   - Antes: a dónde iba el formulario del check, deprecado desde v0.15.0.
   - Después: usa el `action` de tu formulario.
@@ -351,7 +403,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: quita `t-sheet-delete` de tu marcado, de tu CSS y de tus pruebas; `telar-check` la encuentra.
 - `SheetDelete`: se quitó.
   - Antes: el botón de eliminar al final de una hoja, con su confirmación; deprecado desde v0.15.0.
-  - Después: usa `Sheet`, con un `Button` al final de su contenido con `block`, `variant="text"`, `danger` y, si no se puede usar, `disabledReason`; la confirmación es un `Dialog` con un botón `destructive` y, si elimina sin JavaScript, `formaction`.
+  - Después: usa `Sheet`, con un `Button` al final de su contenido con `block`, `variant="text"`, `danger` y, si no se puede usar, `disabledReason`; la confirmación es un `Dialog` con un botón `destructive`, que lleva `formaction` si envía el formulario; si tiene que abrir sin JavaScript, un popover con la clase `t-dialog`.
   - Revisa: cambia cada import; `telar-check` los encuentra. El botón queda a 16 de lo de arriba, la separación del contenido de la hoja; antes, a 24. Escribe el `Dialog` después de la `Sheet`: escrito antes, queda debajo.
 - `SidePanel.title`: se quitó.
   - Antes: el título de la forma fija, con sus botones, sus acciones, su confirmación, su hoja y su diálogo; deprecado desde v0.15.0.

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -8,7 +8,7 @@
 </script>
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh">
-	<Dialog bind:open={dialog} title="Pregunta" confirmLabel="Si" cancelLabel="No" message={inside} />
+	<Question bind:open={dialog} title="Pregunta" yes="Si" no="No" message={inside} />
 </div>
 
 {#snippet inside()}

@@ -31,7 +31,7 @@ const places: Record<string, Place> = {
 	page: { fixture: 'DatePickerFixture', props: { top: '260' }, scrolls: 'html' },
 	'page that starts with it': { fixture: 'DatePickerFixture', props: { top: '190' }, scrolls: 'html' },
 	sheet: { fixture: 'SheetDateFixture', props: { lines: '1' }, layer: '.t-sheet', scrolls: '.t-sheet .body' },
-	dialog: { fixture: 'DateBoxFixture', props: { box: 'dialog' }, layer: '.t-dialog', scrolls: '.t-dialog' },
+	dialog: { fixture: 'DateBoxFixture', props: { box: 'dialog' }, layer: '.t-dialog', scrolls: '.t-dialog-body' },
 	'wide dialog': { fixture: 'DateBoxFixture', props: { box: 'wide' }, layer: '.t-dialog', scrolls: '.t-dialog-body' },
 	panel: { fixture: 'DateBoxFixture', props: { box: 'panel', lines: '6' }, layer: '.t-sidepanel', scrolls: '.t-sidepanel-body' },
 	section: { fixture: 'SheetDateFixture', props: { lines: '1' }, layer: '.t-sheet', scrolls: '.t-sheet .body:has(#inside)', id: 'inside' }

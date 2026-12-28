@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import Toast from '../../../components/Toast/Toast.svelte';
 
@@ -22,5 +22,5 @@
 	<div class="t-actionbar"><button type="button" class="t-btn t-btn--primary t-btn--block" id="action">Save</button></div>
 	<Toast {toast} />
 	<Sheet bind:open={sheet} title="Title" closeLabel="Close"><p>Content</p><div class="t-actionbar" id="inside"></div></Sheet>
-	<Dialog bind:open={dialog} title="Question" message="Are you sure?" confirmLabel="Yes" cancelLabel="No" />
+	<Question bind:open={dialog} title="Question" message="Are you sure?" yes="Yes" no="No" />
 </div>

@@ -13,7 +13,7 @@
 <script lang="ts">
 	import Button from '../../../components/Button/Button.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from '../fixtures/Question.svelte';
 	import Toast from '../../../components/Toast/Toast.svelte';
 	import { onMount } from 'svelte';
 
@@ -57,6 +57,6 @@
 		</form>
 		{#snippet footer()}<Button block type="submit" form="item">Guardar</Button>{/snippet}
 	</Sheet>
-	<Dialog bind:open={question} destructive title="¿Eliminar este elemento?" message="Se quita de tu cuenta y no se puede deshacer." confirmLabel="Eliminar" cancelLabel="Cancelar" />
+	<Question bind:open={question} destructive title="¿Eliminar este elemento?" message="Se quita de tu cuenta y no se puede deshacer." yes="Eliminar" no="Cancelar" />
 	<Toast {toast} />
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import DatePicker from '../../../components/DatePicker/DatePicker.svelte';
 
@@ -14,7 +15,7 @@
 
 <div class="telar" data-theme={theme} style="background:var(--surface);color:var(--text);height:100vh;display:flex;justify-content:flex-end">
 	{#if box === 'dialog'}
-		<Dialog bind:open title="Title" message={field} confirmLabel="Confirm" cancelLabel="Cancel" />
+		<Question bind:open title="Title" message={field} yes="Confirm" no="Cancel" />
 	{:else if box === 'fixed'}
 		<div id="box" style="position:fixed;top:40px;right:24px;width:240px">{@render field()}</div>
 		<div id="cover" style="position:fixed;top:480px;right:24px;width:60px;height:60px"></div>

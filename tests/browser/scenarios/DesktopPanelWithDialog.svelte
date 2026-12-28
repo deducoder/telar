@@ -2,7 +2,7 @@
 	import DesktopShell from '../../../components/DesktopShell/DesktopShell.svelte';
 	import SideNav from '../../../components/SideNav/SideNav.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from '../fixtures/Question.svelte';
 
 	// A desktop with its navigation, a detail in the side panel and a dialog over all of it.
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -26,5 +26,5 @@
 	<DesktopShell title="Requests" {nav} {panel}>
 		<div class="t-board" style="height:300px"></div>
 	</DesktopShell>
-	<Dialog bind:open={asking} title="Reject request?" message="We tell whoever sent it." confirmLabel="Reject" cancelLabel="Back" destructive />
+	<Question bind:open={asking} title="Reject request?" message="We tell whoever sent it." yes="Reject" no="Back" destructive />
 </div>

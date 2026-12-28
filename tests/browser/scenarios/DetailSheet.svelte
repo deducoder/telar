@@ -21,6 +21,7 @@
 	import Card from '../../../components/Card/Card.svelte';
 	import DesktopShell from '../../../components/DesktopShell/DesktopShell.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from '../fixtures/Question.svelte';
 	import Menu from '../../../components/Menu/Menu.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SideNav from '../../../components/SideNav/SideNav.svelte';
@@ -257,10 +258,10 @@
 	</Sheet>
 	<!-- Rejecting asks the same from the detail and from a card, over what is open. -->
 	{#if asking}
-		<Dialog open destructive title="¿Rechazar la solicitud {asking}?" message="Le avisamos a quien la mandó." confirmLabel="Rechazar" cancelLabel="Volver" onconfirm={() => reject(items.find((item) => item.id === asking)!)} oncancel={() => (asking = undefined)} />
+		<Question open destructive title="¿Rechazar la solicitud {asking}?" message="Le avisamos a quien la mandó." yes="Rechazar" no="Volver" onyes={() => reject(items.find((item) => item.id === asking)!)} onno={() => (asking = undefined)} />
 	{/if}
 	{#if cancelling}
-		<Dialog open destructive title="¿Cancelar la solicitud {cancelling}?" message="Le avisamos a quien la mandó." confirmLabel="Cancelar solicitud" cancelLabel="Volver" onconfirm={() => { leave(cancelling!, `Cancelaste la solicitud ${cancelling}`); cancelling = undefined; }} oncancel={() => (cancelling = undefined)} />
+		<Question open destructive title="¿Cancelar la solicitud {cancelling}?" message="Le avisamos a quien la mandó." yes="Cancelar solicitud" no="Volver" onyes={() => { leave(cancelling!, `Cancelaste la solicitud ${cancelling}`); cancelling = undefined; }} onno={() => (cancelling = undefined)} />
 	{/if}
 	<Toast {toast} ondismiss={() => (toast = null)} />
 </div>

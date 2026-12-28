@@ -163,7 +163,17 @@ describe('what v0.16.0 removes', () => {
 		['Sheet.discardTitle', ['se quitó', '`Dialog`', '`telar-check`']],
 		['Sheet.discardMessage', ['se quitó', '`Dialog`', '`telar-check`']],
 		['Sheet.discardLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']],
-		['Sheet.keepLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']]
+		['Sheet.keepLabel', ['se quitó', '`Dialog`', '`footer`', '`telar-check`']],
+		['Dialog.message', ['se quitó', '`header`', '`children`', '`footer`', '`role="alertdialog"`', '`telar-check`']],
+		['Dialog.title', ['se quitó', '`header`', '`label`', '`telar-check`']],
+		['Dialog.confirmLabel', ['se quitó', '`footer`', '`t-decide`', '`telar-check`']],
+		['Dialog.cancelLabel', ['se quitó', '`footer`', '`t-decide`', '`telar-check`']],
+		['Dialog.destructive', ['se quitó', '`variant="destructive"`', '`role="alertdialog"`', '`data-initial`', '`telar-check`']],
+		['Dialog.onconfirm', ['se quitó', '`onclick`', '`open`', '`telar-check`']],
+		['Dialog.oncancel', ['se quitó', '`onclick`', '`beforeclose`', '`telar-check`']],
+		['Dialog.id', ['se quitó', '`t-dialog`', '`popover`', '`telar-check`']],
+		['Dialog.formaction', ['se quitó', '`formaction`', '`form`', '`formnovalidate`', '`t-dialog`', '`telar-check`']],
+		['Dialog.formmethod', ['se quitó', '`formmethod`', '`post`', '`telar-check`']]
 	])('is told under Breaking for %s, with what to use instead', (name, words) => {
 		for (const said of words) expect(told(name), said).toContain(said);
 	});

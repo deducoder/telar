@@ -51,7 +51,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(text).toMatch(/se desplaza con él/);
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
 		for (const id of ['delete', 'delete-disabled']) expect(code(id), id).toMatch(/<Button [\s\S]*<\/(div|form)>\s*\{#snippet footer/);
-		expect(code('delete')).toMatch(/popovertarget="([^"]+)"[\s\S]*<Dialog\s+id="\1"[\s\S]*formaction=/);
+		expect(code('delete')).toMatch(/<\/Sheet>\s*<Dialog bind:open=\{asking\} role="alertdialog"[\s\S]*variant="destructive"/);
 		expect(code('delete-disabled')).toMatch(/disabled disabledReason="/);
 		for (const one of [...said, ...examples.map(({ code }) => code)]) expect(one).not.toMatch(/SheetDelete|t-sheet-delete/);
 	});

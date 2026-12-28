@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	let { theme = 'light' }: { theme?: string } = $props();
@@ -16,6 +16,6 @@
 		<Sheet open title="Title" closeLabel="Close" onclose={() => (sheet = false)}><p>Content</p></Sheet>
 	{/if}
 	{#if dialog}
-		<Dialog open title="Question" message="Sure?" confirmLabel="Yes" cancelLabel="No" oncancel={() => (dialog = false)} />
+		<Question open title="Question" message="Sure?" yes="Yes" no="No" onno={() => (dialog = false)} />
 	{/if}
 </div>

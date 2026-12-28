@@ -596,6 +596,26 @@ describe('telar-check finds the check, the question and the head action of Sheet
 	});
 });
 
+describe('telar-check finds the question form of Dialog that v0.16.0 removes', () => {
+	it('lists each prop with its line and what to use, and nothing of the dialog that stays', async () => {
+		const telar = loadNames(join(import.meta.dirname, '..'));
+		const uses: [string, string][] = [
+			['message="Uno"', 'header, children and footer: ask in the head, say it in the content and answer in the foot'],
+			['title="Uno"', 'header for the title a person sees, and label for its name'],
+			['confirmLabel="Uno"', 'footer, with your buttons in a t-decide'],
+			['cancelLabel="Uno"', 'footer, with your buttons in a t-decide'],
+			['destructive', 'a Button with variant="destructive" in footer, and role="alertdialog"'],
+			['{onconfirm}', 'the onclick of your button'],
+			['{oncancel}', 'the onclick of your button, and beforeclose for Escape and a tap out of it'],
+			['id="uno"', 'a popover with the class t-dialog, only for a page without JavaScript'],
+			['formaction="/a"', 'a button with formaction and the form of your form'],
+			['formmethod="get"', 'the formmethod of your button']
+		];
+		const page = `<script>\n\timport Dialog from '@deducoder/telar/components/Dialog.svelte';\n</script>\n<Dialog bind:open label="Uno" role="alertdialog" width={560} {header} {footer} {beforeclose}>Dos</Dialog>\n${uses.map(([prop]) => `<Dialog label="Uno" ${prop}>Dos</Dialog>\n`).join('')}`;
+		expect(await found({ 'src/a.svelte': page }, telar)).toEqual(uses.map(([prop, use], at) => `src/a.svelte:${at + 5} Dialog.${/\w+/.exec(prop)![0]} is removed in v0.16.0: use ${use}`));
+	});
+});
+
 describe('telar-check reads a deprecation with one replacement, with several or with none', () => {
 	const call = (name: string, replacement: string) => `\tdeprecated({ component: '${name}', name: '${name}', ${replacement}removedIn: '0.16.0' });\n`;
 	it('says each use with every replacement it has, or with none', async () => {

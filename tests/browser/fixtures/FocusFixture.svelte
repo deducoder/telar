@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import Question from './Question.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 
 	// `loaded` mounts the sheet already open, as a page that loads with a layer on the screen does
@@ -17,7 +17,7 @@
 	<button type="button" id="open-actions" onclick={() => (actions = true)}>Actions</button>
 
 	<Sheet bind:open={sheet} title="Title" closeLabel="Close"><p>Content</p></Sheet>
-	<Dialog bind:open={dialog} title="Question" message="Sure?" confirmLabel="Yes" cancelLabel="No" />
-	<Dialog bind:open={destructive} destructive title="Delete" message="Sure?" confirmLabel="Delete" cancelLabel="Cancel" />
+	<Question bind:open={dialog} title="Question" message="Sure?" yes="Yes" no="No" />
+	<Question bind:open={destructive} destructive title="Delete" message="Sure?" yes="Delete" no="Cancel" />
 	<Sheet bind:open={actions} title="Actions" closeLabel="Close"><button type="button" class="t-btn t-btn--text" data-initial>First</button></Sheet>
 </div>
