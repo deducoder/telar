@@ -47,6 +47,7 @@ export const offCanvas: Board[] = [
 	{ board: 'Steps', path: 'components/steps' },
 	{ board: 'Tabs', path: 'components/tabs' },
 	{ board: 'Progress', path: 'components/progress' },
+	{ board: 'Skeleton', path: 'components/skeleton' },
 	{ board: 'Meter', path: 'components/meter' },
 	{ board: 'Pagination', path: 'components/pagination' },
 	{ board: 'Breadcrumbs', path: 'components/breadcrumbs' },

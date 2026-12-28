@@ -19,7 +19,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Field and input | `t-field`, `t-input`, `t-label-row` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
-| Skeleton | `t-skel`, `t-skel--line` |
+| Skeleton | `t-skel`, `t-skel--line`, `t-skel--pill`, `t-skel--circle` |
 | Meter | `t-meter`, `t-meters` |
 | Card | `t-card`, `t-card-body`, `t-card--open`, `t-card--photo` |
 | Card with actions | `t-card--act`, `t-card-head`, `t-card-foot`, `t-card-sub-sep` |

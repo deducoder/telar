@@ -47,7 +47,7 @@
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
 	<div class="top">
-		<Inset theme={mode.now}>{#key form}<Drawn {...props} />{/key}</Inset>
+		<Inset theme={mode.now} tall={attempt.tall}>{#key form}<Drawn {...props} />{/key}</Inset>
 		<div class="panel" role="group" aria-label="Opciones de {piece}">
 			{#each attempt.picks as { name, prop, options, off, only }, at (name)}
 				{@const why = off?.(chosen)}
@@ -98,6 +98,10 @@
 	.panel :global(small) {
 		font-size: 12px;
 		line-height: 16px;
+	}
+	/* A form with its own width, in the middle of its box: only here, so the code that is copied says nothing of it */
+	.top :global([data-stage] [aria-busy] > .t-skel) {
+		margin-inline: auto;
 	}
 	/* Next to the example where the box has room for both, whatever the window measures */
 	@container (min-width: 600px) {
