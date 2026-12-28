@@ -97,7 +97,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	it('says the sheet is of the phone, with Dialog in its place on a tablet and a computer, and that no width changes how it is drawn', () => {
 		expect(said[1]).toMatch(/^La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog<\/code>/);
 		expect(said.filter((one) => /centrad[ao]|v0\.16\.0/.test(one))).toEqual([]);
-		expect(rules.join('\n')).toMatch(/En computadora la misma tarea va en un <code>Dialog<\/code>, y el producto elige cuál abre: <code>Sheet<\/code> no cambia con el ancho de la ventana/);
+		expect(rules.join('\n')).toMatch(/En tableta y en computadora la misma tarea va en un <code>Dialog<\/code>, y el producto elige cuál abre: <code>Sheet<\/code> no cambia con el ancho de la ventana/);
 	});
 
 	it('says a sheet of only switches has no button to save', () => {

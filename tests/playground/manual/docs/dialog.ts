@@ -47,7 +47,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Una tarea corta con campos, en el teléfono", "Sheet"], ["Una tarea corta con campos, en tableta y computadora", "Dialog"], ["Confirmar una pérdida o una decisión que no se deshace", "Dialog"], ["El detalle de un elemento, en computadora", "Side panel"], ["Un detalle ancho, a varias columnas, en computadora", "Dialog"]] },
+	which: { head: ["Need", "Use"], rows: [["Una tarea corta con campos, en el teléfono", "Sheet"], ["Una tarea corta con campos, en tableta y computadora", "Dialog"], ["Confirmar una pérdida o una decisión que no se deshace", "Dialog"], ["El detalle de un elemento, en el teléfono", "Sheet"], ["El detalle de un elemento, en tableta", "Dialog"], ["El detalle de un elemento, en computadora", "Side panel"], ["Un detalle ancho, a varias columnas, en computadora", "Dialog"]] },
 	rules: [
 		"<b>La hoja es del teléfono.</b> En tableta y computadora, la tarea va en un diálogo. El producto elige cuál muestra: ninguna de las dos se convierte en la otra por el ancho de la ventana.",
 		"<b>Una pregunta y sus salidas.</b> Un diálogo que pregunta tiene título en pregunta, una línea de consecuencia y dos salidas: la acción y Cancelar."

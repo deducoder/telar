@@ -10,7 +10,7 @@ export const docs: Docs = {
 			components: ["Sheet"],
 			blocks: [
 				{ type: 'text', text: "Nivel 3: el velo apaga lo de abajo y la hoja sube sin sombra. Tiene tres zonas: cabecera (<code>header</code>), contenido y pie (<code>footer</code>)." },
-				{ type: 'text', text: "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>." },
+				{ type: 'text', text: "La hoja es del teléfono: en tableta y computadora la tarea va en un <code>Dialog</code>. El detalle de un elemento va en un <code>Dialog</code> en tableta y en un <code>SidePanel</code> en computadora." },
 				{ type: 'text', text: "Sin <code>header</code>, Telar dibuja una cabecera con cerrar a la izquierda y el título al centro. El botón que termina la tarea lo pone el producto en el pie." },
 				{ type: 'rules', items: [
 					"<b>El producto llena las zonas.</b> Telar pone cómo sube, se arrastra, se desplaza y se cierra; lo que va en cada zona lo pone el producto.",
@@ -166,9 +166,10 @@ export const docs: Docs = {
 					"<b>Un corte limpio.</b> La cabecera de la hoja corta recto y sin línea divisora: es la misma superficie, y el contenido desaparece debajo de ella sin desenfoque ni degradado.",
 					"<b>Se toma de arriba.</b> El indicador y la cabecera arrastran la hoja siempre; el cuerpo, solo cuando está arriba de su desplazamiento.",
 					"<b>Nada se mueve detrás.</b> Mientras hay una capa abierta, la página de atrás queda quieta, también en el iPhone y con el teclado abierto: arrastrar sobre el velo o la cabeza no la mueve y el contenido de la hoja se desplaza solo dentro de ella. Al cerrar la última capa, la página queda donde estaba.",
-					"<b>En computadora, un diálogo.</b> En computadora la misma tarea va en un <code>Dialog</code>, y el producto elige cuál abre: <code>Sheet</code> no cambia con el ancho de la ventana."
+					"<b>Cada tamaño, su pieza.</b> En tableta y en computadora la misma tarea va en un <code>Dialog</code>, y el producto elige cuál abre: <code>Sheet</code> no cambia con el ancho de la ventana."
 				] },
 			]
 		},
 	],
+	which: { head: ["Need", "Use"], rows: [["Una tarea corta con campos, en el teléfono", "Sheet"], ["Una tarea corta con campos, en tableta y computadora", "Dialog"], ["Una lista de acciones sobre un elemento, en el teléfono", "Sheet"], ["Una lista de acciones sobre un elemento, en computadora", "Menu"], ["El detalle de un elemento, en el teléfono", "Sheet"], ["El detalle de un elemento, en tableta", "Dialog"], ["El detalle de un elemento, en computadora", "Side panel"], ["Confirmar una pérdida o una decisión que no se deshace", "Dialog"]] },
 };

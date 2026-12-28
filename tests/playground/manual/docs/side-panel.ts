@@ -21,7 +21,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["El detalle de un elemento, en computadora, sin dejar la página", "Side panel"], ["El detalle de un elemento, en tableta", "Dialog"], ["El detalle de un elemento, en el teléfono", "Sheet"], ["Un detalle ancho, a varias columnas, en computadora", "Dialog"]] },
+	which: { head: ["Need", "Use"], rows: [["El detalle de un elemento, en computadora", "Side panel"], ["El detalle de un elemento, en tableta", "Dialog"], ["El detalle de un elemento, en el teléfono", "Sheet"], ["Un detalle ancho, a varias columnas, en computadora", "Dialog"], ["Una tarea corta con campos, en el teléfono", "Sheet"], ["Una tarea corta con campos, en tableta y computadora", "Dialog"], ["Confirmar una pérdida o una decisión que no se deshace", "Dialog"]] },
 	rules: [
 		"<b>El panel es de la computadora.</b> El producto elige qué muestra en cada tamaño: el panel con sus tres zonas no se convierte en hoja ni en diálogo por el ancho de la ventana.",
 		"<b>La pregunta va encima.</b> Si algo no se deshace, se pregunta con un diálogo encima del panel, que se queda como estaba."

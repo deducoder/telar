@@ -12,7 +12,7 @@
 		<h2>Page, sheet, section or dialog</h2>
 		<ul class="rules">
 			<li><b>Página.</b> Un lugar principal de la app. Se llega a él desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora. A él se vuelve y lo que guarda sigue ahí.</li>
-			<li><b>Hoja.</b> Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta y computadora, el producto elige un diálogo o un panel lateral.</li>
+			<li><b>Hoja.</b> Una tarea sobre el lugar donde estás: el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas. Una sola acción principal; nunca otra hoja encima. Es del teléfono: en tableta, el producto usa un diálogo, y en computadora, un diálogo o un panel lateral.</li>
 			<li><b>Sección.</b> Un paso dentro de la tarea de una hoja. Ocupa la misma hoja y su flecha regresa al paso anterior, sin cerrar la tarea.</li>
 			<li><b>Diálogo.</b> Una pregunta que detiene todo y hay que contestar antes de seguir, como confirmar algo que no se deshace. En tableta y computadora, también una tarea corta con campos.</li>
 			<li><b>¿Regresas o vuelves?</b> Si al terminar regresas a donde estabas, es hoja. Si es un lugar principal al que se vuelve, es página.</li>

@@ -115,6 +115,8 @@ describe('the page of Dialog in the manual', () => {
 				['Una tarea corta con campos, en el teléfono', 'Sheet'],
 				['Una tarea corta con campos, en tableta y computadora', 'Dialog'],
 				['Confirmar una pérdida o una decisión que no se deshace', 'Dialog'],
+				['El detalle de un elemento, en el teléfono', 'Sheet'],
+				['El detalle de un elemento, en tableta', 'Dialog'],
 				['El detalle de un elemento, en computadora', 'Side panel'],
 				['Un detalle ancho, a varias columnas, en computadora', 'Dialog']
 			]);

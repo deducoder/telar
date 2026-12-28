@@ -150,7 +150,7 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('tells the menu and the action sheet on a page of their own, with their rules', () => {
 		expect(pageFile('components/menus-and-dialogs')).toContain("title: 'Menus'");
 		expect(titles(menus)).toEqual(['Menu', 'Action sheet']);
-		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Sheet', 'Sheet']);
+		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Sheet', 'Sheet', 'Dialog']);
 		const rules = (menus.rules ?? []).join(' ');
 		expect(rules).toContain('Nunca una hoja sobre otra hoja');
 		expect(rules).toContain('surface-inset');
@@ -166,7 +166,7 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('tells the dialog on a page of its own, with its rule', () => {
 		expect(pageFile('components/dialog')).toContain("title: 'Dialog'");
 		expect(titles(dialog)).toEqual(['Question', 'Task', 'Detail']);
-		expect(dialog.which?.rows.map((row) => row[1])).toEqual(['Sheet', 'Dialog', 'Dialog', 'Side panel', 'Dialog']);
+		expect(dialog.which?.rows.map((row) => row[1])).toEqual(['Sheet', 'Dialog', 'Dialog', 'Sheet', 'Dialog', 'Side panel', 'Dialog']);
 		expect((dialog.rules ?? []).join(' ')).toContain('título en pregunta');
 		expect((menus.rules ?? []).join(' ')).not.toContain('título en pregunta');
 	});

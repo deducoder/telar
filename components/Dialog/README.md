@@ -25,7 +25,7 @@ import Dialog from "@deducoder/telar/components/Dialog.svelte";
 
 El producto pone los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Telar pone el velo, el movimiento, el foco y el cierre con Escape o tocando fuera.
 
-`Dialog` no se vuelve hoja en un teléfono: ahí, para una tarea, usa `Sheet`.
+`Dialog` no se vuelve hoja en un teléfono: ahí, para una tarea o un detalle, usa `Sheet`. En computadora, el detalle de un elemento va en `SidePanel`, junto a la página.
 
 Un botón que elimina no lleva el foco al abrir: ponle `data-initial` al otro. Si es el único, ponlo en el título, con `tabindex="-1"`.
 

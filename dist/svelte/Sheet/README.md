@@ -27,7 +27,7 @@ import Sheet from "@deducoder/telar/components/Sheet.svelte";
 
 El producto pone los botones, también el de cerrar, el formulario y cómo se acomoda cada zona. La zona que no se escribe no deja su espacio. Telar pone el velo, el movimiento, las dos alturas, el arrastre, el foco y el cierre con Escape, tocando fuera o arrastrando.
 
-`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; ninguno se convierte en el otro, y en una ventana ancha la hoja sigue anclada abajo, de lado a lado.
+`Sheet` es del teléfono. En tableta y computadora, para una tarea, el producto usa `Dialog`; para el detalle de un elemento, `Dialog` en tableta y `SidePanel` en computadora. Ninguno se convierte en otro, y en una ventana ancha la hoja sigue anclada abajo, de lado a lado.
 
 ### Head drawn by Telar
 
