@@ -1,8 +1,6 @@
 <script lang="ts">
 	import DocDemo from './docs/DocDemo.svelte';
 	import type { LoadedDocs } from './documents';
-	import StateTable from './docs/StateTable.svelte';
-	import TryIt from './docs/TryIt.svelte';
 	import ImportLine from './ImportLine.svelte';
 	import type { ManualPage } from './pages';
 
@@ -11,6 +9,9 @@
 
 	/** Whether it presents its component with an example to try: the others go in the same box as that one. */
 	const tried = $derived(docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
+
+	// Only a page that uses them brings them: the others do not pay for the controls
+	const { TryIt, StateTable } = $derived(docs.trying ?? {});
 
 	const presented = $derived(docs.sections.flatMap(({ components }) => components ?? []));
 
@@ -57,10 +58,10 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} inset={tried} />
-			{:else if block.type === 'try'}
+				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} inset={docs.trying?.Inset} />
+			{:else if block.type === 'try' && TryIt}
 				<TryIt id={block.id} piece={block.piece} loaded={docs.attempts[block.id]} />
-			{:else if block.type === 'state-table'}
+			{:else if block.type === 'state-table' && StateTable}
 				<StateTable loaded={docs.attempts[block.id]} />
 			{:else if block.type === 'states'}
 				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
+	import type CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import { useTheme } from '../../theme.svelte';
 	import { exampleOfDemo, htmlOf } from '../code';
 	import type { LoadedDemo } from '../documents';
 	import { stayInPlace } from '../place';
 	import ExampleBar from './ExampleBar.svelte';
-	import Inset from './Inset.svelte';
+	import type Inset from './Inset.svelte';
 
 	interface Props {
 		id: string;
@@ -19,8 +19,8 @@
 		screen?: number;
 		flush?: boolean;
 		drawn?: number | [wide: number, narrow: number];
-		/** It goes in the box of the example that a person tries, with only its Svelte to copy. */
-		inset?: boolean;
+		/** The box of the example that a person tries, in a page that has one: it goes in the same, with only its Svelte to copy. */
+		inset?: typeof Inset;
 	}
 
 	/** An example of a page of components: the pills of its states, its stage, its caption and, under it, the bar with its code. */
@@ -56,8 +56,12 @@
 	let html = $state<string>();
 	let stage = $state<HTMLElement>();
 
+	// What draws the code comes the first time it is opened: a page opens with it closed
+	let Code = $state.raw<typeof CodeBlock>();
 	$effect(() => {
-		if (open) void load();
+		if (!open) return;
+		void load();
+		void import('../../../../components/CodeBlock/CodeBlock.svelte').then((one) => (Code = one.default));
 	});
 
 	const read = () => {
@@ -95,7 +99,8 @@
 		</div>
 	{/if}
 	{#if inset && !covered && !flush}
-		<Inset>{#key turn}<Demo />{/key}</Inset>
+		{@const Box = inset}
+		<Box>{#key turn}<Demo />{/key}</Box>
 	{:else}
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 		<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
@@ -111,8 +116,8 @@
 	<!-- A drawn screen cuts and covers what is in it: its caption goes under it -->
 	{#if caption && covered}{@render note()}{/if}
 	<ExampleBar bind:open {text} onnear={load} onreset={() => turn++}>
-		{#if example}
-			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted && !inset ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel={inset ? undefined : 'Copiar código'} copiedLabel="Copiado" compact={narrow.current} />
+		{#if example && Code}
+			<Code bind:tab svelte={example.svelte} html={example.scripted && !inset ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel={inset ? undefined : 'Copiar código'} copiedLabel="Copiado" compact={narrow.current} />
 		{/if}
 	</ExampleBar>
 </div>

@@ -1,6 +1,9 @@
 import type { Component } from 'svelte';
 import type { ApiPart } from './api';
 import type { Attempt } from './attempt';
+import type Inset from './docs/Inset.svelte';
+import type StateTable from './docs/StateTable.svelte';
+import type TryIt from './docs/TryIt.svelte';
 import type { Block, Docs } from './docs/types';
 
 /** What draws an example and how to ask for the text of its file, which is the code it shows: it is asked for only when the code is opened, so a page costs one file per demo. */
@@ -21,6 +24,8 @@ export interface LoadedDocs extends Docs {
 	demos: Record<string, LoadedDemo>;
 	/** The examples a person tries, by the name of their file. */
 	attempts: Record<string, LoadedAttempt>;
+	/** What draws those examples, their table of states and the box of the others, only in a page that has them. */
+	trying?: { TryIt: typeof TryIt; StateTable: typeof StateTable; Inset: typeof Inset };
 	/** The props, the snippets and the events of each component the page presents, by its name. */
 	apis: Record<string, ApiPart[]>;
 }
@@ -53,10 +58,11 @@ export async function docsOf(path: string): Promise<LoadedDocs | undefined> {
 	const ids = docs.sections.flatMap((section) => section.blocks.flatMap(examplesOf));
 	const tries = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'try' || block.type === 'state-table' ? [block.id] : [])));
 	const presented = docs.sections.flatMap((section) => section.components ?? []);
-	const [demos, attempts, apis] = await Promise.all([
+	const [demos, attempts, trying, apis] = await Promise.all([
 		Promise.all(ids.map(async (id) => [id, (await demoOf(`${name}/${id}`))!] as const)).then(Object.fromEntries),
 		Promise.all(tries.map(async (id) => [id, { ...(await demoOf(`${name}/${id}`))!, attempt: await controls[`./docs/${name}/${id}.ts`]() }] as const)).then(Object.fromEntries),
+		tries.length ? Promise.all([import('./docs/TryIt.svelte'), import('./docs/StateTable.svelte'), import('./docs/Inset.svelte')]).then(([one, table, box]) => ({ TryIt: one.default, StateTable: table.default, Inset: box.default })) : undefined,
 		Promise.all(presented.map(async (component) => [component, await readmes[`../../../components/${component}/README.md`]()] as const)).then(Object.fromEntries)
 	]);
-	return { ...docs, demos, attempts, apis };
+	return { ...docs, demos, attempts, trying, apis };
 }
