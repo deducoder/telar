@@ -383,7 +383,7 @@ export function anchored(piece: Piece) {
 	});
 
 	$effect(() => {
-		if (!piece.steady || shown || !lifted || !piece.panel) return;
+		if (!piece.steady || piece.open || shown || !lifted || !piece.panel) return;
 		let here = true;
 		const leaving = piece.panel.parentElement!.getAnimations?.() ?? [];
 		void Promise.allSettled(leaving.map((one) => one.finished)).then(() => here && rest());

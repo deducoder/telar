@@ -140,6 +140,28 @@ describe('where a popover goes', () => {
 		}
 	});
 
+	it.each(['clip', 'sheet'])('goes back to its box when the product closes it before it was seen, on a %s', async (box) => {
+		const page = await start({ box });
+		try {
+			await page.settled();
+			const seen = await page.raw.evaluate(async () => {
+				const set = (window as unknown as { __open: (next: boolean) => void }).__open;
+				const wrap = document.querySelector('.t-popover-wrap')!;
+				await new Promise(requestAnimationFrame);
+				set(true);
+				// Placed, and with no frame in between
+				for (let turn = 0; turn < 30; turn++) await null;
+				const placed = wrap.matches(':popover-open.is-closed');
+				set(false);
+				await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+				return [placed, wrap.hasAttribute('popover')];
+			});
+			expect(seen).toEqual([true, false]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('points at what it shares with a button wider than it', async () => {
 		const page = await start({ wide: '500', x: '200' });
 		try {

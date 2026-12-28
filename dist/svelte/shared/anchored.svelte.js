@@ -336,7 +336,7 @@ export function anchored(piece) {
         return () => cancelAnimationFrame(frame);
     });
     $effect(() => {
-        if (!piece.steady || shown || !lifted || !piece.panel)
+        if (!piece.steady || piece.open || shown || !lifted || !piece.panel)
             return;
         let here = true;
         const leaving = piece.panel.parentElement.getAnimations?.() ?? [];
