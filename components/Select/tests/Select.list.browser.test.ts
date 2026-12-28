@@ -111,3 +111,63 @@ describe('the list of Select on a phone', () => {
 		}, phone);
 	});
 });
+
+describe('a list of Select with more than fits', () => {
+	const names = (count: number, more: object = {}) => Array.from({ length: count }, (_, at) => ({ value: `o${at}`, label: `Opción ${at + 1}`, ...more }));
+	/** Where the list ends, where its field is, and how much of the name of the last row in sight is seen: 0.5 is half of it. */
+	const shape = async (page: FixturePage) => {
+		await unfold(page);
+		return page.raw.evaluate(() => {
+			const pick = document.querySelector<HTMLSelectElement>('#pick')!;
+			const all = [...pick.options].filter((one) => one.offsetHeight);
+			const [field, first] = [pick.getBoundingClientRect(), (all[0].closest('optgroup') ?? all[0]).getBoundingClientRect()];
+			// The list starts 9 over its first row: 8 inside and 1 of line
+			const top = first.top - 9;
+			const end = top + parseFloat(getComputedStyle(pick, '::picker(select)').height);
+			const last = all.map((one) => { const text = document.createRange(); text.selectNodeContents(one.querySelector('span')!.firstChild!); return text.getBoundingClientRect(); }).findLast((one) => one.top < end - 1)!;
+			return { seen: Math.min(1, (end - 1 - last.top) / last.height), top, end, field: { top: field.top, bottom: field.bottom }, page: scrollY };
+		});
+	};
+
+	it.each([
+		['with names', names(20)],
+		['with a second line', names(20, { detail: 'Dice algo más' })],
+		['with groups', names(20).map((one, at) => ({ ...one, group: `Grupo ${Math.floor(at / 4)}` }))]
+	])('ends in the middle of a name %s, so it is seen that there is more', async (_, options) => {
+		await open({ options }, async (page) => {
+			const { seen, top, end } = await shape(page);
+			expect(seen).toBeGreaterThan(0.3);
+			expect(seen).toBeLessThan(0.7);
+			expect(end - top).toBeLessThanOrEqual(320);
+		});
+	});
+
+	it('is as tall as its rows when they all fit', async () => {
+		await open({ options: names(4) }, async (page) => {
+			const { seen, top, end } = await shape(page);
+			expect([seen, Math.round(end - top)]).toEqual([1, 4 * 44 + 18]);
+		});
+	});
+
+	it('opens with the option chosen in sight', async () => {
+		await open({ options: names(20), value: 'o14' }, async (page) => {
+			// Its first row is out of sight, so the list is measured from its field, 8 over it
+			const { top, end, field } = await shape(page);
+			const chosen = (await rows(page))[14];
+			expect(chosen.top).toBeGreaterThan(field.bottom + 8);
+			expect(chosen.bottom).toBeLessThan(field.bottom + 8 + end - top);
+		});
+	});
+
+	it('opens down, and up only when it does not fit there, without moving the page', async () => {
+		await open({ options: names(20) }, async (page) => {
+			const { top, field, page: scrolled } = await shape(page);
+			expect([Math.round(top - field.bottom), scrolled]).toEqual([8, 0]);
+		}, { width: 1280, height: 760, props: { top: '300' } });
+		await open({ options: names(20) }, async (page) => {
+			const { end, field, seen } = await shape(page);
+			expect(Math.round(field.top - end)).toBe(8);
+			expect(seen).toBeLessThan(0.7);
+		}, { width: 1280, height: 760, props: { top: '560' } });
+	});
+});

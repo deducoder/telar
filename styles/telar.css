@@ -1712,11 +1712,17 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select>select.t-input{line-height:50px}
 .t-select>select>button{all:unset;display:block;width:100%;min-width:0;overflow:hidden}
 .t-select>select>button>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* No bar: it moves with the wheel, the finger or the keyboard, as the columns of the time */
-.t-select>select::picker(select){box-sizing:border-box;position-try-order:normal;min-width:anchor-size(width);max-width:max(296px,anchor-size(width));max-height:min(320px,calc(100dvh - 32px));margin-block:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);color:var(--text);box-shadow:var(--elevation);font:400 15px/22px var(--font-text);text-align:left;text-align-last:left;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:21px;scrollbar-width:none;
-background:var(--surface-raised);opacity:0;translate:0 -8px;transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),display var(--motion-fast) allow-discrete,overlay var(--motion-fast) allow-discrete}
+/* A list with more than fits ends in the middle of a name, which says that there is more: with names alone, five and a half; with rows of
+   other heights, Select measures it when it opens. The bar is hidden: it moves with the wheel, the finger or the keyboard, as the columns
+   of the time */
+.t-select>select::picker(select){box-sizing:border-box;position-try-order:normal;min-width:anchor-size(width);max-width:max(296px,anchor-size(width));max-height:min(var(--t-select-tall,252px),calc(100dvh - 32px));margin-block:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);color:var(--text);box-shadow:var(--elevation);font:400 15px/22px var(--font-text);text-align:left;text-align-last:left;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:21px;scrollbar-width:none;
+background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px);transition:opacity var(--motion-fast) var(--ease-in),translate var(--motion-fast) var(--ease-in),display var(--motion-fast) allow-discrete,overlay var(--motion-fast) allow-discrete}
+/* Going from one option to the next leaves half of the name that follows in sight, past the name of its group */
+.t-select>select optgroup:not(:last-of-type)>option:last-of-type{scroll-margin-bottom:46px}.t-select>select optgroup>option:first-of-type{scroll-margin-top:30px}
 .t-select>select:open::picker(select){opacity:1;translate:0 0;transition:opacity var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
-@starting-style{.t-select>select:open::picker(select){opacity:0;translate:0 -8px}}
+/* It opens to the other side when it does not fit: Select says it before it is seen, and the list starts again from there */
+.t-select>select[data-turn]:open::picker(select){opacity:0;translate:0 var(--t-select-from,-8px);transition:none}
+@starting-style{.t-select>select:open::picker(select){opacity:0;translate:0 var(--t-select-from,-8px)}}
 .t-select>select option{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:var(--radius-photo);background:none;font:inherit;line-height:22px;white-space:normal;text-align:left;text-align-last:left;outline-offset:-2px;cursor:pointer}
 .t-select>select option[hidden]{display:none!important}
 .t-select>select option>span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}

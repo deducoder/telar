@@ -80,6 +80,49 @@
 		return all;
 	});
 
+	/** The tallest a list is, and what it has around its rows: 8 inside and 1 of line at each side. */
+	const MOST = 320;
+	const AROUND = 9;
+	/** From the top of a row to the middle of its name, with a second line or without it. */
+	const NAME = 21;
+	/** Ends a list with more than fits in the middle of the name of a row, never between two, under a whole name nor in the name of a group. Its rows have a size only while it is open. */
+	function cut() {
+		const rows = [...control!.options].filter((one) => one.offsetHeight);
+		if (!rows.length) return;
+		const box = control!.getBoundingClientRect();
+		const room = Math.max(box.top, document.documentElement.clientHeight - box.bottom) - 16;
+		const start = (rows[0].closest('optgroup') ?? rows[0]).getBoundingClientRect().top;
+		const at = rows.map((one) => one.getBoundingClientRect()).map(({ top, bottom }) => ({ middle: top + NAME - start + AROUND + 1, end: bottom - start + 2 * AROUND }));
+		const most = Math.min(MOST, room);
+		const tall = at.at(-1)!.end <= most ? at.at(-1)!.end : (at.findLast((one) => one.middle <= most) ?? at[0]).middle;
+		control!.style.setProperty('--t-select-tall', `${tall}px`);
+		// The browser took the chosen one to its place in a list of another height. Only the list moves, never the page
+		const show = (one: HTMLElement) => one.scrollIntoView({ block: 'nearest', behavior: 'instant', container: 'nearest' } as ScrollIntoViewOptions);
+		const now = rows.findIndex((one) => one.selected);
+		const { scrollX: left, scrollY: top } = window;
+		show(rows[0]);
+		if (now > 0 && at[now].end - AROUND > tall) show(rows[now]);
+		if (window.scrollY !== top || window.scrollX !== left) window.scrollTo({ left, top, behavior: 'instant' });
+		// It comes from the side of its field and goes back to it
+		const from = rows[0].getBoundingClientRect().top < control!.getBoundingClientRect().top ? '8px' : '-8px';
+		if (from === (control!.style.getPropertyValue('--t-select-from') || '-8px')) return;
+		control!.style.setProperty('--t-select-from', from);
+		control!.dataset.turn = '';
+		void getComputedStyle(control!, '::picker(select)').translate;
+		delete control!.dataset.turn;
+	}
+	$effect(() => {
+		if (!own || !control) return;
+		void options;
+		// From nothing to something, the list has opened
+		const watch = new ResizeObserver(cut);
+		for (const one of control.options) if (!one.hidden) {
+			watch.observe(one);
+			break;
+		}
+		return () => watch.disconnect();
+	});
+
 	/** An option that is turned off once it is chosen stays, and travels in its form, until another one takes its place. */
 	const off = (one: Option) => one.disabled && one !== chosen;
 	/** The list of the browser has only text: an option that is off says why next to its name. */
