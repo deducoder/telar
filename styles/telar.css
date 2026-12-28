@@ -1716,7 +1716,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select--compact>select.is-hover:enabled{background:color-mix(in srgb,var(--text) 6%,transparent)}
 @media (hover:hover){.t-select--compact>select:hover:enabled{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-select--compact>select:is(:active,:open,.is-active):enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-select--compact>select:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-select--compact>select:where([data-pressed]){outline:none}
+.t-select--compact>select:is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-select--compact>select:disabled,.t-select--compact:has(>select:disabled)>.t-select-sign{color:var(--text-muted)}
 @media (forced-colors:active){.t-select--compact>select.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-select>.t-ico{color:ButtonText}.t-select>select:disabled{color:GrayText;border-color:GrayText}.t-select:has(>select:disabled)>.t-ico{color:GrayText}}
 /* The list of Telar over the same select, on a computer and on a phone, where the browser can draw it. In the others it is its own, with the names */

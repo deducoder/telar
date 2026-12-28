@@ -69,6 +69,15 @@
 		const one = drawn.selectedOptions[0];
 		return one && !one.defaultSelected && !one.disabled ? one.value : undefined;
 	});
+	/** A finger or a mouse was the last to use it: Safari puts the ring of the keyboard on it all the same when its list closes. */
+	let pressed = $state(false);
+	// Any key of the page ends it, also the Tab that brings the focus here after a finger that only passed over it
+	$effect(() => {
+		if (!pressed) return;
+		const typing = () => (pressed = false);
+		document.addEventListener('keydown', typing, true);
+		return () => document.removeEventListener('keydown', typing, true);
+	});
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	const chosen = $derived(options.find((one) => one.value === value));
 
@@ -374,13 +383,21 @@
 			required={rest.required && chosen?.value !== ''}
 			value={chosen?.value ?? ''}
 			onchange={(event) => choose(at(event.currentTarget.selectedIndex))}
+			data-pressed={pressed ? '' : undefined}
+			onpointerdown={(event) => {
+				pressed = true;
+				rest.onpointerdown?.(event);
+			}}
 			onfocusin={(event) => {
 				if (!picked && !moves.length) wide = whole!.getBoundingClientRect().width;
 				rest.onfocusin?.(event);
 			}}
 			onfocusout={(event) => {
 				// Its options take the focus while its list is open: only going out of it is leaving it
-				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) answer.left();
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+					pressed = false;
+					answer.left();
+				}
 				rest.onfocusout?.(event);
 			}}
 			oninvalid={(event) => {
