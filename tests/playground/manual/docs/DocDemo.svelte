@@ -7,6 +7,7 @@
 	import type { LoadedDemo } from '../documents';
 	import { stayInPlace } from '../place';
 	import ExampleBar from './ExampleBar.svelte';
+	import Inset from './Inset.svelte';
 
 	interface Props {
 		id: string;
@@ -18,10 +19,12 @@
 		screen?: number;
 		flush?: boolean;
 		drawn?: number | [wide: number, narrow: number];
+		/** It goes in the box of the example that a person tries, with only its Svelte to copy. */
+		inset?: boolean;
 	}
 
 	/** An example of a page of components: the pills of its states, its stage, its caption and, under it, the bar with its code. */
-	let { id, views, title, caption, screen, flush, drawn }: Props = $props();
+	let { id, views, title, caption, screen, flush, drawn, inset }: Props = $props();
 
 	const theme = useTheme();
 	// An address names a state as it names an example (`#demo-bottom-action-busy`): it opens in that one
@@ -91,21 +94,25 @@
 			<p class="t-help" role="status"><span>{@html view.text}</span></p>
 		</div>
 	{/if}
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
-	<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
-		{#if heights}
-			<!-- Its window is as tall as the board says and as wide as the box: nothing of a phone is drawn around it -->
-			<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:--wide="{heights[0]}px" style:--narrow="{heights.at(-1)}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
-		{:else}
-			{#key `${view.id} ${turn}`}<Demo />{/key}
-		{/if}
-		{#if caption && !covered}{@render note()}{/if}
-	</div>
+	{#if inset && !covered && !flush}
+		<Inset>{#key turn}<Demo />{/key}</Inset>
+	{:else}
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
+		<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
+			{#if heights}
+				<!-- Its window is as tall as the board says and as wide as the box: nothing of a phone is drawn around it -->
+				<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:--wide="{heights[0]}px" style:--narrow="{heights.at(-1)}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
+			{:else}
+				{#key `${view.id} ${turn}`}<Demo />{/key}
+			{/if}
+			{#if caption && !covered}{@render note()}{/if}
+		</div>
+	{/if}
 	<!-- A drawn screen cuts and covers what is in it: its caption goes under it -->
 	{#if caption && covered}{@render note()}{/if}
 	<ExampleBar bind:open {text} onnear={load} onreset={() => turn++}>
 		{#if example}
-			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
+			<CodeBlock bind:tab svelte={example.svelte} html={example.scripted && !inset ? html : undefined} file={example.file} kind={example.kind} label="Código de {example.file}" copyLabel="Copiar código" copiedLabel="Copiado" compact={narrow.current} />
 		{/if}
 	</ExampleBar>
 </div>

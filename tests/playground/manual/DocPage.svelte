@@ -8,6 +8,9 @@
 	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
 	let { page, docs }: { page: ManualPage; docs: LoadedDocs } = $props();
 
+	/** Whether it presents its component with an example to try: the others go in the same box as that one. */
+	const tried = $derived(docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
+
 	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
 	const endingAt = (index: number) =>
 		docs.sections.flatMap(({ components, level }, at) => {
@@ -39,7 +42,7 @@
 			{#if block.type === 'text'}
 				<p class="text">{@html block.text}</p>
 			{:else if block.type === 'demo'}
-				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} />
+				<DocDemo id={block.id} views={[{ id: block.id, demo: docs.demos[block.id] }]} title={section.title} caption={block.caption} screen={block.screen} flush={block.flush} drawn={block.drawn} inset={tried} />
 			{:else if block.type === 'try'}
 				<TryIt id={block.id} piece={block.piece} loaded={docs.attempts[block.id]} />
 			{:else if block.type === 'states'}

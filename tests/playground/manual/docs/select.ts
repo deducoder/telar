@@ -14,8 +14,14 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "in-a-header",
+			id: "examples",
 			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "Dónde se usa, junto a otras piezas. Las opciones de cada prop se prueban arriba." }]
+		},
+		{
+			id: "in-a-header",
+			level: 3,
 			title: "In a header",
 			blocks: [
 				{ type: 'text', text: "Junto a un título, sin nombre a la vista: «Este mes» se entiende solo." },
@@ -24,7 +30,7 @@ export const docs: Docs = {
 		},
 		{
 			id: "in-a-bar",
-			level: 2,
+			level: 3,
 			title: "In a bar",
 			blocks: [
 				{ type: 'text', text: "En una barra de filtros, cada valor dice de qué es: «Todos los estados», no «Todos»." },
@@ -33,7 +39,7 @@ export const docs: Docs = {
 		},
 		{
 			id: "in-a-row",
-			level: 2,
+			level: 3,
 			title: "In a row",
 			blocks: [
 				{ type: 'text', text: "La fila pone el nombre a la izquierda y la suelta va al final. Su lista sale desde la derecha." },
@@ -42,16 +48,16 @@ export const docs: Docs = {
 		},
 		{
 			id: "in-a-form",
-			level: 2,
+			level: 3,
 			title: "In a form",
 			blocks: [
-				{ type: 'text', text: "Con <code>required</code>, el formulario no se envía sin elegir, y el campo dice qué falta." },
-				{ type: 'demo', id: "in-a-form", piece: "Select", caption: "Guarda sin elegir y después elige una." },
+				{ type: 'text', text: "Con <code>required</code>, el formulario no se envía sin elegir: guarda, y el campo dice qué falta." },
+				{ type: 'demo', id: "in-a-form", piece: "Select" },
 			]
 		},
 		{
 			id: "long-value",
-			level: 2,
+			level: 3,
 			title: "Long value",
 			blocks: [
 				{ type: 'text', text: "Un valor que no cabe se corta antes de la flecha. En la lista de Telar se lee completo." },

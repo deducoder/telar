@@ -18,6 +18,8 @@
 
 <form style="display:flex;flex-direction:column;gap:24px" onsubmit={send}>
 	<Select label="Enviar el resumen" name="often" required error={often ? undefined : 'Elige cada cuándo.'} {options} bind:value={often} />
-	<div><Button type="submit">Guardar</Button></div>
-	<p class="t-help" role="status">{sent}</p>
+	<div style="display:flex;align-items:center;gap:16px">
+		<Button type="submit">Guardar</Button>
+		<p class="t-help" role="status">{sent}</p>
+	</div>
 </form>

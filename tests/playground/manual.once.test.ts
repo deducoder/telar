@@ -97,7 +97,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Select its own page, which says when to use it and each piece next to it, and those send there', () => {
-		expect(titles(select)).toEqual(['Try it', 'In a header', 'In a bar', 'In a row', 'In a form', 'Long value']);
+		expect(titles(select)).toEqual(['Try it', 'Examples', 'In a header', 'In a bar', 'In a row', 'In a form', 'Long value']);
 		const uses = select.which!.rows.map(([, use]) => use);
 		for (const piece of ['Select', 'Select con compact', 'Choice', 'OptionGroup', 'Autocomplete', 'Menu']) expect(uses).toContain(piece);
 		for (const page of [choice, selection, autocomplete]) expect(page.which?.rows.map(([, use]) => use)).toContain('Select');
