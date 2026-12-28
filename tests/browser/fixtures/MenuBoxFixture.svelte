@@ -8,7 +8,7 @@
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
 	import TimePicker from '../../../components/TimePicker/TimePicker.svelte';
-	import Tooltip from '../../../components/Tooltip/Tooltip.svelte';
+	import IconButton from '../../../components/IconButton/IconButton.svelte';
 
 	// A menu and a tooltip inside what scrolls. `box`: the content of a `panel` or of a `sheet`, the `head` or the `foot` of a short dialog,
 	// which scroll in a low window, or a `plain` box of the product, 300 tall. `side`: where their buttons are. `before` and `after`: the
@@ -33,7 +33,7 @@
 		</div>
 	{:else}
 	<div style="flex:none;display:flex;gap:8px;{loose};justify-content:{center ? 'center' : side === 'left' ? 'flex-start' : 'flex-end'}">
-		<Tooltip label="Descargar el recibo"><span id="tip">T</span></Tooltip>
+		<IconButton label="Descargar el recibo"><span id="tip">T</span></IconButton>
 		<Menu
 			bind:open={menu}
 			label="More"

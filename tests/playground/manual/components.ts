@@ -29,6 +29,7 @@ export const boards: Board[] = [
 /** The pages of components the canvas does not draw: their pieces name them as a board, and their page names none of the canvas. */
 export const offCanvas: Board[] = [
 	{ board: 'Command palette', path: 'components/command-palette' },
+	{ board: 'Icon button', path: 'components/icon-button' },
 	{ board: 'Copy button', path: 'components/copy-button' },
 	{ board: 'Field', path: 'components/field' },
 	{ board: 'DatePicker', path: 'components/date-picker' },
@@ -49,6 +50,7 @@ export const offCanvas: Board[] = [
 	{ board: 'Progress', path: 'components/progress' },
 	{ board: 'Skeleton', path: 'components/skeleton' },
 	{ board: 'Meter', path: 'components/meter' },
+	{ board: 'Tooltip', path: 'components/tooltip' },
 	{ board: 'Pagination', path: 'components/pagination' },
 	{ board: 'Breadcrumbs', path: 'components/breadcrumbs' },
 	{ board: 'Choice', path: 'components/choice' },
@@ -58,6 +60,6 @@ export const offCanvas: Board[] = [
 	{ board: 'Divider', path: 'components/divider' }
 ];
 
-/** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow, the place of a detail): they have a page of their own in Foundations, not in Components. */
-export const foundationBoards = ['13 Iconography', '14 Accessibility', '15b Screen flows', '09b Detail sheet'];
+/** The boards of Foundations where the canvas draws a few pieces (the icon, the screens of a flow, the place of a detail): they have a page of their own in Foundations, not in Components. */
+export const foundationBoards = ['13 Iconography', '15b Screen flows', '09b Detail sheet'];
 

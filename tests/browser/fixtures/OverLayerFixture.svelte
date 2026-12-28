@@ -6,7 +6,7 @@
 	import Menu from '../../../components/Menu/Menu.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import TimePicker from '../../../components/TimePicker/TimePicker.svelte';
-	import Tooltip from '../../../components/Tooltip/Tooltip.svelte';
+	import IconButton from '../../../components/IconButton/IconButton.svelte';
 
 	// What opens over a layer. `box`: a `dialog`, a `sheet`, a `wide` dialog as a detail opens on a tablet, or `two`, a dialog written inside a sheet.
 	// `piece`: a `menu`, a `tooltip`, a `date`, a `time` or a `city`. `dirty`: the sheet asks before it closes, with a Dialog of the product
@@ -24,7 +24,7 @@
 	{#if piece === 'date'}<DatePicker id="opener" label="Date" bind:value />
 	{:else if piece === 'time'}<TimePicker id="opener" label="Time" bind:value />
 	{:else if piece === 'city'}<Autocomplete id="opener" label="City" clearLabel="Clear" emptyLabel={() => 'None'} countLabel={(count) => `${count}`} options={cities} bind:value />
-	{:else if piece === 'tooltip'}<Tooltip id="opener" label="Download"><span>D</span></Tooltip>
+	{:else if piece === 'tooltip'}<IconButton id="opener" label="Download"><span>D</span></IconButton>
 	{:else}
 		<Menu label="More" triggerClass="t-btn t-btn--secondary" items={[{ value: 'a', label: 'Rename' }, { value: 'b', label: 'Share' }]}>
 			{#snippet trigger()}<span id="opener">More</span>{/snippet}

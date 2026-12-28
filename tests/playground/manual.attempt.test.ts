@@ -39,11 +39,11 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it('is there for the page of Select', () => {
-		expect(all.map(({ file }) => file)).toContain('./manual/docs/select/try-select.svelte');
+	it.each(['select', 'icon-button', 'tooltip'])('is there for the page of %s', (page) => {
+		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
 	it.each(all)('draws the same as the example with whatever is chosen, in $file', ({ file, attempt }) => {
@@ -59,7 +59,7 @@ describe('the code of an example that a person tries', () => {
 	});
 
 	it.each(all)('has a control for every prop of the README of its component, but for the ones named here, in $file', ({ file, attempt }) => {
-		const name = sourceOf(file).match(/^\s*import (\w+) from .*components\/\1\/\1\.svelte';$/m)![1];
+		const name = sourceOf(file).match(/<(\w+) [^\n]*\{\.\.\.props\}/)![1];
 		const says = [...attempt.picks, ...attempt.toggles].flatMap(({ prop }) => prop.split(', '));
 		expect(controlProblems(sourceOf(`../../components/${name}/${name}.svelte`), sourceOf(`../../components/${name}/README.md`), says, UNCONTROLLED[name])).toEqual([]);
 	});
@@ -76,6 +76,19 @@ describe('the code of an example that a person tries', () => {
 		expect(svelte).toContain('icon={BELL}');
 		expect(svelte).not.toMatch(/MAIL|\$props|props\}/);
 		expect(svelte).toContain("let value = $state<string | null>(null);");
+	});
+});
+
+describe('the code of a piece with something inside', () => {
+	const code = (page: string, props: Record<string, unknown>) => codeOf(sourceOf(`./manual/docs/${page}/try-${page}.svelte`), props, {}, 'Example.svelte').svelte;
+
+	it('closes its tag after what is inside, and leaves no line for props that it does not declare', () => {
+		expect(code('icon-button', { variant: 'text', danger: true })).toMatch(/<script>\n {2}import IconButton from '[^']+';\n<\/script>\n\n<IconButton label="Compartir" variant="text" danger>\n {2}<svg [^\n]+<\/svg>\n<\/IconButton>/);
+	});
+
+	it('keeps what it does declare as the state of the example, and breaks a long tag in lines', () => {
+		const long = 'Lo ven al instante todas las personas que tienen el enlace de esta página';
+		expect(code('tooltip', { text: long, disabled: true })).toMatch(new RegExp(`let disabled = \\$state(<boolean>)?\\(true\\);[^]*<Tooltip\\n {2}text="${long}"\\n>\\n {2}<Button variant="secondary" \\{disabled\\}>`));
 	});
 });
 

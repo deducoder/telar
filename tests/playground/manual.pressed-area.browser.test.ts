@@ -26,7 +26,9 @@ describe('the pressed area of a button in the manual', () => {
 						[...document.querySelectorAll<HTMLElement>(`[data-stage] :is(${pressed})`)].flatMap((button) => {
 							if (button.matches(apart)) return [];
 							const box = button.getBoundingClientRect();
-							const parent = button.parentElement!;
+							// What is around it with no box of its own, as a Tooltip, is not its block
+							let parent = button.parentElement!;
+							while (getComputedStyle(parent).display === 'contents') parent = parent.parentElement!;
 							const style = getComputedStyle(parent);
 							if (!box.width || /auto|scroll/.test(style.overflowX)) return [];
 							const around = parent.getBoundingClientRect();

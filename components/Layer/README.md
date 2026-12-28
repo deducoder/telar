@@ -29,7 +29,7 @@ Un campo de texto lo enfoca con el panel en su lugar final y sin desplazar la pa
 
 ### What closes first
 
-Lo que está encima se cierra primero y solo: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto dentro de la capa, tocar el velo o Escape lo cierra, y el siguiente cierra la capa. Con un `Tooltip` a la vista, lo mismo con Escape. Mientras solo se cierra lo de encima, `beforeclose` no se llama.
+Lo que está encima se cierra primero y solo: con un `Menu` o el panel de un `DatePicker`, un `TimePicker` o un `Autocomplete` abierto dentro de la capa, tocar el velo o Escape lo cierra, y el siguiente cierra la capa. Con el texto de un `Tooltip` o de un `IconButton` a la vista, lo mismo con Escape. Mientras solo se cierra lo de encima, `beforeclose` no se llama.
 
 ### The page behind
 

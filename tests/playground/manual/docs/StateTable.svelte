@@ -16,7 +16,7 @@
 	};
 </script>
 
-<div class="box" data-state-table>
+<div class="box" class:small={states.small} data-state-table>
 	<Inset theme={mode.now} wide>
 		<table class:columns={states.columns}>
 			<thead><tr><th scope="col"><span class="t-vh">Estado</span></th>{#each states.forms as { name } (name)}<th scope="col">{name}</th>{/each}</tr></thead>
@@ -69,6 +69,20 @@
 		position: absolute;
 		clip-path: inset(50%);
 	}
+	/* The text of a tooltip, held open: over its control and at its distance, in the cell and not over the page */
+	td > div:has(> :global(.t-tipped > .is-on)) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: start;
+		gap: 8px;
+	}
+	td :global(.t-tipped > .is-on) {
+		order: -1;
+		position: static !important;
+		max-width: 100%;
+		opacity: 1 !important;
+		visibility: visible !important;
+	}
 	/* On a phone each state is its name with its forms under it */
 	@media (max-width: 719px) {
 		table:not(.columns),
@@ -77,6 +91,9 @@
 		}
 		table:not(.columns) thead {
 			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
 			clip-path: inset(50%);
 		}
 		table:not(.columns) tr + tr {
@@ -88,17 +105,29 @@
 		table:not(.columns) td {
 			margin-top: 8px;
 		}
-		/* Side by side, the only state needs no name in sight: its room goes to the columns */
 		/* The longest name of a column has to leave room before the next one */
 		.columns thead th {
 			font-size: 12px;
 		}
+		/* Side by side, the only state needs no name in sight: its room goes to the columns */
 		.columns thead th:first-child {
 			width: 0;
 		}
 		.columns tbody th {
 			position: absolute;
 			clip-path: inset(50%);
+		}
+		.small table:not(.columns) tbody tr {
+			display: grid;
+			grid-template-columns: repeat(3, max-content);
+			gap: 12px 20px;
+		}
+		.small table:not(.columns) tbody th {
+			grid-column: 1 / -1;
+			margin-bottom: -4px;
+		}
+		.small table:not(.columns) td {
+			margin-top: 0;
 		}
 	}
 </style>

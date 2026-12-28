@@ -2,9 +2,9 @@
 	import type { Snippet } from 'svelte';
 	import HeadPill from '../../../components/HeadPill/HeadPill.svelte';
 	import Menu from '../../../components/Menu/Menu.svelte';
-	import Tooltip from '../../../components/Tooltip/Tooltip.svelte';
+	import IconButton from '../../../components/IconButton/IconButton.svelte';
 
-	// The head of a tab with two buttons in the pill: with the buttons of the product (alone, and with one in a `Menu` or a `Tooltip` at each end) and with
+	// The head of a tab with two buttons in the pill: with the buttons of the product (alone, and with one in a `Menu` or an `IconButton` at each end) and with
 	// the classes only. The first one is a link
 	let { theme = 'light' }: { theme?: string } = $props();
 	let chosen = $state('');
@@ -19,7 +19,7 @@
 {#snippet more()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={MORE} /></svg>{/snippet}
 {#snippet link()}<a class={look} href="#codigo" aria-label="Leer código">{@render code()}</a>{/snippet}
 {#snippet menu()}<Menu label="Más opciones" triggerClass={look} trigger={more} items={options} onselect={(value) => (chosen = value)} />{/snippet}
-{#snippet tip()}<Tooltip label="Más opciones" buttonClass={look}>{@render more()}</Tooltip>{/snippet}
+{#snippet tip()}<IconButton label="Más opciones" variant="text">{@render more()}</IconButton>{/snippet}
 {#snippet plain()}<button type="button" class={look} aria-label="Más opciones">{@render more()}</button>{/snippet}
 {#snippet own(id: string, first: Snippet, second: Snippet)}
 	<header {id} class="t-pagehead t-pagehead--tab">

@@ -362,6 +362,7 @@
 	"t-tip": "internal",
 	"t-tip--end": "internal",
 	"t-tip--start": "internal",
+	"t-tipped": "internal",
 	"t-tipwrap": "internal",
 	"t-toast": "public",
 	"t-toast-end": "internal",

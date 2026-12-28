@@ -12,8 +12,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 - `CodeBlock` sin `copyLabel` va sin su botón de copiar, para una página que ya copia ese código desde otro lugar.
 - `Divider`: una línea que separa dos grupos, a todo lo ancho de donde está y sin margen propio. Es un `<hr>` con la clase `t-divider`, y un lector de pantalla la oye como separador. `Menu` separa sus opciones con ella y se ve igual.
+- `IconButton`: el botón que solo lleva un ícono, con su nombre en `label`, que se oye en un lector de pantalla y aparece al lado con el puntero, el teclado o al mantener el dedo. Lleva las formas de `t-iconbtn` en `variant`, `danger` y `large`, espera al servidor con `busy` como `Button` y con `href` es un enlace.
 - `Select`: un campo para elegir una opción de una lista cerrada, sobre la lista del navegador. Lleva nombre, ayuda, opcional y respuestas como `Field`, y una vez elegida una opción ya no se queda vacío, salvo que sea opcional. Su formulario lo envía también sin JavaScript. En una computadora y en un teléfono sale la lista de Telar, con ícono, segunda línea y grupo en cada opción. Donde el navegador no la permite sale siempre la suya, con los nombres. Una lista larga abre con la elegida a la vista, sin cortar lo primero que se ve. Con `compact` es suelto: solo el valor y su flecha, para una fila, una barra o una cabecera.
 - `Skeleton`: la forma de lo que está por llegar, con el tamaño que le des (`width`, `height`). Es la de `t-skel`, que se sigue viendo igual, y un lector de pantalla no la oye. Con `shape` es un rectángulo, una línea, una píldora o un círculo, con las clases nuevas `t-skel--pill` y `t-skel--circle`, y con `radius` un rectángulo toma las esquinas de una tarjeta, una foto, un interior o un bloque.
+- `Tooltip` con `text`: un texto emergente para cualquier control que pongas adentro, sin dibujar ningún botón. Un lector de pantalla lo oye como la descripción de ese control.
 - `telar-check` encuentra un `Select` con forma de campo dentro de un grupo (`t-group`), como los demás campos. Uno suelto (`compact`) sí va ahí.
 - `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.
 
@@ -622,6 +624,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 ### Deprecated
 
 - `Choice.many`: usa `Select` para elegir una entre más de seis opciones; se quita en v0.17.0. No es un prop: es la fila que abre las opciones en una hoja o en un diálogo cuando hay más de seis y solo se elige una. Con `multiple`, o con `fields` en alguna opción, `Choice` no cambia. Mientras tanto funciona igual y avisa una vez en desarrollo.
+- `Tooltip.label`: usa `IconButton`; se quita en v0.17.0. `Tooltip` deja de dibujar su propio botón: queda solo como el texto (`text`) de cualquier control que lleve adentro. Mientras tanto funciona igual y avisa una vez en desarrollo.
+- `Tooltip.buttonClass`: usa `IconButton`, con `variant`, `danger` y `large` en lugar de las clases; se quita en v0.17.0 junto con `Tooltip.label`. Para un botón con texto, pon tu `Button` dentro de un `Tooltip` con `text`.
 
 ## v0.15.0
 

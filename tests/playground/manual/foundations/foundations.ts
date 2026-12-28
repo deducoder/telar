@@ -246,7 +246,7 @@ export const motionFamilies: MotionFamily[] = [
 		rules: [['Sin entrada ni salida', 'No tiene entrada ni salida propias: lo que hace lo dicen sus momentos.']],
 		pieces: [
 			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
-			{ name: 'Botón de ícono', piece: 't-iconbtn', moments: ['Toque'] },
+			{ name: 'Botón de ícono', piece: 'IconButton', moments: ['Toque'] },
 			{ name: 'Botón que copia', piece: 'CopyButton', moments: ['Toque'], note: 'Su ícono sigue el patrón Entrada y salida de una acción, y su texto solo se desvanece.' },
 			{ name: 'Campo', piece: 'Field', moments: ['Toque'], note: 'Su botón de borrar y su ojo siguen el patrón Entrada y salida de una acción; su ayuda y su error cambian sin animación.' },
 			{ name: 'Calendario', piece: 'Calendar', moments: ['Toque'], note: 'Al ir a los años o a los meses cambia como las secciones de una hoja; a otro mes, solo se desplazan los días.' },

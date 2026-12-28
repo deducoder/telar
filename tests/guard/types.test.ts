@@ -80,3 +80,23 @@ describe('the types of the code a product copies', () => {
 		expect(loose.join()).toContain('children');
 	});
 });
+
+describe('the types of IconButton', () => {
+	it('ask for its name and its icon, and refuse one without its name', () => {
+		const written = [`{ label: '', children: text }`, `{ label: '', children: text, variant: 'float', danger: true, large: true, busy: true, disabled: true, id: '', onclick: call }`, `{ label: '', children: text, href: '/', target: '_blank', rel: 'noopener' }`];
+		const refused = [`{ children: text }`, `{ children: text, 'aria-label': '' }`, `{ label: '' }`, `{ label: '', children: text, variant: 'plain' }`, `{ label: '', children: text, class: 't-iconbtn' }`];
+		const errors = typeErrors('IconButton', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
+describe('the types of Tooltip', () => {
+	it('take the text of what is inside, or the name of the button it draws, never the two', () => {
+		const written = [`{ text: '', children: text }`, `{ label: '', children: text }`, `{ label: '', children: text, buttonClass: '', onclick: call, disabled: true }`];
+		const refused = [`{ children: text }`, `{ text: '' }`, `{ text: '', label: '', children: text }`, `{ text: '', buttonClass: '', children: text }`, `{ text: '', onclick: call, children: text }`];
+		const errors = typeErrors('Tooltip', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
