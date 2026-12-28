@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { flushSync, untrack } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
 	import { answers } from '../shared/answers.svelte';
+	import { onForm } from '../shared/form';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 
 	interface Option {
@@ -57,14 +59,32 @@
 		get error() {
 			return error;
 		},
+		inPlace: true,
 		problem: undefined
 	});
 
-	// What it says while nothing is chosen comes and goes: the browser would choose another option when it is not there
+	/** The browser shows what is chosen. What it says while nothing is comes and goes, and it would choose another option in its place. */
+	function show() {
+		if (control) control.value = chosen?.value ?? '';
+	}
 	$effect(() => {
 		void options;
-		if (control) control.value = chosen?.value ?? '';
+		show();
 	});
+
+	/** What it came with: its form goes back to it when it is reset. */
+	const initial = untrack(() => value);
+	$effect(() =>
+		onForm(control, {
+			sent() {},
+			reset() {
+				value = initial;
+				flushSync();
+				// The browser has already put its own, which can be of another option while the value is the same
+				show();
+			}
+		})
+	);
 
 	function choose(next: string) {
 		value = next || null;

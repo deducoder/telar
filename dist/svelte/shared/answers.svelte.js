@@ -39,7 +39,7 @@ export function answers(asked) {
         if (tried || !writing || !input.matches(':focus'))
             check();
         // The field of the device says on its own that it is empty
-        if (!asked.problem && asked.control === input)
+        if (!asked.problem && asked.control === input && !asked.inPlace)
             return;
         event.preventDefault();
         if (writing && !tried)

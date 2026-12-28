@@ -13,6 +13,8 @@ interface Asked {
 	readonly error: string | undefined;
 	/** The person is still writing: what the field cannot take keeps its form, and is not said yet. */
 	readonly writing?: boolean;
+	/** What the browser says that is missing goes under the field, though the field is the one of the browser. */
+	readonly inPlace?: boolean;
 	/** What the field cannot take of what it has: what it says of it, nothing when it only draws its border, and what the browser hears. It wins over `error`. */
 	readonly problem: { said: string | undefined; refused: string } | undefined;
 }
@@ -55,7 +57,7 @@ export function answers(asked: Asked) {
 		const writing = isWriting(input);
 		if (tried || !writing || !input.matches(':focus')) check();
 		// The field of the device says on its own that it is empty
-		if (!asked.problem && asked.control === input) return;
+		if (!asked.problem && asked.control === input && !asked.inPlace) return;
 		event.preventDefault();
 		if (writing && !tried) return;
 		if (!asked.problem) missing = input.validationMessage;

@@ -26,6 +26,14 @@ Textos del producto: `label`, los nombres de las opciones y, si los lleva, `plac
 
 Una vez elegida una opción ya no se puede dejar vacío. Con `optional`, la primera de la lista es `placeholder` y lo deja en `null`.
 
+### In a form
+
+Con `name` lo envía su formulario, con el `value` de la opción. Con `required` y sin elegir, no se envía: el campo dice debajo lo que falta, con `error` o, sin él, con el texto del navegador, y toma el foco. Al reiniciar el formulario vuelve al valor con que empezó.
+
+### Without JavaScript
+
+Es la lista del navegador, con las mismas opciones, y se envía igual.
+
 ### Attributes
 
 Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y `class`. Si le pasas un evento que la pieza también usa, corren los dos: primero el suyo y luego el tuyo.
@@ -55,6 +63,7 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`
+- `shared/form`: vuelve al valor inicial cuando se reinicia su formulario
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 
 ## Tests
@@ -62,3 +71,5 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | File | Description |
 |---|---|
 | `tests/Select.svelte.test.ts` | qué se elige, qué queda en el campo y cómo responde, igual que `Field` (jsdom) |
+| `tests/Select.browser.test.ts` | que su formulario envíe lo elegido, diga lo que falta y vuelva al inicio |
+| `tests/Select.server.test.ts` | que sin JavaScript funcione y se envíe |
