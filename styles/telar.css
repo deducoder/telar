@@ -1171,6 +1171,9 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @keyframes t-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .t-skel{display:block;background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:var(--radius-card);animation:t-pulse var(--motion-pulse) var(--ease-fold) infinite}
 .t-skel--line{height:12px;border-radius:999px}
+.t-skel--pill{border-radius:var(--radius-pill)}
+/* A circle takes one measure, and the other equals it: it keeps its own size, so a row or a column does not stretch it */
+.t-skel--circle{border-radius:var(--radius-pill);aspect-ratio:1;flex:none;width:fit-content;height:fit-content}
 @media (forced-colors:active){.t-skel{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-meter{display:flex;flex-direction:column;gap:8px;font:400 14px/20px var(--font-text)}
 .t-meter>span:first-child{display:flex;justify-content:space-between}
