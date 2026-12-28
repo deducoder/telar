@@ -1590,8 +1590,11 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 @media (forced-colors:active){.t-dots>span{background:GrayText}.t-dots>span[aria-current="true"]{background:CanvasText}}
 .t-dots>span[aria-current="true"]~span{translate:12px 0}
 @media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}
-/* Busy button (canvas v147) */
-.t-spin{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:t-spin var(--motion-spin) linear infinite}
+/* The wait of a button: the ring of the symbols of status (20 of its box of 24, with a line of 2), its whole path faint and a stretch of
+   27 % that turns. It takes the box of the icon of its button; beside the text it sits 2 out and 4 away */
+.t-spin{width:24px;height:24px;flex:none;background:currentColor;--ico-wait:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9' stroke-opacity='.3'/%3E%3Ccircle cx='12' cy='12' r='9' pathLength='100' stroke-dasharray='27 73'/%3E%3C/svg%3E");-webkit-mask:var(--ico-wait) center/100% 100% no-repeat;mask:var(--ico-wait) center/100% 100% no-repeat;animation:t-spin var(--motion-spin) linear infinite}
+.t-btn .t-spin{margin-inline:-2px -4px}
+:is(.t-btn--small,.t-card-foot>.t-btn,.t-place .t-btn) .t-spin{width:20px;height:20px}
 @media (forced-colors:active){.t-spin{forced-color-adjust:preserve-parent-color}}
 @keyframes t-spin{to{transform:rotate(360deg)}}
 /* The symbol of what is running, while a piece waits: only its arc turns, slower than the spin of a button. Field uses it while it checks; the badge stays still */

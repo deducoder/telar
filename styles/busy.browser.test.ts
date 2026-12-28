@@ -1,3 +1,4 @@
+import { PNG } from 'pngjs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harness';
 
@@ -18,18 +19,47 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('draws the spin 20 px, 2 px border in currentColor, right side transparent, one turn in 800 ms', async () => {
+		it('draws the ring of the symbols of status: its whole path faint and a stretch with round ends, in the color of the text, one turn in 800 ms', async () => {
 			const page = await openFixture('BusyFixture', { theme });
 			try {
-				const spin = await page.style('.t-spin', ['width', 'height', 'borderTopWidth', 'borderTopColor', 'borderRightColor', 'animationName', 'animationDuration']);
-				const color = (await page.style('#busy', ['color'])).color;
-				expect(spin.width).toBe('20px');
-				expect(spin.height).toBe('20px');
-				expect(spin.borderTopWidth).toBe('2px');
-				expect(spin.borderTopColor).toBe(color);
-				expect(spin.borderRightColor).toBe('rgba(0, 0, 0, 0)');
-				expect(spin.animationName).toBe('t-spin');
-				expect(spin.animationDuration).toBe('0.8s');
+				expect(await page.style('#busy .t-spin', ['animationName', 'animationDuration', 'animationIterationCount'])).toEqual({ animationName: 't-spin', animationDuration: '0.8s', animationIterationCount: 'infinite' });
+				// Four times larger, and stopped where its turn starts, so each point of its box of 24 is seen apart from the ones beside it
+				const { ring, background, text } = await page.evaluate(() => {
+					const spin = document.querySelector<HTMLElement>('#busy .t-spin')!;
+					spin.style.cssText = 'width:96px;height:96px;margin:0;animation:none';
+					const { left, top } = spin.getBoundingClientRect();
+					const { backgroundColor, color } = getComputedStyle(document.querySelector('#busy')!);
+					return { ring: { left, top }, background: backgroundColor, text: color };
+				});
+				const clip = { x: Math.round(ring.left), y: Math.round(ring.top), width: 96, height: 96 };
+				const image = PNG.sync.read(await page.raw.screenshot({ clip }));
+				const scale = image.width / 24;
+				const red = (color: string) => Number(color.match(/\d+/)![0]);
+				/** How much of the color of the text a point of the box of 24 has, from 0 to 1. */
+				const drawn = (x: number, y: number) => {
+					const at = (Math.round(y * scale) * image.width + Math.round(x * scale)) * 4;
+					return (image.data[at] - red(background)) / (red(text) - red(background));
+				};
+				for (const [x, y] of [[3, 12], [12, 3], [5.64, 5.64]]) expect(drawn(x, y), `path at ${x}, ${y}`).toBeCloseTo(0.3, 1);
+				for (const [x, y] of [[21, 12.5], [18.36, 18.36], [12, 21]]) expect(drawn(x, y), `stretch at ${x}, ${y}`).toBeCloseTo(1, 1);
+				// Before where it starts: its middle is drawn and its edge is not, as in a round end
+				expect(drawn(20.97, 11.4)).toBeCloseTo(1, 1);
+				expect(drawn(21.8, 11)).toBeLessThan(0.5);
+				// It is a ring of 20, with nothing in its center
+				for (const [x, y] of [[12, 12], [1, 12], [12, 6], [1, 1]]) expect(drawn(x, y), `nothing at ${x}, ${y}`).toBeCloseTo(0, 1);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('takes the box of the icon of its button: 24, and 20 in a small one and in the ones of a place', async () => {
+			const page = await openFixture('BusyFixture', { theme });
+			try {
+				const box = (id: string) => page.style(`#${id} .t-spin`, ['width', 'height']);
+				expect(await box('busy')).toEqual({ width: '24px', height: '24px' });
+				expect(await box('busy-small')).toEqual({ width: '20px', height: '20px' });
+				expect(await box('busy-place')).toEqual({ width: '20px', height: '20px' });
+				expect((await page.rect('#busy-small')).height).toBe(40);
 			} finally {
 				await page.close();
 			}

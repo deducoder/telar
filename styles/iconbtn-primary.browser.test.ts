@@ -70,14 +70,13 @@ describe.each(behaviorThemes)('disabled primary icon button in %s', (theme) => {
 });
 
 describe.each(behaviorThemes)('busy primary icon button in %s', (theme) => {
-	it('keeps the fill and the size of the one at rest, draws the spin in its text color and ignores the pointer', async () => {
+	it('keeps the fill and the size of the one at rest, draws the ring in its text color and in the box of its icon and ignores the pointer', async () => {
 		const page = await openFixture('IconBusyFixture', { theme });
 		try {
 			const read = (selector: string) => page.style(selector, ['backgroundColor', 'color', 'width', 'height']);
 			expect(await read('#icon-busy')).toEqual(await read('#icon'));
-			const spin = await page.style('#icon-busy .t-spin', ['borderTopColor', 'width']);
-			expect(spin.borderTopColor).toBe((await read('#icon')).color);
-			expect(spin.width).toBe('20px');
+			const spin = await page.style('#icon-busy .t-spin', ['backgroundColor', 'width', 'height']);
+			expect(spin).toEqual({ backgroundColor: (await read('#icon')).color, width: '24px', height: '24px' });
 			expect(await page.style('#icon-busy', ['pointerEvents', 'cursor'])).toEqual({ pointerEvents: 'none', cursor: 'default' });
 		} finally {
 			await page.close();
