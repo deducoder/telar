@@ -166,7 +166,7 @@
 	import type { Snippet } from 'svelte';
 	import { getContext, setContext, tick, untrack } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
-	import { focusable } from '../shared/focusable';
+	import { focusable, heirOf } from '../shared/focusable';
 	import { inOwnList } from '../shared/own-list';
 	import { escapeCloses, pressCloses } from '../shared/over-layer';
 
@@ -430,7 +430,7 @@
 					under.wants = undefined;
 					return;
 				}
-				origin(opener)?.focus({ preventScroll: true });
+				heirOf(origin(opener))?.focus({ preventScroll: true });
 			});
 		};
 	});

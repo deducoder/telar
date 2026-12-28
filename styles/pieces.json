@@ -75,6 +75,8 @@
 	"t-chip-mark": "internal",
 	"t-chip-start": "internal",
 	"t-chip-x": "internal",
+	"t-chips": "internal",
+	"t-chips--scroll": "internal",
 	"t-choice": "public",
 	"t-choice--2": "public",
 	"t-code-input": "public",

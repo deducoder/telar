@@ -28,7 +28,7 @@ Con `onremove` lleva una X y ya no es un filtro: es algo que ya está puesto. So
 <Chip label="Diseño" removeLabel="Quitar Diseño" onremove={() => (tags = tags.filter((tag) => tag !== 'Diseño'))} />
 ```
 
-`onremove` solo avisa: el producto lo quita de su lista. Si antes pregunta, el `Chip` sigue ahí completo hasta que la lista cambie.
+`onremove` solo avisa: el producto lo quita de su lista. Si antes pregunta, el `Chip` sigue ahí completo hasta que la lista cambie. Van en un `ChipGroup`, que cierra el hueco y lleva el foco a la siguiente X.
 
 Filtra o se quita, nunca las dos: con las dos, sus tipos no lo aceptan.
 
@@ -79,6 +79,7 @@ Filtra o se quita, nunca las dos: con las dos, sus tipos no lo aceptan.
 
 ## Internal pieces
 
+- `shared/chips`: lo que un `ChipGroup` y sus `Chip` se dicen al quitar uno
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
@@ -86,3 +87,4 @@ Filtra o se quita, nunca las dos: con las dos, sus tipos no lo aceptan.
 | File | Description |
 |---|---|
 | `tests/Chip.browser.test.ts` | en el que filtra, que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita, sola o en el lugar del símbolo o del `Avatar`; que sigue al producto; cuántos hay, al final; sus dos tamaños y los 44 que toca el dedo; el teclado y su anillo; que no envía su formulario; el que se quita: que solo se toca su X, cómo responde y qué se oye, y que sigue completo si el producto no lo quita; colores forzados; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |
+| `tests/Chip.places.browser.test.ts` | que se ve igual en filas, líneas, tarjetas, opciones, cabeceras y barras, solo o en un grupo, y que en una fila o una tarjeta que se abre responde por su cuenta |

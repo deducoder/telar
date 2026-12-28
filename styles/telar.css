@@ -1492,7 +1492,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 :where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
 /* Chip: a word that filters, over a pill, or that is removed. The mark goes in a circle and takes the room of the sides, which add up to the same on or off: the chip keeps
    its width and nothing around it moves. The text slides to its right without changing the layout */
-.t-chip{max-width:100%}
+.t-chip{width:fit-content;max-width:100%}
 .t-pill.t-chip{gap:0;padding:0 20px;transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
 .t-chip.t-pill[aria-pressed="true"]{font-weight:400}
 .t-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1539,6 +1539,18 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong)}
 .t-chip--removable.is-off{color:var(--text-muted)}
 .t-chip-x:disabled{opacity:.5;cursor:not-allowed}
+/* Several of them. Small ones go 12 from one line to the next, so what is touched of each, 44, never goes over another. The row that slides
+   reaches both edges of its margin, as the one of pills, and has inside it the ring of the keyboard and what is touched over and under each one */
+.t-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.t-chips:has(.t-chip--small){row-gap:12px}
+.t-chips>*,.t-chips .t-chip{flex:none;max-width:100%}
+.t-chips>:where(:not(.t-chip,.t-tipped)):has(>.t-chip){display:flex}
+.t-chips--scroll{flex-wrap:nowrap;box-sizing:border-box;max-width:calc(100% + 32px);margin:-2px -16px;padding:4px 16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.t-chips--scroll:has(.t-chip--small){margin-block:-4px;padding-block:6px}
+.t-chips--scroll::-webkit-scrollbar{display:none}
+.t-chips:focus{outline:0}
+/* Over a row or a card that opens, which is pressed by a link that reaches over all of it: a filter and an X answer on their own */
+:is(.t-row--open,.t-card--open) :is(.t-pill.t-chip,.t-chip-x){z-index:1}
 @media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
 @media (forced-colors:active){.t-chip[aria-pressed="true"] .t-chip-mark{background:HighlightText;color:Highlight}.t-chip.t-pill:disabled:disabled{forced-color-adjust:auto;background:Canvas!important}.t-chip:disabled .t-chip-mark{forced-color-adjust:none;background:GrayText;color:Canvas}.t-chip--removable{border:1px solid}.t-chip--removable.is-off{color:GrayText}.t-chip-x>.t-chip-mark{outline:1px solid;outline-offset:-1px}}
 /* Usage in a group (canvas v134, 07 Feedback) */
