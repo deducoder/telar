@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 
@@ -47,8 +48,8 @@ describe('the loose form of Select', () => {
 		await open({}, async (page) => expect(await page.raw.getByRole('combobox', { name: 'Forma de pago' }).count()).toBe(1));
 	});
 
-	it.each([['on a computer', {}], ['on a phone', phone]])('cuts before its arrow a value that does not fit, %s', async (_, options) => {
-		await open({ ...long, id: 'pick' }, async (page) => {
+	it.each([['loose, on a computer', true, {}], ['loose, on a phone', true, phone], ['in a field, on a computer', false, {}], ['in a field, on a phone', false, phone]])('cuts before its arrow a value that does not fit: %s', async (_, compact, options) => {
+		await open({ ...long, compact }, async (page) => {
 			const seen = await page.raw.evaluate(() => {
 				const pick = document.querySelector<HTMLSelectElement>('#pick')!;
 				const [box, arrow] = [pick.getBoundingClientRect(), document.querySelector('.t-select-down')!.getBoundingClientRect()];
@@ -59,8 +60,8 @@ describe('the loose form of Select', () => {
 		}, { ...options, props: { wide: '240' } });
 	});
 
-	it('says the whole name in its list', async () => {
-		await open(long, async (page) => {
+	it.each([['loose', true], ['in a field', false]])('says the whole name in its list, %s', async (_, compact) => {
+		await open({ ...long, compact }, async (page) => {
 			await page.raw.click('#pick');
 			await page.raw.waitForFunction(() => !!document.querySelector<HTMLOptionElement>('#pick option')!.offsetHeight);
 			expect(await page.raw.locator('#pick option span').first().evaluate((text) => [text.textContent, text.scrollWidth <= text.clientWidth, getComputedStyle(text).textOverflow])).toEqual([LONG, true, 'clip']);
@@ -72,5 +73,81 @@ describe('the loose form of Select', () => {
 			const danger = await page.raw.evaluate(() => { const probe = document.querySelector('.telar')!.appendChild(document.createElement('i')); probe.style.color = 'var(--danger)'; return getComputedStyle(probe).color; });
 			expect((await page.style('#pick', ['border-top-color']))['border-top-color']).toBe(danger);
 		});
+	});
+});
+
+describe('a loose Select with an error in high contrast', () => {
+	it('has an outline that the one without it does not', async () => {
+		for (const [error, style] of [['No se guardó.', 'solid'], [undefined, 'none']] as const) {
+			await open({ error }, async (page) => {
+				await page.raw.emulateMedia({ forcedColors: 'active' });
+				expect((await page.style('#pick', ['outline-style']))['outline-style']).toBe(style);
+			});
+		}
+	});
+});
+
+describe('a loose Select on an iPhone', () => {
+	// Safari moves the whole page closer when a control with a smaller text takes the focus. No browser of a test says it is one
+	it('has a text of 16', () => {
+		const css = readFileSync(new URL('../../../styles/telar.css', import.meta.url), 'utf8');
+		expect(css).toContain('@supports (-webkit-touch-callout:none){.t-select--compact>select{font-size:16px}}');
+	});
+});
+
+describe('where the list of a loose Select goes', () => {
+	/** Where the list and what opens it start and end, once it is still. Its rows are 9 inside it. */
+	async function sides(page: FixturePage) {
+		await page.raw.click('#pick');
+		await page.raw.waitForFunction(() => !!document.querySelector<HTMLOptionElement>('#pick option')!.offsetHeight && getComputedStyle(document.querySelector('#pick')!, '::picker(select)').opacity === '1');
+		return page.raw.evaluate(() => {
+			const [box, row] = [document.querySelector('#pick')!, document.querySelector('#pick option')!].map((one) => one.getBoundingClientRect());
+			return { left: Math.round(box.left), right: Math.round(box.right), middle: (box.left + box.right) / 2, list: { left: Math.round(row.left - 9), right: Math.round(row.right + 9), middle: (row.left + row.right) / 2 }, wide: document.documentElement.clientWidth };
+		});
+	}
+	const near = (one: number, other: number) => expect(Math.abs(one - other)).toBeLessThanOrEqual(1);
+	const wide = { width: 1280, height: 760 };
+
+	it('starts where it does', async () => {
+		await open({}, async (page) => {
+			const { left, list } = await sides(page);
+			near(list.left, left);
+		}, { ...wide, props: { left: '500' } });
+	});
+
+	it('ends where it does in a row, which has it at its end', async () => {
+		await open({}, async (page) => {
+			const { right, list } = await sides(page);
+			near(list.right, right);
+			near(right, (await page.rect('#row')).right - 8);
+		}, { ...wide, props: { left: '500', place: 'row' } });
+	});
+
+	it.each(['start', 'center', 'end'] as const)('goes to the %s when the product asks for it, also in a row', async (align) => {
+		for (const place of ['field', 'row']) {
+			await open({ align }, async (page) => {
+				const { left, right, middle, list } = await sides(page);
+				if (align === 'start') near(list.left, left);
+				if (align === 'center') near(list.middle, middle);
+				if (align === 'end') near(list.right, right);
+			}, { ...wide, props: { left: '500', place } });
+		}
+	});
+
+	it.each([
+		['at the start', '0', 'end'],
+		['at the start', '0', 'center'],
+		['at the end', '900', 'start'],
+		['at the end', '900', 'center'],
+		['in the middle', '100', 'start'],
+		['in the middle', '100', 'end']
+	] as const)('is never closer than 16 to the side of the window: %s, %s px in, asked for %s', async (_, left, align) => {
+		// The page has 16 at each side, and the box of the form ends there: a loose one at the end hangs from its right
+		await open({ align }, async (page) => {
+			if (left === '900') await page.raw.evaluate(() => { document.querySelector<HTMLElement>('.t-select')!.style.marginLeft = 'auto'; document.querySelector('form')!.style.width = '100%'; });
+			const { list, wide } = await sides(page);
+			expect(list.left).toBeGreaterThanOrEqual(16);
+			expect(list.right).toBeLessThanOrEqual(wide - 16);
+		}, { width: 340, height: 760, props: { left: left === '900' ? '0' : left } });
 	});
 });

@@ -35,6 +35,8 @@ Con `compact` solo se ven el valor y su flecha, sin fondo, para una fila, una ba
 - `error` la marca de inmediato con la orilla roja del campo, y su texto solo se oye. Quítalo cuando ya no aplique.
 - Un valor que no cabe termina en «…» antes de la flecha, y en la lista se lee completo.
 
+Su lista empieza donde ella; en una fila, termina donde ella. Con `align` eliges `start`, `center` o `end`. Si no cabe de ese lado cambia al otro o se recorre, siempre a 16 de la orilla.
+
 No usa `help`, `checking`, `success` ni `submitted`.
 
 ### List
@@ -72,6 +74,7 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
 | `label` | `string` | obligatorio | el nombre del campo; en la forma suelta solo se oye |
 | `compact` | `boolean` | `false` | la forma suelta: solo el valor y su flecha |
+| `align` | `'start' \| 'center' \| 'end'` | | de qué lado sale la lista de la forma suelta; sin él, al inicio, y en una fila, al final |
 | `placeholder` | `string` | `'Elige una'` | lo que dice mientras no hay nada elegido |
 | `emptyLabel` | `string` | `'No hay opciones'` | lo que dice cuando no tiene opciones |
 | `icon` | `string` | | un ícono al inicio del campo, mientras la opción elegida no traiga el suyo |
@@ -103,4 +106,4 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `tests/Select.browser.test.ts` | que su formulario envíe lo elegido, diga lo que falta y vuelva al inicio |
 | `tests/Select.server.test.ts` | que sin JavaScript funcione y se envíe |
 | `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige y qué sale donde el navegador no la dibuja |
-| `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, su nombre, un valor largo y su error |
+| `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, su nombre, un valor largo, su error y de qué lado sale su lista |

@@ -27,6 +27,8 @@
 		label: string;
 		/** The loose form: only its value and its arrow, for a row, a bar or a header. */
 		compact?: boolean;
+		/** Where the list of the loose form lines up with it. Without it, at its start; in a row (`t-line`), at its end. A field is as wide as its list. */
+		align?: 'start' | 'center' | 'end';
 		/** What it says while nothing is chosen. */
 		placeholder?: string;
 		/** What it says while it has no options, when it is off. */
@@ -47,7 +49,7 @@
 		onchange?: (value: string | null) => void;
 	}
 
-	let { options, value = $bindable(), label, compact, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, compact, align, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
 
 	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const uid = $props.id();
@@ -193,7 +195,7 @@
 {/snippet}
 
 {#snippet piece(now?: Answer, describedby?: string)}
-	<div class={['t-select', compact && 't-select--compact', !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']}>
+	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']}>
 		<select
 			{...rest}
 			{id}
