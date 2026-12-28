@@ -1697,6 +1697,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select.is-empty>select{color:var(--text-muted)}
 .t-select>select :is(option,optgroup){color:var(--text);background:var(--surface-raised)}
 .t-select>.t-ico{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;pointer-events:none;color:var(--text-muted)}
+/* The text that leaves and the one that arrives while the value changes, drawn over the select */
+.t-select-says{position:absolute;top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .t-select-down{right:16px}.t-select-sign{left:16px}
 .t-select>select:disabled{cursor:not-allowed;opacity:1}
 .t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}

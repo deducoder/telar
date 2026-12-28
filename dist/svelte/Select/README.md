@@ -54,6 +54,10 @@ Cerrado, el campo muestra el ícono de la opción elegida y nunca su segunda lí
 - Sin ninguna opción, el campo queda apagado y dice `emptyLabel`.
 - Un `value` que no está entre las opciones se ve como sin elegir. La pieza no lo cambia hasta que alguien elige.
 
+### Motion
+
+Al cambiar el valor, sale el anterior y entra el nuevo, y la forma suelta pasa de un ancho al otro sin saltos. Con menos movimiento cambia de una vez.
+
 ### In a form
 
 Con `name` lo envía su formulario, con el `value` de la opción. Con `required` y sin elegir, no se envía: el campo dice debajo lo que falta, con `error` o, sin él, con el texto del navegador, y toma el foco. Al reiniciar el formulario vuelve al valor con que empezó.
@@ -96,6 +100,7 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`
 - `shared/form`: vuelve al valor inicial cuando se reinicia su formulario
+- `shared/motion`: lee los tiempos y las curvas con que cambia el valor
 - `FieldFrame`: el nombre, la ayuda y la respuesta
 
 ## Tests
@@ -107,3 +112,4 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `tests/Select.server.test.ts` | que sin JavaScript funcione y se envíe |
 | `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige y qué sale donde el navegador no la dibuja |
 | `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, su nombre, un valor largo, su error y de qué lado sale su lista |
+| `tests/Select.motion.browser.test.ts` | cómo cambia de un valor a otro, también a medio camino y con menos movimiento |

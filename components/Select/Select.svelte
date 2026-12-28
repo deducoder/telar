@@ -5,6 +5,7 @@
 	import '../shared/hold.js';
 	import { answers } from '../shared/answers.svelte';
 	import { onForm } from '../shared/form';
+	import { milliseconds, token } from '../shared/motion';
 	import FieldFrame, { type Answer } from '../FieldFrame/FieldFrame.svelte';
 
 	interface Option {
@@ -129,6 +130,95 @@
 		return () => watch.disconnect();
 	});
 
+	/**
+	 * What the closed control does when it says something else: what it said leaves, what it says arrives, and the compact one goes from
+	 * its width to the other. The texts are drawn apart, held to the edge that stays still: the width never cuts them, and it is the same
+	 * when the system draws the `select`. Its value has already changed, and it is all that a screen reader hears.
+	 */
+	let whole: HTMLElement | undefined;
+	/** What it was when the change started: its width, where its text begins, its icon and how much of it was seen. */
+	let was: { wide: number; at: number; sign: SVGElement | null; seen: number } | undefined;
+	/** What it said before. */
+	let said = '';
+	/** The width before a choice: the browser draws the new value, with its width, before it says so. */
+	let wide = 0;
+	/** A person chose what it says now. */
+	let picked = false;
+	let parts: (HTMLElement | SVGElement)[] = [];
+	let moves: Animation[] = [];
+	const drawing = () => whole!.querySelector<SVGElement>('.t-select-sign:not([data-was])');
+	const inset = (side: 'Left' | 'Right') => parseFloat(getComputedStyle(control!)[`padding${side}`]) + control!.clientLeft;
+	function draw(text: string, width: number) {
+		const { font, color, height } = getComputedStyle(control!);
+		const node = Object.assign(document.createElement('span'), { className: 't-select-says', textContent: text, ariaHidden: 'true' });
+		Object.assign(node.style, { font, color, lineHeight: height, left: `${inset('Left')}px`, right: `${inset('Right')}px`, maxWidth: `${width - inset('Left') - inset('Right')}px` });
+		return node;
+	}
+	function settle() {
+		for (const one of moves) one.cancel();
+		for (const one of parts) one.remove();
+		[moves, parts] = [[], []];
+	}
+	$effect.pre(() => {
+		void [says, sign];
+		if (!whole?.animate || matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) return;
+		// Changed again on the way, everything goes on from where it is
+		for (const one of parts) Object.assign(one.style, (({ opacity, translate, transform }) => ({ opacity, translate, transform }))(getComputedStyle(one)));
+		const real = drawing();
+		if (!picked || moves.length) wide = whole.getBoundingClientRect().width;
+		was = { wide, at: inset('Left'), sign: real?.cloneNode(true) as SVGElement, seen: real ? +getComputedStyle(real).opacity : 1 };
+		if (!parts.length) parts = [draw(said, wide)];
+	});
+	$effect(() => {
+		void [says, sign];
+		said = says;
+		picked = false;
+		if (!was || !whole) return void (wide ||= whole?.getBoundingClientRect().width ?? 0);
+		const { wide: old, at, sign: before, seen } = was;
+		const leaving = parts;
+		was = undefined;
+		parts = [];
+		settle();
+		// Back to its old width first: without it, WebKit still gives the old one as the new
+		whole.style.width = `${old}px`;
+		const box = whole.getBoundingClientRect();
+		whole.style.width = '';
+		const now = whole.getBoundingClientRect();
+		wide = now.width;
+		const real = drawing();
+		const other = before?.innerHTML !== real?.innerHTML;
+		const wider = Math.round(now.width - box.width);
+		const end = Math.abs(now.right - box.right) < Math.abs(now.left - box.left);
+		const [stagger, fast, base] = ['--motion-stagger', '--motion-fast', '--motion-base'].map((name) => milliseconds(token(whole!, name)));
+		// While the list closes, the edge or the middle it hangs from waits for it. Its rows, 9 inside it, say which one it is
+		const row = [...control!.options].find((one) => one.offsetHeight)?.getBoundingClientRect();
+		const near = (a: number, b: number) => Math.abs(a - b) < 2;
+		const left = near(now.left, box.left);
+		const right = near(now.right, box.right);
+		const still = !row || (left && right) || (left && near(row.left - 9, box.left)) || (right && near(row.right + 9, box.right));
+		const wait = wider && !still && own && +getComputedStyle(control!, '::picker(select)').opacity ? fast : 0;
+		const starts = wait || (wider > 0 ? 0 : stagger);
+		const arrives = wider > 0 ? starts + stagger : starts;
+		const timed = (duration: number, delay = 0, ease = '--ease-out') => ({ duration, delay, easing: token(whole!, ease), fill: 'both' as const });
+
+		if (before && other) {
+			before.dataset.was = '';
+			before.style.opacity = `${seen}`;
+			leaving.push(before);
+		}
+		const next = draw(says, wide);
+		parts = [...leaving, next];
+		whole.append(...parts);
+		for (const one of parts) if (one instanceof HTMLElement) one.style[end ? 'left' : 'right'] = 'auto';
+		const leaves = timed(stagger, wait && wait - stagger, '--ease-in');
+		for (const one of leaving) moves.push(one instanceof SVGElement ? one.animate([{}, { opacity: 0, transform: 'scale(.6)' }], leaves) : one.animate([{}, { opacity: 0 }], leaves));
+		moves.push(next.animate([{ opacity: 0, translate: `${end ? 0 : 8 * Math.sign(at - inset('Left'))}px` }, { opacity: 1, translate: '0px' }], timed(fast, arrives)));
+		if (real && (other || seen < 1)) moves.push(real.animate([{ opacity: other ? 0 : seen, transform: other ? 'scale(.6)' : 'none' }, { opacity: 1, transform: 'none' }], timed(fast, arrives)));
+		if (compact) moves.push(whole.animate([{ width: `${box.width}px` }, { width: `${now.width}px` }], timed(base, starts)));
+		moves.push(control!.animate([{ color: 'transparent' }, { color: 'transparent' }], timed(Math.max(arrives + fast, wider ? starts + base : 0))));
+		Promise.all(moves.map((one) => one.finished)).then(settle, () => {});
+	});
+
 	/** An option that is turned off once it is chosen stays, and travels in its form, until another one takes its place. */
 	const off = (one: Option) => one.disabled && one !== chosen;
 	/** The list of the browser has only text: an option that is off says why next to its name. */
@@ -180,6 +270,7 @@
 	);
 
 	function choose(next: string) {
+		picked = true;
 		value = next || null;
 		frame?.typed();
 		onchange?.(value);
@@ -195,7 +286,7 @@
 {/snippet}
 
 {#snippet piece(now?: Answer, describedby?: string)}
-	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']}>
+	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']} bind:this={whole}>
 		<select
 			{...rest}
 			{id}
@@ -207,6 +298,10 @@
 			disabled={rest.disabled || !options.length}
 			value={chosen?.value ?? ''}
 			onchange={(event) => choose(event.currentTarget.value)}
+			onfocusin={(event) => {
+				if (!picked && !moves.length) wide = whole!.getBoundingClientRect().width;
+				rest.onfocusin?.(event);
+			}}
 			onblur={(event) => {
 				answer.left();
 				rest.onblur?.(event);
