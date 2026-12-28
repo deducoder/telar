@@ -160,6 +160,23 @@ describe('a Button that waits', () => {
 		}
 	});
 
+	it('does not send its form again, from the button nor from a field', async () => {
+		const page = await open();
+		try {
+			await frames(page, true);
+			await page.raw.locator('#form .t-btn').focus();
+			await page.raw.keyboard.press('Enter');
+			await page.raw.locator('#field').focus();
+			await page.raw.keyboard.press('Enter');
+			expect(await page.raw.textContent('#sent')).toBe('0');
+			await frames(page, false);
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => page.raw.textContent('#sent')).toBe('1');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is heard with one word at a time: its label at rest and its wait while it waits', async () => {
 		const page = await open();
 		try {

@@ -30,7 +30,7 @@ El ancho no cambia, porque desde el reposo el botón mide lo que la más larga d
 
 ### What it keeps while it waits
 
-Conserva relleno, color y alto del reposo: no se atenúa. Conserva el foco, no repite la acción, y un lector de pantalla oye `busyLabel` y que está ocupado. Al volver `busy` a `false`, por éxito o por error, sale la espera y regresa su verbo.
+Conserva relleno, color y alto del reposo: no se atenúa. Conserva el foco, no repite la acción ni vuelve a enviar su formulario, y un lector de pantalla oye `busyLabel` y que está ocupado. Al volver `busy` a `false`, por éxito o por error, sale la espera y regresa su verbo.
 
 ### What turns
 
@@ -56,7 +56,7 @@ Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) s
 | `danger` | `boolean` | `false` | el texto en el color de peligro (`t-btn--danger`), como Eliminar al final de una hoja; solo con `variant="text"`: el relleno es `destructive` |
 | `block` | `boolean` | `false` | a todo el ancho, hasta 432 y centrado; lo necesita `disabledReason` |
 | `small` | `boolean` | `false` | mide 40 de alto en vez de 48, con la letra más chica |
-| `busy` | `boolean` | `false` | con `busy` la acción espera al servidor: desde ese instante ignora los toques y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable |
+| `busy` | `boolean` | `false` | con `busy` la acción espera al servidor: desde ese instante ignora los toques, no envía su formulario y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable |
 | `busyLabel` | `string` | | el verbo en gerundio ("Guardando"); va siempre, para que el botón le guarde su lugar |
 | `disabled` | `boolean` | `false` | el botón queda a la mitad y no responde; mientras espera al servidor va `busy`, que conserva el foco |
 | `disabledReason` | `string` | | por qué no se puede usar, debajo del botón; solo con `block` y `disabled` |
@@ -76,5 +76,5 @@ Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) s
 
 | File | Description |
 |---|---|
-| `tests/Button.svelte.test.ts` | las clases de cada variante, sus atributos, el estado de ocupado y el deshabilitado con su razón (jsdom) |
+| `tests/Button.svelte.test.ts` | las clases de cada variante, sus atributos, el estado de ocupado, que no envía otra vez su formulario, y el deshabilitado con su razón (jsdom) |
 | `tests/Button.browser.test.ts` | deshabilitado con su razón, lo que oye un lector de pantalla: su nombre, que no se puede usar y por qué, después de lo que el producto diga de él; al tocarlo no hace nada. Mientras espera, y también `BottomAction`: el mismo ancho y lo de al lado en su lugar en cada cuadro, dos botones que siguen lado a lado, la etiqueta que sale antes de que entre la espera, nada antes de 300 ms, el foco, que no repite la acción, lo que se oye y el anillo quieto con menos movimiento |

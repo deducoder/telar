@@ -101,6 +101,20 @@ describe('Button busy', () => {
 		expect(button().textContent).toBe('Guardar');
 	});
 
+	it('does not send its form again while busy', () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const sent = vi.fn((event: Event) => event.preventDefault());
+		form.addEventListener('submit', sent);
+		const state = setup({ type: 'submit', busy: true });
+		form.append(button());
+		button().click();
+		expect(sent).not.toHaveBeenCalled();
+		state.busy = false;
+		flushSync();
+		button().click();
+		expect(sent).toHaveBeenCalledOnce();
+	});
+
 	it('is disabled for assistive technology from the first instant and busy after 300 ms, never `disabled`', () => {
 		setup({ busy: true });
 		expect(button().getAttribute('aria-disabled')).toBe('true');

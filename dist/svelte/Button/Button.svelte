@@ -55,7 +55,8 @@
 		aria-busy={wait.shown ? 'true' : undefined}
 		aria-disabled={busy ? 'true' : undefined}
 		onclick={(event) => {
-			if (busy) return;
+			// A button that sends its form does not send it again
+			if (busy) return event.preventDefault();
 			onclick?.(event);
 		}}
 	>
