@@ -109,7 +109,7 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`
 - `shared/form`: vuelve al valor inicial cuando se reinicia su formulario
-- `shared/own-list`: dice si su lista está abierta
+- `shared/own-list`: dice si su lista está abierta y quita el fondo que el navegador le pone detrás, para que la página se siga viendo bajo la barra de Safari
 - `shared/over-layer`: dice que su lista está abierta, para que se cierre antes que la capa que la contiene
 - `shared/motion`: lee los tiempos y las curvas con que cambia el valor
 - `FieldFrame`: el nombre, la ayuda y la respuesta
@@ -121,7 +121,7 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `tests/Select.svelte.test.ts` | qué se elige, qué queda en el campo y cómo responde, igual que `Field` (jsdom) |
 | `tests/Select.browser.test.ts` | que su formulario envíe lo elegido, diga lo que falta y vuelva al inicio |
 | `tests/Select.server.test.ts` | que sin JavaScript funcione y se envíe |
-| `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige y qué sale donde el navegador no la dibuja |
+| `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige, qué sale donde el navegador no la dibuja y que deje ver la página |
 | `tests/Select.scroll.browser.test.ts` | que la lista se cierre al desplazar lo que lleva su campo, y no al desplazarse dentro de ella |
 | `tests/Select.layer.browser.test.ts` | dentro de una hoja y de un diálogo: qué cierran Escape y un toque fuera, por dónde va Tab y cómo un dedo recorre la lista |
 | `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, su nombre, un valor largo, su error y de qué lado sale su lista |

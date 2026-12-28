@@ -11,7 +11,7 @@
 	import { onForm } from '../shared/form';
 	import { milliseconds, token } from '../shared/motion';
 	import { opensOwn } from '../shared/over-layer';
-	import { listIsOpen } from '../shared/own-list';
+	import { keepPageInSight, listIsOpen } from '../shared/own-list';
 	import FieldFrame, { type Answer } from '../FieldFrame/FieldFrame.svelte';
 
 	interface Option {
@@ -190,6 +190,9 @@
 	// While it is open it goes before the layer it is in, and the browser closes it
 	$effect(() => {
 		if (own && control) return opensOwn(control);
+	});
+	$effect(() => {
+		if (own && control) keepPageInSight(control);
 	});
 
 	/**
