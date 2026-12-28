@@ -60,7 +60,7 @@ describe('the page files of the manual', () => {
 					['Avisos', ['Toast', 'Feedback', 'Progress']],
 					['Superficies', ['Cards', 'Menus', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
 					['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
-					['Estructura', ['Desktop', 'Footer']]
+					['Estructura', ['Divider', 'Desktop', 'Footer']]
 				]
 			],
 			[

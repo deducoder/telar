@@ -53,7 +53,8 @@ export const offCanvas: Board[] = [
 	{ board: 'Choice', path: 'components/choice' },
 	{ board: 'Select', path: 'components/select' },
 	{ board: 'Checkbox', path: 'components/checkbox' },
-	{ board: 'Switch', path: 'components/switch' }
+	{ board: 'Switch', path: 'components/switch' },
+	{ board: 'Divider', path: 'components/divider' }
 ];
 
 /** The boards of Foundations where the canvas draws a few pieces (the icon, the tooltip, the screens of a flow, the place of a detail): they have a page of their own in Foundations, not in Components. */
