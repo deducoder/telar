@@ -36,22 +36,48 @@ for (const theme of behaviorThemes) {
 		};
 
 		it('sets the title of a screen, a sheet, a dialog and an empty screen in the voice of titles', async () => {
-			const titles = ['pagehead', 'apphead', 'deskhead', 'sechead-view', 'sheet', 'sidepanel', 'dialog', 'empty', 'statehead', 'flowhead'];
+			const titles = ['pagehead', 'apphead', 'deskhead', 'sheet', 'sidepanel', 'dialog', 'empty', 'statehead', 'flowhead'];
 			for (const [id, voice] of Object.entries(await read(titles))) expect(voice, id).toMatch(/^title 400 /);
+		});
+
+		it('sets the title of what opens, a sheet, a side panel or a dialog, and of an empty screen at 22/28', async () => {
+			const ids = ['sheet', 'sheet-zones', 'sidepanel', 'sidepanel-zones', 'dialog', 'dialog-zones', 'empty'];
+			expect(await read(ids)).toEqual(all(ids, 'title 400 22px/28px'));
+		});
+
+		it('sets the title of a result and of a profile at 32/40 in the frame of a computer, where the title of a screen is, and at 28/36 anywhere else', async () => {
+			for (const width of [390, 1023, 1024]) {
+				const page = await openFixture('TypeVoiceFixture', { theme, width, height: 900 });
+				try {
+					const framed = ['apphead', 'app-statehead', 'app-ident'];
+					expect(await voices(page, framed), `${width}`).toEqual(all(framed, width < 1024 ? 'title 400 28px/36px' : 'title 400 32px/40px'));
+					const desk = ['deskhead', 'desk-statehead', 'desk-ident'];
+					expect(await voices(page, desk), `${width}`).toEqual(all(desk, 'title 400 32px/40px'));
+					const apart = ['pagehead', 'statehead', 'ident', 'flowhead', 'app-sheet-ident'];
+					expect(await voices(page, apart), `${width}`).toEqual(all(apart, 'title 400 28px/36px'));
+				} finally {
+					await page.close();
+				}
+			}
 		});
 
 		it('sets the name of the brand in the voice of titles, also where it is a link', async () => {
 			for (const [id, voice] of Object.entries(await read(['ident', 'topbar', 'sidenav', 'footbrand']))) expect(voice, id).toMatch(/^title 400 /);
 		});
 
-		it('sets the title of a section and of a group of options in sans 500, at 18/26', async () => {
-			const ids = ['section', 'sectionhead', 'legend', 'legal'];
+		it('sets the title of a section, of a part of the page whatever its level, of a group of options and of a column in sans 500, at 18/26', async () => {
+			const ids = ['section', 'sectionhead', 'sechead', 'sechead-h2', 'legend', 'legal', 'column'];
 			expect(await read(ids)).toEqual(all(ids, 'text 500 18px/26px'));
 		});
 
 		it('sets the title of a card and of what unfolds in sans 500, at 16/24', async () => {
 			const ids = ['card', 'cardact', 'disclosure'];
 			expect(await read(ids)).toEqual(all(ids, 'text 500 16px/24px'));
+		});
+
+		it('sets the figure that is read first, in a tile and in the figures, in sans 500, at 24/32', async () => {
+			const ids = ['tile', 'figs'];
+			expect(await read(ids)).toEqual(all(ids, 'text 500 24px/32px'));
 		});
 
 		it('sets the date of the week view in sans 500, at 18/26', async () => {

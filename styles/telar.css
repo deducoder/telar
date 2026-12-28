@@ -296,7 +296,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 /* Type tiles: pick a pair */
 .t-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer;font-family:var(--font-text)}
-.t-tile b{font-weight:400;font-size:28px;line-height:36px}
+.t-tile b{font-weight:500;font-size:24px;line-height:32px}
 .t-tile span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]) span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){color:var(--accent);font-weight:500}
@@ -820,9 +820,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-rep-head>.amount{flex:none;width:96px;text-align:right}
 
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
-.t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
-/* Inside a section the head is titled as the section is: with h4 */
-.t-sechead h4{margin:0;font:500 18px/26px var(--font-text)}
+/* A part of the page is titled as a section, whatever the level of its heading: the level is for a screen reader */
+.t-sechead :is(h1,h2,h3,h4,h5,h6){margin:0;font:500 18px/26px var(--font-text)}
 .t-sechead>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:500 18px/26px var(--font-text)}
@@ -2041,6 +2040,8 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-desk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:16px 0 0 8px;overflow:hidden}
 .t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
 .t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
+/* A result and a profile are the title of their screen: on a computer they take its size, but not in what opens over it */
+.t-desk-main :is(.t-statehead h1,.t-ident h2):not(:is(.t-sheet,.t-dialog,.t-sidepanel) *){font-size:32px;line-height:40px}
 .t-desk-head .t-btn>.t-ico,.t-desk-head .t-btn-faces>*>.t-ico{margin-left:-4px}
 /* App shell: one markup for the two frames, so the server sends the frame of the width and the content is written once. Under 1024 it is the
    tab screen (t-screen) with no side navigation or panel; from 1024 the same blocks are drawn as the desktop (t-desk) and the tab bar goes away. */
@@ -2053,6 +2054,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-app>.t-screen-body>.t-pagehead{flex-direction:row;align-items:center;gap:12px;min-height:48px}
 .t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
 .t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
+.t-app>.t-screen-body :is(.t-statehead h1,.t-ident h2):not(:is(.t-sheet,.t-dialog,.t-sidepanel) *){font-size:32px;line-height:40px}
 .t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico,.t-app>.t-screen-body>.t-pagehead .t-btn-faces>*>.t-ico{margin-left:-4px}
 .t-screen.t-app>.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
@@ -2092,16 +2094,14 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 /* The fixed form of a side panel: none of it reaches the zones of one, which are of the product */
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
-:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 22px/28px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
 /* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
    top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
    with no weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
 .t-sidepanel--zones{flex-shrink:1;min-width:0;min-height:0;max-width:100%;max-height:100%;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
-:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 24px/32px var(--font-title)}
-@container (max-width:340px){:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){font-size:20px;line-height:28px}}
+:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
 .t-sidepanel--zones>:is(.t-sidepanel-head,.t-sidepanel-foot){flex:none}
 .t-sidepanel--zones>.t-sidepanel-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
 .t-sidepanel--zones>.t-sidepanel-body:first-child{margin-top:-20px;padding-top:20px;border-radius:var(--radius-block) var(--radius-block) 0 0}
@@ -2126,7 +2126,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
 .t-board--one{grid-template-columns:minmax(0,1fr)}
 .t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.t-board-col>h2{display:flex;align-items:center;gap:8px;margin:0;padding:0 4px;font:500 17px/24px var(--font-text)}
+.t-board-col>h2{display:flex;align-items:center;gap:8px;margin:0;padding:0 4px;font:500 18px/26px var(--font-text)}
 .t-board-col>div{display:flex;flex-direction:column;gap:12px}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
 .t-toolbar>.t-affix{flex:1;min-width:0;max-width:360px}

@@ -26,6 +26,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- `Board`: el nombre de una columna mide 18/26, como todo título de sección.
+  - Antes: 17/24.
+  - Después: 18/26, con el mismo peso.
+  - Revisa: que un nombre de columna largo se siga viendo bien junto a su cuenta.
 - `Button` y `BottomAction` con `busy`: el botón no cambia de ancho al esperar.
   - Antes: el anillo y `busyLabel` lo hacían crecer y movían lo de al lado, y en un diálogo angosto sus dos botones se apilaban. Uno con `type="submit"` volvía a enviar su formulario si se tocaba mientras esperaba.
   - Después: desde el reposo mide lo que la más larga de sus dos palabras. Al esperar, sale su etiqueta y luego entra la espera; al terminar, al revés. Mientras espera no envía su formulario.
@@ -34,6 +38,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
   - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
+- `Identity` y las clases `t-ident` y `t-statehead`: en una computadora, su título mide 32/40 dentro de `AppShell` o `DesktopShell`.
+  - Antes: 28/36 en cualquier lugar.
+  - Después: 32/40 desde 1024 de ancho dentro de `AppShell` y siempre dentro de `DesktopShell`, como el título de la pantalla. Fuera de ahí, y en una hoja, un diálogo o un panel, sigue en 28/36.
+  - Revisa: un nombre o un título largo, que puede pasar a otro renglón.
 - `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
   - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
   - Después: sube entera desde abajo y se va por ahí, como en un teléfono.
@@ -46,6 +54,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
   - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
+- `OptionGroup` con `tiles`: la muestra de cada mosaico se escribe como una cifra.
+  - Antes: 28/36 en peso 400.
+  - Después: 24/32 en peso 500, igual que en `Figures`. El mosaico mide lo mismo.
+  - Revisa: si cargas tú la letra de una muestra (`font`), que traiga el peso 500.
 - `Sheet`: desde 1024 de ancho ya no se centra.
   - Antes: en una ventana de 1024 o más, un panel de 560 al centro, sin media altura ni arrastre, deprecado desde v0.15.0.
   - Después: la hoja es la misma en cualquier ancho: anclada abajo, de lado a lado, con su media altura y su arrastre. Usa `Dialog` en tableta y computadora; el producto elige cuál monta.
@@ -58,10 +70,18 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: arrastrarla desde el título dejaba el texto seleccionado, y un arrastre desde ese texto ya no movía la hoja.
   - Después: el texto de la cabecera no se selecciona. Lo que se escribe en un campo de la cabecera del producto y el texto del contenido se seleccionan como siempre.
   - Revisa: un dato de la cabecera del producto que la persona tenga que copiar; pásalo al contenido o dale un botón para copiarlo.
+- `SidePanel` y la clase `t-sidepanel`: su título mide lo mismo que el de `Sheet` y `Dialog`.
+  - Antes: 24/32, o 20/28 en un panel angosto.
+  - Después: 22/28 en cualquier ancho.
+  - Revisa: un título largo en un panel angosto, que ahora mide 2 más. Si le pones tu propio tamaño, el tuyo sigue ganando.
 - `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
   - Revisa: que `doneLabel` se lea bien como texto de un botón, porque en la hoja solo lo oía un lector de pantalla; y las pruebas que busquen `t-sheet` al encuadrar a 600 de ancho o más.
+- `t-sechead`: el título de una parte de la página va en sans, sea cual sea su nivel.
+  - Antes: con `h3` iba en serif 28/36 y con `h4`, en sans 18/26. Con otro nivel no tomaba ningún estilo.
+  - Después: de `h1` a `h6` va en sans 18/26, peso 500, como el de `t-section`. La cabecera mide lo mismo de alto. La serif queda solo en el título de la pantalla.
+  - Revisa: cada `t-sechead` con `h3` que usabas como título de la pantalla; usa `t-pagehead` con `h1`. Elige el nivel por el orden de la página, no por el tamaño.
 - `t-spin`: la espera de un botón es el anillo de los símbolos de estado, también en la palomita de una hoja que guarda.
   - Antes: un círculo de 20 con un hueco y extremos en corte, del mismo tamaño en un botón chico.
   - Después: el camino completo tenue y un tramo que gira, con extremos redondos. Toma la caja del ícono de su botón: 24, y 20 en uno chico. Sigue siendo el mismo `span`, y con menos movimiento queda quieto.

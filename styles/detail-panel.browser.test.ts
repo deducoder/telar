@@ -7,12 +7,12 @@ const wide = { width: 1440, height: 900 } as const;
 
 for (const theme of behaviorThemes) {
 	describe(`a detail beside the page, with the classes alone (${theme})`, () => {
-		it.each([[1440, 400, '24px', '32px'], [1024, 360, '20px', '28px']])('at %s measures %s, with its title in one line of %s/%s', async (width, panel, fontSize, lineHeight) => {
+		it.each([[1440, 400], [1024, 360]])('at %s measures %s, with its title in one line of 22/28', async (width, panel) => {
 			const page = await openFixture('DetailCssFixture', { theme, width, height: 900 });
 			try {
 				expect(Math.round((await page.rect('.t-sidepanel')).width)).toBe(panel);
-				expect(await page.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight'])).toEqual({ fontSize, lineHeight });
-				expect(Math.round((await page.rect('.t-sidepanel-head h2')).height)).toBe(parseFloat(lineHeight));
+				expect(await page.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '22px', lineHeight: '28px' });
+				expect(Math.round((await page.rect('.t-sidepanel-head h2')).height)).toBe(28);
 			} finally {
 				await page.close();
 			}
