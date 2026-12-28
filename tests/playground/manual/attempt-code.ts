@@ -4,10 +4,10 @@ import { exampleOfDemo, type Example } from './code';
 /** The room of a tag in one line: past it, each attribute goes in its own. */
 const WIDE = 72;
 
-/** The line of the file that takes the props of the controls: what it names is the state of the example, and `props` is the hole. */
-const TAKES = /^\tlet \{ (.*?), \.\.\.props \}: \{ (.*?); \[prop: string\]: any \} = \$props\(\);$/m;
-/** The tag with the hole, alone in its line. */
-const HOLE = /^(\t*)<(\w+) ([^\n]*)\{\.\.\.props\}([^\n]*?) ?\/>$/m;
+/** The line of the file that takes the props of the controls: what it names, if anything, is the state of the example, and `props` is the hole. */
+const TAKES = /^\tlet \{ (?:(.*?), )?\.\.\.props \}: \{ (?:(.*?); )?\[prop: string\]: any \} = \$props\(\);$/m;
+/** The tag with the hole, alone in its line: whole, or the start of one with something inside. */
+const HOLE = /^(\t*)<(\w+) ([^\n]*)\{\.\.\.props\}([^\n]*?) ?(\/?)>$/m;
 
 /**
  * The code of an example that a person tries, from the same props it is drawn with: they are written where its file has `{...props}`, so the
@@ -29,9 +29,9 @@ export function codeOf(source: string, props: Props, names: Record<string, strin
 		return String(value);
 	};
 
-	const [, states, types] = TAKES.exec(source)!;
+	const [, states = '', types = ''] = TAKES.exec(source)!;
 	const typeOf = Object.fromEntries(types.split('; ').map((one) => one.split(/\?: /)));
-	const state = states.split(', ').map((one) => one.split(' = '));
+	const state = states.split(', ').filter(Boolean).map((one) => one.split(' = '));
 	const held = state.map(([name, start]) => `\tlet ${name} = $state<${typeOf[name]}>(${name in props ? written(props[name]) : start});`);
 
 	const lists: string[] = [];
@@ -46,14 +46,17 @@ export function codeOf(source: string, props: Props, names: Record<string, strin
 		}
 		return [`${name}={${written(value)}}`];
 	});
-	const tagged = source.replace(HOLE, (_, pad: string, tag: string, before: string, after: string) => {
+	const tagged = source.replace(HOLE, (_, pad: string, tag: string, before: string, after: string, whole: string) => {
 		const own = (text: string) => text.match(/[\w:-]+="[^"]*"|[\w:-]+=\{[^}]*\}|\S+/g) ?? [];
 		const all = [...own(before), ...attributes, ...own(after)];
-		const line = `${pad}<${tag} ${all.join(' ')} />`;
-		return line.length <= WIDE ? line : [`${pad}<${tag}`, ...all.map((one) => `${pad}\t${one}`), `${pad}/>`].join('\n');
+		const end = whole ? ' />' : '>';
+		const line = `${pad}<${tag} ${all.join(' ')}${end}`;
+		return line.length <= WIDE ? line : [`${pad}<${tag}`, ...all.map((one) => `${pad}\t${one}`), `${pad}${end.trim()}`].join('\n');
 	});
 	const strokes = Object.entries(names).filter(([name]) => used.has(name)).map(([name, value]) => `\tconst ${name} = ${quoted(value)};`);
-	return exampleOfDemo(tagged.replace(TAKES, () => [...strokes, ...lists, ...held].join('\n')), file);
+	const script = [...strokes, ...lists, ...held].join('\n');
+	// One with nothing to declare leaves no empty line where the props were taken
+	return exampleOfDemo(script ? tagged.replace(TAKES, () => script) : tagged.replace(new RegExp(`\\n${TAKES.source.slice(1)}\\n`, 'm'), ''), file);
 }
 
 const quoted = (text: string) => `'${text.replace(/[\\']/g, '\\$&')}'`;

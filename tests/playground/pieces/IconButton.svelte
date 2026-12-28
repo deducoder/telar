@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	export const piece = {
 		title: 'Icon button',
-		board: '01 Buttons',
+		board: 'Icon button',
 		states: [
 			'Default',
 			'Hover',

@@ -33,8 +33,6 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "Hover y pressed salen de la regla de 05 Interaction states, y el foco es un anillo de 1.5 que sigue la forma." },
 				{ type: 'demo', id: "states", piece: "Button" },
-				{ type: 'text', text: "Los botones de icono siguen los mismos estados. El de peligro sin relleno conserva su rojo, y desactivado cada uno es el mismo botón a la mitad." },
-				{ type: 'demo', id: "icon-states", piece: "Button" },
 				{ type: 'text', text: "Un botón a todo el ancho que no se puede usar dice por qué, debajo de él: <code>disabled</code> con su razón en <code>disabledReason</code>. No responde, y un lector de pantalla oye la razón junto con el botón. Los botones de un par de decisiones no llevan razón." },
 				{ type: 'demo', id: "disabled-with-its-reason", piece: "Button" },
 				{ type: 'text', text: "Un botón cuya acción espera al servidor lleva <code>busy</code> y <code>busyLabel</code>. Su texto sale y luego entra el anillo con la palabra de la espera, como «Guardando»." },
@@ -76,19 +74,6 @@ export const docs: Docs = {
 					"<b>La letra no se corre.</b> Nunca la letra corrida hacia dentro del texto sobre el que actúa.",
 					"<b>El del final, al centro.</b> Nunca un botón de texto suelto alineado a la izquierda al final de una pantalla."
 				] },
-			]
-		},
-		{
-			id: "icon-button",
-			level: 2,
-			title: "Icon button",
-			blocks: [
-				{ type: 'text', text: "Un icono solo, sin texto a la vista." },
-				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Área de toque", "44"], ["Área de toque con <code>t-iconbtn--large</code>", "48"]] },
-				{ type: 'rules', items: [
-					"<b>Se oye qué hace.</b> Lleva siempre nombre accesible (aria-label)."
-				] },
-				{ type: 'demo', id: "icon-button", piece: "Button" },
 			]
 		},
 		{

@@ -47,9 +47,9 @@ describe('the Buttons page of the manual shows the add button', () => {
 describe('the Buttons page of the manual shows the bottom action', () => {
 	const states = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
 
-	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the icon button', () => {
+	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the text button', () => {
 		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
-		expect(ids[ids.indexOf('icon-button') + 1]).toBe('bottom-action');
+		expect(ids[ids.indexOf('text-button-placement') + 1]).toBe('bottom-action');
 		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
 		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'states' ? block.states.map((one) => ({ id: one.id, screen: block.screen })) : []));
 		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)

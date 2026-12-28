@@ -35,6 +35,8 @@ export interface Toggle {
 export interface States {
 	/** What takes the class of a state inside the piece. */
 	control: string;
+	/** The piece is as small as what is in it: on a phone the forms of a state go three in a line, not one under the other. */
+	small?: boolean;
 	forms: { name: string; props: Props }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
 	rows: { name: string; held?: string; props?: Props }[];

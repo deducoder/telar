@@ -16,7 +16,7 @@
 	};
 </script>
 
-<div class="box" data-state-table>
+<div class="box" class:small={states.small} data-state-table>
 	<Inset theme={mode.now} wide>
 		<table>
 			<thead><tr><th scope="col"><span class="t-vh">Estado</span></th>{#each states.forms as { name } (name)}<th scope="col">{name}</th>{/each}</tr></thead>
@@ -69,6 +69,20 @@
 		position: absolute;
 		clip-path: inset(50%);
 	}
+	/* The text of a tooltip, held open: over its control and at its distance, in the cell and not over the page */
+	td > div:has(> :global(.t-tipped > .is-on)) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: start;
+		gap: 8px;
+	}
+	td :global(.t-tipped > .is-on) {
+		order: -1;
+		position: static !important;
+		max-width: 100%;
+		opacity: 1 !important;
+		visibility: visible !important;
+	}
 	/* On a phone each state is its name with its forms under it */
 	@media (max-width: 719px) {
 		table,
@@ -80,6 +94,9 @@
 		}
 		thead {
 			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
 			clip-path: inset(50%);
 		}
 		tr + tr {
@@ -90,6 +107,18 @@
 		}
 		td {
 			margin-top: 8px;
+		}
+		.small tbody tr {
+			display: grid;
+			grid-template-columns: repeat(3, max-content);
+			gap: 12px 20px;
+		}
+		.small tbody th {
+			grid-column: 1 / -1;
+			margin-bottom: -4px;
+		}
+		.small td {
+			margin-top: 0;
 		}
 	}
 </style>

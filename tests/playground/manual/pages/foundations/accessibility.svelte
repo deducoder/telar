@@ -5,7 +5,7 @@
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
 	import Modes from '../../Modes.svelte';
-	import Tooltip from '../../../../../components/Tooltip/Tooltip.svelte';
+	import IconButton from '../../../../../components/IconButton/IconButton.svelte';
 	import See from '../../foundations/See.svelte';
 	import { tokens } from '../../color/color';
 	import { tokens as foundations } from '../../foundations/foundations';
@@ -80,9 +80,9 @@
 		<Modes>
 			{#snippet children()}
 				<div class="row tips" data-example="labels">
-					<Tooltip label="Copiar enlace">{@render glyph(copy)}</Tooltip>
-					<Tooltip label="Compartir">{@render glyph(share)}</Tooltip>
-					<Tooltip label="Más opciones">{@render glyph(more)}</Tooltip>
+					<IconButton label="Copiar enlace">{@render glyph(copy)}</IconButton>
+					<IconButton label="Compartir">{@render glyph(share)}</IconButton>
+					<IconButton label="Más opciones">{@render glyph(more)}</IconButton>
 				</div>
 				<small>Vivo: pasa el puntero, usa el tabulador o mantén presionado.</small>
 			{/snippet}
@@ -91,7 +91,7 @@
 			{#each tips as one (one.part)}<li data-tip={one.part}><b>{one.part}</b><span>{one.value}</span></li>{/each}
 		</ul>
 		<ol class="rules">
-			<li><b>Si hay texto, no hay etiqueta</b><span>Un botón con texto visible no lleva etiqueta. Si la acción necesita explicarse, no es un botón de icono: lleva texto.</span></li>
+			<li><b>Si hay texto, no hay etiqueta</b><span>Un botón con texto visible no repite su nombre en una etiqueta. Si la acción necesita explicarse, no es un botón de icono: lleva texto.</span></li>
 			<li><b>Un nombre por acción</b><span>La etiqueta repite el <code>aria-label</code>, nunca agrega información ni atajos: un nombre por acción.</span></li>
 			<li><b>Al tocar, actúa</b><span>En táctil nunca aparece con un toque, solo al mantener presionado; el toque hace la acción.</span></li>
 			<li><b>Cumple WCAG 1.4.13</b><span>Cumple WCAG 1.4.13: se cierra con Esc, se puede pasar el puntero encima y no se va sola mientras se lee.</span></li>

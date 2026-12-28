@@ -38,10 +38,13 @@
 		max-width: none;
 	}
 	/* A piece as wide as what it says, alone in its example, goes in the middle of its box */
-	.inset > div:has(> :global(.t-select--compact:only-child)) {
+	.inset > div:has(> :global(:is(.t-select--compact, .t-tipwrap, .t-tipped):only-child)) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
+	}
+	.inset > div > :global(.t-imgwrap:only-child) {
+		margin-inline: auto;
 	}
 	@media (max-width: 719px) {
 		.inset {
