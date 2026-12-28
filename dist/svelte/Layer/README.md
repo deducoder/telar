@@ -97,7 +97,7 @@ Al dejar de ser descendiente en el DOM, los campos con `name` de una capa anidad
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: lee las duraciones y los tokens de movimiento
-- `shared/focusable`: lo que se alcanza con el teclado dentro de la capa
+- `shared/focusable`: lo que se alcanza con el teclado dentro de la capa, y a quién se le regresa el foco cuando el control que la abrió ya se fue
 - `shared/own-list`: deja que un dedo recorra la lista abierta de un `select`
 - `shared/over-layer`: dice qué está abierto dentro de la capa, para que se cierre primero y solo
 

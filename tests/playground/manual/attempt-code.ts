@@ -9,11 +9,18 @@ const TAKES = /^\tlet \{ (?:(.*?), )?\.\.\.props \}: \{ (?:(.*?); )?\[prop: stri
 /** The tag with the hole, alone in its line: whole, or the start of one with something inside. */
 const HOLE = /^(\t*)<(\w+) ([^\n]*)\{\.\.\.props\}([^\n]*?) ?(\/?)>$/m;
 
-/** An example drawn in two ways, by one of the props of the controls: the whole markup of its file is one or the other. */
-const WAYS = /^\{#if props\.(\w+)\}\n([^]*?)^\{:else\}\n([^]*?)^\{\/if\}$/m;
-/** The file with only the way it is drawn now, and the values of the props where it reads them. */
-const drawnNow = (source: string, props: Props) =>
-	source.replace(WAYS, (_, prop: string, on: string, off: string) => (props[prop] ? on : off).replace(/^\t/gm, '').trimEnd()).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+/** A part of an example drawn in two ways, by what the controls gave: `{#if props.decorative}`, `{#if begins}` or `{#if begins === 'symbol'}`. */
+const WAYS = /^(\t*)\{#if (props\.)?(\w+)(?: === '([^']*)')?\}\n([^]*?)^\1\{:else\}\n([^]*?)^\1\{\/if\}$/gm;
+/** The file with only the ways it is drawn now, and the values of the props where it reads them. What the example decides by itself stays. */
+function drawnNow(source: string, props: Props): string {
+	const taken = (TAKES.exec(source)?.[1] ?? '').split(', ').map((one) => one.split(' = ')[0]);
+	const chosen = (markup: string): string =>
+		markup.replace(WAYS, (_, pad: string, from: string | undefined, name: string, value: string | undefined, on: string, off: string) => {
+			if (!from && !taken.includes(name)) return `${pad}{#if ${name}${value === undefined ? '' : ` === '${value}'`}}\n${chosen(on)}${pad}{:else}\n${chosen(off)}${pad}{/if}`;
+			return chosen((value === undefined ? props[name] : props[name] === value) ? on : off).replace(/^\t/gm, '').trimEnd();
+		});
+	return chosen(source).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+}
 
 /**
  * The code of an example that a person tries, from the same props it is drawn with: they are written where its file has `{...props}`, so the

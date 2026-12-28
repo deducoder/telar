@@ -1490,6 +1490,69 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* A jump to what comes after the row leaves it under the row, 56 tall (8 + 40 + 8), not behind it. On what is jumped to, not on the page
    (scroll-padding), which would move the page each time a pill takes the focus; and with no weight, so a margin of the product wins */
 :where(.t-pills--follow~*,.t-pills--follow~* [id]){scroll-margin-top:56px}
+/* Chip: a word that filters, over a pill, or that is removed. The mark goes in a circle and takes the room of the sides, which add up to the same on or off: the chip keeps
+   its width and nothing around it moves. The text slides to its right without changing the layout */
+.t-chip{width:fit-content;max-width:100%}
+.t-pill.t-chip{gap:0;padding:0 20px;transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
+.t-chip.t-pill[aria-pressed="true"]{font-weight:400}
+.t-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-chip-mark{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent)}
+.t-chip-mark>.t-ico{width:14px;height:14px}
+.t-pill.t-chip>.t-chip-mark{position:absolute;left:8px;transition:opacity var(--motion-fast) linear,scale var(--motion-base) var(--ease-out),translate var(--motion-base) var(--ease-out)}
+.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{opacity:0;scale:.6;translate:-6px}
+.t-chip-count{flex:none;margin-left:6px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-chip[aria-pressed="true"]>.t-chip-count{color:inherit}
+.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:translate var(--motion-base) var(--ease-out)}
+.t-chip[aria-pressed="true"]>.t-chip-mark~*{translate:11px}
+/* 32 tall and still touched in 44, and in 44 across with a single letter */
+.t-pill.t-chip::before{inset:-2px min(0px,calc(50% - 22px))}
+.t-pill.t-chip--small{height:32px;padding:0 16px;font-size:14px;line-height:20px}
+.t-pill.t-chip--small::before{inset-block:-6px}
+.t-chip--small .t-chip-mark{width:16px;height:16px}.t-chip--small .t-chip-mark>.t-ico{width:12px;height:12px}
+.t-pill.t-chip--small>.t-chip-mark{left:6px}
+.t-chip--small[aria-pressed="true"]>.t-chip-mark~*{translate:10px}
+/* With something at its start the check takes its place, one after the other: not even the text moves. An avatar goes 4 from the edge, as
+   round as the chip, and its check is as large as it */
+.t-chip-start{position:relative;display:grid;place-items:center;flex:none;width:20px;height:20px;margin-right:6px}
+.t-pill.t-chip:has(>.t-chip-start){padding:0 16px 0 12px}
+.t-pill.t-chip--small:has(>.t-chip-start){padding:0 12px 0 8px}
+.t-chip-start>*{grid-area:1/1}
+.t-chip-start>.t-ico{width:20px;height:20px;color:var(--text-muted)}
+.t-chip-start>.t-avatar{--t-avatar:32px;font-size:12px;font-weight:500}
+.t-chip-start:has(>.t-avatar){width:32px;height:32px;margin:0 8px 0 -8px}
+.t-chip-start:has(>.t-avatar)>.t-chip-mark{width:32px;height:32px}.t-chip-start:has(>.t-avatar)>.t-chip-mark>.t-ico{width:20px;height:20px}
+.t-pill>.t-chip-start>*{transition:opacity calc(var(--motion-fast)/2) linear,scale calc(var(--motion-fast)/2) linear;transition-delay:calc(var(--motion-fast)/2)}
+.t-chip[aria-pressed="true"]>.t-chip-start>:not(.t-chip-mark),.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-start>.t-chip-mark{opacity:0;scale:.6;transition-delay:0s}
+.t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-chip.t-pill:disabled:disabled{background:none}
+.t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
+/* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
+.t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
+.t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px;font-size:14px;line-height:20px}
+.t-chip--removable>.t-chip-start{margin-left:-4px}.t-chip--removable>.t-chip-start:has(>.t-avatar){margin-left:-12px}
+.t-chip-x{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0 0 0 4px;padding:0;border:0;border-radius:var(--radius-pill);background:none;cursor:pointer}
+.t-chip--small>.t-chip-x{width:28px;height:28px}
+.t-chip-x::before{content:"";position:absolute;inset:calc((100% - 44px)/2)}
+.t-chip-x>.t-chip-mark{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text);transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
+.t-chip-x.is-hover>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}@media (hover:hover){.t-chip-x:hover:not(:disabled)>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}}
+.t-chip-x:is(:active,.is-active):not(:disabled)>.t-chip-mark{background:var(--text);color:var(--surface)}
+.t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong)}
+.t-chip--removable.is-off{color:var(--text-muted)}
+.t-chip-x:disabled{opacity:.5;cursor:not-allowed}
+/* Several of them. Small ones go 12 from one line to the next, so what is touched of each, 44, never goes over another. The row that slides
+   reaches both edges of its margin, as the one of pills, and has inside it the ring of the keyboard and what is touched over and under each one */
+.t-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.t-chips:has(.t-chip--small){row-gap:12px}
+.t-chips>*,.t-chips .t-chip{flex:none;max-width:100%}
+.t-chips>:where(:not(.t-chip,.t-tipped)):has(>.t-chip){display:flex}
+.t-chips--scroll{flex-wrap:nowrap;box-sizing:border-box;max-width:calc(100% + 32px);margin:-2px -16px;padding:4px 16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.t-chips--scroll:has(.t-chip--small){margin-block:-4px;padding-block:6px}
+.t-chips--scroll::-webkit-scrollbar{display:none}
+.t-chips:focus{outline:0}
+/* Over a row or a card that opens, which is pressed by a link that reaches over all of it: a filter and an X answer on their own */
+:is(.t-row--open,.t-card--open) :is(.t-pill.t-chip,.t-chip-x){z-index:1}
+@media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
+@media (forced-colors:active){.t-chip[aria-pressed="true"] .t-chip-mark{background:HighlightText;color:Highlight}.t-chip.t-pill:disabled:disabled{forced-color-adjust:auto;background:Canvas!important}.t-chip:disabled .t-chip-mark{forced-color-adjust:none;background:GrayText;color:Canvas}.t-chip--removable{border:1px solid}.t-chip--removable.is-off{color:GrayText}.t-chip-x>.t-chip-mark{outline:1px solid;outline-offset:-1px}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
