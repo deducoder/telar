@@ -26,6 +26,17 @@ Textos del producto: `label`, los nombres de las opciones y, si los lleva, `plac
 
 Una vez elegida una opción ya no se puede dejar vacío. Con `optional`, la primera de la lista es `placeholder` y lo deja en `null`.
 
+### Loose form
+
+Con `compact` solo se ven el valor y su flecha, sin fondo, para una fila, una barra o una cabecera. `label` no se ve, pero un lector de pantalla lo dice.
+
+- En una fila, la fila pone el nombre a la izquierda, la ayuda y el texto del error.
+- En una barra o una cabecera nada lo nombra: usa opciones que se entiendan solas, como «Todos los pedidos».
+- `error` la marca de inmediato con la orilla roja del campo, y su texto solo se oye. Quítalo cuando ya no aplique.
+- Un valor que no cabe termina en «…» antes de la flecha, y en la lista se lee completo.
+
+No usa `help`, `checking`, `success` ni `submitted`.
+
 ### List
 
 En una computadora sale la lista de Telar, donde el navegador lo permite: cada opción con su `icon` y su `detail` en una segunda línea, y el nombre de su `group` arriba de las que van seguidas con el mismo. En un teléfono sale también, si alguna opción lleva `icon` o `detail`; con solo nombres sale la del teléfono. Donde el navegador no la dibuja queda la suya, con los nombres y la razón de las deshabilitadas.
@@ -59,13 +70,14 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 |---|---|---|---|
 | `options` | `{ value: string; label: string; detail?: string; icon?: string; disabled?: boolean; group?: string }[]` | obligatorio | lo que se puede elegir, en el orden del producto; `detail` es la segunda línea y, con `disabled`, la razón |
 | `value` | `string \| null` | | el `value` de la opción elegida; enlazable, y sin ninguna es `null` |
-| `label` | `string` | obligatorio | el nombre del campo |
+| `label` | `string` | obligatorio | el nombre del campo; en la forma suelta solo se oye |
+| `compact` | `boolean` | `false` | la forma suelta: solo el valor y su flecha |
 | `placeholder` | `string` | `'Elige una'` | lo que dice mientras no hay nada elegido |
 | `emptyLabel` | `string` | `'No hay opciones'` | lo que dice cuando no tiene opciones |
 | `icon` | `string` | | un ícono al inicio del campo, mientras la opción elegida no traiga el suyo |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
-| `error` | `string` | | sale al salir del campo o al enviar su formulario |
+| `error` | `string` | | sale al salir del campo o al enviar su formulario; en la forma suelta, de inmediato |
 | `checking` | `string` | | lo que dice mientras el producto revisa lo elegido; el producto lo quita al terminar |
 | `success` | `string` | | lo que el producto comprobó; se quita al elegir otra |
 | `submitted` | `boolean` | `false` | con él sale el error; el producto lo activa al enviar |
@@ -91,3 +103,4 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `tests/Select.browser.test.ts` | que su formulario envíe lo elegido, diga lo que falta y vuelva al inicio |
 | `tests/Select.server.test.ts` | que sin JavaScript funcione y se envíe |
 | `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige y qué sale donde el navegador no la dibuja |
+| `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, su nombre, un valor largo y su error |

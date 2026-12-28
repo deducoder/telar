@@ -5,7 +5,7 @@
 	import '../shared/hold.js';
 	import { answers } from '../shared/answers.svelte';
 	import { onForm } from '../shared/form';
-	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
+	import FieldFrame, { type Answer } from '../FieldFrame/FieldFrame.svelte';
 
 	interface Option {
 		value: string;
@@ -23,8 +23,10 @@
 		options: Option[];
 		/** The `value` of the option chosen; `null` while nothing is. It can start as `undefined`. */
 		value?: string | null;
-		/** Its name, over the field. */
+		/** Its name, over the field. The loose form does not show it: a screen reader hears it, and what is next to it says it. */
 		label: string;
+		/** The loose form: only its value and its arrow, for a row, a bar or a header. */
+		compact?: boolean;
 		/** What it says while nothing is chosen. */
 		placeholder?: string;
 		/** What it says while it has no options, when it is off. */
@@ -45,7 +47,7 @@
 		onchange?: (value: string | null) => void;
 	}
 
-	let { options, value = $bindable(), label, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, compact, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
 
 	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const uid = $props.id();
@@ -55,6 +57,8 @@
 	let frame = $state<ReturnType<typeof FieldFrame>>();
 	const chosen = $derived(options.find((one) => one.value === value));
 
+	/** The loose form has no room for words: its edge is marked, and they are only heard. */
+	const failed = $derived(compact ? error : undefined);
 	const says = $derived(chosen?.label ?? (options.length ? placeholder : emptyLabel));
 	const sign = $derived(chosen?.icon ?? icon);
 
@@ -144,7 +148,9 @@
 		get error() {
 			return error;
 		},
-		inPlace: true,
+		get inPlace() {
+			return !compact;
+		},
 		problem: undefined
 	});
 
@@ -186,37 +192,43 @@
 	{/each}
 {/snippet}
 
-<FieldFrame bind:this={frame} {label} for={id} {help} {optional} error={answer.wrong} {checking} {success}>
-	{#snippet children({ answer: now, describedby })}
-		<div class={['t-select', !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']}>
-			<select
-				{...rest}
-				{id}
-				class={['t-input', now === 'error' && 'is-error', now === 'success' && 'is-ok']}
-				aria-invalid={now === 'error' ? 'true' : rest['aria-invalid']}
-				aria-describedby={[describedby, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
-				bind:this={control}
-				disabled={rest.disabled || !options.length}
-				value={chosen?.value ?? ''}
-				onchange={(event) => choose(event.currentTarget.value)}
-				onblur={(event) => {
-					answer.left();
-					rest.onblur?.(event);
-				}}
-				oninvalid={(event) => {
-					answer.refuse(event);
-					rest.oninvalid?.(event);
-				}}
-			>
-				{#if own}<button type="button"><span>{says}</span></button>{/if}
-				<!-- With `optional` it is one more choice, which leaves it empty again -->
-				{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{options.length ? placeholder : emptyLabel}</option>{/if}
-				{#each groups as group, at (at)}
-					{#if group.name}<optgroup label={group.name}>{#if own}<legend>{group.name}</legend>{/if}{@render each(group.options)}</optgroup>{:else}{@render each(group.options)}{/if}
-				{/each}
-			</select>
-			{#if sign}{@render ico(sign, 't-select-sign')}{/if}
-			{@render ico(DOWN, 't-select-down')}
-		</div>
-	{/snippet}
-</FieldFrame>
+{#snippet piece(now?: Answer, describedby?: string)}
+	<div class={['t-select', compact && 't-select--compact', !chosen && 'is-empty', sign && 'has-icon', rich && 't-select--rich']}>
+		<select
+			{...rest}
+			{id}
+			class={compact ? failed && 'is-error' : ['t-input', now === 'error' && 'is-error', now === 'success' && 'is-ok']}
+			aria-label={compact ? label : rest['aria-label']}
+			aria-invalid={now === 'error' || failed ? 'true' : rest['aria-invalid']}
+			aria-describedby={[describedby, failed && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
+			bind:this={control}
+			disabled={rest.disabled || !options.length}
+			value={chosen?.value ?? ''}
+			onchange={(event) => choose(event.currentTarget.value)}
+			onblur={(event) => {
+				answer.left();
+				rest.onblur?.(event);
+			}}
+			oninvalid={(event) => {
+				answer.refuse(event);
+				rest.oninvalid?.(event);
+			}}
+		>
+			{#if own}<button type="button"><span>{says}</span></button>{/if}
+			<!-- With `optional` it is one more choice, which leaves it empty again -->
+			{#if optional || !chosen}<option value="" disabled={!optional} hidden={!optional}>{options.length ? placeholder : emptyLabel}</option>{/if}
+			{#each groups as group, at (at)}
+				{#if group.name}<optgroup label={group.name}>{#if own}<legend>{group.name}</legend>{/if}{@render each(group.options)}</optgroup>{:else}{@render each(group.options)}{/if}
+			{/each}
+		</select>
+		{#if sign}{@render ico(sign, 't-select-sign')}{/if}
+		{#if failed}<span class="t-vh" id="{uid}-error">{failed}</span>{/if}
+		{@render ico(DOWN, 't-select-down')}
+	</div>
+{/snippet}
+
+{#if compact}{@render piece()}{:else}
+	<FieldFrame bind:this={frame} {label} for={id} {help} {optional} error={answer.wrong} {checking} {success}>
+		{#snippet children({ answer: now, describedby })}{@render piece(now, describedby)}{/snippet}
+	</FieldFrame>
+{/if}

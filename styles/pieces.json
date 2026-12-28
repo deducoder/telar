@@ -262,6 +262,7 @@
 	"t-seg-ind": "internal",
 	"t-seg-scroll": "public",
 	"t-select": "internal",
+	"t-select--compact": "internal",
 	"t-select--rich": "internal",
 	"t-select-down": "internal",
 	"t-select-sign": "internal",

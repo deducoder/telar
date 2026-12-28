@@ -176,3 +176,25 @@ describe('Select with more than names', () => {
 		expect(reached()).toEqual(['Efectivo']);
 	});
 });
+
+describe('the loose form of Select', () => {
+	const told = () => (control().getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent).join();
+
+	it('has only its value and its arrow, and its name is heard', () => {
+		draw({ compact: true, value: 'card', help: 'No sale' });
+		expect(document.querySelector('.t-field, label')).toBeNull();
+		expect([control().getAttribute('aria-label'), document.querySelector('.t-select')!.textContent!.includes('No sale')]).toEqual(['Forma de pago', false]);
+	});
+
+	it('is marked as soon as the product gives an error, which is heard, and until it takes it away', () => {
+		const state = draw({ compact: true, value: 'card', error: undefined });
+		expect(control().getAttribute('aria-invalid')).toBeNull();
+		state.error = 'No se guardó. Inténtalo otra vez.';
+		flushSync();
+		expect([control().classList.contains('is-error'), control().getAttribute('aria-invalid'), told()]).toEqual([true, 'true', 'No se guardó. Inténtalo otra vez.']);
+		expect(document.querySelector('.t-help')).toBeNull();
+		state.error = undefined;
+		flushSync();
+		expect([control().classList.contains('is-error'), control().getAttribute('aria-invalid'), told()]).toEqual([false, null, '']);
+	});
+});

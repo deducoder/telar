@@ -15,8 +15,10 @@ interface Props extends Omit<HTMLSelectAttributes, 'value' | 'multiple' | 'size'
     options: Option[];
     /** The `value` of the option chosen; `null` while nothing is. It can start as `undefined`. */
     value?: string | null;
-    /** Its name, over the field. */
+    /** Its name, over the field. The loose form does not show it: a screen reader hears it, and what is next to it says it. */
     label: string;
+    /** The loose form: only its value and its arrow, for a row, a bar or a header. */
+    compact?: boolean;
     /** What it says while nothing is chosen. */
     placeholder?: string;
     /** What it says while it has no options, when it is off. */
