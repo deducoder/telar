@@ -1,0 +1,87 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import type { Component } from 'svelte';
+import { compile } from 'svelte/compiler';
+import * as internal from 'svelte/internal/server';
+import { render } from 'svelte/server';
+import { describe, expect, it } from 'vitest';
+import { codeErrors } from '../guard/types';
+import { fresh, propsOf, type Attempt, type Chosen } from './manual/attempt';
+import { codeOf } from './manual/attempt-code';
+import { exampleOfDemo } from './manual/code';
+
+const attempts = import.meta.glob<Attempt>('./manual/docs/*/*.ts', { eager: true, import: 'attempt' });
+const drawings = import.meta.glob<Component<any>>('./manual/docs/*/*.svelte', { eager: true, import: 'default' });
+const published = Object.fromEntries(Object.entries(import.meta.glob<Component<any>>('../../components/*/*.svelte', { eager: true, import: 'default' })).map(([file, one]) => [file.replace(/^.*\/|\.svelte$/g, ''), one]));
+const sourceOf = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
+
+/** What a person can choose: the example as it opens, each option alone, and each one with every other. */
+function choices(attempt: Attempt): Chosen[] {
+	const start = fresh(attempt);
+	const steps = [
+		...attempt.picks.flatMap(({ name, options }) => options.map(([one]) => ({ control: name, turn: (from: Chosen): Chosen => ({ ...from, pick: { ...from.pick, [name]: one } }) }))),
+		...attempt.toggles.map(({ name }) => ({ control: name, turn: (from: Chosen): Chosen => ({ ...from, on: { ...from.on, [name]: !from.on[name] } }) }))
+	];
+	const pairs = steps.flatMap((one, at) => steps.slice(at + 1).filter((other) => other.control !== one.control).map((other) => other.turn(one.turn(start))));
+	return [start, ...steps.map(({ turn }) => turn(start)), ...pairs];
+}
+
+/** What a code draws, pasted in a product as it is. */
+function drawn(code: string): string {
+	const names = [...code.matchAll(/^ {2}import (\w+) from '@deducoder\/telar\/components\/\1\.svelte';$/gm)].map(([, name]) => name);
+	const { js } = compile(code, { generate: 'server', filename: 'Copied.svelte' });
+	const body = js.code.replace(/^import .*$/gm, '').replace('export default function', 'return function');
+	return html(new Function('$', ...names, body)(internal, ...names.map((name) => published[name])));
+}
+const html = (one: Component<any>, props = {}) => render(one, { props }).body.replace(/<!--[\s\S]*?-->/g, '');
+
+const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
+
+describe('the code of an example that a person tries', () => {
+	it('is there for the page of Select', () => {
+		expect(all.map(({ file }) => file)).toContain('./manual/docs/select/try-select.svelte');
+	});
+
+	it.each(all)('draws the same as the example with whatever is chosen, in $file', ({ file, attempt }) => {
+		const codes = new Set<string>();
+		for (const chosen of choices(attempt)) {
+			const props = propsOf(attempt, chosen);
+			const code = codeOf(sourceOf(file), props, attempt.names, 'Example.svelte').svelte;
+			expect(drawn(code), JSON.stringify(chosen)).toBe(html(drawings[file], props));
+			codes.add(code);
+		}
+		// Each option says something in the code: one that changes nothing would pass unseen
+		expect(codes.size).toBeGreaterThan(choices(attempt).length / 3);
+	});
+
+	it.each(all)('uses only props that the published component has, with their types, in $file', ({ file, attempt }) => {
+		const codes = [...new Set(choices(attempt).map((chosen) => codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte').svelte))];
+		expect(codeErrors(codes).flat()).toEqual([]);
+	});
+
+	it('names an icon once and writes only what the example uses', () => {
+		const attempt = attempts['./manual/docs/select/try-select.ts'];
+		const { svelte } = codeOf(sourceOf('./manual/docs/select/try-select.svelte'), propsOf(attempt, fresh(attempt)), attempt.names, 'Select.svelte');
+		expect(svelte.match(/const BELL = 'M/g)).toHaveLength(1);
+		expect(svelte).toContain('icon={BELL}');
+		expect(svelte).not.toMatch(/MAIL|\$props|props\}/);
+		expect(svelte).toContain("let value = $state<string | null>(null);");
+	});
+});
+
+describe('the code of the examples that go with one that a person tries', () => {
+	const pages = [...new Set(all.map(({ file }) => file.replace(/[^/]+$/, '')))];
+	const examples = Object.keys(drawings).filter((file) => pages.some((page) => file.startsWith(page)) && !all.some((one) => one.file === file));
+
+	it('compiles in a product and uses only props that exist', () => {
+		expect(examples.length).toBeGreaterThan(0);
+		const codes = examples.map((file) => exampleOfDemo(sourceOf(file), file).svelte);
+		for (const code of codes) expect(() => compile(code, { generate: 'client' })).not.toThrow();
+		expect(Object.fromEntries(codeErrors(codes).map((found, at) => [examples[at], found]).filter(([, found]) => found.length))).toEqual({});
+	});
+
+	it('would not pass with a prop that does not exist or a value of another type', () => {
+		const code = (attributes: string) => `<script>\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n<Select label="Uno" options={[]} ${attributes} />`;
+		expect(codeErrors([code(''), code('sise="big"'), code('compact="yes"')]).map((found) => found.length > 0)).toEqual([false, true, true]);
+	});
+});
