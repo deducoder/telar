@@ -1,14 +1,16 @@
 <script lang="ts">
 	import Avatar from '../../../components/Avatar/Avatar.svelte';
+	import AvatarGroup from '../../../components/AvatarGroup/AvatarGroup.svelte';
 
-	// A person in every piece that arranges what it holds, at each size: as it is alone, whatever the place gives to its other spans
-	let { theme = 'light', wide = '328' }: { theme?: string; wide?: string } = $props();
-	const ways = ['small', 'default', 'large'] as const;
-	type Way = (typeof ways)[number];
+	// A person, or with `group` several, in every piece that arranges what it holds, at each size: as it is alone, whatever the place gives to its other spans
+	let { theme = 'light', wide = '328', group = '' }: { theme?: string; wide?: string; group?: string } = $props();
+	const ways = $derived(group ? (['small', 'default'] as const) : (['small', 'default', 'large'] as const));
+	const people = ['Ana Ruiz', 'Luis Mora', 'Eva Paz'].map((name) => ({ name }));
+	type Way = 'small' | 'default' | 'large';
 	let touched = $state(0);
 </script>
 
-{#snippet one(way: Way)}<Avatar name="Ana Ruiz" size={way} />{/snippet}
+{#snippet one(way: Way)}{#if group && way !== 'large'}<AvatarGroup {people} max={2} label="Participan 3 personas" size={way} />{:else}<Avatar name="Ana Ruiz" size={way} />{/if}{/snippet}
 
 <div class="telar" data-theme={theme} data-touched={touched} style="background:var(--surface);color:var(--text);padding:16px;width:{wide}px;box-sizing:content-box">
 	{#each ways as way (way)}
@@ -49,13 +51,15 @@
 			<button data-place="button" type="button" class="t-btn t-btn--secondary">{@render one(way)}Ana Ruiz</button>
 		</section>
 	{/each}
-	<section id="filled">
-		{#each ['t-btn t-btn--primary', 't-btn t-btn--destructive', 't-iconbtn t-iconbtn--primary', 't-btn t-btn--secondary', 't-btn t-btn--tonal'] as filled (filled)}
-			{#each ['', ' is-hover', ' is-active', ' is-disabled'] as state (state)}
-				<button type="button" data-fill="{filled}{state}" class="{filled}{state}"><Avatar name="Ana Ruiz" size="small" /></button>
+	{#if !group}
+		<section id="filled">
+			{#each ['t-btn t-btn--primary', 't-btn t-btn--destructive', 't-iconbtn t-iconbtn--primary', 't-btn t-btn--secondary', 't-btn t-btn--tonal'] as filled (filled)}
+				{#each ['', ' is-hover', ' is-active', ' is-disabled'] as state (state)}
+					<button type="button" data-fill="{filled}{state}" class="{filled}{state}"><Avatar name="Ana Ruiz" size="small" /></button>
+				{/each}
 			{/each}
-		{/each}
-		<div class="t-seg" style="width:300px"><button type="button" data-fill="chosen segment" aria-pressed="true"><Avatar name="Ana Ruiz" size="small" /></button><button type="button" data-fill="segment" aria-pressed="false"><Avatar name="Ana Ruiz" size="small" /></button></div>
-		<div class="t-palette-item" data-fill="chosen result" role="option" aria-selected="true"><Avatar name="Ana Ruiz" size="small" /></div>
-	</section>
+			<div class="t-seg" style="width:300px"><button type="button" data-fill="chosen segment" aria-pressed="true"><Avatar name="Ana Ruiz" size="small" /></button><button type="button" data-fill="segment" aria-pressed="false"><Avatar name="Ana Ruiz" size="small" /></button></div>
+			<div class="t-palette-item" data-fill="chosen result" role="option" aria-selected="true"><Avatar name="Ana Ruiz" size="small" /></div>
+		</section>
+	{/if}
 </div>

@@ -30,8 +30,30 @@ describe('Avatar next to other pieces', () => {
 		}
 	});
 
-	it('leaves what goes with it as it is without it', async () => {
-		const page = await openFixture('AvatarPlacesFixture');
+	it.each(['small', 'default'])('is the same in every one of them when it is a group: %s', async (size) => {
+		const page = await openFixture('AvatarPlacesFixture', { props: { group: 'yes' } });
+		try {
+			const [[, alone], ...others] = await page.raw.evaluate((size) => {
+				return [...document.querySelectorAll<HTMLElement>(`#${size} [data-place]`)].map((place) => {
+					const group = place.querySelector('.t-avatars')!;
+					const { width, height } = group.getBoundingClientRect();
+					const { display, margin, padding } = getComputedStyle(group);
+					const people = [...group.children].map((one) => {
+						const { fontSize, lineHeight, color, marginLeft, display } = getComputedStyle(one);
+						return [one.getBoundingClientRect().width, one.getBoundingClientRect().height, fontSize, lineHeight, color, marginLeft, display, getComputedStyle(one.firstElementChild ?? one).display];
+					});
+					return [place.dataset.place!, { width, height, display: display.replace('inline-', ''), margin, padding, people }] as const;
+				});
+			}, size);
+			expect(alone.people).toHaveLength(3);
+			for (const [place, group] of others) expect(group, place).toEqual(alone);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['', 'yes'])('leaves what goes with it as it is without it, with a group too: "%s"', async (group) => {
+		const page = await openFixture('AvatarPlacesFixture', { props: { group } });
 		try {
 			for (const size of ['small', 'default']) {
 				const at = (place: string) => `#${size} [data-place="${place}"]`;
@@ -66,15 +88,16 @@ describe('Avatar next to other pieces', () => {
 		}
 	});
 
-	it('takes the touch to what it is in, over all of it: a link, a row and a card that open', async () => {
-		const page = await openFixture('AvatarPlacesFixture');
+	it.each(['', 'yes'])('takes the touch to what it is in, over all of it: a link, a row and a card that open, with a group too: "%s"', async (group) => {
+		const page = await openFixture('AvatarPlacesFixture', { props: { group } });
 		try {
+			const size = group ? 'default' : 'large';
 			const click = async (place: string, y: number) => {
-				const one = page.raw.locator(`#large [data-place="${place}"] .t-avatar`);
+				const one = page.raw.locator(`#${size} [data-place="${place}"]`).locator(group ? '.t-avatars' : '.t-avatar').first();
 				await one.scrollIntoViewIfNeeded();
 				const box = (await one.boundingBox())!;
 				await page.raw.evaluate(() => history.replaceState(null, '', location.pathname + location.search));
-				await page.raw.mouse.click(box.x + box.width / 2, box.y + box.height * y);
+				await page.raw.mouse.click(box.x + box.width / 2 - (group ? 4 : 0), box.y + box.height * y);
 				return page.raw.evaluate(() => location.hash);
 			};
 			for (const y of [0.1, 0.5, 0.9]) {

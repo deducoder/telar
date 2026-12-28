@@ -16,6 +16,8 @@
 	"t-avatar--large": "internal",
 	"t-avatar--small": "internal",
 	"t-avatar--square": "internal",
+	"t-avatars": "internal",
+	"t-avatars--small": "internal",
 	"t-badge": "public",
 	"t-badge--accent": "public",
 	"t-badge--compact": "public",
