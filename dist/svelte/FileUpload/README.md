@@ -73,6 +73,16 @@ Con `dropzone`, después de la primera foto la zona es un cuadro más, el últim
 <FileUpload label="Fotos del local" accept="image/*" multiple max={6} grid dropzone bind:files={photos} />
 ```
 
+### One photo
+
+`photo` es una sola foto, que se ve en grande: `shape` la hace cuadrada o redonda, como se va a ver después, y `large` es la de 160, para la foto principal de algo. Al tocarla se elige otra o se quita. La otra toma su lugar y llega en `onselect`, sin `onremove`.
+
+```svelte
+<FileUpload label="Foto del producto" hint="JPG o PNG, hasta 5 MB." accept="image/*" photo bind:files={photo} onselect={upload} onretry={retry} />
+```
+
+Mientras sube lleva un anillo con la X que la cancela. Si falla, tocarla reintenta y abajo se puede elegir otra. `icon` cambia el ícono de la caja vacía. Dentro de `Identity`, `label` solo se oye.
+
 ### Long names
 
 Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
@@ -93,13 +103,17 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `label` | `string` | obligatorio | el nombre del campo |
 | `hint` | `string` | | qué acepta, con sus tipos y su peso |
 | `error` | `string` | | qué está mal, en palabras del producto, en lugar de la ayuda |
-| `accept` | `string` | | los tipos que acepta, como el `accept` de un campo de archivo; sin él, cualquiera |
+| `accept` | `string` | | los tipos que acepta, como el `accept` de un campo de archivo; sin él, cualquiera, y con `photo`, cualquier imagen |
 | `maxBytes` | `number` | `Infinity` | lo más que pesa cada archivo, en bytes |
 | `multiple` | `boolean` | `false` | varios archivos y no uno |
 | `max` | `number` | `Infinity` | con `multiple`, cuántos caben |
 | `dropzone` | `boolean` | `false` | una zona punteada en vez del botón; con `grid`, un cuadro más |
 | `grid` | `boolean` | `false` | lo elegido, en cuadros y no en renglones |
-| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected` y `over` |
+| `photo` | `boolean` | `false` | una sola foto, que se ve en grande |
+| `shape` | `'square' \| 'round'` | `'square'` | con `photo`, su forma |
+| `large` | `boolean` | `false` | con `photo` cuadrada, la caja de 160 y no de 120 |
+| `icon` | `string` | una cámara | con `photo`, el ícono de la caja vacía, como trazo de 960 |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `change`, `anotherPhoto`, `takeOff`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected` y `over` |
 
 ## Events
 
@@ -114,6 +128,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/accept`: si un archivo es de un tipo que acepta y no pesa de más
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su mensaje
+- `Menu`: las acciones de una foto
 - `describe`: cómo se corta un nombre y cómo se dice lo que pesa
 - `previews`: la dirección para dibujar una foto elegida, y cuándo se libera
 
@@ -123,6 +138,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 |---|---|
 | `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
 | `tests/FileUploadGrid.browser.test.ts` | la cuadrícula con sus fotos, su anillo, lo que falló y la zona como un cuadro más, también angosta |
+| `tests/FileUploadPhoto.browser.test.ts` | una foto en grande: sus formas y medidas, elegir otra, quitarla, su anillo, reintentar, el foco y que lo de abajo no se mueve |
 | `tests/FileUploadDrop.browser.test.ts` | soltar archivos encima: el contorno, los que entran, los que no, una carpeta y cuando no caben más |
 | `tests/FileUploadState.browser.test.ts` | un archivo que sube, que se cancela, que falla y que se reintenta, el foco en cada cambio y que lo de abajo no se mueve |
 | `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

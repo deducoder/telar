@@ -18,6 +18,11 @@ export interface FileTexts {
     chooseMany: string;
     /** In a square, where only one word fits. */
     add: string;
+    /** What a photo opens when it is touched, for a screen reader. */
+    change: string;
+    /** What takes the place of a photo, in its menu and where it failed. */
+    anotherPhoto: string;
+    takeOff: string;
     /** The name of the list, for a screen reader. */
     chosen: string;
     /** The type of a picture, before what it weighs. */
@@ -44,7 +49,7 @@ interface Props {
     hint?: string;
     /** What is wrong, in the words of the product. */
     error?: string;
-    /** The types it accepts, as the `accept` of a file input. */
+    /** The types it accepts, as the `accept` of a file input. A photo is any image, without it. */
     accept?: string;
     /** The most that each file weighs, in bytes. */
     maxBytes?: number;
@@ -56,6 +61,14 @@ interface Props {
     dropzone?: boolean;
     /** What was chosen goes in a grid and not in rows: pictures are told apart by looking at them. */
     grid?: boolean;
+    /** One photo, which is seen large: touching it chooses another or takes it off. */
+    photo?: boolean;
+    /** The shape of the photo: the one it has where it is seen afterwards. */
+    shape?: 'square' | 'round';
+    /** With `photo`, a square of 160 and not of 120: the main photo of something. */
+    large?: boolean;
+    /** With `photo`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). A camera without it. */
+    icon?: string;
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;
