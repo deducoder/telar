@@ -322,6 +322,7 @@
 	"t-skel--line": "public",
 	"t-skel--pill": "public",
 	"t-slider": "internal",
+	"t-slider--range": "internal",
 	"t-slider--steps": "internal",
 	"t-slider-bar": "internal",
 	"t-slider-fill": "internal",

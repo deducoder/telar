@@ -1,6 +1,6 @@
 # Slider
 
-Un valor que se elige deslizando un círculo por una barra. Es para lo que se elige por sentido, no por número exacto.
+Un valor, o un rango, que se elige deslizando un círculo por una barra. Es para lo que se elige por sentido, no por número exacto.
 
 ## Import
 
@@ -30,6 +30,16 @@ Se detiene en cada salto (`step`). Con `step="any"` se queda donde se suelta, y 
 <Slider label="Tamaño del texto" values={[{ value: 's', label: 'Chico' }, { value: 'm', label: 'Normal' }]} bind:value />
 ```
 
+### A range
+
+Con `range` lleva dos círculos, para lo que está entre un inicio y un fin. Nunca se cruzan, y `minGap` pide una distancia mínima; con una lista, son lugares. `startLabel` y `endLabel` son el nombre de cada uno para un lector de pantalla.
+
+```svelte
+<Slider range label="Precio" max={2000} step={50} type="money" decimals={0} startLabel="Desde" endLabel="Hasta" bind:start bind:end />
+```
+
+Tocar la barra mueve el círculo más cercano.
+
 ### Its value in words
 
 `type`, `decimals` y `currency` escriben el número como en `Field`. Un monto lleva los decimales de su moneda; con `decimals={0}` va sin ellos. Para lo demás está `valueText`, como «45 min». Un lector de pantalla oye lo mismo que se lee.
@@ -44,6 +54,13 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 |---|---|---|---|
 | `label` | `string` | obligatorio | qué se elige |
 | `value` | `number \| string` | el primero | enlazable; lo elegido |
+| `range` | `boolean` | `false` | dos círculos, para un inicio y un fin |
+| `start` | `number \| string` | el primero | enlazable; en un rango, el inicio |
+| `end` | `number \| string` | el último | enlazable; en un rango, el fin |
+| `minGap` | `number` | `0` | en un rango, lo menos que hay entre los dos; con una lista, en lugares |
+| `startLabel` | `string` | | obligatorio con `range`: lo que se oye en el primer círculo |
+| `endLabel` | `string` | | obligatorio con `range`: lo que se oye en el segundo |
+| `separator` | `string` | `'a'` | en un rango, la palabra entre los dos valores |
 | `min` | `number` | `0` | lo menos que puede ser |
 | `max` | `number` | `100` | lo más que puede ser |
 | `step` | `number \| 'any'` | `1` | cada cuánto se detiene; con `any`, donde se suelte |
@@ -60,7 +77,7 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 
 | Event | Signature | Description |
 |---|---|---|
-| `onchange` | `(value) => void` | al soltarlo en otro valor, o con cada flecha del teclado |
+| `onchange` | `(value) => void`, o `(start, end) => void` en un rango | al soltarlo en otro valor, o con cada flecha del teclado |
 
 ## Internal pieces
 
@@ -74,4 +91,5 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 | File | Description |
 |---|---|
 | `tests/Slider.browser.test.ts` | cómo se ve y cómo escribe su valor; que se detiene en cada salto y sin ellos se queda donde se suelta; que el círculo y el color se mueven a la vez; el teclado, su anillo y lo que se oye; que sigue al producto; sus límites; desactivado, y que Safari no le pone nada suyo |
+| `tests/Slider.range.browser.test.ts` | con dos círculos: que nunca se cruzan y guardan su distancia, con el puntero y con el teclado; que se separan si están en el mismo lugar; que se mueve el más cercano; lo que se oye, y que con el dedo la página se sigue desplazando |
 | `tests/Slider.values.browser.test.ts` | con una lista: que recorre solo sus valores, a la misma distancia; que da el valor y no su lugar; sus nombres, y un valor que no está en ella |

@@ -1,10 +1,22 @@
 import '../shared/hold.js';
 declare function $$render<V extends number | string = number>(): {
-    props: {
+    props: (Omit<{
         /** What is chosen, over the bar. */
         label: string;
         /** The value chosen. Bindable. Without it, it starts at the least one. */
         value?: V;
+        /** Two circles, for what is between a start and an end. */
+        range?: boolean;
+        /** The two ends of a range. Bindable. Without them, it is all of the bar. */
+        start?: V;
+        end?: V;
+        /** The least distance between the two ends. With a list, in places of it. */
+        minGap?: number;
+        /** The name of each circle of a range, for a screen reader. */
+        startLabel?: string;
+        endLabel?: string;
+        /** The word between the two values of a range. */
+        separator?: string;
         /** The least and the most it can be. */
         min?: number;
         max?: number;
@@ -28,11 +40,69 @@ declare function $$render<V extends number | string = number>(): {
         error?: string;
         /** It is seen but not moved. */
         disabled?: boolean;
-        /** A person let it go in another value: the moment to save it. */
+        /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
+        onchange?: ((value: V) => void) | ((start: V, end: V) => void);
+    }, "onchange" | ("start" | "end" | "range" | "minGap" | "startLabel" | "endLabel" | "separator")> & {
+        start?: undefined;
+        end?: undefined;
+        range?: undefined;
+        minGap?: undefined;
+        startLabel?: undefined;
+        endLabel?: undefined;
+        separator?: undefined;
+    } & {
         onchange?: (value: V) => void;
-    };
+    }) | (Omit<{
+        /** What is chosen, over the bar. */
+        label: string;
+        /** The value chosen. Bindable. Without it, it starts at the least one. */
+        value?: V;
+        /** Two circles, for what is between a start and an end. */
+        range?: boolean;
+        /** The two ends of a range. Bindable. Without them, it is all of the bar. */
+        start?: V;
+        end?: V;
+        /** The least distance between the two ends. With a list, in places of it. */
+        minGap?: number;
+        /** The name of each circle of a range, for a screen reader. */
+        startLabel?: string;
+        endLabel?: string;
+        /** The word between the two values of a range. */
+        separator?: string;
+        /** The least and the most it can be. */
+        min?: number;
+        max?: number;
+        /** How far apart the values where it stops are. With `any` it stays where it is let go. */
+        step?: number | "any";
+        /** The values it goes through, as far from one another whatever they are, instead of `min`, `max` and `step`. One can have its name. */
+        values?: (V | {
+            value: V;
+            label?: string;
+        })[];
+        /** How its value is written, as in `Field`. */
+        type?: "number" | "money" | "percent";
+        /** How many decimals it shows. An amount shows the ones of its currency. */
+        decimals?: number;
+        /** The currency of an amount, like `MXN`. */
+        currency?: string;
+        /** The words of a value that is not only a number, like «45 min»: they are seen and heard. */
+        valueText?: (value: V) => string;
+        help?: string;
+        /** What is wrong, in the words of the product. It shows at once. */
+        error?: string;
+        /** It is seen but not moved. */
+        disabled?: boolean;
+        /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
+        onchange?: ((value: V) => void) | ((start: V, end: V) => void);
+    }, "value" | "onchange" | "range" | "startLabel" | "endLabel"> & {
+        range: true;
+        value?: undefined;
+        startLabel: string;
+        endLabel: string;
+        onchange?: (start: V, end: V) => void;
+    });
     exports: {};
-    bindings: "value";
+    bindings: "value" | "start" | "end";
     slots: {};
     events: {};
 };
@@ -40,7 +110,7 @@ declare class __sveltets_Render<V extends number | string = number> {
     props(): ReturnType<typeof $$render<V>>['props'];
     events(): ReturnType<typeof $$render<V>>['events'];
     slots(): ReturnType<typeof $$render<V>>['slots'];
-    bindings(): "value";
+    bindings(): "value" | "start" | "end";
     exports(): {};
 }
 interface $$IsomorphicComponent {

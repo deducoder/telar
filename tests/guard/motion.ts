@@ -8,8 +8,8 @@ import { componentSources } from './components';
  * padding, margin, gap, a grid or a position). Besides those, the colour, shadow and outline properties that give a control
  * its states (05 Interaction states), `visibility`, `display` and `overlay`, which only hold a faded layer in place until it has gone, the two
  * registered percentages `--t-l` and `--t-r`, which are the edges of the clip of an indicator, and the registered number
- * `--t-toast-fold`, which the pieces of a toast turn into their transforms so they move on one clock. `--t-slider-0` does the same in a
- * Slider: it is where its circle is, and becomes the translation of the circle and the clip of the bar.
+ * `--t-toast-fold`, which the pieces of a toast turn into their transforms so they move on one clock. `--t-slider-0` and
+ * `--t-slider-1` do the same in a Slider: they are where its circles are, and become the translation of each circle and the clip of the bar.
  */
 export const ALLOWED = [
 	'transform',
@@ -30,7 +30,8 @@ export const ALLOWED = [
 	'--t-l',
 	'--t-r',
 	'--t-toast-fold',
-	'--t-slider-0'
+	'--t-slider-0',
+	'--t-slider-1'
 ];
 
 /**

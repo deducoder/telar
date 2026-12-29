@@ -9,6 +9,18 @@
 		label: string;
 		/** The value chosen. Bindable. Without it, it starts at the least one. */
 		value?: V;
+		/** Two circles, for what is between a start and an end. */
+		range?: boolean;
+		/** The two ends of a range. Bindable. Without them, it is all of the bar. */
+		start?: V;
+		end?: V;
+		/** The least distance between the two ends. With a list, in places of it. */
+		minGap?: number;
+		/** The name of each circle of a range, for a screen reader. */
+		startLabel?: string;
+		endLabel?: string;
+		/** The word between the two values of a range. */
+		separator?: string;
 		/** The least and the most it can be. */
 		min?: number;
 		max?: number;
@@ -29,11 +41,15 @@
 		error?: string;
 		/** It is seen but not moved. */
 		disabled?: boolean;
-		/** A person let it go in another value: the moment to save it. */
-		onchange?: (value: V) => void;
+		/** A person let it go in another value: the moment to save it. A range gives its start and its end. */
+		onchange?: ((value: V) => void) | ((start: V, end: V) => void);
 	}
+	type OfRange = 'range' | 'start' | 'end' | 'minGap' | 'startLabel' | 'endLabel' | 'separator';
+	/** One value or a range, never the two. */
+	type One = Omit<Props, OfRange | 'onchange'> & { [name in OfRange]?: undefined } & { onchange?: (value: V) => void };
+	type Range = Omit<Props, 'range' | 'value' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
 
-	let { label, value = $bindable(), min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, help, error, disabled = false, onchange }: Props = $props();
+	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, help, error, disabled = false, onchange }: One | Range = $props();
 
 	const uid = $props.id();
 
@@ -58,17 +74,28 @@
 	const along = (place: number) => (hi > lo ? (place - lo) / (hi - lo) : 0);
 
 	const placeOf = (one: V | undefined) => (list ? list.findIndex(({ value }) => value === one) : Number(one ?? NaN));
+	/** What the product gives at a place. */
 	const valueOf = (place: number) => (list ? list[place]?.value : place) as V;
 
-	const spot = $derived.by(() => {
-		const place = placeOf(value);
-		return Number.isFinite(place) ? fit(place) : lo;
+	/** Where the circle of a value is; without a value, or with one that is not a number, at its end of the bar. */
+	function spotOf(one: V | undefined, without: number) {
+		const place = placeOf(one);
+		return Number.isFinite(place) ? fit(place) : without;
+	}
+	/** The place of each circle. */
+	const spots = $derived.by(() => {
+		if (!range) return [spotOf(value, lo)];
+		const last = spotOf(end, top);
+		return [Math.min(spotOf(start, lo), last), last];
 	});
 	$effect(() => {
-		if (value === undefined || value === null) return;
-		const place = placeOf(value);
-		if (list && place < 0) warnOnce('Slider', `\`${value}\` is not in its \`values\`: it is drawn at the first one.`);
-		else if (place < lo || place > hi) warnOnce('Slider', `a value is out of its limits, ${value} of ${lo} to ${hi}: it is drawn at the nearest one.`);
+		for (const one of range ? [start, end] : [value]) {
+			if (one === undefined || one === null) continue;
+			const place = placeOf(one);
+			if (list && place < 0) warnOnce('Slider', `\`${one}\` is not in its \`values\`: it is drawn at the first one.`);
+			else if (place < lo || place > hi) warnOnce('Slider', `a value is out of its limits, ${one} of ${lo} to ${hi}: it is drawn at the nearest one.`);
+		}
+		if (range && placeOf(start) > placeOf(end)) warnOnce('Slider', 'its `start` is after its `end`: it is drawn at the end.');
 	});
 
 	function say(place: number) {
@@ -81,36 +108,127 @@
 		if (valueText) return valueText(read);
 		return typeof read === 'string' ? read : sayNumber(read as number, type, currency, decimals);
 	}
-	const text = $derived(say(spot));
+	const text = $derived(spots.map(say).join(` ${separator} `));
+
+	/** Where the circles were when a person began to move one. */
+	let was: number[] | undefined;
+	/** Takes a circle to the place where it can be that is the nearest one to another. In a range it stops before the other circle. */
+	function move(at: number, to: number) {
+		was ??= spots;
+		let place = fit(to);
+		if (range) {
+			const other = (spots[1 - at] + (at ? minGap : -minGap) - lo) / by;
+			const stop = free ? lo + other * by : tidy(lo + (at ? Math.ceil(other - 1e-9) : Math.floor(other + 1e-9)) * by);
+			place = at ? Math.max(place, stop) : Math.min(place, stop);
+			// There is no room for that distance
+			if (place < lo || place > top) return;
+			[start, end] = (at ? [spots[0], place] : [place, spots[1]]).map(valueOf);
+		} else value = valueOf(place);
+	}
+	/** Let go: the product hears it when it is not where it was. */
+	function commit() {
+		const before = was;
+		was = undefined;
+		if (before?.some((place, at) => place !== spots[at])) (onchange as ((...all: V[]) => void) | undefined)?.(...spots.map(valueOf));
+	}
+
+	// Two controls of the browser, one over the other, do not share a bar: the finger would move the one on top. In a range the bar takes
+	// it and moves the nearest circle, and the controls are for the keyboard and the screen reader
+	let bar = $state<HTMLElement>();
+	let live = $state(false);
+	$effect(() => {
+		live = true;
+	});
+	/** The circle a finger has. */
+	let held = $state<number>();
+	let press: { pointer: number; x: number; y: number } | undefined;
+	/** A finger has to go this far to say where it goes. */
+	const SLOP = 4;
+
+	function follow({ clientX, clientY, pointerType }: PointerEvent, whole = pointerType !== 'touch') {
+		const { left, width } = bar!.getBoundingClientRect();
+		const round = (bar!.querySelector<HTMLElement>('.t-slider-thumb')!.offsetWidth / bar!.offsetWidth) * width;
+		const [x, y] = [clientX - press!.x, clientY - press!.y];
+		// Until a finger goes sideways it can be scrolling the page
+		if (held === undefined && !whole && (Math.abs(x) < SLOP || Math.abs(x) < Math.abs(y))) return;
+		const to = lo + (hi - lo) * Math.min(1, Math.max(0, (clientX - left - round / 2) / (width - round)));
+		if (held === undefined) {
+			const [first, last] = spots;
+			// Two in the same place: the one on the side it goes to
+			const off = clientX - left - round / 2 - along(first) * (width - round);
+			const side = Math.abs(off) > round / 2 ? off : x;
+			if (first === last && Math.abs(side) < SLOP) return;
+			held = first === last ? +(side > 0) : +(Math.abs(to - last) < Math.abs(to - first));
+			bar!.querySelectorAll('input')[held].focus({ preventScroll: true });
+		}
+		move(held, to);
+	}
+	function grab(event: PointerEvent) {
+		if (!range || press || event.button || !event.isPrimary || bar!.querySelector('input')!.matches(':disabled')) return;
+		press = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+		bar!.setPointerCapture(event.pointerId);
+		follow(event);
+	}
+	function release(event: PointerEvent) {
+		if (event.pointerId !== press?.pointer) return;
+		if (held === undefined && event.type === 'pointerup') follow(event, true);
+		press = held = undefined;
+		commit();
+	}
 </script>
 
-<div class={['t-slider', !free && 't-slider--steps']} style:--t-slider-0={along(spot)}>
+{#snippet circle(at: number, name: string | undefined, describedby: string | undefined, wrong: boolean)}
+	<!-- Its value goes last: the browser fits it in the limits and the steps it already has -->
+	<input
+		id="{uid}-{at}"
+		type="range"
+		min={lo}
+		max={hi}
+		step={free ? 'any' : by}
+		value={spots[at]}
+		{disabled}
+		aria-label={name}
+		aria-valuetext={say(spots[at])}
+		aria-invalid={wrong ? 'true' : undefined}
+		aria-describedby={describedby}
+		oninput={(event) => {
+			const control = event.currentTarget;
+			move(at, control.valueAsNumber);
+			control.valueAsNumber = spots[at];
+		}}
+		onchange={commit}
+	/>
+	<span class={['t-slider-thumb', held === at && 'is-active']}></span>
+{/snippet}
+
+<div
+	class={['t-slider', !free && 't-slider--steps', range && 't-slider--range', live && 'is-live']}
+	style:--t-slider-0={along(spots[0])}
+	style:--t-slider-1={range ? along(spots[1]) : undefined}
+	role={range ? 'group' : undefined}
+	aria-labelledby={range ? `${uid}-label` : undefined}
+>
 	<div class="t-slider-head">
-		<label class="t-label" for={uid}>{label}</label>
-		<output class="t-slider-value" for={uid} aria-live="off">{text}</output>
+		{#if range}<span class="t-label" id="{uid}-label">{label}</span>{:else}<label class="t-label" for="{uid}-0">{label}</label>{/if}
+		<output class="t-slider-value" for={range ? `${uid}-0 ${uid}-1` : `${uid}-0`} aria-live="off">{text}</output>
 	</div>
 	<FieldFrame {help} {error}>
 		{#snippet children({ answer, describedby })}
 			<div class="t-slider-row">
-				<div class="t-slider-bar">
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<div
+					class="t-slider-bar"
+					bind:this={bar}
+					onpointerdown={grab}
+					onpointermove={(event) => event.pointerId === press?.pointer && follow(event)}
+					onpointerup={release}
+					onpointercancel={release}
+					onmousedown={(event) => range && event.preventDefault()}
+				>
 					<span class="t-slider-track"></span>
 					<span class="t-slider-fill"></span>
-					<!-- Its value goes last: the browser fits it in the limits and the steps it already has -->
-					<input
-						id={uid}
-						type="range"
-						min={lo}
-						max={hi}
-						step={free ? 'any' : by}
-						value={spot}
-						{disabled}
-						aria-valuetext={text}
-						aria-invalid={answer === 'error' ? 'true' : undefined}
-						aria-describedby={describedby}
-						oninput={(event) => (value = valueOf(event.currentTarget.valueAsNumber))}
-						onchange={() => onchange?.(valueOf(spot))}
-					/>
-					<span class="t-slider-thumb"></span>
+					{@render circle(0, range ? startLabel : undefined, describedby, answer === 'error')}
+					{#if range}{@render circle(1, endLabel, describedby, answer === 'error')}{/if}
 				</div>
 			</div>
 		{/snippet}

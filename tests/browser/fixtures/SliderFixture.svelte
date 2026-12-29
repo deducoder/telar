@@ -24,11 +24,17 @@
 		}}
 	>
 		<button type="button" id="before">Antes</button>
-		<div id="room"><Slider {...props} bind:value={props.value} onchange={(...said: unknown[]) => heard.push(said.length > 1 ? said : said[0])} /></div>
+		<div id="room">
+			{#if props.range}
+				<Slider {...props} bind:start={props.start} bind:end={props.end} onchange={(...said: unknown[]) => heard.push(said)} />
+			{:else}
+				<Slider {...props} bind:value={props.value} onchange={(value: unknown) => heard.push(value)} />
+			{/if}
+		</div>
 		<button type="submit" id="send">Enviar</button>
 		<button type="reset" id="reset">Empezar de nuevo</button>
 	</form>
-	<output id="value">{JSON.stringify(props.value)}</output>
+	<output id="value">{JSON.stringify(props.range ? [props.start, props.end] : props.value)}</output>
 	<output id="heard">{JSON.stringify(heard)}</output>
 	<output id="sent">{sent.join(' ')}</output>
 </div>
