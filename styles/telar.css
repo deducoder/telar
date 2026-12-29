@@ -1123,6 +1123,17 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar.is-over :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float)){background:var(--surface-raised);box-shadow:0 0 0 1px var(--line)}
 .t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
 .t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+/* While two buttons turn into one, or one into two, the surface of the pill is this layer: the color of its line, with the fill 1 inside, both cut to the
+   width of the pill by the component. It has 6 more at the left for the spring, and the icons that leave are in it, so they are never seen out of it */
+.t-appbar-acts--list{position:relative}
+.t-appbar-turn{position:absolute;top:-1px;right:-1px;width:104px;height:46px;overflow:hidden;color:var(--text);pointer-events:none;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-appbar-turn>i{position:absolute;inset:0;background:color-mix(in srgb,var(--text) 5%,transparent);transition:background-color var(--motion-fast) var(--ease-out)}
+.t-appbar-turn>.t-ico{position:absolute;top:11px}
+.is-over .t-appbar-turn{background:var(--line)}
+.is-over .t-appbar-turn>i{background:var(--surface-raised)}
+.t-appbar-turn~*{position:relative}
+.t-appbar-turn~.t-headpill,.t-appbar-turn~* .t-iconbtn{border:0!important;background:none!important;box-shadow:none!important;transition:none!important}
+@media (forced-colors:active){.t-appbar-turn~.t-headpill{outline:0}.t-appbar-turn,.is-over .t-appbar-turn{background:CanvasText}.t-appbar-turn>i,.is-over .t-appbar-turn>i{background:Canvas}}
 @media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar-name,.is-away .t-appbar-name,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)){transition:none}}
 .t-header nav{display:flex;align-items:center;gap:4px}
 .t-header nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}

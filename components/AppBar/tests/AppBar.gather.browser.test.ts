@@ -156,27 +156,4 @@ describe('a long title of a sticky AppBar while the page scrolls', () => {
 			await page.close();
 		}
 	});
-
-	it('closes the pill over its last button, and swaps it at once with less motion', async () => {
-		for (const reducedMotion of [false, true]) {
-			const page = await open(MEDIUM, '2', 390, { reducedMotion });
-			try {
-				await page.raw.evaluate(() => {
-					const seen = ((window as unknown as { cuts: string[] }).cuts = []) as string[];
-					const own = Element.prototype.animate;
-					Element.prototype.animate = function (frames, options) {
-						if (this.matches('.t-appbar-acts')) seen.push(Object.keys((frames as Keyframe[])[0]).join());
-						return own.call(this, frames, options);
-					};
-				});
-				await scroll(page, 500);
-				await expect.poll(() => seen(page)).toEqual(['Más opciones']);
-				await scroll(page, 0);
-				await expect.poll(() => seen(page)).toEqual(ALL);
-				expect(await page.evaluate<string[]>('window.cuts')).toEqual(reducedMotion ? [] : ['clipPath', 'clipPath']);
-			} finally {
-				await page.close();
-			}
-		}
-	});
 });

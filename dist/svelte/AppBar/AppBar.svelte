@@ -95,12 +95,14 @@
 		over = line.top - bar.top > FEW;
 		away = over && title.bottom < line.bottom - FEW;
 		const beside = back ? ONE : 0;
-		// On a computer the main action is written and never leaves
-		const said = !!acts?.querySelector<HTMLElement>(':scope>.t-btn')?.offsetWidth;
-		needed = away && list.length > 1 && !said && written() > line.width - 2 * (Math.max(beside, TWO) + FEW);
+		if (said()) settle();
+		needed = away && list.length > 1 && !said() && written() > line.width - 2 * (Math.max(beside, TWO) + FEW);
 		const widest = Math.max(beside, needed && !open ? ONE : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
+
+	/** On a computer the main action is written, and never leaves. */
+	const said = () => !!acts?.querySelector<HTMLElement>(':scope>.t-btn')?.offsetWidth;
 
 	/** How wide the name is when nothing cuts it. */
 	function written() {
@@ -109,43 +111,141 @@
 		return range.getBoundingClientRect().width;
 	}
 
-	// The pill closes over its last button before it leaves, and opens from it as it comes back
-	const WHOLE = 'inset(-1px round 23px)';
-	const LAST = 'inset(-1px -1px -1px 52px round 22px)';
-	let motion: Animation | undefined;
+	/** The surface while it changes is a layer of its own: as wide as `.t-appbar-turn`, and out of the buttons by the width of its line. */
+	const LAYER = 104;
+	const LINE = 1;
+	const ICON = 24;
 
-	function clip(closes: boolean, duration: string) {
-		const [from, to] = closes ? [WHOLE, LAST] : [LAST, WHOLE];
-		motion = acts!.animate([{ clipPath: from }, { clipPath: to }], { duration: milliseconds(token(acts!, duration)), easing: token(acts!, '--ease-out') });
-		return motion.finished.catch(() => undefined);
+	interface Icon {
+		node: SVGElement;
+		name: string;
+		/** From the end of the buttons to its middle. */
+		x: number;
+		opacity: number;
+		scale: number;
+	}
+	/** The change that is being drawn: what moves, how wide its surface is now, and the icons that leave. */
+	let turning: { layer: HTMLElement; pill: HTMLElement; moving: Map<HTMLElement | SVGElement, Animation>; width: () => number; leaving: Pick<Icon, 'node' | 'name'>[] } | undefined;
+
+	const pillOf = () => acts!.querySelector<HTMLElement>('.t-headpill,.t-iconbtn');
+
+	/** The icons as they are drawn now, those that are leaving among them. */
+	function icons(): Icon[] {
+		const end = acts!.getBoundingClientRect().right;
+		const shown = [...acts!.querySelectorAll<SVGElement>('.t-iconbtn>.t-ico')].map((node) => ({ node, name: node.parentElement!.getAttribute('aria-label')! }));
+		return [...shown, ...(turning?.leaving ?? [])].map(({ node, name }) => {
+			const box = node.getBoundingClientRect();
+			return { node, name, x: end - (box.left + box.right) / 2, opacity: Number(getComputedStyle(node).opacity), scale: box.width / ICON };
+		});
+	}
+
+	/** Ends the change at once, where it goes. */
+	function settle() {
+		if (!turning) return;
+		const { layer, pill, moving } = turning;
+		turning = undefined;
+		for (const [one, movement] of moving) {
+			movement.cancel();
+			one.style.clipPath = one.style.transform = one.style.opacity = '';
+		}
+		// The pill has its surface again in the same frame: it does not fade in
+		pill.style.transition = 'none';
+		layer.remove();
+		void getComputedStyle(pill).backgroundColor;
+		pill.style.transition = '';
+	}
+
+	/** The movement of the action pill when the tab changes: the surface goes to its new width, the icon that leaves shrinks, the one that arrives grows and the one on both sides slides. */
+	function turn(from: number, was: Icon[]) {
+		const moved = !!turning;
+		settle();
+		const pill = pillOf()!;
+		const to = pill.offsetWidth;
+		if (from === to && !moved) return;
+		const spring = { duration: milliseconds(token(acts!, '--motion-slide')), easing: token(acts!, '--spring') };
+		const arrive = { duration: milliseconds(token(acts!, '--motion-base')), easing: token(acts!, '--ease-out') };
+		const now = icons();
+		const layer = document.createElement('span');
+		layer.className = 't-appbar-turn';
+		layer.setAttribute('aria-hidden', 'true');
+		const fill = layer.appendChild(document.createElement('i'));
+		acts!.prepend(layer);
+		const moving = new Map<HTMLElement | SVGElement, Animation>();
+		const leaving: Pick<Icon, 'node' | 'name'>[] = [];
+		// Safari may draw a frame before an animation starts: until it has, each one is held as it starts
+		function held(one: HTMLElement | SVGElement, movement: Animation) {
+			moving.set(one, movement);
+			const free = () => {
+				if (turning?.moving === moving) one.style.clipPath = one.style.transform = one.style.opacity = '';
+			};
+			movement.ready.then(() => requestAnimationFrame(free), () => {});
+			return movement;
+		}
+		function cut(one: HTMLElement, start: string, end: string, timing: KeyframeAnimationOptions) {
+			one.style.clipPath = start;
+			return held(one, one.animate([{ clipPath: start }, { clipPath: end }], timing));
+		}
+		function draw(one: SVGElement, start: { opacity: number; transform: string }, end: { opacity: number; transform: string }, timing: KeyframeAnimationOptions) {
+			one.style.opacity = `${start.opacity}`;
+			one.style.transform = start.transform;
+			return held(one, one.animate([{ opacity: start.opacity, transform: start.transform }, { opacity: end.opacity, transform: end.transform }], timing));
+		}
+		const whole = { opacity: 1, transform: 'none' };
+		const small = { opacity: 0, transform: 'scale(.6)' };
+		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${23 - line}px)`;
+
+		const surface = cut(layer, shape(from, 0), shape(to, 0), { ...spring, fill: 'both' });
+		cut(fill, shape(from, LINE), shape(to, LINE), { ...spring, fill: 'both' });
+		for (const one of now) {
+			const at = was.findIndex((old) => old.name === one.name);
+			const [old] = at < 0 ? [] : was.splice(at, 1);
+			if (!old) draw(one.node, small, whole, { ...arrive, delay: milliseconds(token(acts!, '--motion-stagger')), fill: 'backwards' });
+			else if (Math.abs(old.x - one.x) > 0.5 || old.scale < 0.99 || old.opacity < 1) draw(one.node, { opacity: old.opacity, transform: `translateX(${one.x - old.x}px) scale(${old.scale})` }, whole, spring);
+		}
+		for (const { node, name, x, opacity, scale } of was) {
+			const copy = node.cloneNode(true) as SVGElement;
+			copy.style.right = `${x - ICON / 2 + LINE}px`;
+			layer.append(copy);
+			leaving.push({ node: copy, name });
+			draw(copy, { opacity, transform: `scale(${scale})` }, small, { duration: 120, easing: token(acts!, '--ease-in'), fill: 'both' });
+		}
+		// The first button waits outside until the surface reaches it. The last one is never cut: the menu opens from it
+		if (to > from && pill.childElementCount > 1) cut(pill.firstElementChild as HTMLElement, `inset(0 0 0 ${to - from}px)`, 'inset(0 0 0 0px)', spring);
+
+		turning = { layer, pill, moving, leaving, width: () => from + (to - from) * (surface.effect!.getComputedTiming().progress ?? 1) };
+		surface.finished.then(() => turning?.layer === layer && settle(), () => {});
 	}
 
 	async function regroup(to: boolean, wanted: () => boolean) {
-		const moves = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 		// A menu that has just closed is let go first
 		await Promise.all((acts!.querySelector('.t-menu-wrap')?.getAnimations() ?? []).map((one) => one.finished.catch(() => undefined)));
-		if (to && moves && wanted()) await clip(true, '--motion-fast');
 		if (!wanted()) return;
 		const held = acts!.contains(document.activeElement);
+		const seen = !matchMedia('(prefers-reduced-motion:reduce)').matches && !said() ? { width: turning?.width() ?? pillOf()!.offsetWidth, icons: icons() } : undefined;
 		gathered = to;
 		await tick();
 		if (!acts) return;
 		if (held) acts.querySelector<HTMLElement>('.t-headpill>:last-child .t-iconbtn,.t-iconbtn[aria-haspopup]')?.focus({ preventScroll: true });
-		if (!to && moves) clip(false, '--motion-base');
+		if (seen) turn(seen.width, seen.icons);
+		else settle();
 	}
 
 	$effect(() => {
-		// A menu that opens is never cut, nor changes under the finger
-		if (open) motion?.cancel();
+		// A menu that is open does not change under the finger
 		if (open || !acts || needed === gathered) return;
 		const to = needed;
 		let wanted = true;
 		untrack(() => regroup(to, () => wanted));
 		return () => {
-			if (untrack(() => gathered) === to) return;
-			wanted = false;
-			motion?.cancel();
+			if (untrack(() => gathered) !== to) wanted = false;
 		};
+	});
+
+	const count = $derived(list.length);
+	$effect(() => {
+		void count;
+		// It goes to a width that the pill no longer has
+		return settle;
 	});
 
 	$effect(() => {
