@@ -35,14 +35,14 @@ export const attempt: Attempt = {
 			prop: 'icon, prefix',
 			options: [['Nada', {}], ['Un ícono', { $starts: 'icon' }], ['Un prefijo', { $starts: 'prefix' }]],
 			only: (chosen) => (TYPES[type(chosen)].prefix ? undefined : ['Nada', 'Un ícono']),
-			off: (chosen) => (['Monto', 'Búsqueda'].includes(type(chosen)) ? 'Este tipo ya trae lo suyo' : !TYPES[type(chosen)].icon && 'Aquí no ayuda a reconocerlo')
+			off: (chosen) => (['Monto', 'Búsqueda'].includes(type(chosen)) ? 'Ya trae lo suyo' : !TYPES[type(chosen)].icon && 'Aquí no ayuda')
 		},
 		{
 			name: 'Al final',
 			prop: 'suffix, action',
 			options: [['Nada', {}], ['Una unidad', { suffix: 'm²' }], ['Un botón', { ends: 'button' }]],
 			only: (chosen) => ['Nada', type(chosen) === 'Número' ? 'Una unidad' : 'Un botón'],
-			off: (chosen) => !['Texto', 'Número'].includes(type(chosen)) && (['Porcentaje', 'Contraseña', 'Búsqueda'].includes(type(chosen)) ? 'Este tipo ya trae lo suyo' : 'Aquí no hace falta')
+			off: (chosen) => !['Texto', 'Número'].includes(type(chosen)) && (['Porcentaje', 'Contraseña', 'Búsqueda'].includes(type(chosen)) ? 'Ya trae lo suyo' : 'Aquí no hace falta')
 		},
 		{ name: 'Moneda', prop: 'currency, showCurrency', options: [['Pesos', {}], ['Dólares, con su clave', { currency: 'USD', showCurrency: true }]], off: (chosen) => type(chosen) !== 'Monto' && 'Solo en un monto' },
 		{ name: 'Respuesta', prop: 'error, checking, success, submitted', options: [['Ninguna', {}], ['Error', { $error: true, submitted: true }], ['Error al salir', { $error: true }], ['Espera', { checking: 'Revisando…' }], ['Correcto', { success: 'Sí se puede usar.' }]] }
@@ -59,7 +59,7 @@ export const attempt: Attempt = {
 			on: true,
 			off: amounts
 		},
-		{ name: 'Otros nombres en su botón', prop: 'clearLabel, showLabel, hideLabel', props: { $names: true }, off: (chosen) => !own(chosen) && 'Solo en contraseña y búsqueda' },
+		{ name: 'Otros nombres en su botón', prop: 'clearLabel, showLabel, hideLabel', props: { $names: true }, off: (chosen) => !own(chosen) && 'Solo contraseña o búsqueda' },
 		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {

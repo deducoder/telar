@@ -47,7 +47,7 @@ const words = {
 
 export const attempt: Attempt = {
 	// With what goes under the field, which comes and goes
-	tall: 104,
+	tall: 108,
 	shape: 'Qué se busca',
 	picks: [
 		{ name: 'Qué se busca', prop: 'label, options, emptyLabel, countLabel, clearLabel', options: [['Una ciudad', city], ['Un idioma', language]] },

@@ -6,7 +6,7 @@ import * as internal from 'svelte/internal/server';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { codeErrors } from '../guard/types';
-import { fresh, propsOf, settled, written, type Attempt, type Chosen } from './manual/attempt';
+import { fresh, propsOf, settled, steady, written, type Attempt, type Chosen } from './manual/attempt';
 import { codeOf } from './manual/attempt-code';
 import { controlProblems } from './manual/props';
 import { exampleOfDemo } from './manual/code';
@@ -134,6 +134,15 @@ describe('the controls of an example', () => {
 		expect([words(true).match(/5 MB/g)?.length, words(false).includes('MB')]).toEqual([2, false]);
 		const { invalidText } = of('time-picker/try-time-picker', {}, { 'Tu aviso de una hora que no va': true }).props;
 		expect(new Set(['format', 'step', 'min'].map(invalidText)).size).toBe(3);
+	});
+
+	it('leave what a person wrote in the piece when they change something else', () => {
+		const rows = (on: Record<string, boolean>) => of('inputs/try-editable-list', {}, on).props;
+		const before = steady({}, rows({}));
+		const headers = steady(before, rows({ Encabezados: false }));
+		expect(headers.rows).toBe(before.rows);
+		expect(headers.headers).toBeUndefined();
+		expect(steady(headers, rows({ 'Con monto': true })).rows).not.toBe(before.rows);
 	});
 });
 

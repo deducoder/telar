@@ -102,3 +102,13 @@ export function propsOf(attempt: Attempt, wanted: Chosen): Props {
 	for (const { name, props } of toggles) if (chosen.on[name]) Object.assign(given, props);
 	return make ? make(given) : given;
 }
+
+/** The props of now, with the same list or object of `before` for the ones that say the same. */
+export function steady(before: Props, now: Props): Props {
+	const says = (value: unknown) => JSON.stringify(value, (_, one) => codeSaid(one) ?? (typeof one === 'function' ? String(one) : one));
+	const steadied = Object.fromEntries(Object.entries(now).map(([name, value]) => [name, value && typeof value === 'object' && said.get(before[name]) === says(value) ? before[name] : value]));
+	// As they are given: a piece writes in its own list what a person changes
+	for (const value of Object.values(steadied)) if (value && typeof value === 'object' && !said.has(value)) said.set(value, says(value));
+	return steadied;
+}
+const said = new WeakMap<object, string>();
