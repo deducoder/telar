@@ -113,7 +113,7 @@ El botón que borra una búsqueda sale solo cuando tiene texto, y el ojo de una 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/form`: avisa que el formulario se envía o se reinicia
 - `shared/leave`: dice que se salió del campo al soltar lo que se presiona, para que el error no mueva un botón antes de su clic
-- `number`: el formato de un número y el signo y los decimales de una moneda
+- `shared/number`: el formato de un número y el signo y los decimales de una moneda
 - `FieldFrame`: el nombre, la ayuda, el contador y la respuesta
 
 ## Tests

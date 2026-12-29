@@ -14,7 +14,7 @@ type Place = keyof typeof places;
 /** The groups of each section, in their order, and the pages of each one. */
 const wanted: Record<string, [string, string[]][]> = {
 	Components: [
-		['Acciones y entrada', ['Buttons', 'Icon button', 'Copy button', 'Link', 'Selection', 'Choice', 'Select', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Autocomplete', 'Chip', 'Inputs']],
+		['Acciones y entrada', ['Buttons', 'Icon button', 'Copy button', 'Link', 'Selection', 'Choice', 'Select', 'Checkbox', 'Switch', 'Field', 'DatePicker', 'TimePicker', 'RangeField', 'Slider', 'Autocomplete', 'Chip', 'Inputs']],
 		['Contenido', ['Lists', 'Line items', 'Locked row', 'Page dots', 'Images', 'Avatar', 'Badges', 'Time left', 'QR code', 'Figures', 'Meter']],
 		['Avisos', ['Toast', 'Feedback', 'Progress', 'Skeleton', 'Tooltip']],
 		['Superficies', ['Cards', 'Menus', 'Popover', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],

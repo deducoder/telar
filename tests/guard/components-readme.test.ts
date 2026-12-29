@@ -121,6 +121,7 @@ describe('what the README of each component says', () => {
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
 			Select: ['placeholder', 'emptyLabel'],
 			Sheet: ['backLabel'],
+			Slider: ['decreaseLabel', 'increaseLabel'],
 			Stepper: ['removeLabel'],
 			Steps: ['statusLabels', 'countLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']

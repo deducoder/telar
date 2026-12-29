@@ -22,7 +22,7 @@
 	import { firstWrong, isWriting, onForm, onTry } from '../shared/form';
 	import { onLeft } from '../shared/leave';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
-	import { decimalsIn, decimalsOf, follow, goesIn, lengthOf, readNumber, signOf, writeNumber, type Why } from './number';
+	import { decimalsIn, decimalsOf, follow, goesIn, lengthOf, readNumber, signOf, writeNumber, type Why } from '../shared/number';
 
 	interface Props extends Omit<HTMLInputAttributes, 'value' | 'type' | 'class' | 'prefix' | 'min' | 'max'> {
 		/** What is written: it brings its keyboard, its format and what goes inside. */

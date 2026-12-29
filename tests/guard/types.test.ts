@@ -128,3 +128,19 @@ describe('the types of Link', () => {
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
 	});
 });
+
+describe('the types of Slider', () => {
+	const range = `label: '', range: true, startLabel: '', endLabel: ''`;
+	const errorsOf = (written: string[], refused: string[]) => {
+		const errors = typeErrors('Slider', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	};
+
+	it('take one value or a range, with a name for each of its ends, never the two', () => {
+		errorsOf(
+			[`{ label: '' }`, `{ label: '', value: 5, name: '', size: 'small', origin: 3, marks: true, min: 1, max: 10, step: 'any', type: 'money', decimals: 0, currency: 'USD', valuePlace: 'thumb', buttons: true, decreaseLabel: '', increaseLabel: '', valueText: (value) => String(value), help: '', error: '', disabled: true, onchange: (value) => void value }`, `{ label: '', values: [1, { value: 's', label: '' }], value: 's' }`, `{ ${range}, start: 1, end: 5, startName: '', endName: '', minGap: 2, separator: 'a', marks: [1, { value: 2, label: '' }], startText: '', endText: '', onchange: (start, end) => void [start, end] }`],
+			[`{}`, `{ label: '', step: 'none' }`, `{ label: '', size: 'large' }`, `{ label: '', start: 1 }`, `{ label: '', minGap: 1 }`, `{ label: '', range: true }`, `{ ${range}, value: 1 }`, `{ ${range}, valuePlace: 'thumb' }`, `{ ${range}, buttons: true }`, `{ ${range}, origin: 1 }`, `{ ${range}, name: '' }`, `{ label: '', startName: '' }`]
+		);
+	});
+});

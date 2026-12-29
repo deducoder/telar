@@ -5,6 +5,7 @@ const attempts = Object.entries(import.meta.glob<Attempt>('./manual/docs/*/*.ts'
 
 /** What each function of a control is given, one list for each time when it takes several: what is typed, how many there are, why a field takes nothing, and what an arrow moves. */
 const GIVEN: Record<string, unknown[]> = {
+	valueText: [[20]],
 	count: [[0, 40], [12, undefined]],
 	errorLine: [[2, 'Falta el nombre.']],
 	announce: [[{ name: 'Sol' }, 2, 4]],

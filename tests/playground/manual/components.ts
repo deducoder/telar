@@ -36,6 +36,7 @@ export const offCanvas: Board[] = [
 	{ board: 'DatePicker', path: 'components/date-picker' },
 	{ board: 'TimePicker', path: 'components/time-picker' },
 	{ board: 'RangeField', path: 'components/range-field' },
+	{ board: 'Slider', path: 'components/slider' },
 	{ board: 'Autocomplete', path: 'components/autocomplete' },
 	{ board: 'Chip', path: 'components/chip' },
 	{ board: 'Avatar', path: 'components/avatar' },

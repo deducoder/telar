@@ -1573,6 +1573,93 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 :is(.t-row--open,.t-card--open) :is(.t-pill.t-chip,.t-chip-x){z-index:1}
 @media (prefers-reduced-motion:reduce){.t-pill.t-chip>.t-chip-mark{transition:opacity var(--motion-fast) linear}.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-mark{scale:none;translate:none}.t-pill.t-chip>:is(.t-chip-label,.t-chip-count){transition:none}.t-pill.t-chip>.t-chip-start>*{scale:none!important;transition-property:opacity}}
 @media (forced-colors:active){.t-chip[aria-pressed="true"] .t-chip-mark{background:HighlightText;color:Highlight}.t-chip.t-pill:disabled:disabled{forced-color-adjust:auto;background:Canvas!important}.t-chip:disabled .t-chip-mark{forced-color-adjust:none;background:GrayText;color:Canvas}.t-chip--removable{border:1px solid}.t-chip--removable.is-off{color:GrayText}.t-chip-x>.t-chip-mark{outline:1px solid;outline-offset:-1px}}
+/* Slider: one number drives all of it. --t-slider-0 is where its circle is, from 0 to 1, and --t-slider-1 the second one of a range: the circle, the color of the bar and the marks are drawn from
+   it, so they never come apart: it moves them with a clip and a translation along the bar (100cqw), never with a new layout. Over the drawing goes the control of the browser, not seen: its circle is 44 and goes along with the drawn one */
+@property --t-slider-0{syntax:'<number>';inherits:true;initial-value:0}
+@property --t-slider-1{syntax:'<number>';inherits:true;initial-value:0}
+.t-slider{--t-slider-r:12px;--t-slider-grow:1.167;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.t-slider--small{--t-slider-r:8px;--t-slider-grow:1.25}
+.t-slider--steps{transition:--t-slider-0 var(--motion-fast) var(--ease-out),--t-slider-1 var(--motion-fast) var(--ease-out)}
+.t-slider-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.t-slider-head>*{min-width:0;overflow-wrap:anywhere}
+.t-slider-value{font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
+.t-slider-head>.t-slider-value{min-width:auto;max-width:70%;overflow-wrap:break-word;text-align:right}
+.t-slider-row{display:flex;align-items:flex-end;gap:12px}
+.t-slider-go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);cursor:pointer}
+@media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}}
+.t-slider-go:active:not(:disabled){background:color-mix(in srgb,var(--text) 15%,transparent);color:var(--text)}
+.t-slider-go:disabled{color:var(--line);cursor:not-allowed}
+.t-slider-go:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-slider-over{flex:1;min-width:0;container-type:inline-size}
+.t-slider-bar{position:relative;height:44px;touch-action:pan-y}
+/* The value over its circle: it stops at the ends of the bar, and one longer than the bar takes more lines */
+.t-slider-over>.t-slider-value{--t-slider-half:0px;display:block;width:max-content;max-width:100%;margin-bottom:-8px;overflow-wrap:anywhere;text-align:center;translate:calc(clamp(var(--t-slider-half),var(--t-slider-r) + (100cqw - 2*var(--t-slider-r))*var(--t-slider-0),100cqw - var(--t-slider-half)) - 50%);pointer-events:none}
+.t-slider-track,.t-slider-fill{position:absolute;top:18px;height:8px;border-radius:var(--radius-pill)}
+.t-slider-track{left:0;right:0;background:color-mix(in srgb,var(--text) 15%,transparent)}
+.t-slider-fill{left:0;right:0;background:var(--accent)}
+/* The color goes from the start to the circle, from the origin to it, or between the two of a range. The marks under it are drawn twice, and the ones of the
+   color of its text are seen through the same clip */
+.t-slider-on{position:absolute;inset:0}
+.t-slider-draw{--t-slider-a:var(--t-slider-0);--t-slider-b:var(--t-slider-0);--t-slider-way:calc(100cqw - 2*var(--t-slider-r))}
+.t-slider--range .t-slider-draw{--t-slider-b:var(--t-slider-1)}
+.t-slider--from{--t-slider-from:0}
+.t-slider--from .t-slider-draw{--t-slider-a:min(var(--t-slider-from),var(--t-slider-0));--t-slider-b:max(var(--t-slider-from),var(--t-slider-0))}
+.t-slider-fill,.t-slider-on{clip-path:inset(0 calc(var(--t-slider-r) + var(--t-slider-way)*(1 - var(--t-slider-b))) 0 0)}
+:is(.t-slider--range,.t-slider--from) :is(.t-slider-fill,.t-slider-on){clip-path:inset(0 calc(var(--t-slider-r) + var(--t-slider-way)*(1 - var(--t-slider-b))) 0 calc(var(--t-slider-r) + var(--t-slider-way)*var(--t-slider-a)))}
+.t-slider-mark{--t-slider-at:0;position:absolute;top:20px;left:calc(var(--t-slider-r) + (100% - 2*var(--t-slider-r))*var(--t-slider-at) - 2px);width:4px;height:4px;border-radius:var(--radius-pill);background:var(--text-muted)}
+.t-slider-on>.t-slider-mark{background:var(--on-accent)}
+/* Under the bar: the text of each mark in its middle, the first and the last at the edge of the bar, and what each end means */
+.t-slider-names,.t-slider-ends{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-slider-names{position:relative;height:18px}
+.t-slider-names>span{--t-slider-at:0;position:absolute;left:calc(var(--t-slider-r) + (100% - 2*var(--t-slider-r))*var(--t-slider-at));white-space:nowrap;translate:-50%}
+.t-slider-names>.is-first{left:0;translate:none}
+.t-slider-names>.is-last{left:auto;right:0;translate:none}
+.t-slider-ends{display:flex;justify-content:space-between;gap:12px}
+.t-slider-ends>span{min-width:0;overflow-wrap:anywhere}
+.t-slider-ends>:last-child{text-align:right}
+.t-slider--sides>:is(.t-slider-names,.t-slider-ends){margin-inline:56px}
+.t-slider-thumb{position:absolute;top:calc(22px - var(--t-slider-r));left:0;width:calc(2*var(--t-slider-r));height:calc(2*var(--t-slider-r));border-radius:var(--radius-pill);background:var(--accent);translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-0));pointer-events:none;transition:transform var(--motion-fast) var(--ease-out)}
+.t-slider input+.t-slider-thumb~.t-slider-thumb{translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-1))}
+.t-slider input:is(:active,.is-active):not(:disabled)+.t-slider-thumb,.t-slider-thumb.is-active{transform:scale(var(--t-slider-grow))}
+.t-slider input:is(:focus-visible,.is-focus)+.t-slider-thumb{outline:1.5px solid var(--accent);outline-offset:2px}
+.t-slider input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;top:0;left:calc(var(--t-slider-r) - 22px);width:calc(100% + 44px - 2*var(--t-slider-r));height:44px;margin:0;background:none;outline:none;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.t-slider-bar>select{display:none}
+.t-slider input::-webkit-slider-runnable-track{height:44px;background:none}
+/* Safari on an iPhone gives its circle a shadow of its own */
+.t-slider input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:44px;height:44px;border:0;border-radius:var(--radius-pill);background:none;box-shadow:none}
+.t-slider input::-moz-range-track{height:44px;background:none}
+.t-slider input::-moz-range-thumb{width:44px;height:44px;border:0;background:none;box-shadow:none}
+/* A range: the bar takes the finger and moves the nearest circle. Until it does, the ones of the browser move */
+.t-slider--range .t-slider-bar{cursor:pointer;user-select:none;-webkit-user-select:none}
+.t-slider--range .t-slider-bar::before{content:"";position:absolute;inset:0 calc(var(--t-slider-r) - 22px)}
+.t-slider--range input[type=range]{pointer-events:none}
+.t-slider--range:not(.is-live) input::-webkit-slider-thumb{pointer-events:auto}
+.t-slider--range:not(.is-live) input::-moz-range-thumb{pointer-events:auto}
+.t-slider:has(input:disabled)>:not(.t-field-foot){opacity:.5}
+.t-slider input:disabled,.t-slider-bar:has(input:disabled){cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.t-slider,.t-slider-thumb{transition:none}}
+.t-slider--small :is(.t-slider-track,.t-slider-fill){top:20px;height:4px}
+.t-slider--small .t-slider-mark{top:21px;width:2px;height:2px;margin-left:1px}
+.t-slider--small .t-slider-over>.t-slider-value{margin-bottom:-12px;font:500 15px/22px var(--font-text)}
+/* Its buttons look 32 and answer in 44, as in the small Stepper; 20 keeps apart that area and the one of the bar */
+.t-slider--small .t-slider-row{gap:20px}
+.t-slider--small .t-slider-go{position:relative;width:32px;height:32px;margin-bottom:6px}
+.t-slider--small .t-slider-go::before{content:"";position:absolute;inset:-6px}
+.t-slider--small .t-slider-go>.t-ico{width:20px;height:20px}
+.t-slider--small.t-slider--sides>:is(.t-slider-names,.t-slider-ends){margin-inline:52px}
+/* Without a script nothing drawn here would follow the control, so the one of the browser is seen: the two of a range one under the other, and a list as its select */
+@media (scripting:none){.t-slider :is(.t-slider-value,.t-slider-go,.t-slider-draw,.t-slider-thumb,.t-slider-names),.t-slider--list input[type=range]{display:none}
+.t-slider .t-slider-bar{display:grid;gap:8px;height:auto;touch-action:auto}
+.t-slider .t-slider-bar::before{content:none}
+.t-slider .t-slider-bar>select{display:block}
+.t-slider .t-slider-ends{margin-inline:0}
+.t-slider input[type=range]{-webkit-appearance:auto;appearance:auto;position:static;width:100%;accent-color:var(--accent);pointer-events:auto;touch-action:auto}
+.t-slider input:focus-visible{outline:1.5px solid var(--line-strong)}
+.t-slider input::-webkit-slider-runnable-track{all:revert}
+.t-slider input::-webkit-slider-thumb{all:revert}
+.t-slider input::-moz-range-track{all:revert}
+.t-slider input::-moz-range-thumb{all:revert}}
+@media (forced-colors:active){.t-slider-go{border:1px solid}.t-slider-track{outline:1px solid CanvasText}.t-slider-fill,.t-slider-thumb{forced-color-adjust:none;background:Highlight}.t-slider-mark{forced-color-adjust:none;background:CanvasText}.t-slider-on>.t-slider-mark{background:HighlightText}.t-slider:has(input:disabled) :is(.t-slider-fill,.t-slider-thumb){background:GrayText}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
