@@ -30,8 +30,8 @@ Cuando la prueba comprueba el tiempo mismo, como lo que tarda en salir una ayuda
 
 ## Type scale
 
-Todo texto de un componente usa uno de los nueve estilos de `type.interface` en `tokens/tokens.json`. `tests/guard/type-scale.test.ts` lee cada tamaño, renglón y peso de `styles/telar.css` y los que escribe un componente, y falla con el selector y la medida que no son de los nueve, o que usan otro peso que 400 y 500.
+Todo texto de un componente usa uno de los nueve estilos de `type.interface` en `tokens/tokens.json`. `tests/guard/type-scale.test.ts` lee cada regla de `styles/telar.css` y falla con su selector y lo que da cuando no es de los nueve: el tamaño junto con su renglón y con su letra, serif o sans, y un peso que no es 400 ni 500, también en el código. Lee igual lo que escribe un componente: en su `style`, en `style:font-size`, en `style.fontSize`, en `setProperty` y en el `font-size` de un dibujo; ahí también falla una medida que se calcula al correr.
 
-Lo que se dibuja fuera de la escala está en la lista `APART` de esa prueba, cada uno con su razón: la marca, las iniciales de 120, la barra con cinco lugares en menos de 360 y los renglones que solo centran un texto en su caja. Un texto que puede usar uno de los nueve no va ahí. El código, en Plex Mono, tiene sus propias medidas.
+Lo que se dibuja fuera de la escala está en la lista `APART` de esa prueba, cada uno con su razón: la marca, las iniciales de 120, la barra con cinco lugares en menos de 360 y los renglones que solo centran un texto en su caja. Cada una nombra un selector completo y todo lo que da su regla. Un texto que puede usar uno de los nueve no va ahí. El código, en Plex Mono, tiene sus propias medidas.
 
 El manual, las galerías y los escenarios cumplen lo mismo en sus propios estilos. Ahí un texto en serif es un titular o un texto que se lee, con el tamaño de la escala editorial, y la cabeza de una tabla usa `table-head`. Lo demás que queda fuera está en `APART_MANUAL`: solo la muestra de letras de Typography. La misma prueba revisa que se carguen solo los pesos de `type.families.weights`.
