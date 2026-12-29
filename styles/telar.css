@@ -1143,10 +1143,10 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 @media (forced-colors:active){.t-appbar-now .t-badge{outline:0}}
 .is-away .t-appbar-now>*{opacity:1;visibility:visible;transition:opacity var(--motion-fast) var(--ease-out)}
 /* The buttons take the surface and the line of the tab bar, and answer over them as one that floats */
-.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)){transition:background-color var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
-.t-appbar.is-over :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float)){background:var(--t-appbar-on);box-shadow:0 0 0 1px var(--t-appbar-ring)}
-.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 94%,var(--state-to))}@media (hover:hover){.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 94%,var(--state-to))}}
-.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 88%,var(--state-to))}
+.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:background-color var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.t-appbar.is-over :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){background:var(--t-appbar-on);box-shadow:0 0 0 1px var(--t-appbar-ring)}
+.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 94%,var(--state-to))}@media (hover:hover){.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 94%,var(--state-to))}}
+.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 88%,var(--state-to))}
 /* While two buttons turn into one, or one into two, the surface of the pill is this layer: the color of its line, with the fill 1 inside, both cut to the
    width of the pill by the component. It has 6 more at the left for the spring, and the icons that leave are in it, so they are never seen out of it */
 .t-appbar-acts--list{position:relative}
@@ -1173,7 +1173,7 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)).is-away .t-appbar-now::before{opacity:1}
 }
 @media (min-width:1024px) and (prefers-reduced-motion:reduce){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)).t-appbar--back .t-appbar-now::before,.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{transition:none}}
-@media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar-now>*,.is-away .t-appbar-now>*,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)){transition:none}}
+@media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar-now>*,.is-away .t-appbar-now>*,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:none}}
 /* A browser moves the page first and tells it later: the surface, and the line of a computer, follow the scroll itself, so nothing is seen through them
    meanwhile. On a phone the name waits for the buttons, which leave it room.
    Never `animation` here: a build joins it with its timeline in one declaration, which Chromium does not read */

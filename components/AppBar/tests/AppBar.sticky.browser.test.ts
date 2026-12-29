@@ -268,4 +268,18 @@ describe('a sticky AppBar', () => {
 			await page.close();
 		}
 	});
+
+	it('gives the look of the line to a button of the product, and not to those of the sheet it opens', async () => {
+		const page = await open({ own: 'sheet' });
+		try {
+			const faces = () => Promise.all(['#own', '#inside'].map((one) => page.style(one, ['backgroundColor', 'boxShadow', 'transitionDuration'])));
+			const [own, inside] = await faces();
+			await scroll(page, 400);
+			const [after, still] = await faces();
+			expect(after).not.toEqual(own);
+			expect(still).toEqual(inside);
+		} finally {
+			await page.close();
+		}
+	});
 });
