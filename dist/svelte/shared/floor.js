@@ -73,6 +73,22 @@ export function view() {
         return { start: 0, end: window.innerHeight };
     return { start: seen.offsetTop, end: seen.offsetTop + seen.height };
 }
+/**
+ * What is seen, for a panel next to `trigger`. Safari can say with its keyboard open that the view is far down a window whose pieces are
+ * already measured from what is seen. The trigger gives it away: `held`, pressed just now or with the focus, it is in sight, and by those
+ * numbers it would not be. Then what is seen starts with the window, for as long as the view says that same place.
+ */
+export function viewFor() {
+    let wrong;
+    return (trigger, held) => {
+        const seen = view();
+        const middle = (trigger.top + trigger.bottom) / 2;
+        const out = (start, end) => middle < start || middle > end;
+        if (seen.start !== wrong || out(0, seen.end - seen.start))
+            wrong = held && seen.start > 0 && out(seen.start, seen.end) ? seen.start : undefined;
+        return wrong === undefined ? seen : { start: 0, end: seen.end - seen.start };
+    };
+}
 /** Whether the keyboard of a phone is open: it takes more of the window than any bar of the browser. */
 export function keyboardIsOpen() {
     const seen = window.visualViewport;

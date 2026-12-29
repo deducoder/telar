@@ -22,6 +22,15 @@ export declare function view(): {
     start: number;
     end: number;
 };
+/**
+ * What is seen, for a panel next to `trigger`. Safari can say with its keyboard open that the view is far down a window whose pieces are
+ * already measured from what is seen. The trigger gives it away: `held`, pressed just now or with the focus, it is in sight, and by those
+ * numbers it would not be. Then what is seen starts with the window, for as long as the view says that same place.
+ */
+export declare function viewFor(): (trigger: DOMRect, held: boolean) => {
+    start: number;
+    end: number;
+};
 /** The size of what is seen, and how much of its height is only the bars of the browser, which come and go while the page scrolls. */
 export interface Room {
     width: number;

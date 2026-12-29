@@ -1,5 +1,5 @@
 import { flushSync, tick } from 'svelte';
-import { around, floor, opensUp, otherRoom, rise, roomNow, view, type Room } from './floor';
+import { around, floor, opensUp, otherRoom, rise, roomNow, view, viewFor, type Room } from './floor';
 import { easing, milliseconds, token } from './motion';
 import { opens } from './over-layer';
 import { boxesOf, clips, covered, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
@@ -326,6 +326,10 @@ export function anchored(piece: Piece) {
 	let brought = false;
 	let mine: Trip | undefined;
 
+	// What is seen, and whether its trigger was pressed to open it, in this same turn
+	let seenFor = viewFor();
+	let pressed = false;
+
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
 		// Before the product knows: it may scroll the page itself
@@ -513,7 +517,7 @@ export function anchored(piece: Piece) {
 			from >= start && from + size <= end ? from : Math.max(start + margin, Math.min(from, end - margin - size));
 		const by = scale();
 		left = within(place.left, width, window.left, window.right, EDGE) / by;
-		top = within(place.top, height, window.top, window.bottom, margin) / by;
+		top = near(piece.trigger!.getBoundingClientRect(), height, within(place.top, height, window.top, window.bottom, margin)) / by;
 	}
 
 	/** Lifts a panel of `cut` over its box when the box cuts it, or could once it scrolls. */
@@ -532,7 +536,7 @@ export function anchored(piece: Piece) {
 
 	/** Where the window starts and ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
 	function rooms(trigger: DOMRect) {
-		const seen = view();
+		const seen = seenFor(trigger, pressed || document.activeElement === piece.trigger);
 		const { start } = seen;
 		const end = piece.wrap!.closest('[aria-modal="true"],dialog') ? seen.end : floor(trigger.bottom, seen.end);
 		const gap = GAP * scale();
@@ -582,12 +586,17 @@ export function anchored(piece: Piece) {
 		put(trigger.left + chosen.along, (up ? trigger.top : trigger.bottom) + chosen.down, 0.1);
 	}
 
+	/** The place of a panel this tall, never away from its trigger, whatever the browser says of the window: at most on one side of it or the other. */
+	const near = (trigger: DOMRect, height: number, y: number) => Math.max(trigger.top - GAP * scale() - height, Math.min(trigger.bottom + GAP * scale(), y));
+
 	/** Where a panel this tall goes in the window at its side. With room at neither side it goes over part of its trigger, only as far as it needs to be whole. */
 	function beside(trigger: DOMRect, height: number) {
 		const gap = GAP * scale();
 		const next = up ? trigger.top - gap - height : trigger.bottom + gap;
 		const { start, end } = rooms(trigger);
-		const y = Math.max(start + GAP, Math.min(next, end - GAP - height));
+		const whole = Math.max(start + GAP, Math.min(next, end - GAP - height));
+		// A `steady` one stays in sight with what it holds, also while a keyboard covers what opened it
+		const y = piece.steady ? whole : near(trigger, height, whole);
 		return { y, over: Math.abs(y - next) > 1 };
 	}
 
@@ -623,6 +632,7 @@ export function anchored(piece: Piece) {
 	}
 
 	function place() {
+		seenFor = viewFor();
 		const trigger = piece.trigger!.getBoundingClientRect();
 		if (piece.over === true) {
 			lifted = lift();
@@ -664,10 +674,12 @@ export function anchored(piece: Piece) {
 		if (piece.open) return close(false);
 		// Tapped before the panel is in the page: it opens as the product opens it, placed once it is there
 		if (!piece.panel) return void (piece.open = true);
+		pressed = true;
 		placeClosed(piece.panel.parentElement!, () => {
 			place();
 			flushSync();
 		});
+		pressed = false;
 		piece.open = shown = true;
 	}
 

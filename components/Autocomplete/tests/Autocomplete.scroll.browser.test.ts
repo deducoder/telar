@@ -109,6 +109,41 @@ describe('the open list of Autocomplete', () => {
 		}
 	});
 
+	it.each([
+		{ name: 'near the top', at: 23, side: 'under' },
+		{ name: 'in the middle', at: 150, side: 'under' },
+		{ name: 'near the keyboard', at: 238, side: 'over' }
+	])('opens next to its field again after a scroll closed it, when Safari says that what is seen starts under the field: $name', async ({ at, side }) => {
+		const page = await openFixture('PlacesFixture', { width: 390, height: 664 });
+		const one = { opener: '#city', panel: PANEL, holder: null };
+		const go = async () => put(page, null, (await scrolled(page, null)) + (await page.rect('#city')).top - at);
+		try {
+			await page.raw.waitForSelector('#city');
+			await go();
+			await page.cutViewport({ height: 359 });
+			await open(page, one);
+			await wheel(page, 40, { x: 200, y: 340 });
+			await expect.poll(() => isOpen(page)).toBe(false);
+			expect(await focused(page)).toBe('city');
+			// The finger moved the view 305 over the page, and the browser measures the field from there and says 305 too
+			await page.cutViewport({ height: 359, offsetTop: 305 });
+			await go();
+			await open(page, one);
+			const [field, list] = [await page.rect('#city'), await page.rect(PANEL)];
+			if (side === 'under') expect(list.top - field.bottom).toBeCloseTo(8, 0);
+			else expect(field.top - list.bottom).toBeCloseTo(8, 0);
+			expect(list.top).toBeGreaterThanOrEqual(8);
+			expect(list.bottom).toBeLessThanOrEqual(359 - 8);
+			// It stays there while a person types
+			await page.raw.keyboard.type('a');
+			await page.settled();
+			expect((await page.rect(PANEL)).bottom).toBeLessThanOrEqual(359 - 8);
+			expect(await isOpen(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.runIf(nativeTouch())('stays with a finger that slides it', async () => {
 		const page = await openFixture('AutocompleteFixture', { width: 768, height: 900, touch: true, props: { top: '200' } });
 		try {
