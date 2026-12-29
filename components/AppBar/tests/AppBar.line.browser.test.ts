@@ -55,10 +55,10 @@ describe('a sticky AppBar on a computer', () => {
 			// 16 under the buttons is still the line, and what comes after it is the content
 			expect([await hit(40), await hit(75)]).toEqual([false, true]);
 			const under = await page.raw.evaluate(() => {
-				const { opacity, borderBottomWidth, borderBottomStyle, left, right } = getComputedStyle(document.querySelector('.t-appbar-row')!, '::before');
-				return { opacity, borderBottomWidth, borderBottomStyle, left, right };
+				const { opacity, borderBottomWidth, borderBottomStyle, left, right, backgroundColor } = getComputedStyle(document.querySelector('.t-appbar-row')!, '::before');
+				return { opacity, borderBottomWidth, borderBottomStyle, left, right, surface: backgroundColor === getComputedStyle(document.querySelector('.telar')!).backgroundColor };
 			});
-			expect(under).toEqual({ opacity: '1', borderBottomWidth: '1px', borderBottomStyle: 'solid', left: '-16px', right: '-16px' });
+			expect(under).toEqual({ opacity: '1', borderBottomWidth: '1px', borderBottomStyle: 'solid', left: '-16px', right: '-16px', surface: true });
 		} finally {
 			await page.close();
 		}
@@ -120,6 +120,18 @@ describe('a sticky AppBar on a computer', () => {
 			}
 		});
 	}
+
+	it('brings the surface little by little, and at once with less motion', async () => {
+		for (const less of [false, true]) {
+			const page = await open({}, 1280, less);
+			try {
+				await page.raw.evaluate(() => document.scrollingElement!.scrollTo(0, 4));
+				await expect.poll(() => page.raw.evaluate(() => Number(getComputedStyle(document.querySelector('.t-appbar-row')!, '::before').opacity))).toBe(less ? 1 : 0.5);
+			} finally {
+				await page.close();
+			}
+		}
+	});
 
 	it('says its animation in parts, as a build joins `animation` with its timeline in one that Chromium does not read', () => {
 		const css = readFileSync(new URL('../../../styles/telar.css', import.meta.url), 'utf8');

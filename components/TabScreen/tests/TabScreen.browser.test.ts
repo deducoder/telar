@@ -113,6 +113,20 @@ describe('the head of a tab screen', () => {
 		}
 	});
 
+	it('says the state of what it shows under the title, and before its name as the page scrolls', async () => {
+		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes', lines: '30', sticky: 'yes', status: 'En curso' } });
+		try {
+			const [title, mark] = [await page.rect('.t-appbar h1'), await page.rect('.t-appbar-title .t-badge')];
+			expect([mark.left - title.left, mark.top - title.bottom]).toEqual([0, 4]);
+			await page.evaluate(() => window.scrollTo(0, 400));
+			await page.settled();
+			const [symbol, name] = [await page.rect('.t-appbar-now .t-badge'), await page.rect('.t-appbar-name')];
+			expect([symbol.width, name.left - symbol.right]).toEqual([16, 8]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('keeps the form of a phone at any width', async () => {
 		const page = await openFixture('TabScreenFixture', { width: 1280, height: 844, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes' } });
 		try {

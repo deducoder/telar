@@ -108,7 +108,13 @@
 		overflow: auto;
 	}
 	.box--wide {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
 		padding: 16px;
+	}
+	.box--wide > :global(*) {
+		flex: none;
 	}
 	.box > .t-screen {
 		min-height: 100%;
