@@ -25,8 +25,9 @@ const whole = (page: FixturePage) =>
 		};
 		return reached(panel, 6) && [...panel.querySelectorAll('[role="menuitem"]')].every((one) => reached(one, 6));
 	}, MENU);
+/** Both are measured at once: the page may still be moving to show the menu. */
 const between = async (page: FixturePage) => {
-	const [button, menu] = [await page.rect(TRIGGER), await page.rect(MENU)];
+	const [button, menu] = await page.raw.evaluate((all) => all.map((one) => document.querySelector(one)!.getBoundingClientRect().toJSON() as DOMRect), [TRIGGER, MENU]);
 	return { under: menu.top - button.bottom, over: button.top - menu.bottom, right: menu.right - button.right, button, menu };
 };
 
@@ -339,6 +340,8 @@ describe('a menu taller than the window', () => {
 			// In a zoom, 1 px is as wide as the screen can draw it
 			expect([Math.round(parseFloat(look.borderTopWidth)), look.borderTopLeftRadius]).toEqual([1, '16px']);
 			expect(look.backgroundColor).toBe((await page.style('.t-menu-fill', ['backgroundColor'])).backgroundColor);
+			// The keyboard brings the last one into sight: in WebKit, Playwright does not scroll a box with a zoom
+			await page.raw.keyboard.press('End');
 			await page.raw.locator(`${MENU} [role="menuitem"]`).last().click();
 			expect(await page.raw.textContent('#chosen')).toBe('Option 10');
 		} finally {

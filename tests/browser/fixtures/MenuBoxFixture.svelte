@@ -14,12 +14,14 @@
 	// which scroll in a low window, or a `plain` box of the product, 300 tall. `side`: where their buttons are. `before` and `after`: the
 	// height of what is over and under them. `clip`: the plain box clips instead of scrolling. `link`: an option that leaves the app.
 	// `css`: more style for the plain box, and `loose` for what is in it. `field`: a `date`, a `time` or a `city` in place of the buttons. `count`: how
-	// many options the menu has. `zoom`: the zoom of the whole app
-	let { theme = 'light', box = 'plain', side = 'left', before = '0', after = '0', clip = '', center = '', link = '', css = '', loose = '', field = '', count = '4', zoom = '1' }: { theme?: string; box?: string; side?: string; before?: string; after?: string; clip?: string; center?: string; link?: string; css?: string; loose?: string; field?: string; count?: string; zoom?: string } = $props();
+	// many options the menu has. `zoom`: the zoom of the whole app.
+	// `given`: what the field starts with
+	let { theme = 'light', box = 'plain', side = 'left', before = '0', after = '0', clip = '', center = '', link = '', css = '', loose = '', field = '', count = '4', zoom = '1', given = '' }: { theme?: string; box?: string; side?: string; before?: string; after?: string; clip?: string; center?: string; link?: string; css?: string; loose?: string; field?: string; count?: string; zoom?: string; given?: string } = $props();
 	let open = $state(true);
 	let chosen = $state('');
 	let menu = $state(false);
-	let value = $state<string | null>(null);
+	// svelte-ignore state_referenced_locally
+	let value = $state<string | null>(given || null);
 	const labels = $derived(['Rename', 'Duplicate', 'Share', 'Remove', ...Array.from({ length: 20 }, (_, i) => `Option ${i + 5}`)].slice(0, Number(count)));
 	const cities = ['Campeche', 'Comitán', 'Guadalajara'].map((label) => ({ value: label, label }));
 	(window as unknown as { __open: (value: boolean) => void }).__open = (value) => (menu = value);
@@ -70,5 +72,6 @@
 	{/if}
 	<button type="button" id="close-box" hidden onclick={() => (open = false)}>Close as a product does</button>
 	<output id="chosen">{chosen}</output>
+	{#if field}<output id="value">{value}</output>{/if}
 	{#if link}<HoldMenu label="Link" openLabel="Open" copyLabel="Copy link" shareLabel="Share" copiedLabel="Link copied" copyFailedLabel="Could not copy" />{/if}
 </div>

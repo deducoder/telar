@@ -30,6 +30,10 @@ El panel tiene dos columnas, hora y minuto. Se deslizan, y lo que queda en la ba
 
 Al pasar del último minuto, la hora avanza; al pasar de la última hora, sigue la primera, entre `min` y `max` si los hay. Con menos de cinco horas, la columna tiene principio y fin. Los minutos no pasan del límite.
 
+### Scrolling
+
+El panel se cierra cuando una persona desplaza la página, o la caja donde está el campo, con el dedo, la rueda o el teclado. La hora no cambia, y lo que se estaba escribiendo se queda en el campo. Deslizar las columnas no lo cierra, tampoco al llegar a su fin.
+
 ### Past midnight
 
 En un horario que cruza la medianoche, como de `18:00` a `02:00`, se ofrecen las horas en ese orden, y `value` sigue siendo solo `HH:MM`, sin decir de qué día es.
@@ -100,3 +104,4 @@ La flecha hacia abajo abre el panel desde el campo. Dentro, las flechas de arrib
 | `tests/TimePicker.panel.browser.test.ts` | dónde aparece el panel, también sobre una hoja, un panel lateral y un diálogo, cómo se abre y se cierra, y que el campo cambie con sus columnas |
 | `tests/TimePicker.typing.browser.test.ts` | qué horas escritas toma, cómo quedan, cómo las sigue el panel y qué dice de las que no toma |
 | `tests/TimePicker.clear.browser.test.ts` | que uno opcional se deje vacío con su botón, que solo está mientras tiene algo |
+| `tests/TimePicker.scroll.browser.test.ts` | que el panel se cierre cuando una persona desplaza la página o lo que contiene el campo, sin cambiar de lado ni de hora, y siga abierto al deslizar sus columnas |

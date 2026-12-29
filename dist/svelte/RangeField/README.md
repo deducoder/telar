@@ -27,7 +27,7 @@ Textos del producto: `label`, `startLabel`, `endLabel`, `separator` y `error`.
 
 ### Boxes
 
-Cada caja es la pieza de su dato, con su ícono o su signo, su formato y lo que abre: un `Field` en los números, un `DatePicker` en la fecha y un `TimePicker` en la hora. En un teléfono abren el calendario y el reloj del dispositivo; en una tableta o una computadora, los de Telar, encima del contenido y bajo su caja.
+Cada caja es la pieza de su dato, con su ícono o su signo, su formato y lo que abre: un `Field` en los números, un `DatePicker` en la fecha y un `TimePicker` en la hora. En un teléfono abren el calendario y el reloj del dispositivo; en una tableta o una computadora, los de Telar, encima del contenido y bajo su caja, y se cierran al desplazar la página, sin cambiar el periodo.
 
 ### Quantities
 
@@ -124,3 +124,4 @@ Con `invalid`, las dos cajas quedan en rojo con ese mensaje debajo, y vuelven a 
 | `tests/RangeField.boxes.svelte.test.ts` | en los seis tipos, el nombre de cada caja, sus límites, lo que envía, `required`, `disabled` y las props que pasa a la pieza de su dato (jsdom) |
 | `tests/RangeField.boxes.browser.test.ts` | lo mismo como lo vive una persona: lo que se ve y se toca en teléfono, tableta y computadora, y lo que abre cada caja junto al borde de la ventana (navegador real) |
 | `tests/RangeField.panels.browser.test.ts` | que en una tableta y una computadora lo que abre cada caja salga encima del contenido, bajo su caja, y que en un teléfono el toque llegue al dispositivo |
+| `tests/RangeField.scroll.browser.test.ts` | que lo que abre cada caja se cierre cuando una persona desplaza la página o lo que la contiene, con el mismo periodo |
