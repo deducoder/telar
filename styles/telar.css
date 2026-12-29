@@ -19,6 +19,9 @@
 /* A box that scrolls draws a thin bar in the tones of its theme, not the grey one of the browser with its arrows. With no weight, so a row
    that hides its bar (pills, cards in a row) keeps it hidden. The width is not inherited: it goes on every box */
 :where(.telar,.telar *){scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+/* What stands out is 500: a browser draws these in 700 on its own, a weight Telar does not use. With no weight, so any rule of a piece or of a
+   product wins */
+:where(.telar) :where(b,strong,h1,h2,h3,h4,h5,h6,th,optgroup){font-weight:500}
 
 /* ---- Components (layer 2 tokens only) ---- */
 .t-ico{width:24px;height:24px;flex:none;fill:currentColor}

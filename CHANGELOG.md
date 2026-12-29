@@ -30,6 +30,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: algunos textos usaban otro tamaño o renglón, y `CommandPalette`, el peso 600.
   - Después: ningún texto usa el peso 600 ni un tamaño fuera de los nueve. Un texto de 15 lleva siempre 22 de renglón, también en `Choice`, `Steps`, `OnThisPage` y `SummaryBar`, donde llevaba 20.
   - Revisa: si pedías el peso 600 de IBM Plex Sans solo para Telar, ya no hace falta.
+- Lo que un navegador dibuja en negritas por su cuenta va en peso 500 dentro de `.telar`.
+  - Antes: un `b`, un `strong`, un título (`h1` a `h6`), un `th` o un `optgroup` sin estilo propio se dibujaba en 700.
+  - Después: se dibuja en 500. Cualquier regla tuya que le dé otro peso gana.
+  - Revisa: las negritas en los textos de tu producto, que se ven más ligeras. La letra ya no necesita un peso mayor que 500.
 - `Avatar` con `size="small"`: las iniciales miden 13.
   - Antes: 12.
   - Después: 13, también dentro de un `Chip`. El círculo mide lo mismo.

@@ -56,4 +56,12 @@
 	<dl class="t-figs"><div><dt>Total</dt><dd id="figs">12</dd></div></dl>
 
 	<div class="t-week-head"><span></span><span>lun<b id="weekdate">22</b></span></div>
+
+	<!-- What a browser draws bold on its own, with no rule of a piece -->
+	<div id="loose">
+		<p>Un texto con <b>una idea</b> y con <strong>otra</strong>.</p>
+		<h1>Uno</h1><h2>Dos</h2><h3>Tres</h3><h4>Cuatro</h4><h5>Cinco</h5><h6>Seis</h6>
+		<table><thead><tr><th>Columna</th></tr></thead></table>
+		<select aria-label="Grupo"><optgroup label="Catálogo"><option>Opción</option></optgroup></select>
+	</div>
 </div>

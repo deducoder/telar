@@ -125,6 +125,20 @@ for (const theme of behaviorThemes) {
 			expect(await read(ids)).toEqual(all(ids, 'text 400 16px/24px'));
 		});
 
+		it('writes in 500 what a browser draws bold on its own, until a rule of the product asks for another weight', async () => {
+			const page = await openFixture('TypeVoiceFixture', { theme, width: 390, height: 900 });
+			const bold = ['b', 'strong', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'th', 'optgroup'];
+			const weights = () => page.raw.evaluate((names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(document.querySelector(`#loose ${name}`)!).fontWeight])), bold);
+			try {
+				expect(await weights()).toEqual(all(bold, '500'));
+				// The least a rule can weigh, and written before the styles of Telar
+				await page.raw.evaluate((names) => document.head.insertAdjacentHTML('afterbegin', `<style>${names.join()}{font-weight:400}</style>`), bold);
+				expect(await weights()).toEqual(all(bold, '400'));
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('keeps the group-title of the type scale as the title of a section is set', async () => {
 			const style = scale.find((one) => one.name === 'group-title')!;
 			const voice = `${style.family.replace('font-', '')} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;
