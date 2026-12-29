@@ -289,6 +289,49 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		}
 	});
 
+	it.each([
+		{ name: 'goes back where it was', points: [0, 700], count: 8 },
+		{ name: 'goes too far, with its button out of the window', points: [0, 400], count: 14 }
+	])('is not cut by the window when the page snaps to its own places and $name', async ({ points, count }) => {
+		const page = await start({ ...PORTRAIT, count }, `
+			document.documentElement.style.scrollSnapType = 'y mandatory';
+			for (const top of ${JSON.stringify(points)}) {
+				const one = document.createElement('div');
+				one.style.cssText = 'position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;top:' + top + 'px';
+				document.querySelector('.telar').append(one);
+			}`);
+		try {
+			await open(page, one);
+			await longer(page);
+			await rests(page, 0);
+			const { button, menu, tall } = await seen(page);
+			expect([button.top, menu.top, tall]).toEqual([310, 362, true]);
+			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);
+			expect(await shows(page)).toBeCloseTo(0.5, 1);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ name: 'on its way', wait: (page: FixturePage) => page.raw.waitForFunction(() => scrollY > 2) },
+		{ name: 'once it has arrived', wait: (page: FixturePage) => rests(page, needed(PORTRAIT)) }
+	])('is not cut by the window when the product takes the page to another place: $name', async ({ wait }) => {
+		const page = await start(PORTRAIT);
+		try {
+			await press(page);
+			await wait(page);
+			await page.raw.evaluate(() => scrollTo({ top: 30, behavior: 'instant' }));
+			await longer(page);
+			await rests(page, 30);
+			const { button, menu, tall } = await seen(page);
+			expect([button.top, menu.top, tall, await isOpen(page)]).toEqual([280, 332, true, true]);
+			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('closes with the wheel once it has arrived, and the page stays where the person leaves it', async () => {
 		const page = await start(PORTRAIT);
 		try {

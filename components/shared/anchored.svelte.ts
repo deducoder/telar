@@ -49,6 +49,8 @@ function locked(): boolean {
 
 /** With less room than this under what opens it, where the page ends, a panel that scrolls inside goes over it, and it is never made shorter while the window has room: two options and a half. */
 const FEW = 120;
+/** For how many frames the page is where it was once it is still. */
+const QUIET = 6;
 /** What stays between the option with the focus and the edge of a panel that scrolls to it. */
 const SPACE = 8;
 
@@ -74,6 +76,7 @@ const PUSH = 12;
 
 /** The page on its way to a place, moved here frame by frame, so what moves it is known: it is no scroll of a person, and only its owner stops it. */
 interface Trip {
+	from: number;
 	top: number;
 	/** How far a person has scrolled since it started. */
 	pushed: number;
@@ -97,6 +100,7 @@ function travel(top: number, time: number, ease: (t: number) => number): Trip {
 		at = window.scrollY;
 	};
 	const one: Trip = {
+		from,
 		top,
 		pushed: 0,
 		finish() {
@@ -433,9 +437,9 @@ export function anchored(piece: Piece) {
 	/**
 	 * A panel of `cut` in the page that is whole neither under nor over its trigger goes under it, and the page goes up only as far as the
 	 * panel needs, with its trigger always in sight. With less room than that it scrolls inside. The page does not come back when it closes.
-	 * A box that scrolls nothing and does not cut it, as the wrapper of an app, goes with the page: only its ends count.
+	 * Without `moves` the page stays where it is, and the panel takes the room there. A box that scrolls nothing and does not cut it, as the wrapper of an app, goes with the page: only its ends count.
 	 */
-	function bring(height: number) {
+	function bring(height: number, moves = true) {
 		mine?.halt();
 		brought = false;
 		const box = boxesOf(piece.wrap!);
@@ -456,7 +460,7 @@ export function anchored(piece: Piece) {
 		const end = floor(trigger.bottom) - EDGE;
 		const most = rise(piece.trigger!, gap);
 		// A bar that stays in the window does not go up with the page, and a page that nobody can scroll would stay where it is taken
-		let by = stays(piece.wrap!) || locked() ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
+		let by = !moves || stays(piece.wrap!) || locked() ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
 		const [below, above] = [Math.min(end + by, box.bottom) - trigger.bottom - gap, Math.min(rise(piece.trigger!, gap, true) - EDGE, trigger.top - gap - box.top)];
 		up = below < FEW && above > below;
 		if (up) by = 0;
@@ -466,6 +470,22 @@ export function anchored(piece: Piece) {
 		if (by < 1) return;
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		mine = travel(window.scrollY + by, calm ? 0 : milliseconds(token(piece.panel!, '--motion-slide')), easing(token(piece.panel!, '--ease-slide')));
+	}
+
+	/**
+	 * The page is still. If it left the panel cut by the window, as when it did not end where it was taken, the panel takes the room there is. A
+	 * page that snaps to its own places can go past the trigger: it goes back to where it was, which is one of them.
+	 */
+	function mend() {
+		const at = piece.panel!.getBoundingClientRect();
+		if (starting() || (at.top >= -0.5 && at.bottom <= window.innerHeight + 0.5)) return;
+		const seen = () => {
+			const { top, bottom } = piece.trigger!.getBoundingClientRect();
+			return top >= 0 && bottom <= window.innerHeight;
+		};
+		if (!seen() && mine && /[xy]|block|inline|both/.test(getComputedStyle(document.documentElement).scrollSnapType)) window.scrollTo({ top: mine.from, behavior: 'instant' });
+		mine = undefined;
+		if (seen()) bring(full(), false);
 	}
 
 	/** Gives a panel of `cut` back to the page: in its box, with all its height. */
@@ -771,11 +791,21 @@ export function anchored(piece: Piece) {
 		if (!piece.open || (!lifted && piece.over !== 'cut' && !piece.steady)) return;
 		let gone = false;
 		let was: DOMRect | undefined;
+		// Where the page was in the last frame, and for how many it has been there
+		let page = NaN;
+		let quiet = 0;
 		let frame = requestAnimationFrame(function look() {
 			frame = requestAnimationFrame(look);
 			if (!piece.trigger || !piece.panel) return;
 			if (piece.steady && !free) return;
-			if (!lifted && !piece.steady) return void (piece.wrap!.closest('[inert]') || liftCut());
+			if (!lifted && !piece.steady) {
+				if (piece.wrap!.closest('[inert]') || liftCut()) return;
+				const at = window.scrollY;
+				quiet = at === page && !(mine && mine === trip) ? quiet + 1 : 0;
+				page = at;
+				if (quiet === QUIET) mend();
+				return;
+			}
 			// The layer that holds it is leaving. Nothing in it is drawn again from its state, so the panel is told here to leave too
 			if (lifted && piece.wrap!.closest('[inert]')) {
 				cancelAnimationFrame(frame);
