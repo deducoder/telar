@@ -109,7 +109,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives TimePicker its own page, and the pages next to it send a single time there', () => {
-		expect(titles(timePicker)).toEqual(['TimePicker', 'Typed and 12 hours', 'Step and limits', 'Error and optional']);
+		expect(titles(timePicker)).toEqual(['Try it', 'Examples', 'In a form', 'With a switch', 'With days', 'States', 'The panel', 'Typed and 12 hours', 'Step and limits']);
 		for (const page of [field, datePicker]) expect(page.which?.rows).toContainEqual(['Elegir una hora', 'TimePicker']);
 		const range = rangeField.sections.find((one) => one.title === 'RangeField')!;
 		expect(range.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('una sola hora con <code>TimePicker</code>');

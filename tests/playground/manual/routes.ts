@@ -83,6 +83,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#3-section': '#section',
 		'#demo-3-section': '#demo-section'
 	},
+	'components/time-picker': { '#time-picker': '#try-it', '#demo-time-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#time-picker-props': '#props' },
 	'foundations/detail-sheet': {
 		'#1-medium': '#states',
 		'#2-long': '#states',
