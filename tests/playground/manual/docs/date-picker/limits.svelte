@@ -5,7 +5,7 @@
 		min: '2027-03-10',
 		max: '2027-03-20',
 		help: 'Del 10 al 20 de marzo.',
-		invalidText: (why: 'min' | 'max') => (why === 'min' ? 'Elige del 10 de marzo en adelante.' : 'Elige hasta el 20 de marzo.')
+		invalidText: (why: string) => (why === 'min' ? 'Elige del 10 de marzo en adelante.' : 'Elige hasta el 20 de marzo.')
 	};
 </script>
 

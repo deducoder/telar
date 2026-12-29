@@ -51,7 +51,7 @@ describe('the page of a component with an example to try', () => {
 describe('a component that is new', () => {
 	/** The pages from before this presentation. TELAR-647, 648 and 649 take them out of here one by one: none is added. */
 	const before = [
-		'badges', 'breadcrumbs', 'command-palette', 'date-picker', 'desktop', 'dialog', 'disclosure', 'feedback', 'figures', 'footer', 'images', 'line-items', 'lists', 'locked-row', 'menus-and-dialogs', 'meter', 'navigation', 'on-this-page', 'page-dots', 'pagination', 'progress', 'qr-code', 'range-field', 'sheets', 'side-panel', 'steps',
+		'badges', 'breadcrumbs', 'command-palette', 'desktop', 'dialog', 'disclosure', 'feedback', 'figures', 'footer', 'images', 'line-items', 'lists', 'locked-row', 'menus-and-dialogs', 'meter', 'navigation', 'on-this-page', 'page-dots', 'pagination', 'progress', 'qr-code', 'range-field', 'sheets', 'side-panel', 'steps',
 		'surfaces', 'tab-screen', 'tabs', 'time-left', 'time-picker', 'toast'
 	];
 

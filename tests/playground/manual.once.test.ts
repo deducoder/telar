@@ -116,7 +116,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives DatePicker its own page, and the pages next to it send a single day there', () => {
-		expect(titles(datePicker)).toEqual(['DatePicker', 'Another year', 'Limits', 'Error and optional']);
+		expect(titles(datePicker)).toEqual(['Try it', 'Examples', 'In a form', 'With a time', 'With a switch', 'States', 'The calendar', 'Another year', 'Limits']);
 		expect(datePicker.which?.rows).toContainEqual(['Pedir un inicio y un fin', 'RangeField']);
 		expect(field.which?.rows).toContainEqual(['Elegir un día', 'DatePicker']);
 		const range = rangeField.sections.find((section) => section.title === 'RangeField')!;
