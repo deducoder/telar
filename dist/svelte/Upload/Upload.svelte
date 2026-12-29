@@ -3,6 +3,7 @@
 	import CropLayer from '../CropLayer/CropLayer.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { accepts } from '../shared/accept';
+	import { deprecated } from '../shared/deprecated';
 	import { STATUS_SYMBOLS } from '../shared/status';
 
 	interface Props {
@@ -84,6 +85,8 @@
 		onselect,
 		onremove
 	}: Props = $props();
+
+	$effect(() => deprecated({ component: 'Upload', name: 'Upload', replacement: 'FileUpload', note: 'with `photo`; `href` has no replacement', removedIn: '0.17.0' }));
 
 	const uid = $props.id();
 	/** In a form the file stays in its field, so it travels with the form. */
