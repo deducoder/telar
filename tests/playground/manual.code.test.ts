@@ -28,6 +28,13 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 		expect(example.svelte).not.toContain('State');
 	});
 
+	it('keeps what it takes from Svelte, and nothing that it does not use', () => {
+		const source = (names: string) => `<script lang="ts">\n\timport { ${names} } from 'svelte';\n\timport Thing from '../../../../components/Thing/Thing.svelte';\n\tasync function go() {\n\t\tawait tick();\n\t}\n</script>\n\n<State name="One"><Thing onclick={go} /></State>\n<State name="Two"><Thing /></State>`;
+		const start = "<script>\n  import { tick } from 'svelte';\n  import Thing from '@deducoder/telar/components/Thing.svelte';\n";
+		for (const names of ['tick', 'tick, untrack', 'type Snippet, tick']) expect(exampleOf(source(names), 'One')!.svelte.startsWith(start), names).toBe(true);
+		expect(exampleOf(source('tick'), 'Two')!.svelte).not.toContain("'svelte'");
+	});
+
 	it('takes the lines of the script that the markup uses, and the ones those use, and no others', () => {
 		const source = [
 			'<script lang="ts">',

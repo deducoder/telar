@@ -1,3 +1,8 @@
+<script lang="ts">
+	import List from '../../../../../components/List/List.svelte';
+	import ListItem from '../../../../../components/ListItem/ListItem.svelte';
+</script>
+
 <div class="t-veil"></div>
 <div class="t-sheet t-sheet--full">
 	<span class="grab"></span>
@@ -26,12 +31,10 @@
 			<label class="t-label">Descripción</label>
 			<textarea class="t-input">Un texto de varias líneas.</textarea>
 		</div>
-		<div class="t-group">
-			<div class="t-dl">
-				<a class="t-dl-row" href="#">Opciones<span class="v">3</span><svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"></path></svg></a>
-				<a class="t-dl-row" href="#">Detalles<svg aria-hidden="true" class="t-ico" viewBox="0 -960 960 960"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"></path></svg></a>
-			</div>
-		</div>
+		<List label="Más" plain>
+			<ListItem label="Opciones" value="3" href="#" />
+			<ListItem label="Detalles" href="#" />
+		</List>
 		<div class="t-field">
 			<label class="t-label">Código</label>
 			<input class="t-input" value="A-01" />

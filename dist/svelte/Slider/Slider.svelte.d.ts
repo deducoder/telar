@@ -140,7 +140,7 @@ declare function $$render<V extends number | string = number>(): {
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "name" | "value" | "onchange" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
+    }, "onchange" | "name" | "value" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
         range: true;
         value?: undefined;
         name?: undefined;

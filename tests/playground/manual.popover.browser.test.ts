@@ -81,7 +81,7 @@ describe('the page of Popover in the manual', () => {
 			const table = page.raw.locator('[data-state-table]');
 			expect(await table.locator('tbody th').allTextContents()).toEqual(['Cerrada', 'Abierta']);
 			const cells = await table.locator('td:has(.is-on)').evaluateAll((all) => all.map((cell) => {
-				const [box, one, button, arrow] = [cell, ...['.t-popover', 'button', '.t-arrow'].map((name) => cell.querySelector(name)!)].map((each) => each.getBoundingClientRect());
+				const [box, one, button, arrow] = [cell, ...['.t-popover', 'button', '.t-popover-wrap > .t-arrow'].map((name) => cell.querySelector(name)!)].map((each) => each.getBoundingClientRect());
 				return { inside: one.left >= box.left - 0.5 && one.right <= box.right + 0.5 && one.bottom <= box.bottom + 0.5, points: Math.abs(button.left + button.right - arrow.left - arrow.right) / 2 };
 			}));
 			expect(cells).toHaveLength(2);

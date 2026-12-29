@@ -21,8 +21,11 @@ function drawnNow(source: string, props: Props): string {
 		});
 	// A text that the example only reads is written where it is read: it is no state of a product
 	const read = taken.filter((name) => typeof props[name] === 'string' && !new RegExp(`bind:(?:${name}\\b|\\w+=\\{${name}\\})|\\b${name} = `).test(source.replace(TAKES, '')));
+	// A name with no start is what a control gives to a piece inside, or does not: its attribute is there only when it is given
+	const given = (TAKES.exec(source)?.[1] ?? '').split(', ').filter((name) => name && !name.includes(' = ') && !new RegExp(`bind:(?:${name}\\b|\\w+=\\{${name}\\})`).test(source));
+	const handed = (markup: string) => given.reduce((text, name) => text.replace(new RegExp(` (\\w+)=\\{${name}\\}`, 'g'), (_, prop: string) => (props[name] === undefined ? '' : props[name] === true ? ` ${prop}` : ` ${prop}="${props[name]}"`)), markup);
 	const said = (markup: string) => read.reduce((text, name) => text.replace(new RegExp(`(?<![=\\w])\\{${name}\\}`, 'g'), () => props[name]), markup);
-	return said(chosen(source)).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+	return said(handed(chosen(source))).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
 }
 
 /**

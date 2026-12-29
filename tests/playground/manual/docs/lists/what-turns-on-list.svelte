@@ -15,6 +15,6 @@
 </div>
 
 <style>
-	.w328{ width:328px}
+	.w328{ width:100%; max-width:328px}
 	.col{ display:flex; flex-direction:column; gap:24px}
 </style>

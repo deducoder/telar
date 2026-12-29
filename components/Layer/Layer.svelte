@@ -173,6 +173,7 @@
 	import { getContext, setContext, tick, untrack } from 'svelte';
 	import { easing, milliseconds, token } from '../shared/motion';
 	import { focusable, heirOf } from '../shared/focusable';
+	import { holdNoRows } from '../shared/in-list';
 	import { inOwnList } from '../shared/own-list';
 	import { escapeCloses, pressCloses } from '../shared/over-layer';
 
@@ -223,6 +224,7 @@
 		motion,
 		children
 	}: Props = $props();
+	holdNoRows();
 
 	// Above the veil and under the panel by its place: the same layer as both, between them.
 	const FLOOR = 'position:fixed;left:0;right:0;bottom:0;height:32px;background:var(--surface);pointer-events:none;z-index:var(--z-sheet)';

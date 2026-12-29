@@ -24,7 +24,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  * and what is chosen in that field without a script (v0.15.0), a select, which has one line and ends before its arrow;
  * and the text of a chip (v0.16.0), which is one or two words: a longer one is cut, so the chip keeps its shape and its height;
  * and the start of the name of a file (v0.16.0), which is cut in its middle: its end, with its type, always shows;
- * and the title that goes with the buttons of a sticky AppBar as the page scrolls (v0.16.0), in one line between them: it is whole at the top of the page.
+ * and the title that goes with the buttons of a sticky AppBar as the page scrolls (v0.16.0), in one line between them: it is whole at the top of the page;
+ * and the name of an action of an ActionBar (v0.16.0), which is one verb: only names that do not fit together in the window are cut.
  */
 const toastText = new RegExp(
 	'^(' +
@@ -51,6 +52,7 @@ const toastText = new RegExp(
 			'\\.t-select\\s*>\\s*select(\\s*>\\s*button\\s*>\\s*span)?',
 			'\\.t-select-says',
 			'\\.t-chip-label',
+			'\\.t-chosenbar-name',
 			'\\.t-file-name\\s*>\\s*span:nth-child\\(2\\)',
 			'\\.t-appbar-name'
 		].join('|') +

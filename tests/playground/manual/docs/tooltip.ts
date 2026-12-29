@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Try it",
 			components: ["Tooltip"],
 			blocks: [
-				{ type: 'text', text: "Un texto que aparece junto al control que lleva adentro. Pasa el puntero, usa el tabulador o mantén el dedo sobre el botón." },
+				{ type: 'text', text: "Un texto que aparece junto al control que lleva adentro, con una flecha que lo señala. Pasa el puntero, usa el tabulador o mantén el dedo sobre el botón." },
 				{ type: 'try', id: "try-tooltip", piece: "Tooltip" },
 			]
 		},

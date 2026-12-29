@@ -78,6 +78,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/choice': { '#one': '#try-it', '#demo-one': '#try-it', '#choice-props': '#props' },
 	'components/selection': { '#demo-days-of-the-week': '#days-of-the-week' },
 	'components/date-picker': { '#date-picker': '#try-it', '#demo-date-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#date-picker-props': '#props' },
+	'components/lists': { '#link-row-states': '#states', '#demo-link-row-states': '#states' },
 	'components/locked-row': {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
