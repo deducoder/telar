@@ -6,6 +6,10 @@
 		size?: number;
 		/** The address of its picture. Telar gives one to a picture that a person chooses, and it lasts while the piece draws it. */
 		image?: string;
+		/** From 0 to 100 while the product uploads it. */
+		progress?: number;
+		/** What went wrong with it, in a few words («No se subió.»), until the product tries again. */
+		error?: string;
 		/** What a person chose. One that comes from the server has none, and does not travel with its form. */
 		file?: File;
 	}
@@ -19,6 +23,12 @@
 		/** The type of a picture, before what it weighs. */
 		picture: string;
 		remove: (name: string) => string;
+		cancel: (name: string) => string;
+		/** The name of its bar, for a screen reader. */
+		uploading: (name: string) => string;
+		retry: string;
+		/** The name of what tries again, for a screen reader. */
+		retryFile: (name: string) => string;
 		/** Which files did not go in. What is accepted goes after it: it is the `hint`. */
 		rejected: (names: string[]) => string;
 		/** How many of the ones just chosen did not fit, and how many can there be. */
@@ -31,6 +41,10 @@
 		chosen: 'Archivos elegidos',
 		picture: 'Foto',
 		remove: (name) => `Quitar ${name}`,
+		cancel: (name) => `Cancelar la subida de ${name}`,
+		uploading: (name) => `Subiendo ${name}`,
+		retry: 'Reintentar',
+		retryFile: (name) => `Reintentar ${name}`,
 		rejected: ([first, ...rest]) => (!rest.length ? `«${first}» no se puede usar.` : rest.length === 1 ? `«${first}» y «${rest[0]}» no se pueden usar.` : `«${first}» y ${rest.length} más no se pueden usar.`),
 		over: (left, max) => `${left === 1 ? 'No entró 1 archivo' : `No entraron ${left} archivos`}. ${max === 1 ? 'Solo cabe uno' : `El máximo es ${max}`}.`
 	};
@@ -68,11 +82,13 @@
 		texts?: Partial<FileTexts>;
 		/** The files that came in: the product uploads them. */
 		onselect?: (items: FileItem[]) => void;
-		/** The one that was removed. */
+		/** The one that was removed, or canceled while it went up. */
 		onremove?: (item: FileItem) => void;
+		/** The one that failed and has to go up again. Without it, it is only removed. */
+		onretry?: (item: FileItem) => void;
 	}
 
-	let { files = $bindable(), label, hint, error, accept, maxBytes = Infinity, multiple = false, max = Infinity, texts, onselect, onremove }: Props = $props();
+	let { files = $bindable(), label, hint, error, accept, maxBytes = Infinity, multiple = false, max = Infinity, texts, onselect, onremove, onretry }: Props = $props();
 
 	const UP = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const DOCUMENT = 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z';
@@ -130,6 +146,10 @@
 		if (image.complete && !image.naturalWidth) image.decode?.().catch(() => image.isConnected && broken.add(url));
 	};
 
+	/** How far it is, from 0 to 100, or nothing when it does not go up. */
+	const going = ({ progress }: FileItem) => (progress === undefined || progress === null ? undefined : Math.round(Math.min(Math.max(progress || 0, 0), 100)));
+	const failed = (item: FileItem) => (going(item) === undefined && item.error) || undefined;
+
 	const about = ({ name, size, file, image }: FileItem) => [(file ? isPicture(file) : image) ? says.picture : ending(name), size === undefined ? '' : weight(size)].filter(Boolean).join(', ');
 
 	function take(chosen: File[]) {
@@ -170,9 +190,9 @@
 		const control = target as HTMLElement;
 		at = { control, place: [...root!.querySelectorAll('li')].findIndex((one) => one.contains(control)) };
 	}
-	// A control that leaves with the focus gives it to the X that takes its place, to the last one, or to what adds
+	// A control that leaves with the focus gives it to the X of its file, to the one that takes its place, to the last one, or to what adds
 	$effect(() => {
-		void [...list];
+		void list.map((item) => [going(item), failed(item)]);
 		void free;
 		if (!at || at.control.isConnected || (document.activeElement ?? document.body) !== document.body) return;
 		const off = [...root!.querySelectorAll<HTMLElement>('.t-file-off')];
@@ -194,6 +214,10 @@
 	{#if url}{#key url}<img class="t-img" src={url} alt="" draggable="false" onerror={() => broken.add(url)} {@attach drawn(url)} />{/key}{:else}{@render symbol(DOCUMENT)}{/if}
 {/snippet}
 
+{#snippet bar(item: FileItem, now: number)}
+	<span class="t-file-bar" role="progressbar" aria-label={says.uploading(item.name)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={now}><i style:--v="{now}%"></i></span>
+{/snippet}
+
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div bind:this={root} class="t-field t-file" role="group" aria-labelledby="{uid}-label" {onfocusin}>
 	<span class="t-label" id="{uid}-label">{label}</span>
@@ -205,15 +229,25 @@
 	{#if list.length}
 		<ul class="t-file-rows" aria-label={says.chosen}>
 			{#each list as item}
+				{@const now = going(item)}
+				{@const wrong = failed(item)}
 				<li>
 					<span class="t-file-lead">{@render lead(item)}</span>
 					<span class="t-file-text">
 						{@render named(item.name)}
-						<small>{about(item)}</small>
+						{#if now !== undefined}
+							<small>{@render bar(item, now)}{now} %</small>
+						{:else if wrong}
+							<small class="is-error">{@render symbol(FAILED)}<span>{wrong}</span>{#if onretry}<button type="button" class="t-file-again" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{says.retry}</button>{/if}</small>
+						{:else}
+							<small>{about(item)}</small>
+						{/if}
 					</span>
-					<button type="button" class="t-iconbtn t-iconbtn--plain t-file-off" aria-label={says.remove(item.name)} onclick={() => remove(item)}>{@render symbol(CLOSE)}</button>
+					<button type="button" class="t-iconbtn t-iconbtn--plain t-file-off" aria-label={now === undefined ? says.remove(item.name) : says.cancel(item.name)} onclick={() => remove(item)}>{@render symbol(CLOSE)}</button>
 				</li>
 			{/each}
 		</ul>
 	{/if}
+	<!-- One that fails is heard, wherever the person is -->
+	<span class="t-vh" role="status">{list.filter(failed).map(({ name, error }) => `${name}: ${error}`).join(' ')}</span>
 </div>

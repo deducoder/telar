@@ -1,25 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 import { choose, file, picture } from '../../../tests/browser/files';
+import { heard, list, says, using } from '../../../tests/browser/file-upload';
+import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
-/** Opens the fixture, gives it to the test and closes it. */
-async function using(options: Omit<OpenOptions, 'props'> & { given?: object; start?: object[]; props?: Record<string, string> }, test: (page: FixturePage) => Promise<void>): Promise<void> {
-	const { given = {}, start, props = {}, ...rest } = options;
-	const page = await openFixture('FileUploadFixture', { ...rest, props: { given: JSON.stringify(given), ...(start ? { start: JSON.stringify(start) } : {}), ...props } });
-	try {
-		await test(page);
-	} finally {
-		await page.close();
-	}
-}
-
 const ADD = '.t-file-add';
-const heard = (page: FixturePage) => page.attribute('.telar', 'data-heard');
-const says = (page: FixturePage) => page.raw.locator('.t-file > [role=status]').innerText();
 const names = (page: FixturePage) => page.raw.locator('li .t-file-name').evaluateAll((all) => all.map((one) => (one as HTMLElement).title));
-const list = (page: FixturePage) => page.raw.evaluate(() => (window as any).list());
 const pdf = file('Contrato.pdf', 'application/pdf', 1_240_000);
 
 describe('FileUpload with nothing chosen', () => {

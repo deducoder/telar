@@ -139,6 +139,8 @@
 	"t-figs-change": "public",
 	"t-file": "internal",
 	"t-file-add": "internal",
+	"t-file-again": "internal",
+	"t-file-bar": "internal",
 	"t-file-lead": "internal",
 	"t-file-name": "internal",
 	"t-file-off": "internal",

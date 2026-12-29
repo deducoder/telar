@@ -2346,6 +2346,17 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-lead>img{width:100%;height:100%;object-fit:cover}
 .t-file-text{flex:1;min-width:0;font:400 16px/24px var(--font-text)}
 .t-file-text>small{display:flex;align-items:center;gap:8px;min-height:18px;font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-file-text>small.is-error{align-items:flex-start;flex-wrap:wrap;row-gap:0;color:var(--danger)}
+.t-file-text>small>.t-ico{width:16px;height:18px}
+.t-file-text>small>span{min-width:0;overflow-wrap:anywhere}
+.t-file-bar{--v:0%;flex:1;height:4px;border-radius:999px;background:color-mix(in srgb,var(--text) 15%,transparent);overflow:hidden}
+.t-file-bar>i{display:block;height:100%;background:var(--accent);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-file-bar>i{transition:none}}
+@media (forced-colors:active){.t-file-bar{outline:1px solid CanvasText}.t-file-bar>i{background:Highlight}}
+.t-file-again{position:relative;flex:none;padding:0;border:0;border-radius:4px;background:none;color:var(--text);font:500 13px/18px var(--font-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.t-file-again::before{content:"";position:absolute;inset:-13px -8px}
+.t-file-again:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file-again:active{color:var(--text-muted)}
 /* A name that does not fit is cut in the middle: its end, with its type, always shows */
 .t-file-name{display:flex}
 .t-file-name>span{flex:none;white-space:pre}

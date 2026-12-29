@@ -30,6 +30,29 @@ La foto que una persona elige trae su `image` lista para mostrarse. Telar la lib
 
 Uno que no es de `accept`, o que pesa más que `maxBytes`, no entra: el mensaje dice cuál fue y repite `hint`. Los demás sí entran. Si el teléfono no sabe de qué tipo es un archivo, cuenta el final de su nombre. El servidor lo revisa otra vez.
 
+### How it goes up
+
+Mientras un archivo sube, su `progress` va de 0 a 100: el renglón lleva una barra y su X lo cancela. Al terminar, el producto quita `progress`. Lo que entra en `onselect` es lo mismo que está en la lista, así que basta con cambiarlo ahí.
+
+```svelte
+<script>
+	let files = $state([]);
+	async function upload(items) {
+		for (const item of items) {
+			item.progress = 0;
+			item.error = undefined;
+			const sent = await send(item.file, (progress) => (item.progress = progress));
+			item.progress = undefined;
+			if (!sent) item.error = 'No se subió.';
+		}
+	}
+</script>
+
+<FileUpload label="Documentos" bind:files onselect={upload} onretry={(item) => upload([item])} />
+```
+
+Si falla, `error` dice qué pasó en pocas palabras. Con `onretry` se puede reintentar, y siempre se puede quitar. Los demás siguen. Un lector de pantalla oye cuál falló, y no cada paso del avance.
+
 ### How many
 
 `max` dice cuántos caben con `multiple`. Si de una vez se eligen más, entran los primeros y el mensaje dice cuántos no. Con todos adentro ya no se ofrece agregar, y al quitar uno vuelve. Sin `multiple` cabe uno.
@@ -50,7 +73,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `files` | `FileItem[]` | | lo elegido; enlazable. Cada uno lleva `name` y, si los hay, `size` en bytes, `image` y `file` |
+| `files` | `FileItem[]` | | lo elegido; enlazable. Cada uno lleva `name` y, si los hay, `size` en bytes, `image`, `file`, `progress` de 0 a 100 mientras sube, y `error` si falló |
 | `label` | `string` | obligatorio | el nombre del campo |
 | `hint` | `string` | | qué acepta, con sus tipos y su peso |
 | `error` | `string` | | qué está mal, en palabras del producto, en lugar de la ayuda |
@@ -58,14 +81,15 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `maxBytes` | `number` | `Infinity` | lo más que pesa cada archivo, en bytes |
 | `multiple` | `boolean` | `false` | varios archivos y no uno |
 | `max` | `number` | `Infinity` | con `multiple`, cuántos caben |
-| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `chosen`, `picture`, `remove`, `rejected` y `over` |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected` y `over` |
 
 ## Events
 
 | Event | Signature | Description |
 |---|---|---|
 | `onselect` | `(items: FileItem[]) => void` | al elegir; recibe los que entraron, que el producto sube |
-| `onremove` | `(item: FileItem) => void` | al tocar la X de uno; recibe el que salió |
+| `onremove` | `(item: FileItem) => void` | al tocar la X de uno, también mientras sube; recibe el que salió, y el producto cancela su subida |
+| `onretry` | `(item: FileItem) => void` | al reintentar el que falló; el producto lo sube otra vez y quita su `error`. Sin él solo se puede quitar |
 
 ## Internal pieces
 
@@ -80,4 +104,5 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | File | Description |
 |---|---|
 | `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
+| `tests/FileUploadState.browser.test.ts` | un archivo que sube, que se cancela, que falla y que se reintenta, el foco en cada cambio y que lo de abajo no se mueve |
 | `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

@@ -5,6 +5,10 @@ export interface FileItem {
     size?: number;
     /** The address of its picture. Telar gives one to a picture that a person chooses, and it lasts while the piece draws it. */
     image?: string;
+    /** From 0 to 100 while the product uploads it. */
+    progress?: number;
+    /** What went wrong with it, in a few words («No se subió.»), until the product tries again. */
+    error?: string;
     /** What a person chose. One that comes from the server has none, and does not travel with its form. */
     file?: File;
 }
@@ -17,6 +21,12 @@ export interface FileTexts {
     /** The type of a picture, before what it weighs. */
     picture: string;
     remove: (name: string) => string;
+    cancel: (name: string) => string;
+    /** The name of its bar, for a screen reader. */
+    uploading: (name: string) => string;
+    retry: string;
+    /** The name of what tries again, for a screen reader. */
+    retryFile: (name: string) => string;
     /** Which files did not go in. What is accepted goes after it: it is the `hint`. */
     rejected: (names: string[]) => string;
     /** How many of the ones just chosen did not fit, and how many can there be. */
@@ -43,8 +53,10 @@ interface Props {
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;
-    /** The one that was removed. */
+    /** The one that was removed, or canceled while it went up. */
     onremove?: (item: FileItem) => void;
+    /** The one that failed and has to go up again. Without it, it is only removed. */
+    onretry?: (item: FileItem) => void;
 }
 declare const FileUpload: import("svelte").Component<Props, {}, "files">;
 type FileUpload = ReturnType<typeof FileUpload>;
