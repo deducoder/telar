@@ -46,6 +46,12 @@ Eliminar va al final y, si no se puede deshacer, pregunta antes con `Dialog`.
 
 Mide 64 de alto y hasta 432 de ancho, al centro de la ventana y a 16 de sus lados. Va a 24 del fondo, o del área segura si es mayor, en la línea de la barra de pestañas; en Safari del iPhone, unos 24 arriba de su barra.
 
+### Going down the page
+
+Al bajar por la página se hace chica para dejar ver más: 52 de alto, sin los íconos y con todos los nombres a la vista. Al subir, o al llegar al inicio, regresa a su tamaño. Un movimiento de 12 o menos, el rebote del iPhone y un `Dialog` abierto no la cambian, y mientras su menú está abierto conserva su tamaño. Cada vez que aparece, llega completa.
+
+Escucha la página o, si lo hay, el `scroller`. Una lista que solo es una caja en una ventana ancha, como en `AppShell`, también va en `scroller`: en el teléfono, donde no lo es, escucha la página.
+
 ### With other bars
 
 Dentro de `TabScreen` o `AppShell` toma el lugar de la barra de pestañas: una se va y luego llega la otra, así nunca se ven las dos, y las pestañas tampoco se alcanzan con el teclado. Escríbela en el contenido de la pantalla. En una computadora `AppShell` no tiene barra de pestañas y llega sin esperar.
@@ -80,6 +86,8 @@ Al aparecer no mueve el foco. Si se va con el foco en ella, porque su acción de
 - `shared/hold`: hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: el aviso en desarrollo
 - `Menu`: las acciones que no se ven
+- `shared/motion`: el tiempo y la curva con que cambia de tamaño
+- `going`: hacia dónde va lo que se desplaza
 - `room`: el espacio al final de lo que se desplaza
 - `home`: dónde estaba el foco antes de entrar en la barra, y a dónde regresa
 
@@ -90,4 +98,5 @@ Al aparecer no mueve el foco. Si se va con el foco en ella, porque su acción de
 | `tests/ActionBar.browser.test.ts` | que llega y se va con lo elegido y cerrada no se alcanza; su movimiento, y sin él con menos movimiento; una, dos y tres acciones a la vista, con nombres largos a 320 y una apagada; hasta 432 al centro; su nombre y a dónde va el foco |
 | `tests/ActionBar.more.browser.test.ts` | que con cuatro o más quedan dos y «Más», cómo abre las demás, una apagada adentro, el foco y el aviso de `moreLabel` |
 | `tests/ActionBar.place.browser.test.ts` | que nunca se ve junto a la barra de pestañas, ni a media animación; el desvanecido, la barra de resumen y un menú de la lista; que la última fila queda a la vista en cada marco, en la página y con `scroller` |
+| `tests/ActionBar.small.browser.test.ts` | que al bajar mide 52 con todos los nombres completos y al subir regresa, de 320 a 1280; su movimiento, y sin él con menos movimiento; el rebote del iPhone, una página corta, `scroller`, su menú y un `Dialog` |
 | `tests/ActionBar.server.test.ts` | cómo la dibuja el servidor, abierta y cerrada, y que despierta en su lugar |

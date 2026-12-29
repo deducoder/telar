@@ -12,9 +12,10 @@ const draw = (props: Record<string, string>) => render(ActionBarPieceFixture, { 
 describe('ActionBar drawn by the server', () => {
 	it('is there with its name and its actions, open or closed as the product says', () => {
 		const open = draw({ chosen: '1' });
-		expect(open).toMatch(/<div class="t-chosenbar is-open" role="group" aria-label="Con lo elegido">/);
+		expect(open).toMatch(/<div class="t-chosenbar is-open" role="group" aria-label="Con lo elegido"[^>]*>/);
 		expect(open.match(/class="t-chosenbar-act"/g)).toHaveLength(3);
-		expect(draw({})).toMatch(/<div class="t-chosenbar" role="group" aria-label="Con lo elegido" inert(="")?>/);
+		expect(open).not.toMatch(/ inert/);
+		expect(draw({})).toMatch(/<div class="t-chosenbar" role="group" aria-label="Con lo elegido"[^>]* inert(="")?[^>]*>/);
 	});
 
 	it('wakes up in its place, without a movement, and its actions work', () => {

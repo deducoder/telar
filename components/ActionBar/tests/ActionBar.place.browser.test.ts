@@ -132,7 +132,8 @@ describe('the last row of the list under ActionBar', () => {
 			await pick(page, 1);
 			await page.settled();
 			await toEnd(page);
-			const room = (await page.rect(BAR)).top - (await page.rect('#list > :last-child')).bottom;
+			// From the bar whole, the size it comes back to: at the end of the page it is small
+			const room = (await page.rect('.t-chosenbar')).top - (await page.rect('#list > :last-child')).bottom;
 			// The page and the box had 16 of their own under the list
 			expect(room).toBeCloseTo(at === 'page' || at === 'scroller' ? 40 : 24, 0);
 			await pick(page, 1);

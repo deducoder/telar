@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
 	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
+	import { milliseconds, token } from '../shared/motion';
+	import { hearWay } from './going';
 	import { homeOf } from './home';
 	import { makeRoom, pageOf } from './room';
 
@@ -39,6 +42,8 @@
 	/** The border and the room of the bar around its actions, and the least room around a name. */
 	const FRAME = 10;
 	const AIR = 8;
+	/** The room around a name when the bar is small. */
+	const SMALL_AIR = 28;
 
 	const shown = $derived(open && actions.length > 0);
 	// Up to three are in view. With more, the first two, and a menu has the others
@@ -51,11 +56,15 @@
 
 	// Its actions are as wide as each other. When a name does not fit so, each one takes the room its own name asks for
 	let own = $state(false);
+	/** What the bar leaves at each side when it is small, in px. */
+	let cut = $state(0);
 	const names = new Set<HTMLElement>();
 	function measure() {
 		if (!bar || !names.size) return;
 		const room = Math.min(bar.clientWidth - EDGES, WIDEST) - FRAME;
-		own = Math.max(...[...names].map((name) => name.scrollWidth)) + AIR > room / names.size;
+		const widest = Math.max(...[...names].map((name) => name.scrollWidth));
+		own = widest + AIR > room / names.size;
+		cut = own ? 0 : Math.max(0, (room - names.size * (widest + SMALL_AIR)) / 2);
 	}
 	// The letters arrive after the bar, and the window changes: both are heard in the sizes
 	let sizes: ResizeObserver | undefined;
@@ -77,6 +86,54 @@
 		// A name that is cut keeps its size when it changes
 		void [...seen.map((action) => action.label), moreLabel];
 		measure();
+	});
+
+	// Going down the page it is smaller, with only the names. Its box changes at once and what is seen of it goes there: its surface with a
+	// clip in the CSS, and each action from where it was
+	let small = $state(false);
+	let more = $state(false);
+	/** The last movement of each action. */
+	const moving = new WeakMap<HTMLElement, Animation>();
+	const middles = () => [...names].map((name) => ({ face: name.parentElement!, box: name.getBoundingClientRect() }));
+	function resize(down: boolean) {
+		// The menu is over the button that opened it
+		if (down === small || more) return;
+		const before = middles();
+		for (const { face } of before) {
+			for (const one of face.getAnimations()) one.cancel();
+			face.style.transform = '';
+		}
+		small = down;
+		flushSync();
+		if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+		const timing = { duration: milliseconds(token(bar!, '--motion-slide')), easing: token(bar!, '--ease-out') || 'ease-out' };
+		middles().forEach(({ face, box }, at) => {
+			const was = before[at].box;
+			const [x, y] = [was.left + was.width / 2 - box.left - box.width / 2, was.top - box.top];
+			const start = `translate(${x}px,${y}px)`;
+			// Safari may draw a frame before the animation starts: until it has, the action is held where it was
+			face.style.transform = start;
+			const free = () => {
+				if (moving.get(face) === move) face.style.transform = '';
+			};
+			const move = face.animate([{ transform: start }, { transform: 'none' }], timing);
+			moving.set(face, move);
+			// One that is cancelled was replaced by another, which holds it now
+			move.ready.then(() => requestAnimationFrame(free), () => {});
+		});
+	}
+	$effect(() => {
+		if (!shown) return;
+		// It comes whole, not on its way from the size it went with
+		if (untrack(() => small)) {
+			small = false;
+			flushSync();
+			for (const one of bar!.getAnimations({ subtree: true })) if ('transitionProperty' in one && one.transitionProperty !== 'visibility' && (one.effect as KeyframeEffect).target !== bar) one.finish();
+		}
+		// A list that is a box only in a wide window, as in `AppShell`, leaves the page to scroll in a narrow one
+		const page = (down: boolean) => (!scroller || getComputedStyle(scroller).overflowY === 'visible') && resize(down);
+		const stops = [hearWay(undefined, page), scroller && hearWay(scroller, resize)];
+		return () => stops.forEach((stop) => stop?.());
 	});
 
 	// The last row of the list stops above it. The frames of Telar know it from their CSS
@@ -105,14 +162,15 @@
 	<span class="t-chosenbar-face"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={action.icon} /></svg><span class="t-chosenbar-name" {@attach named}>{action.label}</span></span>
 {/snippet}
 
-<div bind:this={bar} class={['t-chosenbar', shown && 'is-open']} role="group" aria-label={label} inert={!shown} {@attach watched}>
+<div bind:this={bar} class={['t-chosenbar', shown && 'is-open', small && 'is-small']} style:--t-chosen-cut="{cut}px" role="group" aria-label={label} inert={!shown} {@attach watched}>
+	<span class="t-chosenbar-shape"></span>
 	<div class={['t-chosenbar-body', own && 'is-own']}>
-		<span class="t-chosenbar-shape"></span>
 		{#each seen as action, at (at)}
 			<button type="button" class="t-chosenbar-act" disabled={action.disabled} onclick={() => action.onclick?.()}>{@render face(action)}</button>
 		{/each}
 		{#if rest.length}
 			<Menu
+				bind:open={more}
 				items={rest.map((action, at) => ({ value: `${at}`, label: action.label, icon: action.icon, off: action.disabled }))}
 				label={moreLabel || label}
 				triggerClass="t-chosenbar-act"

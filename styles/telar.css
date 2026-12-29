@@ -1397,26 +1397,36 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 /* ActionBar: what can be done with what is chosen, over the foot of the window on the line of the tab bar, up to 432 in its middle. Nothing
    of it reaches the edge, which tints the bar of Safari. Its surface is a layer of its own, the color of its outline with the fill 1 px
    inside, so it can change its size with a clip; its shadow follows it (drop-shadow) */
-.t-chosenbar{position:fixed;left:0;right:var(--t-page-bar,0px);bottom:var(--t-chosen-foot);z-index:var(--z-bar);display:grid;justify-items:center;padding:0 16px;color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
+.t-chosenbar{--t-chosen-cut:0px;position:fixed;left:0;right:var(--t-page-bar,0px);bottom:var(--t-chosen-foot);z-index:var(--z-bar);display:grid;justify-items:center;padding:0 16px;color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 .t-chosenbar.is-open{opacity:1;visibility:inherit;transition:opacity var(--motion-base) var(--ease-out),visibility 0s}
-.t-chosenbar-body{position:relative;display:flex;box-sizing:border-box;width:min(100%,432px);height:64px;padding:5px;pointer-events:auto;translate:0 8px;transition:translate var(--motion-fast) var(--ease-out)}
-.is-open>.t-chosenbar-body{translate:none;transition-duration:var(--motion-base)}
-.t-chosenbar-shape{position:absolute;inset:0;pointer-events:none;filter:var(--elevation-filter)}
-.t-chosenbar-shape::before,.t-chosenbar-shape::after{content:"";position:absolute;inset:0;background:var(--line);clip-path:inset(0 round 32px)}
-.t-chosenbar-shape::after{background:var(--surface-raised);clip-path:inset(1px round 32px)}
+:is(.t-chosenbar-shape,.t-chosenbar-body){grid-area:1/1;align-self:end;translate:0 8px;transition:translate var(--motion-fast) var(--ease-out)}
+.t-chosenbar-body{position:relative;display:flex;box-sizing:border-box;width:min(100%,432px);height:64px;padding:5px;pointer-events:auto}
+.is-open>.t-chosenbar-shape,.is-open>.t-chosenbar-body{translate:none;transition-duration:var(--motion-base)}
+.t-chosenbar-shape{position:relative;width:min(100%,432px);height:64px;pointer-events:none;filter:var(--elevation-filter)}
+.t-chosenbar-shape::before,.t-chosenbar-shape::after{content:"";position:absolute;inset:0;background:var(--line);clip-path:inset(0px 0px 0px round 32px);transition:clip-path var(--motion-slide) var(--ease-out)}
+.t-chosenbar-shape::after{background:var(--surface-raised);clip-path:inset(1px 1px 1px round 32px)}
+/* Going down the page it is 52 high and only as wide as its names ask for. Its box changes at once; its surface is a clip that goes there */
+.is-small>.t-chosenbar-shape::before{clip-path:inset(12px var(--t-chosen-cut) 0px round 32px)}
+.is-small>.t-chosenbar-shape::after{clip-path:inset(13px calc(var(--t-chosen-cut) + 1px) 1px round 32px)}
+.is-small>.t-chosenbar-body{width:calc(min(100%,432px) - 2*var(--t-chosen-cut));height:52px;padding-block:4px}
 .t-chosenbar-act{position:relative;flex:1 1 0;min-width:0;display:grid;place-content:center;justify-items:center;padding:0;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);cursor:pointer}
 .is-own>:is(.t-chosenbar-act,div){flex-basis:auto}
 /* The button of the menu is in a box that goes on to the edges of the bar, so the menu opens 8 over the bar and ends where it does */
 .t-chosenbar-body>div{flex:1 1 0;min-width:0;margin:-5px -5px -5px 0;padding:5px 5px 5px 0}
+.is-small>.t-chosenbar-body>div{margin-block:-4px;padding-block:4px}
 .t-chosenbar-body>div>.t-chosenbar-act{width:100%;height:100%}
-.t-chosenbar-face{display:grid;grid-template-columns:minmax(0,max-content);justify-content:center;justify-items:center;gap:2px;box-sizing:border-box;min-width:0;max-width:100%;padding:0 4px}
+.t-chosenbar-face{position:relative;display:grid;grid-template-columns:minmax(0,max-content);justify-content:center;justify-items:center;box-sizing:border-box;min-width:0;max-width:100%;padding:26px 4px 0}
+/* The icon hangs over its name, so the two go together from one size to the other. It waits for the surface to be behind it */
+.t-chosenbar-face>.t-ico{position:absolute;bottom:20px;left:calc(50% - 12px);transition:opacity var(--motion-fast) var(--ease-out) calc(var(--motion-fast)/3)}
+.is-small .t-chosenbar-face{padding-top:0}
+.is-small .t-chosenbar-face>.t-ico{opacity:0;transition-delay:0s}
 .t-chosenbar-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/18px var(--font-text)}
 .t-chosenbar-act.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-chosenbar-act:not(:disabled):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
 .t-chosenbar-act:not(:disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-chosenbar-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-3px}
 .t-chosenbar-act:disabled{opacity:.4;cursor:default}
 @media (forced-colors:active){.t-chosenbar-shape::before{background:CanvasText}.t-chosenbar-shape::after{background:Canvas}.t-chosenbar-act:disabled{opacity:1;color:GrayText}}
-@media (prefers-reduced-motion:reduce){.t-chosenbar,.t-chosenbar.is-open,.t-chosenbar-body,.is-open>.t-chosenbar-body{transition:none}.t-chosenbar-body{translate:none}}
+@media (prefers-reduced-motion:reduce){.t-chosenbar,.t-chosenbar.is-open,:is(.t-chosenbar-shape,.t-chosenbar-body),.is-open>:is(.t-chosenbar-shape,.t-chosenbar-body),.t-chosenbar-shape::before,.t-chosenbar-shape::after,.t-chosenbar-face>.t-ico{transition:none}:is(.t-chosenbar-shape,.t-chosenbar-body){translate:none}}
 /* How far from the foot of the window it is, and the room it needs under what scrolls: its 64 and 24 of air */
 :root{--t-chosen-foot:max(24px,env(safe-area-inset-bottom,0px));--t-chosen-room:calc(88px + var(--t-chosen-foot))}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){:root{--t-chosen-foot:max(8px,env(safe-area-inset-bottom,0px))}}}
@@ -1427,8 +1437,8 @@ html:has(.t-screen>.t-sumbar-wrap):has(.t-chosenbar.is-open){scroll-padding-bott
    the tab bar stays, with the fade that hangs from it. A summary bar goes 16 over it, as over the tabs, and both fades stay under it */
 .t-tabbar-wrap>*{transition:opacity var(--motion-base) var(--ease-out) var(--motion-fast),visibility 0s linear var(--motion-fast)}
 .t-screen:has(.t-chosenbar.is-open)>.t-tabbar-wrap>*{opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
-.t-screen:has(>.t-tabbar-wrap) .t-chosenbar.is-open,.t-screen:has(>.t-tabbar-wrap) .is-open>.t-chosenbar-body{transition-delay:var(--motion-fast)}
-@media (min-width:1024px){.t-app.t-screen .t-chosenbar.is-open,.t-app.t-screen .is-open>.t-chosenbar-body{transition-delay:0s}}
+.t-screen:has(>.t-tabbar-wrap) .t-chosenbar.is-open,.t-screen:has(>.t-tabbar-wrap) .is-open>:is(.t-chosenbar-shape,.t-chosenbar-body){transition-delay:var(--motion-fast)}
+@media (min-width:1024px){.t-app.t-screen .t-chosenbar.is-open,.t-app.t-screen .is-open>:is(.t-chosenbar-shape,.t-chosenbar-body){transition-delay:0s}}
 @media (prefers-reduced-motion:reduce){.t-tabbar-wrap>*,.t-screen:has(.t-chosenbar.is-open)>.t-tabbar-wrap>*{transition:none}}
 .t-screen:has(.t-chosenbar)>:is(.t-tabbar-wrap,.t-sumbar-wrap){z-index:calc(var(--z-bar) - 1)}
 .t-screen:has(.t-chosenbar.is-open){--t-clear:88px}
