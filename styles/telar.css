@@ -1094,8 +1094,9 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-badge--compact>.t-ico{width:20px;height:20px;margin-left:0}
 /* Plain: symbol and name in the tone of the status with no fill, as tall as a detail line (13/18), for where the item is read */
 .t-badge.t-badge--plain,:is(.t-row,.t-group,.t-card,.t-choice,.t-sidepanel,.t-dialog--view) .t-badge.t-badge--plain{height:18px;padding:0;gap:4px;background:none}
-/* Under the title of what opens it is as tall as that line (15/22), the same in a sheet, a dialog and a side panel */
-:is(.t-sheet-sub,.t-sheet-header,.t-dialog-head,.t-sidepanel-head) .t-badge.t-badge--plain,.t-sidepanel-head+.t-badge.t-badge--plain{height:22px;font-size:15px;line-height:22px}
+/* Under the title of what opens it is as tall as that line (15/22), the same in a sheet, a dialog and a side panel. Only there: in another
+   piece of that head, a row or a card, it is a detail as anywhere */
+.t-sheet-sub .t-badge.t-badge--plain,.t-sidepanel-head+.t-badge.t-badge--plain,:is(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+.t-badge.t-badge--plain:not(:where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where([class^="t-"],[class*=" t-"]) *),:is(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+:where(p,span,div)>.t-badge.t-badge--plain:not(:where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where([class^="t-"],[class*=" t-"]) *){height:22px;font-size:15px;line-height:22px}
 @media (forced-colors:active){.t-badge:is(.t-badge--compact,.t-badge--plain){outline:0}}
 .t-badge--plain>.t-ico,:is(.t-sidepanel,.t-dialog--view) .t-badge--plain>.t-ico{width:16px;height:16px;margin-left:0}
 :is(.t-card-head>div>span,.t-row small,.t-line small):has(>.t-badge--plain){display:flex;align-items:center;gap:6px;flex-wrap:wrap}

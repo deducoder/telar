@@ -22,6 +22,22 @@ const voices = (page: FixturePage, ids: string[]) =>
 		);
 	}, ids);
 
+/** The voices of what a product writes, added to the page with its own styles. */
+async function written(theme: string, html: string, width = 390): Promise<Record<string, string>> {
+	const page = await openFixture('TypeVoiceFixture', { theme, width, height: 900 });
+	try {
+		const ids = await page.raw.evaluate((code) => {
+			const box = document.createElement('div');
+			box.innerHTML = code;
+			document.querySelector('.telar')!.append(box);
+			return [...box.querySelectorAll('[id]')].map((one) => one.id);
+		}, html);
+		return await voices(page, ids);
+	} finally {
+		await page.close();
+	}
+}
+
 const all = (ids: string[], voice: string) => Object.fromEntries(ids.map((id) => [id, voice]));
 
 for (const theme of behaviorThemes) {
@@ -137,6 +153,16 @@ for (const theme of behaviorThemes) {
 			} finally {
 				await page.close();
 			}
+		});
+
+		it('keeps at 13/18 a status of another piece in the head of what opens: only the line under the title is 15/22', async () => {
+			const badge = (id: string) => `<span class="t-badge t-badge--plain" id="${id}">En proceso</span>`;
+			const inside = (at: string) => `<h2>Pedido</h2><div class="t-row"><span>Ana<small>${badge(`row-${at}`)}<span>10:42</span></small></span></div><div class="t-card"><h4>Pedido 12</h4>${badge(`card-${at}`)}</div><div class="t-card"><div class="t-card-head"><div><h4>Pedido 12</h4><span>${badge(`cardhead-${at}`)}<span>10:42</span></span></div></div></div>`;
+			const found = await written(theme, `<div class="t-sheet-header">${inside('sheet')}</div><div class="t-dialog t-dialog--zones" style="position:static"><div class="t-dialog-head">${inside('dialog')}</div></div><div class="t-sidepanel t-sidepanel--zones"><div class="t-sidepanel-head">${inside('panel')}</div></div>`);
+			expect(Object.keys(found)).toHaveLength(9);
+			expect(found).toEqual(all(Object.keys(found), 'text 400 13px/18px'));
+			const under = `<div class="t-sheet-header"><div><div><h2>Pedido</h2></div>${badge('beside')}</div></div><div class="t-sheet-header"><div><h2>Pedido</h2><p>${badge('line')} · 10:42</p></div></div>`;
+			expect(await written(theme, under)).toEqual(all(['beside', 'line'], 'text 400 15px/22px'));
 		});
 
 		it('keeps the group-title of the type scale as the title of a section is set', async () => {
