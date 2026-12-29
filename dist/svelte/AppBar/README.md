@@ -20,6 +20,22 @@ Va uno por pantalla: `title` es su `h1`. `subtitle` es una frase debajo, en gris
 
 `back` pone la flecha de una pantalla que se abrió desde otra. Es un enlace a esa pantalla, no al historial del navegador, y su `label` dice a dónde lleva. Un lugar principal de la barra de pestañas no lleva regresar.
 
+### Actions
+
+```svelte
+<AppBar
+	title="Pedidos"
+	actions={[
+		{ label: 'Crear pedido', icon: add, onclick: create },
+		{ label: 'Buscar', icon: search, onclick: find }
+	]}
+/>
+```
+
+La primera es la principal, la que más se usa. Con una o dos, todas están a la vista; de tres en adelante queda la primera y las demás van en un menú. Una con `href` es un enlace. `icon` es el trazo de un ícono de 960, como en `t-ico`.
+
+También puedes pasar tus propios botones, con un snippet: Telar los dibuja tal cual y nunca los junta en el menú. Dos o más botones de ícono van en `HeadPill`.
+
 ### On a phone
 
 Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el título sube a esa línea. Uno largo baja de renglón: nunca empuja a los botones ni queda debajo de ellos.
@@ -31,20 +47,20 @@ Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el 
 | `title` | `string` | obligatorio | el título de la pantalla, su `h1` |
 | `subtitle` | `string` | | una frase bajo el título |
 | `back` | `{ href: string; label: string }` | | la flecha para regresar, un enlace a `href` que se oye como `label` |
-
-## Snippets
-
-| Snippet | Description |
-|---|---|
-| `actions` | tus propios botones, al final de la línea |
+| `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | lo que se puede hacer; la primera es la principal. O un snippet con tus propios botones |
+| `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú |
+| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos |
 
 ## Internal pieces
 
-- `IconButton`: la flecha para regresar
+- `HeadPill`: los dos botones juntos
+- `IconButton`: la flecha para regresar y cada acción a la vista
+- `Menu`: las acciones que no están a la vista
 
 ## Tests
 
 | File | Description |
 |---|---|
+| `tests/AppBar.actions.browser.test.ts` | con 1, 2, 3 y 5 acciones, cuáles se ven y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
 | `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón, y que regresar es un enlace que dice a dónde lleva |
 | `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript |

@@ -112,6 +112,7 @@ describe('what the README of each component says', () => {
 				return /(label|labels|text|title|message|placeholder|count)$/i.test(prop) && !['', "`''`"].includes(byDefault) && !byDefault.startsWith('obligatorio');
 			});
 		expect(Object.fromEntries(names.map((name) => [name, texts(name)] as const).filter(([, found]) => found.length > 0))).toEqual({
+			AppBar: ['moreLabel', 'actionsLabel'],
 			Choice: ['placeholder', 'count', 'doneLabel', 'closeLabel'],
 			// Not a text of Telar: the name of the section, that the product gives
 			Contents: ['openLabel'],
