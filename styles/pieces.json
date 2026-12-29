@@ -10,6 +10,7 @@
 	"t-appbar": "internal",
 	"t-appbar--back": "internal",
 	"t-appbar-acts": "internal",
+	"t-appbar-acts--list": "internal",
 	"t-appbar-back": "internal",
 	"t-appbar-row": "internal",
 	"t-appbar-title": "internal",

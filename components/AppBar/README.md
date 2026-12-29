@@ -40,6 +40,10 @@ También puedes pasar tus propios botones, con un snippet: Telar los dibuja tal 
 
 Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el título sube a esa línea. Uno largo baja de renglón: nunca empuja a los botones ni queda debajo de ellos.
 
+### On a computer
+
+Desde 1024 todo va en un renglón: regresar al lado del título, que mide 32, y al final la acción principal con su texto. Antes de ella va la segunda como ícono, o el menú si hay tres o más. Lo decide el CSS, así que el servidor ya la manda con su forma.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -53,6 +57,7 @@ Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el 
 
 ## Internal pieces
 
+- `Button`: la acción principal, en una computadora
 - `HeadPill`: los dos botones juntos
 - `IconButton`: la flecha para regresar y cada acción a la vista
 - `Menu`: las acciones que no están a la vista
@@ -63,4 +68,5 @@ Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el 
 |---|---|
 | `tests/AppBar.actions.browser.test.ts` | con 1, 2, 3 y 5 acciones, cuáles se ven y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
 | `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón, y que regresar es un enlace que dice a dónde lleva |
-| `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript |
+| `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript, en teléfono y en computadora |
+| `tests/AppBar.wide.browser.test.ts` | en computadora, regresar al lado del título de 32; la acción principal con su texto al final y antes la segunda o el menú, sin oírse dos veces; un título largo, y el cambio de forma en 1024 |

@@ -1085,6 +1085,16 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar--back>.t-appbar-row+.t-appbar-title{grid-area:2/1/3/-1;min-height:0;padding-top:12px}
 .t-appbar h1{margin:0;font:400 28px/36px var(--font-title);overflow-wrap:anywhere}
 .t-appbar-title>p{margin:4px 0 0;font:400 16px/24px var(--font-text);color:var(--text-muted);overflow-wrap:anywhere}
+@media (max-width:1023px){.t-appbar-acts--list>.t-btn{display:none}}
+/* On a computer everything goes in the line: the way back at the side of the title and the main action, written, at the end. Its icon, the
+   first of the pill, leaves, and what stays there looks as the round button that it is */
+@media (min-width:1024px){
+.t-appbar h1{font:400 32px/40px var(--font-title)}
+.t-appbar .t-appbar-row+.t-appbar-title{padding-top:2px}
+.t-appbar--back>.t-appbar-row+.t-appbar-title{grid-area:1/2/2/3;min-height:44px}
+.t-appbar-acts--list>.t-tipwrap,.t-appbar-acts--list>.t-headpill>:first-child{display:none}
+.t-appbar-acts--list>.t-headpill>*>.t-iconbtn{width:44px;padding:0}
+}
 .t-header nav{display:flex;align-items:center;gap:4px}
 .t-header nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}
 .t-header nav a[aria-current]{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:500}

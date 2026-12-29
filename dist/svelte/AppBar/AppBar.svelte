@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import Button from '../Button/Button.svelte';
 	import HeadPill from '../HeadPill/HeadPill.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
@@ -52,7 +53,7 @@
 			{#if own}
 				<div class="t-appbar-acts">{@render own()}</div>
 			{:else if list.length}
-				<div class="t-appbar-acts">
+				<div class="t-appbar-acts t-appbar-acts--list">
 					{#if list.length === 1}
 						{@render button(list[0])}
 					{:else}
@@ -64,6 +65,12 @@
 								{@render button(list[1], 'text')}
 							{/if}
 						</HeadPill>
+					{/if}
+					<!-- The same main action, written, for a computer: only one of the two is ever drawn, and heard -->
+					{#if list[0].href !== undefined}
+						<a class="t-btn t-btn--primary t-btn--small" href={list[0].href} onclick={list[0].onclick}>{list[0].label}</a>
+					{:else}
+						<Button small onclick={list[0].onclick}>{list[0].label}</Button>
 					{/if}
 				</div>
 			{/if}

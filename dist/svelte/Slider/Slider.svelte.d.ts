@@ -154,7 +154,7 @@ declare function $$render<V extends number | string = number>(): {
         onchange?: (start: V, end: V) => void;
     });
     exports: {};
-    bindings: "start" | "end" | "value";
+    bindings: "value" | "start" | "end";
     slots: {};
     events: {};
 };
@@ -162,7 +162,7 @@ declare class __sveltets_Render<V extends number | string = number> {
     props(): ReturnType<typeof $$render<V>>['props'];
     events(): ReturnType<typeof $$render<V>>['events'];
     slots(): ReturnType<typeof $$render<V>>['slots'];
-    bindings(): "start" | "end" | "value";
+    bindings(): "value" | "start" | "end";
     exports(): {};
 }
 interface $$IsomorphicComponent {

@@ -14,9 +14,12 @@ afterAll(async () => {
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 
+/** Only one of the two pages loads the fonts of Telar: with the same letter in both, what is left is what draws them. */
+const FACE = '*{font-family:sans-serif!important}';
+
 /** Every piece of the head that is seen, with its place and its size. */
 const drawn = () =>
-	[...document.querySelectorAll('.t-appbar :is(h1,p,a,button,.t-headpill)')]
+	[...document.querySelectorAll('.t-appbar :is(h1,p,a,button):not([role="menuitem"])')]
 		.filter((one) => (one as HTMLElement).checkVisibility({ visibilityProperty: true }))
 		.map((one) => {
 			const { left, top, width, height } = one.getBoundingClientRect();
@@ -30,10 +33,11 @@ async function both(width: number, props: Record<string, string>) {
 	const page = await context.newPage();
 	const css = read('../../../dist/tokens.css') + read('../../../styles/telar.css');
 	const { body } = render(AppBarFixture, { props });
-	await page.route('http://telar.test/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${css}</style></head><body style="margin:0">${body}</body></html>` }));
+	await page.route('http://telar.test/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${css}${FACE}</style></head><body style="margin:0">${body}</body></html>` }));
 	const live = await openFixture('AppBarFixture', { width, height: 844, props });
 	try {
 		await page.goto('http://telar.test/');
+		await live.raw.addStyleTag({ content: FACE });
 		return { before: await page.evaluate(drawn), after: await live.raw.evaluate(drawn) };
 	} finally {
 		await context.close();
@@ -46,6 +50,13 @@ describe('AppBar before JavaScript', () => {
 		const { before, after } = await both(390, { back: 'yes', own: 'yes', subtitle: 'Los de hoy' });
 		expect(before.map(([name]) => name)).toEqual(['Regresar a Inicio', 'Crear', 'Elementos', 'Los de hoy']);
 		expect(before.slice(0, 3).map((one) => one.slice(1, 3))).toEqual([[16, 20], [330, 20], [16, 76]]);
+		expect(before).toEqual(after);
+	});
+
+	it('is drawn on a computer as it is once the page runs, with the main action written once', async () => {
+		const { before, after } = await both(1280, { back: 'yes', acts: '3' });
+		expect(before.map(([name]) => name)).toEqual(['Regresar a Inicio', 'Más opciones', 'Crear elemento', 'Elementos']);
+		expect(before.at(-1)!.slice(1, 3)).toEqual([72, 22]);
 		expect(before).toEqual(after);
 	});
 });
