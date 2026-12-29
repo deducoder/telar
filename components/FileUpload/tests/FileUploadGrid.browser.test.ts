@@ -48,6 +48,38 @@ describe('what was chosen in a FileUpload with a grid', () => {
 			expect(await page.raw.locator('.t-file-ring').count()).toBe(0);
 		}));
 
+	it.each([
+		['a square', GRID],
+		['a photo', { photo: true }],
+		['a round photo', { photo: true, shape: 'round' }],
+		['one button', { compact: true, photo: true }]
+	])('is canceled with the X in the middle of the ring, in %s', (_, given) =>
+		using({ given, start: [{ ...photos[0], progress: 48 }] }, async (page) => {
+			const ring = await page.rect('.t-file-off .t-file-ring');
+			await page.raw.mouse.click(ring.left + ring.width / 2, ring.top + ring.height / 2);
+			expect(await heard(page)).toBe('remove: Fachada.jpg');
+			expect(await page.raw.locator('.t-file-ring').count()).toBe(0);
+		}));
+
+	it('moves nothing around as one goes up, is tried again and ends, and only the words of what failed take a line', () =>
+		using({ given: GRID, props: { retries: '1' }, start: photos }, async (page) => {
+			const after = async () => (await page.rect('#after')).top;
+			const [squares, under] = [await cells(page), await after()];
+			for (const next of [{ progress: 0 }, { progress: 70 }, { progress: undefined, error: 'No se subió.' }, { progress: 1, error: undefined }, { progress: undefined }]) {
+				await item(page, 1, next);
+				expect(await cells(page)).toEqual(squares);
+				if (!('error' in next) || !next.error) expect(await after()).toBe(under);
+				else {
+					// Its symbol goes in the line of the words, which is as high without it
+					const words = () => page.rect('.t-file-failed > .t-help');
+					const { height } = await words();
+					await page.raw.locator('.t-file-failed .t-ico').evaluate((one: SVGElement) => (one.style.display = 'none'));
+					expect((await words()).height).toBe(height);
+					expect(await after()).toBeGreaterThan(under);
+				}
+			}
+		}));
+
 	it('is tried again on its square when it fails, and which one it was and what happened go under them', () =>
 		using({ given: GRID, props: { retries: '1' }, start: photos }, async (page) => {
 			await item(page, 1, { error: 'No se subió.' });

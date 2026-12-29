@@ -9,6 +9,12 @@
 	let there = $state(true);
 	const heard: string[] = $state([]);
 	const say = (event: string) => (what: FileItem | FileItem[]) => void heard.push(`${event}: ${[what].flat().map(({ name }) => name).join(', ')}`);
+	/** What the form would send at the moment the product hears what was chosen. */
+	let sends = $state('');
+	const select = (all: FileItem[]) => {
+		sends = new FormData(document.querySelector('form')!).getAll(props.name).map((one) => (one as File).name).join(', ');
+		say('select')(all);
+	};
 	const retry = $derived(retries ? { onretry: say('retry') } : {});
 	/** The product changes what it passes (`change`), one of the list (`item`), the list (`put`) or whether the piece is there (`show`). */
 	$effect(() => {
@@ -22,13 +28,13 @@
 	});
 </script>
 
-<div class="telar" data-theme={theme} data-heard={heard.join(' | ')} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;box-sizing:border-box">
+<div class="telar" data-theme={theme} data-heard={heard.join(' | ')} data-sends={sends} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;box-sizing:border-box">
 	<form id="form" method="post" {action} enctype="multipart/form-data" style="width:{wide}px">
 		{#if there}
 			{#if keeps}
-				<FileUpload {...props} {files} {...retry} onselect={say('select')} onreject={(message) => heard.push(`reject: ${message}`)} onremove={say('remove')} />
+				<FileUpload {...props} {files} {...retry} onselect={select} onreject={(message) => heard.push(`reject: ${message}`)} onremove={say('remove')} />
 			{:else}
-				<FileUpload {...props} bind:files {...retry} onselect={say('select')} onreject={(message) => heard.push(`reject: ${message}`)} onremove={say('remove')} />
+				<FileUpload {...props} bind:files {...retry} onselect={select} onreject={(message) => heard.push(`reject: ${message}`)} onremove={say('remove')} />
 			{/if}
 		{/if}
 		<p id="after">Lo que sigue</p>

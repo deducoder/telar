@@ -51,7 +51,7 @@ Mientras un archivo sube, su `progress` va de 0 a 100: el renglón lleva una bar
 <FileUpload label="Documentos" bind:files onselect={upload} onretry={(item) => upload([item])} />
 ```
 
-Si falla, `error` dice qué pasó en pocas palabras. Con `onretry` se puede reintentar, y siempre se puede quitar. Los demás siguen. Un lector de pantalla oye cuál falló, y no cada paso del avance.
+Si falla, `error` dice qué pasó en pocas palabras. En renglones y en cuadrícula siempre se puede quitar, y con `onretry` también reintentar. Los demás siguen. Un lector de pantalla oye cuál falló, y no cada paso del avance.
 
 ### How many
 
@@ -101,6 +101,16 @@ Con `crop`, una foto redonda se encuadra antes de entregarla: la persona la muev
 
 `label` solo se oye. Lo que pasó lo dice el producto a un lado, porque aquí no cabe: lo que falló está en el `error` del archivo, y lo que no se aceptó llega en `onreject`. Un lector de pantalla oye las dos sin que el producto haga nada.
 
+### In a form
+
+Con `name`, los archivos viajan con su formulario, los que se eligieron de una vez y los que se sumaron después o se soltaron encima. El que falló y el que ya está en el servidor no viajan. Al restablecer el formulario vuelve la lista con la que empezó.
+
+Sin JavaScript también viajan, y entonces solo filtra `accept`: el peso y cuántos son los revisa el servidor. El nombre de lo elegido no se ve hasta enviar.
+
+### When it is off
+
+Con `disabled` no se elige, no se suelta ni se quita nada, y `disabledReason` dice por qué en lugar de la ayuda. Como todo campo deshabilitado, no viaja.
+
 ### Long names
 
 Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
@@ -133,6 +143,9 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `compact` | `boolean` | `false` | todo es un botón de 44, con un archivo |
 | `icon` | `string` | | con `photo` o `compact`, el ícono cuando está vacía, como trazo de 960; sin él, una cámara o una flecha |
 | `crop` | `boolean` | `false` | con `photo` redonda, se encuadra antes de entregarla |
+| `name` | `string` | | el nombre con que los archivos viajan en su formulario, también sin JavaScript |
+| `disabled` | `boolean` | `false` | no se puede usar |
+| `disabledReason` | `string` | | con `disabled`, por qué, en lugar de la ayuda |
 | `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `change`, `anotherPhoto`, `anotherFile`, `takeOff`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected`, `over` y `crop` |
 
 ## Events
@@ -149,6 +162,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/accept`: si un archivo es de un tipo que acepta y no pesa de más
 - `shared/focusable`: quién recibe el foco de un control que ya no está
+- `shared/form`: avisa cuando su formulario se restablece
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su mensaje
 - `CropLayer`: la hoja o el diálogo donde se encuadra una foto redonda
 - `Menu`: las acciones de una foto, y de lo que lleva `compact`
@@ -164,6 +178,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `tests/FileUploadPhoto.browser.test.ts` | una foto en grande: sus formas y medidas, elegir otra, quitarla, su anillo, reintentar, el foco y que lo de abajo no se mueve |
 | `tests/FileUploadCrop.browser.test.ts` | el encuadre de una foto redonda: la hoja en un teléfono y el diálogo desde 600, lo que recibe el producto, cerrar sin confirmar y una que no se puede dibujar |
 | `tests/FileUploadCompact.browser.test.ts` | el botón de 44 en sus cuatro estados, con su forma, su menú, lo que se oye y lo que recibe el producto |
+| `tests/FileUploadForm.browser.test.ts` | los archivos que viajan con su formulario, sin JavaScript, elegidos antes de que la página corra y en varias veces; restablecerlo, y deshabilitado con su razón |
 | `tests/FileUploadDrop.browser.test.ts` | soltar archivos encima: el contorno, los que entran, los que no, una carpeta y cuando no caben más |
 | `tests/FileUploadState.browser.test.ts` | un archivo que sube, que se cancela, que falla y que se reintenta, el foco en cada cambio y que lo de abajo no se mueve |
 | `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

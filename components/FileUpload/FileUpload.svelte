@@ -74,12 +74,13 @@
 
 <script lang="ts">
 	import '../shared/hold.js';
-	import { onDestroy, tick, untrack } from 'svelte';
+	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import CropLayer from '../CropLayer/CropLayer.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { accepts, typeOf } from '../shared/accept';
 	import { leaveTo } from '../shared/focusable';
+	import { onForm } from '../shared/form';
 	import { STATUS_SYMBOLS } from '../shared/status';
 	import { cut, ending, weight } from './describe';
 	import { hold, isPreview, previewOf, release } from './previews';
@@ -117,6 +118,12 @@
 		icon?: string;
 		/** With a round `photo`, the person frames it in its circle before the product receives it: in a sheet on a phone and in a dialog from 600. */
 		crop?: boolean;
+		/** The name the files travel with in their form, without JavaScript too. */
+		name?: string;
+		/** Nothing can be chosen, tried again or taken off. */
+		disabled?: boolean;
+		/** Why it is off, in place of the hint. */
+		disabledReason?: string;
 		texts?: Partial<FileTexts>;
 		/** The files that came in: the product uploads them. */
 		onselect?: (items: FileItem[]) => void;
@@ -128,7 +135,7 @@
 		onretry?: (item: FileItem) => void;
 	}
 
-	let { files = $bindable(), label, hint, error, accept: acceptProp, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, photo = false, shape = 'square', large = false, compact = false, icon, crop = false, texts, onselect, onreject, onremove, onretry }: Props = $props();
+	let { files = $bindable(), label, hint, error, accept: acceptProp, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, photo = false, shape = 'square', large = false, compact = false, icon, crop = false, name, disabled = false, disabledReason, texts, onselect, onreject, onremove, onretry }: Props = $props();
 
 	const UP = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const DOCUMENT = 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z';
@@ -146,21 +153,22 @@
 	let root = $state<HTMLElement>();
 	let input = $state<HTMLInputElement>();
 
-	/** How many can there be. */
 	/** It is one file and its own box, not a list under what adds. */
 	const single = $derived(photo || compact);
 	const many = $derived(multiple && !single);
+	/** How many can there be. */
 	const most = $derived(many ? max : 1);
 	const free = $derived(list.length < most);
+	const takes = $derived(!disabled && (free || swaps));
 	/** In a grid, what adds is one more square of it. */
 	const cell = $derived(grid && dropzone && free && list.length > 0);
 	/** The one that is there gives its place to another one, unless it is going up. */
 	const swaps = $derived(single && !free && going(list[0]) === undefined);
-	const takes = $derived(free || swaps);
 
 	/** Which files did not go in the last time, and why. */
 	let refused = $state('');
 	const wrong = $derived(refused || (single && list[0] && failed(list[0])) || error);
+	const help = $derived((disabled && disabledReason) || hint);
 	/** How far it is with a ring and not with a bar: what is square or round. */
 	const rings = $derived(grid || single);
 	const empty = $derived(icon ?? (photo ? CAMERA : UP));
@@ -233,6 +241,8 @@
 			return item;
 		});
 		files = [...(swaps ? [] : list), ...items];
+		// The product can send the form as it hears them
+		carry();
 		onselect?.(items);
 	}
 
@@ -244,13 +254,41 @@
 
 	function onchange() {
 		const chosen = [...(input!.files ?? [])];
-		// So the same file can be chosen again
-		input!.value = '';
 		if (chosen.length) take(chosen);
+		carry();
 	}
+
+	/** What its field of the browser holds: with a name, what travels with the form, which is what was chosen now, before or by dropping it. Without one it stays empty, so the same file can be chosen again. */
+	function carry() {
+		const travels = name === undefined ? [] : list.flatMap((item) => (item.file && !failed(item) ? [item.file] : []));
+		const held = [...(input!.files ?? [])];
+		if (held.length === travels.length && held.every((file, place) => file === travels[place])) return;
+		const data = new DataTransfer();
+		for (const file of travels) data.items.add(file);
+		input!.files = data.files;
+	}
+
+	onMount(() => {
+		const first = list;
+		// Chosen before the page ran
+		if (input!.files?.length) onchange();
+		return onForm(input, {
+			sent: () => {},
+			reset() {
+				if (name === undefined) return;
+				refused = '';
+				files = first;
+				// The browser emptied its field, also when the list is the same
+				carry();
+			}
+		});
+	});
+	$effect(carry);
 
 	/** Files are over it, and it takes them if they are dropped. */
 	let over = $state(false);
+	/** Its fieldset can be off too, which only the browser knows. */
+	const drops = () => takes && !input!.matches(':disabled');
 	/** What the drag entered last: it leaves the piece when it leaves that. */
 	let entered: EventTarget | null = null;
 	const brings = ({ dataTransfer }: DragEvent) => !!dataTransfer?.types.includes('Files');
@@ -259,8 +297,8 @@
 		// Also where nothing fits: the browser would open the file in place of the page
 		event.preventDefault();
 		if (event.type === 'dragenter') entered = event.target;
-		over = takes;
-		event.dataTransfer!.dropEffect = takes ? 'copy' : 'none';
+		over = drops();
+		event.dataTransfer!.dropEffect = over ? 'copy' : 'none';
 	}
 	function ondragleave({ target }: DragEvent) {
 		if (target === entered) over = false;
@@ -269,7 +307,7 @@
 		if (!brings(event)) return;
 		event.preventDefault();
 		over = false;
-		if (!takes) return;
+		if (!drops()) return;
 		const brought = [...event.dataTransfer!.items].flatMap((one) => {
 			const file = one.kind === 'file' && one.getAsFile();
 			return file ? [{ file, folder: !!one.webkitGetAsEntry?.()?.isDirectory }] : [];
@@ -350,7 +388,7 @@
 
 {#snippet off(item: FileItem, now?: number, plain = '')}
 	<!-- One same button as it goes up and when it ends, so the focus stays on it -->
-	<button type="button" class={['t-iconbtn t-file-off', plain]} aria-label={now === undefined ? says.remove(item.name) : says.cancel(item.name)} onclick={() => remove(item)}>
+	<button type="button" class={['t-iconbtn t-file-off', plain]} {disabled} aria-label={now === undefined ? says.remove(item.name) : says.cancel(item.name)} onclick={() => remove(item)}>
 		{#if rings && now !== undefined}
 			<!-- A share of a dash is a share of the side of its view, so the ring measures that -->
 			{@const [side, radius] = compact ? [44, 20] : [48, 17]}
@@ -360,7 +398,7 @@
 	</button>
 {/snippet}
 
-{#snippet adds(shape: string, path: string, text: string)}<label class={['t-file-add', shape]} for="{uid}-file">{@render symbol(path)}<span id="{uid}-add">{text}</span></label>{/snippet}
+{#snippet adds(shape: string, path: string, text: string)}<label class={['t-file-add', shape, disabled && 'is-disabled']} for="{uid}-file">{@render symbol(path)}<span id="{uid}-add">{text}</span></label>{/snippet}
 
 {#snippet box(item: FileItem | undefined)}
 	{@const shaped = ['t-upload', shape === 'round' ? 't-upload--round' : large && 't-upload--large']}
@@ -368,13 +406,16 @@
 	{@const bad = item && failed(item)}
 	{@const url = item && shown(item)}
 	{#snippet inside()}{#if url}<img class="img t-img" src={url} alt="" draggable="false" onerror={() => broken.add(url)} {@attach drawn(url)} />{:else}{@render symbol(empty)}{/if}{/snippet}
+	{#snippet still()}<span class={[shaped, 'is-disabled']} role="img" aria-label={item?.name}>{@render inside()}</span>{/snippet}
 	<span class="t-upload-wrap">
 		{#if !item}
-			<label class={[shaped, 't-file-add', dropzone && 't-file-dash', wrong && 'is-error']} for="{uid}-file"><span class="in">{@render symbol(empty)}<span id="{uid}-add">{says.add}</span></span></label>
+			<label class={[shaped, 't-file-add', dropzone && 't-file-dash', wrong && 'is-error', disabled && 'is-disabled']} for="{uid}-file"><span class="in">{@render symbol(empty)}<span id="{uid}-add">{says.add}</span></span></label>
 		{:else if now !== undefined}
 			<span class={[shaped, 'is-busy']}>{@render inside()}</span>
 			{@render bar(item, now, 't-vh')}
 			{@render off(item, now)}
+		{:else if disabled}
+			{@render still()}
 		{:else if bad && onretry}
 			<button type="button" class={[shaped, 'is-bad']} aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{@render inside()}<span class="t-iconbtn t-file-retry">{@render symbol(AGAIN)}</span></button>
 		{:else}
@@ -389,11 +430,14 @@
 	{@const now = item && going(item)}
 	{@const bad = item && failed(item)}
 	{#snippet inside()}{#if item}{@render lead(item)}{/if}{/snippet}
+	{#snippet still()}<span class={[shaped, 'is-disabled']} role="img" aria-label={item?.name}>{@render inside()}</span>{/snippet}
 	{#if !item}
-		<label class={[shaped, 't-file-add']} for="{uid}-file">{@render symbol(empty)}<span class="t-vh" id="{uid}-add">{says.add}</span></label>
+		<label class={[shaped, 't-file-add', disabled && 'is-disabled']} for="{uid}-file">{@render symbol(empty)}<span class="t-vh" id="{uid}-add">{says.add}</span></label>
 	{:else if now !== undefined}
 		{@render bar(item, now, 't-vh')}
 		{@render off(item, now, 't-iconbtn--plain')}
+	{:else if disabled}
+		{@render still()}
 	{:else if bad && onretry}
 		<button type="button" class={[shaped, 'is-bad']} aria-label={`${label}: ${bad} ${says.retry}`} onclick={() => onretry(item)}>{@render symbol(AGAIN)}</button>
 	{:else}
@@ -404,9 +448,9 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div bind:this={root} class={['t-file', compact ? 't-file--compact' : 't-field', photo && !compact && 't-file--photo', over && 'is-drop']} role="group" aria-labelledby="{uid}-label" {onfocusin} ondragenter={ondragover} {ondragover} {ondragleave} {ondrop}>
 	<span class={compact ? 't-vh' : 't-label'} id="{uid}-label">{label}</span>
-	<input bind:this={input} id="{uid}-file" class="t-vh" type="file" {accept} multiple={many} hidden={!free} aria-labelledby="{uid}-label {uid}-add" aria-describedby={wrong || hint ? `${uid}-says` : undefined} {onchange} />
+	<input bind:this={input} id="{uid}-file" class="t-vh" type="file" {name} {accept} {disabled} multiple={many} hidden={!free} aria-labelledby="{uid}-label {uid}-add" aria-describedby={wrong || help ? `${uid}-says` : undefined} aria-invalid={error ? 'true' : undefined} {onchange} />
 	{#if compact}{@render button(list[0])}{:else if photo}{@render box(list[0])}{:else if free && !cell}{@render adds(dropzone ? 't-file-zone' : 't-btn t-btn--secondary', UP, many ? says.chooseMany : says.choose)}{/if}
-	<div role="status" class={[compact && 't-vh']} id="{uid}-says">{#if wrong}<span class={['t-help t-help--error', photo && 't-help--center']}>{@render symbol(FAILED)}{wrong}{#if photo && !compact && list[0] && failed(list[0])}{' '}<button type="button" class="t-file-again" onclick={() => input!.click()}>{says.anotherPhoto}</button>{/if}</span>{:else if hint}<span class={['t-help', photo && 't-help--center']}>{hint}</span>{/if}</div>
+	<div role="status" class={[compact && 't-vh']} id="{uid}-says">{#if wrong}<span class={['t-help t-help--error', photo && 't-help--center']}>{@render symbol(FAILED)}{wrong}{#if photo && !compact && !disabled && list[0] && failed(list[0])}{' '}<button type="button" class="t-file-again" onclick={() => input!.click()}>{says.anotherPhoto}</button>{/if}</span>{:else if help}<span class={['t-help', photo && 't-help--center']}>{help}</span>{/if}</div>
 	{#if list.length && !single}
 		<ul class={grid ? 't-file-grid' : 't-file-rows'} aria-label={says.chosen}>
 			{#each list as item}
@@ -418,7 +462,7 @@
 						{#if url}{@render picked(url, item.name)}{:else}<span class="t-file-doc">{@render symbol(DOCUMENT)}{@render named(item.name)}</span>{/if}
 						{#if now !== undefined}{@render bar(item, now, 't-vh')}{/if}
 						{@render off(item, now)}
-						{#if wrong && onretry}<button type="button" class="t-iconbtn t-file-retry" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{@render symbol(AGAIN)}</button>{/if}
+						{#if wrong && onretry && !disabled}<button type="button" class="t-iconbtn t-file-retry" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{@render symbol(AGAIN)}</button>{/if}
 					</li>
 				{:else}
 					<li>
@@ -428,7 +472,7 @@
 							{#if now !== undefined}
 								<small>{@render bar(item, now, 't-file-bar')}{now} %</small>
 							{:else if wrong}
-								<small class="is-error">{@render symbol(FAILED)}<span>{wrong}</span>{#if onretry}<button type="button" class="t-file-again" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{says.retry}</button>{/if}</small>
+								<small class="is-error"><span>{@render symbol(FAILED)}<span>{wrong}</span></span>{#if onretry && !disabled}<button type="button" class="t-file-again" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{says.retry}</button>{/if}</small>
 							{:else}
 								<small>{about(item)}</small>
 							{/if}

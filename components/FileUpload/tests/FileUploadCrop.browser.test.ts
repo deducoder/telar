@@ -35,6 +35,15 @@ describe('a round photo that is framed in a FileUpload', () => {
 			await expect.poll(() => focused(page)).toBe('Cambiar foto');
 		}));
 
+	it('is already in its form when the product hears it', () =>
+		using({ given: { ...ROUND, name: 'foto' }, width: 390 }, async (page) => {
+			await choose(page, '.t-upload', [picture('Perfil.svg')]);
+			await framing(page, '.t-sheet');
+			await page.raw.getByRole('button', { name: 'Usar foto' }).click();
+			await closed(page);
+			expect(await page.attribute('.telar', 'data-sends')).toBe('Perfil.jpg');
+		}));
+
 	it('stays as it was when the layer is closed', () =>
 		using({ given: ROUND, start: had, width: 390 }, async (page) => {
 			await page.raw.getByRole('button', { name: 'Cambiar foto' }).click();

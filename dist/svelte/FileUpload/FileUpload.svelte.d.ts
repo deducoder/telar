@@ -78,6 +78,12 @@ interface Props {
     icon?: string;
     /** With a round `photo`, the person frames it in its circle before the product receives it: in a sheet on a phone and in a dialog from 600. */
     crop?: boolean;
+    /** The name the files travel with in their form, without JavaScript too. */
+    name?: string;
+    /** Nothing can be chosen, tried again or taken off. */
+    disabled?: boolean;
+    /** Why it is off, in place of the hint. */
+    disabledReason?: string;
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;

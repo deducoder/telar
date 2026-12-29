@@ -42,7 +42,7 @@ describe('a file that fails in a FileUpload', () => {
 			const row = page.raw.locator('li').nth(1);
 			await row.locator('.is-error').waitFor();
 			expect(await row.locator('small').innerText()).toContain('No se subió.');
-			expect(await row.locator('small > .t-ico').count()).toBe(1);
+			expect(await row.locator('small .t-ico').count()).toBe(1);
 			expect(await page.raw.locator('li').first().locator('small').innerText()).toBe('20 %');
 			// It is heard without going to it, by its name
 			expect(await page.raw.locator('.t-file > .t-vh[role=status]').textContent().then((said) => said?.trim())).toBe('B.pdf: no se subió.');
@@ -54,6 +54,16 @@ describe('a file that fails in a FileUpload', () => {
 			await item(page, 1, { progress: undefined, error: 'No se subió.' });
 			await page.raw.getByRole('button', { name: 'Quitar B.pdf' }).click();
 			expect(await heard(page)).toBe('retry: B.pdf | remove: B.pdf');
+		}));
+
+	it('keeps its symbol next to what happened, also when that takes several lines', () =>
+		using({ given: MANY, props: { wide: '200' }, start: [{ ...three[0], error: 'La conexión se cortó antes de terminar.' }] }, async (page) => {
+			const { icon, text } = await page.raw.locator('small').evaluate((one) => {
+				const [icon, text] = ['.t-ico', 'span > span'].map((part) => one.querySelector(part)!.getBoundingClientRect());
+				return { icon: { top: icon.top, right: icon.right }, text: { top: text.top, left: text.left, lines: text.height / 18 } };
+			});
+			expect(text.lines).toBeGreaterThan(1);
+			expect([Math.round(icon.top), icon.right < text.left]).toEqual([Math.round(text.top), true]);
 		}));
 
 	it('is touched in 44 to try again, and is only removed when the product does not try again', async () => {
