@@ -15,6 +15,8 @@ const top = (page: FixturePage, id: string) => page.evaluate<number>(`document.g
 async function scrollTo(page: FixturePage, y: number) {
 	await page.raw.evaluate((to) => window.scrollTo({ top: to, behavior: 'instant' }), y);
 }
+/** A name that takes two lines in a phone of 320. */
+const twoLines = 'Órdenes de compra y facturación electrónica de proveedores';
 const sectionY = (page: FixturePage, id: string, margin = 80) => page.evaluate<number>(`document.getElementById('${id}').getBoundingClientRect().top + window.scrollY - ${margin}`);
 
 for (const theme of behaviorThemes) {
@@ -218,16 +220,53 @@ for (const theme of behaviorThemes) {
 				});
 				expect([colors.on, colors.off, colors.bar]).toEqual([colors.accent, colors.line, colors.surface]);
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-				// A long name takes a second line, whole, and the bar keeps its height
-				const long = await page.raw.evaluate(() => {
-					const name = document.querySelector('.t-tocbar-name b')!;
-					// Less room than the bar gives it, so the name has to break
-					(name.closest('.t-tocbar-name') as HTMLElement).style.maxWidth = '180px';
-					name.textContent = 'With a tab bar · at the top';
-					return { lines: Math.round(name.getBoundingClientRect().height / 22), cut: name.scrollWidth > name.clientWidth && name.clientWidth > 0 };
-				});
-				expect(long).toEqual({ lines: 2, cut: false });
-				expect((await page.rect('.t-tocbar-line')).height).toBe(56);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('grows with a name of two lines at 320, whole and with room over it and under its position', async () => {
+			const page = await openFixture('OnThisPageFixture', { width: 320, height: 640, touch: true, theme, reducedMotion: true, props: { bar: '1', route: 'Componentes|Página actual', named: twoLines } });
+			try {
+				await scrollTo(page, await sectionY(page, 'dos', 144));
+				await page.raw.waitForFunction((title) => document.querySelector('.t-tocbar b')?.textContent === title, twoLines);
+				const [bar, name, place, segments] = [await page.rect('.t-tocbar'), await page.rect('.t-tocbar b'), await page.rect('.t-tocbar small'), await page.rect('.t-tocbar-segs i')];
+				expect([name.height, place.height]).toEqual([44, 18]);
+				expect(await page.raw.locator('.t-tocbar b').evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+				// As much room as a name of one line keeps in a bar of 56
+				expect(name.top - bar.top).toBeGreaterThanOrEqual(4);
+				expect(place.top).toBeGreaterThanOrEqual(name.bottom);
+				expect(segments.top - place.bottom).toBeGreaterThanOrEqual(4);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('changes the section once each way where the bar grows with its name, with no going back and forth', async () => {
+			const page = await openFixture('OnThisPageFixture', { width: 320, height: 640, touch: true, theme, reducedMotion: true, props: { bar: '1', named: twoLines } });
+			try {
+				// A browser that keeps what is read in its place when something over it grows hides it, and not every one does
+				await page.raw.addStyleTag({ content: 'html{overflow-anchor:none}' });
+				const walk = (from: number, by: number) => page.raw.evaluate(async ([from, by]) => {
+					const frame = () => new Promise((done) => requestAnimationFrame(done));
+					window.scrollTo({ top: from, behavior: 'instant' });
+					for (let i = 0; i < 3; i++) await frame();
+					const seen = [document.querySelector('.t-tocbar b')!.textContent];
+					for (let i = 0; i < 40; i++) {
+						window.scrollBy({ top: by, behavior: 'instant' });
+						await frame();
+						await frame();
+						const now = document.querySelector('.t-tocbar b')!.textContent;
+						if (now !== seen.at(-1)) seen.push(now);
+					}
+					return seen;
+				}, [from, by]);
+				const dos = await sectionY(page, 'dos', 144);
+				expect(await walk(dos - 30, 2)).toEqual(['Uno A', twoLines]);
+				expect(await walk(dos + 45, -2)).toEqual([twoLines, 'Uno A']);
+				const tres = await sectionY(page, 'tres', 144);
+				expect(await walk(tres - 40, 2)).toEqual([twoLines, 'Tres']);
+				expect(await walk(tres + 30, -2)).toEqual(['Tres', twoLines]);
 			} finally {
 				await page.close();
 			}

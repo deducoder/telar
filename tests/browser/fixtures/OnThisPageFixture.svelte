@@ -7,8 +7,9 @@
 	// `crumbs` puts the title of the page over the bar and gives the bar two levels and that title
 	// `route` gives it that title and the levels of the page, as links; `__route` changes them, as a router does without loading the page
 	// `boxed` puts the sections in a box of 300 that scrolls on its own, with the bar over it, in a page that scrolls too
+	// `named` is a longer name for the third section, for the bar to take it in two lines
 	// `pills` is the row of pills that stays at the top of the page, with names long enough for the row to slide
-	let { theme = 'light', compact = '', late = '', bar = '', crumbs = '', route = '', boxed = '', pills = '' }: { theme?: string; compact?: string; late?: string; bar?: string; crumbs?: string; route?: string; boxed?: string; pills?: string } = $props();
+	let { theme = 'light', compact = '', late = '', bar = '', crumbs = '', route = '', boxed = '', pills = '', named = '' }: { theme?: string; compact?: string; late?: string; bar?: string; crumbs?: string; route?: string; boxed?: string; pills?: string; named?: string } = $props();
 	// svelte-ignore state_referenced_locally
 	let levels = $state(route);
 	(window as unknown as { __route: (next: string) => void }).__route = (next) => (levels = next);
@@ -22,13 +23,13 @@
 		{ id: 'cinco', title: 'Sección cinco' }
 	];
 	const position = (n: number, total: number) => `${n} de ${total}`;
-	const sections = [
+	const sections = $derived([
 		{ id: 'uno', title: 'Uno' },
 		{ id: 'uno-a', title: 'Uno A', sub: true },
-		{ id: 'dos', title: 'Dos' },
+		{ id: 'dos', title: named || 'Dos' },
 		{ id: 'tres', title: 'Tres' },
 		{ id: 'cuatro', title: 'Cuatro' }
-	];
+	]);
 	// Under the bar, or under the bar and the row of a phone: where a jump leaves a heading
 	const narrow = compact === '1' || bar === '1';
 	const margin = narrow ? 144 : 80;

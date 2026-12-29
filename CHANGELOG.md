@@ -98,6 +98,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
   - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
+- `OnThisPage` con `progress`: la barra crece cuando el nombre de la sección pasa a dos renglones.
+  - Antes: medía lo mismo con uno o con dos, y el texto quedaba pegado al borde de arriba y al avance.
+  - Después: con un renglón mide lo mismo que antes, y con dos crece 14, con aire arriba y abajo.
+  - Revisa: en un teléfono, un encabezado con `scroll-margin-top` justo a la medida de la barra, que puede quedar 14 más arriba de su borde con un nombre largo.
 - `OptionGroup` con `tiles`: la muestra de cada mosaico se escribe como una cifra.
   - Antes: 28/36 en peso 400.
   - Después: 24/32 en peso 500, igual que en `Figures`. El mosaico mide lo mismo.

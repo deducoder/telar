@@ -2308,9 +2308,8 @@ button.t-tocbar-name{cursor:pointer}
 button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-tocbar-name>:is(span,div){min-width:0;display:flex;flex-direction:column}
-/* A name of two lines and the position under it are 62: the bar stays in 56, so the page never moves when the section changes */
-.t-tocbar-line .t-tocbar-name>:is(span,div){margin-block:-2px}
-.t-tocbar-line .t-tocbar-name b{margin-bottom:-2px}
+/* The bar is 56 with a name of one line and grows with one of two, which keeps 4 over it and under its position */
+.t-tocbar-line .t-tocbar-name{box-sizing:border-box;padding-block:4px}
 .t-tocbar-name>div{flex:1}
 .t-tocbar-name b{font:500 15px/22px var(--font-text)}
 .t-tocbar-name small{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
