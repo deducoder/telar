@@ -415,8 +415,10 @@ export function anchored(piece) {
         const most = rise(piece.trigger, gap);
         // A bar that stays in the window does not go up with the page, and a page that nobody can scroll would stay where it is taken
         let by = !moves || stays(piece.wrap) || locked() ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
-        const [below, above] = [Math.min(end + by, box.bottom) - trigger.bottom - gap, Math.min(rise(piece.trigger, gap, true) - EDGE, trigger.top - gap - box.top)];
-        up = below < FEW && above > below;
+        const below = Math.min(end + by, box.bottom) - trigger.bottom - gap;
+        // The bars that are there now are looked for only where it could go over its trigger
+        const above = below < FEW ? Math.min(rise(piece.trigger, gap, true) - EDGE, trigger.top - gap - box.top) : 0;
+        up = above > below;
         if (up)
             by = 0;
         const room = up ? above : below;
