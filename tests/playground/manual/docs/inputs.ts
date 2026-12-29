@@ -200,7 +200,7 @@ export const docs: Docs = {
 		"<b>Crece y luego se desplaza.</b> El texto de varias líneas crece solo con lo escrito, de 104 a 240; después se desplaza por dentro. No lleva esquina de arrastre. Su error (<code>error</code>) sale al salir del campo o al enviar, como en Field.",
 		"<b>Mantener presionado repite.</b> En el Stepper, tras 400 ms, cada 100 ms.",
 		"<b>Un tope que se explica.</b> El máximo lo pone el producto: al llegar, el más se apaga y, si lleva etiqueta, la ayuda dice el rango (\"De 1 a 10.\").",
-		"<b>El número no se escribe.</b> Para cantidades grandes se usa un campo numérico, no el Stepper.",
+		"<b>Para cantidades pequeñas.</b> El número solo se escribe en la forma de campo (<code>field</code>). Para cantidades grandes se usa un campo numérico, no el Stepper.",
 		"<b>Editar, solo al pasar.</b> Upload con imagen: hover o foco oscurecen la caja y dicen Editar; en el teléfono no hay hover y la imagen se ve limpia.",
 		"<b>Con imagen, abre su menú.</b> Tocarla abre el menú Elegir otra · Quitar; Quitar sale solo si el producto deja quitarla (<code>onremove</code>).",
 		"<b>Otra página, el mismo cuadro.</b> Si cambiarla pide confirmar o una página propia, el cuadro lleva a esa página (<code>href</code>): se ve igual, dice Editar y funciona sin JavaScript.",
