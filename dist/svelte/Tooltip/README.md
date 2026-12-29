@@ -36,7 +36,7 @@ Lleva un solo control. Si adentro hay varios, describe al primero que se alcanza
 
 ### Position
 
-Sale arriba y centrado, encima de todo; se alinea solo si se sale de la pantalla y, si es más ancho que ella, usa más renglones. Al desplazar sigue a su control y se va cuando el control deja de verse.
+Sale arriba y centrado, encima de todo; se alinea solo si se sale de la pantalla y, si es más ancho que ella, usa más renglones. Una flecha señala a su control: sigue apuntando a él cuando la caja se acomoda en una orilla y cambia de lado cuando el texto sale abajo por no caber arriba. Al desplazar sigue a su control y se va cuando el control deja de verse.
 
 ### Keyboard
 
@@ -77,4 +77,5 @@ Escape lo oculta; dentro de un diálogo o de una hoja, el siguiente Escape es el
 | `tests/Around.test.svelte` | un `Tooltip` alrededor de cada control, para `tests/Tooltip.around.svelte.test.ts` |
 | `tests/Tooltip.svelte.test.ts` | la forma anterior: cuándo aparece y se va, con puntero, teclado y dedo, y que llame también los manejadores del producto (jsdom) |
 | `tests/Tooltip.browser.test.ts` | la forma anterior: los tiempos de espera en el navegador |
+| `tests/Tooltip.arrow.browser.test.ts` | la flecha, en un `Tooltip` y en el nombre de un `IconButton`: que señale a su control en cada orilla y de cada lado, y que se vea como una pieza con su caja en claro, oscuro y colores forzados |
 | `tests/Tooltip.boxes.browser.test.ts` | que el nombre de un `IconButton` se vea entero dentro de lo que se desplaza, y que siga a su botón |
