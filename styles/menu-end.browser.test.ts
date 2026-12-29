@@ -140,21 +140,37 @@ describe('the first opening of a menu', () => {
 	});
 });
 
-describe('a menu past the end of the page', () => {
-	it('can be scrolled to while it is open', async () => {
+describe('a menu taller than its window, at the end of the page', () => {
+	it('is whole in the window with its button, does not make the page longer and scrolls inside to every option', async () => {
 		const page = await openFixture('MenuEndFixture', { width: 390, height: 220, props: { filler: '0' } });
 		try {
 			await open(page);
 			expect(await opensUp(page)).toBe(false);
-			expect((await page.rect('.t-menu')).bottom).toBeGreaterThan(220);
-			// The menu is taller than this window: each of its two ends can be brought into it
-			for (const [end, to] of [['top', 0], ['bottom', (await scrollHeight(page)) - 220]] as const) {
-				await page.scrollTo(to);
-				const edge = (await page.rect('.t-menu'))[end];
-				expect(edge, end).toBeGreaterThanOrEqual(0);
-				expect(edge, end).toBeLessThanOrEqual(220);
-				expect(await page.attribute(TRIGGER, 'aria-expanded'), end).toBe('true');
-				expect(await page.attribute('.t-menu-wrap', 'class'), end).not.toContain('is-closed');
+			const inside = async (selector: string) => {
+				const { top, bottom } = await page.rect(selector);
+				expect(top, selector).toBeGreaterThanOrEqual(0);
+				expect(bottom, selector).toBeLessThanOrEqual(220);
+			};
+			await inside(TRIGGER);
+			await inside('.t-menu');
+			expect((await page.rect('.t-menu')).top - (await page.rect(TRIGGER)).bottom).toBeCloseTo(8, 0);
+			expect(await scrollHeight(page)).toBe(220);
+			// Its first and its last option, each in sight inside the menu
+			for (const [name, to] of [['Rename', -1000], ['Remove', 1000]] as const) {
+				const { left, top } = await page.rect('.t-menu');
+				await page.raw.mouse.move(left + 40, top + 40);
+				await page.raw.mouse.wheel(0, to);
+				await expect
+					.poll(() =>
+						page.raw.evaluate((name) => {
+							const menu = document.querySelector('.t-menu')!.getBoundingClientRect();
+							const option = [...document.querySelectorAll('.t-menu [role="menuitem"]')].find((one) => one.textContent!.trim() === name)!.getBoundingClientRect();
+							return option.top >= menu.top && option.bottom <= menu.bottom;
+						}, name)
+					)
+					.toBe(true);
+				expect(await page.attribute(TRIGGER, 'aria-expanded'), name).toBe('true');
+				expect(await page.attribute('.t-menu-wrap', 'class'), name).not.toContain('is-closed');
 			}
 		} finally {
 			await page.close();
@@ -222,25 +238,38 @@ describe('a closed menu at the end of a page', () => {
 		}
 	});
 
-	it.each(motions)('adds nothing again once a menu that opened past the end is closed by the product ($motion)', async ({ reducedMotion }) => {
-		const page = await openFixture('MenuEndFixture', { width: 390, height: 220, reducedMotion, props: { filler: '0' } });
+	const heights = [
+		{ size: 'that scrolls inside', height: 220, tall: true },
+		{ size: 'that is whole', height: 400, tall: false }
+	].flatMap((size) => motions.map((motion) => ({ ...size, ...motion })));
+
+	it.each(heights)('adds nothing again once a menu $size under the end of the content is closed by the product ($motion)', async ({ height, tall, reducedMotion }) => {
+		const page = await openFixture('MenuEndFixture', { width: 390, height, reducedMotion, props: { filler: '0' } });
 		const set = (value: boolean) => page.raw.evaluate((value) => (window as unknown as { __open: (value: boolean) => void }).__open(value), value);
 		try {
 			await set(true);
 			await page.raw.waitForFunction(() => !document.querySelector('.t-menu-wrap')!.classList.contains('is-closed'));
 			await rest(page);
 			expect(await opensUp(page)).toBe(false);
-			expect(await scrollHeight(page)).toBeGreaterThan(220);
+			expect((await page.attribute('.t-menu', 'class'))!.includes('is-tall')).toBe(tall);
+			// It goes past the last thing of the page, and not past the window
+			const menu = await page.rect('.t-menu');
+			expect(menu.bottom).toBeGreaterThan((await page.rect('#last')).bottom);
+			expect(menu.bottom).toBeLessThanOrEqual(height);
+			expect(await scrollHeight(page)).toBe(height);
 			await set(false);
 			await page.raw.waitForFunction(() => document.querySelector('.t-menu-wrap')!.classList.contains('is-closed'));
 			await rest(page);
-			expect(await scrollHeight(page)).toBe(220);
+			// In a window as low as the content, what a closed menu adds is seen
+			await page.raw.setViewportSize({ width: 390, height: 90 });
+			await expect.poll(() => page.raw.evaluate(() => window.innerHeight)).toBe(90);
+			expect(await scrollHeight(page)).toBe(90);
 		} finally {
 			await page.close();
 		}
 	});
 
-	// A short window, where the menu opens downward past the end, and a long page, where it opens upward at its end
+	// A short window, where the menu opens downward past the last thing in it, and a long page, where it opens upward at its end
 	const cycles = [
 		{ name: 'that opens downward', window: 220, props: { filler: '0' }, up: false, start: false },
 		{ name: 'at the left edge', window: 220, props: { at: 'loose', side: 'left', filler: '0' }, up: false, start: true },
