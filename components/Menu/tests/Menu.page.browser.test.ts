@@ -386,7 +386,11 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await page.raw.waitForFunction(() => scrollY > 1);
 			for (const [x, y] of by) await page.raw.mouse.wheel(x, y);
 			await longer(page);
-			await rests(page, needed(PORTRAIT));
+			await page.settled();
+			// What it sends once the page has arrived does move the page
+			const late = by.reduce((sum, [, y]) => sum + y, 0);
+			const at = await scrolled(page, null);
+			expect([at <= needed(PORTRAIT), at >= needed(PORTRAIT) + Math.min(0, late)]).toEqual([true, true]);
 			expect(await isOpen(page)).toBe(true);
 			// And a person who scrolls now closes it
 			await wheel(page, 40, { x: 20, y: 600 });

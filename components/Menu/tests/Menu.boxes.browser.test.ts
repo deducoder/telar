@@ -340,6 +340,8 @@ describe('a menu taller than the window', () => {
 			// In a zoom, 1 px is as wide as the screen can draw it
 			expect([Math.round(parseFloat(look.borderTopWidth)), look.borderTopLeftRadius]).toEqual([1, '16px']);
 			expect(look.backgroundColor).toBe((await page.style('.t-menu-fill', ['backgroundColor'])).backgroundColor);
+			// The keyboard brings the last one into sight: in WebKit, Playwright does not scroll a box with a zoom
+			await page.raw.keyboard.press('End');
 			await page.raw.locator(`${MENU} [role="menuitem"]`).last().click();
 			expect(await page.raw.textContent('#chosen')).toBe('Option 10');
 		} finally {
