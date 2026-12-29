@@ -231,4 +231,41 @@ describe('a sticky AppBar', () => {
 				await page.close();
 			}
 		});
+
+	for (const [width, touch] of [[390, true], [1280, false], [1280, true]] as const)
+		it(`leaves in sight what takes the focus while a box of the product goes up, at ${width}${touch ? ' with touch' : ''}`, async () => {
+			const page = await open({ box: 'yes' }, { width, touch });
+			try {
+				await scroll(page, 700, true);
+				await page.raw.evaluate(() => document.querySelector<HTMLElement>('#row-18')!.focus({ preventScroll: true }));
+				const line = await page.rect('.t-appbar-row');
+				for (let at = 0; at < 8; at++) {
+					await page.raw.keyboard.press('Shift+Tab');
+					await page.settled();
+					const top = await page.raw.evaluate(() => document.activeElement!.getBoundingClientRect().top);
+					expect(top, `${await page.raw.evaluate(() => document.activeElement!.id)}`).toBeGreaterThanOrEqual(line.bottom + (width === 1280 ? 16 : 0));
+				}
+				// The focus that reaches its own buttons leaves the box where it is
+				const before = await page.raw.evaluate(() => document.querySelector('#page')!.scrollTop);
+				await page.raw.evaluate(() => document.querySelector<HTMLElement>('#row-1')!.focus({ preventScroll: true }));
+				await page.raw.keyboard.press('Shift+Tab');
+				await page.settled();
+				expect(await page.raw.evaluate(() => [!!document.activeElement!.closest('.t-appbar'), document.querySelector('#page')!.scrollTop])).toEqual([true, before]);
+			} finally {
+				await page.close();
+			}
+		});
+
+	it('gives back the room it took in the box when it no longer stays', async () => {
+		const page = await open({ box: 'yes' });
+		try {
+			const room = () => page.raw.evaluate(() => document.querySelector<HTMLElement>('#page')!.style.scrollPaddingTop);
+			expect(await room()).not.toBe('');
+			await page.raw.evaluate(() => (window as unknown as { change: (next: object) => void }).change({ sticky: '' }));
+			await page.settled();
+			expect(await room()).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
 });

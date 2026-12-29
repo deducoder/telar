@@ -71,7 +71,7 @@
 	let name = $state<HTMLElement>();
 	let mark = $state<HTMLElement>();
 	/** Where a sticky head rests and how much of it leaves, for the stylesheet: it cannot measure them. */
-	let place = $state<{ boxed: boolean; rest: number; pad: number; line: number; height: number; left: number; right: number; away: number }>();
+	let place = $state<{ boxed: boolean; rest: number; pad: number; clear: number; line: number; height: number; left: number; right: number; away: number }>();
 	/** How much room the wider of the two sides leaves out at each side of the name. */
 	let side = $state(0);
 	// The page has moved under the buttons, and the title has gone behind them
@@ -89,6 +89,32 @@
 		for (let up = one.parentElement; up && up !== document.body && up !== document.documentElement; up = up.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(up).overflowY)) return up;
 	}
 
+	/** The box that leaves the room of the line over what the browser brings into sight. */
+	let roomy: HTMLElement | undefined;
+	let taken = 0;
+	/** Leaves in the box the room of the line, unless the product gave it its own, and says how much it is. */
+	function room(box: HTMLElement, line: number) {
+		if (roomy !== box) {
+			release();
+			const own = parseFloat(getComputedStyle(box).scrollPaddingTop);
+			if (own) return own;
+			roomy = box;
+		}
+		taken = line;
+		keep(!head!.contains(document.activeElement));
+		return line;
+	}
+	/** Its own buttons are in view as they are: while one has the focus the box gives no room, or Safari would take the button to the middle. */
+	function keep(on: boolean) {
+		if (roomy) roomy.style.scrollPaddingTop = on ? `${taken}px` : '';
+	}
+	const enter = () => keep(false);
+	const leave = () => keep(true);
+	function release() {
+		if (roomy) roomy.style.scrollPaddingTop = '';
+		roomy = undefined;
+	}
+
 	function measure() {
 		const box = scroller ?? boxOf(head!);
 		// Where it is with nothing scrolled, wherever the page is now
@@ -103,7 +129,8 @@
 		const page = around.getBoundingClientRect();
 		// The line goes from side to side of what the box shows: its border and its scroll bar are out
 		const [first, last] = around === box ? [page.left + box.clientLeft, page.left + box.clientLeft + box.clientWidth] : [page.left, page.right];
-		place = { boxed: !!box, rest: top - start, pad, line: row!.offsetHeight, height: Math.max(height, row!.offsetHeight), left: left - first, right: last - right, away: Math.max(FEW, gone) };
+		const clear = box ? room(box, Math.min(top - start + pad, 24) + row!.offsetHeight + 16) : 0;
+		place = { boxed: !!box, clear, rest: top - start, pad, line: row!.offsetHeight, height: Math.max(height, row!.offsetHeight), left: left - first, right: last - right, away: Math.max(FEW, gone) };
 		// The title is where these measures put it, not where it was
 		tick().then(() => place && look());
 	}
@@ -288,9 +315,16 @@
 		for (const one of [head, head.parentElement!, row, scroller ?? boxOf(head) ?? document.documentElement]) sizes.observe(one);
 		// Heard on its way down: a box that scrolls tells nobody around it
 		window.addEventListener('scroll', look, { capture: true, passive: true });
+		// Both are told before the browser brings into sight what takes the focus
+		const bar = head;
+		bar.addEventListener('focusin', enter);
+		bar.addEventListener('focusout', leave);
 		return () => {
 			sizes.disconnect();
 			window.removeEventListener('scroll', look, { capture: true });
+			bar.removeEventListener('focusin', enter);
+			bar.removeEventListener('focusout', leave);
+			release();
 			place = undefined;
 			over = away = needed = false;
 		};
@@ -316,6 +350,7 @@
 	class={['t-appbar', back && 't-appbar--back', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
 	style:--t-appbar-rest={place && `${place.rest}px`}
 	style:--t-appbar-pad={place && `${place.pad}px`}
+	style:--t-appbar-clear={place?.boxed ? `${place.clear}px` : undefined}
 	style:--t-appbar-tail={place && `max(var(--t-appbar-line),${place.line}px)`}
 	style:--t-appbar-h={place && `${place.height}px`}
 	style:--t-appbar-l={place && `${place.left}px`}
