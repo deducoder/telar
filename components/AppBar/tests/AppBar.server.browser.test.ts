@@ -33,7 +33,7 @@ async function both(width: number, props: Record<string, string>) {
 	const page = await context.newPage();
 	const css = read('../../../dist/tokens.css') + read('../../../styles/telar.css');
 	const { body } = render(AppBarFixture, { props });
-	await page.route('http://telar.test/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${css}${FACE}</style></head><body style="margin:0">${body}</body></html>` }));
+	await page.route('http://telar.test/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${css}${FACE}</style></head><body style="margin:0">${body}</body></html>` }));
 	const live = await openFixture('AppBarFixture', { width, height: 844, props });
 	try {
 		await page.goto('http://telar.test/');

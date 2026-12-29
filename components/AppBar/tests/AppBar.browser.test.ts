@@ -20,7 +20,7 @@ describe('AppBar on a phone', () => {
 			expect(await page.raw.locator('h1').allTextContents()).toEqual(['Elementos']);
 			expect(await page.raw.locator('.t-appbar p').count()).toBe(0);
 			expect(await page.style(TITLE, ['fontSize', 'lineHeight', 'fontWeight'])).toEqual({ fontSize: '28px', lineHeight: '36px', fontWeight: '400' });
-			expect(await page.style(TITLE, ['fontFamily'])).toEqual({ fontFamily: await page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--font-title').trim()).then((family) => family) });
+			expect((await page.style(TITLE, ['fontFamily'])).fontFamily).toContain('IBM Plex Serif');
 		} finally {
 			await page.close();
 		}

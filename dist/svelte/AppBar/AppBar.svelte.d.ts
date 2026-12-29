@@ -20,6 +20,10 @@ interface Props {
     };
     /** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. Or the buttons of the product, drawn as given at the end of the line. */
     actions?: Action[] | Snippet;
+    /** While the page scrolls, the buttons stay at the top and the title goes with them. */
+    sticky?: boolean;
+    /** What scrolls the content, when `sticky`: without it, the nearest box that scrolls or the window. */
+    scroller?: HTMLElement;
     /** The name of the button that opens the menu. */
     moreLabel?: string;
     /** The name of the buttons as a group, when there are two. */

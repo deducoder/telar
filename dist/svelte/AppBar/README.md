@@ -44,6 +44,12 @@ Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el 
 
 Desde 1024 todo va en un renglón: regresar al lado del título, que mide 32, y al final la acción principal con su texto. Antes de ella va la segunda como ícono, o el menú si hay tres o más. Lo decide el CSS, así que el servidor ya la manda con su forma.
 
+### Sticky
+
+Con `sticky`, al desplazar la página los botones se quedan arriba, toman el fondo de la barra de pestañas y el título los acompaña al centro. El contenido se desvanece antes de llegar a ellos. En iPhone no pasa por debajo de la hora: respeta el área segura.
+
+Si el contenido se desplaza dentro de una caja y no con la página, Telar la encuentra; también puedes pasarla en `scroller`. Para que se queden arriba toda la pantalla, `AppBar` va directo en lo que contiene a todo el contenido.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -52,6 +58,8 @@ Desde 1024 todo va en un renglón: regresar al lado del título, que mide 32, y 
 | `subtitle` | `string` | | una frase bajo el título |
 | `back` | `{ href: string; label: string }` | | la flecha para regresar, un enlace a `href` que se oye como `label` |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | lo que se puede hacer; la primera es la principal. O un snippet con tus propios botones |
+| `sticky` | `boolean` | `false` | al desplazar, los botones se quedan arriba y el título los acompaña |
+| `scroller` | `HTMLElement` | | con `sticky`, la caja que se desplaza; sin ella, la más cercana o la página |
 | `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú |
 | `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos |
 
@@ -69,4 +77,5 @@ Desde 1024 todo va en un renglón: regresar al lado del título, que mide 32, y 
 | `tests/AppBar.actions.browser.test.ts` | con 1, 2, 3 y 5 acciones, cuáles se ven y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
 | `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón, y que regresar es un enlace que dice a dónde lleva |
 | `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript, en teléfono y en computadora |
+| `tests/AppBar.sticky.browser.test.ts` | al desplazar, los botones quietos con el fondo de la barra de pestañas y el título centrado, y arriba todo como al inicio, en la página y en una caja; que nada se ve detrás, los toques, el foco, menos movimiento y el área segura |
 | `tests/AppBar.wide.browser.test.ts` | en computadora, regresar al lado del título de 32; la acción principal con su texto al final y antes la segunda o el menú, sin oírse dos veces; un título largo, y el cambio de forma en 1024 |
