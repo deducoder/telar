@@ -1112,6 +1112,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar--sticky>.t-appbar-row>:is(.t-appbar-back,.t-appbar-acts),.t-appbar--sticky>.t-appbar-title,.t-appbar.is-over>.t-appbar-row{pointer-events:auto}
 /* What the browser brings into sight stops under the line */
 html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+/* Its own buttons are already in view there: they take that room off, so the focus that reaches them leaves the page where it is */
+.t-appbar--sticky:not(.t-appbar--boxed) :is(a,button){scroll-margin-block:calc(-76px - env(safe-area-inset-top,0px)) calc(76px + env(safe-area-inset-top,0px))}
 /* The content fades to the page before it reaches the buttons. It is as wide as what holds the head, and no wider */
 .t-appbar--sticky>.t-appbar-row::before{content:"";position:absolute;z-index:-1;inset:calc(-1*(var(--t-appbar-pin) + var(--t-appbar-pad))) calc(-1*var(--t-appbar-r)) -36px calc(-1*var(--t-appbar-l));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-appbar.is-over>.t-appbar-row::before{opacity:1}
