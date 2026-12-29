@@ -133,7 +133,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Steps` en una fila: los nombres miden 13/18.
   - Antes: 12/16.
   - Después: 13/18, con 4 más de ancho para cada nombre.
-  - Revisa: con cinco pasos o más en un teléfono, que ningún nombre se parta.
+  - Revisa: que ningún nombre se parta en un teléfono. Si escribes tú los pasos (`t-steps`), una palabra larga puede partirse desde cuatro pasos a 320 de ancho.
 - `SummaryBar` y la clase `t-sumbar`: la barra crece cuando su título pasa a dos renglones.
   - Antes: medía 64 siempre, y dos renglones con su detalle llenaban todo el alto.
   - Después: mide 64 con un renglón, y con dos crece hacia arriba, con 8 de aire alrededor del texto.
