@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, nativeTouch, openFixture, still, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
-import { PANEL, drag, frames, isOpen, middle, nearTurn, open, put, scrolled, sides, wheel, type Opened } from '../../../tests/browser/scrolls';
+import { PANEL, drag, frames, inWindow, isOpen, middle, nearTurn, open, put, scrolled, sides, trail, wheel, type Opened } from '../../../tests/browser/scrolls';
 
 afterAll(closeHarness);
 
@@ -33,6 +33,25 @@ describe('an open menu when a person scrolls', () => {
 			await expect.poll(() => focused(page)).toBe('More');
 			await page.settled();
 			expect([await scrolled(page, place.holder), (await seen()).length, await chosen(page)]).toEqual([place.from + 40, 1, '']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	// The focus goes back to its button, and the browser brings into sight what takes it
+	it.each([places[0], places[2]])('leaves $name where the wheel takes it, with its button already out of the window', async (place) => {
+		const [page, one] = await start({ ...place, props: { ...place.props, after: '1400' } });
+		try {
+			await open(page, one);
+			const seen = await trail(page, place.holder);
+			await wheel(page, 500, place.at);
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await expect.poll(() => focused(page)).toBe('More');
+			await expect.poll(() => scrolled(page, place.holder)).toBe(place.from + 500);
+			await page.settled();
+			const all = await seen();
+			expect([await inWindow(page, one), all.at(-1)]).toEqual([false, place.from + 500]);
+			expect(all).toEqual(all.toSorted((a, b) => a - b));
 		} finally {
 			await page.close();
 		}

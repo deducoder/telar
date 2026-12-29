@@ -76,6 +76,25 @@ export async function nearTurn(page: FixturePage, one: Opened): Promise<void> {
 	if ((await sideOf(page, one)) !== 'under') throw new Error('the panel is already at its other side');
 }
 
+/** Notes from now on, in every frame, where what scrolls is. What it returns says each place it was at, in order. */
+export async function trail(page: FixturePage, holder: string | null): Promise<() => Promise<number[]>> {
+	await page.raw.evaluate((holder) => {
+		const all: number[] = [];
+		(window as unknown as { __trail: number[] }).__trail = all;
+		requestAnimationFrame(function look() {
+			const at = (holder ? document.querySelector(holder)! : document.scrollingElement!).scrollTop;
+			if (at !== all.at(-1)) all.push(at);
+			requestAnimationFrame(look);
+		});
+	}, holder);
+	await frames(page);
+	return () => page.raw.evaluate(() => (window as unknown as { __trail: number[] }).__trail);
+}
+
+/** Whether what opens it is in the window. */
+export const inWindow = (page: FixturePage, { opener }: Opened) =>
+	page.raw.evaluate((opener) => document.querySelector(opener)!.getBoundingClientRect().bottom > 0, opener);
+
 /** The wheel over a point of the window. */
 export async function wheel(page: FixturePage, by: number, at: Point): Promise<void> {
 	await page.raw.mouse.move(at.x, at.y);
@@ -107,6 +126,8 @@ export interface FieldPiece {
 	field: 'date' | 'time' | 'city';
 	opener: string;
 	given: string;
+	/** What takes the focus in its panel, when it does not on its own. */
+	inside?: string;
 }
 
 export const SHEET = '.t-sheet>.body';
@@ -146,6 +167,27 @@ export function closesWithTheScroll(piece: FieldPiece): void {
 				await page.raw.waitForFunction(() => !document.querySelector('.t-menu-wrap'));
 				await page.settled();
 				expect([await scrolled(page, one.holder), await seen(), await value(page), await isOpen(page)]).toEqual([from + 40, ['under'], given, false]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		// The focus goes back to its field, and the browser brings into sight what takes it
+		it.each([PAGE, IN_SHEET])('leaves $name where the wheel takes it, with its field already out of the window', async (place) => {
+			const [page, one] = await fieldIn(piece, place);
+			try {
+				await open(page, one);
+				if (piece.inside) await page.raw.focus(piece.inside);
+				const from = await scrolled(page, one.holder);
+				const seen = await trail(page, one.holder);
+				await wheel(page, 500, place.at);
+				await expect.poll(() => isOpen(page)).toBe(false);
+				await expect.poll(() => focused(page)).toBe(true);
+				await expect.poll(() => scrolled(page, one.holder)).toBe(from + 500);
+				await page.settled();
+				const all = await seen();
+				expect([await inWindow(page, one), all.at(-1)]).toEqual([false, from + 500]);
+				expect(all).toEqual(all.toSorted((a, b) => a - b));
 			} finally {
 				await page.close();
 			}

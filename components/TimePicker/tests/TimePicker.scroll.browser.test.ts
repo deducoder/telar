@@ -4,10 +4,10 @@ import { closesWithTheScroll, drag, fieldIn, frames, isOpen, middle, open, scrol
 
 afterAll(closeHarness);
 
-const time: FieldPiece = { field: 'time', opener: 'input#field', given: '10:30' };
+const MINUTES = '.t-times-col:last-child>.t-times-list';
+const time: FieldPiece = { field: 'time', opener: 'input#field', given: '10:30', inside: MINUTES };
 closesWithTheScroll(time);
 
-const MINUTES = '.t-times-col:last-child>.t-times-list';
 const value = (page: FixturePage) => page.raw.textContent('#value');
 /** A product that writes the time over the field, in as many lines as minutes: the browser scrolls the page to keep in place what is seen. */
 const longer = (page: FixturePage) =>
