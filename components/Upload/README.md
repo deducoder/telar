@@ -106,11 +106,7 @@ Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calida
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su error
 - `Menu`: las acciones sobre la imagen
-- `Sheet`: en un teléfono, la hoja donde se encuadra una foto redonda
-- `Dialog`: desde 600 de ancho, el diálogo donde se encuadra una foto redonda
-- `Button`: el botón de ese diálogo
-- `shared/in-sheet`: si la carga está dentro de una hoja, para que el marco lleve la flecha de regresar en lugar de la X
-- `CropFrame`: el marco donde la persona mueve y acerca la foto dentro del círculo
+- `CropLayer`: la hoja o el diálogo donde se encuadra una foto redonda
 
 ## Tests
 

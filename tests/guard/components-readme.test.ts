@@ -59,7 +59,7 @@ describe('the README of each component', () => {
 	});
 
 	it('has no Use only in the pieces that a product does not use', () => {
-		expect(names.filter((name) => !readme(name).includes('\n## Use\n'))).toEqual(['FieldFrame', 'RangeBox', 'TimeColumns']);
+		expect(names.filter((name) => !readme(name).includes('\n## Use\n'))).toEqual(['CropLayer', 'FieldFrame', 'RangeBox', 'TimeColumns']);
 	});
 
 	it('leaves a blank line before each heading', () => {

@@ -13,16 +13,19 @@
 	let image = $state<string | undefined>(photo ? first : undefined);
 	let selected = $state<string[]>([]);
 	let submits = $state(0);
+	/** What its field had when the product heard the photo. */
+	let carried = $state('');
 
 	function onselect(file: File) {
 		selected = [...selected, `${file.name}|${file.type}`];
 		image = URL.createObjectURL(file);
+		carried = document.querySelector<HTMLInputElement>('input[type=file]')?.files?.[0]?.name ?? '';
 	}
 	const crop = plain ? undefined : { title: 'Encuadra la foto', doneLabel: 'Usar foto', closeLabel: 'Cerrar', frameLabel: 'Mueve la foto', zoomInLabel: 'Acercar', zoomOutLabel: 'Alejar' };
 	const texts = { accept: 'image/*', emptyLabel: 'Subir foto', editLabel: 'Editar', editAriaLabel: 'Editar foto', chooseAnotherLabel: 'Elegir otra', removeLabel: 'Quitar', progressLabel: 'Subiendo', rejectedText: 'No se acepta', maxBytes: max ? Number(max) : undefined };
 </script>
 
-<div class="telar" data-theme={theme} id="stage" data-selected={selected.join(',')} data-submits={submits} style="background:var(--surface);color:var(--text);padding:16px;min-height:700px;box-sizing:border-box">
+<div class="telar" data-theme={theme} id="stage" data-selected={selected.join(',')} data-submits={submits} data-carried={carried} style="background:var(--surface);color:var(--text);padding:16px;min-height:700px;box-sizing:border-box">
 	{#if form}
 		<form
 			id="outer"

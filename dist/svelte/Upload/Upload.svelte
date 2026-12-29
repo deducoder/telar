@@ -1,11 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
-	import Button from '../Button/Button.svelte';
-	import Dialog from '../Dialog/Dialog.svelte';
+	import CropLayer from '../CropLayer/CropLayer.svelte';
 	import Menu from '../Menu/Menu.svelte';
-	import Sheet from '../Sheet/Sheet.svelte';
-	import CropFrame from '../CropFrame/CropFrame.svelte';
-	import { inSheet } from '../shared/in-sheet';
 	import { STATUS_SYMBOLS } from '../shared/status';
 
 	interface Props {
@@ -100,12 +96,6 @@
 	const FAILED = STATUS_SYMBOLS.failed.shapes[0].d;
 	const PHOTO = 'M440-440ZM120-120q-33 0-56.5-23.5T40-200v-480q0-33 23.5-56.5T120-760h126l74-80h240v80H355l-73 80H120v480h640v-360h80v360q0 33-23.5 56.5T760-120H120Zm640-560v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80ZM440-260q75 0 127.5-52.5T620-440q0-75-52.5-127.5T440-620q-75 0-127.5 52.5T260-440q0 75 52.5 127.5T440-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Z';
 
-	const BACK = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
-	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
-	/** In a sheet, the frame is one more section of it. */
-	const within = inSheet();
-
 	let rejected = $state(false);
 	/** In a form, the last photo it accepted: a rejected file gives its place back to it. */
 	let kept: File | undefined;
@@ -176,8 +166,6 @@
 		// A round photo is framed first: its file is given when the person confirms
 		if (round && crop) {
 			framing = file;
-			wide = !!window.matchMedia?.('(min-width: 600px)').matches;
-			open = true;
 			return;
 		}
 		if (form) kept = file;
@@ -185,57 +173,20 @@
 	}
 
 	/** The image being framed, until its sheet or its dialog closes. */
-	let framing = $state<File>();
-	let open = $state(false);
-	/** Framed in a dialog and not in a sheet. Decided when it opens: a phone that turns would lose the photo as it was framed. */
-	let wide = $state(false);
-	let frame = $state<{ crop: (maxBytes?: number) => Promise<File> }>();
-	let frameReady = $state(false);
-	/** The file is being made: the button answers once and what holds the frame waits. */
-	let cutting = $state(false);
-	/** The wait shows on the check only when it passes 300 ms, as in `Button`. */
-	let waiting = $state(false);
-	$effect(() => {
-		if (!cutting) return;
-		const timer = setTimeout(() => (waiting = true), 300);
-		return () => {
-			clearTimeout(timer);
-			waiting = false;
-		};
-	});
+	let framing = $state.raw<File>();
 
-	async function confirm() {
-		if (!frame || !frameReady || cutting) return;
-		cutting = true;
-		const file = await frame.crop(maxBytes).catch(() => undefined);
-		cutting = false;
-		// What cannot be drawn, or weighs more than the product takes even at its smallest, is a file that is not accepted
-		if (!file || file.size > maxBytes) return unfit();
+	function framed(file: File) {
 		const input = picker();
-		if (form && input) {
-			kept = file;
-			giveBack(input);
-		}
-		open = false;
+		if (form) kept = file;
+		if (form && input) giveBack(input);
 		onselect?.(file);
 	}
 
-	/** The chosen file cannot be framed: the frame closes and the box says that it is not accepted. */
-	function unfit() {
-		rejected = true;
-		open = false;
-	}
-
-	// The frame closed, however it did: the field of a form holds the last photo accepted, the framed one when the person confirmed and the one it had when not
-	$effect(() => {
-		if (open || !framing) return;
+	/** The frame closed, however it did: the field of a form holds the last photo accepted, the framed one when the person confirmed and the one it had when not. */
+	function closed() {
 		const input = picker();
 		if (form && input) giveBack(input);
 		framing = undefined;
-	});
-
-	function close() {
-		if (!cutting) open = false;
 	}
 
 	function picker() {
@@ -339,32 +290,8 @@
 {/if}
 {/snippet}
 
-{#snippet cropping(texts: NonNullable<typeof crop>)}
-	<CropFrame bind:this={frame} bind:ready={frameReady} file={framing!} label={texts.frameLabel} zoomInLabel={texts.zoomInLabel} zoomOutLabel={texts.zoomOutLabel} onerror={unfit} />
-{/snippet}
-
-{#if framing && crop && wide}
-	<Dialog bind:open label={crop.title} beforeclose={() => !cutting}>
-		{#snippet header()}
-			<div class="t-dialog-title">
-				<h4>{crop.title}</h4>
-				<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label={crop.closeLabel} aria-disabled={cutting ? 'true' : undefined} onclick={close}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></button>
-			</div>
-		{/snippet}
-		{@render cropping(crop)}
-		{#snippet footer()}<div class="t-dialog-end"><Button busy={cutting} disabled={!frameReady} onclick={confirm}>{crop.doneLabel}</Button></div>{/snippet}
-	</Dialog>
-{:else if framing && crop}
-	<Sheet bind:open size="full" busy={cutting} label={crop.title}>
-		{#snippet header()}
-			<div class="t-sheet-head">
-				<button type="button" class="t-iconbtn" aria-label={within ? 'Regresar' : crop.closeLabel} aria-disabled={cutting ? 'true' : undefined} onclick={close}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={within ? BACK : CLOSE} /></svg></button>
-				<div><h4>{crop.title}</h4></div>
-				<button type="button" class={['t-iconbtn', 't-iconbtn--primary', waiting && 'is-busy', !frameReady && 'is-disabled']} aria-label={crop.doneLabel} aria-busy={waiting ? 'true' : undefined} aria-disabled={cutting || !frameReady ? 'true' : undefined} onclick={confirm}>{#if waiting}<span class="t-spin" aria-hidden="true"></span>{:else}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHECK} /></svg>{/if}</button>
-			</div>
-		{/snippet}
-		{@render cropping(crop)}
-	</Sheet>
+{#if framing && crop}
+	<CropLayer file={framing} texts={crop} {maxBytes} onframe={framed} onunfit={() => (rejected = true)} onclose={closed} />
 {/if}
 {#if form}
 	<div class="t-field" style:align-items="center">
