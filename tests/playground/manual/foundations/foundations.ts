@@ -257,7 +257,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
 			{ name: 'Opción', piece: 't-choice', moments: ['Toque'] },
-			{ name: 'Enlace', piece: 't-link', moments: ['Toque'] },
+			{ name: 'Enlace', piece: 'Link', moments: ['Toque'] },
 			{ name: 'Páginas de una lista', piece: 'Pagination', moments: ['Toque'], note: 'Sus números cambian de lugar de una página a otra, así que ninguna marca viaja entre ellos.' },
 			{ name: 'Interruptor', piece: 't-switch', moments: ['Toque'] },
 			{ name: 'Ruta de la página', piece: 'Breadcrumbs', moments: ['Toque'], note: 'Al cambiar de nivel va en dos tiempos: primero se desvanece lo que sale y después la ruta se desliza a su lugar con lo nuevo.' },

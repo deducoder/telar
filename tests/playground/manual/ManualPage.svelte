@@ -170,7 +170,7 @@
 				{/key}
 			{:else}
 				<h1 id={PAGE_TITLE} tabindex="-1">Not found</h1>
-				<p>No hay una página llamada {path}. <a class="t-link" href={address(home, view)}>Volver al inicio</a></p>
+				<p>No hay una página llamada {path}. <a class="t-link t-link--inline" href={address(home, view)}>Volver al inicio</a></p>
 			{/if}
 		</main>
 	{/snippet}

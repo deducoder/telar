@@ -176,32 +176,6 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "link",
-			level: 2,
-			title: "Link",
-			blocks: [
-				{ type: 'text', text: "Navega a otro lugar; no hace una acción. Si cambia datos, es un botón." },
-				{ type: 'text', text: "Un solo enlace, y el contexto decide la línea." },
-				{ type: 'rules', items: [
-					"<b>Suelto, sin línea.</b> En su propia línea, en una fila o en un pie va en acento, y la línea aparece en hover.",
-					"<b>En un párrafo, con línea.</b> Con <code>t-link--inline</code> va en el color del texto con la línea al 40 % y toma el acento en hover."
-				] },
-				{ type: 'demo', id: "link", piece: "Link" },
-				{ type: 'text', text: "<b>Al mantenerlo presionado.</b> Si no lleva a otra dirección, es un botón." },
-				{ type: 'rules', items: [
-					"<b>Sin el menú del navegador.</b> Ningún enlace abre el menú del navegador: ni un control ni un enlace a otra pantalla de la app, y tampoco una pieza con forma o un enlace de texto que sale de la app, como uno a otro sitio, a un teléfono o a un correo.",
-					"<b>Esa marca no es de Telar.</b> Lo que el iPhone marca al mantenerlo son los renglones de su texto con sus propias esquinas, y su vista previa no es de Telar.",
-					"<b>Lo que sale, con HoldMenu.</b> En su lugar, lo que sale de la app abre el menú de Telar al mantenerlo con el dedo (<code>HoldMenu</code>, una sola vez en la raíz de la app): la pieza se queda presionada y junto a ella salen Abrir, Copiar enlace y Compartir; un toque fuera solo lo cierra."
-				] },
-				{ type: 'text', text: "En el teléfono, mantén presionada la fila o el enlace." },
-				{ type: 'demo', id: "link-held", piece: "Link" },
-				{ type: 'rules', items: [
-					"<b>Lo demás, con un botón.</b> Lo que se tenga que copiar o compartir de algo que no es un enlace se ofrece con un botón.",
-					"<b>El producto puede cambiarlo.</b> Para cambiar un enlace, <code>data-hold=\"menu\"</code> lo conserva y <code>data-hold=\"none\"</code> lo quita; en un componente es la propiedad <code>hold</code>."
-				] },
-			]
-		},
-		{
 			id: "add-button",
 			level: 2,
 			title: "Add button",
@@ -233,7 +207,6 @@ export const docs: Docs = {
 		"<b>Se alinea la caja, no la letra.</b> Al borde de un bloque, lo que se alinea con el borde es la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono: su fondo nunca se sale del bloque. Sí: «Quitar» con su caja en el borde del campo y su letra adentro. No: la letra en el borde y el fondo afuera.",
 		"<b>Dos respuestas, un par.</b> Dos botones juntos como respuestas de una decisión son el par de decisiones: una secundaria y una primaria, la primaria a la derecha y arriba cuando se apilan.",
 		"<b>Di por qué no se puede.</b> Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.",
-		"<b>Crear nunca flota sobre la lista.</b> Va en la cabecera de la pestaña.",
-		"<b>En un texto, con línea.</b> Un enlace dentro de texto corrido siempre lleva su línea: el acento no llega a 3:1 contra el texto en ningún acento y modo (WCAG 1.4.1). Suelto la omite porque su posición ya dice que es un enlace."
+		"<b>Crear nunca flota sobre la lista.</b> Va en la cabecera de la pestaña."
 	]
 };

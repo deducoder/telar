@@ -27,7 +27,7 @@ describe('the page of Checkbox in the manual', () => {
 			await expect.poll(() => codeIn(page, 'try-checkbox')).toMatch(/submitted\s+\d*\s*error="Acepta los términos para continuar\."/);
 			await demoOf(page, 'try-checkbox').locator('[data-stage]').getByText('Acepta los términos para continuar.').waitFor();
 			await flip(page, 'try-checkbox', 'Con enlaces');
-			await expect.poll(() => codeIn(page, 'try-checkbox')).toContain('t-link--inline');
+			await expect.poll(() => codeIn(page, 'try-checkbox')).toContain('<Link inline href="#terminos">términos</Link>');
 			expect(await codeIn(page, 'try-checkbox')).not.toMatch(/\{#if|props/);
 			const table = page.raw.locator('[data-state-table]');
 			for (const held of ['is-hover', 'is-focus']) expect(await table.locator(`.t-check.${held}`).count(), held).toBeGreaterThan(0);

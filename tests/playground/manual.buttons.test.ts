@@ -28,9 +28,9 @@ describe('the Buttons page of the manual says when a button is 48 and when 40', 
 });
 
 describe('the Buttons page of the manual shows the add button', () => {
-	it('draws it under a list and under a group, in a section of its own after the link', () => {
+	it('draws it under a list and under a group, in a section of its own after the decision pair', () => {
 		const ids = docs.sections.map((one) => one.id);
-		expect(ids[ids.indexOf('link') + 1]).toBe('add-button');
+		expect(ids[ids.indexOf('decision-pair') + 1]).toBe('add-button');
 		expect(section('add-button')).toMatchObject({ level: 2, title: 'Add button' });
 		const demos = section('add-button')!.blocks.flatMap(examplesOf);
 		expect(demos).toEqual(['add-under-a-list', 'add-under-a-group']);

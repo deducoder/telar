@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import log from '../../../../../CHANGELOG.md?raw';
+	import Link from '../../../../../components/Link/Link.svelte';
 	import ChangeLists from '../../ChangeLists.svelte';
 	import { installCommand } from '../../install';
 	import { changesBetween, parseChangelog } from '../../changelog';
@@ -71,7 +72,7 @@ expect(await tabs.current()).toBe('Inicio');`;
 
 	<section data-moves>
 		<h2>Internal pieces in tests</h2>
-		<p>Una prueba que lee el interior de una pieza de Telar se rompe cuando esa pieza cambia por dentro. <code>@deducoder/telar/testing</code> trae ayudas de Playwright que encuentran la pieza por su nombre accesible y esperan a que deje de moverse, así que sobran las esperas fijas. Cómo se usan está en <a class="t-link" href="?doc=foundations/testing">Testing</a>.</p>
+		<p>Una prueba que lee el interior de una pieza de Telar se rompe cuando esa pieza cambia por dentro. <code>@deducoder/telar/testing</code> trae ayudas de Playwright que encuentran la pieza por su nombre accesible y esperan a que deje de moverse, así que sobran las esperas fijas. Cómo se usan está en <Link inline href="?doc=foundations/testing">Testing</Link>.</p>
 		<p>Antes, la prueba lee las clases de la pieza y espera un tiempo fijo:</p>
 		<pre><code>{before}</code></pre>
 		<p>Después, pregunta lo mismo a la ayuda de cada pieza:</p>
@@ -89,7 +90,7 @@ expect(await tabs.current()).toBe('Inicio');`;
 			<ul>
 				<li>si la prueba busca algo tuyo, encuéntralo por su rol y nombre accesible, o por un <code>data-testid</code> que pongas en tu marcado;</li>
 				<li>si revisa colores, medidas o movimiento de una pieza de Telar, bórrala: eso lo prueba Telar;</li>
-				<li>si tu marcado o tu CSS usa una clase interna, cámbiala por una clase tuya o pide que Telar la publique. Cuáles son internas está en <a class="t-link" href="?doc=foundations/public-api">Public API</a>.</li>
+				<li>si tu marcado o tu CSS usa una clase interna, cámbiala por una clase tuya o pide que Telar la publique. Cuáles son internas está en <Link inline href="?doc=foundations/public-api">Public API</Link>.</li>
 			</ul>
 		</div>
 	</section>
