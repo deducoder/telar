@@ -34,3 +34,5 @@ export type Why = 'format' | 'decimals' | 'min' | 'max';
 export declare function decimalsIn(value: number): number;
 /** A number with its commas, and with the decimals of its currency when it is an amount. It never rounds: a number with more decimals shows them. */
 export declare function writeNumber(value: number, decimals: number, filled: boolean): string;
+/** How a number is said whole, where nobody writes it: with the sign of its currency or its `%`, and the decimals `Field` gives it. */
+export declare function sayNumber(value: number, type: 'number' | 'money' | 'percent', currency: string, decimals: number | undefined): string;

@@ -92,3 +92,10 @@ export function writeNumber(value: number, decimals: number, filled: boolean): s
 	const own = Math.min(20, decimalsIn(value));
 	return new Intl.NumberFormat(LOCALE, { minimumFractionDigits: filled ? decimals : 0, maximumFractionDigits: Math.max(own, filled ? decimals : 0) }).format(value);
 }
+
+/** How a number is said whole, where nobody writes it: with the sign of its currency or its `%`, and the decimals `Field` gives it. */
+export function sayNumber(value: number, type: 'number' | 'money' | 'percent', currency: string, decimals: number | undefined): string {
+	const money = type === 'money';
+	const text = writeNumber(Math.abs(value), decimals ?? (money ? decimalsOf(currency) : 0), money);
+	return `${value < 0 ? '-' : ''}${money ? signOf(currency) : ''}${text}${type === 'percent' ? '\u00a0%' : ''}`;
+}
