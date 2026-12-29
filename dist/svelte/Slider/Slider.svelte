@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="V extends number | string = number">
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { warnOnce } from '../shared/deprecated';
@@ -8,12 +8,14 @@
 		/** What is chosen, over the bar. */
 		label: string;
 		/** The value chosen. Bindable. Without it, it starts at the least one. */
-		value?: number;
+		value?: V;
 		/** The least and the most it can be. */
 		min?: number;
 		max?: number;
 		/** How far apart the values where it stops are. With `any` it stays where it is let go. */
 		step?: number | 'any';
+		/** The values it goes through, as far from one another whatever they are, instead of `min`, `max` and `step`. One can have its name. */
+		values?: (V | { value: V; label?: string })[];
 		/** How its value is written, as in `Field`. */
 		type?: 'number' | 'money' | 'percent';
 		/** How many decimals it shows. An amount shows the ones of its currency. */
@@ -21,24 +23,26 @@
 		/** The currency of an amount, like `MXN`. */
 		currency?: string;
 		/** The words of a value that is not only a number, like «45 min»: they are seen and heard. */
-		valueText?: (value: number) => string;
+		valueText?: (value: V) => string;
 		help?: string;
 		/** What is wrong, in the words of the product. It shows at once. */
 		error?: string;
 		/** It is seen but not moved. */
 		disabled?: boolean;
 		/** A person let it go in another value: the moment to save it. */
-		onchange?: (value: number) => void;
+		onchange?: (value: V) => void;
 	}
 
-	let { label, value = $bindable(), min = 0, max = 100, step = 1, type = 'number', decimals, currency = 'MXN', valueText, help, error, disabled = false, onchange }: Props = $props();
+	let { label, value = $bindable(), min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, help, error, disabled = false, onchange }: Props = $props();
 
 	const uid = $props.id();
 
-	const free = $derived(step === 'any');
-	const by = $derived(typeof step === 'number' && step > 0 ? step : 1);
-	const lo = $derived(min);
-	const hi = $derived(Math.max(min, max));
+	/** With a list, a place is the one of a value in it, so all of them are as far from one another; without it, a place is the value itself. */
+	const list = $derived(values?.map((one) => (typeof one === 'object' ? one : { value: one, label: undefined })));
+	const free = $derived(!list && step === 'any');
+	const by = $derived(!list && typeof step === 'number' && step > 0 ? step : 1);
+	const lo = $derived(list ? 0 : min);
+	const hi = $derived(list ? Math.max(0, list.length - 1) : Math.max(min, max));
 	/** The decimals of the places where it stops: 0.1 + 0.2 is 0.3. */
 	const digits = $derived(Math.max(decimalsIn(lo), decimalsIn(by)));
 	const tidy = (place: number) => Number(place.toFixed(Math.min(100, digits)));
@@ -53,15 +57,29 @@
 	/** Where a place is along the bar, from 0 to 1. */
 	const along = (place: number) => (hi > lo ? (place - lo) / (hi - lo) : 0);
 
-	const spot = $derived(Number.isFinite(value) ? fit(value!) : lo);
+	const placeOf = (one: V | undefined) => (list ? list.findIndex(({ value }) => value === one) : Number(one ?? NaN));
+	const valueOf = (place: number) => (list ? list[place]?.value : place) as V;
+
+	const spot = $derived.by(() => {
+		const place = placeOf(value);
+		return Number.isFinite(place) ? fit(place) : lo;
+	});
 	$effect(() => {
-		if (typeof value === 'number' && (value < lo || value > hi)) warnOnce('Slider', `a value is out of its limits, ${value} of ${lo} to ${hi}: it is drawn at the nearest one.`);
+		if (value === undefined || value === null) return;
+		const place = placeOf(value);
+		if (list && place < 0) warnOnce('Slider', `\`${value}\` is not in its \`values\`: it is drawn at the first one.`);
+		else if (place < lo || place > hi) warnOnce('Slider', `a value is out of its limits, ${value} of ${lo} to ${hi}: it is drawn at the nearest one.`);
 	});
 
 	function say(place: number) {
-		if (valueText) return valueText(place);
-		const places = decimals ?? (type === 'money' ? decimalsOf(currency) : 0);
-		return sayNumber(free ? Number(place.toFixed(places)) : place, type, currency, decimals);
+		const one = valueOf(place);
+		if (one === undefined) return '';
+		const name = list?.[place]?.label;
+		if (name !== undefined) return name;
+		// Where a finger stops with any step has more decimals than anyone reads
+		const read = (free ? Number(place.toFixed(decimals ?? (type === 'money' ? decimalsOf(currency) : 0))) : one) as V;
+		if (valueText) return valueText(read);
+		return typeof read === 'string' ? read : sayNumber(read as number, type, currency, decimals);
 	}
 	const text = $derived(say(spot));
 </script>
@@ -89,8 +107,8 @@
 						aria-valuetext={text}
 						aria-invalid={answer === 'error' ? 'true' : undefined}
 						aria-describedby={describedby}
-						oninput={(event) => (value = event.currentTarget.valueAsNumber)}
-						onchange={() => onchange?.(spot)}
+						oninput={(event) => (value = valueOf(event.currentTarget.valueAsNumber))}
+						onchange={() => onchange?.(valueOf(spot))}
 					/>
 					<span class="t-slider-thumb"></span>
 				</div>

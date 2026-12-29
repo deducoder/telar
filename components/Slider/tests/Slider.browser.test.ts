@@ -35,9 +35,10 @@ describe('Slider as it is seen', () => {
 		[{ value: 1250, max: 5000, type: 'money', decimals: 0 }, '$1,250'],
 		[{ value: 15, type: 'percent' }, '15\u00a0%'],
 		[{ value: 12500, max: 20000 }, '12,500'],
-		[{ value: 2.24, max: 4, step: 'any', decimals: 1 }, '2.2']
-	])('writes its value as Field does: %j', async (given, wanted) => {
-		const page = await open(given);
+		[{ value: 2.24, max: 4, step: 'any', decimals: 1 }, '2.2'],
+		[{ value: 2.24, max: 4, step: 'any', decimals: 1 }, '2.2 ×', '×']
+	])('writes its value as Field does: %j', async (given, wanted, unit = '') => {
+		const page = await open(given, { props: { unit } });
 		try {
 			expect(await text(page)).toBe(wanted);
 			expect(await slider(page).getAttribute('aria-valuetext')).toBe(wanted);
