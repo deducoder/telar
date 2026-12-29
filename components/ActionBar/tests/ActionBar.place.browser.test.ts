@@ -245,6 +245,15 @@ describe('the last row of the list under ActionBar', () => {
 			expect(await page.raw.evaluate(() => [document.querySelector<HTMLElement>('.telar')!.style.cssText, document.querySelector<HTMLElement>('#box')?.style.paddingBottom ?? '16px'])).toEqual(['', '16px']);
 		}));
 
+	it('stops above it too when the colors of Telar are on the root of the page', () =>
+		using({}, async (page) => {
+			await page.raw.evaluate(() => document.documentElement.classList.add('telar'));
+			await pick(page, 1);
+			await page.settled();
+			await toEnd(page);
+			expect((await page.rect('.t-chosenbar')).top - (await page.rect('#list > :last-child')).bottom).toBeGreaterThanOrEqual(24);
+		}));
+
 	it.each(['page', 'scroller', 'tabs', 'bare'])('stops over it when the keyboard reaches it (%s)', (at) =>
 		using({ props: { at, chosen: '1' } }, async (page) => {
 			await page.raw.getByRole('checkbox', { name: 'Elemento 20' }).focus();

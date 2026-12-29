@@ -22,8 +22,8 @@ export function makeRoom(content) {
 }
 /** The content of the page the bar is in: the one that has the colors of Telar, which the room under it keeps. */
 export function pageOf(bar) {
-    let page = bar.closest('.telar');
-    for (let over = page; over; over = over.parentElement.closest('.telar'))
+    let page;
+    for (let over = bar.closest('.telar'); over; over = over.parentElement?.closest('.telar') ?? null)
         page = over;
     return page ?? document.body;
 }
