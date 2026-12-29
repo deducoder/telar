@@ -37,6 +37,10 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 </ListItem>
 ```
 
+### Error
+
+Si lo elegido en la fila no se pudo guardar, `error` lo dice debajo del nombre, o de `detail`, y un lector de pantalla lo oye. Dáselo también al `Select`, que marca su orilla.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -45,6 +49,7 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 | `detail` | `string` | | una segunda línea, más chica |
 | `value` | `string` | | el dato, al final |
 | `href` | `string` | | a dónde lleva; toda la fila es un enlace, con su flecha |
+| `error` | `string` | | lo que no se pudo guardar; sale debajo del nombre y quitarlo lo retira. Mientras alguien presiona, espera a que suelte |
 | `disabled` | `boolean` | `false` | se ve apagada y no se toca; solo en una fila que abre algo |
 
 ## Snippets
@@ -63,6 +68,8 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/line-error`: abre y cierra el renglón del error, y espera a que se suelte lo que se presiona
+- `shared/status`: el símbolo del error
 - `shared/in-list`: que lo que va dentro de la fila no se tome por otra fila de la lista
 
 ## Tests
@@ -70,4 +77,5 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 | File | Description |
 |---|---|
 | `tests/ListItem.parts.browser.test.ts` | un símbolo o un `Avatar` al inicio; un `Badge`, un botón o un `Select` suelto al final, que no hacen más alta la fila; que el valor del `Select` termine donde termina un interruptor; y un nombre largo junto a ellos |
+| `tests/ListItem.error.browser.test.ts` | el error: que salga debajo del nombre, se oiga y se retire, que se vea como el de `Switch` y que espere a que se suelte lo que se presiona |
 | `tests/ListItem.browser.test.ts` | cuánto mide; que la que abre algo se toca completa, también con el teclado, y lleva su flecha; que la que solo informa no cambia; la línea entre dos, también en colores forzados; la desactivada; y un texto largo sin espacios |

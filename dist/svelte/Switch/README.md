@@ -40,7 +40,7 @@ Además acepta los atributos de `<input>`, menos `type`, `role`, `class`, como `
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/in-list`: si es una fila de `List`, para ir en su propio elemento de la lista
-- `shared/leave`: espera a que se suelte lo que se presiona, para que el error no mueva un interruptor antes de su clic
+- `shared/line-error`: abre y cierra el renglón del error, y espera a que se suelte lo que se presiona, para que no mueva un interruptor antes de su clic
 - `shared/status`: el símbolo del error
 
 ## Tests

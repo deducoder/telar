@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Avatar from '../../../components/Avatar/Avatar.svelte';
 	import Badge from '../../../components/Badge/Badge.svelte';
 	import IconButton from '../../../components/IconButton/IconButton.svelte';
@@ -10,6 +11,8 @@
 
 	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, one that is `off`, some switches between other rows (`switch`), some with something at their start or at their end (`symbol`, `avatar`, `small`, `end`), some with a `select`, or one of each piece that goes in a list (`mixed`). */
 	let { theme = 'light', kind = 'open', title = '', detail = '', plain = '', error = '', long = '' }: { theme?: string; kind?: string; title?: string; detail?: string; plain?: string; error?: string; long?: string } = $props();
+	/** What went wrong comes and goes with the buttons under the list. */
+	let wrong = $state<string | undefined>(untrack(() => error) || undefined);
 	let on = $state(false);
 	let often = $state<string | null>('day');
 	let touched = $state<string[]>([]);
@@ -53,8 +56,8 @@
 			<ListItem label="Ana Ruiz" value="Diseño">{#snippet start()}<Avatar name="Ana Ruiz" size="small" decorative />{/snippet}{#snippet end()}<IconButton label="Quitar a Ana Ruiz" variant="text" onclick={touch('quitar')}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></IconButton>{/snippet}</ListItem>
 		{:else if kind === 'select'}
 			<Switch label="Sonido" detail={detail ? 'Al recibir un aviso' : undefined} />
-			<ListItem label={long ? LONG : 'Resumen'} detail={detail ? (long ? LONG : 'Llega a tu correo') : undefined}>
-				{#snippet end()}<Select compact label="Resumen" options={[{ value: 'day', label: long ? 'Cada día hábil de la semana, por la mañana' : 'Cada día' }, { value: 'week', label: 'Cada semana' }]} bind:value={often} />{/snippet}
+			<ListItem error={wrong} label={long ? LONG : 'Resumen'} detail={detail ? (long ? LONG : 'Llega a tu correo') : undefined}>
+				{#snippet end()}<Select compact label="Resumen" error={wrong} options={[{ value: 'day', label: long ? 'Cada día hábil de la semana, por la mañana' : 'Cada día' }, { value: 'week', label: 'Cada semana' }]} bind:value={often} />{/snippet}
 			</ListItem>
 			<ListItem label="Perfil" href="#perfil" />
 		{:else if kind === 'switch'}
@@ -75,4 +78,5 @@
 			<ListItem label="Contraseña" href="#contrasena" />
 		{/if}
 	</List>
+	{#if kind === 'select'}<button type="button" onclick={() => (wrong = wrong ? undefined : 'No se guardó. Prueba otra vez.')}>Cambiar</button>{/if}
 </div>
