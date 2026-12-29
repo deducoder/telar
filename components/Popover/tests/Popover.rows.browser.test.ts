@@ -82,7 +82,7 @@ describe.each(kinds)('a row that opens a popover, in a %s', (kind) => {
 			await page.raw.mouse.click(at.x + at.width * part, at.y + 3);
 			await page.raw.waitForSelector('.t-popover-wrap:not(.is-closed)');
 			await page.settled();
-			const [box, arrow] = [await page.rect('.t-popover-wrap:not(.is-closed) .t-popover'), await page.rect('.t-popover-wrap:not(.is-closed) .t-arrow')];
+			const [box, arrow] = [await page.rect('.t-popover-wrap:not(.is-closed) .t-popover'), await page.rect('.t-popover-wrap:not(.is-closed) > .t-arrow')];
 			expect(box.top - at.y - at.height).toBeCloseTo(8, 0);
 			expect(box.right).toBeCloseTo(at.x + at.width, 0);
 			expect((arrow.left + arrow.right) / 2).toBeCloseTo((box.left + box.right) / 2, 0);

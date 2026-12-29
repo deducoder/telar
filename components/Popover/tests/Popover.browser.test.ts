@@ -15,7 +15,7 @@ const open = async (page: FixturePage) => {
 };
 /** The button, its box and the middle of the arrow. */
 const places = async (page: FixturePage) => {
-	const [button, box, arrow] = [await page.rect(BUTTON), await page.rect(BOX), await page.rect('.t-arrow')];
+	const [button, box, arrow] = [await page.rect(BUTTON), await page.rect(BOX), await page.rect('.t-popover-wrap > .t-arrow')];
 	return { button, box, tip: { x: (arrow.left + arrow.right) / 2, y: (arrow.top + arrow.bottom) / 2 } };
 };
 
@@ -41,7 +41,7 @@ describe('a popover and its button', () => {
 			expect(await page.style('.t-menu-shadow', ['boxShadow', 'borderRadius'])).toEqual(await menu.style('.t-menu-shadow', ['boxShadow', 'borderRadius']));
 			const [surface, line] = [(await menu.style('.t-menu-fill', ['backgroundColor'])).backgroundColor, (await menu.style('.t-menu', ['backgroundColor'])).backgroundColor];
 			expect(await page.style(BOX, ['backgroundColor', 'borderTopColor', 'borderTopWidth'])).toEqual({ backgroundColor: surface, borderTopColor: line, borderTopWidth: '1px' });
-			expect(await page.style('.t-arrow', ['backgroundColor', 'borderTopColor', 'borderTopWidth'])).toEqual({ backgroundColor: surface, borderTopColor: line, borderTopWidth: '1px' });
+			expect(await page.style('.t-popover-wrap > .t-arrow', ['backgroundColor', 'borderTopColor', 'borderTopWidth'])).toEqual({ backgroundColor: surface, borderTopColor: line, borderTopWidth: '1px' });
 		} finally {
 			await page.close();
 			await menu.close();
@@ -232,7 +232,7 @@ describe('the size of a popover', () => {
 			expect(box.top).toBeGreaterThanOrEqual(7.5);
 			expect(box.bottom).toBeLessThanOrEqual(222.5);
 			expect((await page.rect('.t-popover-body')).height).toBeGreaterThanOrEqual(64);
-			expect(await page.raw.locator(`${WRAP}:not(.is-closed) .t-arrow`).count()).toBe(0);
+			expect(await page.raw.locator(`${WRAP}:not(.is-closed) > .t-arrow`).count()).toBe(0);
 		} finally {
 			await page.close();
 		}
@@ -269,7 +269,7 @@ describe('the head and the foot of a popover', () => {
 		const page = await start({ inside: 'tall', zones: '1', y: '40' }, { height: 700 });
 		try {
 			await open(page);
-			const zones = async () => [await page.rect('.t-popover-head'), await page.rect('.t-popover-foot'), await page.rect('.t-arrow')];
+			const zones = async () => [await page.rect('.t-popover-head'), await page.rect('.t-popover-foot'), await page.rect('.t-popover-wrap > .t-arrow')];
 			const before = await zones();
 			await page.raw.evaluate(() => (document.querySelector('.t-popover-body')!.scrollTop = 500));
 			expect(await zones()).toEqual(before);

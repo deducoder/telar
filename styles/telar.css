@@ -1263,6 +1263,10 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @media (forced-colors:active){.t-tip{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-tip--end{left:auto;right:0;transform:none}
 .t-tip--start{left:0;transform:none}
+/* The arrow of Popover, smaller: it points at the control. The line of this box is a ring around it, so it goes half a px further out; with forced colors the line is inside and it goes back. It takes no pointer from the gap to the control */
+.t-tip>.t-arrow{--t-arrow:9px;top:-5px;border-top-left-radius:2px;pointer-events:none}
+.t-tip>.t-arrow--down{top:auto;bottom:-5px;border-radius:0 0 2px}
+@media (forced-colors:active){.t-tip>.t-arrow{top:-4px}.t-tip>.t-arrow--down{top:auto;bottom:-4px}}
 /* Over the box that would cut it: in the top layer of the browser, placed from the window, without what a browser gives a popover */
 .t-tip[popover]{position:fixed;right:auto;width:auto;height:auto;margin:0;border:0;overflow:visible;transform:none}
 /* Around any control of the product (Tooltip): it has no box, so the control stays where it was */

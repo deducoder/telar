@@ -97,6 +97,34 @@ describe('the page of Tooltip in the manual', () => {
 		}
 	}, 60000);
 
+	it.each([1280, 390])('shows the arrow at its control, with the text open and in each open state, at %i', async (width) => {
+		const page = await openManual('components/tooltip', { width, height: 844 });
+		/** Each text that is seen in `zone`: the arrow under its box, out of it by half a px, and over the button it is of. */
+		const arrows = (zone: string) =>
+			page.raw.locator(`${zone} .t-tip`).evaluateAll((tips) =>
+				tips
+					.filter((tip) => getComputedStyle(tip).visibility === 'visible')
+					.map((tip) => {
+						const [box, arrow, button] = [tip, tip.querySelector('.t-arrow')!, tip.parentElement!.querySelector('button')!].map((one) => one.getBoundingClientRect());
+						const x = (arrow.left + arrow.right) / 2;
+						return [Math.round((arrow.top + arrow.bottom - 2 * box.bottom) * 2) / 4, box.bottom <= button.top, x > button.left + button.width / 4 && x < button.right - button.width / 4, x > box.left + 8 && x < box.right - 8];
+					})
+			);
+		try {
+			const demo = '[data-demo="try-tooltip"]';
+			await page.raw.locator(`${demo} .t-tipped button`).hover();
+			await expect.poll(() => arrows(demo)).toEqual([[0.5, true, true, true]]);
+			await page.raw.locator('[data-state-table] .t-tip.is-on').first().waitFor();
+			expect(await arrows('[data-state-table]')).toEqual([
+				[0.5, true, true, true],
+				[0.5, true, true, true]
+			]);
+			await page.raw.locator('#try-it').locator('..').getByText('flecha').first().waitFor({ timeout: 5000 });
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('changes with its controls, and explains also a button that is off', async () => {
 		const page = await openManual('components/tooltip', { width: 1280, height: 844 });
 		try {

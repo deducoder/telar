@@ -89,10 +89,16 @@
 	}
 	td :global(.t-tipped > .is-on) {
 		order: -1;
-		position: static !important;
+		/* Placed only so that its arrow stays on it */
+		position: relative !important;
+		z-index: auto;
 		max-width: 100%;
 		opacity: 1 !important;
 		visibility: visible !important;
+	}
+	/* The middle of its button, which starts where the text does */
+	td :global(.t-tipped > .is-on > .t-arrow) {
+		left: 54px;
 	}
 	/* The box of a popover, held open: under its button and in the cell, not over the page */
 	td > div:has(> :global(div > .t-popover-wrap.is-on)) > :global(div) {

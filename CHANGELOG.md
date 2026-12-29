@@ -154,6 +154,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: los nombres y el número de `TabBar` medían 12, y el número de `SideNav` plegada, 11.
   - Después: miden 13. Con cinco lugares en una pantalla de menos de 360 de ancho, los nombres miden 12. El número sigue en 18 de alto.
   - Revisa: con cinco lugares, que el nombre más largo quepa en el suyo a 360 de ancho: tiene unos 63, y «Productos» mide 61 cuando es el lugar abierto.
+- `Tooltip` e `IconButton`: el texto que aparece junto al control lleva una flecha que lo señala.
+  - Antes: la caja iba sola, a 8 del control.
+  - Después: lleva la flecha de `Popover`, más chica, que cambia de lado con la caja. Los tiempos y el tamaño de la caja no cambian. Si al desplazar la página el nombre de un `IconButton` deja de caber arriba, pasa abajo del botón; antes se quedaba en el lado en que apareció.
+  - Revisa: los estilos propios que apunten a lo que hay dentro de `.t-tip`. Quien escribe `.t-tipwrap` con su `.t-tip` a mano no tiene flecha.
 - `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
