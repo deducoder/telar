@@ -7,12 +7,11 @@
 	import '../shared/hold.js';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { byKeyboard, isUnder, layerIsOpen } from '../Layer/Layer.svelte';
-	import { GAP, anchored } from '../shared/anchored.svelte';
+	import { GAP, anchored, onPersonScroll } from '../shared/anchored.svelte';
 	import { focusable } from '../shared/focusable';
 	import { escapeCloses } from '../shared/over-layer';
 	import { keyboardIsOpen } from '../shared/floor';
 	import { reach } from '../shared/reach.svelte';
-	import { onPersonScroll } from './person-scroll';
 
 	interface Props {
 		/** What a screen reader calls the box, and its button when it only has an icon. It is not drawn. */

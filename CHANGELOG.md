@@ -34,6 +34,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un `b`, un `strong`, un título (`h1` a `h6`), un `th` o un `optgroup` sin estilo propio se dibujaba en 700.
   - Después: se dibuja en 500. Cualquier regla tuya que le dé otro peso gana.
   - Revisa: las negritas en los textos de tu producto, que se ven más ligeras. La letra ya no necesita un peso mayor que 500.
+- `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
+  - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
+  - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.
+  - Revisa: una prueba tuya que use la rueda o el dedo con uno de ellos abierto.
 - `Avatar` con `size="small"`: las iniciales miden 13.
   - Antes: 12.
   - Después: 13, también dentro de un `Chip`. El círculo mide lo mismo.
@@ -86,6 +90,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: al abrirse, la página se cortaba arriba de la barra de abajo de Safari y quedaba una franja sólida.
   - Después: se ve igual abierto que cerrado. Un `Dialog` sigue oscureciendo la página.
   - Revisa: el CSS propio que le ponga color a `::backdrop` en una de estas piezas, porque ya no se dibuja.
+- `Menu` que no cabe ni debajo ni arriba de su botón, como en un teléfono de lado: la página sube sola hasta que se ve entero.
+  - Antes: abría cortado por la orilla de la ventana, y había que desplazar la página para llegar a sus últimas opciones.
+  - Después: la página sube lo justo, con el botón siempre a la vista, y al cerrar se queda donde está. Si ni así cabe, el menú se desplaza por dentro. Uno que sí cabe, o que está dentro de una hoja, un panel o un diálogo, abre como antes.
+  - Revisa: las pruebas de tu producto que midan dónde queda la página al abrir un menú largo.
 - `Meter` y `Progress`: su texto mide 15/22.
   - Antes: 14/20.
   - Después: 15/22, como ya iba dentro de `t-meters`. Crece 2 de alto.

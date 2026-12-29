@@ -62,13 +62,21 @@ Se pega al borde derecho de su botón. `t-menu-wrap--start` lo pega al margen iz
 
 Se abre hacia arriba (`t-menu-wrap--up`) si su alto más 8 no cabe debajo de su botón antes del borde de la pantalla o de una barra fija (`t-tabbar`, `t-sumbar-wrap`); conserva esa dirección mientras está abierto.
 
-Si es más alto que la ventana, deja 16 arriba y abajo y sus opciones se desplazan por dentro (`is-tall`); lo mismo si la ventana cambia mientras está abierto, como al girar el teléfono.
+### When it does not fit
+
+Si no cabe ni abajo ni arriba, abre abajo y la página sube sola lo justo para verlo entero, con 16 debajo. Su botón queda siempre a la vista, a 8 de la barra de arriba o de la orilla. Ese movimiento no lo cierra, y con menos movimiento es de una vez. Al cerrar, la página se queda donde está.
+
+Si ni así cabe, o la página no puede subir más, está bloqueada o acaba en otro lugar, toma el lugar que hay y sus opciones se desplazan por dentro (`is-tall`): termina a la mitad de una, para que se vea que hay más. Donde la página termina justo debajo de su botón, abre hacia arriba. Lo mismo si la ventana cambia mientras está abierto, como al girar el teléfono. También dentro de un contenedor que crece con la página y no se desplaza, aunque lleve `overflow-x: hidden`.
 
 ### Inside a box that scrolls
 
-Dentro de algo que se desplaza o que lo cortaría, como el contenido de un `SidePanel`, el de una hoja o la cabecera de un `Dialog` en una ventana baja, se dibuja encima de esa caja, en el mismo lugar junto a su botón, y se ve entero: si no cabe ni abajo ni arriba, se recorre lo necesario dentro de la ventana, aunque tape su botón.
+Dentro de algo que se desplaza o que lo cortaría, como el contenido de un `SidePanel`, el de una hoja o la cabecera de un `Dialog` en una ventana baja, se dibuja encima de esa caja, en el mismo lugar junto a su botón, y se ve entero: si no cabe ni abajo ni arriba, se recorre lo necesario dentro de la ventana, aunque tape su botón. Si es más alto que la ventana, deja 16 arriba y abajo y sus opciones se desplazan por dentro.
 
-Al desplazar, sigue a su botón, cambia de lado solo si deja de caber, y se cierra cuando el botón deja de verse. En un navegador sin capa superior (`popover`) se queda dentro de su caja, que se desplaza hasta él.
+Si lo que lo contiene se mueve sin que nadie lo desplace, sigue a su botón, cambia de lado solo si deja de caber, y se cierra cuando el botón deja de verse. En un navegador sin capa superior (`popover`) se queda dentro de su caja, que se desplaza hasta él.
+
+### Scrolling
+
+Se cierra cuando una persona desplaza la página, o la caja en la que está su botón, con el dedo, la rueda o el teclado. Se va del lado en el que estaba, sin elegir nada, y el foco regresa a su botón sin mover la página. También se cierra si al girar el teléfono su botón queda fuera de la ventana. No lo cierran sus propias opciones al desplazarse, arrastrar la hoja que lo contiene ni lo que mueven el navegador o el producto.
 
 ### Motion
 
@@ -103,7 +111,7 @@ Está siempre en la página: `t-menu-wrap` con su sombra `t-menu-shadow` y el me
 ## Internal pieces
 
 - `Divider`: la línea antes de una opción con `separated`
-- `shared/anchored`: coloca el menú a 8 de su botón, pegado a su borde derecho o al margen izquierdo de la pantalla y hacia donde hay lugar, y lo cierra con un toque afuera o con Escape; si una caja lo cortaría, lo dibuja encima de ella
+- `shared/anchored`: coloca el menú a 8 de su botón, pegado a su borde derecho o al margen izquierdo de la pantalla y hacia donde hay lugar, y lo cierra con un toque afuera, con Escape o al desplazar la página; si una caja lo cortaría, lo dibuja encima de ella
 - `shared/menu`: mueve el foco entre las opciones con las flechas, Inicio, Fin y la primera letra, igual en los dos menús
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
@@ -114,5 +122,7 @@ Está siempre en la página: `t-menu-wrap` con su sombra `t-menu-shadow` y el me
 | `tests/Menu.svelte.test.ts` | la apertura, los iconos, las opciones que no aplican, los enlaces y el disparador enlace (jsdom) |
 | `tests/Menu.browser.test.ts` | dónde se coloca, la opción que no aplica y Escape dentro de una hoja |
 | `tests/Menu.boxes.browser.test.ts` | que se vea entero dentro de lo que se desplaza, en el lugar que ya tenía, que siga a su botón, que uno más alto que la ventana se desplace por dentro y que la capa de abajo no cambie |
+| `tests/Menu.scroll.browser.test.ts` | que se cierre cuando una persona desplaza la página o lo que contiene su botón, sin cambiar de lado ni mover nada, y siga abierto cuando se desplazan sus opciones |
+| `tests/Menu.page.browser.test.ts` | que uno que no cabe ni abajo ni arriba se vea entero con su botón: cuánto sube la página, qué la detiene, cuándo se desplaza por dentro y que la página no regrese |
 | `tests/Menu.outside.browser.test.ts` | tocar fuera cierra el menú y llega a lo que se toca, sin mover la página |
 | `tests/Menu.up.browser.test.ts` | hacia dónde abre, cómo se pliega y su disparador mientras está abierto |

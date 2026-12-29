@@ -2,6 +2,17 @@ export declare const EDGE = 16;
 export declare const GAP = 8;
 export declare function fitsAtRight(piece: DOMRect, width: number): boolean;
 export declare function placeClosed(wrap: HTMLElement, place: () => void): void;
+/**
+ * Calls `onscroll` once for each time a person scrolls what holds `piece`: with a finger, the wheel, the keys or the bar at the side. What the
+ * browser or a script scrolls on its own is not one, as to show a field or for a keyboard, and neither is what scrolls inside the piece or a
+ * page made bigger with two fingers. What it returns stops it.
+ *
+ * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`. What
+ * a box of the panel keeps to itself is then no sign, Page Up and Page Down are one also in a field or a menu, which leave them to the page, and
+ * what is seen of the page over the keyboard of a phone counts as the page. While the page is on a trip of its own, where it is says nothing of the
+ * person: how far the finger or the wheel goes up or down does.
+ */
+export declare function onPersonScroll(piece: Element, onscroll: () => void, onstart?: () => void): () => void;
 interface Piece {
     /** What holds the trigger and the panel: a touch out of it closes the panel. */
     readonly wrap: HTMLElement | undefined;
@@ -52,6 +63,10 @@ export declare function anchored(piece: Piece): {
     readonly paged: boolean;
     /** Where the arrow of a panel with `align` goes, from the left of the panel: `null` while the panel covers its trigger, and nothing before it is placed. */
     readonly points: number | null | undefined;
+    /** It fitted at neither side in the page, which goes to show it: the focus must not take the page anywhere. */
+    readonly brought: boolean;
+    /** The page is at once where it was going to show it. */
+    arrive: () => false | void | undefined;
     close: (returnFocus?: boolean, still?: boolean) => void;
     toggle: () => void;
     look: () => void;

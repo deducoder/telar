@@ -76,6 +76,8 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		const all = options();
+		// The option it goes to may not be in sight until the page arrives
+		if (/^(Arrow|Home|End|\S$)/.test(event.key)) place.arrive();
 		if (moveInMenu(event, all)) return;
 		const current = all.indexOf(document.activeElement as HTMLElement);
 		switch (event.key) {
@@ -92,7 +94,7 @@
 	}
 
 	$effect(() => {
-		if (place.shown) options()[0]?.focus();
+		if (place.shown) options()[0]?.focus({ preventScroll: place.brought });
 	});
 </script>
 

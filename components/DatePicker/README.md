@@ -28,6 +28,10 @@ El calendario de Telar abre debajo de su campo, o arriba si abajo no cabe. Si no
 
 Dentro de una hoja, un panel o un diálogo sale encima, y lo que lo contiene no cambia de tamaño ni se desplaza.
 
+### Scrolling
+
+El calendario de Telar se cierra cuando una persona desplaza la página, o la caja donde está el campo, con el dedo, la rueda o el teclado. La fecha no cambia y el foco regresa al campo, sin mover la página. Si algo se mueve sin que nadie lo desplace, sigue a su campo.
+
 ### Another year
 
 El nombre del mes lleva a otro año: al tocarlo salen 20 años, al elegir uno sus 12 meses, y al elegir el mes vuelven los días. Tocarlo otra vez regresa a los días sin cambiar nada.
@@ -72,7 +76,7 @@ Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/own-panel`: dice si va el calendario de Telar o el del dispositivo
-- `shared/anchored`: coloca el calendario a 8 del campo, desde su borde izquierdo y hacia donde hay lugar, siempre entero en la ventana y encima de la hoja que lo contiene, y lo cierra con un toque afuera o con Escape
+- `shared/anchored`: coloca el calendario a 8 del campo, desde su borde izquierdo y hacia donde hay lugar, siempre entero en la ventana y encima de la hoja que lo contiene, y lo cierra con un toque afuera, con Escape o al desplazar la página
 - `shared/dates`: lee el día y lo escribe en un idioma
 - `shared/answers`: dice lo que está mal al salir del campo o al enviar su formulario, como `Field`, y no deja enviarlo mientras tanto
 - `Calendar`: el mes
@@ -92,3 +96,4 @@ Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno
 | `tests/DatePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
 | `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día, qué dice cuando no lo puede tomar y cómo se deja vacío (jsdom) |
 | `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, cómo se cierra y cómo se elige con el teclado; y cuándo su formulario no sale y a qué campo va el foco |
+| `tests/DatePicker.scroll.browser.test.ts` | que el calendario se cierre cuando una persona desplaza la página o lo que contiene el campo, sin cambiar de lado ni de fecha, y siga abierto con las teclas que mueven sus días |
