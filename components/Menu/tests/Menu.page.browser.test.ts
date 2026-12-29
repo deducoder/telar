@@ -49,6 +49,7 @@ async function rests(page: FixturePage, at: number): Promise<void> {
 	expect(await scrolled(page, null)).toBe(at);
 }
 const press = (page: FixturePage) => page.raw.evaluate((opener) => document.querySelector<HTMLElement>(opener)!.click(), opener);
+const opens = (page: FixturePage, which: string) => page.raw.evaluate((which) => (window as unknown as { __which: (value: string) => void }).__which(which), which);
 /** As long as the whole way takes, and more. */
 const longer = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => { let left = 60; requestAnimationFrame(function next() { if (left--) requestAnimationFrame(next); else done(null); }); }));
 const seen = async (page: FixturePage) => {
@@ -287,6 +288,56 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		}
 	});
 
+	it.each([
+		{ name: 'the wheel to a side', by: [[60, 0]] },
+		{ name: 'what a trackpad still sends at rest', by: [[0, -1], [0, -1], [1, 0], [0, -1], [0, -1]] }
+	])('stays, and the page arrives, with $name while it is on its way', async ({ by }) => {
+		const page = await start(PORTRAIT);
+		try {
+			await page.raw.mouse.move(20, 600);
+			await press(page);
+			await page.raw.waitForFunction(() => scrollY > 1);
+			for (const [x, y] of by) await page.raw.mouse.wheel(x, y);
+			await longer(page);
+			await rests(page, needed(PORTRAIT));
+			expect(await isOpen(page)).toBe(true);
+			// And a person who scrolls now closes it
+			await wheel(page, 40, { x: 20, y: 600 });
+			await expect.poll(() => isOpen(page)).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.runIf(nativeTouch())('closes with a finger that scrolls while the page is on its way, and not with one that rests', async () => {
+		const page = await start(PORTRAIT, '', { touch: true });
+		// On the menu: one out of it closes it as it lands
+		const ON = { x: 300, y: 520 };
+		try {
+			let finger = await page.finger();
+			await press(page);
+			await page.raw.waitForFunction(() => scrollY > 1);
+			await finger.down(ON);
+			await finger.move({ x: ON.x + 1, y: ON.y + 1 });
+			await longer(page);
+			await rests(page, needed(PORTRAIT));
+			expect(await isOpen(page)).toBe(true);
+			await finger.up();
+			await page.raw.keyboard.press('Escape');
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await put(page, null, 0);
+			await press(page);
+			await page.raw.waitForFunction(() => scrollY > 1);
+			finger = await page.finger();
+			await finger.down(ON);
+			await finger.move({ x: ON.x, y: ON.y - 30 });
+			await expect.poll(() => isOpen(page)).toBe(false);
+			await finger.up();
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.runIf(nativeTouch())('closes with a finger that scrolls the page once it has arrived', async () => {
 		const page = await start(PORTRAIT, '', { touch: true });
 		try {
@@ -337,7 +388,11 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		try {
 			await page.raw.evaluate((opener) => {
 				document.querySelector<HTMLElement>(opener)!.click();
-				addEventListener('scroll', () => scrollY > 2 && document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true })), { once: true });
+				addEventListener('scroll', function press() {
+					if (scrollY <= 2) return;
+					removeEventListener('scroll', press);
+					document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+				});
 			}, opener);
 			await rests(page, needed(PORTRAIT));
 			expect([await isOpen(page), await page.raw.evaluate(() => document.activeElement!.textContent!.trim())]).toEqual([true, 'Option 8']);
@@ -398,6 +453,43 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			expect([button.top, menu.top - button.bottom, tall, await isOpen(page)]).toEqual([8, 8, true, true]);
 			await page.raw.setViewportSize({ width: 390, height: 844 });
 			await expect.poll(async () => (await seen(page)).tall).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ first: 'first', second: 'second', at: 310 + 54 },
+		{ first: 'second', second: 'first', at: 310 }
+	])('ends whole when it opens while the page is on its way to another one: $second after $first', async ({ first, second, at }) => {
+		const page = await openFixture('MenusFixture', { width: 390, height: 664 });
+		try {
+			await page.raw.waitForSelector('button[aria-label="first"]');
+			await opens(page, first);
+			await page.raw.waitForFunction(() => scrollY > 2);
+			await opens(page, second);
+			await expect.poll(async () => (await page.rect(`button[aria-label="${second}"]`)).top).toBeLessThanOrEqual(226);
+			await longer(page);
+			const [button, menu] = [await page.rect(`button[aria-label="${second}"]`), await page.rect(MENU)];
+			expect([menu.top - button.bottom, menu.bottom]).toEqual([8, Math.min(664 - 16, at + 44 + 8 + tall(8) - (await scrolled(page, null)))]);
+			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ when: 'on its way', wait: (page: FixturePage) => page.raw.waitForFunction(() => scrollY > 2) },
+		{ when: 'at rest', wait: (page: FixturePage) => rests(page, 84) }
+	])('leaves the product scroll the page when an option is chosen with the page $when', async ({ wait }) => {
+		const page = await openFixture('MenusFixture', { width: 390, height: 664 });
+		try {
+			await page.raw.waitForSelector('button[aria-label="first"]');
+			await opens(page, 'first');
+			await wait(page);
+			await page.raw.keyboard.press('Enter');
+			await rests(page, 900);
+			expect([await isOpen(page), await page.raw.textContent('#chosen')]).toEqual([false, '1']);
 		} finally {
 			await page.close();
 		}

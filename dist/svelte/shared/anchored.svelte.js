@@ -1,5 +1,6 @@
 import { flushSync, tick } from 'svelte';
 import { around, floor, opensUp, otherRoom, rise, roomNow, view } from './floor';
+import { easing, milliseconds, token } from './motion';
 import { opens } from './over-layer';
 import { boxesOf, clips, covered, outOf, raise, scaleOf, settle, wholeIn } from './top-layer';
 // The margin of the screen a panel never crosses, and how far it sits from what opens it
@@ -45,8 +46,6 @@ function locked() {
 const FEW = 120;
 /** What stays between the option with the focus and the edge of a panel that scrolls to it. */
 const SPACE = 8;
-/** How long a page takes, at most, to go where it is taken. */
-const TRIP = 1000;
 /** How long a window takes to be still after it changes: a keyboard that arrives moves what is seen too. */
 const STILL = 300;
 /** Where the page ends in the window. Safari shortens `innerHeight` with its keyboard and scrolls the view over the page, which keeps its size. */
@@ -60,6 +59,51 @@ const KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp
 const TOGETHER = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 /** What takes those keys for itself, without scrolling the page. */
 const TAKES = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="combobox"],[role="listbox"],[role="menu"],[role="radiogroup"],[role="slider"],[role="spinbutton"],[role="tablist"]';
+/** How far, in px, a person has to scroll while the page is on a trip: a trackpad still sends 1 or 2 at rest, and a finger that rests moves as little. */
+const PUSH = 12;
+let trip;
+/** Takes the page to `top`. There is only one page: another trip under way ends where it is. With no `time` it is at once. */
+function travel(top, time, ease) {
+    trip?.halt();
+    const from = window.scrollY;
+    let at = from;
+    let start;
+    let there = false;
+    let frame = 0;
+    const go = (to) => {
+        window.scrollTo({ top: to, behavior: 'instant' });
+        at = window.scrollY;
+    };
+    const one = {
+        top,
+        pushed: 0,
+        finish() {
+            go(top);
+            there = true;
+        },
+        halt() {
+            cancelAnimationFrame(frame);
+            if (trip === one)
+                trip = undefined;
+        }
+    };
+    function step(now) {
+        // It ends one frame after it arrives, when its last scroll has been told. If something else moved the page, the page is no longer its own
+        if (there || (!one.pushed && Math.abs(window.scrollY - at) > 2))
+            return one.halt();
+        start ??= now;
+        if (now - start >= time)
+            one.finish();
+        else
+            go(from + (top - from) * ease((now - start) / time));
+        frame = requestAnimationFrame(step);
+    }
+    trip = one;
+    if (!time)
+        one.finish();
+    frame = requestAnimationFrame(step);
+    return one;
+}
 /** How far something is scrolled. The page of an iPhone goes past its ends and comes back: that is no scroll. */
 function placeOf(one) {
     if (!(one instanceof Element))
@@ -85,7 +129,8 @@ function keeps(piece, target) {
  *
  * With `onstart` it is for a panel that a move of the page could take to its other side. It is called from the first px, before `onscroll`. What
  * a box of the panel keeps to itself is then no sign, Page Up and Page Down are one also in a field or a menu, which leave them to the page, and
- * what is seen of the page over the keyboard of a phone counts as the page.
+ * what is seen of the page over the keyboard of a phone counts as the page. While the page is on a trip of its own, where it is says nothing of the
+ * person: how far the finger or the wheel goes up or down does.
  */
 export function onPersonScroll(piece, onscroll, onstart) {
     // Where everything was the last time it was looked at. The page may already have moved when the first sign of a gesture arrives
@@ -101,6 +146,15 @@ export function onPersonScroll(piece, onscroll, onstart) {
     let moved = false;
     let told = false;
     let last = 0;
+    // Where the finger was put
+    let put = 0;
+    /** While the page is on a trip, what the person has done so far to scroll it. */
+    function push(by) {
+        if (told || Math.abs((trip.pushed = by)) < PUSH)
+            return;
+        told = true;
+        onscroll();
+    }
     const rests = () => !held && performance.now() - last > REST;
     function begin() {
         from = new Map(places);
@@ -121,21 +175,34 @@ export function onPersonScroll(piece, onscroll, onstart) {
     }
     function wheel(event) {
         // With Control it makes the page bigger
-        if (!event.ctrlKey && !(onstart && keeps(piece, event.target)))
+        if (event.ctrlKey || (onstart && keeps(piece, event.target)))
+            return;
+        // In lines, or in pages, as the wheel of a mouse in some browsers
+        if (onstart && trip)
+            push(trip.pushed + event.deltaY * [1, 16, window.innerHeight][event.deltaMode]);
+        else
             sign();
     }
     function key(event) {
         const at = event.target;
         if (!KEYS.has(event.key) || ((event.ctrlKey || event.altKey) && !TOGETHER.has(event.key)) || (at.closest?.(TAKES) && !(onstart && event.key.startsWith('Page'))) || (event.key === ' ' && at.closest?.('button,a,summary,[role="switch"]')))
             return;
-        sign();
+        if (!onstart || !trip)
+            sign();
+        else if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+            push(PUSH);
     }
     function touch(event) {
         held = event.touches.length === 1 && !(onstart && keeps(piece, event.target));
+        put = event.touches[0]?.clientY ?? 0;
         stop();
     }
-    function drag() {
-        if (held)
+    function drag(event) {
+        if (!held)
+            return;
+        if (onstart && trip)
+            push(event.touches[0].clientY - put);
+        else
             sign();
     }
     function mouse() {
@@ -158,6 +225,8 @@ export function onPersonScroll(piece, onscroll, onstart) {
             return;
         const now = placeOf(one);
         places.set(one, now);
+        if (onstart && trip)
+            return stop();
         const was = from?.get(one);
         if (!was || rests())
             return;
@@ -208,11 +277,13 @@ export function anchored(piece) {
     let started;
     // What a `steady` one chose: how far it is from its trigger, how wide the trigger was, and the room it had
     let chosen;
-    // Whether a panel of `cut` fitted at neither side in the page, and where the page is going to show it, until it gets there
+    // Whether a panel of `cut` fitted at neither side in the page, and the trip that the page makes to show it
     let brought = false;
-    let going;
+    let mine;
     /** `still` gives the focus back without bringing what opened it into view. */
     function close(returnFocus = true, still = false) {
+        // Before the product knows: it may scroll the page itself
+        mine?.halt();
         piece.open = false;
         if (returnFocus)
             tick().then(() => piece.trigger?.focus({ preventScroll: still }));
@@ -312,17 +383,12 @@ export function anchored(piece) {
         wrap.style.position = '';
         return left;
     }
-    /** Takes the page to where it was going, at once, or leaves it where it is. */
-    function arrive(top = going?.top) {
-        if (going && top !== undefined && performance.now() < going.until)
-            window.scrollTo({ top, behavior: 'instant' });
-        going = undefined;
-    }
     /**
      * A panel of `cut` in the page that is whole neither under nor over its trigger goes under it, and the page goes up only as far as the
      * panel needs, with its trigger always in sight. With less room than that it scrolls inside. The page does not come back when it closes.
      */
     function bring(height) {
+        mine?.halt();
         brought = false;
         const box = boxesOf(piece.wrap);
         if (box.scrolls || box.top !== -Infinity || box.bottom !== Infinity || piece.wrap.closest('[aria-modal="true"],dialog'))
@@ -355,9 +421,8 @@ export function anchored(piece) {
             shorten(Math.max(room, Math.min(FEW, up ? trigger.top - gap : window.innerHeight - trigger.bottom - gap + by)));
         if (by < 1)
             return;
-        const top = window.scrollY + by;
-        going = { top, until: performance.now() + TRIP };
-        window.scrollTo({ top, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        mine = travel(window.scrollY + by, calm ? 0 : milliseconds(token(piece.panel, '--motion-slide')), easing(token(piece.panel, '--ease-slide')));
     }
     /** Gives a panel of `cut` back to the page: in its box, with all its height. */
     function release() {
@@ -604,17 +669,11 @@ export function anchored(piece) {
         const stop = onPersonScroll(piece.wrap, scrolled, () => {
             started ??= piece.trigger && { top: piece.trigger.getBoundingClientRect().top, room: roomNow() };
         });
-        const arrived = () => {
-            if (going && Math.abs(window.scrollY - going.top) < 1)
-                going = undefined;
-        };
-        window.addEventListener('scroll', arrived, { passive: true });
         return () => {
             stop();
-            window.removeEventListener('scroll', arrived);
             started = undefined;
-            // Closed on its way, also by a person who scrolls: the page is theirs, and it would go on without this
-            arrive(window.scrollY);
+            // Closed by the product on its way
+            mine?.halt();
         };
     });
     $effect(() => {
@@ -747,7 +806,8 @@ export function anchored(piece) {
         get brought() {
             return brought;
         },
-        arrive: () => arrive(),
+        /** The page is at once where it was going to show it. */
+        arrive: () => trip === mine && mine?.finish(),
         close,
         toggle,
         look,
