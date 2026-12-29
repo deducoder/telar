@@ -21,6 +21,8 @@
 		remove: (name: string) => string;
 		/** Which files did not go in. What is accepted goes after it: it is the `hint`. */
 		rejected: (names: string[]) => string;
+		/** How many of the ones just chosen did not fit, and how many can there be. */
+		over: (left: number, max: number) => string;
 	}
 
 	const TEXTS: FileTexts = {
@@ -29,7 +31,8 @@
 		chosen: 'Archivos elegidos',
 		picture: 'Foto',
 		remove: (name) => `Quitar ${name}`,
-		rejected: ([first, ...rest]) => (!rest.length ? `«${first}» no se puede usar.` : rest.length === 1 ? `«${first}» y «${rest[0]}» no se pueden usar.` : `«${first}» y ${rest.length} más no se pueden usar.`)
+		rejected: ([first, ...rest]) => (!rest.length ? `«${first}» no se puede usar.` : rest.length === 1 ? `«${first}» y «${rest[0]}» no se pueden usar.` : `«${first}» y ${rest.length} más no se pueden usar.`),
+		over: (left, max) => `${left === 1 ? 'No entró 1 archivo' : `No entraron ${left} archivos`}. ${max === 1 ? 'Solo cabe uno' : `El máximo es ${max}`}.`
 	};
 
 	/** The items made here, for what a person chose. */
@@ -60,6 +63,8 @@
 		maxBytes?: number;
 		/** Several files, not one. */
 		multiple?: boolean;
+		/** With `multiple`, how many there can be: when they are all there, it offers no more. */
+		max?: number;
 		texts?: Partial<FileTexts>;
 		/** The files that came in: the product uploads them. */
 		onselect?: (items: FileItem[]) => void;
@@ -67,7 +72,7 @@
 		onremove?: (item: FileItem) => void;
 	}
 
-	let { files = $bindable(), label, hint, error, accept, maxBytes = Infinity, multiple = false, texts, onselect, onremove }: Props = $props();
+	let { files = $bindable(), label, hint, error, accept, maxBytes = Infinity, multiple = false, max = Infinity, texts, onselect, onremove }: Props = $props();
 
 	const UP = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const DOCUMENT = 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z';
@@ -81,11 +86,13 @@
 	let root = $state<HTMLElement>();
 	let input = $state<HTMLInputElement>();
 
+	/** How many can there be. */
+	const most = $derived(multiple ? max : 1);
+	const free = $derived(list.length < most);
+
 	/** Which files did not go in the last time, and why. */
 	let refused = $state('');
 	const wrong = $derived(refused || error);
-
-	const free = $derived(multiple || !list.length);
 
 	/** The pictures it draws: their addresses are its own to release. */
 	const held = new Set<File>();
@@ -127,8 +134,10 @@
 
 	function take(chosen: File[]) {
 		const [fine, not] = [true, false].map((good) => chosen.filter((file) => accepts(file, accept, maxBytes) === good));
-		refused = not.length ? [says.rejected(not.map(({ name }) => name)), hint].filter(Boolean).join(' ') : '';
-		add(fine);
+		const room = Math.max(most - list.length, 0);
+		const left = fine.length - Math.min(room, fine.length);
+		refused = [not.length && [says.rejected(not.map(({ name }) => name)), hint], left && says.over(left, most)].flat().filter(Boolean).join(' ');
+		add(fine.slice(0, room));
 	}
 
 	function add(chosen: File[]) {

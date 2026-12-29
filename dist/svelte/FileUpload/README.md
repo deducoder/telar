@@ -30,6 +30,10 @@ La foto que una persona elige trae su `image` lista para mostrarse. Telar la lib
 
 Uno que no es de `accept`, o que pesa más que `maxBytes`, no entra: el mensaje dice cuál fue y repite `hint`. Los demás sí entran. Si el teléfono no sabe de qué tipo es un archivo, cuenta el final de su nombre. El servidor lo revisa otra vez.
 
+### How many
+
+`max` dice cuántos caben con `multiple`. Si de una vez se eligen más, entran los primeros y el mensaje dice cuántos no. Con todos adentro ya no se ofrece agregar, y al quitar uno vuelve. Sin `multiple` cabe uno.
+
 ### Long names
 
 Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
@@ -53,7 +57,8 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `accept` | `string` | | los tipos que acepta, como el `accept` de un campo de archivo; sin él, cualquiera |
 | `maxBytes` | `number` | `Infinity` | lo más que pesa cada archivo, en bytes |
 | `multiple` | `boolean` | `false` | varios archivos y no uno |
-| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `chosen`, `picture`, `remove` y `rejected` |
+| `max` | `number` | `Infinity` | con `multiple`, cuántos caben |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `chosen`, `picture`, `remove`, `rejected` y `over` |
 
 ## Events
 
@@ -75,4 +80,4 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | File | Description |
 |---|---|
 | `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
-| `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |
+| `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

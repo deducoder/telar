@@ -19,6 +19,8 @@ export interface FileTexts {
     remove: (name: string) => string;
     /** Which files did not go in. What is accepted goes after it: it is the `hint`. */
     rejected: (names: string[]) => string;
+    /** How many of the ones just chosen did not fit, and how many can there be. */
+    over: (left: number, max: number) => string;
 }
 import '../shared/hold.js';
 interface Props {
@@ -36,6 +38,8 @@ interface Props {
     maxBytes?: number;
     /** Several files, not one. */
     multiple?: boolean;
+    /** With `multiple`, how many there can be: when they are all there, it offers no more. */
+    max?: number;
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;

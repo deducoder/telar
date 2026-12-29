@@ -144,6 +144,42 @@ describe('a file that a FileUpload does not accept', () => {
 		}));
 });
 
+describe('how many files fit in a FileUpload', () => {
+	const pages = (count: number, from = 1) => Array.from({ length: count }, (_, place) => file(`${from + place}.pdf`, 'application/pdf'));
+
+	it('lets the first ones in when more are chosen at once, and says how many did not', () =>
+		using({ given: { multiple: true, max: 3 } }, async (page) => {
+			await choose(page, ADD, pages(1));
+			await choose(page, ADD, pages(5, 2));
+			expect(await names(page)).toEqual(['1.pdf', '2.pdf', '3.pdf']);
+			expect(await says(page)).toBe('No entraron 3 archivos. El máximo es 3.');
+			expect(await heard(page)).toBe('select: 1.pdf | select: 2.pdf, 3.pdf');
+		}));
+
+	it('says both which one is not accepted and how many did not fit', () =>
+		using({ given: { multiple: true, max: 1 } }, async (page) => {
+			await choose(page, ADD, [file('a.mov', 'video/quicktime'), ...pages(2)]);
+			expect(await says(page)).toBe('«a.mov» no se puede usar. PDF o foto, hasta 5 MB cada uno. No entró 1 archivo. Solo cabe uno.');
+		}));
+
+	it('offers no more when they are all there, and does again when one is taken off', () =>
+		using({ given: { multiple: true, max: 2 } }, async (page) => {
+			await choose(page, ADD, pages(2));
+			expect(await page.raw.locator(ADD).count()).toBe(0);
+			expect(await page.raw.locator('input[type=file]').isVisible()).toBe(false);
+			expect(await says(page)).toBe('PDF o foto, hasta 5 MB cada uno.');
+			await page.raw.getByRole('button', { name: 'Quitar 1.pdf' }).click();
+			await choose(page, ADD, pages(1, 7));
+			expect(await names(page)).toEqual(['2.pdf', '7.pdf']);
+		}));
+
+	it('is one without `multiple`', () =>
+		using({}, async (page) => {
+			await choose(page, ADD, pages(1));
+			expect(await page.raw.locator(ADD).count()).toBe(0);
+		}));
+});
+
 describe('the name of a file', () => {
 	it('is cut in the middle when it does not fit, with its end in sight, and is whole for a screen reader', () =>
 		using({ props: { wide: '260' }, start: [{ name: 'Contrato de renta del local de la esquina 2026.pdf', size: 1 }] }, async (page) => {
