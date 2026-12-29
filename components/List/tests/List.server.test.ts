@@ -38,8 +38,8 @@ describe('List drawn by the server', () => {
 });
 
 describe('a List in a layer', () => {
-	it.each(['sheet', 'dialog'])('is a list of its own in a %s that a row opens: only what is written in a list is a row of it', async (layer) => {
-		const page = await openFixture('ListInLayersFixture', { width: 390, height: 844, props: { layer } });
+	it.each([['sheet', ''], ['dialog', ''], ['sheet', '1'], ['dialog', '1']])('is a list of its own in a %s that a row opens: only what is written in a list is a row of it (written in the list of the row: %o)', async (layer, within) => {
+		const page = await openFixture('ListInLayersFixture', { width: 390, height: 844, props: { layer, within } });
 		try {
 			await page.raw.getByRole('button', { name: 'Avisos' }).click();
 			const inside = page.raw.getByRole('dialog');
@@ -49,7 +49,23 @@ describe('a List in a layer', () => {
 			expect(await inside.getByRole('list', { name: 'Dentro' }).locator(':scope > li').count()).toBe(2);
 			expect(await inside.locator('.t-line', { hasText: 'Suelto' }).evaluate((one) => one.closest('li'))).toBeNull();
 			expect(await inside.locator('li:not(ul > li)').count()).toBe(0);
+			// Its rows are written where its title is
+			const starts = await inside.getByRole('list', { name: 'Avisos' }).evaluate((list) => [list.previousElementSibling!, ...list.querySelectorAll(':scope > li > * > :first-child')].map((one) => Math.round(one.getBoundingClientRect().left)));
+			expect(starts).toHaveLength(4);
+			expect(new Set(starts).size).toBe(1);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('does not take for its rows what is in the side panel of one of them', async () => {
+		const page = await openFixture('ListInLayersFixture', { width: 1280, height: 844, props: { layer: 'panel', within: '1' } });
+		try {
+			await page.raw.getByRole('button', { name: 'Avisos' }).click();
+			await page.settled();
+			expect(await page.raw.locator('.t-line', { hasText: 'Suelto' }).evaluate((one) => one.closest('li'))).toBeNull();
+			expect(await page.raw.locator('li:not(ul > li)').count()).toBe(0);
 		} finally {
 			await page.close();
 		}

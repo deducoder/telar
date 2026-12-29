@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
+	import { holdNoRows } from '../shared/in-list';
 	import { reach } from '../shared/reach.svelte';
 	import { keepPlace } from '../shared/keep-place';
 	import { count } from '../shared/desktop-state.svelte';
@@ -21,6 +22,7 @@
 	}
 
 	let { open = $bindable(true), label, width, header, children, footer }: Props = $props();
+	holdNoRows();
 
 	const content = reach();
 	// In a low window what scrolls is the whole panel
