@@ -92,34 +92,42 @@
 	// clip in the CSS, and each action from where it was
 	let small = $state(false);
 	let more = $state(false);
-	/** The last movement of each action. */
+	/** The last movement of each action and of the bar. */
 	const moving = new WeakMap<HTMLElement, Animation>();
+	/** Stops what is moving, which is drawn at once where it goes. */
+	function stop(one: HTMLElement) {
+		moving.get(one)?.cancel();
+		one.style.transform = '';
+	}
+	/** Takes something to its place from `x` and `y` px away from it. */
+	function move(one: HTMLElement, x: number, y: number, timing: KeyframeAnimationOptions) {
+		const start = `translate(${x}px,${y}px)`;
+		// Safari may draw a frame before the animation starts: until it has, it is held where it was
+		one.style.transform = start;
+		const movement = one.animate([{ transform: start }, { transform: 'none' }], timing);
+		moving.set(one, movement);
+		const free = () => {
+			if (moving.get(one) === movement) one.style.transform = '';
+		};
+		// One that is cancelled was replaced by another, which holds it now
+		movement.ready.then(() => requestAnimationFrame(free), () => {});
+	}
+	const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+	const timed = (name: string) => ({ duration: milliseconds(token(bar!, name)), easing: token(bar!, '--ease-out') || 'ease-out' });
 	const middles = () => [...names].map((name) => ({ face: name.parentElement!, box: name.getBoundingClientRect() }));
 	function resize(down: boolean) {
 		// The menu is over the button that opened it
 		if (down === small || more) return;
 		const before = middles();
-		for (const { face } of before) {
-			for (const one of face.getAnimations()) one.cancel();
-			face.style.transform = '';
-		}
+		for (const { face } of before) stop(face);
 		small = down;
 		flushSync();
-		if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-		const timing = { duration: milliseconds(token(bar!, '--motion-slide')), easing: token(bar!, '--ease-out') || 'ease-out' };
+		if (calm()) return;
+		const timing = timed('--motion-slide');
 		middles().forEach(({ face, box }, at) => {
 			const was = before[at].box;
 			const [x, y] = [was.left + was.width / 2 - box.left - box.width / 2, was.top - box.top];
-			const start = `translate(${x}px,${y}px)`;
-			// Safari may draw a frame before the animation starts: until it has, the action is held where it was
-			face.style.transform = start;
-			const free = () => {
-				if (moving.get(face) === move) face.style.transform = '';
-			};
-			const move = face.animate([{ transform: start }, { transform: 'none' }], timing);
-			moving.set(face, move);
-			// One that is cancelled was replaced by another, which holds it now
-			move.ready.then(() => requestAnimationFrame(free), () => {});
+			move(face, x, y, timing);
 		});
 	}
 	$effect(() => {
@@ -134,6 +142,29 @@
 		const page = (down: boolean) => (!scroller || getComputedStyle(scroller).overflowY === 'visible') && resize(down);
 		const stops = [hearWay(undefined, page), scroller && hearWay(scroller, resize)];
 		return () => stops.forEach((stop) => stop?.());
+	});
+
+	// In a frame with a side navigation it is in the middle of the list, not of the window. The navigation takes its new width at once and is
+	// drawn on its way there: the bar goes with it, in the same time. The CSS uses these sides from 1024
+	$effect(() => {
+		const main = bar!.closest<HTMLElement>('.t-desk-main,.t-app>.t-screen-body');
+		if (!main || typeof ResizeObserver === 'undefined') return;
+		let seen: number | undefined;
+		const place = () => {
+			const was = bar!.getBoundingClientRect();
+			stop(bar!);
+			const [list, now, sides] = [main.getBoundingClientRect(), bar!.getBoundingClientRect(), getComputedStyle(bar!)];
+			bar!.style.setProperty('--t-chosen-left', `${list.left + parseFloat(getComputedStyle(main).paddingLeft) - now.left + parseFloat(sides.left)}px`);
+			bar!.style.setProperty('--t-chosen-right', `${now.right + parseFloat(sides.right) - list.right}px`);
+			const at = bar!.getBoundingClientRect();
+			const x = (was.left + was.right - at.left - at.right) / 2;
+			// The first time it has no place to come from, and with the window it goes at once, as the page does
+			if (shown && seen === innerWidth && Math.abs(x) >= 1 && !calm()) move(bar!, x, 0, timed('--motion-base'));
+			seen = innerWidth;
+		};
+		const watch = new ResizeObserver(() => untrack(place));
+		watch.observe(main);
+		return () => watch.disconnect();
 	});
 
 	// The last row of the list stops above it. The frames of Telar know it from their CSS

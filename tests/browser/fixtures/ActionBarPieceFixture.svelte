@@ -4,6 +4,7 @@
 	import DesktopShell from '../../../components/DesktopShell/DesktopShell.svelte';
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
 	import Menu from '../../../components/Menu/Menu.svelte';
+	import SideNav from '../../../components/SideNav/SideNav.svelte';
 	import SummaryBar from '../../../components/SummaryBar/SummaryBar.svelte';
 	import TabScreen from '../../../components/TabScreen/TabScreen.svelte';
 
@@ -43,7 +44,7 @@
 {#snippet empty()}<div class="t-empty"><h4>Aún no hay elementos</h4></div>{/snippet}
 {#snippet bar()}<ActionBar {actions} {label} moreLabel={more || undefined} open={picked.length > 0} scroller={box} />{/snippet}
 {#snippet total()}<SummaryBar visible title="2 elementos" actionLabel="Continuar" />{/snippet}
-{#snippet nav()}<nav class="t-sidenav" aria-label="Lugares"><a href="#inicio">Inicio</a></nav>{/snippet}
+{#snippet nav()}<SideNav label="Lugares" name="Telar" groups={[{ items: [{ href: '#inicio', label: 'Inicio', icon: ICON }] }]} account={{ href: '#cuenta', label: 'Cuenta', icon: ICON }} collapseLabel="Plegar" expandLabel="Abrir" storageKey="action-bar" />{/snippet}
 
 <div class="telar" data-theme={theme} data-heard={heard.join()}>
 	{#if at === 'tabs' || at === 'bare'}

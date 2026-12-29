@@ -117,6 +117,110 @@ describe('ActionBar in a screen with a tab bar', () => {
 		}));
 });
 
+/** The middle of the bar and the one of the list, in px. */
+const middles = (page: FixturePage) =>
+	page.raw.evaluate(() => ['.t-chosenbar-body', '#list'].map((one) => document.querySelector(one)!.getBoundingClientRect()).map(({ left, right }) => (left + right) / 2));
+const fold = (page: FixturePage, name: string) => page.raw.getByRole('button', { name, exact: true }).click();
+
+describe('ActionBar next to a side navigation', () => {
+	it.each(['shell', 'desk'])('is in the middle of the list, and goes with it when the navigation folds and opens (%s)', (at) =>
+		using({ width: 1280, props: { at, chosen: '1' } }, async (page) => {
+			await page.settled();
+			const open = await middles(page);
+			expect(open[0]).toBeCloseTo(open[1], 0);
+			expect(open[0]).toBeGreaterThan(740);
+			for (const name of ['Plegar', 'Abrir']) {
+				await fold(page, name);
+				await page.settled();
+				const now = await middles(page);
+				expect(now[0], name).toBeCloseTo(now[1], 0);
+				expect(now[0], name).toBeCloseTo(open[0] - (name === 'Plegar' ? 88 : 0), 0);
+			}
+		}));
+
+	it.each([['Plegar', 1280], ['Abrir', 1024]])('leaves from where it was and takes the time of the navigation (%s)', (name, width) =>
+		using({ width, props: { at: 'shell', chosen: '1' } }, async (page) => {
+			await page.settled();
+			const [before] = await middles(page);
+			const seen = await page.raw.evaluate(async (name) => {
+				const middle = () => {
+					const { left, right } = document.querySelector('.t-chosenbar-body')!.getBoundingClientRect();
+					return (left + right) / 2;
+				};
+				document.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+				const bar = document.querySelector('.t-chosenbar')!;
+				for (let at = 0; at < 20 && !bar.getAnimations().length; at++) await new Promise(requestAnimationFrame);
+				const [move] = bar.getAnimations();
+				const [nav] = document.querySelector('.t-sidenav')!.getAnimations();
+				move.pause();
+				move.currentTime = 0;
+				const times = [move, nav].map((one) => one.effect!.getComputedTiming()).map(({ duration, easing }) => [duration, easing]);
+				return { start: middle(), times };
+			}, name);
+			expect(seen.start).toBeCloseTo(before, 0);
+			expect(seen.times[0]).toEqual(seen.times[1]);
+		}));
+
+	it('turns back from where it is when the navigation opens again halfway', () =>
+		using({ width: 1280, props: { at: 'shell', chosen: '1' } }, async (page) => {
+			await page.settled();
+			const [half, turned] = await page.raw.evaluate(async () => {
+				const bar = document.querySelector('.t-chosenbar')!;
+				const left = () => document.querySelector('.t-chosenbar-body')!.getBoundingClientRect().left;
+				const next = () => new Promise(requestAnimationFrame);
+				const click = (name: string) => document.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+				click('Plegar');
+				while (!bar.getAnimations().length) await next();
+				const [first] = bar.getAnimations();
+				first.pause();
+				first.currentTime = 60;
+				const half = left();
+				click('Abrir');
+				while (bar.getAnimations().includes(first) || !bar.getAnimations().length) await next();
+				const [second] = bar.getAnimations();
+				second.pause();
+				second.currentTime = 0;
+				return [half, left()];
+			});
+			expect(turned).toBeCloseTo(half, 0);
+		}));
+
+	it('goes at once with less motion, and with the window', () =>
+		using({ width: 1280, reducedMotion: true, props: { at: 'shell', chosen: '1' } }, async (page) => {
+			await fold(page, 'Plegar');
+			await expect.poll(async () => Math.abs((await middles(page)).reduce((one, other) => one - other))).toBeLessThan(1);
+			expect(await page.raw.evaluate(() => document.querySelector('.t-chosenbar')!.getAnimations().length)).toBe(0);
+			await page.raw.setViewportSize({ width: 1500, height: 844 });
+			await expect.poll(async () => Math.abs((await middles(page)).reduce((one, other) => one - other))).toBeLessThan(1);
+		}));
+
+	it('goes with the list when something opens at its side', () =>
+		using({ width: 1280, props: { at: 'shell', chosen: '1' } }, async (page) => {
+			await page.settled();
+			const [before] = await middles(page);
+			await page.raw.evaluate(() => document.querySelector('.t-app')!.insertAdjacentHTML('beforeend', '<div style="flex:none;width:360px"></div>'));
+			await expect.poll(async () => Math.round((await middles(page))[0] - before)).toBe(-192);
+			const [bar, list] = await middles(page);
+			expect(bar).toBeCloseTo(list, 0);
+		}));
+
+	it('is already in its place when it comes after the navigation folded', () =>
+		using({ width: 1280, props: { at: 'shell' } }, async (page) => {
+			await fold(page, 'Plegar');
+			await page.settled();
+			await pick(page, 1);
+			expect(await page.raw.evaluate(() => document.querySelector('.t-chosenbar')!.getAnimations().filter((one) => !('transitionProperty' in one)).length)).toBe(0);
+			const [bar, list] = await middles(page);
+			expect(bar).toBeCloseTo(list, 0);
+		}));
+
+	it('is in the middle of the window on a phone', () =>
+		using({ props: { at: 'shell', chosen: '1' } }, async (page) => {
+			await page.settled();
+			expect((await middles(page))[0]).toBeCloseTo(195, 0);
+		}));
+});
+
 describe('the last row of the list under ActionBar', () => {
 	it.each([
 		['page', 390],

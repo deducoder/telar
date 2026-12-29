@@ -1442,6 +1442,8 @@ html:has(.t-screen>.t-sumbar-wrap):has(.t-chosenbar.is-open){scroll-padding-bott
 .t-tabbar-wrap>*{transition:opacity var(--motion-base) var(--ease-out) var(--motion-fast),visibility 0s linear var(--motion-fast)}
 .t-screen:has(.t-chosenbar.is-open)>.t-tabbar-wrap>*{opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 .t-screen:has(>.t-tabbar-wrap) .t-chosenbar.is-open,.t-screen:has(>.t-tabbar-wrap) .is-open>:is(.t-chosenbar-shape,.t-chosenbar-body){transition-delay:var(--motion-fast)}
+/* In a frame with a side navigation it is in the middle of its list: ActionBar gives the two sides, and moves it when they change */
+@media (min-width:1024px){.t-chosenbar{left:var(--t-chosen-left,0px);right:var(--t-chosen-right,var(--t-page-bar,0px))}}
 @media (min-width:1024px){.t-app.t-screen .t-chosenbar.is-open,.t-app.t-screen .is-open>:is(.t-chosenbar-shape,.t-chosenbar-body){transition-delay:0s}}
 @media (prefers-reduced-motion:reduce){.t-tabbar-wrap>*,.t-screen:has(.t-chosenbar.is-open)>.t-tabbar-wrap>*{transition:none}}
 .t-screen:has(.t-chosenbar)>:is(.t-tabbar-wrap,.t-sumbar-wrap){z-index:calc(var(--z-bar) - 1)}
