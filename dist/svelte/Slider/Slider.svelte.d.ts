@@ -37,6 +37,10 @@ declare function $$render<V extends number | string = number>(): {
         valueText?: (value: V) => string;
         /** Where its value is read, always: next to the name, or over the circle, where there is no name over the bar. */
         valuePlace?: "label" | "thumb";
+        /** One button at each side, less and more, to go little by little. */
+        buttons?: boolean;
+        decreaseLabel?: string;
+        increaseLabel?: string;
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
@@ -91,6 +95,10 @@ declare function $$render<V extends number | string = number>(): {
         valueText?: (value: V) => string;
         /** Where its value is read, always: next to the name, or over the circle, where there is no name over the bar. */
         valuePlace?: "label" | "thumb";
+        /** One button at each side, less and more, to go little by little. */
+        buttons?: boolean;
+        decreaseLabel?: string;
+        increaseLabel?: string;
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
@@ -98,10 +106,13 @@ declare function $$render<V extends number | string = number>(): {
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "value" | "onchange" | "range" | "startLabel" | "endLabel" | "valuePlace"> & {
+    }, "value" | "onchange" | "range" | "startLabel" | "endLabel" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
         range: true;
         value?: undefined;
         valuePlace?: "label";
+        buttons?: false;
+        decreaseLabel?: undefined;
+        increaseLabel?: undefined;
         startLabel: string;
         endLabel: string;
         onchange?: (start: V, end: V) => void;

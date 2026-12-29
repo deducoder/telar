@@ -1579,7 +1579,12 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-head>*{min-width:0;overflow-wrap:anywhere}
 .t-slider-value{font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 .t-slider-head>.t-slider-value{min-width:auto;max-width:70%;overflow-wrap:break-word;text-align:right}
-.t-slider-row{display:flex;align-items:flex-end}
+.t-slider-row{display:flex;align-items:flex-end;gap:12px}
+.t-slider-go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);cursor:pointer}
+@media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}}
+.t-slider-go:active:not(:disabled){background:color-mix(in srgb,var(--text) 15%,transparent);color:var(--text)}
+.t-slider-go:disabled{color:var(--line);cursor:not-allowed}
+.t-slider-go:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-slider-over{flex:1;min-width:0;container-type:inline-size}
 .t-slider-bar{position:relative;height:44px;touch-action:pan-y}
 /* The value over its circle: it stops at the ends of the bar, and one longer than the bar takes more lines */
@@ -1606,7 +1611,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider:has(input:disabled)>:not(.t-field-foot){opacity:.5}
 .t-slider input:disabled,.t-slider-bar:has(input:disabled){cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.t-slider,.t-slider-thumb{transition:none}}
-@media (forced-colors:active){.t-slider-track{outline:1px solid CanvasText}.t-slider-fill,.t-slider-thumb{forced-color-adjust:none;background:Highlight}.t-slider:has(input:disabled) :is(.t-slider-fill,.t-slider-thumb){background:GrayText}}
+@media (forced-colors:active){.t-slider-go{border:1px solid}.t-slider-track{outline:1px solid CanvasText}.t-slider-fill,.t-slider-thumb{forced-color-adjust:none;background:Highlight}.t-slider:has(input:disabled) :is(.t-slider-fill,.t-slider-thumb){background:GrayText}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}

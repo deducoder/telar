@@ -1,4 +1,5 @@
 <script lang="ts" generics="V extends number | string = number">
+	import { untrack } from 'svelte';
 	import '../shared/hold.js';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { warnOnce } from '../shared/deprecated';
@@ -38,6 +39,10 @@
 		valueText?: (value: V) => string;
 		/** Where its value is read, always: next to the name, or over the circle, where there is no name over the bar. */
 		valuePlace?: 'label' | 'thumb';
+		/** One button at each side, less and more, to go little by little. */
+		buttons?: boolean;
+		decreaseLabel?: string;
+		increaseLabel?: string;
 		help?: string;
 		/** What is wrong, in the words of the product. It shows at once. */
 		error?: string;
@@ -49,11 +54,13 @@
 	type OfRange = 'range' | 'start' | 'end' | 'minGap' | 'startLabel' | 'endLabel' | 'separator';
 	/** One value or a range, never the two. */
 	type One = Omit<Props, OfRange | 'onchange'> & { [name in OfRange]?: undefined } & { onchange?: (value: V) => void };
-	type Range = Omit<Props, 'range' | 'value' | 'valuePlace' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; valuePlace?: 'label'; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
+	type Range = Omit<Props, 'range' | 'value' | 'valuePlace' | 'buttons' | 'decreaseLabel' | 'increaseLabel' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; valuePlace?: 'label'; buttons?: false; decreaseLabel?: undefined; increaseLabel?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
 
-	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', help, error, disabled = false, onchange }: One | Range = $props();
+	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', help, error, disabled = false, onchange }: One | Range = $props();
 
 	const uid = $props.id();
+	const MINUS = 'M200-440v-80h560v80H200Z';
+	const PLUS = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
 
 	/** With a list, a place is the one of a value in it, so all of them are as far from one another; without it, a place is the value itself. */
 	const list = $derived(values?.map((one) => (typeof one === 'object' ? one : { value: one, label: undefined })));
@@ -189,7 +196,68 @@
 		press = held = undefined;
 		commit();
 	}
+
+	const sided = $derived(buttons && !range);
+	/** A button goes on while it is held, after a moment. */
+	const FIRST = 400;
+	const EVERY = 100;
+	let delay: ReturnType<typeof setTimeout> | undefined;
+	let repeat: ReturnType<typeof setInterval> | undefined;
+	/** The press went on by itself, so its click moves nothing more. */
+	let went = false;
+
+	/** One step to a side, to the next place where it stops; with any step, a tenth of the bar. */
+	function go(side: number) {
+		const size = free ? (hi - lo) / 10 : by;
+		const at = (spots[0] - lo) / size;
+		const next = lo + size * (side > 0 ? Math.floor(at + 1e-6) + 1 : Math.ceil(at - 1e-6) - 1);
+		move(0, free ? Number(next.toFixed(6)) : next);
+	}
+	function stop() {
+		clearTimeout(delay);
+		clearInterval(repeat);
+		delay = repeat = undefined;
+		commit();
+	}
+	function hold(event: PointerEvent, side: number) {
+		// The other one can still be held, by another finger
+		stop();
+		went = false;
+		if (event.button) return;
+		const on = () => {
+			went = true;
+			go(side);
+			// It is off from here, and hears no release
+			if (spots[0] === (side > 0 ? top : lo)) stop();
+		};
+		delay = setTimeout(() => {
+			on();
+			if (delay) repeat = setInterval(on, EVERY);
+		}, FIRST);
+	}
+	function click(event: MouseEvent, side: number) {
+		// One of the keyboard has no press before it
+		if (!went || !event.detail) go(side);
+		went = false;
+		commit();
+	}
+	$effect(() => {
+		if (!disabled) return;
+		press = held = undefined;
+		untrack(stop);
+	});
+	$effect(() => () => {
+		clearTimeout(delay);
+		clearInterval(repeat);
+	});
+	/** The control itself says its value while it has the focus: what is seen is only heard with the buttons. */
+	let focused = $state(false);
+	const said = $derived(sided && !focused ? 'polite' : 'off');
 </script>
+
+{#snippet button(side: number, name: string, drawing: string)}
+	<button type="button" class="t-slider-go" aria-label={name} disabled={disabled || spots[0] === (side > 0 ? top : lo)} onpointerdown={(event) => hold(event, side)} onpointerup={stop} onpointerleave={stop} onpointercancel={stop} onclick={(event) => click(event, side)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg></button>
+{/snippet}
 
 {#snippet circle(at: number, name: string | undefined, describedby: string | undefined, wrong: boolean)}
 	<!-- Its value goes last: the browser fits it in the limits and the steps it already has -->
@@ -211,28 +279,32 @@
 			control.valueAsNumber = spots[at];
 		}}
 		onchange={commit}
+		onfocus={() => (focused = true)}
+		onblur={() => (focused = false)}
 	/>
 	<span class={['t-slider-thumb', held === at && 'is-active']}></span>
 {/snippet}
 
 <div
-	class={['t-slider', !free && 't-slider--steps', range && 't-slider--range', live && 'is-live']}
+	class={['t-slider', !free && 't-slider--steps', range && 't-slider--range', sided && 't-slider--sides', live && 'is-live']}
 	style:--t-slider-0={along(spots[0])}
 	style:--t-slider-1={range ? along(spots[1]) : undefined}
-	role={range ? 'group' : undefined}
-	aria-labelledby={range ? `${uid}-label` : undefined}
+	role={range || sided ? 'group' : undefined}
+	aria-label={sided && over ? label : undefined}
+	aria-labelledby={range || (sided && !over) ? `${uid}-label` : undefined}
 >
 	{#if !over}
 		<div class="t-slider-head">
-			{#if range}<span class="t-label" id="{uid}-label">{label}</span>{:else}<label class="t-label" for="{uid}-0">{label}</label>{/if}
-			<output class="t-slider-value" for={range ? `${uid}-0 ${uid}-1` : `${uid}-0`} aria-live="off">{text}</output>
+			{#if range}<span class="t-label" id="{uid}-label">{label}</span>{:else}<label class="t-label" id="{uid}-label" for="{uid}-0">{label}</label>{/if}
+			<output class="t-slider-value" for={range ? `${uid}-0 ${uid}-1` : `${uid}-0`} aria-live={said}>{text}</output>
 		</div>
 	{/if}
 	<FieldFrame {help} {error}>
 		{#snippet children({ answer, describedby })}
 			<div class="t-slider-row">
+				{#if sided}{@render button(-1, decreaseLabel, MINUS)}{/if}
 				<div class="t-slider-over">
-					{#if over}<output class="t-slider-value" for="{uid}-0" aria-live="off" style:--t-slider-half={wide ? `${wide / 2}px` : `${text.length / 2}ch`} {@attach measure}>{text}</output>{/if}
+					{#if over}<output class="t-slider-value" for="{uid}-0" aria-live={said} style:--t-slider-half={wide ? `${wide / 2}px` : `${text.length / 2}ch`} {@attach measure}>{text}</output>{/if}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<div
 						class="t-slider-bar"
@@ -249,6 +321,7 @@
 						{#if range}{@render circle(1, endLabel, describedby, answer === 'error')}{/if}
 					</div>
 				</div>
+				{#if sided}{@render button(1, increaseLabel, PLUS)}{/if}
 			</div>
 		{/snippet}
 	</FieldFrame>
