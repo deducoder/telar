@@ -40,14 +40,14 @@ describe('the type scale of the manual is the tokens of the repository', () => {
 	const style = (name: string) => scales(tokens).flatMap((scale) => scale.styles).find((one) => one.name === name)!;
 
 	it('reads the three scales of the tokens in order and writes each size as the canvas does: size and line height', () => {
-		expect(scales(tokens).map((scale) => [scale.name, scale.styles.length])).toEqual([['interface', 8], ['editorial', 7], ['data', 3]]);
-		expect(sizeOf(style('screen-title'))).toBe('28/32');
+		expect(scales(tokens).map((scale) => [scale.name, scale.styles.length])).toEqual([['interface', 9], ['editorial', 7], ['data', 3]]);
+		expect(sizeOf(style('screen-title'))).toBe('28/36');
 		expect(sizeOf(style('display'))).toBe('72/76');
 		expect(sizeOf(style('table-head'))).toBe('14/20');
 	});
 
 	it('sets a sample in the font of its voice, with its size, its weight and its spacing, and in the phone size when the style has one', () => {
-		expect(sample(style('screen-title'))).toMatchObject({ 'font-family': 'var(--font-title)', 'font-size': '28px', 'line-height': '32px', 'font-weight': '400' });
+		expect(sample(style('screen-title'))).toMatchObject({ 'font-family': 'var(--font-title)', 'font-size': '28px', 'line-height': '36px', 'font-weight': '400' });
 		expect(sample(style('figure'))).toMatchObject({ 'font-family': 'var(--font-text)', 'font-weight': '500', 'font-variant-numeric': 'tabular-nums' });
 		expect(sample(style('display'), true)).toMatchObject({ 'font-family': 'var(--font-serif)', 'font-size': '44px', 'line-height': '48px', 'letter-spacing': '-1px' });
 		expect(sample(style('display-italic'))['font-style']).toBe('italic');
@@ -55,12 +55,32 @@ describe('the type scale of the manual is the tokens of the repository', () => {
 		expect(sample(style('code'))['font-family']).toBe('var(--font-mono)');
 	});
 
+	it('has the nine styles of the interface, each with its voice, its weight and its size, and the title of a screen with its size on a computer', () => {
+		expect(tokens.type.interface.map((one) => [one.name, `${one.family.replace('font-', '')} ${one.fontWeight} ${sizeOf(one)}`])).toEqual([
+			['screen-title', 'title 400 28/36'],
+			['section-title', 'title 400 22/28'],
+			['group-title', 'text 500 18/26'],
+			['item-title', 'text 500 16/24'],
+			['group-name', 'text 500 13/18'],
+			['text', 'text 400 16/24'],
+			['text-small', 'text 400 15/22'],
+			['caption', 'text 400 13/18'],
+			['figure', 'text 500 24/32']
+		]);
+		expect(tokens.type.interface.filter((one) => one.desktop).map((one) => [one.name, one.desktop])).toEqual([['screen-title', '32/40']]);
+	});
+
+	it('uses no weight over 500 in any scale, nor lists one in a family', () => {
+		for (const scale of scales(tokens)) for (const one of scale.styles) expect(one.fontWeight, one.name).toBeLessThanOrEqual(500);
+		expect(JSON.stringify(tokens.type.families)).not.toContain('600');
+	});
+
 	it('shows a new size of a token with no copy, and takes the width of a phone from the first breakpoint of Layout', () => {
 		const changed = copy();
 		changed.type.interface[0].fontSize = '30px';
 		changed.layout.breakpoints[0].max = '479px';
 		expect(sample(changed.type.interface[0])['font-size']).toBe('30px');
-		expect(sizeOf(changed.type.interface[0])).toBe('30/32');
+		expect(sizeOf(changed.type.interface[0])).toBe('30/36');
 		expect(phoneMax(tokens)).toBe('599px');
 		expect(phoneMax(changed)).toBe('479px');
 	});

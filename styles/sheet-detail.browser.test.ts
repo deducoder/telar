@@ -142,7 +142,7 @@ for (const theme of behaviorThemes) {
 			try {
 				for (const id of ['warning', 'success', 'danger', 'bare']) {
 					const { height, gap, off } = await page.raw.evaluate(row, id);
-					expect(height, id).toBe(18);
+					expect(height, id).toBe(22);
 					expect(Math.abs(gap - 6), id).toBeLessThanOrEqual(0.5);
 					expect(Math.abs(off), id).toBeLessThanOrEqual(0.5);
 				}
@@ -155,8 +155,8 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('SheetDetailStyleFixture', { ...phone, theme });
 			try {
 				const { height, badge, rest, starts, beside } = await page.raw.evaluate(lines, 'long');
-				expect(height).toBe(36);
-				expect([badge.top, rest.top, rest.height]).toEqual([0, 18, 18]);
+				expect(height).toBe(44);
+				expect([badge.top, rest.top, rest.height]).toEqual([0, 22, 22]);
 				expect(Math.abs(badge.off)).toBeLessThanOrEqual(0.5);
 				expect(Math.abs(rest.off)).toBeLessThanOrEqual(0.5);
 				expect(starts).toEqual(['E', 'E']);
@@ -170,8 +170,8 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('SheetDetailStyleFixture', { ...phone, theme });
 			try {
 				const { height, rest, starts, beside } = await page.raw.evaluate(lines, 'longer');
-				expect(rest).toMatchObject({ top: 18, height: 36 });
-				expect(height).toBe(54);
+				expect(rest).toMatchObject({ top: 22, height: 44 });
+				expect(height).toBe(66);
 				expect(starts).toHaveLength(3);
 				expect(starts).not.toContain('·');
 				expect(await drawn(page, beside)).toBe(0);
@@ -206,7 +206,7 @@ for (const theme of behaviorThemes) {
 			try {
 				for (const id of ['text', 'wrapped']) {
 					const { height, gap, off } = await page.raw.evaluate(row, id);
-					expect(height, id).toBe(18);
+					expect(height, id).toBe(22);
 					expect(Math.abs(gap - 6), id).toBeLessThanOrEqual(0.5);
 					expect(Math.abs(off), id).toBeLessThanOrEqual(0.5);
 					const { beside, rest } = await page.raw.evaluate(lines, id);
@@ -216,9 +216,9 @@ for (const theme of behaviorThemes) {
 				}
 				for (const id of ['text-long', 'wrapped-long']) {
 					const { height, badge, rest, starts, beside } = await page.raw.evaluate(lines, id);
-					expect([height, rest.top, rest.height], id).toEqual([36, 18, 18]);
-					// A status of text is an inline box: WebKit puts its top half a pixel into the line.
-					expect(Math.abs(badge.top), id).toBeLessThanOrEqual(0.5);
+					expect([height, rest.top, rest.height], id).toEqual([44, 22, 22]);
+					// A status of text is an inline box, shorter than its line: its top is up to a pixel and a half into it.
+					expect(Math.abs(badge.top), id).toBeLessThanOrEqual(1.5);
 					expect(starts, id).toEqual(['E', 'E']);
 					expect(await drawn(page, beside), id).toBe(0);
 				}
@@ -236,7 +236,7 @@ for (const theme of behaviorThemes) {
 					const box = line.getBoundingClientRect();
 					return { height: box.height, space: box.width - rest.width, text: (line as HTMLElement).innerText.trim() };
 				});
-				expect(read).toEqual({ height: 18, space: 0, text: 'En persona · 10:42' });
+				expect(read).toEqual({ height: 22, space: 0, text: 'En persona · 10:42' });
 			} finally {
 				await page.close();
 			}

@@ -6,11 +6,11 @@ afterAll(closeHarness);
 const LONG = 'Supercalifragilisticoespialidosamente'.repeat(2);
 
 describe('the zones of a side panel', () => {
-	it.each([[1440, '24px', '32px'], [1024, '20px', '28px']])('give a title of the head the voice of a title at %s, and any style of the product wins over it', async (width, fontSize, lineHeight) => {
+	it.each([1440, 1024])('give a title of the head the voice of the title of a sheet and a dialog at %s, and any style of the product wins over it', async (width) => {
 		const page = await openFixture('SidePanelZonesFixture', { width, height: 800 });
 		try {
 			const voice = () => page.style('.t-sidepanel-head h2', ['fontSize', 'lineHeight', 'fontWeight', 'marginTop', 'fontFamily']);
-			expect(await voice()).toEqual({ fontSize, lineHeight, fontWeight: '400', marginTop: '0px', fontFamily: expect.stringContaining('Plex Serif') });
+			expect(await voice()).toEqual({ fontSize: '22px', lineHeight: '28px', fontWeight: '400', marginTop: '0px', fontFamily: expect.stringContaining('Plex Serif') });
 			await page.raw.addStyleTag({ content: 'h2{font-size:30px}' });
 			expect((await voice()).fontSize).toBe('30px');
 		} finally {

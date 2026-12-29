@@ -208,7 +208,7 @@ describe('the box of a dialog with zones', () => {
 			const own = await voice('.t-dialog-body > p');
 			expect(own).toMatchObject({ textAlign: 'start', marginBottom: '0px' });
 			expect(own.color).toBe((await voice('.telar')).color);
-			expect(await voice('#question > p')).toMatchObject({ fontSize: '16px', textAlign: 'center', marginBottom: '16px' });
+			expect(await voice('#question > p')).toMatchObject({ fontSize: '15px', textAlign: 'center', marginBottom: '16px' });
 			expect((await voice('#question > h4')).fontSize).toBe('22px');
 			expect((await voice('#own')).fontSize).toBe('16px');
 		} finally {

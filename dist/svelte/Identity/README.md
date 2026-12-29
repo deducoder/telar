@@ -16,7 +16,7 @@ import Identity from "@deducoder/telar/components/Identity.svelte";
 
 Textos del producto: `name`, `line` (opcional) y `alt`.
 
-La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el nombre 16 debajo en serif 28/36 y la línea 8 debajo en 16/24 muted. Un nombre o una línea largos sin espacios se parten donde haga falta y se quedan dentro del ancho.
+La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el nombre 16 debajo en serif 28/36 (32/40 en el marco de una computadora, dentro de `AppShell` o `DesktopShell`) y la línea 8 debajo en 16/24 muted. Un nombre o una línea largos sin espacios se parten donde haga falta y se quedan dentro del ancho.
 
 ### Photo
 

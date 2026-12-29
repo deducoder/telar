@@ -26,7 +26,7 @@
 	}
 	.lead {
 		margin: 0;
-		font: 400 17px/26px var(--font-text);
+		font: 400 16px/24px var(--font-text);
 		color: var(--text-muted);
 	}
 </style>

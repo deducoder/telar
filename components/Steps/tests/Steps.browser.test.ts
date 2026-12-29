@@ -133,7 +133,7 @@ describe('Steps in horizontal', () => {
 		}
 	});
 
-	it('puts a symbol of 16 beside the first line of the name, 4 from it and inside its step, also with long names on a small phone', async () => {
+	it('puts a symbol of 16 in the middle of the first line of the name, 4 from it and away from the next step, also with long names on a small phone', async () => {
 		for (const width of [390, 320])
 			for (const names of ['Recibido|Revisión|Firma|Entrega', LONG])
 				for (const place of [0, 1, 3]) {
@@ -143,14 +143,16 @@ describe('Steps in horizontal', () => {
 						const at = await page.raw.evaluate((place) => {
 							const step = document.querySelectorAll('.t-steps > li')[place];
 							const [box, symbol, name] = [step, step.querySelector('.t-step-sym')!, step.querySelector('b')!].map((el) => el.getBoundingClientRect());
-							return { size: [symbol.width, symbol.height], apart: name.left - symbol.right, level: symbol.top - name.top, left: symbol.left - box.left, right: box.right - name.right, page: document.documentElement.scrollWidth - innerWidth };
+							return { size: [symbol.width, symbol.height], apart: name.left - symbol.right, level: symbol.top - name.top, left: symbol.left - box.left, right: box.right - name.right, lines: name.height / 18, page: document.documentElement.scrollWidth - innerWidth };
 						}, place);
 						const which = `${names} ${width} ${place}`;
 						expect(at.size, which).toEqual([16, 16]);
 						expect(at.apart, which).toBeCloseTo(4, 1);
-						expect(at.level, which).toBeCloseTo(0, 1);
-						expect(at.left, which).toBeGreaterThanOrEqual(-0.1);
-						expect(at.right, which).toBeGreaterThanOrEqual(-0.1);
+						expect(at.level, which).toBeCloseTo(1, 1);
+						// A name of 13 and its symbol are wider than a step of four at 320: they take up to 2 of the gap of 4, and no name breaks in a word
+						expect(at.left, which).toBeGreaterThanOrEqual(-2.1);
+						expect(at.right, which).toBeGreaterThanOrEqual(-2.1);
+						if (names !== LONG) expect(at.lines, which).toBe(1);
 						expect(at.page, which).toBeLessThanOrEqual(0);
 					} finally {
 						await page.close();

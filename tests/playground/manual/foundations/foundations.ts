@@ -18,6 +18,8 @@ export type TextStyle = {
 	fontVariantNumeric?: string;
 	/** The size on a phone, `44/48`. */
 	mobile?: string;
+	/** The size on a computer, `32/40`. */
+	desktop?: string;
 };
 
 /** What the manual reads of `tokens/tokens.json` for type, space, layout, radius and motion. */
@@ -79,7 +81,7 @@ export function voices(input: FoundationTokens): Voice[] {
 
 const variables: Record<string, string> = { 'font-title': 'var(--font-title)', 'font-text': 'var(--font-text)', serif: 'var(--font-serif)', sans: 'var(--font-sans)', mono: 'var(--font-mono)' };
 
-/** `28/32`: the size and the line height of a style as the canvas writes them. */
+/** `28/36`: the size and the line height of a style as the canvas writes them. */
 export const sizeOf = (style: Pick<TextStyle, 'fontSize' | 'lineHeight'>): string => `${parseFloat(style.fontSize)}/${parseFloat(style.lineHeight)}`;
 
 /** The CSS a sample takes for a style: its font, its size and line height (the phone ones when `phone`), its weight and its spacing. */

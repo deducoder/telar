@@ -42,7 +42,7 @@
 		padding: 10px 12px;
 	}
 	.mode {
-		font: 500 12px/16px var(--font-text);
+		font: 500 13px/18px var(--font-text);
 	}
 	.sample {
 		display: flex;

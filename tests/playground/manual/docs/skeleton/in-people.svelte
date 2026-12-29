@@ -9,10 +9,10 @@
 	<Switch label="Cargando" bind:checked={loading} />
 	<div style="display:flex;justify-content:center;gap:8px" aria-busy={loading}>
 		{#each ['Persona uno', 'Persona dos', 'Persona tres'] as name (name)}
-			<div style="flex:1;max-width:120px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;font:400 14px/20px var(--font-text)">
+			<div style="flex:1;max-width:120px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;font:400 15px/22px var(--font-text)">
 				{#if loading}
 					<Skeleton shape="circle" width={64} />
-					<Skeleton shape="line" width="70%" style="margin-block:4px" />
+					<Skeleton shape="line" width="70%" style="margin-block:5px" />
 				{:else}
 					<span class="t-img" style="width:64px;height:64px;border-radius:var(--radius-pill)"></span>
 					<span style="text-align:center">{name}</span>

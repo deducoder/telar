@@ -17,7 +17,7 @@ describe('On this page, the rail', () => {
 					expect([heading.fontSize, heading.lineHeight, heading.fontWeight, heading.marginBottom]).toEqual(['13px', '18px', '500', '8px']);
 					expect(heading.color).toBe(await page.evaluate<string>(colorOf('--text-muted')));
 					const link = await page.style('#rail a:first-of-type', ['fontSize', 'lineHeight', 'paddingLeft', 'paddingTop', 'borderLeftWidth', 'borderLeftColor', 'color', 'textDecorationLine']);
-					expect([link.fontSize, link.lineHeight, link.paddingLeft, link.paddingTop, link.borderLeftWidth, link.textDecorationLine]).toEqual(['14px', '20px', '12px', '6px', '2px', 'none']);
+					expect([link.fontSize, link.lineHeight, link.paddingLeft, link.paddingTop, link.borderLeftWidth, link.textDecorationLine]).toEqual(['15px', '22px', '12px', '5px', '2px', 'none']);
 					expect(link.color).toBe(await page.evaluate<string>(colorOf('--text-muted')));
 					expect(link.borderLeftColor).toBe('rgba(0, 0, 0, 0)');
 					expect((await page.style('#rail a.t-toc-sub', ['paddingLeft'])).paddingLeft).toBe('24px');

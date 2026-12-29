@@ -7,7 +7,7 @@ const families = (file: string) => fileURLToPath(new URL(`./families/${file}`, i
 
 /** The one stylesheet `families/` answers: the address of the harness page. A family or a weight added there needs its files. */
 const SERVED =
-	'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap';
+	'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap';
 
 /**
  * Answers the requests of the page to Google Fonts with the files of `families/`: the latin subsets of the families the

@@ -170,6 +170,23 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it.each([[320, 2], [360, 2], [390, 1]])('gives its title, with no views beside it, all the room the bar has at %i, so it takes %i lines', async (width, lines) => {
+			const page = await openFixture('WeekViewPhoneFixture', { theme, width, height: 900, props: { alone: '1' } });
+			try {
+				const r = await page.evaluate(() => {
+					const bar = document.querySelector('.t-toolbar')!.getBoundingClientRect();
+					const title = document.querySelector('.t-toolbar > span')!.getBoundingClientRect();
+					const today = document.querySelector('.t-toolbar > .t-pill')!.getBoundingClientRect();
+					return { lines: title.height / 24, left: Math.round(bar.right - today.right) };
+				});
+				expect(r.lines).toBe(lines);
+				// A title in one line may leave a pixel of its own; an empty place at the end would leave a gap of 12
+				expect(r.left).toBeLessThanOrEqual(1);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('changes the pressed view with the segmented control', async () => {
 			const page = await openFixture('WeekViewFixture', { theme, width: 1280, height: 900 });
 			try {

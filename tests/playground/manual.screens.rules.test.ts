@@ -131,7 +131,7 @@ const rules: Record<string, Record<string, [idea: string, says: string][]>> = {
 			['Estados en su tono.', 'El círculo de un estado lleva el símbolo y el tono del badge de ese estado, nunca el acento. Una pantalla de estado es FlowScreen, nunca centrada.'],
 			['La acción, tras el contenido.', 'La acción va al pie, sobre el área segura de abajo, cuando el contenido cabe; si no cabe, va 20 debajo de él y se llega a ella desplazando. Nunca tapa el contenido, así que no lleva sombra.'],
 			['Aceptar términos.', 'Es un check de 20 con su etiqueta en 16/24, la medida del enlace suelto, en un renglón; los enlaces van dentro del texto. No es una choice row.'],
-			['Términos y privacidad.', 'Términos y privacidad son pantalla, con regresar: títulos de apartado en sans 18/26, peso 500 (como t-section) y el texto en la letra de interfaz, 15/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.']
+			['Términos y privacidad.', 'Términos y privacidad son pantalla, con regresar: títulos de apartado en sans 18/26, peso 500 (como t-section) y el texto en la letra de interfaz, 16/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.']
 		]
 	},
 	'foundations/desktop-screens': {

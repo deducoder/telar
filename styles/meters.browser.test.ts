@@ -70,7 +70,7 @@ describe('usage meters in a group', () => {
 				const track = await page.style('#alone .track', ['height', 'backgroundColor']);
 				expect(track.height).toBe('8px');
 				expect(track.backgroundColor).toBe(line);
-				expect((await page.style('#alone', ['fontSize'])).fontSize).toBe('14px');
+				expect((await page.style('#alone', ['fontSize'])).fontSize).toBe('15px');
 			} finally {
 				await page.close();
 			}

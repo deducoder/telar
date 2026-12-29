@@ -20,7 +20,7 @@
 		align-items: center;
 		min-height: 44px;
 		cursor: pointer;
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 		color: var(--accent);
 	}
 	.value {

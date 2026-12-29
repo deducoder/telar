@@ -168,7 +168,7 @@
 	}
 	.screen-title {
 		margin: 0 0 16px;
-		font: 400 28px/32px var(--font-title);
+		font: 400 28px/36px var(--font-title);
 	}
 	.stage {
 		position: relative;
@@ -191,7 +191,7 @@
 		padding: 16px;
 		border-radius: var(--radius-card);
 		background: var(--surface);
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.aligned {
 		display: grid;
@@ -205,6 +205,9 @@
 		gap: 8px;
 	}
 	.aligned strong {
-		font: 400 20px/28px var(--font-title);
+		font: 400 28px/36px var(--font-title);
+	}
+	.centered strong {
+		font: 400 22px/28px var(--font-title);
 	}
 </style>

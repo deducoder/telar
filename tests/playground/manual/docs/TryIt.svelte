@@ -94,20 +94,20 @@
 		min-height: 56px;
 		padding: 6px 0;
 		font-size: 15px;
-		line-height: 20px;
+		line-height: 22px;
 	}
 	.panel > :global(.t-line + .t-line) {
 		border-top: 1px solid var(--line);
 	}
 	.panel :global(small) {
-		font-size: 12px;
-		line-height: 16px;
+		font-size: 13px;
+		line-height: 18px;
 		/* What a control says besides its prop goes in a line of its own */
 		white-space: pre-line;
 	}
 	/* The room of its two lines, so nothing under it moves when it says something shorter */
 	.panel > :global(.t-line:has([data-says]) small) {
-		min-height: 48px;
+		min-height: 54px;
 	}
 	/* A form with its own width, in the middle of its box: only here, so the code that is copied says nothing of it */
 	.top :global([data-stage] [aria-busy] > .t-skel) {
@@ -117,7 +117,7 @@
 	@container (min-width: 600px) {
 		.top.beside {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) 304px;
+			grid-template-columns: minmax(0, 1fr) 320px;
 		}
 		.top.beside > :global([data-stage]) {
 			margin-right: 0;

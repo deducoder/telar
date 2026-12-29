@@ -12,7 +12,7 @@ const families = (page: Awaited<ReturnType<typeof openFixture>>, selector: strin
 
 describe('terms, accept line and icon circle', () => {
 	for (const theme of behaviorThemes) {
-		it(`sets legal titles in sans 500 18/26, body in sans 15/24 and 24 between sections (${theme})`, async () => {
+		it(`sets legal titles in sans 500 18/26, body in sans 16/24 and 24 between sections (${theme})`, async () => {
 			const page = await openFixture('TermsFixture', { theme });
 			try {
 				const h = await page.style('#legal h3', ['fontSize', 'lineHeight', 'fontFamily', 'fontWeight']);
@@ -20,7 +20,7 @@ describe('terms, accept line and icon circle', () => {
 				const [family, text] = await families(page, '#legal h3');
 				expect(family).toBe(text);
 				const p = await page.style('#legal p', ['fontSize', 'lineHeight', 'fontFamily']);
-				expect(p.fontSize).toBe('15px');
+				expect(p.fontSize).toBe('16px');
 				expect(p.lineHeight).toBe('24px');
 				expect(p.fontFamily).not.toContain('Serif');
 				const gap = await page.evaluate<number>(`(() => { const s = document.querySelectorAll('#legal > section'); return s[1].getBoundingClientRect().top - s[0].getBoundingClientRect().bottom; })()`);

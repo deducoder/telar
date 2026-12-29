@@ -37,10 +37,10 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('titles a page at the size it had', async () => {
+		it('titles a part of the page as a section, and keeps its height', async () => {
 			const page = await open();
 			try {
-				expect(await page.style('#page > h3', type)).toMatchObject({ fontSize: '28px', lineHeight: '36px', marginTop: '0px' });
+				expect(await page.style('#page > h3', type)).toEqual(await page.style('#plain', type));
 				expect((await page.rect('#page')).height).toBe(44);
 			} finally {
 				await page.close();
