@@ -19,6 +19,7 @@ export const movedPages: Record<string, string> = { 'components/detail-sheet': '
  * to the one it has now, in the same page (`#section`) or in another (`page#section`).
  */
 export const renamedSections: Record<string, Record<string, string>> = {
+	'components/autocomplete': { '#autocomplete': '#try-it', '#demo-autocomplete': '#try-it', '#answers': '#states', '#demo-answers': '#states', '#autocomplete-props': '#props' },
 	'components/buttons': {
 		'#how-many': 'foundations/screens-and-order#how-many-buttons',
 		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header',

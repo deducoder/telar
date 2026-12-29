@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, type FixturePage } from '../browser/harness';
+import { addressesLead } from './addresses';
 
 afterAll(closeHarness);
 
@@ -12,7 +13,7 @@ describe('the page of Autocomplete in the manual', () => {
 	])('lets a person find a city and choose it on %s, with the whole list in sight', async (_, size) => {
 		const page = await openManual('components/autocomplete', size);
 		try {
-			const demo = page.raw.locator('[data-demo="autocomplete"]');
+			const demo = page.raw.locator('[data-demo="try-autocomplete"]');
 			const field = demo.locator('input[role="combobox"]');
 			await field.click();
 			await page.raw.keyboard.type('san');
@@ -24,8 +25,23 @@ describe('the page of Autocomplete in the manual', () => {
 			});
 			expect(seen).toEqual([true, true, true, true]);
 			await demo.getByRole('option', { name: 'San Luis Potosí' }).click();
-			await demo.getByText('Lo que recibe el producto: San Luis Potosí').waitFor();
 			expect(await field.inputValue()).toBe('San Luis Potosí');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('sends in its form the value of the option, and says what is missing without one', async () => {
+		const page = await openManual('components/autocomplete', { width: 1280, height: 800 });
+		try {
+			const form = page.raw.locator('[data-demo="in-a-form"]');
+			await form.getByRole('button', { name: 'Guardar' }).click();
+			await form.getByText('Elige la ciudad donde vives.').waitFor();
+			await form.locator('input[role="combobox"]').click();
+			await page.raw.keyboard.type('san l');
+			await form.getByRole('option', { name: 'San Luis Potosí' }).click();
+			await form.getByRole('button', { name: 'Guardar' }).click();
+			await form.getByText('Lo que recibe el producto: san-luis').waitFor();
 		} finally {
 			await page.close();
 		}
@@ -47,4 +63,10 @@ describe('the page of Autocomplete in the manual', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('takes each address it had to its topic', () =>
+		addressesLead('components/autocomplete', {
+			sections: { autocomplete: 'try-it', 'no-results': 'no-results', 'from-the-server': 'from-the-server', answers: 'states', 'autocomplete-props': 'props', 'autocomplete-events': 'autocomplete-events', 'which-one': 'which-one', rules: 'rules' },
+			demos: { autocomplete: 'try-it', 'no-results': '', 'from-the-server': '', answers: 'states' }
+		}), 120000);
 });

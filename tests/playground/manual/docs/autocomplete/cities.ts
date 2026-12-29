@@ -1,4 +1,4 @@
-/** The cities of the examples of Autocomplete, and what its list says of them. */
+/** The cities of the gallery of Autocomplete, and what its list says of them. */
 export const cities = [
 	'Aguascalientes', 'Campeche', 'Cancún', 'Chihuahua', 'Ciudad de México', 'Comitán', 'Cuernavaca', 'Culiacán', 'Durango', 'Guadalajara', 'Guanajuato', 'Hermosillo', 'La Paz', 'León', 'Mérida', 'Monterrey',
 	'Morelia', 'Oaxaca', 'Puebla', 'Querétaro', 'San José del Cabo', 'San Juan Chamula', 'San Luis Potosí', 'San Miguel de Allende', 'Tapachula', 'Tepic', 'Tijuana', 'Toluca', 'Tuxtla Gutiérrez', 'Veracruz', 'Villahermosa', 'Zacatecas'

@@ -104,7 +104,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Autocomplete its own page, and the pages next to it send there what is found among many options', () => {
-		expect(titles(autocomplete)).toEqual(['Autocomplete', 'No results', 'From the server', 'Answers']);
+		expect(titles(autocomplete)).toEqual(['Try it', 'Examples', 'In a form', 'From and to', 'No results', 'States', 'The list', 'From the server']);
 		for (const page of [field, choice, selection]) expect(page.which?.rows).toContainEqual(['Encontrar una opción entre decenas o cientos', 'Autocomplete']);
 	});
 
