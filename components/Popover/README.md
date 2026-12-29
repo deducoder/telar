@@ -54,7 +54,7 @@ Dentro de algo que se desplaza o que la cortaría, como una hoja, se dibuja enci
 
 ### Rows
 
-Con `t-dl-row` o `t-row` en `triggerClass`, toda la fila es el botón. Se ve y mide igual que una fila sin `Popover`, en `t-dl` y en `t-stack`, y mientras está abierta se queda presionada.
+Con `t-dl-row` o `t-row` en `triggerClass`, toda la fila es el botón. Se ve y mide igual que una fila sin `Popover`, en `List`, en `t-dl` y en `t-stack`, y mientras está abierta se queda presionada.
 
 ```svelte
 <div class="t-dl">
@@ -112,6 +112,7 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 - `shared/floor`: dice si el teclado del teléfono está abierto
 - `shared/focusable`: encuentra el primer control del contenido
 - `shared/over-layer`: cierra primero lo que se abrió dentro de la caja
+- `shared/in-list`: si es una fila de `List`, para ir en su propio elemento de la lista
 - `shared/reach`: deja que el teclado llegue al contenido que se desplaza
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 

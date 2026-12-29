@@ -1,8 +1,65 @@
 import type { Docs } from './types';
 
-/** The page of the board 04 Lists: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+/** The page of List and ListItem, and of the rest of the board 04 Lists: the rows, the groups and the lists that are only classes, RemovedPlace and Sortable. */
 export const docs: Docs = {
 	sections: [
+		{
+			id: "try-it",
+			level: 2,
+			title: "Try it",
+			components: ["List", "ListItem"],
+			blocks: [
+				{ type: 'text', text: "<code>List</code> es el grupo y <code>ListItem</code>, cada fila. Con <code>href</code> u <code>onclick</code>, la fila entera se toca y lleva su flecha. Pasa el cursor por la de en medio: sus dos líneas se ocultan." },
+				{ type: 'try', id: "try-list", piece: "List" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "Sus filas con otras piezas." }]
+		},
+		{
+			id: "what-applies-at-once",
+			level: 3,
+			title: "What applies at once",
+			blocks: [
+				{ type: 'text', text: "Un <code>Switch</code> ya es una fila, y un <code>Select</code> con <code>compact</code> va al final de la suya. Si algo no se guardó, la fila lo dice bajo su nombre: aquí pasa la primera vez que cambias el resumen." },
+				{ type: 'demo', id: "what-applies-at-once", piece: "List" },
+			]
+		},
+		{
+			id: "in-a-card",
+			level: 3,
+			title: "In a card",
+			blocks: [
+				{ type: 'text', text: "Una tarjeta o una hoja ya es una caja: adentro, la lista va sin fondo (<code>plain</code>)." },
+				{ type: 'demo', id: "in-a-card", piece: "List" },
+			]
+		},
+		{
+			id: "take-one-out",
+			level: 3,
+			title: "Take one out",
+			blocks: [
+				{ type: 'text', text: "Cada quien con su <code>Avatar</code> y el botón que lo quita. Solo se toca el botón; la fila no cambia." },
+				{ type: 'demo', id: "take-one-out", piece: "List" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "La fila de en medio, en cada estado. El estado es una forma propia dentro del grupo, igual que una opción de menú." },
+				{ type: 'state-table', id: "try-list", piece: "List" },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Margen", "8"], ["Esquina", "8"], ["Hover", "<code>text</code> al 6 %"], ["Presionado", "<code>text</code> al 12 %"], ["Foco", "Anillo interno de 1.5 en <code>line-strong</code>"]] },
+				{ type: 'rules', items: [
+					"<b>Sin línea junto al estado.</b> La fila que se señala, se presiona o tiene el foco oculta sus dos líneas, la de arriba y la de abajo.",
+					"<b>Lo que se lee, sin estados.</b> La lista de datos no se toca y no tiene estados."
+				] },
+			]
+		},
 		{
 			id: "row",
 			level: 2,
@@ -16,7 +73,8 @@ export const docs: Docs = {
 					"<b>Un enlace también abre.</b> La fila que abre su detalle puede hacerlo con un enlace (<code>a.t-row-open</code>), que funciona sin scripts y se ve y responde igual que la que abre con un botón, con su flecha al final.",
 					"<b>El precio se ve completo.</b> Cuando su segunda línea junta una descripción y un precio, la descripción va en <code>t-row-cut</code>: termina en puntos suspensivos y el precio se ve completo, en una sola línea también en una pantalla angosta."
 				] },
-				{ type: 'demo', id: "row-open-link", piece: "Row", caption: "Dos filas que abren con enlace: la descripción se corta y el precio se queda." },
+				{ type: 'text', text: "Dos filas que abren con enlace: la descripción se corta y el precio se queda." },
+				{ type: 'demo', id: "row-open-link", piece: "Row" },
 			]
 		},
 		{
@@ -63,7 +121,8 @@ export const docs: Docs = {
 					"<b>Suelta, si siempre es una.</b> La fila suelta es para un grupo que, por su naturaleza, siempre tiene una sola fila que se toca, como los datos de acceso de una cuenta.",
 					"<b>Lo que crece no cambia.</b> Una lista que puede tener uno o más elementos se queda en su grupo aunque hoy tenga uno: si cambiara de pieza al llegar el segundo, la pantalla saltaría."
 				] },
-				{ type: 'demo', id: "group-or-loose", piece: "Row", caption: "Arriba, una sola fila que se toca: suelta, se enciende completa. En medio, varias filas en un grupo: se enciende la que se toca y el relleno del grupo la enmarca. Abajo, una lista que hoy tiene un elemento: sigue en su grupo." },
+				{ type: 'text', text: "Arriba, una sola fila que se toca: suelta, se enciende completa. En medio, varias filas en un grupo: se enciende la que se toca y el relleno del grupo la enmarca. Abajo, una lista que hoy tiene un elemento: sigue en su grupo." },
+				{ type: 'demo', id: "group-or-loose", piece: "Row" },
 			]
 		},
 		{
@@ -72,8 +131,10 @@ export const docs: Docs = {
 			title: "Fields and cards",
 			blocks: [
 				{ type: 'text', text: "Un campo ya es una caja. Se meten en otra solo para separarlos de lo demás, nunca para adornar." },
-				{ type: 'demo', id: "fields-and-cards-part", piece: "Card", caption: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
-				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta, con el título dentro." },
+				{ type: 'text', text: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
+				{ type: 'demo', id: "fields-and-cards-part", piece: "Card" },
+				{ type: 'text', text: "Un conjunto de campos que se repite: cada uno en su tarjeta, con el título dentro." },
+				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card" },
 				{ type: 'rules', items: [
 					"<b>Cajas, solo para separar.</b> Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo solo lleva los que abre una opción de <code>Choice</code>, debajo de su fila.",
 					"<b>La hoja ya los separa.</b> Cuando una hoja o una pantalla es el formulario, sus campos van sueltos.",
@@ -121,8 +182,10 @@ export const docs: Docs = {
 			title: "What turns on and has a detail",
 			blocks: [
 				{ type: 'text', text: "Cuando varias cosas se activan y cada una puede tener sus datos, la lista solo ordena y lleva al detalle: cada cosa es una fila con flecha, las activas arriba y las inactivas abajo." },
-				{ type: 'demo', id: "what-turns-on-list", piece: "Row", caption: "La lista: activas arriba, inactivas abajo, todas con flecha." },
-				{ type: 'demo', id: "what-turns-on-detail", piece: "Switch", caption: "El detalle: el interruptor en su grupo y, debajo, sus campos sueltos." },
+				{ type: 'text', text: "La lista: activas arriba, inactivas abajo, todas con flecha." },
+				{ type: 'demo', id: "what-turns-on-list", piece: "Row" },
+				{ type: 'text', text: "El detalle: el interruptor en su grupo y, debajo, sus campos sueltos." },
+				{ type: 'demo', id: "what-turns-on-detail", piece: "Switch" },
 				{ type: 'rules', items: [
 					"<b>La lista solo lleva al detalle.</b> Cada cosa es una fila con flecha que abre su detalle; la lista no lleva interruptores.",
 					"<b>Lo activo, primero.</b> Las activas van arriba y las inactivas abajo, cada grupo con su título; un grupo vacío no se dibuja.",
@@ -136,27 +199,15 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "link-row-states",
-			level: 3,
-			title: "Link row states",
-			blocks: [
-				{ type: 'text', text: "El estado es una forma propia dentro del grupo, igual que una opción de menú." },
-				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Margen", "8"], ["Esquina", "8"], ["Hover", "<code>text</code> al 6 %"], ["Presionado", "<code>text</code> al 12 %"], ["Foco", "Anillo interno de 1.5 en <code>line-strong</code>"]] },
-				{ type: 'rules', items: [
-					"<b>Sin línea junto al estado.</b> La línea separadora se oculta junto a la fila activa.",
-					"<b>Lo que se lee, sin estados.</b> La lista de datos no se toca y no tiene estados."
-				] },
-				{ type: 'demo', id: "link-row-states", piece: "Row" },
-			]
-		},
-		{
 			id: "row-or-card",
 			level: 2,
 			title: "Row or card",
 			blocks: [
 				{ type: 'text', text: "El principio: lo que se abre en otro lugar es una fila dentro de un grupo; lo que se trabaja ahí mismo es su propia tarjeta. Un solo elemento sigue la misma regla: una fila en un grupo de una, o una tarjeta." },
-				{ type: 'demo', id: "row-or-card-one", piece: "Row", caption: "Un elemento: la fila que se abre en otra pantalla y la tarjeta que se trabaja aquí." },
-				{ type: 'demo', id: "row-or-card-many", piece: "Row", caption: "Varios elementos: sus filas comparten un grupo, con el símbolo del estado al final; cada tarjeta va suelta, con el estado en la línea de detalle de su cabecera." },
+				{ type: 'text', text: "Un elemento: la fila que se abre en otra pantalla y la tarjeta que se trabaja aquí." },
+				{ type: 'demo', id: "row-or-card-one", piece: "Row" },
+				{ type: 'text', text: "Varios elementos: sus filas comparten un grupo, con el símbolo del estado al final; cada tarjeta va suelta, con el estado en la línea de detalle de su cabecera." },
+				{ type: 'demo', id: "row-or-card-many", piece: "Row" },
 				{ type: 'rules', items: [
 					"<b>El estado, según la forma.</b> En una fila que abre su detalle, el estado es solo el símbolo, al final y antes del chevron o del menú; en una tarjeta, el símbolo con su nombre va en la línea de detalle de su cabecera, sin relleno.",
 					"<b>Nunca una caja en otra.</b> Una tarjeta nunca va dentro de un grupo: ya es una caja.",
@@ -171,7 +222,8 @@ export const docs: Docs = {
 			components: ["RemovedPlace"],
 			blocks: [
 				{ type: 'text', text: "Lo que se quita de una lista deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
-				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'text', text: "Quita una fila desde su menú: queda su lugar con Deshacer un momento, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'demo', id: "removed-place", piece: "RemovedPlace" },
 				{ type: 'rules', items: [
 					"<b>Deshacer, no un aviso.</b> Lo que se quita de una lista deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.",
 					"<b>Solo lo último.</b> Hay un lugar a la vez en cada lista, el de lo último que se quitó: quitar otra cosa de la lista cierra el anterior, y lo demás se reacomoda llevando consigo el lugar nuevo.",
@@ -208,11 +260,14 @@ export const docs: Docs = {
 			]
 		},
 	],
+	which: { head: ["Need", "Use"], rows: [["Filas que abren algo o dicen un dato", "List"], ["Elegir una o varias opciones de una lista", "Choice"], ["Acciones sobre algo, desde un botón", "Menu"], ["Filas que cambian de orden", "Sortable"]] },
 	rules: [
+		"<b>Una fila, una acción.</b> Si abre algo, no lleva otro botón: el dedo se equivoca.",
+		"<b>Todas las filas empiezan igual.</b> O todas llevan símbolo, o ninguna.",
 		"<b>Todo en letra de interfaz.</b> Voz o interfaz (07 Typography): el título de una sección o de un grupo va en la letra de interfaz, en 500. Todo lo que va dentro de la lista, también el nombre de cada elemento, va en la de interfaz: se escanea, no se lee.",
 		"<b>Una fila es nivel 1.</b> No lleva sombra aunque se toque (06 Elevation).",
 		"<b>Se toca la fila completa.</b> Toda la fila es el área de toque cuando lleva a otra pantalla; si tiene una acción propia, la acción es un botón de icono plain.",
-		"<b>Si no navega, sin flecha.</b> El chevron solo aparece cuando la fila navega.",
+		"<b>Si no navega, sin flecha.</b> El chevron solo aparece cuando la fila abre algo. En <code>List</code> lo pone Telar, no el producto.",
 		"<b>La flecha ya lo dice.</b> Nunca «Editar» como valor de una fila: la flecha ya dice que se abre.",
 		"<b>Más de siete, en filas.</b> Una lista de más de siete elementos parecidos usa filas; menos de siete ajustes, un grupo.",
 		"<b>No hace falta arrastrar.</b> El asa de ordenar también responde al teclado: flechas arriba y abajo.",

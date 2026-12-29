@@ -7,7 +7,7 @@
 	import { untrack, type Component, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import type { Breadcrumb } from '../../../components/Breadcrumbs/Breadcrumbs.svelte';
-	import HoldMenu from '../../../components/HoldMenu/HoldMenu.svelte';
+	import type HoldMenu from '../../../components/HoldMenu/HoldMenu.svelte';
 	import OnThisPage, { type PageSection } from '../../../components/OnThisPage/OnThisPage.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import { layerIsOpen } from '../../../components/Layer/Layer.svelte';
@@ -56,6 +56,11 @@
 	let Search = $state<Component<{ open: boolean; view?: 'light' | 'dark'; version: string; ontheme: () => void }>>();
 	$effect(() => {
 		if (searching && !Search) void import('./ManualSearch.svelte').then((module) => (Search = module.default));
+	});
+	// The menu of a link that is held is only for a finger: a computer with no touch screen does not ask for it
+	let Hold = $state.raw<typeof HoldMenu>();
+	$effect(() => {
+		if (matchMedia('(any-pointer: coarse)').matches) void import('../../../components/HoldMenu/HoldMenu.svelte').then((module) => (Hold = module.default));
 	});
 	// ⌘K or Control K opens it before it has arrived, as the palette does once it is here
 	function searchKey(event: KeyboardEvent) {
@@ -141,7 +146,7 @@
 			<ManualMenu {current} view={theme.view} class="sheetmenu" />
 		</Sheet>
 	{/if}
-	<HoldMenu label="Enlace" openLabel="Abrir" copyLabel="Copiar enlace" shareLabel="Compartir" copiedLabel="Enlace copiado" copyFailedLabel="No se pudo copiar el enlace" />
+	{#if Hold}<Hold label="Enlace" openLabel="Abrir" copyLabel="Copiar enlace" shareLabel="Compartir" copiedLabel="Enlace copiado" copyFailedLabel="No se pudo copiar el enlace" />{/if}
 </Theme>
 
 <style>

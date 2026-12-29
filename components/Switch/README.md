@@ -1,6 +1,6 @@
 # Switch
 
-Una línea con su nombre y un interruptor que aplica al tocarlo. Va dentro de un grupo (`t-group`), solo o con otros.
+Una línea con su nombre y un interruptor que aplica al tocarlo. Va dentro de una lista (`List`) o de un grupo (`t-group`), solo o con otros.
 
 ## Import
 
@@ -15,6 +15,8 @@ import Switch from "@deducoder/telar/components/Switch.svelte";
 	<Switch label="Avisos por correo" detail="Uno al día, por la mañana." bind:checked />
 </div>
 ```
+
+En un `List` mide lo mismo que las demás filas: 48, o 68 con `detail`.
 
 Textos del producto: `label` y, si hace falta, `detail` y `error`.
 
@@ -37,7 +39,8 @@ Además acepta los atributos de `<input>`, menos `type`, `role`, `class`, como `
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
-- `shared/leave`: espera a que se suelte lo que se presiona, para que el error no mueva un interruptor antes de su clic
+- `shared/in-list`: si es una fila de `List`, para ir en su propio elemento de la lista
+- `shared/line-error`: abre y cierra el renglón del error, y espera a que se suelte lo que se presiona, para que no mueva un interruptor antes de su clic
 - `shared/status`: el símbolo del error
 
 ## Tests

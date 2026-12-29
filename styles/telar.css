@@ -1141,7 +1141,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    cut; one without fill takes the lines it needs. It does not fit where it would leave the name less than its longest word, up to 128, or, in a row too narrow for that, up
    to what leaves the status and what else the row holds their room. The name grows from 0, so its width only caps that floor, and
    its words are parted only where the floor cuts them. A status written with other elements inside stays as it was */
-:is(.t-row,.t-dl-row,.t-line):has(>.t-badge:not(.t-badge--compact))>:is(span:not([class]),.t-row-open){flex:1 1 0;min-width:auto;width:min(128px,100% - 148px);overflow-wrap:break-word}
+:is(.t-row,.t-dl-row,.t-line):has(>.t-badge:not(.t-badge--compact))>:is(span:not([class]),.t-row-open,.t-list-text){flex:1 1 0;min-width:auto;width:min(128px,100% - 148px);overflow-wrap:break-word}
 .t-row>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-dl-row>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))),.t-line>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico))){flex:0 1 auto;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:24px}
 :is(.t-row,.t-dl-row,.t-line)>.t-badge:not(.t-badge--compact):not(.t-badge--plain):not(:has(>:not(.t-ico)))>.t-ico{float:left;margin:4px 4px 0 -3px}
 /* The same in a second line, where it has the whole of it. It stays in the line of text as before: cut, it sits on its foot, so it
@@ -1970,6 +1970,46 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* What catches a touch outside the menu of a held link that is in that layer: still the whole window, and nothing to see */
 .t-holdmenu-catch[popover]{width:auto;height:auto;margin:0;padding:0;border:0;background:none}
 
+/* List: the rows of `t-dl-row`, one in each `li`. The line is of the row under it, and each row looks for its neighbors through its `li` */
+.t-list{display:flex;flex-direction:column;gap:16px;min-width:0}
+.t-list-title{margin:0;font:500 18px/26px var(--font-text);color:var(--text);overflow-wrap:anywhere}
+.t-list-rows{margin:0;list-style:none}
+/* With no box of its own its texts line up with the ones around it: only the shape of a touched row goes past them */
+.t-list-rows--plain{display:flex;flex-direction:column;min-width:0;margin-inline:-8px;padding:0}
+.t-list-rows>li{display:block;min-width:0}
+/* One that opens nothing is no button: it stays as it is when it is pointed at or pressed */
+.t-list-rows.t-list-rows>li>div.t-dl-row{background-color:transparent;background-image:linear-gradient(var(--line),var(--line))}
+.t-list-rows.t-list-rows>li:first-child>:is(.t-dl-row,.t-line){background-image:none}
+/* The touched one shows its whole shape: its own line hides, and the one of the row under it, whatever that one is */
+.t-list-rows.t-list-rows>li:has(>:is(a,button).t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus,[aria-expanded="true"]))+li>:is(.t-dl-row,.t-line){background-image:none}@media (hover:hover){.t-list-rows.t-list-rows>li:has(>:is(a,button).t-dl-row:hover)+li>:is(.t-dl-row,.t-line){background-image:none}}
+@media (forced-colors:active){.t-list-rows>li:not(:first-child)>:is(.t-dl-row,.t-line){padding-top:11px;border-top:1px solid CanvasText;border-radius:0}}
+/* A `Switch` is a row too: it fits in the 48 of the others, and its second line is as far from its name */
+.t-list-rows>li>.t-line{min-height:48px;padding:12px 8px;background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
+.t-list-rows>li>.t-line>.t-switch{margin-block:-4px}
+.t-list-rows>li>.t-line>span>small{margin-top:2px}
+.t-list-start{display:grid;place-items:center;flex:none}
+/* Next to a button at the end of the row, which gives the room to the texts, only the name takes it */
+.t-list-rows>li>.t-dl-row>:is(.t-list-start,.t-list-value){flex:none}
+.t-list-rows>li>.t-dl-row>.t-badge{flex:0 1 auto}
+/* Next to a badge with its text, the value gives room too: the badge alone would be left with none, and the arrow out of the row */
+.t-list-rows>li>.t-dl-row:has(>.t-badge:not(.t-badge--compact))>.t-list-value{flex:0 1 auto;min-width:0}
+.t-list-start>.t-ico{width:24px;height:24px;color:var(--text-muted)}
+/* An avatar fits in the row instead of making it taller */
+.t-list-start:has(>.t-avatar){margin-block:-4px}
+.t-list-text{flex:1 1 auto;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.t-list-text>small{margin-top:2px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-list-value{flex:none;max-width:45%;color:var(--text-muted);text-align:right;overflow-wrap:anywhere}
+/* What is chosen from the row: its 44 are not taller than it, and its box ends where a switch does. The name keeps the rest */
+.t-list-rows>li>.t-dl-row>.t-select--compact{flex:none;max-width:60%;margin:-10px 0 -10px auto}
+/* The value that a product writes in the button of a popover */
+.t-list-rows>li>.t-dl-row>.v{font-weight:400;color:var(--text-muted)}
+.t-list-rows>li>.t-dl-row>.v+.t-ico{margin-left:-8px}
+.t-list-rows>li>.t-dl-row>:is(.t-list-text,.t-list-value)+.t-ico{margin-left:0}
+.t-list-rows>li>.t-dl-row>.t-list-value+.t-ico{margin-left:-8px}
+/* One that is off says less in its text and in its symbols, as a `Switch` that is off, and its line stays whole */
+.t-list-rows>li>.t-dl-row.is-off .t-list-start>.t-ico{color:var(--line)}
+@media (forced-colors:active){.t-list-rows>li>.t-dl-row.is-off *{color:GrayText}}
+
 /* Select, the closed list of the browser drawn as a field of Telar (`t-input`): its value, its arrow and the texts of the field */
 .t-select{position:relative;display:block;min-width:0}
 .t-select>select{-webkit-appearance:none;appearance:none;display:block;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-align:left}
@@ -2025,7 +2065,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-select--compact>select::picker(select){width:max-content;min-width:220px;max-width:min(296px,calc(100vw - 32px));position-area:block-end span-inline-end;margin-inline:0 16px;position-try-fallbacks:flip-inline,flip-block,flip-block flip-inline,--t-select-below,--t-select-above}
 @position-try --t-select-below{position-area:block-end span-all;margin-inline:16px}
 @position-try --t-select-above{position-area:block-start span-all;margin-inline:16px}
-:is(.t-line>.t-select--compact,.t-select--end)>select::picker(select){position-area:block-end span-inline-start;margin-inline:16px 0}
+:is(.t-line>.t-select--compact,:where(.t-list-rows>li)>.t-dl-row>.t-select--compact,.t-select--end)>select::picker(select){position-area:block-end span-inline-start;margin-inline:16px 0}
 .t-select--compact.t-select--start>select::picker(select){position-area:block-end span-inline-end;margin-inline:0 16px}
 .t-select--compact.t-select--center>select::picker(select){position-area:block-end span-all;margin-inline:16px;position-try-fallbacks:flip-block}
 .t-select>select option{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:var(--radius-photo);background:none;font:inherit;line-height:22px;white-space:normal;text-align:left;text-align-last:left;outline-offset:-2px;cursor:pointer}
