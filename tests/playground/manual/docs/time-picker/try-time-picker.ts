@@ -3,8 +3,8 @@ import { written, type Attempt, type Chosen } from '../../attempt';
 
 /** What the example says in each language. */
 const words = {
-	es: { label: 'Hora de inicio', optional: 'opcional', help: 'La hora en que empiezas.', off: 'Este dato no se puede cambiar.', error: 'Elige otra hora.', invalidText: written("() => 'A esa hora no abrimos.'", (_why: string) => 'A esa hora no abrimos.') },
-	en: { label: 'Start time', optional: 'optional', help: 'The time you start.', off: 'This cannot be changed.', error: 'Choose another time.', invalidText: written("() => 'We are closed at that time.'", (_why: string) => 'We are closed at that time.') }
+	es: { label: 'Hora de inicio', optional: 'opcional', help: 'La hora en que empiezas.', off: 'Este dato no se puede cambiar.', error: 'Elige otra hora.', invalidText: written("(why) => (why === 'format' ? 'Escribe una hora, como 10:30.' : why === 'step' ? 'Elige una de la lista.' : 'A esa hora no abrimos.')", (why: string) => (why === 'format' ? 'Escribe una hora, como 10:30.' : why === 'step' ? 'Elige una de la lista.' : 'A esa hora no abrimos.')) },
+	en: { label: 'Start time', optional: 'optional', help: 'The time you start.', off: 'This cannot be changed.', error: 'Choose another time.', invalidText: written("(why) => (why === 'format' ? 'Write a time, like 10:30.' : why === 'step' ? 'Choose one of the list.' : 'We are closed at that time.')", (why: string) => (why === 'format' ? 'Write a time, like 10:30.' : why === 'step' ? 'Choose one of the list.' : 'We are closed at that time.')) }
 };
 const english = { placeholder: 'Choose a time', clearLabel: 'Clear', hourLabel: 'Hour', minuteLabel: 'Minute' };
 
@@ -12,7 +12,7 @@ const field = drawnInThePage('.t-input:not([inert])');
 
 export const attempt: Attempt = {
 	// With what goes under the field, which comes and goes
-	tall: 104,
+	tall: 108,
 	picks: [
 		{ name: 'Al abrir', prop: 'value', options: [['Con una hora', { value: '10:00' }], ['Sin hora', {}]] },
 		{ name: 'Cada cuántos minutos', prop: 'step', options: [['1', {}], ...([5, 10, 15, 20, 30] as const).map((step): [string, { step: number }] => [`${step}`, { step }])] },

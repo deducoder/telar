@@ -86,7 +86,7 @@ export const attempt: Attempt = {
 			name: 'Al abrir',
 			prop: 'start, end, error',
 			options: [['Bien', {}], ['El fin antes del inicio', { $ends: 'crossed' }], ['El fin fuera de los límites', { $ends: 'outside' }], ['Sin nada', { $ends: 'empty' }]],
-			only: (chosen) => ['Bien', 'El fin antes del inicio', ...(noLimits(chosen) ? [] : ['El fin fuera de los límites']), ...(type(chosen) === 'Cantidad' ? [] : ['Sin nada'])]
+			only: (chosen) => ['Bien', 'El fin antes del inicio', ...(noLimits(chosen) || type(chosen) === 'Cantidad' ? [] : ['El fin fuera de los límites']), ...(type(chosen) === 'Cantidad' ? [] : ['Sin nada'])]
 		},
 		{ name: 'De cuánto en cuánto', prop: 'step', options: [['1', {}], ['5', { step: 5 }], ['15', { step: 15 }]], off: only('Hora', 'Cantidad') },
 		{ name: 'Cómo se ve la hora', prop: 'hourCycle', options: [['24 horas', {}], ['Con am y pm', { hourCycle: 12 }]], off: only('Hora') },

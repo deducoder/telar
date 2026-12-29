@@ -16,7 +16,7 @@ export const attempt: Attempt = {
 	],
 	toggles: [
 		{ name: 'Con texto aparte', prop: 'describedby', props: { $apart: true }, off: ({ pick }) => pick.Respuesta !== 'Error' && 'Solo con un error' },
-		{ name: 'Ayuda', prop: 'help', props: { $help: true }, on: true, off: (chosen) => chosen.pick.Respuesta === 'Error' && chosen.on['Con texto aparte'] && 'Ese texto toma su lugar' },
+		{ name: 'Ayuda', prop: 'help', props: { $help: true }, on: true },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Va en un formulario', prop: 'name', props: { name: 'codigo' } }
 	],

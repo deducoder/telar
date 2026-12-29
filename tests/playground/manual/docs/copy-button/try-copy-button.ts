@@ -1,8 +1,10 @@
 import type { Attempt, Chosen } from '../../attempt';
 
 const icon = ({ on }: Chosen) => on['Solo el ícono'];
+const empty = ({ pick }: Chosen) => pick['Texto que copia'] === 'Vacío';
 
 export const attempt: Attempt = {
+	tall: 48,
 	picks: [
 		{ name: 'Texto que copia', prop: 'value', options: [['Un correo', { value: 'hola@ejemplo.com' }], ['Vacío', { value: '' }]] },
 		{ name: 'Jerarquía', prop: 'variant', options: [['La de siempre', {}], ['Primaria', { variant: 'primary' }], ['Tonal', { variant: 'tonal' }], ['Secundaria', { variant: 'secondary' }], ['Sin relleno', { variant: 'text' }]] },
@@ -10,8 +12,8 @@ export const attempt: Attempt = {
 	],
 	toggles: [
 		{ name: 'Solo el ícono', prop: 'iconOnly', props: { iconOnly: true } },
-		{ name: 'Otra respuesta al copiar', prop: 'copiedLabel', props: { copiedLabel: 'Correo copiado' } },
-		{ name: 'Otra respuesta si no pudo', prop: 'errorLabel', props: { errorLabel: 'Cópialo a mano' } }
+		{ name: 'Otra respuesta al copiar', prop: 'copiedLabel', props: { copiedLabel: 'Correo copiado' }, off: (chosen) => empty(chosen) && 'Solo si hay qué copiar' },
+		{ name: 'Otra respuesta si no pudo', prop: 'errorLabel', props: { errorLabel: 'Cópialo a mano' }, off: (chosen) => !empty(chosen) && 'Solo con el texto vacío' }
 	],
 	states: {
 		control: '.t-btn, .t-iconbtn',

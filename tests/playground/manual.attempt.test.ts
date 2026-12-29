@@ -6,7 +6,7 @@ import * as internal from 'svelte/internal/server';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { codeErrors } from '../guard/types';
-import { fresh, propsOf, written, type Attempt, type Chosen } from './manual/attempt';
+import { fresh, propsOf, settled, written, type Attempt, type Chosen } from './manual/attempt';
 import { codeOf } from './manual/attempt-code';
 import { controlProblems } from './manual/props';
 import { exampleOfDemo } from './manual/code';
@@ -109,6 +109,31 @@ describe('the code of an example that a person tries', () => {
 		expect(svelte).toContain('icon={BELL}');
 		expect(svelte).not.toMatch(/MAIL|\$props|props\}/);
 		expect(svelte).toContain("let value = $state<string | null>(null);");
+	});
+});
+
+describe('the controls of an example', () => {
+	const of = (path: string, pick: Record<string, string> = {}, on: Record<string, boolean> = {}) => {
+		const attempt = attempts[`./manual/docs/${path}.ts`];
+		const start = fresh(attempt);
+		const chosen = { pick: { ...start.pick, ...pick }, on: { ...start.on, ...on } };
+		return { props: propsOf(attempt, chosen), now: settled(attempt, chosen) };
+	};
+
+	it('are off where they would change nothing, and on where they do', () => {
+		expect(of('range-field/try-range-field', { Tipo: 'Cantidad', 'Al abrir': 'El fin fuera de los límites' }, { 'Con límites': true }).now.pick['Al abrir']).toBe('Bien');
+		expect(of('inputs/try-code-input', { Respuesta: 'Error' }, { 'Con texto aparte': true }).props.help).toBe('Solo letras y números.');
+		expect(of('inputs/try-upload', { Forma: 'Al centro', 'Dónde va': 'En un formulario' }).props.centered).toBeUndefined();
+		const both = { 'Otra respuesta al copiar': true, 'Otra respuesta si no pudo': true };
+		expect(Object.keys(of('copy-button/try-copy-button', {}, both).props)).toEqual(['value', 'copiedLabel', 'label']);
+		expect(Object.keys(of('copy-button/try-copy-button', { 'Texto que copia': 'Vacío' }, both).props)).toEqual(['value', 'errorLabel', 'label']);
+	});
+
+	it('leave no text that is not true', () => {
+		const words = (on: boolean) => { const { hint, rejectedText } = of('inputs/try-upload', {}, { 'Con un peso máximo': on }).props; return `${hint} ${rejectedText}`; };
+		expect([words(true).match(/5 MB/g)?.length, words(false).includes('MB')]).toEqual([2, false]);
+		const { invalidText } = of('time-picker/try-time-picker', {}, { 'Tu aviso de una hora que no va': true }).props;
+		expect(new Set(['format', 'step', 'min'].map(invalidText)).size).toBe(3);
 	});
 });
 
