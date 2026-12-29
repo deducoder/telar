@@ -41,7 +41,7 @@ const moves = (page: FixturePage, holder: string | null, step: number, times: nu
 				else window.scrollBy({ top: step, behavior: 'instant' });
 				if (!now) await frame();
 				if (box.classList.contains('is-closed')) break;
-				const [piece, panel, arrow] = [document.querySelector(button)!, box.querySelector('.t-popover')!, box.querySelector('.t-arrow')!].map((one) => one.getBoundingClientRect());
+				const [piece, panel, arrow] = [document.querySelector(button)!, box.querySelector('.t-popover')!, box.querySelector(':scope > .t-arrow')!].map((one) => one.getBoundingClientRect());
 				const over = panel.top < piece.top;
 				seen.push({ side: over ? 'over' : 'under', gap: over ? piece.top - panel.bottom : panel.top - piece.bottom, arrow: (arrow.left + arrow.right - piece.left - piece.right) / 2, height: panel.height, at: piece.top });
 				styles.add(box.style.cssText);

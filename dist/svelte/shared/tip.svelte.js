@@ -14,6 +14,8 @@ const FADES = 300;
 const FROM_PRESS = 700;
 /** What a text over everything keeps from the sides of the window. */
 const EDGE = 8;
+/** How near its corners the box lets its arrow go: what is round of them and half of what the arrow covers of its edge. */
+const CORNER = 14;
 const touch = (event) => event.pointerType === 'touch';
 const AROUND = Symbol('tooltip');
 export const holdTip = (inside) => setContext(AROUND, inside);
@@ -25,7 +27,7 @@ export function heldBy(piece) {
     return around;
 }
 /**
- * Next to its button, on the side where it stays in the window: which side that is, and where from the window. A `loose` one, which may say
+ * Next to its button, on the side where it stays in the window: which side that is, where from the window, and where its arrow goes. A `loose` one, which may say
  * more than a name, leaves by no side.
  */
 function place(button, tip, loose) {
@@ -39,8 +41,10 @@ function place(button, tip, loose) {
     const beside = side === 'start' ? anchor.left : side === 'end' ? anchor.right - width : middle - width / 2;
     const left = loose ? Math.max(EDGE, Math.min(beside, window.innerWidth - EDGE - width)) : beside;
     const top = below ? anchor.bottom + gap : anchor.top - gap - height;
+    // To the middle of its button, from its left side and never on its corners
+    const points = Math.max(CORNER, Math.min((middle - left) / by, width / by - CORNER));
     // `over` is the same place as its style writes it once it is over its box
-    return { side, below, left, top, right: left + width, bottom: top + height, over: { left: left / by, top: top / by } };
+    return { side, below, points, left, top, right: left + width, bottom: top + height, over: { left: left / by, top: top / by } };
 }
 /** In the same place, but over the box that cuts it, or could once it scrolls. A `loose` one is always over everything. */
 function lift(button, tip, loose) {
@@ -55,6 +59,8 @@ export function createTip(button, { loose = false, can = () => true } = {}) {
     let open = $state(false);
     let side = $state();
     let below = $state(false);
+    /** Where its arrow goes, from its left side. */
+    let points = $state();
     // Where it is from the window, once it is over a box that holds it and would cut it
     let over = $state();
     let timer;
@@ -77,7 +83,7 @@ export function createTip(button, { loose = false, can = () => true } = {}) {
             if (!open)
                 settle(tip);
             const at = lift(piece, tip, loose);
-            ({ side, below } = at);
+            ({ side, below, points } = at);
             if (at.over || !open)
                 over = at.over;
         }
@@ -131,9 +137,11 @@ export function createTip(button, { loose = false, can = () => true } = {}) {
                     return hide();
             }
             const was = over;
-            const now = (was ? place(piece, tip, loose) : lift(piece, tip, loose)).over;
-            if (now && (now.left !== was?.left || now.top !== was?.top))
-                over = now;
+            const at = was ? place(piece, tip, loose) : lift(piece, tip, loose);
+            // The side and the arrow go with the box, which may have no room left where it was
+            ({ side, below, points } = at);
+            if (at.over && (at.over.left !== was?.left || at.over.top !== was?.top))
+                over = at.over;
             frame = requestAnimationFrame(look);
         });
         return () => cancelAnimationFrame(frame);
@@ -159,6 +167,9 @@ export function createTip(button, { loose = false, can = () => true } = {}) {
         },
         get below() {
             return below;
+        },
+        get points() {
+            return points;
         },
         get over() {
             return over;
