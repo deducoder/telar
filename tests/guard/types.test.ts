@@ -129,8 +129,8 @@ describe('the types of Slider', () => {
 
 	it('take one value or a range, with a name for each of its ends, never the two', () => {
 		errorsOf(
-			[`{ label: '' }`, `{ label: '', value: 5, min: 1, max: 10, step: 'any', type: 'money', decimals: 0, currency: 'USD', valuePlace: 'thumb', buttons: true, decreaseLabel: '', increaseLabel: '', valueText: (value) => String(value), help: '', error: '', disabled: true, onchange: (value) => void value }`, `{ label: '', values: [1, { value: 's', label: '' }], value: 's' }`, `{ ${range}, start: 1, end: 5, minGap: 2, separator: 'a', onchange: (start, end) => void [start, end] }`],
-			[`{}`, `{ label: '', step: 'none' }`, `{ label: '', start: 1 }`, `{ label: '', minGap: 1 }`, `{ label: '', range: true }`, `{ ${range}, value: 1 }`, `{ ${range}, valuePlace: 'thumb' }`, `{ ${range}, buttons: true }`]
+			[`{ label: '' }`, `{ label: '', value: 5, origin: 3, marks: true, min: 1, max: 10, step: 'any', type: 'money', decimals: 0, currency: 'USD', valuePlace: 'thumb', buttons: true, decreaseLabel: '', increaseLabel: '', valueText: (value) => String(value), help: '', error: '', disabled: true, onchange: (value) => void value }`, `{ label: '', values: [1, { value: 's', label: '' }], value: 's' }`, `{ ${range}, start: 1, end: 5, minGap: 2, separator: 'a', marks: [1, { value: 2, label: '' }], startText: '', endText: '', onchange: (start, end) => void [start, end] }`],
+			[`{}`, `{ label: '', step: 'none' }`, `{ label: '', start: 1 }`, `{ label: '', minGap: 1 }`, `{ label: '', range: true }`, `{ ${range}, value: 1 }`, `{ ${range}, valuePlace: 'thumb' }`, `{ ${range}, buttons: true }`, `{ ${range}, origin: 1 }`]
 		);
 	});
 });

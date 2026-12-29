@@ -27,6 +27,16 @@ declare function $$render<V extends number | string = number>(): {
             value: V;
             label?: string;
         })[];
+        /** A dot in each place where it stops or, with a list, only in those values. One can have a text under it. */
+        marks?: boolean | (V | {
+            value: V;
+            label?: string;
+        })[];
+        /** Where the color comes from instead of the start, for more and less: the 0 of -50 to 50. Not in a range. */
+        origin?: V;
+        /** What each end of the bar means, under it. */
+        startText?: string;
+        endText?: string;
         /** How its value is written, as in `Field`. */
         type?: "number" | "money" | "percent";
         /** How many decimals it shows. An amount shows the ones of its currency. */
@@ -85,6 +95,16 @@ declare function $$render<V extends number | string = number>(): {
             value: V;
             label?: string;
         })[];
+        /** A dot in each place where it stops or, with a list, only in those values. One can have a text under it. */
+        marks?: boolean | (V | {
+            value: V;
+            label?: string;
+        })[];
+        /** Where the color comes from instead of the start, for more and less: the 0 of -50 to 50. Not in a range. */
+        origin?: V;
+        /** What each end of the bar means, under it. */
+        startText?: string;
+        endText?: string;
         /** How its value is written, as in `Field`. */
         type?: "number" | "money" | "percent";
         /** How many decimals it shows. An amount shows the ones of its currency. */
@@ -106,9 +126,10 @@ declare function $$render<V extends number | string = number>(): {
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "value" | "onchange" | "range" | "startLabel" | "endLabel" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
+    }, "value" | "onchange" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
         range: true;
         value?: undefined;
+        origin?: undefined;
         valuePlace?: "label";
         buttons?: false;
         decreaseLabel?: undefined;

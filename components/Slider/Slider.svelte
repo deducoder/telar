@@ -29,6 +29,13 @@
 		step?: number | 'any';
 		/** The values it goes through, as far from one another whatever they are, instead of `min`, `max` and `step`. One can have its name. */
 		values?: (V | { value: V; label?: string })[];
+		/** A dot in each place where it stops or, with a list, only in those values. One can have a text under it. */
+		marks?: boolean | (V | { value: V; label?: string })[];
+		/** Where the color comes from instead of the start, for more and less: the 0 of -50 to 50. Not in a range. */
+		origin?: V;
+		/** What each end of the bar means, under it. */
+		startText?: string;
+		endText?: string;
 		/** How its value is written, as in `Field`. */
 		type?: 'number' | 'money' | 'percent';
 		/** How many decimals it shows. An amount shows the ones of its currency. */
@@ -54,9 +61,9 @@
 	type OfRange = 'range' | 'start' | 'end' | 'minGap' | 'startLabel' | 'endLabel' | 'separator';
 	/** One value or a range, never the two. */
 	type One = Omit<Props, OfRange | 'onchange'> & { [name in OfRange]?: undefined } & { onchange?: (value: V) => void };
-	type Range = Omit<Props, 'range' | 'value' | 'valuePlace' | 'buttons' | 'decreaseLabel' | 'increaseLabel' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; valuePlace?: 'label'; buttons?: false; decreaseLabel?: undefined; increaseLabel?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
+	type Range = Omit<Props, 'range' | 'value' | 'origin' | 'valuePlace' | 'buttons' | 'decreaseLabel' | 'increaseLabel' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; origin?: undefined; valuePlace?: 'label'; buttons?: false; decreaseLabel?: undefined; increaseLabel?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
 
-	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', help, error, disabled = false, onchange }: One | Range = $props();
+	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, marks = false, origin, startText, endText, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', help, error, disabled = false, onchange }: One | Range = $props();
 
 	const uid = $props.id();
 	const MINUS = 'M200-440v-80h560v80H200Z';
@@ -118,6 +125,25 @@
 		return typeof read === 'string' ? read : sayNumber(read as number, type, currency, decimals);
 	}
 	const text = $derived(spots.map(say).join(` ${separator} `));
+
+	/** More dots than these are a line. */
+	const MOST = 101;
+	const dots = $derived.by(() => {
+		if (Array.isArray(marks)) {
+			const all = marks.map((one) => (typeof one === 'object' ? { place: placeOf(one.value), label: one.label } : { place: placeOf(one), label: undefined }));
+			const seen = all.filter(({ place }) => place >= lo && place <= hi);
+			// Two of the same value, as an average that is also the most, are one: the first with a text
+			return seen.filter((one) => one === (seen.find(({ place, label }) => place === one.place && label) ?? seen.find(({ place }) => place === one.place)));
+		}
+		const steps = Math.round((top - lo) / by);
+		return !marks || free || steps >= MOST ? [] : Array.from({ length: steps + 1 }, (_, at) => ({ place: lo + at * by, label: undefined }));
+	});
+	const named = $derived(dots.filter(({ label }) => label));
+	$effect(() => {
+		if (marks === true && !dots.length) warnOnce('Slider', 'its `marks` need steps, and no more than 100: give it the list of where they go.');
+	});
+	/** Where the color comes from, when it is not the start of the bar. */
+	const from = $derived(origin === undefined || range ? undefined : along(spotOf(origin, lo)));
 
 	const over = $derived(valuePlace === 'thumb' && !range);
 	/** How wide the value over the circle is, so it stops at the ends of the bar. Before it is measured, as in the page the server draws, its letters say about how much. */
@@ -259,6 +285,8 @@
 	<button type="button" class="t-slider-go" aria-label={name} disabled={disabled || spots[0] === (side > 0 ? top : lo)} onpointerdown={(event) => hold(event, side)} onpointerup={stop} onpointerleave={stop} onpointercancel={stop} onclick={(event) => click(event, side)}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg></button>
 {/snippet}
 
+{#snippet points()}{#each dots as { place } (place)}<i class="t-slider-mark" style:--t-slider-at={along(place)}></i>{/each}{/snippet}
+
 {#snippet circle(at: number, name: string | undefined, describedby: string | undefined, wrong: boolean)}
 	<!-- Its value goes last: the browser fits it in the limits and the steps it already has -->
 	<input
@@ -286,9 +314,10 @@
 {/snippet}
 
 <div
-	class={['t-slider', !free && 't-slider--steps', range && 't-slider--range', sided && 't-slider--sides', live && 'is-live']}
+	class={['t-slider', !free && 't-slider--steps', range && 't-slider--range', from !== undefined && 't-slider--from', sided && 't-slider--sides', live && 'is-live']}
 	style:--t-slider-0={along(spots[0])}
 	style:--t-slider-1={range ? along(spots[1]) : undefined}
+	style:--t-slider-from={from}
 	role={range || sided ? 'group' : undefined}
 	aria-label={sided && over ? label : undefined}
 	aria-labelledby={range || (sided && !over) ? `${uid}-label` : undefined}
@@ -315,14 +344,22 @@
 						onpointercancel={release}
 						onmousedown={(event) => range && event.preventDefault()}
 					>
-						<span class="t-slider-track"></span>
-						<span class="t-slider-fill"></span>
+						<span class="t-slider-draw">
+							<span class="t-slider-track"></span>
+							<span class="t-slider-fill"></span>
+							{@render points()}
+							<span class="t-slider-on">{@render points()}</span>
+						</span>
 						{@render circle(0, range ? startLabel : over ? label : undefined, describedby, answer === 'error')}
 						{#if range}{@render circle(1, endLabel, describedby, answer === 'error')}{/if}
 					</div>
 				</div>
 				{#if sided}{@render button(1, increaseLabel, PLUS)}{/if}
 			</div>
+			{#if named.length}
+				<div class="t-slider-names">{#each named as { place, label } (place)}<span class={[place === lo && 'is-first', place === hi && 'is-last']} style:--t-slider-at={along(place)}>{label}</span>{/each}</div>
+			{/if}
+			{#if startText || endText}<div class="t-slider-ends"><span>{startText}</span><span>{endText}</span></div>{/if}
 		{/snippet}
 	</FieldFrame>
 </div>

@@ -52,6 +52,16 @@ Va junto al nombre, donde el dedo no lo tapa. Si no hay un nombre arriba, con `v
 
 `buttons` pone menos a la izquierda y más a la derecha, para ir poco a poco. Un toque avanza un salto, o la décima parte de la barra con `step="any"`; al mantenerlo presionado sigue, y `onchange` avisa al soltar. En el límite se apaga. Un rango no los lleva.
 
+### Marks, origin and ends
+
+`marks` pone un punto en cada salto, hasta 100, o solo donde diga su lista, con un texto debajo si lo lleva:
+
+```svelte
+<Slider label="Avance" step={5} type="percent" marks={[0, 25, { value: 50, label: 'La mitad' }, 75, 100]} bind:value />
+```
+
+`origin` dice de dónde sale el color, para más y menos, como el 0 entre -50 y 50; un rango no lo lleva. `startText` y `endText` dicen qué significa cada extremo cuando el número no basta.
+
 ### Out of its limits
 
 Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que no está en `values`, en el primero. En desarrollo la consola lo avisa.
@@ -73,6 +83,10 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 | `max` | `number` | `100` | lo más que puede ser |
 | `step` | `number \| 'any'` | `1` | cada cuánto se detiene; con `any`, donde se suelte |
 | `values` | `(number \| string \| { value, label? })[]` | | los valores que recorre, en lugar de `min`, `max` y `step` |
+| `marks` | `boolean \| (number \| string \| { value, label? })[]` | `false` | un punto en cada salto, o solo en esos valores, con su texto debajo o sin él |
+| `origin` | `number \| string` | | de dónde sale el color, en lugar del inicio |
+| `startText` | `string` | | qué significa el inicio de la barra |
+| `endText` | `string` | | qué significa el final |
 | `type` | `'number' \| 'money' \| 'percent'` | `'number'` | cómo se escribe el número |
 | `decimals` | `number` | | cuántos decimales se leen |
 | `currency` | `string` | `'MXN'` | la moneda de un monto |
@@ -104,6 +118,7 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 |---|---|
 | `tests/Slider.browser.test.ts` | cómo se ve y cómo escribe su valor; que se detiene en cada salto y sin ellos se queda donde se suelta; que el círculo y el color se mueven a la vez; el teclado, su anillo y lo que se oye; que sigue al producto; sus límites; desactivado, y que Safari no le pone nada suyo |
 | `tests/Slider.buttons.browser.test.ts` | con botones: que un toque avanza un salto, que siguen al mantenerlos y se apagan en el límite; cuándo se entera el producto; el teclado y lo que se oye |
+| `tests/Slider.marks.browser.test.ts` | las marcas, en cada salto o donde dice el producto, y su color bajo el de la barra; el color desde un origen, y los textos de los extremos |
 | `tests/Slider.range.browser.test.ts` | con dos círculos: que nunca se cruzan y guardan su distancia, con el puntero y con el teclado; que se separan si están en el mismo lugar; que se mueve el más cercano; lo que se oye, y que con el dedo la página se sigue desplazando |
 | `tests/Slider.thumb.browser.test.ts` | con el valor sobre el círculo: que lo sigue también en el camino, que no se sale de la barra en los extremos, a 320 y con un texto largo, y que el nombre solo se oye |
 | `tests/Slider.values.browser.test.ts` | con una lista: que recorre solo sus valores, a la misma distancia; que da el valor y no su lugar; sus nombres, y un valor que no está en ella |

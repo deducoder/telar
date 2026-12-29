@@ -1591,8 +1591,28 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-over>.t-slider-value{--t-slider-half:0px;display:block;width:max-content;max-width:100%;margin-bottom:-8px;overflow-wrap:anywhere;text-align:center;translate:calc(clamp(var(--t-slider-half),var(--t-slider-r) + (100cqw - 2*var(--t-slider-r))*var(--t-slider-0),100cqw - var(--t-slider-half)) - 50%);pointer-events:none}
 .t-slider-track,.t-slider-fill{position:absolute;top:18px;height:8px;border-radius:var(--radius-pill)}
 .t-slider-track{left:0;right:0;background:color-mix(in srgb,var(--text) 15%,transparent)}
-.t-slider-fill{left:0;right:0;background:var(--accent);clip-path:inset(0 calc(var(--t-slider-r) + (100cqw - 2*var(--t-slider-r))*(1 - var(--t-slider-0))) 0 0)}
-.t-slider--range .t-slider-fill{clip-path:inset(0 calc(var(--t-slider-r) + (100cqw - 2*var(--t-slider-r))*(1 - var(--t-slider-1))) 0 calc(var(--t-slider-r) + (100cqw - 2*var(--t-slider-r))*var(--t-slider-0)))}
+.t-slider-fill{left:0;right:0;background:var(--accent)}
+/* The color goes from the start to the circle, from the origin to it, or between the two of a range. The marks under it are drawn twice, and the ones of the
+   color of its text are seen through the same clip */
+.t-slider-on{position:absolute;inset:0}
+.t-slider-draw{--t-slider-a:var(--t-slider-0);--t-slider-b:var(--t-slider-0);--t-slider-way:calc(100cqw - 2*var(--t-slider-r))}
+.t-slider--range .t-slider-draw{--t-slider-b:var(--t-slider-1)}
+.t-slider--from{--t-slider-from:0}
+.t-slider--from .t-slider-draw{--t-slider-a:min(var(--t-slider-from),var(--t-slider-0));--t-slider-b:max(var(--t-slider-from),var(--t-slider-0))}
+.t-slider-fill,.t-slider-on{clip-path:inset(0 calc(var(--t-slider-r) + var(--t-slider-way)*(1 - var(--t-slider-b))) 0 0)}
+:is(.t-slider--range,.t-slider--from) :is(.t-slider-fill,.t-slider-on){clip-path:inset(0 calc(var(--t-slider-r) + var(--t-slider-way)*(1 - var(--t-slider-b))) 0 calc(var(--t-slider-r) + var(--t-slider-way)*var(--t-slider-a)))}
+.t-slider-mark{--t-slider-at:0;position:absolute;top:20px;left:calc(var(--t-slider-r) + (100% - 2*var(--t-slider-r))*var(--t-slider-at) - 2px);width:4px;height:4px;border-radius:var(--radius-pill);background:var(--text-muted)}
+.t-slider-on>.t-slider-mark{background:var(--on-accent)}
+/* Under the bar: the text of each mark in its middle, the first and the last at the edge of the bar, and what each end means */
+.t-slider-names,.t-slider-ends{font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-slider-names{position:relative;height:18px}
+.t-slider-names>span{--t-slider-at:0;position:absolute;left:calc(var(--t-slider-r) + (100% - 2*var(--t-slider-r))*var(--t-slider-at));white-space:nowrap;translate:-50%}
+.t-slider-names>.is-first{left:0;translate:none}
+.t-slider-names>.is-last{left:auto;right:0;translate:none}
+.t-slider-ends{display:flex;justify-content:space-between;gap:12px}
+.t-slider-ends>span{min-width:0;overflow-wrap:anywhere}
+.t-slider-ends>:last-child{text-align:right}
+.t-slider--sides>:is(.t-slider-names,.t-slider-ends){margin-inline:56px}
 .t-slider-thumb{position:absolute;top:calc(22px - var(--t-slider-r));left:0;width:calc(2*var(--t-slider-r));height:calc(2*var(--t-slider-r));border-radius:var(--radius-pill);background:var(--accent);translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-0));pointer-events:none;transition:transform var(--motion-fast) var(--ease-out)}
 .t-slider input+.t-slider-thumb~.t-slider-thumb{translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-1))}
 .t-slider input:is(:active,.is-active):not(:disabled)+.t-slider-thumb,.t-slider-thumb.is-active{transform:scale(1.167)}
@@ -1611,7 +1631,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider:has(input:disabled)>:not(.t-field-foot){opacity:.5}
 .t-slider input:disabled,.t-slider-bar:has(input:disabled){cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.t-slider,.t-slider-thumb{transition:none}}
-@media (forced-colors:active){.t-slider-go{border:1px solid}.t-slider-track{outline:1px solid CanvasText}.t-slider-fill,.t-slider-thumb{forced-color-adjust:none;background:Highlight}.t-slider:has(input:disabled) :is(.t-slider-fill,.t-slider-thumb){background:GrayText}}
+@media (forced-colors:active){.t-slider-go{border:1px solid}.t-slider-track{outline:1px solid CanvasText}.t-slider-fill,.t-slider-thumb{forced-color-adjust:none;background:Highlight}.t-slider-mark{forced-color-adjust:none;background:CanvasText}.t-slider-on>.t-slider-mark{background:HighlightText}.t-slider:has(input:disabled) :is(.t-slider-fill,.t-slider-thumb){background:GrayText}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}
 .t-meters{display:flex;flex-direction:column;gap:16px}
