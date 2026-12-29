@@ -177,8 +177,8 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		expect(source('pages/foundations/iconography.svelte')).toContain("symbols: ['check_circle', 'info', 'error', 'cancel']");
 		expect(source('docs/images/loading-and-error.svelte')).toContain(STATUS_SYMBOLS.failed.shapes[0].d);
 		// The example of an upload with an error is the component, which takes the symbol from its list
-		expect(source('docs/inputs/upload-form.svelte')).toMatch(/<Upload [^\n]*error=/);
-		expect(source('../../../components/Upload/Upload.svelte')).toContain('FAILED = STATUS_SYMBOLS.failed.shapes[0].d');
+		expect(source('docs/file-upload/in-a-row.svelte')).toMatch(/error: '/);
+		for (const name of ['Upload', 'FileUpload']) expect(source(`../../../components/${name}/${name}.svelte`)).toContain('FAILED = STATUS_SYMBOLS.failed.shapes[0].d');
 		expect(source('pages/foundations/accent-palette.svelte')).not.toContain('triángulo');
 	});
 

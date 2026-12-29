@@ -12,7 +12,7 @@ export interface SheetHelper {
 	opened(): Promise<void>;
 	/** The button of its head that closes it, or goes back from a section. Only in a head that Telar draws: in one of yours, look for your own button in `root`. */
 	close(): Promise<void>;
-	/** The check of the sheet that `Choice` and `Upload` open. In a sheet of yours, look for your own button in `root`. */
+	/** The check of the sheet that `Choice` and `FileUpload` open. In a sheet of yours, look for your own button in `root`. */
 	done(): Promise<void>;
 	/** Waits until the sheet is gone from the page. */
 	closed(): Promise<void>;

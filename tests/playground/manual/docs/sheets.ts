@@ -29,11 +29,11 @@ export const docs: Docs = {
 				{ type: 'text', text: "Antes de que la persona cierre con Escape, tocando fuera o arrastrando, <code>beforeclose</code> le dice al producto cuál de las tres fue; si responde <code>false</code>, la hoja sigue abierta con lo escrito." },
 				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
 				{ type: 'demo', id: "nothing-to-save", piece: "Sheet", drawn: 448 },
-				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con <code>action</code> y <code>method=\"post\"</code> envía todo lo escrito y la foto (<code>Upload</code> con <code>name</code>) en un solo envío, también sin JavaScript." },
+				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con <code>action</code> y <code>method=\"post\"</code> envía todo lo escrito y la foto (<code>FileUpload</code> con <code>name</code>) en un solo envío, también sin JavaScript." },
 				{ type: 'rules', items: [
 					"<b>Un solo formulario.</b> Con JavaScript, el producto mejora ese mismo envío con <code>onsubmit</code> y lee el mismo formulario, sin un segundo botón ni marcadores propios."
 				] },
-				{ type: 'states', id: "save-photo-states", piece: "Sheet", drawn: 684, states: [
+				{ type: 'states', id: "save-photo-states", piece: "Sheet", drawn: 712, states: [
 					{ id: "save-photo", name: "Lista", text: "Lista para guardar: el nombre y la foto van en el mismo envío." },
 					{ id: "save-photo-busy", name: "Guardando", text: "Mientras guarda, el producto pasa <code>busy</code> al botón y a la hoja: el botón muestra que guarda y no envía una segunda vez, y la hoja no se cierra con Escape, tocando fuera ni arrastrando." },
 					{ id: "save-photo-rejected", name: "Rechazada", text: "Si el servidor rechaza el envío, la hoja se queda abierta, el error va bajo su campo y el producto regresa el foco a él. El botón responde otra vez." },

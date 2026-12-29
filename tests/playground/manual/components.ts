@@ -39,6 +39,7 @@ export const offCanvas: Board[] = [
 	{ board: 'Slider', path: 'components/slider' },
 	{ board: 'Autocomplete', path: 'components/autocomplete' },
 	{ board: 'Chip', path: 'components/chip' },
+	{ board: 'File upload', path: 'components/file-upload' },
 	{ board: 'Avatar', path: 'components/avatar' },
 	{ board: 'Figures', path: 'components/figures' },
 	{ board: 'Badges', path: 'components/badges' },

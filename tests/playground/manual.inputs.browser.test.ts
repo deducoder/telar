@@ -4,7 +4,7 @@ import { closeHarness, openManual } from '../browser/harness';
 afterAll(closeHarness);
 
 /** The example to try of each piece of the page, and those of the other pages of what is written or chosen. */
-const PIECES: Record<string, string[]> = { ...Object.fromEntries(['copy-button', 'field', 'autocomplete', 'date-picker', 'time-picker'].map((page) => [`components/${page}`, [`try-${page}`]])), 'components/inputs': ['try-text-area', 'try-stepper', 'try-editable-list', 'try-upload', 'try-crop-frame', 'try-code-input'] };
+const PIECES: Record<string, string[]> = { ...Object.fromEntries(['copy-button', 'field', 'autocomplete', 'date-picker', 'time-picker'].map((page) => [`components/${page}`, [`try-${page}`]])), 'components/inputs': ['try-text-area', 'try-stepper', 'try-editable-list', 'try-code-input'], 'components/file-upload': ['try-file-upload', 'try-crop-frame'] };
 
 describe('the page of Inputs in the manual', () => {
 	it.each(Object.keys(PIECES).flatMap((path) => [320, 390, 1280].map((width) => [path, width] as const)))('keeps the box of each example as it is with any option, and what it draws inside it, in %s at %i wide', async (path, width) => {
@@ -62,7 +62,7 @@ describe('the page of Inputs in the manual', () => {
 		}
 	}, 60000);
 
-	it('has examples that answer: a small stepper that is removed and comes back, and a photo that is removed from its menu', async () => {
+	it('has examples that answer: a small stepper that is removed and comes back', async () => {
 		const page = await openManual('components/inputs', { width: 1280, height: 900 });
 		try {
 			const stepper = page.raw.locator('[data-demo="try-stepper"]');
@@ -78,11 +78,6 @@ describe('the page of Inputs in the manual', () => {
 				return Math.abs((box.left + box.right - own.left - own.right) / 2);
 			});
 			expect(off).toBeLessThanOrEqual(1);
-
-			const upload = page.raw.locator('[data-demo="try-upload"]');
-			await upload.locator('[data-stage]').getByRole('button', { name: 'Cambiar foto' }).click();
-			await page.raw.getByRole('menu', { name: 'Cambiar foto' }).getByRole('menuitem', { name: 'Quitar' }).click();
-			await upload.locator('[data-stage]').getByRole('button', { name: 'Agregar' }).waitFor();
 		} finally {
 			await page.close();
 		}

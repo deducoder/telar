@@ -20,7 +20,7 @@ La identidad de un negocio, centrada: foto redonda de 120 (`t-ident-img`), el no
 
 ### Photo
 
-En la página pública la foto solo se ve: se pasa `image` con su `alt`, que nunca va vacío porque la foto tiene significado. Donde el dueño la cambia, se pasa la carga redonda (`Upload` con `round`) en el snippet `upload`, que va en lugar de la foto y mide lo mismo, para que el dueño vea lo que ve su cliente.
+En la página pública la foto solo se ve: se pasa `image` con su `alt`, que nunca va vacío porque la foto tiene significado. Donde el dueño la cambia, se pasa la carga redonda (`FileUpload` con `photo` y `shape="round"`) en el snippet `upload`, que va en lugar de la foto y mide lo mismo, para que el dueño vea lo que ve su cliente.
 
 Sin `image` ni `upload` no dibuja círculo ni imagen: el nombre queda arriba y la línea debajo. Nunca un círculo con el degradado, ni la inicial del nombre, en lugar de la foto.
 
@@ -30,7 +30,7 @@ Sin `image` ni `upload` no dibuja círculo ni imagen: el nombre queda arriba y l
 |---|---|---|---|
 | `image` | `string` | | la dirección de la foto; con `upload` no se dibuja |
 | `alt` | `string` | `''` | lo que muestra la foto |
-| `logo` | `boolean` | `false` | la imagen es un logotipo: llena el círculo de borde a borde, centrada, y donde es transparente se ve el fondo de las tarjetas (`t-ident--logo`); una que no es cuadrada se recorta por sus lados; en la carga redonda (`Upload` con `round`), dentro o fuera de `Identity`, se ve igual |
+| `logo` | `boolean` | `false` | la imagen es un logotipo: llena el círculo de borde a borde, centrada, y donde es transparente se ve el fondo de las tarjetas (`t-ident--logo`); una que no es cuadrada se recorta por sus lados; en la carga redonda (`FileUpload` con `photo` y `shape="round"`), dentro o fuera de `Identity`, se ve igual |
 | `name` | `string` | obligatorio | el nombre del negocio, en un `h2` |
 | `line` | `string` | | sin `line` no se dibuja nada |
 

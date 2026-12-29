@@ -220,7 +220,7 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }
 	},
 	'components/inputs': {
-		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', 'upload-menu': '#upload-menu', 'upload-form': '#upload-form', 'upload-crop': '#upload-crop', 'code-field': '#code-field' },
+		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },
 		demos: {
 			'text-area': '#try-it',
 			'number-range-and-upload': '#stepper',
@@ -229,11 +229,13 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 			'editable-list-error': '#demo-try-editable-list',
 			'editable-list-empty': '#demo-try-editable-list',
 			'editable-list-second-language': '#demo-editable-list-second-language',
-			'upload-menu': '#demo-upload-menu',
-			'upload-form': '#demo-upload-form',
-			'upload-form-photo': '#demo-upload-form-photo',
-			'upload-form-disabled': '#demo-upload-form-disabled',
-			'upload-crop': '#demo-try-crop-frame',
+			'try-upload': 'components/file-upload#try-it',
+			'upload-menu': 'components/file-upload#profile-photo',
+			'upload-form': 'components/file-upload#in-a-form',
+			'upload-form-photo': 'components/file-upload#profile-photo',
+			'upload-form-disabled': 'components/file-upload#states',
+			'upload-crop': 'components/file-upload#framing-a-round-photo',
+			'try-crop-frame': 'components/file-upload#framing-a-round-photo',
 			'code-field': '#demo-try-code-input'
 		}
 	}
@@ -244,13 +246,16 @@ describe('the addresses a page had before its example to try', () => {
 		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
 		const home = page.raw.url();
 		try {
-			for (const [old, now] of [...Object.entries(sections).map(([id, now]) => [`?doc=${path}#${id}`, now]), ...Object.entries(demos).map(([id, now]) => [`?doc=${path}#demo-${id}`, now])]) {
+			for (const [old, to] of [...Object.entries(sections).map(([id, now]) => [`?doc=${path}#${id}`, now]), ...Object.entries(demos).map(([id, now]) => [`?doc=${path}#demo-${id}`, now])]) {
+				// `page#section` where it is now in another page
+				const [there, section] = to.split('#');
+				const now = `#${section}`;
 				await page.raw.goto('about:blank');
 				await page.raw.goto(new URL(old, home).href);
 				await page.raw.waitForFunction(({ path, now }) => {
 					const box = document.querySelector(now)?.getBoundingClientRect();
 					return location.search === `?doc=${path}` && location.hash === now && box && box.top >= 0 && box.top < innerHeight;
-				}, { path, now }, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${now}`); });
+				}, { path: there || path, now }, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${to}`); });
 			}
 			// Alone, an example is still drawn, or its address leads to its section
 			for (const id of Object.keys(demos)) {
@@ -260,7 +265,7 @@ describe('the addresses a page had before its example to try', () => {
 					if (location.search.startsWith('?screen=')) return location.search.includes(`/${id}`) && document.querySelector('.telar')?.textContent?.trim() && !document.querySelector('.telar')!.textContent!.includes('No hay un ejemplo');
 					const box = location.hash && document.querySelector(location.hash)?.getBoundingClientRect();
 					return location.search === `?doc=${path}` && box && box.top >= 0 && box.top < innerHeight;
-				}, { path, id }, { timeout: 10000 }).catch(() => { throw new Error(`?screen=${path}/${id} leads nowhere`); });
+				}, { path: demos[id as keyof typeof demos].split('#')[0] || path, id }, { timeout: 10000 }).catch(() => { throw new Error(`?screen=${path}/${id} leads nowhere`); });
 			}
 		} finally {
 			await page.close();

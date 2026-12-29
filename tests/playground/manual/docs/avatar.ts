@@ -66,7 +66,7 @@ export const docs: Docs = {
 			]
 		}
 	],
-	which: { head: ["Need", "Use"], rows: [["Decir quién es una persona", "Avatar"], ["Decir quiénes participan, en poco espacio", "AvatarGroup"], ["Cambiar la foto de un perfil", "Upload"], ["La foto de un producto o de un lugar", "LazyImage"], ["La foto y el nombre de un negocio", "Identity"]] },
+	which: { head: ["Need", "Use"], rows: [["Decir quién es una persona", "Avatar"], ["Decir quiénes participan, en poco espacio", "AvatarGroup"], ["Cambiar la foto de un perfil", "FileUpload"], ["La foto de un producto o de un lugar", "LazyImage"], ["La foto y el nombre de un negocio", "Identity"]] },
 	rules: [
 		"<b>Es de personas.</b> Un negocio sin foto no lleva su inicial: sale solo su nombre, como en <code>Identity</code>.",
 		"<b>No se toca solo.</b> Para que abra algo, va dentro de una fila, un botón o un enlace.",

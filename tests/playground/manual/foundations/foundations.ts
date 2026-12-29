@@ -338,6 +338,7 @@ export const motionFamilies: MotionFamily[] = [
 		pieces: [
 			{ name: 'Esqueleto', piece: 'Skeleton', moments: [] },
 			{ name: 'Indicador de carga', piece: 't-spin', moments: [] },
+			{ name: 'Avance de un archivo', piece: 'FileUpload', moments: [], note: 'Su barra y su anillo avanzan con un recorte, sin cambiar de tamaño.' },
 			{ name: 'Avance', piece: 'Progress', moments: [], note: 'Solo se repite mientras no se sabe cuánto falta. Cuando se sabe, su barra avanza con un recorte, sin cambiar de tamaño.' }
 		]
 	}

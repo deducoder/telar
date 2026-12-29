@@ -1,12 +1,11 @@
 <script lang="ts">
 	import Button from '../../../../../components/Button/Button.svelte';
 	import Field from '../../../../../components/Field/Field.svelte';
+	import FileUpload from '../../../../../components/FileUpload/FileUpload.svelte';
 	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
-	import Upload from '../../../../../components/Upload/Upload.svelte';
 
 	let open = $state(false);
 	let busy = $state(false);
-	let photo = $state('');
 
 	// Without JavaScript the browser sends the name and the photo together. Here the example takes that same submit.
 	function save(event: SubmitEvent) {
@@ -33,22 +32,7 @@
 	{/snippet}
 	<form id="save-photo" action="/platillos/1" method="post" enctype="multipart/form-data" onsubmit={save}>
 		<Field label="Nombre" name="nombre" value="Mole poblano" />
-		<Upload
-			name="foto"
-			label="Foto del platillo"
-			image={photo || undefined}
-			accept="image/jpeg,image/png"
-			maxBytes={5_000_000}
-			hint="JPG o PNG, hasta 5 MB."
-			emptyLabel="Agregar"
-			editLabel="Cambiar"
-			editAriaLabel="Cambiar foto"
-			chooseAnotherLabel="Elegir otra"
-			removeLabel="Quitar"
-			progressLabel="Subiendo foto"
-			rejectedText="Ese archivo no es JPG o PNG, o pesa más de 5 MB."
-			onselect={(file) => (photo = URL.createObjectURL(file))}
-		/>
+		<FileUpload name="foto" label="Foto del platillo" hint="JPG o PNG, hasta 5 MB." accept="image/jpeg,image/png" maxBytes={5_000_000} photo />
 	</form>
 	{#snippet footer()}<Button block type="submit" form="save-photo" {busy} busyLabel="Guardando">Guardar</Button>{/snippet}
 </Sheet>

@@ -100,6 +100,8 @@ describe('a round Upload with crop', () => {
 			expect(await sizeOfField(page)).toEqual({ name: 'foto.jpg', width: 200, height: 200 });
 			expect(await selected(page)).toBe('foto.jpg|image/jpeg');
 			expect(await page.attribute('#stage', 'data-submits')).toBe('0');
+			// It was already there when the product heard it, which can send the form then
+			expect(await page.attribute('#stage', 'data-carried')).toBe('foto.jpg');
 		} finally {
 			await page.close();
 		}

@@ -45,9 +45,9 @@ async function takenUp(page: Awaited<ReturnType<typeof openManual>>, where: Page
 for (const theme of behaviorThemes) {
 	describe(`the examples of the manual under its bars on the phone (${theme})`, () => {
 		it('never draw an element of an example over the top bar or over On this page, open or closed', async () => {
-			const page = await openManual('components/inputs', { width: 390, height: 844, touch: true, theme });
+			const page = await openManual('components/file-upload', { width: 390, height: 844, touch: true, theme });
 			try {
-				const menu = page.raw.locator('[data-demo="upload-menu"] .t-menu').first();
+				const menu = page.raw.locator('[data-demo="profile-photo"] .t-menu').first();
 				await menu.waitFor({ state: 'attached' });
 				const bars = await page.raw.evaluate(() => {
 					const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();

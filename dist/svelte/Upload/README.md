@@ -1,5 +1,7 @@
 # Upload
 
+**Deprecated.** Usa `FileUpload`. Se quita en v0.17.0.
+
 Carga de una imagen, cuadrada o redonda, con vista previa, avance y error.
 
 ## Import
@@ -10,23 +12,10 @@ import Upload from "@deducoder/telar/components/Upload.svelte";
 
 ## Use
 
+Lo mismo, con su reemplazo:
+
 ```svelte
-<Upload
-	{image}
-	{progress}
-	accept="image/jpeg,image/png"
-	maxBytes={5_000_000}
-	hint="JPG o PNG, hasta 5 MB."
-	emptyLabel="Agregar"
-	editLabel="Cambiar"
-	editAriaLabel="Cambiar foto"
-	chooseAnotherLabel="Elegir otra"
-	removeLabel="Quitar"
-	progressLabel="Subiendo foto"
-	rejectedText="Ese archivo no se puede usar."
-	onselect={upload}
-	onremove={remove}
-/>
+<FileUpload label="Foto del producto" hint="JPG o PNG, hasta 5 MB." accept="image/jpeg,image/png" maxBytes={5_000_000} photo bind:files={photo} onselect={upload} onremove={remove} />
 ```
 
 Textos del producto: `label` y `disabledReason` (en un formulario), `hint`, `accept`, `emptyLabel`, `retryLabel`, `editLabel`, `editAriaLabel`, `chooseAnotherLabel`, `removeLabel`, `progressLabel` y `rejectedText`.
@@ -104,19 +93,18 @@ Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calida
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: avisa una vez en desarrollo que se quita
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su error
 - `Menu`: las acciones sobre la imagen
-- `Sheet`: en un teléfono, la hoja donde se encuadra una foto redonda
-- `Dialog`: desde 600 de ancho, el diálogo donde se encuadra una foto redonda
-- `Button`: el botón de ese diálogo
-- `shared/in-sheet`: si la carga está dentro de una hoja, para que el marco lleve la flecha de regresar en lugar de la X
-- `CropFrame`: el marco donde la persona mueve y acerca la foto dentro del círculo
+- `CropLayer`: la hoja o el diálogo donde se encuadra una foto redonda
+- `shared/accept`: si el archivo elegido es de un tipo que acepta y no pesa de más
 
 ## Tests
 
 | File | Description |
 |---|---|
 | `tests/Upload.svelte.test.ts` | los estados, el símbolo de su error, los archivos rechazados, el menú, la variante redonda, la grande, la foto que se cambia en una página del producto (`href`), el nombre para el lector de la caja vacía (`emptyAriaLabel`) y, en un formulario, deshabilitado con su razón y su campo marcado inválido con el `error` del producto, no con un archivo que rechaza él mismo (jsdom) |
+| `tests/Upload.leaving.svelte.test.ts` | que funciona igual y avisa una sola vez en desarrollo, con su reemplazo y la versión que lo quita (jsdom) |
 | `tests/Upload.browser.test.ts` | la posición de la foto de perfil, la carga grande de 160 centrada con su ayuda debajo y su cámara en la esquina, la foto con `href` que abre su página y mide lo mismo que la del menú, la cámara de la foto que abre su menú o su página, en la esquina del cuadro cuadrado, el redondo y el grande y bajo el menú abierto, el aviso bajo el cursor que sigue igual y la barra entera y sin cámara mientras sube |
 | `tests/Upload.server.test.ts` | con `name`, dibujado en el servidor: su campo de archivo con el nombre, el cuadro y `label` como sus etiquetas, y que con `crop` no dibuja hoja ni marco |
 | `tests/UploadForm.browser.test.ts` | dentro de un formulario, la foto viaja con él, también sin JavaScript, y con JavaScript un archivo rechazado no, ni una subida fallida; cancelar el selector no la pierde; el foco del teclado dibuja el anillo en el cuadro; el campo va centrado con su etiqueta y su ayuda; la cámara va sobre el contorno sin tapar la ayuda; deshabilitado va a la mitad y no abre el selector |

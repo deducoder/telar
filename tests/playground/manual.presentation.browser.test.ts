@@ -61,9 +61,9 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/inputs', PHONE);
 		try {
 			await page.raw.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void Reflect.set(window, '__copied', text) } }));
-			const line = page.raw.locator('[data-section="upload"] [data-import]');
+			const line = page.raw.locator('[data-section="stepper"] [data-import]');
 			await line.getByRole('button', { name: 'Copiar' }).tap();
-			await expect.poll(() => page.raw.evaluate(() => Reflect.get(window, '__copied'))).toBe(importOf('Upload'));
+			await expect.poll(() => page.raw.evaluate(() => Reflect.get(window, '__copied'))).toBe(importOf('Stepper'));
 			// Only the line that was pressed answers
 			expect(await page.raw.locator('[data-import] button[aria-label="Copiado"]').count()).toBe(1);
 			expect(await page.raw.locator('[data-import]').evaluateAll((all) => all.every((one) => one.getBoundingClientRect().right <= innerWidth))).toBe(true);

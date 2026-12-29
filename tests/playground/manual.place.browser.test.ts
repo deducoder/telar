@@ -98,7 +98,8 @@ describe('a tap on an element of an example of the manual', () => {
 						}
 					};
 					await ready();
-					const all = () => [...(drawn() ?? stage).querySelectorAll<HTMLElement>(tappable)];
+					// The states of a table are fixed: nobody can tap them, and one that a tap takes out would not come back
+					const all = () => [...(drawn() ?? stage).querySelectorAll<HTMLElement>(tappable)].filter((one) => !one.closest('[data-state-table] [inert]'));
 					const address = () => location.href + (own?.contentWindow!.location.href ?? '');
 					let elements = all();
 					for (let i = 0; i < elements.length; i++) {

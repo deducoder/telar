@@ -29,7 +29,7 @@ function choices(attempt: Attempt): Chosen[] {
 
 /** What a code draws, pasted in a product as it is. */
 function drawn(code: string): string {
-	const names = [...code.matchAll(/^ {2}import (\w+) from '@deducoder\/telar\/components\/\1\.svelte';$/gm)].map(([, name]) => name);
+	const names = [...code.matchAll(/^ {2}import (\w+)(?:, \{[^}]*\})? from '@deducoder\/telar\/components\/\1\.svelte';$/gm)].map(([, name]) => name);
 	const { js } = compile(code, { generate: 'server', filename: 'Copied.svelte' });
 	const body = js.code.replace(/^import .*$/gm, '').replace('export default function', 'return function');
 	return html(new Function('$', ...names, body)(internal, ...names.map((name) => published[name])));
@@ -39,10 +39,10 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], Upload: ['accept', 'emptyLabel', 'editLabel', 'editAriaLabel', 'chooseAnotherLabel', 'removeLabel', 'progressLabel', 'rejectedText'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button', 'link', 'field', 'slider'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'file-upload', 'copy-button', 'link', 'field', 'slider'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
@@ -51,7 +51,7 @@ describe('the code of an example that a person tries', () => {
 	});
 
 	it('is there for each component of the page of inputs', () => {
-		for (const name of ['text-area', 'stepper', 'editable-list', 'upload', 'crop-frame', 'code-input']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/inputs/try-${name}.svelte`);
+		for (const name of ['text-area', 'stepper', 'editable-list', 'code-input']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/inputs/try-${name}.svelte`);
 	});
 
 	it.each(all)('draws the same as the example with whatever is chosen, in $file', ({ file, attempt }) => {
@@ -123,14 +123,16 @@ describe('the controls of an example', () => {
 	it('are off where they would change nothing, and on where they do', () => {
 		expect(of('range-field/try-range-field', { Tipo: 'Cantidad', 'Al abrir': 'El fin fuera de los límites' }, { 'Con límites': true }).now.pick['Al abrir']).toBe('Bien');
 		expect(of('inputs/try-code-input', { Respuesta: 'Error' }, { 'Con texto aparte': true }).props.help).toBe('Solo letras y números.');
-		expect(of('inputs/try-upload', { Forma: 'Al centro', 'Dónde va': 'En un formulario' }).props.centered).toBeUndefined();
+		expect(of('file-upload/try-file-upload', { Para: 'Una foto' }, { Varios: true, 'Se encuadra': true }).props).not.toMatchObject({ multiple: true });
+		expect(of('file-upload/try-file-upload', { Para: 'Una foto' }, { 'Se encuadra': true }).props.crop).toBeUndefined();
+		expect(of('file-upload/try-file-upload', { Estado: 'No se acepta' }, { 'Solo un botón': true }).now.pick.Estado).toBe('Vacío');
 		const both = { 'Otra respuesta al copiar': true, 'Otra respuesta si no pudo': true };
 		expect(Object.keys(of('copy-button/try-copy-button', {}, both).props)).toEqual(['value', 'copiedLabel', 'label']);
 		expect(Object.keys(of('copy-button/try-copy-button', { 'Texto que copia': 'Vacío' }, both).props)).toEqual(['value', 'errorLabel', 'label']);
 	});
 
 	it('leave no text that is not true', () => {
-		const words = (on: boolean) => { const { hint, rejectedText } = of('inputs/try-upload', {}, { 'Con un peso máximo': on }).props; return `${hint} ${rejectedText}`; };
+		const words = (on: boolean) => { const { hint, error } = of('file-upload/try-file-upload', { Estado: 'No se acepta' }, { 'Con un peso máximo': on }).props; return `${hint} ${error}`; };
 		expect([words(true).match(/5 MB/g)?.length, words(false).includes('MB')]).toEqual([2, false]);
 		const { invalidText } = of('time-picker/try-time-picker', {}, { 'Tu aviso de una hora que no va': true }).props;
 		expect(new Set(['format', 'step', 'min'].map(invalidText)).size).toBe(3);

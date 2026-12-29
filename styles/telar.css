@@ -2423,6 +2423,101 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 /* The button of the name stands for the whole bar: a tap anywhere on it, its segments too, opens the sections */
 button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 
+/* File upload: a button that chooses and, under it, what was chosen. Its field of the browser is there, only not seen: the button is its label, so it chooses with no script too */
+.t-file{position:relative}
+.t-file>.t-file-add{align-self:flex-start}
+.t-file>input:focus-visible~.t-file-add,.t-file>input:focus-visible~* .t-file-add,.t-file-add.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file>[role=status]:not(:has(*)){position:absolute}
+.t-file-rows{list-style:none;margin:4px 0 0;padding:4px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
+@media (forced-colors:active){.t-file-rows{outline:1px solid CanvasText;outline-offset:-1px}}
+.t-file-rows>li{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;margin:0;padding:8px 0}
+.t-file-rows>li+li{border-top:1px solid var(--line)}
+.t-file-lead{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:var(--radius-photo);overflow:hidden;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-muted)}
+.t-file-lead>.t-ico{width:20px;height:20px}
+.t-file-lead>img{width:100%;height:100%;object-fit:cover}
+.t-file-text{flex:1;min-width:0;font:400 16px/24px var(--font-text)}
+.t-file-text>small{display:flex;align-items:center;gap:8px;min-height:18px;font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-file-text>small.is-error{align-items:flex-start;flex-wrap:wrap;row-gap:0;color:var(--danger)}
+.t-file-text>.is-error>span{display:flex;gap:8px;min-width:0}
+.t-file-text>.is-error .t-ico{flex:none;width:16px;height:18px}
+.t-file-text>.is-error>span>span{min-width:0;overflow-wrap:anywhere}
+.t-file-bar{--v:0%;flex:1;height:4px;border-radius:999px;background:color-mix(in srgb,var(--text) 15%,transparent);overflow:hidden}
+.t-file-bar>i{display:block;height:100%;background:var(--accent);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-file-bar>i{transition:none}}
+@media (forced-colors:active){.t-file-bar{outline:1px solid CanvasText}.t-file-bar>i{background:Highlight}}
+.t-file-again{position:relative;flex:none;padding:0;border:0;border-radius:4px;background:none;color:var(--text);font:500 13px/18px var(--font-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.t-file-again::before{content:"";position:absolute;inset:-13px -8px}
+.t-file-again:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file-again:active{color:var(--text-muted)}
+/* Files over it, before they are dropped: it takes them all over its place, the button too */
+.t-file::before{content:"";position:absolute;inset:-10px;border:2px solid var(--accent);border-radius:calc(var(--radius-card) + 4px);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-file.is-drop::before{opacity:1}
+.t-file-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:112px;padding:16px;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);border-radius:var(--radius-card);color:var(--text);font:400 15px/22px var(--font-text);text-align:center;cursor:pointer}
+.t-file-zone.is-disabled,.t-file-one.is-disabled{opacity:.5;cursor:not-allowed}
+.t-file-zone>.t-ico{color:var(--text-muted)}
+.t-file-zone.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 5%,transparent)}@media (hover:hover){.t-file-zone:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 5%,transparent)}}
+.t-file-zone:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}
+/* Three in a line, and fewer where a square would have no room for its X and what tries again */
+.t-file-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(84px,(100% - 25px)/3),1fr));gap:12px}
+.t-file-grid>li{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;aspect-ratio:1;margin:0;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-muted)}
+.t-file-grid>li:has(>.t-file-zone){background:none}
+.t-file-grid>li>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.t-file-grid>:is(.is-busy,.is-error)>:is(img,.t-file-doc){opacity:.5}
+.t-file-grid .t-file-zone{position:absolute;inset:0;min-height:0;padding:8px;border-radius:inherit;font:400 13px/18px var(--font-text)}
+.t-file-doc{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;box-sizing:border-box;width:100%;padding:8px;color:var(--text);font:400 13px/18px var(--font-text)}
+.t-file-doc>.t-ico{color:var(--text-muted)}
+.t-file-doc>.t-file-name{justify-content:center;width:100%}
+:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry){position:absolute;background:var(--surface-raised)}
+:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry).is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry):hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
+:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry):is(:active,.is-active){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+.t-file-grid .t-file-off{right:6px;top:6px;width:32px;height:32px}
+.t-file-grid .t-file-off>.t-ico{width:18px;height:18px}
+.t-file-grid .t-file-off::before{content:"";position:absolute;inset:-6px}
+/* What is square says how far it is with a ring at its center, on a disc so it is seen over any photo */
+.t-file-grid>.is-busy>.t-file-off,.t-file--photo .t-file-off,:is(.t-file-grid,.t-file--photo) .t-file-retry{inset:0;margin:auto;width:48px;height:48px}
+:is(.t-file-grid,.t-file--photo) .t-file-retry{color:var(--danger)}
+.t-file-ring{--t-r:0%;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--text);stroke-width:3;transform:rotate(-90deg);pointer-events:none}
+.t-file-ring>circle:first-child{opacity:.2}
+.t-file-ring>circle+circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:var(--t-r) 100%;transition:--t-r var(--motion-base) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-file-ring>circle+circle{transition:none}}
+@media (forced-colors:active){.t-file-ring{stroke:CanvasText}.t-file-ring>circle+circle{stroke:Highlight}.t-file-grid>li{outline:1px solid CanvasText;outline-offset:-1px}:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry){outline:1px solid ButtonText}.t-file.is-drop::before{border-color:Highlight}}
+/* One photo is seen large and in the middle, in the box of `Upload`. The room of its camera is there from the start, so what follows does not move when it comes */
+.t-file--photo{align-items:center;text-align:center}
+.t-file--photo .t-upload-wrap{margin-bottom:calc(var(--radius-card) * -.2929 + 18.5px)}
+.t-file--photo .t-upload-wrap:has(.t-upload--round){margin-bottom:1px}
+.t-file--photo .t-upload.is-bad>.img{opacity:.5}
+.t-file-dash:not(.is-error){background:none;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);box-sizing:border-box}
+@media (hover:hover){.t-file-dash:not(.is-error,.is-disabled):hover{background:color-mix(in srgb,var(--text) 5%,transparent)}}
+.t-file--photo .t-upload>:is(.img,.t-ico){pointer-events:none}
+/* Its symbol adds no height to the line it goes in */
+.t-file--photo .t-help>.t-ico{vertical-align:top;margin-top:1px}
+/* In an identity, its name goes under it: the photo carries no name in sight and leaves no room for its camera */
+.t-ident .t-file--photo>.t-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t-ident .t-file--photo .t-upload-wrap{margin-bottom:0}
+/* The whole piece is one button, with one symbol and one thing to do in each state */
+.t-file--compact{display:inline-grid;vertical-align:top;flex:none;width:44px;height:44px}
+.t-file--compact::before{inset:-4px;border-radius:24px}
+.t-file--compact:has(.t-file-one--square)::before{border-radius:calc(var(--radius-photo) + 4px)}
+.t-file-one{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);cursor:pointer}
+.t-file-one--square{border-radius:var(--radius-photo)}
+.t-file-one.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-file-one:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-file-one:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-file-one:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file-one>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+@media (hover:hover){.t-file-one:hover:where(:not(.is-disabled))>img{filter:brightness(.92)}}
+.t-file-one.is-bad{color:var(--danger)}
+.t-file--compact .t-file-off{position:relative}
+.t-file--compact .t-file-off>.t-ico{width:18px;height:18px}
+@media (forced-colors:active){.t-file-one{outline:1px solid ButtonText;outline-offset:-1px}}
+/* In a narrow square, at its foot, so the X of its corner does not touch it */
+@container (max-width:100px){.t-file-grid>.is-error>.t-file-retry{inset:auto 0 6px;width:40px;height:40px;margin-block:0}}
+.t-file-failed{display:grid;gap:4px}
+.t-file-failed:empty{position:absolute}
+/* A name that does not fit is cut in the middle: its end, with its type, always shows */
+.t-file-name{display:flex}
+.t-file-name>span{flex:none;white-space:pre}
+.t-file-name>span:nth-child(2){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
 /* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
 .t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}

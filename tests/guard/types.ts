@@ -21,6 +21,8 @@ export function typeErrors(component: string, cases: string[]): string[][] {
 export function codeErrors(codes: string[]): string[][] {
 	const read = codes.map((code) => ({ code, ast: parse(code, { modern: true }) }));
 	const used = new Set<string>();
+	// The types that a code imports with its component: `import FileUpload, { type FileItem } from …`
+	const types = new Map(codes.flatMap((code) => [...code.matchAll(/import (\w+), \{ (type [^}]+) \} from/g)].flatMap(([, component, names]) => names.split(', ').map((name) => [name.replace('type ', ''), component] as const))));
 	const cases = read.map(({ code, ast }, at) => {
 		const source = (node: { start: number; end: number }) => code.slice(node.start, node.end);
 		const pieces: string[] = [];
@@ -51,7 +53,7 @@ export function codeErrors(codes: string[]): string[][] {
 		const loose = ast.fragment.nodes.filter((one: any) => one.type === 'SnippetBlock').map((one: any) => `const ${one.expression.name} = text;`);
 		return `export function case${at}() { ${[...loose, ...script, ...pieces].join(' ')} }`.replace(/\s*\n\s*/g, ' ');
 	});
-	return compiled(`import type { ComponentProps, Snippet } from 'svelte'; ${[...used].map(imported).join(' ')} declare const text: Snippet; declare function $state<T>(value: T): T; declare function $derived<T>(value: T): T;`, cases);
+	return compiled(`import type { ComponentProps, Snippet } from 'svelte'; ${[...used].map(imported).join(' ')} ${[...types].map(([name, component]) => `import type { ${name} } from '../../dist/svelte/${component}/${component}.svelte';`).join(' ')} declare const text: Snippet; declare function $state<T>(value: T): T; declare function $derived<T>(value: T): T;`, cases);
 }
 
 /** Calls `visit` with each node of a markup, the ones inside others too, and the `{#each}` it is in. */

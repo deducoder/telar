@@ -43,7 +43,8 @@ export interface States {
 	small?: boolean;
 	/** Its forms are as wide as their words, as buttons side by side: they take more or fewer lines with the room of their box, not of the window. With `small`, three in a line until each one has its column. */
 	words?: boolean;
-	forms: { name: string; props: Props }[];
+	/** `width` is the one of its column, for a form that is as wide in any place: the forms without it share the rest, and on a phone those with it go side by side. */
+	forms: { name: string; props: Props; width?: number }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
 	rows: { name: string; held?: string; props?: Props }[];
 }

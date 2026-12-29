@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Button from '../../../../../components/Button/Button.svelte';
 	import Field from '../../../../../components/Field/Field.svelte';
+	import FileUpload from '../../../../../components/FileUpload/FileUpload.svelte';
 	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
-	import Upload from '../../../../../components/Upload/Upload.svelte';
 
 	let open = $state(false);
 </script>
@@ -20,20 +20,7 @@
 	{/snippet}
 	<form id="save-photo-busy" action="/platillos/1" method="post" enctype="multipart/form-data" onsubmit={(event) => event.preventDefault()}>
 		<Field label="Nombre" name="nombre" value="Mole poblano" />
-		<Upload
-			name="foto"
-			label="Foto del platillo"
-			accept="image/jpeg,image/png"
-			maxBytes={5_000_000}
-			hint="JPG o PNG, hasta 5 MB."
-			emptyLabel="Agregar"
-			editLabel="Cambiar"
-			editAriaLabel="Cambiar foto"
-			chooseAnotherLabel="Elegir otra"
-			removeLabel="Quitar"
-			progressLabel="Subiendo foto"
-			rejectedText="Ese archivo no es JPG o PNG, o pesa más de 5 MB."
-		/>
+		<FileUpload name="foto" label="Foto del platillo" hint="JPG o PNG, hasta 5 MB." accept="image/jpeg,image/png" maxBytes={5_000_000} photo />
 	</form>
 	{#snippet footer()}<Button block type="submit" form="save-photo-busy" busy busyLabel="Guardando">Guardar</Button>{/snippet}
 </Sheet>
