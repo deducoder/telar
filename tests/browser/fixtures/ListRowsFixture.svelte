@@ -9,7 +9,7 @@
 	import Select from '../../../components/Select/Select.svelte';
 	import Switch from '../../../components/Switch/Switch.svelte';
 
-	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, one that is `off`, some switches between other rows (`switch`), some with something at their start or at their end (`symbol`, `avatar`, `small`, `end`), some with a `select`, or one of each piece that goes in a list (`mixed`). */
+	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, one that is `off`, some switches between other rows (`switch`), some with something at their start or at their end (`symbol`, `avatar`, `small`, `end`), some with a value and a badge (`both`), some with a `select`, or one of each piece that goes in a list (`mixed`). */
 	let { theme = 'light', kind = 'open', title = '', detail = '', plain = '', error = '', long = '' }: { theme?: string; kind?: string; title?: string; detail?: string; plain?: string; error?: string; long?: string } = $props();
 	/** What went wrong comes and goes with the buttons under the list. */
 	let wrong = $state<string | undefined>(untrack(() => error) || undefined);
@@ -54,6 +54,9 @@
 			<ListItem label={long ? LONG : 'Pedido 1041'} href="#pedido">{#snippet end()}<Badge status="attention" label="Por revisar" />{/snippet}</ListItem>
 			<ListItem label="Pedido 1040" value="$540">{#snippet end()}<Badge status="paused" label="En pausa" plain />{/snippet}</ListItem>
 			<ListItem label="Ana Ruiz" value="Diseño">{#snippet start()}<Avatar name="Ana Ruiz" size="small" decorative />{/snippet}{#snippet end()}<IconButton label="Quitar a Ana Ruiz" variant="text" onclick={touch('quitar')}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOSE} /></svg></IconButton>{/snippet}</ListItem>
+		{:else if kind === 'both'}
+			<ListItem label="Responsabilidades" value="Calle Reforma 222, Cuauhtémoc" href="#lugar">{#snippet end()}<Badge status="paused" label="En pausa" />{/snippet}</ListItem>
+			<ListItem label="Pago" value="Tarjeta" href="#pago">{#snippet end()}<Badge status="done" label="Listo" />{/snippet}</ListItem>
 		{:else if kind === 'select'}
 			<Switch label="Sonido" detail={detail ? 'Al recibir un aviso' : undefined} />
 			<ListItem error={wrong} label={long ? LONG : 'Resumen'} detail={detail ? (long ? LONG : 'Llega a tu correo') : undefined}>

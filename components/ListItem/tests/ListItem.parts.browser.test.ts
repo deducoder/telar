@@ -80,6 +80,27 @@ describe('what a ListItem has at its end', () => {
 			await page.close();
 		}
 	});
+
+	it.each([320, 390])('keeps its badge and its arrow in the row next to a long value, at %i', async (width) => {
+		const page = await start('both', {}, { width });
+		try {
+			expect(await wide(page)).toBe(width);
+			const [rows, names, values, badges, arrows] = await Promise.all(['.t-dl-row', '.t-list-text', '.t-list-value', '.t-badge', 'a>svg:last-child'].map((parts) => boxes(page, parts)));
+			for (const at of [0, 1]) {
+				expect(arrows[at].right).toBe(rows[at].right - 8);
+				// Three long texts do not fit at 320: the badge is cut there, and still seen
+				expect(badges[at].width).toBeGreaterThan(30);
+				expect(values[at].width).toBeGreaterThan(30);
+				expect(names[at].width).toBeGreaterThan(30);
+				expect(values[at].left).toBeGreaterThanOrEqual(names[at].right);
+			}
+			// One that fits is not cut nor broken
+			expect(await page.raw.locator('.t-badge').nth(1).evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+			expect(values[1].height).toBeLessThan(30);
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('a ListItem with a loose Select', () => {

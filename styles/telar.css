@@ -1991,6 +1991,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* Next to a button at the end of the row, which gives the room to the texts, only the name takes it */
 .t-list-rows>li>.t-dl-row>:is(.t-list-start,.t-list-value){flex:none}
 .t-list-rows>li>.t-dl-row>.t-badge{flex:0 1 auto}
+/* Next to a badge with its text, the value gives room too: the badge alone would be left with none, and the arrow out of the row */
+.t-list-rows>li>.t-dl-row:has(>.t-badge:not(.t-badge--compact))>.t-list-value{flex:0 1 auto;min-width:0}
 .t-list-start>.t-ico{width:24px;height:24px;color:var(--text-muted)}
 /* An avatar fits in the row instead of making it taller */
 .t-list-start:has(>.t-avatar){margin-block:-4px}
