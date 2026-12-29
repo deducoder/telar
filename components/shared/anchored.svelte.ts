@@ -42,6 +42,8 @@ function stays(piece: Element): boolean {
 
 /** With less room than this under what opens it, where the page ends, a panel that scrolls inside goes over it, and it is never made shorter while the window has room: two options and a half. */
 const FEW = 120;
+/** What stays between the option with the focus and the edge of a panel that scrolls to it. */
+const SPACE = 8;
 /** How long a page takes, at most, to go where it is taken. */
 const TRIP = 1000;
 
@@ -333,6 +335,12 @@ export function anchored(piece: Piece) {
 		const middles = [...panel.querySelectorAll(':scope>:is(a,button)')].map((one) => one.getBoundingClientRect()).map((one) => one.top - top + Math.min(one.height, 44 * by) / 2);
 		panel.style.maxHeight = `${(middles.findLast((one) => one <= room) ?? middles[0] ?? room) / by}px`;
 		panel.classList.add('is-tall');
+		// The option that has the focus stays in sight, and only the panel scrolls for it
+		const focused = document.activeElement;
+		if (!focused || focused === panel || !panel.contains(focused)) return;
+		const [at, seen] = [focused.getBoundingClientRect(), panel.getBoundingClientRect()];
+		if (at.bottom > seen.bottom) panel.scrollTop += (at.bottom - seen.bottom) / by + SPACE;
+		else if (at.top < seen.top) panel.scrollTop -= (seen.top - at.top) / by + SPACE;
 	}
 
 	/** How far the page can still go down to its end, without the panel, which would make it longer. */

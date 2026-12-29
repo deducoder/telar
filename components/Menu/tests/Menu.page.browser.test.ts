@@ -349,6 +349,28 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		}
 	});
 
+	it.each([
+		{ way: 'one in the middle', keys: ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'], option: 'Option 6' },
+		{ way: 'the last one', keys: ['End'], option: 'Option 14' }
+	])('keeps in sight the option that has the focus when the window gets shorter, and the page still: $way', async ({ keys, option }) => {
+		const page = await start({ ...LANDSCAPE, count: 14 });
+		try {
+			await open(page, one);
+			await rests(page, 192);
+			for (const key of keys) await page.raw.keyboard.press(key);
+			await page.raw.setViewportSize({ width: 844, height: 270 });
+			await expect.poll(async () => (await page.rect(MENU)).bottom).toBeLessThanOrEqual(270 - 16);
+			await page.settled();
+			const [menu, at] = [await page.rect(MENU), await page.raw.evaluate(() => (({ top, bottom }) => ({ top, bottom }))(document.activeElement!.getBoundingClientRect()))];
+			expect(await page.raw.evaluate(() => document.activeElement!.textContent!.trim())).toBe(option);
+			expect(at.top).toBeGreaterThanOrEqual(menu.top);
+			expect(at.bottom).toBeLessThanOrEqual(menu.bottom);
+			expect(await scrolled(page, null)).toBe(192);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is still reached whole once the phone is turned', async () => {
 		const page = await start({ ...PORTRAIT, height: 844, top: 300 });
 		try {
