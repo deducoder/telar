@@ -173,6 +173,17 @@
 		pill.style.transition = '';
 	}
 
+	/** The spring, or the curve of what enters in a browser that cannot draw it: `linear()` came with Safari 17.2. */
+	function springy() {
+		const spring = token(acts!, '--spring');
+		try {
+			new KeyframeEffect(null, [], { easing: spring });
+			return spring;
+		} catch {
+			return token(acts!, '--ease-out');
+		}
+	}
+
 	/** The movement of the action pill when the tab changes: the surface goes to its new width, the icon that leaves shrinks, the one that arrives grows and the one on both sides, in the same place, stays. */
 	function turn(from: number, was: Icon[]) {
 		const moved = !!turning;
@@ -180,7 +191,7 @@
 		const pill = pillOf()!;
 		const to = pill.offsetWidth;
 		if (from === to && !moved) return;
-		const spring = { duration: milliseconds(token(acts!, '--motion-slide')), easing: token(acts!, '--spring') };
+		const spring = { duration: milliseconds(token(acts!, '--motion-slide')), easing: springy() };
 		const arrive = { duration: milliseconds(token(acts!, '--motion-base')), easing: token(acts!, '--ease-out') };
 		const now = icons();
 		const layer = document.createElement('span');

@@ -52,4 +52,24 @@ describe('the focus in a sticky AppBar, which is in view wherever the page is', 
 			expect(await more(page).getAttribute('aria-expanded')).toBe('false');
 			await page.close();
 		});
+
+	it('gathers its buttons, and leaves nothing behind, where the browser has no spring', async () => {
+		const page = await openFixture('AppBarFixture', { width: 390, height: 844, props: { sticky: 'yes', back: 'yes', lines: '40', title: LONG, acts: '2' } });
+		// Safari before 17.2 refuses `linear()`
+		await page.raw.evaluate(() => {
+			const refuse = (options: unknown) => {
+				if (String((options as KeyframeAnimationOptions)?.easing).startsWith('linear(')) throw new TypeError('Invalid easing');
+			};
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (frames, options) {
+				refuse(options);
+				return animate.call(this, frames, options);
+			};
+			window.KeyframeEffect = new Proxy(KeyframeEffect, { construct: (one, all) => (refuse(all[2]), Reflect.construct(one, all)) });
+		});
+		await page.raw.evaluate(() => document.scrollingElement!.scrollTo(0, 500));
+		await more(page).waitFor();
+		await expect.poll(() => page.raw.locator('.t-appbar-turn').count()).toBe(0);
+		await page.close();
+	});
 });
