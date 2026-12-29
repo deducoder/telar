@@ -257,6 +257,11 @@ export function onPersonScroll(piece, onscroll, onstart) {
     seen?.addEventListener('scroll', scroll, on);
     return () => ends.abort();
 }
+/** The height of the window where a finger or a mouse is pressing `trigger`. A key, or a click of a script, has none. */
+function pressOn(trigger) {
+    const press = window.event;
+    return press instanceof MouseEvent && press.detail > 0 && trigger?.contains(press.target) ? press.clientY : undefined;
+}
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */
 export function anchored(piece) {
     let up = $state(false);
@@ -283,9 +288,10 @@ export function anchored(piece) {
     // Whether a panel of `cut` fitted at neither side in the page, and the trip that the page makes to show it
     let brought = false;
     let mine;
-    // What is seen, and whether its trigger was pressed to open it, in this same turn
+    // What is seen, whether its trigger was pressed to open it, in this same turn, and the height of the window where it was
     let seenFor = viewFor();
     let pressed = false;
+    let at;
     /** `still` gives the focus back without bringing what opened it into view. */
     function close(returnFocus = true, still = false) {
         // Before the product knows: it may scroll the page itself
@@ -492,7 +498,7 @@ export function anchored(piece) {
     }
     /** Where the window starts and ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
     function rooms(trigger) {
-        const seen = seenFor(trigger, pressed || document.activeElement === piece.trigger);
+        const seen = seenFor(trigger, pressed || document.activeElement === piece.trigger, at);
         const { start } = seen;
         const end = piece.wrap.closest('[aria-modal="true"],dialog') ? seen.end : floor(trigger.bottom, seen.end);
         const gap = GAP * scale();
@@ -636,11 +642,13 @@ export function anchored(piece) {
         if (!piece.panel)
             return void (piece.open = true);
         pressed = true;
+        at = pressOn(piece.trigger);
         placeClosed(piece.panel.parentElement, () => {
             place();
             flushSync();
         });
         pressed = false;
+        at = undefined;
         piece.open = shown = true;
     }
     /** The panel changed its size: it is put where it goes with the new one. */

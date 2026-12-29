@@ -71,7 +71,9 @@ async function sweep({ holder, keys, modes, pieces, untrue }: Sweep): Promise<{ 
 				};
 				await put();
 				const open = async (time: string) => {
-					trigger.click();
+					// As a finger does it, which says where it presses
+					const { left, top, width, height } = trigger.getBoundingClientRect();
+					trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: left + width / 2, clientY: top + height / 2 }));
 					if (!(await until(panel))) return void wrong.push(`${where}, ${time}: does not open`);
 					opened++;
 					// A menu on a page can take it up to be whole

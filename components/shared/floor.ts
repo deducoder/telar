@@ -72,15 +72,15 @@ export function view(): { start: number; end: number } {
 
 /**
  * What is seen, for a panel next to `trigger`. Safari can say with its keyboard open that the view is far down a window whose pieces are
- * already measured from what is seen. The trigger gives it away: `held`, pressed just now or with the focus, it is in sight, and by those
- * numbers it would not be. Then what is seen starts with the window, for as long as the view says that same place.
+ * already measured from what is seen. The trigger gives it away: `held`, pressed just now or with the focus, some of it is in sight, and the
+ * point of the press, `at`, always is. If by those numbers it would not be, what is seen starts with the window, for as long as the view says
+ * that same place.
  */
-export function viewFor(): (trigger: DOMRect, held: boolean) => { start: number; end: number } {
+export function viewFor(): (trigger: DOMRect, held: boolean, at?: number) => { start: number; end: number } {
 	let wrong: number | undefined;
-	return (trigger, held) => {
+	return (trigger, held, at) => {
 		const seen = view();
-		const middle = (trigger.top + trigger.bottom) / 2;
-		const out = (start: number, end: number) => middle < start || middle > end;
+		const out = (start: number, end: number) => (at ?? trigger.bottom) <= start || (at ?? trigger.top) >= end;
 		if (seen.start !== wrong || out(0, seen.end - seen.start)) wrong = held && seen.start > 0 && out(seen.start, seen.end) ? seen.start : undefined;
 		return wrong === undefined ? seen : { start: 0, end: seen.end - seen.start };
 	};

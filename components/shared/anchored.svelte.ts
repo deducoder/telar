@@ -298,6 +298,12 @@ interface Piece {
 	open: boolean;
 }
 
+/** The height of the window where a finger or a mouse is pressing `trigger`. A key, or a click of a script, has none. */
+function pressOn(trigger: HTMLElement | undefined): number | undefined {
+	const press = window.event;
+	return press instanceof MouseEvent && press.detail > 0 && trigger?.contains(press.target as Node) ? press.clientY : undefined;
+}
+
 /** A panel that appears over the content, next to what opens it: where it goes, when it shows and what closes it. */
 export function anchored(piece: Piece) {
 	let up = $state(false);
@@ -326,9 +332,10 @@ export function anchored(piece: Piece) {
 	let brought = false;
 	let mine: Trip | undefined;
 
-	// What is seen, and whether its trigger was pressed to open it, in this same turn
+	// What is seen, whether its trigger was pressed to open it, in this same turn, and the height of the window where it was
 	let seenFor = viewFor();
 	let pressed = false;
+	let at: number | undefined;
 
 	/** `still` gives the focus back without bringing what opened it into view. */
 	function close(returnFocus = true, still = false) {
@@ -536,7 +543,7 @@ export function anchored(piece: Piece) {
 
 	/** Where the window starts and ends for the panel, and the room at each side of what opens it: its gap to it and to the edge are left out. A bar of the page under an open layer takes nothing. */
 	function rooms(trigger: DOMRect) {
-		const seen = seenFor(trigger, pressed || document.activeElement === piece.trigger);
+		const seen = seenFor(trigger, pressed || document.activeElement === piece.trigger, at);
 		const { start } = seen;
 		const end = piece.wrap!.closest('[aria-modal="true"],dialog') ? seen.end : floor(trigger.bottom, seen.end);
 		const gap = GAP * scale();
@@ -675,11 +682,13 @@ export function anchored(piece: Piece) {
 		// Tapped before the panel is in the page: it opens as the product opens it, placed once it is there
 		if (!piece.panel) return void (piece.open = true);
 		pressed = true;
+		at = pressOn(piece.trigger);
 		placeClosed(piece.panel.parentElement!, () => {
 			place();
 			flushSync();
 		});
 		pressed = false;
+		at = undefined;
 		piece.open = shown = true;
 	}
 

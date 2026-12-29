@@ -125,6 +125,7 @@ describe('the open list of Autocomplete', () => {
 			await wheel(page, 40, { x: 200, y: 340 });
 			await expect.poll(() => isOpen(page)).toBe(false);
 			expect(await focused(page)).toBe('city');
+			await page.settled();
 			// The finger moved the view 305 over the page, and the browser measures the field from there and says 305 too
 			await page.cutViewport({ height: 359, offsetTop: 305 });
 			await go();
@@ -139,6 +140,22 @@ describe('the open list of Autocomplete', () => {
 			await page.settled();
 			expect((await page.rect(PANEL)).bottom).toBeLessThanOrEqual(359 - 8);
 			expect(await isOpen(page)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('opens where it is seen when only the lower part of its field is, with the keyboard open', async () => {
+		const page = await openFixture('PlacesFixture', { width: 390, height: 664 });
+		try {
+			await page.raw.waitForSelector('#city');
+			await put(page, null, (await scrolled(page, null)) + (await page.rect('#city')).top - 172);
+			await page.cutViewport({ height: 359, offsetTop: 200 });
+			await page.raw.locator('#city').click({ position: { x: 60, y: 44 } });
+			await page.settled();
+			const [field, list] = [await page.rect('#city'), await page.rect(PANEL)];
+			expect([field.top, Math.round(list.top - field.bottom)]).toEqual([172, 8]);
+			expect(list.bottom).toBeLessThanOrEqual(559 - 8);
 		} finally {
 			await page.close();
 		}
