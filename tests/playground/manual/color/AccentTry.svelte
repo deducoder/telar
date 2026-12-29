@@ -106,7 +106,7 @@
 	}
 	.mode {
 		align-self: flex-start;
-		font: 500 12px/16px var(--font-text);
+		font: 500 13px/18px var(--font-text);
 	}
 	.value {
 		font: 400 13px/18px var(--font-mono);

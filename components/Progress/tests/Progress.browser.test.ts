@@ -40,10 +40,10 @@ describe('Progress, as it is drawn', () => {
 				const icon = page.raw.locator(`#${id} svg`);
 				return [names[bar.backgroundColor], names[end.color], end.fontWeight, (await icon.count()) ? (await page.rect(`#${id} svg`)).width : 0, await filled(page, `#${id}`), (await page.rect(`#${id} .t-meter`)).height];
 			};
-			expect(await read('piece')).toEqual(['--info', '--text', '400', 0, 64, 36]);
-			expect(await read('done')).toEqual(['--success', '--success', '500', 16, 100, 36]);
-			expect(await read('four')).toEqual(['--success', '--success', '500', 16, 100, 36]);
-			expect(await read('failed')).toEqual(['--danger', '--danger', '500', 16, 64, 36]);
+			expect(await read('piece')).toEqual(['--info', '--text', '400', 0, 64, 38]);
+			expect(await read('done')).toEqual(['--success', '--success', '500', 16, 100, 38]);
+			expect(await read('four')).toEqual(['--success', '--success', '500', 16, 100, 38]);
+			expect(await read('failed')).toEqual(['--danger', '--danger', '500', 16, 64, 38]);
 		} finally {
 			await page.close();
 		}
@@ -54,11 +54,11 @@ describe('Progress, as it is drawn', () => {
 		try {
 			const [name, end] = [await page.rect('#long .t-meter > span > span'), await page.rect('#long .t-progress-end')];
 			expect(end.left - name.right).toBeGreaterThanOrEqual(12);
-			expect([name.height, end.height]).toEqual([40, 20]);
+			expect([name.height, end.height]).toEqual([44, 22]);
 			const [box, error, short] = [await page.rect('#long-error'), await page.rect('#long-error .t-progress-end'), await page.rect('#long-error .t-meter > span > span')];
 			expect(error.right).toBeCloseTo(box.right, 1);
 			expect(error.left - short.right).toBeGreaterThanOrEqual(12);
-			expect(error.height).toBeGreaterThan(20);
+			expect(error.height).toBeGreaterThan(22);
 		} finally {
 			await page.close();
 		}

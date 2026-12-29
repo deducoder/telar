@@ -25,7 +25,7 @@ export const docs: Docs = {
 			title: "Task",
 			blocks: [
 				{ type: 'text', text: "Una tarea con campos, en el teléfono. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Enter en un campo de una línea también lo envía. El teclado del teléfono tapa el pie; al cerrarlo, el pie vuelve a verse." },
-				{ type: 'demo', id: "sheet-task", piece: "Sheet", drawn: 576, caption: "Cambia el nombre y cierra: el ejemplo pregunta con un diálogo antes de perder lo escrito. Arrástrala también desde su cabecera." },
+				{ type: 'demo', id: "sheet-task", piece: "Sheet", drawn: 580, caption: "Cambia el nombre y cierra: el ejemplo pregunta con un diálogo antes de perder lo escrito. Arrástrala también desde su cabecera." },
 				{ type: 'text', text: "Antes de que la persona cierre con Escape, tocando fuera o arrastrando, <code>beforeclose</code> le dice al producto cuál de las tres fue; si responde <code>false</code>, la hoja sigue abierta con lo escrito." },
 				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
 				{ type: 'demo', id: "nothing-to-save", piece: "Sheet", drawn: 448 },
@@ -33,7 +33,7 @@ export const docs: Docs = {
 				{ type: 'rules', items: [
 					"<b>Un solo formulario.</b> Con JavaScript, el producto mejora ese mismo envío con <code>onsubmit</code> y lee el mismo formulario, sin un segundo botón ni marcadores propios."
 				] },
-				{ type: 'states', id: "save-photo-states", piece: "Sheet", drawn: 680, states: [
+				{ type: 'states', id: "save-photo-states", piece: "Sheet", drawn: 684, states: [
 					{ id: "save-photo", name: "Lista", text: "Lista para guardar: el nombre y la foto van en el mismo envío." },
 					{ id: "save-photo-busy", name: "Guardando", text: "Mientras guarda, el producto pasa <code>busy</code> al botón y a la hoja: el botón muestra que guarda y no envía una segunda vez, y la hoja no se cierra con Escape, tocando fuera ni arrastrando." },
 					{ id: "save-photo-rejected", name: "Rechazada", text: "Si el servidor rechaza el envío, la hoja se queda abierta, el error va bajo su campo y el producto regresa el foco a él. El botón responde otra vez." },

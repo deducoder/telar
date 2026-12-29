@@ -19,6 +19,9 @@
 /* A box that scrolls draws a thin bar in the tones of its theme, not the grey one of the browser with its arrows. With no weight, so a row
    that hides its bar (pills, cards in a row) keeps it hidden. The width is not inherited: it goes on every box */
 :where(.telar,.telar *){scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+/* What stands out is 500: a browser draws these in 700 on its own, a weight Telar does not use. With no weight, so any rule of a piece or of a
+   product wins */
+:where(.telar) :where(b,strong,h1,h2,h3,h4,h5,h6,th,optgroup){font-weight:500}
 
 /* ---- Components (layer 2 tokens only) ---- */
 .t-ico{width:24px;height:24px;flex:none;fill:currentColor}
@@ -68,9 +71,9 @@
 
 /* Field */
 .t-field{display:flex;flex-direction:column;gap:8px;min-width:0}
-.t-label{font:400 14px/20px var(--font-text);color:var(--text)}
+.t-label{font:400 15px/22px var(--font-text);color:var(--text)}
 .t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-8px}
+.t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}
 .t-field:has(>.t-label-row>:where(.t-tipped)>.t-btn),.t-field:has(>.t-label-row>.t-btn){gap:12px}
 .t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 .t-input::placeholder{color:var(--text-muted)}
@@ -120,7 +123,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-steps>li:is(.done,.now)::before{background:var(--accent)}
 .t-steps>li.stop::before{background:var(--danger)}
 @media (forced-colors:active){.t-steps>li::before{box-sizing:border-box;border:1px solid CanvasText}.t-steps>li:is(.done,.now)::before{border-color:Highlight;background:Highlight}.t-steps>li.stop::before{background:CanvasText}}
-.t-steps>li>span{font:400 12px/16px var(--font-text);color:var(--text-muted);text-align:center;overflow-wrap:anywhere}
+.t-steps>li>span{font:400 13px/18px var(--font-text);color:var(--text-muted);text-align:center;overflow-wrap:anywhere}
 .t-steps>li.now>span{color:var(--text);font-weight:500}
 .t-steps>li.stop>span{color:var(--danger);font-weight:500}
 .t-steps--compact>li>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -140,13 +143,13 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-step::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:999px;background:var(--t-tone);clip-path:inset(0 100% 0 0 round 999px);transition:clip-path var(--motion-slide) var(--ease-fold),background-color var(--motion-fast) var(--ease-out)}
 .t-step.is-reached::after{clip-path:inset(0 round 999px)}
 @media (forced-colors:active){.t-step::after{background:Highlight}}
-/* Only the step that stopped the process carries a symbol under its bar: its name leaves it room, always the same, so no name wraps when it comes */
-.t-step>.t-step-t{display:flex;justify-content:center;padding:0 10px}
+/* Only the step that stopped the process carries a symbol under its bar: its name leaves it room, always the same, so no name wraps when it comes. The widest name and its symbol take up to 2 of the gap on each side */
+.t-step>.t-step-t{display:flex;justify-content:center;padding:0 8px}
 .t-step-t>b{position:relative;display:grid;min-width:0}
 /* The name takes from the start the room it has in 500, the weight of the step the process is at: getting there never wraps it */
 .t-step-t>b>span:not([class]),.t-step-t>b::after{grid-area:1/1;min-width:0}
 .t-step-t>b::after{content:attr(data-name);font-weight:500;visibility:hidden}
-.t-step-t>b>.t-step-sym{position:absolute;top:0;right:100%;width:16px;height:16px;margin-right:4px}
+.t-step-t>b>.t-step-sym{position:absolute;top:1px;right:100%;width:16px;height:16px;margin-right:4px}
 .t-step.is-stopped>.t-step-t>b{translate:10px}
 /* In compact, a box with its own line: the step the process is at and what stopped it, over the bar with no names */
 .t-steps-box{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px;border-radius:var(--radius-card);background:var(--surface-alt)}
@@ -155,7 +158,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-steps-now{display:grid;flex:1;min-width:0;overflow-wrap:anywhere;transition:color var(--motion-fast) var(--ease-out)}
 .t-steps-now>span{grid-area:1/1;min-width:0}
 .t-steps-now b,.t-steps-room::before{margin-right:4px;font-weight:500}
-.t-steps-now em,.t-steps-room::after{font:400 15px/20px var(--font-text)}
+.t-steps-now em,.t-steps-room::after{font:400 15px/22px var(--font-text)}
 .t-steps-room{visibility:hidden}
 .t-steps-room::before{content:attr(data-name)}
 .t-steps-room::after{content:attr(data-word)}
@@ -296,7 +299,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 /* Type tiles: pick a pair */
 .t-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .t-tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:88px;border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);cursor:pointer;font-family:var(--font-text)}
-.t-tile b{font-weight:400;font-size:28px;line-height:36px}
+.t-tile b{font-weight:500;font-size:24px;line-height:32px}
 .t-tile span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-tile:is([aria-pressed="true"],[aria-checked="true"]) span:where(:not(.t-avatar,.t-avatars,.t-avatar *)){color:var(--accent);font-weight:500}
@@ -415,7 +418,7 @@ in bands; `--t-shift` its icon */
 .t-choice>span:where(:not(.t-avatar,.t-avatars)){flex:1;min-width:0}
 /* When the name and the text at its end do not fit together, the name keeps its words whole and the end text wraps, aligned right */
 .t-choice>span:not(.x,.t-avatar,.t-avatars){min-width:min-content}
-.t-choice .x{flex:0 1 auto;min-width:0;text-align:right;font:400 15px/20px var(--font-text);color:var(--text-muted)}
+.t-choice .x{flex:0 1 auto;min-width:0;text-align:right;font:400 15px/22px var(--font-text);color:var(--text-muted)}
 
 /* A card that opens fields (t-opens): an option or a checkbox (t-choice) with the fields it opens inside its own card, under its
    line. A switch never goes in it: it applies when touched, so its fields go loose under it, in its group. A chosen option grows with one accent border, the card's, never the row's too. Closed, its fields take no room and, with
@@ -820,9 +823,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-rep-head>.amount{flex:none;width:96px;text-align:right}
 
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
-.t-sechead h3{margin:0;font:400 28px/36px var(--font-title)}
-/* Inside a section the head is titled as the section is: with h4 */
-.t-sechead h4{margin:0;font:500 18px/26px var(--font-text)}
+/* A part of the page is titled as a section, whatever the level of its heading: the level is for a screen reader */
+.t-sechead :is(h3,h4),:where(.t-sechead) :where(h1,h2,h5,h6){margin:0;font:500 18px/26px var(--font-text)}
 .t-sechead>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:500 18px/26px var(--font-text)}
@@ -902,7 +904,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-card--photo{padding:6px 6px 16px;gap:0}
 .t-card--photo>.ph{display:block;aspect-ratio:4/3;border-radius:var(--radius-inner)}
 .t-card--photo>h4{margin:14px 14px 0;font:500 16px/24px var(--font-text)}
-.t-card--photo>p{margin:2px 14px 0;font:400 14px/20px var(--font-text)}
+.t-card--photo>p{margin:2px 14px 0;font:400 13px/18px var(--font-text)}
 .t-menu{display:flex;flex-direction:column;min-width:220px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation)}
 .t-menu :is(button,a){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:400 15px/22px var(--font-text);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
 .t-menu :is(button,a).is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-menu :is(button,a):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
@@ -961,7 +963,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sheet-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
 .t-sheet-head>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .t-sheet-head h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 15px/22px var(--font-text);color:var(--text-muted)}
 /* The status of a detail sheet goes in its head: under the title, first in the detail line and centered with it, in its tone */
 .t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 /* The dot separates the status from the time: with no status drawn before it, the time is the first and goes alone */
@@ -972,10 +974,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    outside the parts: the spaces of an indented markup take no room, and the zero-width space before the one of the separator keeps
    them from merging with it */
 .t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)){display:block;font-size:0}
-.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>:where(:not(.t-avatar,.t-avatars)){vertical-align:top;font-size:13px}
+.t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child))>:where(:not(.t-avatar,.t-avatars)){vertical-align:top;font-size:15px}
 .t-sheet-sub:has(>.t-sheet-sub-sep:not(:first-child)) .t-badge{vertical-align:top}
 .t-sheet-sub>.t-sheet-sub-sep:not(:first-child){font-size:0}
-.t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:13px;word-spacing:10px;background:radial-gradient(circle at 8.2px 50%,currentColor .7px,transparent 1.1px) no-repeat}
+.t-sheet-sub>.t-sheet-sub-sep:not(:first-child)::after{content:"\200B\20";vertical-align:top;white-space:normal;font-size:15px;word-spacing:10.6px;background:radial-gradient(circle at 8.4px 50%,currentColor .8px,transparent 1.2px) no-repeat}
 @media (forced-colors:active){.t-sheet-sub>.t-sheet-sub-sep::after{forced-color-adjust:none;color:CanvasText}}
 .t-sheet-sub>.t-sheet-sub-sep+span:where(:not(.t-avatar,.t-avatars)){display:inline-block}
 /* A word of the rest and the dot after it stay together while they fit a line; wider than the card, they break inside it */
@@ -993,8 +995,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
 @media (forced-colors:active){.t-dialog{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-dialog:where(:not(.t-dialog--zones)) h4{margin:0;font:400 22px/28px var(--font-title)}
+/* The title of a section keeps its own style in it, and in the content of a view only the text under the title is 15/22 */
+.t-dialog:where(:not(.t-dialog--zones)) h4:where(:not(.t-sechead *,.t-section>*)){margin:0;font:400 22px/28px var(--font-title)}
 .t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+.t-dialog:where(:not(.t-dialog--zones,.t-dialog--view)) p,.t-dialog--view :where(h1,h2,h3,h4):where(.t-dialog--view>*,.t-sidepanel-head>*,.t-sidepanel-head>div>*)+p{font-size:15px;line-height:22px}
 .t-dialog>.t-btn{align-self:center}
 .t-dialog>.t-decide{padding-top:0}
 /* A dialog with zones: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its top or its
@@ -1005,6 +1009,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 :where(.t-dialog--zones,.t-sidepanel--zones) :where(button,.t-btn){max-width:100%;overflow-wrap:break-word}
 .t-dialog-head,.t-dialog-foot{flex:none}
 :where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
+/* The text under the title of what opens, in a head the product writes: only its size, with no weight, so any style of the product wins */
+:where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+:where(p,span:not(.t-tipwrap,.t-tipped)){font:400 15px/22px var(--font-text)}
+/* What a dialog that asks holds is the text under its title; the content of any other is its own. As light as the text of a dialog */
+.t-dialog--zones:where([role="alertdialog"]){font-size:15px;line-height:22px}
 .t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
 .t-dialog-body:first-child{margin-top:-24px;padding-top:24px;border-radius:var(--radius-block) var(--radius-block) 0 0}
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
@@ -1065,7 +1073,9 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-header nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}
 .t-header nav a[aria-current]{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-header nav a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-.t-tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 12px/16px var(--font-text);text-decoration:none;position:relative;isolation:isolate}
+.t-tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 13px/18px var(--font-text);text-decoration:none;position:relative;isolation:isolate}
+/* Five places in a screen under 360: a name as «Productos» has no room for more */
+@media (max-width:359.98px){.t-tabbar:has(>a:nth-of-type(5)) a{font-size:12px;line-height:16px}}
 .t-tabbar a[aria-current]{color:var(--accent);font-weight:500}
 .t-tabbar-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--tabs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 @media (forced-colors:active){.t-tabbar-ind{background:Highlight}.t-tabbar a[aria-current]{forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -1086,6 +1096,9 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-badge--compact>.t-ico{width:20px;height:20px;margin-left:0}
 /* Plain: symbol and name in the tone of the status with no fill, as tall as a detail line (13/18), for where the item is read */
 .t-badge.t-badge--plain,:is(.t-row,.t-group,.t-card,.t-choice,.t-sidepanel,.t-dialog--view) .t-badge.t-badge--plain{height:18px;padding:0;gap:4px;background:none}
+/* Under the title of what opens it is as tall as that line (15/22), the same in a sheet, a dialog and a side panel. Only there: in another
+   piece of that head, a row or a card, it is a detail as anywhere */
+.t-sheet-sub .t-badge.t-badge--plain,.t-sheet-head>div>.t-badge.t-badge--plain,.t-sidepanel-head+.t-badge.t-badge--plain,:is(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+.t-badge.t-badge--plain:not(:where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where([class^="t-"],[class*=" t-"]) *),:is(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+:where(p,span,div)>.t-badge.t-badge--plain:not(:where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where([class^="t-"],[class*=" t-"]) *){height:22px;font-size:15px;line-height:22px}
 @media (forced-colors:active){.t-badge:is(.t-badge--compact,.t-badge--plain){outline:0}}
 .t-badge--plain>.t-ico,:is(.t-sidepanel,.t-dialog--view) .t-badge--plain>.t-ico{width:16px;height:16px;margin-left:0}
 :is(.t-card-head>div>span,.t-row small,.t-line small):has(>.t-badge--plain){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -1168,7 +1181,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-toast.is-held{background-image:linear-gradient(color-mix(in srgb,var(--state-to) 12%,transparent),color-mix(in srgb,var(--state-to) 12%,transparent))}
 .t-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;text-align:center}
 .t-empty>.t-ico{width:32px;height:32px;color:var(--text-muted);margin-bottom:8px}
-.t-empty h4{margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
+.t-empty h4:where(:not(.t-sechead *,.t-section>*)){margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
 .t-empty p{margin:0;max-width:280px;font:400 15px/22px var(--font-text);color:var(--text-muted)}
 .t-empty .t-btn{margin-top:8px}
 .t-screen-body>.t-empty:last-child{margin-block:auto}
@@ -1180,7 +1193,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 /* A circle takes one measure, and the other equals it: it keeps its own size, so a row or a column does not stretch it */
 .t-skel--circle{border-radius:var(--radius-pill);aspect-ratio:1;flex:none;width:fit-content;height:fit-content}
 @media (forced-colors:active){.t-skel{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-meter{display:flex;flex-direction:column;gap:8px;font:400 14px/20px var(--font-text)}
+.t-meter{display:flex;flex-direction:column;gap:8px;font:400 15px/22px var(--font-text)}
 .t-meter>span:first-child{display:flex;justify-content:space-between}
 .t-meter>.track{display:block;height:8px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 15%,transparent);overflow:hidden}
 .t-meter>.track>i{display:block;height:100%;background:var(--accent);border-radius:var(--radius-pill)}
@@ -1207,7 +1220,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-avatar{--t-avatar:48px;position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:var(--t-avatar);height:var(--t-avatar);vertical-align:middle;border-radius:var(--radius-pill);overflow:hidden;background:color-mix(in srgb,var(--t-avatar-ink,var(--text)) 10%,transparent);color:var(--t-avatar-ink,var(--text));font:500 16px/1 var(--font-text);letter-spacing:.01em;-webkit-user-select:none;user-select:none}
 /* Over a fill it takes the color of the text of the piece, and its circle too */
 :is(.t-btn--primary,.t-btn--destructive,.t-iconbtn--primary,.t-swipe-act,.t-palette-item[aria-selected="true"]){--t-avatar-ink:var(--on-accent)}
-.t-avatar--small{--t-avatar:32px;font-size:12px}
+.t-avatar--small{--t-avatar:32px;font-size:13px}
 .t-avatar--large{--t-avatar:120px;font-size:40px;font-weight:400}
 .t-avatar--square{border-radius:var(--radius-photo)}
 .t-avatar--square.t-avatar--large{border-radius:var(--radius-inner)}
@@ -1285,9 +1298,9 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @media (min-width:1024px){.t-foot--wide{padding:40px 40px 16px}.t-foot--wide .top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}.t-foot--wide .who{grid-column:1/span 4}.t-foot--wide .cols{grid-column:6/-1;grid-template-columns:3fr 2fr 4fr;column-gap:24px;align-content:start}.t-foot--wide .cols .wide{grid-column:auto}.t-foot--wide .strip{flex-direction:row;align-items:center;gap:24px}.t-foot--wide .strip>span:last-child{margin-left:auto;padding-top:0}}
 
 /* Summary bar: running selection over a list, level 2 */
-.t-sumbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;box-sizing:border-box;padding:8px 8px 8px 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text)}
+.t-sumbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;box-sizing:border-box;padding:7px 8px 7px 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text)}
 .t-sumbar-t{display:flex;flex-direction:column;min-width:0}
-.t-sumbar-t b{font:500 15px/20px var(--font-text)}
+.t-sumbar-t b{font:500 15px/22px var(--font-text)}
 .t-sumbar-t small{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-sumbar .t-btn{min-height:48px;padding:0 20px;flex:none;margin:0;width:auto;align-self:center}
 .t-sumbar--wide{max-width:560px;margin-inline:auto}
@@ -1415,7 +1428,7 @@ a.t-upload{text-decoration:none}}
 input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-upload-wrap:has(.t-upload--round):has(>.t-upload-cam){margin-bottom:1px}
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
-.t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 12px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
+.t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 13px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
 @media (forced-colors:active){.t-tabbar-badge{background:Canvas;color:CanvasText;outline:1px solid CanvasText;outline-offset:-1px}}
 .t-tabbar--wide{max-width:480px;margin-inline:auto}
 
@@ -1509,7 +1522,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip[aria-pressed="true"]>.t-chip-mark~*{translate:11px}
 /* 32 tall and still touched in 44, and in 44 across with a single letter */
 .t-pill.t-chip::before{inset:-2px min(0px,calc(50% - 22px))}
-.t-pill.t-chip--small{height:32px;padding:0 16px;font-size:14px;line-height:20px}
+.t-pill.t-chip--small{height:32px;padding:0 16px}
 .t-pill.t-chip--small::before{inset-block:-6px}
 .t-chip--small .t-chip-mark{width:16px;height:16px}.t-chip--small .t-chip-mark>.t-ico{width:12px;height:12px}
 .t-pill.t-chip--small>.t-chip-mark{left:6px}
@@ -1521,7 +1534,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-pill.t-chip--small:has(>.t-chip-start){padding:0 12px 0 8px}
 .t-chip-start>*{grid-area:1/1}
 .t-chip-start>.t-ico{width:20px;height:20px;color:var(--text-muted)}
-.t-chip-start>.t-avatar{--t-avatar:32px;font-size:12px;font-weight:500}
+.t-chip-start>.t-avatar{--t-avatar:32px;font-size:13px;font-weight:500}
 .t-chip-start:has(>.t-avatar){width:32px;height:32px;margin:0 8px 0 -8px}
 .t-chip-start:has(>.t-avatar)>.t-chip-mark{width:32px;height:32px}.t-chip-start:has(>.t-avatar)>.t-chip-mark>.t-ico{width:20px;height:20px}
 .t-pill>.t-chip-start>*{transition:opacity calc(var(--motion-fast)/2) linear,scale calc(var(--motion-fast)/2) linear;transition-delay:calc(var(--motion-fast)/2)}
@@ -1531,7 +1544,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
 /* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
 .t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
-.t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px;font-size:14px;line-height:20px}
+.t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px}
 .t-chip--removable>.t-chip-start{margin-left:-4px}.t-chip--removable>.t-chip-start:has(>.t-avatar){margin-left:-12px}
 .t-chip-x{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0 0 0 4px;padding:0;border:0;border-radius:var(--radius-pill);background:none;cursor:pointer}
 .t-chip--small>.t-chip-x{width:28px;height:28px}
@@ -1562,7 +1575,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-group>.t-meters{padding:16px 8px 12px}
 .t-group>.t-line+.t-meters{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 @media (forced-colors:active){.t-group>.t-line+.t-meters{border-top:1px solid CanvasText}}
-.t-meters>.t-meter{font:400 15px/22px var(--font-text)}
 .t-meters>.t-meter>span:first-child>span:last-child{color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-meters>.t-meter>.track{height:6px}
 .t-meter.is-full>span:first-child>span:last-child{color:var(--text);font-weight:500}
@@ -1619,10 +1631,10 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-checkline.is-off{color:var(--text-muted);cursor:default}
 .t-legal{display:flex;flex-direction:column;gap:24px}
 .t-legal h3{margin:0 0 4px;font:500 18px/26px var(--font-text);color:var(--text)}
-.t-legal p{margin:0;font:400 15px/24px var(--font-text);color:var(--text)}
+.t-legal p{margin:0;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-legal-date{margin:-4px 0 0;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* A list of the legal text reads as its paragraphs: indented, at their size and line, with 8 between its points */
-.t-legal :is(ul,ol){margin:8px 0 0;padding:0 0 0 24px;font:400 15px/24px var(--font-text);color:var(--text)}
+.t-legal :is(ul,ol){margin:8px 0 0;padding:0 0 0 24px;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-legal li+li{margin-top:8px}
 .t-legal :is(ul,ol)+p{margin-top:8px}
 /* A page for reading, such as a privacy notice or terms: a centered column no wider than 640, with the margin of the other pages
@@ -1833,7 +1845,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-popover-body:has(>.t-line){padding-block:8px}
 .t-popover-head+.t-popover-body:has(>.t-line){padding-top:0}
 .t-popover-body:has(>.t-line):has(+.t-popover-foot){padding-bottom:0}
-.t-popover-body>.t-line{min-height:44px;padding:0;gap:24px;font-size:15px}
+.t-popover-body>.t-line{min-height:44px;padding:0;gap:24px;font-size:15px;line-height:22px}
 .t-popover-body>.t-line+.t-line{border-top:1px solid var(--line)}
 /* The detail of a value: each part with its amount, and the total apart */
 .t-popover-body>dl{display:grid;grid-template-columns:1fr auto;gap:8px 0;margin:0}
@@ -1934,7 +1946,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-select>select option:checked{font-weight:500}
 .t-select>select option::checkmark{content:"";order:1;flex:none;width:20px;height:20px;margin:1px 0 1px auto;background:var(--accent);--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico) center/20px no-repeat;mask:var(--ico) center/20px no-repeat}
 .t-select>select optgroup{background:none;font:inherit;margin:0;padding:0;border:0}
-.t-select>select legend{box-sizing:border-box;width:100%;padding:8px 12px 4px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-select>select legend{box-sizing:border-box;width:100%;padding:8px 12px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-select>select optgroup:not(:first-of-type)>legend{margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
 @media (forced-colors:active){.t-select>select option::checkmark{forced-color-adjust:none;background:CanvasText}.t-select>select option:focus-visible{outline:2px solid Highlight}.t-select>select option:disabled,.t-select>select option:disabled :is(small,.t-ico){color:GrayText}}
 }
@@ -2041,6 +2053,9 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-desk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:16px 0 0 8px;overflow:hidden}
 .t-desk-head{display:flex;align-items:center;gap:12px;min-height:48px}
 .t-desk-head>h1{flex:1;margin:0;font:400 32px/40px var(--font-title)}
+/* A result and a profile are the title of their screen: on a computer they take its size, but not in what opens over it
+   or in a card. The frame adds no weight, so a style of the product wins as it does out of it */
+.t-statehead h1:where(.t-desk-main *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)),.t-ident h2:where(.t-desk-main *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)){font-size:32px;line-height:40px}
 .t-desk-head .t-btn>.t-ico,.t-desk-head .t-btn-faces>*>.t-ico{margin-left:-4px}
 /* App shell: one markup for the two frames, so the server sends the frame of the width and the content is written once. Under 1024 it is the
    tab screen (t-screen) with no side navigation or panel; from 1024 the same blocks are drawn as the desktop (t-desk) and the tab bar goes away. */
@@ -2053,6 +2068,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-app>.t-screen-body>.t-pagehead{flex-direction:row;align-items:center;gap:12px;min-height:48px}
 .t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
 .t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
+.t-statehead h1:where(.t-app>.t-screen-body *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)),.t-ident h2:where(.t-app>.t-screen-body *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)){font-size:32px;line-height:40px}
 .t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico,.t-app>.t-screen-body>.t-pagehead .t-btn-faces>*>.t-ico{margin-left:-4px}
 .t-screen.t-app>.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
@@ -2085,23 +2101,21 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-sidenav.is-collapsed .t-sidenav-group::after{content:"";position:absolute;left:12px;bottom:16px;width:24px;height:1px;background:var(--line)}
 @media (forced-colors:active){.t-sidenav.is-collapsed .t-sidenav-group{color:Canvas}.t-sidenav.is-collapsed .t-sidenav-group::after{background:CanvasText}}
 .t-sidenav.is-collapsed a{width:48px}
-.t-sidenav.is-collapsed .t-badge{position:absolute;left:26px;top:4px;height:18px;min-width:18px;padding:0 5px;justify-content:center;font-size:11px;background:var(--accent);color:var(--on-accent)}
+.t-sidenav.is-collapsed .t-badge{position:absolute;left:26px;top:4px;height:18px;min-width:18px;padding:0 5px;justify-content:center;font-size:13px;background:var(--accent);color:var(--on-accent)}
 .t-sidepanel{flex:none;width:400px;container-type:inline-size;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px;border-radius:var(--radius-block);background:var(--surface-alt);overflow:auto}
 @media (forced-colors:active){.t-sidepanel{outline:1px solid CanvasText;outline-offset:-1px}}
 @media (max-width:1279px){.t-sidepanel{width:360px}}
 /* The fixed form of a side panel: none of it reaches the zones of one, which are of the product */
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head{display:flex;align-items:flex-start;gap:4px}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div{flex:1;min-width:0;display:flex;flex-direction:column}
-:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 24px/32px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (max-width:340px){:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{font-size:20px;line-height:28px}}
-:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head h2{margin:0;font:400 22px/28px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(:not(.t-sidepanel--zones))>.t-sidepanel-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 15px/22px var(--font-text);color:var(--text-muted)}
 :where(:not(.t-sidepanel--zones))>.t-sidepanel-body{flex:1;display:flex;flex-direction:column;gap:20px}
 /* A side panel with zones: its head and its foot stay in sight and only its content scrolls, from side to side of the panel, and to its
    top or its bottom when it has no head or no foot. How each zone is arranged is of the product; a title in the head only takes its voice,
    with no weight. The content cuts what leaves it, so it keeps 4 for a focus outline, taken back with the margin. */
 .t-sidepanel--zones{flex-shrink:1;min-width:0;min-height:0;max-width:100%;max-height:100%;font:400 16px/24px var(--font-text);overflow-wrap:anywhere}
-:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 24px/32px var(--font-title)}
-@container (max-width:340px){:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){font-size:20px;line-height:28px}}
+:where(.t-sidepanel--zones>.t-sidepanel-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
 .t-sidepanel--zones>:is(.t-sidepanel-head,.t-sidepanel-foot){flex:none}
 .t-sidepanel--zones>.t-sidepanel-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
 .t-sidepanel--zones>.t-sidepanel-body:first-child{margin-top:-20px;padding-top:20px;border-radius:var(--radius-block) var(--radius-block) 0 0}
@@ -2126,7 +2140,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-board{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;align-items:start;min-height:0}
 .t-board--one{grid-template-columns:minmax(0,1fr)}
 .t-board-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.t-board-col>h2{display:flex;align-items:center;gap:8px;margin:0;padding:0 4px;font:500 17px/24px var(--font-text)}
+.t-board-col>h2{display:flex;align-items:center;gap:8px;margin:0;padding:0 4px;font:500 18px/26px var(--font-text)}
 .t-board-col>div{display:flex;flex-direction:column;gap:12px}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
 .t-toolbar>.t-affix{flex:1;min-width:0;max-width:360px}
@@ -2152,14 +2166,14 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-toolbar>div:has(>.t-seg){width:300px}
 @media (max-width:1023px){.t-toolbar:has(>div>.t-seg){flex-wrap:wrap}.t-toolbar:has(>div>.t-seg)>.t-toolbar-end{display:none}.t-toolbar>div:has(>.t-seg){flex:1 0 100%;width:auto}}
 .t-week-head,.t-week-grid{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:8px}
-.t-week-head>span{display:flex;align-items:baseline;gap:6px;padding:0 8px;font:400 14px/20px var(--font-text);color:var(--text-muted)}
+.t-week-head>span{display:flex;align-items:baseline;gap:6px;padding:0 8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-week-head b{font:500 18px/26px var(--font-text);color:var(--text)}
 .t-week-head>[aria-current]{align-items:center;color:var(--accent);font-weight:500}
-.t-week-head>[aria-current] b{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:17px}
+.t-week-head>[aria-current] b{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:16px;line-height:24px}
 @media (forced-colors:active){.t-week-head>[aria-current] b{background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 @media (max-width:1023px){.t-week-head>span{flex-direction:column;align-items:center;gap:0;padding:0}}
 .t-week-hours{position:relative}
-.t-week-hours>span{position:absolute;right:0;transform:translateY(-9px);font:400 12px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-week-hours>span{position:absolute;right:0;transform:translateY(-9px);font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-week-hours>span:first-child{transform:none}
 .t-week-day{position:relative;border-radius:var(--radius-card);background:var(--surface-alt)}
 .t-week-day.is-off{background:color-mix(in srgb,var(--surface-alt) 50%,var(--surface))}
@@ -2167,8 +2181,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 @media (forced-colors:active){.t-week-day{outline:1px solid CanvasText;outline-offset:-1px}.t-week-day.is-off{outline-style:dashed}.t-week-day>hr{background:GrayText}}
 .t-week-ev{position:absolute;left:4px;right:4px;box-sizing:border-box;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 5%,transparent);overflow:hidden}
 @media (forced-colors:active){.t-week-ev{border:1px solid;background:Canvas}}
-.t-week-ev b{display:block;font:500 14px/20px var(--font-text)}
-.t-week-ev small{display:block;font:400 12px/16px var(--font-text);color:var(--text-muted)}
+.t-week-ev b{display:block;font:500 13px/18px var(--font-text)}
+.t-week-ev small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-week-now{position:absolute;left:-4px;right:0;height:2px;background:var(--accent);z-index:1}
 .t-week-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--accent)}
 @media (forced-colors:active){.t-week-now,.t-week-now::before{background:Highlight}}
@@ -2183,7 +2197,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer}
 @media (forced-colors:active){.t-search{border:1px solid}}
 .t-search>span:where(:not(.t-avatar,.t-avatars)){flex:1}
-.t-search kbd{font:500 12px/16px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
+.t-search kbd{font:500 13px/18px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
 .t-topbar--compact{height:56px;gap:4px;padding:0 8px}
 .t-topbar--compact .t-topbar-brand{gap:8px;margin-left:4px;font-size:22px;line-height:28px}
 .t-codeblock{border-radius:var(--radius-card);background:var(--surface-alt);color:var(--text);overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -2198,7 +2212,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-codeblock-tabs button:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-codeblock-title{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:2px 12px;min-width:0;overflow-wrap:anywhere}
 .t-codeblock-file{min-width:0;font:400 13px/18px var(--font-mono);color:var(--text)}
-.t-codeblock-kind{flex:1 1 auto;min-width:0;font:400 12px/16px var(--font-text);color:var(--text-muted)}
+.t-codeblock-kind{flex:1 1 auto;min-width:0;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-codeblock-copied{font:500 13px/18px var(--font-text);color:var(--success)}
 .t-codeblock pre{margin:0;padding:12px 0 16px;overflow-x:auto;font:400 13px/22px var(--font-mono);tab-size:2}
 .t-codeblock pre:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
@@ -2224,12 +2238,11 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
    of the side nav of an app, which it shares. A long name goes on to a second line, never cut */
 .t-contents>[role="group"]{display:flex;flex-direction:column;gap:2px}
 /* The name of a section does not fold: a line sets it apart from what goes before, if anything does */
-.t-contents-group{display:block;margin-top:16px;padding:16px 12px 4px;border-top:1px solid var(--line);font:500 13px/20px var(--font-text);color:var(--text)}
+.t-contents-group{display:block;margin-top:16px;padding:16px 12px 4px;border-top:1px solid var(--line);font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-contents>:first-child>.t-contents-group{margin-top:0;padding-top:8px;border-top:0}
 div.t-contents-group{padding:8px 0 0}
 .t-contents>:first-child>div.t-contents-group{padding-top:0}
-div.t-contents-group>a{font:500 13px/20px var(--font-text)}
-div.t-contents-group>a:not([aria-current="page"]){color:var(--text)}
+div.t-contents-group>a{font:500 13px/18px var(--font-text)}
 /* What goes after the groups of a section, as a section that folds, is set apart by a line too: without it, it reads as one more group */
 .t-contents>[role="group"]:has(+:not([role="group"])){margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 /* The row that folds: its arrow, drawn down, points to the right while it is closed */
@@ -2268,11 +2281,11 @@ a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus
 @media (max-width:1023px){.t-crumbs{display:none}}
 .t-toc{display:flex;flex-direction:column;gap:2px}
 .t-toc-h{font:500 13px/18px var(--font-text);color:var(--text-muted);margin-bottom:8px}
-.t-toc a{display:block;padding:6px 12px;border-left:2px solid transparent;color:var(--text-muted);text-decoration:none;font:400 14px/20px var(--font-text)}
+.t-toc a{display:block;padding:5px 12px;border-left:2px solid transparent;color:var(--text-muted);text-decoration:none;font:400 15px/22px var(--font-text)}
 .t-toc a.t-toc-sub{padding-left:24px}
 @media (hover:hover){.t-toc a:hover{color:var(--text)}}
 .t-toc a[aria-current]{border-left-color:var(--accent);color:var(--accent);font-weight:500}
-.t-toc--sheet a{padding:12px 16px;font-size:15px;line-height:22px}
+.t-toc--sheet a{padding:12px 16px}
 .t-toc--sheet a.t-toc-sub{padding-left:32px}
 /* The mark of a link under a pointer and being pressed: rounded away from the line at its left, which stays straight */
 /* Only the current section has a line, straight at its left. With a background, any section is one round block, and that line goes */
@@ -2297,9 +2310,11 @@ button.t-tocbar-name{cursor:pointer}
 button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-tocbar-name>:is(span,div){min-width:0;display:flex;flex-direction:column}
+/* The bar is 56 with a name of one line and grows with one of two, which keeps 4 over it and under its position */
+.t-tocbar-line .t-tocbar-name{box-sizing:border-box;padding-block:4px}
 .t-tocbar-name>div{flex:1}
-.t-tocbar-name b{font:500 15px/20px var(--font-text)}
-.t-tocbar-name small{font:400 13px/16px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.t-tocbar-name b{font:500 15px/22px var(--font-text)}
+.t-tocbar-name small{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-tocbar-segs{display:flex;gap:3px;padding:0 16px 6px}
 .t-tocbar-segs>i{flex:1;height:3px;border-radius:var(--radius-pill);background:var(--line)}
 .t-tocbar-segs>i.is-on{background:var(--accent)}
@@ -2308,10 +2323,10 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 .t-tocbar-name small>span{animation:t-page-in var(--motion-base) var(--ease-out)}
 /* From 1024 they are the links of a route, as small as the position beside them; each one is touched in 44, over the name and under it */
 .t-tocbar-where{display:flex}
-.t-tocbar .t-crumbs{flex:0 1 auto;min-width:0;font-size:13px;line-height:16px;animation:t-page-in var(--motion-base) var(--ease-out)}
+.t-tocbar .t-crumbs{flex:0 1 auto;min-width:0;font-size:13px;line-height:18px;animation:t-page-in var(--motion-base) var(--ease-out)}
 .t-tocbar .t-crumbs :is(li,a){min-height:0}
 .t-tocbar .t-crumbs a{position:relative}
-.t-tocbar .t-crumbs a::before{content:"";position:absolute;inset:-24px -4px -4px}
+.t-tocbar .t-crumbs a::before{content:"";position:absolute;inset:-22px -4px -4px}
 @media (min-width:1024px){.t-tocbar-where>small{flex:none}.t-tocbar-where>.t-crumbs+small>span{display:none}.t-tocbar-where>.t-crumbs+small::before{content:"·";margin-inline:4px}}
 @media (prefers-reduced-motion:reduce){.t-tocbar-name small>span,.t-tocbar .t-crumbs{animation:none}}
 /* The button of the name stands for the whole bar: a tap anywhere on it, its segments too, opens the sections */
@@ -2325,13 +2340,13 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-palette-field,.t-palette-results,.t-palette-keys{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface-raised) 95%,transparent);box-shadow:var(--shadow-float);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
 .t-palette-field{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border-radius:var(--radius-pill)}
 .t-palette-field>.t-ico{flex:none;color:var(--text-muted)}
-.t-palette-field>input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;color:var(--text);font:400 18px/24px var(--font-text);-webkit-appearance:none;appearance:none}
+.t-palette-field>input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;color:var(--text);font:400 16px/24px var(--font-text);-webkit-appearance:none;appearance:none}
 .t-palette-field>input::placeholder{color:var(--text-muted)}
 .t-palette-field>input::-webkit-search-cancel-button{display:none}
 .t-palette-field:focus-within{border-color:var(--accent)}
 .t-palette-results{min-height:48px;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-block)}
 .t-palette-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px}
-.t-palette-group{padding:12px 10px 4px;font:600 12px/16px var(--font-text);color:var(--text-muted)}
+.t-palette-group{padding:12px 10px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-palette-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);text-align:left;text-decoration:none;cursor:pointer;scroll-margin:36px 0 8px}
 .t-palette-tile{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 9%,transparent)}
 .t-palette-tile>.t-ico{width:18px;height:18px}
@@ -2344,13 +2359,13 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-palette-item[aria-selected="true"] small{color:var(--on-accent)}
 .t-palette-item[aria-selected="true"]>.t-palette-tile{background:color-mix(in srgb,var(--on-accent) 18%,transparent)}
 .t-palette-item[aria-selected="true"]>.t-palette-go{opacity:1}
-.t-palette-item mark{background:none;color:var(--accent);font-weight:600}
+.t-palette-item mark{background:none;color:var(--accent);font-weight:500}
 .t-palette-item.is-best{min-height:60px}
 .t-palette-item.is-best>.t-palette-tile{width:44px;height:44px}
 .t-palette-item.is-best>.t-palette-tile>.t-ico{width:24px;height:24px}
-.t-palette-item.is-best b{font-size:17px}
+.t-palette-item.is-best b{font-size:16px;line-height:24px}
 .t-palette-item[aria-selected="true"] mark{color:var(--on-accent);text-decoration:underline;text-underline-offset:3px}
-@media (forced-colors:active){.t-palette-item[aria-selected="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-palette-item[aria-selected="true"] :is(small,mark){color:inherit}.t-palette-item:not([aria-selected="true"]) mark{color:CanvasText}}
-.t-palette-keys{display:none;flex:none;align-self:center;gap:16px;padding:8px 16px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 12px/16px var(--font-text)}
+@media (forced-colors:active){.t-palette-item[aria-selected="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-palette-item[aria-selected="true"] :is(small,mark){color:inherit}.t-palette-item:not([aria-selected="true"]) mark{color:CanvasText;text-decoration:underline;text-underline-offset:3px}}
+.t-palette-keys{display:none;flex:none;align-self:center;gap:16px;padding:8px 16px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 13px/18px var(--font-text)}
 @media (hover:hover) and (pointer:fine){.t-palette-keys{display:flex}}
 @media (min-width:1024px){.t-palette{top:96px;max-height:calc(var(--palette-visible,100dvh) - 120px)}}

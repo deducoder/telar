@@ -20,7 +20,7 @@
 	}
 	.lede {
 		margin: 0;
-		font: 400 17px/26px var(--font-text);
+		font: 400 16px/24px var(--font-text);
 		color: var(--text-muted);
 	}
 	.foundation :global(h2) {
@@ -38,6 +38,10 @@
 	}
 	.foundation :global(code) {
 		font: 400 13px/18px var(--font-mono, monospace);
+	}
+	/* A detail next to a text; a page that sets its own small keeps it */
+	:global(:where(.foundation) small) {
+		font: 400 13px/18px var(--font-text);
 	}
 	/* The cards of a page: a column on a phone and as many as fit beyond it */
 	.foundation :global(.grid) {
@@ -77,7 +81,7 @@
 		padding: 12px 14px;
 		border-radius: var(--radius-card);
 		background: var(--surface-alt);
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.foundation :global(.about) {
 		display: flex;
@@ -97,7 +101,7 @@
 		grid-template-columns: var(--label, 52px) minmax(0, 1fr);
 		gap: 4px 8px;
 		margin: 0;
-		font-size: 14px;
+		font-size: 15px;
 		line-height: 22px;
 	}
 	.foundation :global(.about dt) {
@@ -141,7 +145,7 @@
 		gap: 4px;
 		align-content: center;
 		min-width: 0;
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.foundation :global(.meanings .said b) {
 		font-weight: 500;
@@ -161,7 +165,7 @@
 		padding-left: 20px;
 		display: grid;
 		gap: 8px;
-		font: 400 15px/24px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.foundation :global(ul.rules b) {
 		font-weight: 500;

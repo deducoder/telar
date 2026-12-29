@@ -290,7 +290,7 @@
 		gap: 0 8px;
 		margin: 0;
 		color: var(--text-muted);
-		font: 400 13px/18px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.sheet-head .about {
 		justify-content: center;

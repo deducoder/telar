@@ -106,7 +106,7 @@
 		background: var(--line-strong);
 	}
 	.means {
-		font: 400 15px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 		color: var(--text-muted);
 	}
 	/* What stays outside in --line and the piece inside in --line-strong, as the figures of Motion */

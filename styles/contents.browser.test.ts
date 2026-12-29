@@ -33,7 +33,7 @@ describe('a list of contents beside a page', () => {
 				});
 				const [font, text, muted, rule] = [await page.raw.evaluate(token('--font-text', 'fontFamily')), await page.raw.evaluate(token('--text')), await page.raw.evaluate(token('--text-muted')), await page.raw.evaluate(token('--line'))];
 				expect(look.box).toEqual(['rgba(0, 0, 0, 0)', '0px', 'none']);
-				expect(look.name).toEqual([font, '13px', '500', text, '1px', 'solid', rule]);
+				expect(look.name).toEqual([font, '13px', '500', muted, '1px', 'solid', rule]);
 				expect(look.rows).toEqual([[font, '15px', '400', text], [font, '15px', '400', muted]]);
 				expect(look.guide).toEqual(['1px', 'solid', rule]);
 				expect(look.indent).toBe(12);

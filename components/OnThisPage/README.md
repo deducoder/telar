@@ -66,7 +66,7 @@ Con `progress` es la barra con avance (un `nav` con la clase `t-tocbar`, en luga
 
 La barra solo dice dónde va la página: no es un botón, no abre lista ni hoja y no lleva flechas; las secciones se eligen en el riel o en la fila. Sin `progress`, el riel y la fila se ven y funcionan igual.
 
-La barra no se queda fija por sí sola: el producto la pega bajo su barra superior (`position: sticky`) y da a cada encabezado un `scroll-margin-top` que sume las dos alturas. Un nombre largo pasa a dos líneas y no se corta.
+La barra no se queda fija por sí sola: el producto la pega bajo su barra superior (`position: sticky`) y da a cada encabezado un `scroll-margin-top` que sume las dos alturas. Un nombre largo pasa a dos líneas y no se corta: la barra mide 66 con un renglón y crece 14 con dos.
 
 ### Route in the bar
 

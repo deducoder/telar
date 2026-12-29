@@ -156,7 +156,7 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('puts the status of a detail sheet in its head and frames its content with 24 above and below', () => {
-		expect(css).toContain('.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}');
+		expect(css).toContain('.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 15px/22px var(--font-text);color:var(--text-muted)}');
 		expect(css).toContain('.t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}');
 		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
 	});
@@ -176,7 +176,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('puts an action of a field on the line of its label with its letters at the edge of the field', () => {
 		expect(css).toContain('.t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}');
-		expect(css).toContain('.t-label-row>.t-btn--text{min-height:36px;margin-block:-8px}');
+		expect(css).toContain('.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}');
 		expect(css).toContain('.t-field:has(>.t-label-row>.t-btn){gap:12px}');
 	});
 

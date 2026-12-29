@@ -29,7 +29,7 @@
 	h4 {
 		margin: 0;
 		padding-top: 8px;
-		font: 500 17px/24px var(--font-text);
+		font: 500 18px/26px var(--font-text);
 		scroll-margin-top: 56px;
 	}
 	p {

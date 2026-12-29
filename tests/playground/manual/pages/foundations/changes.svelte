@@ -38,7 +38,7 @@
 		gap: 48px;
 		min-width: 0;
 		overflow-wrap: anywhere;
-		font: 400 15px/24px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.intro p {
 		margin: 0 0 12px;

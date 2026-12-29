@@ -75,7 +75,8 @@
 		min-height: 40px;
 		padding: 0 18px;
 		border-radius: 999px;
-		font-size: 14px;
+		font-size: 15px;
+		line-height: 22px;
 	}
 	.raised {
 		width: 76px;
@@ -105,8 +106,6 @@
 		border-radius: 999px;
 	}
 	.card :global(.about .more) {
-		font-size: 14px;
-		line-height: 20px;
 		color: var(--text-muted);
 	}
 	.card :global(.about dl) {

@@ -26,18 +26,62 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Changed
 
+- El énfasis va en peso 500, y todo texto usa uno de nueve estilos.
+  - Antes: algunos textos usaban otro tamaño o renglón, y `CommandPalette`, el peso 600.
+  - Después: ningún texto usa el peso 600 ni un tamaño fuera de los nueve. Un texto de 15 lleva siempre 22 de renglón, también en `Choice`, `Steps`, `OnThisPage` y `SummaryBar`, donde llevaba 20.
+  - Revisa: si pedías el peso 600 de IBM Plex Sans solo para Telar, ya no hace falta.
+- Lo que un navegador dibuja en negritas por su cuenta va en peso 500 dentro de `.telar`.
+  - Antes: un `b`, un `strong`, un título (`h1` a `h6`), un `th` o un `optgroup` sin estilo propio se dibujaba en 700.
+  - Después: se dibuja en 500. Cualquier regla tuya que le dé otro peso gana.
+  - Revisa: las negritas en los textos de tu producto, que se ven más ligeras. La letra ya no necesita un peso mayor que 500.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.
   - Revisa: una prueba tuya que use la rueda o el dedo con uno de ellos abierto.
+- `Avatar` con `size="small"`: las iniciales miden 13.
+  - Antes: 12.
+  - Después: 13, también dentro de un `Chip`. El círculo mide lo mismo.
+  - Revisa: dos iniciales anchas, como «MM», en el círculo de 32.
+- `Board`: el nombre de una columna mide 18/26, como todo título de sección.
+  - Antes: 17/24.
+  - Después: 18/26, con el mismo peso.
+  - Revisa: que un nombre de columna largo se siga viendo bien junto a su cuenta.
 - `Button` y `BottomAction` con `busy`: el botón no cambia de ancho al esperar.
   - Antes: el anillo y `busyLabel` lo hacían crecer y movían lo de al lado, y en un diálogo angosto sus dos botones se apilaban. Uno con `type="submit"` volvía a enviar su formulario si se tocaba mientras esperaba.
   - Después: desde el reposo mide lo que la más larga de sus dos palabras. Al esperar, sale su etiqueta y luego entra la espera; al terminar, al revés. Mientras espera no envía su formulario.
   - Revisa: que `busyLabel` vaya siempre y no solo mientras espera, para que el botón le guarde su lugar. En tus pruebas, las dos palabras están en el botón mientras espera: búscalo por su nombre (`getByRole`) y no por todo su texto. El CSS propio que apunte a un hijo directo del botón (`.t-btn > svg`) ya no lo encuentra en uno con `busyLabel` o que ya esperó.
+- `t-card--photo`: la descripción mide 13/18.
+  - Antes: 14/20.
+  - Después: 13/18, como la segunda línea de una fila.
+  - Revisa: una tarjeta que alineaste contando el alto de su descripción.
+- `Chip` con `size="small"`: su palabra mide 15/22.
+  - Antes: 14/20.
+  - Después: 15/22. Sigue en 32 de alto y es un poco más ancho.
+  - Revisa: una fila de varios `Chip` chicos, que puede bajar a otro renglón antes.
 - `Choice` con más de seis opciones: desde 600 de ancho las abre en un diálogo.
   - Antes: las abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre una hoja, y en una tableta o una computadora, un `Dialog` con el nombre y la X arriba y un botón abajo, con el texto de `doneLabel`. La hoja que se abre desde una página lleva una X, que se llama `closeLabel`; la flecha «Regresar» queda solo dentro de otra `Sheet`.
   - Revisa: que `closeLabel` y `doneLabel` se lean bien, y las pruebas de tu producto que busquen «Regresar», o `t-sheet` a 600 de ancho o más, al abrir un `Choice`.
+- `CodeBlock`: el dato junto al nombre del archivo mide 13/18.
+  - Antes: 12/16.
+  - Después: 13/18.
+  - Revisa: un dato largo en un teléfono, que puede pasar a otro renglón.
+- `CommandPalette`: lo que se escribe y el mejor resultado miden 16/24, y las teclas, 13/18.
+  - Antes: el campo medía 18/24, el mejor resultado 17/22 y las teclas 12/16. Las letras que coinciden iban en peso 600.
+  - Después: esos tamaños, y las letras que coinciden en peso 500 y en el color de acento.
+  - Revisa: el CSS propio que cambie `t-palette-field`, `t-palette-item` o `t-palette-keys`.
+- `Dialog` y la clase `t-dialog`: el texto bajo el título mide 15/22.
+  - Antes: 16/24.
+  - Después: 15/22 en el mensaje de una pregunta (`role="alertdialog"`, o una `t-dialog` escrita a mano) y en el `p` o el `span` que va justo después del título en `header`. El contenido de una tarea sigue en 16/24.
+  - Revisa: una pregunta con más que un mensaje adentro, porque todo su texto toma ese tamaño. El estilo que tú le pongas sigue ganando.
+- `Field` y la clase `t-label`: la etiqueta de un campo mide 15/22.
+  - Antes: 14/20.
+  - Después: 15/22, en todos los campos. Cada campo crece 2 de alto.
+  - Revisa: una etiqueta larga en un teléfono angosto, que puede pasar a otro renglón, y lo que alineaste con un campo contando el alto de su etiqueta.
+- `Identity` y las clases `t-ident` y `t-statehead`: en una computadora, su título mide 32/40 dentro de `AppShell` o `DesktopShell`.
+  - Antes: 28/36 en cualquier lugar.
+  - Después: 32/40 desde 1024 de ancho dentro de `AppShell` y siempre dentro de `DesktopShell`, como el título de la pantalla. Fuera de ahí, y en una hoja, un diálogo, un panel, una tarjeta o un `Popover`, sigue en 28/36. El estilo que tú le pongas sigue ganando.
+  - Revisa: un nombre o un título largo, que puede pasar a otro renglón.
 - `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
   - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
   - Después: sube entera desde abajo y se va por ahí, como en un teléfono.
@@ -50,10 +94,26 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: abría cortado por la orilla de la ventana, y había que desplazar la página para llegar a sus últimas opciones.
   - Después: la página sube lo justo, con el botón siempre a la vista, y al cerrar se queda donde está. Si ni así cabe, el menú se desplaza por dentro. Uno que sí cabe, o que está dentro de una hoja, un panel o un diálogo, abre como antes.
   - Revisa: las pruebas de tu producto que midan dónde queda la página al abrir un menú largo.
+- `Meter` y `Progress`: su texto mide 15/22.
+  - Antes: 14/20.
+  - Después: 15/22, como ya iba dentro de `t-meters`. Crece 2 de alto.
+  - Revisa: un nombre largo junto a su cuenta, que tiene un poco menos de espacio.
+- `OnThisPage`: las secciones de la lista al lado miden 15/22.
+  - Antes: 14/20.
+  - Después: 15/22, como en su hoja. Cada una sigue en 32 de alto.
+  - Revisa: un nombre de sección largo en la columna de la lista.
 - `OnThisPage` con `compact`: desde 600 de ancho abre la lista en un diálogo.
   - Antes: la abría en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba. Tocar una sección lo cierra.
   - Revisa: las pruebas de tu producto que busquen `t-sheet` al abrir la lista a 600 de ancho o más.
+- `OnThisPage` con `progress`: la barra crece cuando el nombre de la sección pasa a dos renglones.
+  - Antes: medía lo mismo con uno o con dos, y el texto quedaba pegado al borde de arriba y al avance.
+  - Después: con un renglón mide lo mismo que antes, y con dos crece 14, con aire arriba y abajo.
+  - Revisa: en un teléfono, un encabezado con `scroll-margin-top` justo a la medida de la barra, que puede quedar 14 más arriba de su borde con un nombre largo.
+- `OptionGroup` con `tiles`: la muestra de cada mosaico se escribe como una cifra.
+  - Antes: 28/36 en peso 400.
+  - Después: 24/32 en peso 500, igual que en `Figures`. El mosaico mide lo mismo.
+  - Revisa: si cargas tú la letra de una muestra (`font`), que traiga el peso 500.
 - `Sheet`: desde 1024 de ancho ya no se centra.
   - Antes: en una ventana de 1024 o más, un panel de 560 al centro, sin media altura ni arrastre, deprecado desde v0.15.0.
   - Después: la hoja es la misma en cualquier ancho: anclada abajo, de lado a lado, con su media altura y su arrastre. Usa `Dialog` en tableta y computadora; el producto elige cuál monta.
@@ -66,10 +126,50 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: arrastrarla desde el título dejaba el texto seleccionado, y un arrastre desde ese texto ya no movía la hoja.
   - Después: el texto de la cabecera no se selecciona. Lo que se escribe en un campo de la cabecera del producto y el texto del contenido se seleccionan como siempre.
   - Revisa: un dato de la cabecera del producto que la persona tenga que copiar; pásalo al contenido o dale un botón para copiarlo.
+- `Sheet` y las clases `t-sheet-head` y `t-sidepanel-head`: el texto bajo el título mide 15/22, como en `Dialog` y en una pantalla vacía.
+  - Antes: 13/18.
+  - Después: 15/22, también el estado sin relleno (`Badge` con `plain`) que va en esa línea o solo, igual en una hoja, un panel y un diálogo. En `header`, lo toma el `p` o el `span` que va justo después del título, o de la caja que lo lleva.
+  - Revisa: un subtítulo largo, que puede pasar a otro renglón. El estilo que tú le pongas en `header` sigue ganando.
+- El nombre de un grupo se ve igual en `SideNav`, `Contents`, `CommandPalette`, `OnThisPage` y `Select`.
+  - Antes: en `Contents` iba en el color del texto y con 20 de renglón, en `CommandPalette` medía 12/16 en peso 600 y en `Select` iba en peso 400.
+  - Después: en todos va en 13/18, peso 500, en gris.
+  - Revisa: el CSS propio que cambie `t-contents-group`, `t-palette-group` o el `legend` de un `Select`.
+- `SidePanel` y la clase `t-sidepanel`: su título mide lo mismo que el de `Sheet` y `Dialog`.
+  - Antes: 24/32, o 20/28 en un panel angosto.
+  - Después: 22/28 en cualquier ancho.
+  - Revisa: un título largo en un panel angosto, que ahora mide 2 más. Si le pones tu propio tamaño, el tuyo sigue ganando.
+- `Steps` en una fila: los nombres miden 13/18.
+  - Antes: 12/16.
+  - Después: 13/18, con 4 más de ancho para cada nombre.
+  - Revisa: que ningún nombre se parta en un teléfono. Si escribes tú los pasos (`t-steps`), una palabra larga puede partirse desde cuatro pasos a 320 de ancho.
+- `SummaryBar` y la clase `t-sumbar`: la barra crece cuando su título pasa a dos renglones.
+  - Antes: medía 64 siempre, y dos renglones con su detalle llenaban todo el alto.
+  - Después: mide 64 con un renglón, y con dos crece hacia arriba, con 8 de aire alrededor del texto.
+  - Revisa: un título largo en un teléfono: la barra queda 14 más cerca del final del contenido.
+- `TabBar` y `SideNav` plegada: los nombres de la barra y el número sobre un ícono miden 13.
+  - Antes: los nombres y el número de `TabBar` medían 12, y el número de `SideNav` plegada, 11.
+  - Después: miden 13. Con cinco lugares en una pantalla de menos de 360 de ancho, los nombres miden 12. El número sigue en 18 de alto.
+  - Revisa: con cinco lugares, que el nombre más largo quepa en el suyo a 360 de ancho: tiene unos 63, y «Productos» mide 61 cuando es el lugar abierto.
 - `Upload` con `crop`: desde 600 de ancho la foto se encuadra en un diálogo.
   - Antes: se encuadraba en una hoja en cualquier ancho, centrada desde 1024.
   - Después: en un teléfono abre la misma hoja, y en una tableta o una computadora, un `Dialog` con el título y la X arriba y un botón abajo, con el texto de `doneLabel`.
   - Revisa: que `doneLabel` se lea bien como texto de un botón, porque en la hoja solo lo oía un lector de pantalla; y las pruebas que busquen `t-sheet` al encuadrar a 600 de ancho o más.
+- `WeekView`: los textos de la semana miden 13/18, y el título y el día de hoy, 16/24.
+  - Antes: los días y el nombre de cada evento medían 14/20, las horas y la hora de un evento 12, y el título y el día de hoy 17/24.
+  - Después: 13/18 en los días, los eventos y las horas, y 16/24 en el título y en el día de hoy. Sin `views`, el título tiene 12 más de ancho.
+  - Revisa: un evento corto con un nombre largo.
+- `t-legal`: los párrafos y las listas miden 16/24.
+  - Antes: 15/24.
+  - Después: 16/24, como todo texto.
+  - Revisa: nada, salvo que hayas contado sus renglones.
+- `t-search`: la tecla del atajo mide 13/18.
+  - Antes: 12/16.
+  - Después: 13/18.
+  - Revisa: nada, salvo que hayas fijado su ancho.
+- `t-sechead`: el título de una parte de la página va en sans, sea cual sea su nivel.
+  - Antes: con `h3` iba en serif 28/36 y con `h4`, en sans 18/26. Con otro nivel no tomaba ningún estilo.
+  - Después: de `h1` a `h6` va en sans 18/26, peso 500, como el de `t-section`. La cabecera mide lo mismo de alto. La serif queda solo en el título de la pantalla.
+  - Revisa: cada `t-sechead` con `h3` que usabas como título de la pantalla; usa `t-pagehead` con `h1`. Elige el nivel por el orden de la página, no por el tamaño.
 - `t-spin`: la espera de un botón es el anillo de los símbolos de estado, también en la palomita de una hoja que guarda.
   - Antes: un círculo de 20 con un hueco y extremos en corte, del mismo tamaño en un botón chico.
   - Después: el camino completo tenue y un tramo que gira, con extremos redondos. Toma la caja del ícono de su botón: 24, y 20 en uno chico. Sigue siendo el mismo `span`, y con menos movimiento queda quieto.

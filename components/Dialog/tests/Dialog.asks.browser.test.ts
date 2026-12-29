@@ -40,10 +40,10 @@ describe('a Dialog that asks, with its question in the three zones', () => {
 				try {
 					await ask(page);
 					expect(await boxes(page)).toEqual({
-						dialog: [left, 400, outer, 180],
+						dialog: [left, 400, outer, 178],
 						title: [24, 24, outer - 48, 28],
-						message: [24, 68, outer - 48, 24],
-						answers: [[24, 108, answer, 48], [32 + answer, 108, answer, 48]],
+						message: [24, 68, outer - 48, 22],
+						answers: [[24, 106, answer, 48], [32 + answer, 106, answer, 48]],
 						style: { paddingTop: '24px', paddingLeft: '24px', paddingBottom: '24px', textAlign: 'start', rowGap: '16px', maxHeight: '752px', overflowY: 'visible', borderRadius: '28px' },
 						children: ['t-dialog-head', 't-dialog-body', 't-dialog-foot']
 					});
@@ -55,13 +55,13 @@ describe('a Dialog that asks, with its question in the three zones', () => {
 	}
 
 	it.each([
-		['destructive', { destructive: 'yes' }, 390, { dialog: [24, 400, 342, 180], title: [24, 24, 294, 28], message: [24, 68, 294, 24], answers: [[24, 108, 143, 48], [175, 108, 143, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'destructive', 'rgb(185, 28, 28)', 'rgb(249, 244, 238)']] }],
-		['destructive', { destructive: 'yes' }, 1280, { dialog: [424, 400, 432, 180], title: [24, 24, 384, 28], message: [24, 68, 384, 24], answers: [[24, 108, 188, 48], [220, 108, 188, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'destructive', 'rgb(185, 28, 28)', 'rgb(249, 244, 238)']] }],
-		['with one answer', { alone: 'yes' }, 390, { dialog: [24, 400, 342, 180], title: [24, 24, 294, 28], message: [24, 68, 294, 24], answers: [[24, 108, 294, 48]], looks: [['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }],
-		['with one answer', { alone: 'yes' }, 1280, { dialog: [424, 400, 432, 180], title: [24, 24, 384, 28], message: [24, 68, 384, 24], answers: [[24, 108, 384, 48]], looks: [['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }],
-		['with one answer, destructive', { destructive: 'yes', alone: 'yes' }, 1280, { dialog: [424, 400, 432, 180], title: [24, 24, 384, 28], message: [24, 68, 384, 24], answers: [[24, 108, 384, 48]], looks: [['Eliminar', 'destructive', 'rgb(185, 28, 28)', 'rgb(249, 244, 238)']] }],
-		['with a message of more lines', { long: 'yes' }, 390, { dialog: [24, 400, 342, 228], title: [24, 24, 294, 28], message: [24, 68, 294, 72], answers: [[24, 156, 143, 48], [175, 156, 143, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }],
-		['with a message of more lines', { long: 'yes' }, 1280, { dialog: [424, 400, 432, 204], title: [24, 24, 384, 28], message: [24, 68, 384, 48], answers: [[24, 132, 188, 48], [220, 132, 188, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }]
+		['destructive', { destructive: 'yes' }, 390, { dialog: [24, 400, 342, 178], title: [24, 24, 294, 28], message: [24, 68, 294, 22], answers: [[24, 106, 143, 48], [175, 106, 143, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'destructive', 'rgb(185, 28, 28)', 'rgb(249, 244, 238)']] }],
+		['destructive', { destructive: 'yes' }, 1280, { dialog: [424, 400, 432, 178], title: [24, 24, 384, 28], message: [24, 68, 384, 22], answers: [[24, 106, 188, 48], [220, 106, 188, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'destructive', 'rgb(185, 28, 28)', 'rgb(249, 244, 238)']] }],
+		['with one answer', { alone: 'yes' }, 390, { dialog: [24, 400, 342, 178], title: [24, 24, 294, 28], message: [24, 68, 294, 22], answers: [[24, 106, 294, 48]], looks: [['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }],
+		['with one answer', { alone: 'yes' }, 1280, { dialog: [424, 400, 432, 178], title: [24, 24, 384, 28], message: [24, 68, 384, 22], answers: [[24, 106, 384, 48]], looks: [['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }],
+		['with one answer, destructive', { destructive: 'yes', alone: 'yes' }, 1280, { dialog: [424, 400, 432, 178], title: [24, 24, 384, 28], message: [24, 68, 384, 22], answers: [[24, 106, 384, 48]], looks: [['Eliminar', 'destructive', 'rgb(185, 28, 28)', 'rgb(249, 244, 238)']] }],
+		['with a message of more lines', { long: 'yes' }, 390, { dialog: [24, 400, 342, 222], title: [24, 24, 294, 28], message: [24, 68, 294, 66], answers: [[24, 150, 143, 48], [175, 150, 143, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }],
+		['with a message of more lines', { long: 'yes' }, 1280, { dialog: [424, 400, 432, 200], title: [24, 24, 384, 28], message: [24, 68, 384, 44], answers: [[24, 128, 188, 48], [220, 128, 188, 48]], looks: [['Cancelar', 'secondary', 'rgba(0, 0, 0, 0)', 'rgb(20, 18, 16)'], ['Eliminar', 'primary', 'rgb(36, 62, 146)', 'rgb(249, 244, 238)']] }]
 	])('keeps its boxes and its colors %s (%j) at %s', async (_, props, width, expected) => {
 		const page = await openFixture('DialogAskFixture', { width, height: 800, props: props as Record<string, string> });
 		try {

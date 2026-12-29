@@ -10,7 +10,7 @@
 
 <script lang="ts">
 	import '../shared/hold.js';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Breadcrumbs, { shownLevels, type Breadcrumb } from '../Breadcrumbs/Breadcrumbs.svelte';
 	import Dialog from '../Dialog/Dialog.svelte';
@@ -145,6 +145,9 @@
 		const starts = found.map(({ node }) => start(node, box));
 		const [gone, shown, whole] = box ? [box.scrollTop, box.clientHeight, box.scrollHeight] : [window.scrollY, window.innerHeight, document.documentElement.scrollHeight];
 		const atEnd = gone > 0 && shown + gone >= whole - 1;
+		// A name of two lines makes the bar grow, and with it goes down the section it has just marked: that much more still counts as reached
+		const [marking, line] = untrack(() => [found.findIndex(({ one }) => one.id === current), bar?.firstElementChild as HTMLElement | undefined]);
+		if (line && marking >= 0) starts[marking] -= line.offsetHeight - (parseFloat(getComputedStyle(line).minHeight) || line.offsetHeight);
 		// The pills mark the section chosen, and none of those the page goes through on its way, until it arrives. One near the end may be
 		// too short to arrive, or arrive with the page at its end, where the last one would be marked: it stays chosen
 		const held = found.findIndex(({ one }) => one.id === chosen);

@@ -36,11 +36,11 @@ describe('the steps written by hand with t-steps', () => {
 			const step = (bar: string, color: string, weight: string, seen: boolean, height: number) => ({
 				bar: [bar, '4px', 'static'],
 				fill: 'none',
-				name: [color, '12px', '16px', weight, 'center'],
+				name: [color, '13px', '18px', weight, 'center'],
 				height,
 				seen
 			});
-			for (const [id, seen, height] of [['names', true, 28], ['compact', false, 4]] as const)
+			for (const [id, seen, height] of [['names', true, 30], ['compact', false, 4]] as const)
 				expect(await read(id), id).toEqual([
 					step('--accent', '--text-muted', '400', seen, height),
 					step('--accent', '--text', '500', seen, height),

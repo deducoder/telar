@@ -38,7 +38,7 @@ Con relleno es para un texto corto: al final de la cabecera de una tarjeta, y al
 | `status` | `Status` | | con `status` (`done`, `running`, `waiting`, `scheduled`, `paused`, `failed`, `attention` o `disabled`) lleva el símbolo de su estado, en contorno, y su tono: la forma dice el estado y el color lo refuerza |
 | `tone` | `'neutral' \| 'accent' \| 'draft'` | `'neutral'` | sin `status`, `tone` es `neutral` (por omisión), `accent` o `draft`, y ninguno lleva icono |
 | `compact` | `boolean` | `false` | con `compact` y un `status` se ve solo el símbolo, en su tono y sin fondo (`t-badge--compact`, 24 × 24), con `role="img"` y el `label` como `aria-label` |
-| `plain` | `boolean` | `false` | lo deja sin relleno, en su tono, de 13/18 (`t-badge--plain`) |
+| `plain` | `boolean` | `false` | lo deja sin relleno, en su tono, de 13/18, o de 15/22 bajo el título de una hoja, un diálogo o un panel (`t-badge--plain`) |
 | `role` | `'status' \| 'timer'` | | para una insignia cuyo texto cambia mientras la persona está en la página, así un lector de pantalla lo dice: `status` para un estado que cambia solo, como abierto y cerrado; `timer` para una cuenta que corre. Una insignia que no cambia no lo lleva. La compacta sigue siendo una imagen con su nombre |
 
 ## Internal pieces

@@ -28,7 +28,8 @@ for (const one of cases) {
 			try {
 				const { declared, loaded } = await faces(page);
 				for (const weight of ['400 normal', '400 italic']) expect(declared, `serif ${weight}`).toContain(`${families.serif} ${weight}`);
-				for (const weight of ['400', '500', '600']) expect(declared, `sans ${weight}`).toContain(`${families.sans} ${weight} normal`);
+				for (const weight of ['400', '500']) expect(declared, `sans ${weight}`).toContain(`${families.sans} ${weight} normal`);
+				expect(declared, 'sans 600').not.toContain(`${families.sans} 600 normal`);
 				expect(declared).toContain(`${families.mono} 400 normal`);
 				expect(loaded).toContain(`${families.serif} 400 normal`);
 				expect(loaded).toContain(`${families.sans} 400 normal`);

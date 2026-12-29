@@ -13,7 +13,7 @@
 	time,
 	span {
 		display: block;
-		font: 400 13px/20px var(--font-text);
+		font: 400 13px/18px var(--font-text);
 		color: var(--text-muted);
 	}
 </style>

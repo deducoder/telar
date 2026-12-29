@@ -92,7 +92,7 @@
 	.bar > button {
 		padding: 0 12px;
 		gap: 6px;
-		font: 500 14px/20px var(--font-text);
+		font: 500 15px/22px var(--font-text);
 	}
 	/* It opens the code under it, not a menu: open, it keeps the look it has closed and is pressed only while pressed */
 	.bar > button[aria-expanded='true']:not(:active) {

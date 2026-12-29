@@ -140,7 +140,7 @@
 		display: flex;
 		flex-direction: column;
 		padding: 18px 22px;
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	.label {
 		font-weight: 500;
@@ -155,7 +155,7 @@
 		flex-wrap: wrap;
 	}
 	.title {
-		font: 400 20px/28px var(--font-title);
+		font: 500 18px/26px var(--font-text);
 	}
 	/* The gap is painted and says what it measures, on its far end */
 	.gap {
@@ -180,10 +180,10 @@
 		border-radius: var(--radius-pill);
 		background: var(--accent);
 		color: var(--on-accent);
-		font: 500 12px/16px var(--font-text);
+		font: 500 13px/18px var(--font-text);
 	}
 	.name {
-		font: 500 16px/22px var(--font-text);
+		font: 500 16px/24px var(--font-text);
 	}
 	.line {
 		display: flex;

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import WeekView from '../../../components/WeekView/WeekView.svelte';
 
-	let { theme = 'light' }: { theme?: string } = $props();
+	// `alone`: with no views to choose, only the arrows, the title and «Hoy»
+	let { theme = 'light', alone = '' }: { theme?: string; alone?: string } = $props();
 	const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 	const views = [
 		{ value: 'day', label: 'Day' },
@@ -22,5 +23,5 @@
 
 <!-- A phone page: 16 of margin on both sides, the week alone with no wrapper that scrolls -->
 <div class="telar" data-theme={theme} style="width:100vw;padding:0 16px;box-sizing:border-box;background:var(--surface)">
-	<WeekView label="Week" {days} startHour={9} endHour={17} title="23 a 29 de noviembre" prevLabel="Previous" nextLabel="Next" todayLabel="Today" viewsLabel="Range" {views} bind:view />
+	<WeekView label="Week" {days} startHour={9} endHour={17} title="23 a 29 de noviembre" prevLabel="Previous" nextLabel="Next" todayLabel={alone ? 'Hoy' : 'Today'} viewsLabel="Range" views={alone ? undefined : views} bind:view />
 </div>

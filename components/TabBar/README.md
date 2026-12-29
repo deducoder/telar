@@ -51,4 +51,5 @@ En una pantalla completa la pone `TabScreen` o `AppShell`, con su lugar ya calcu
 
 | File | Description |
 |---|---|
+| `tests/TabBar.names.browser.test.ts` | los nombres en un renglón a 320, 359, 360 y 390 con cinco lugares, sin tocarse, y el número sobre un ícono |
 | `tests/TabBar.svelte.test.ts` | las pestañas como enlaces, la actual y qué pasa al tocarlas (jsdom) |

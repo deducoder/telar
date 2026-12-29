@@ -133,7 +133,7 @@
 	.ramp span {
 		padding: 0 6px;
 		border-radius: 999px;
-		font: 500 12px/16px var(--font-text);
+		font: 500 13px/18px var(--font-text);
 	}
 	.specs {
 		margin-top: 12px;
@@ -160,19 +160,18 @@
 		align-content: center;
 		gap: 0 10px;
 		min-width: 0;
-		font-size: 14px;
-		line-height: 20px;
+		font-size: 15px;
+		line-height: 22px;
 	}
 	.spec b {
 		width: 100%;
-		font-weight: 500;
-		font-size: 16px;
+		font: 500 16px/24px var(--font-text);
 	}
 	.state {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		font: 500 15px/20px var(--font-text);
+		font: 500 15px/22px var(--font-text);
 	}
 	.state svg {
 		width: 20px;
