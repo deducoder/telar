@@ -58,7 +58,7 @@ Escucha la página o, si lo hay, el `scroller`. Una lista que solo es una caja e
 
 Dentro de `TabScreen` o `AppShell` toma el lugar de la barra de pestañas: una se va y luego llega la otra, así nunca se ven las dos, y las pestañas tampoco se alcanzan con el teclado. Escríbela en el contenido de la pantalla. En una computadora `AppShell` no tiene barra de pestañas y llega sin esperar.
 
-Con una `SummaryBar` en la misma pantalla, el resumen queda 16 arriba, como sobre las pestañas. `BottomAction` va en el mismo lugar: no pongas las dos en una pantalla.
+Con una `SummaryBar` en el `summary` de esas dos pantallas, el resumen queda 16 arriba, como sobre las pestañas. Fuera de ellas nadie acomoda las dos: no las pongas juntas. `BottomAction` va en el mismo lugar: no pongas las dos en una pantalla.
 
 ### What is under it
 

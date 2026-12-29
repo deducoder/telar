@@ -15,6 +15,12 @@ export const BAR = '.t-chosenbar-body';
 
 /** Chooses or stops choosing the row of the list with this number. */
 export const pick = (page: FixturePage, row: number) => page.raw.getByRole('checkbox', { name: `Elemento ${row}`, exact: true }).click();
+/** Changes the actions or what is chosen as the product does by itself, and lets it be drawn. */
+export const give = (page: FixturePage, detail: { names?: string; picked?: number[] }) =>
+	page.raw.evaluate(async (detail) => {
+		dispatchEvent(new CustomEvent('given', { detail }));
+		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	}, detail);
 export const bar = (page: FixturePage) => page.raw.getByRole('group', { name: 'Con lo elegido' });
 export const heard = (page: FixturePage) => page.attribute('.telar', 'data-heard');
 /** What has the focus: the name a screen reader says, or its tag. */

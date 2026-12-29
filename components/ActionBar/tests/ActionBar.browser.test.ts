@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { BAR, acts, bar, focused, heard, pick, using } from '../../../tests/browser/action-bar';
+import { BAR, acts, bar, focused, give, heard, pick, using } from '../../../tests/browser/action-bar';
 import { closeHarness } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -161,6 +161,28 @@ describe('ActionBar with a keyboard and a screen reader', () => {
 			await bar(page).getByRole('button', { name: 'Quitar' }).focus();
 			await page.raw.keyboard.press('Enter');
 			await expect.poll(() => focused(page)).toBe('Elemento 30');
+		}));
+
+	it('gives the focus back too when the action that had it was off, or gone, before the bar went', async () => {
+		for (const names of ['Exportar,!Archivar', 'Exportar'])
+			await using({ props: { names: 'Exportar,Archivar', chosen: '1' } }, async (page) => {
+				await page.raw.getByRole('checkbox', { name: 'Elemento 1', exact: true }).focus();
+				await bar(page).getByRole('button', { name: 'Archivar' }).focus();
+				await give(page, { names });
+				// The browser takes the focus off it some frames later
+				await expect.poll(() => page.raw.evaluate(() => document.activeElement!.tagName)).toBe('BODY');
+				await give(page, { picked: [] });
+				expect(await page.raw.evaluate(() => document.activeElement!.getAttribute('aria-label')), names).toBe('Elemento 1');
+			});
+	});
+
+	it('does not take the focus of a person who left the bar for the empty page', () =>
+		using({ props: { names: 'Exportar', chosen: '1' } }, async (page) => {
+			await page.raw.getByRole('checkbox', { name: 'Elemento 1', exact: true }).focus();
+			await bar(page).getByRole('button', { name: 'Exportar' }).focus();
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			await give(page, { picked: [] });
+			expect(await page.raw.evaluate(() => document.activeElement === document.body)).toBe(true);
 		}));
 
 	it('leaves the focus alone when it is not in the bar', () =>

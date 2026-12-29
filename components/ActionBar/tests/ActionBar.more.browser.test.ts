@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { BAR, acts, bar, focused, heard, using } from '../../../tests/browser/action-bar';
+import { BAR, acts, bar, focused, give, heard, using } from '../../../tests/browser/action-bar';
 import { closeHarness } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -41,6 +41,28 @@ describe('ActionBar with four actions or more', () => {
 			expect(await off.getAttribute('aria-disabled')).toBe('true');
 			await off.click({ force: true });
 			expect(await heard(page)).toBe('');
+		}));
+
+	it('comes back with its menu closed when what was chosen went with the menu open', () =>
+		using({ props: { names: FIVE, chosen: '1' } }, async (page) => {
+			await bar(page).getByRole('button', { name: 'Más' }).click();
+			await give(page, { picked: [] });
+			await page.settled();
+			await give(page, { picked: [2] });
+			await page.settled();
+			await expect.poll(() => bar(page).getByRole('button', { name: 'Más' }).getAttribute('aria-expanded')).toBe('false');
+			expect(await page.raw.getByRole('menu', { name: 'Más' }).count()).toBe(0);
+		}));
+
+	it('gets smaller again after its menu went while it was open, and brings it back closed', () =>
+		using({ props: { names: FIVE, chosen: '1' } }, async (page) => {
+			await bar(page).getByRole('button', { name: 'Más' }).click();
+			await give(page, { names: 'Exportar,Archivar,Eliminar' });
+			await page.scrollTo(300);
+			await expect.poll(async () => (await page.rect(BAR)).height).toBe(52);
+			await give(page, { names: FIVE });
+			await page.settled();
+			expect(await page.raw.getByRole('menu', { name: 'Más' }).count()).toBe(0);
 		}));
 
 	it('closes only the menu with Escape, and goes whole when an action of the menu leaves nothing chosen, with the focus where it was', () =>

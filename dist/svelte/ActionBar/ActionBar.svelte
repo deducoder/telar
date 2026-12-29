@@ -92,6 +92,10 @@
 	// clip in the CSS, and each action from where it was
 	let small = $state(false);
 	let more = $state(false);
+	// Its menu goes with the bar, or with the actions it had, and does not come back open
+	$effect(() => {
+		if (!shown || !rest.length) more = false;
+	});
 	/** The last movement of each action and of the bar. */
 	const moving = new WeakMap<HTMLElement, Animation>();
 	/** Stops what is moving, which is drawn at once where it goes. */
@@ -180,7 +184,7 @@
 		return home.stop;
 	});
 	$effect.pre(() => {
-		if (!shown) held = !!bar?.contains(document.activeElement);
+		if (!shown) held = !!home?.within();
 	});
 	$effect(() => {
 		if (shown || !held) return;

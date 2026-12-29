@@ -29,6 +29,15 @@
 		if (name === 'Eliminar') rows = rows.filter((row) => !picked.includes(row));
 		if (name === 'Eliminar' || name === 'Quitar') picked = [];
 	}
+	/** What the product changes by itself, without the person: the test sends its `names` or what is `picked`. */
+	$effect(() => {
+		const given = ({ detail }: CustomEvent) => {
+			names = detail.names ?? names;
+			picked = detail.picked ?? picked;
+		};
+		addEventListener('given', given as EventListener);
+		return () => removeEventListener('given', given as EventListener);
+	});
 	const actions = $derived(names.split(',').map((name) => ({ label: name.replace('!', ''), icon: ICON, disabled: name.startsWith('!'), onclick: () => (ask && name === 'Eliminar' ? (asking = true) : act(name.replace('!', ''))) })));
 	const tabs = ['Inicio', 'Elementos', 'Cuenta'].map((name) => ({ href: `#${name}`, label: name, icon: ICON }));
 	const screen = $derived({ title: 'Elementos', summary: summary ? total : undefined });
