@@ -236,6 +236,8 @@ describe('the code of the examples that go with one that a person tries', () => 
 		const code = (attributes: string) => `<script>\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n<Select label="Uno" options={[]} ${attributes} />`;
 		const fields = (name: string) => `{#snippet card()}Uno{/snippet}\n\n<Choice label="Uno" options={[{ value: 'a', label: 'A', fields: ${name} }]} />`;
 		expect(codeErrors([fields('card'), fields('other')]).map((found) => found.length > 0)).toEqual([false, true]);
+		const taken = (type: string) => `<script lang="ts">\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n{#snippet row(name: ${type})}<Select label={name} options={[]} />{/snippet}\n{@render row('Uno')}`;
+		expect(codeErrors([taken('string'), taken('number')]).map((found) => found.length > 0)).toEqual([false, true]);
 		expect(codeErrors([code(''), code('sise="big"'), code('compact="yes"')]).map((found) => found.length > 0)).toEqual([false, true, true]);
 	});
 });

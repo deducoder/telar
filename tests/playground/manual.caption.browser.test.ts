@@ -118,18 +118,18 @@ for (const theme of behaviorThemes) {
 			const narrow = size.width < 720;
 
 			it(`stays in its box, under the example and at its margins, at ${size.width}`, async () => {
-				const page = await openManual('components/lists', { ...size, theme });
-				try {
-					for (const id of ['row-open-link', 'what-turns-on-list']) {
+				for (const [name, id] of [['figures', 'figures'], ['line-items', 'removed-line']]) {
+					const page = await openManual(`components/${name}`, { ...size, theme });
+					try {
 						const at = await captionOf(page, id);
 						expect([at.inStage, at.last], id).toEqual([true, true]);
 						expect(at.above, id).toBeCloseTo(16, 0);
 						expect(at.below, id).toBeCloseTo(narrow ? 24 : 40, 0);
 						for (const edge of [at.left, at.right]) expect(edge, id).toBeCloseTo(narrow ? 16 : 48, 0);
 						expect(at.style, id).toMatch(/^0px \| 0px none /);
+					} finally {
+						await page.close();
 					}
-				} finally {
-					await page.close();
 				}
 			}, 90000);
 

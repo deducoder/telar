@@ -15,7 +15,7 @@ export const attempt: Attempt = {
 	shape: 'La fila',
 	picks: [
 		{ name: 'La fila', prop: 'href, value', options: [['Abre algo', ACCOUNT], ['Dice un dato', { kind: 'says', label: 'Pedido' }], ['Enciende algo', { kind: 'switch', label: 'Avisos' }]] },
-		{ name: 'Al inicio', prop: 'start', options: [['Nada', {}], ['Símbolo', { start: 'symbol' }], ['Avatar', { start: 'avatar', label: 'Equipo' }]], off: (chosen) => !opens(chosen) && 'Aquí, en las que abren' }
+		{ name: 'Al inicio', prop: 'start', options: [['Nada', {}], ['Símbolo', { begins: 'symbol' }], ['Avatar', { begins: 'avatar', label: 'Equipo' }]], off: (chosen) => !opens(chosen) && 'Aquí, en las que abren' }
 	],
 	toggles: [
 		{ name: 'Con detalle', prop: 'detail', props: { $detail: true }, off: says },
@@ -24,12 +24,12 @@ export const attempt: Attempt = {
 		{ name: 'Una desactivada', prop: 'disabled', props: { off: true }, off: says }
 	],
 	make: ({ $detail, label, ...props }) => {
-		const [one, two, three] = DETAILS[props.kind ?? (props.start === 'avatar' ? 'people' : 'account')] ?? [];
+		const [one, two, three] = DETAILS[props.kind ?? (props.begins === 'avatar' ? 'people' : 'account')] ?? [];
 		return {
 			...(props.title ? {} : { label }),
 			...props,
 			...($detail ? { one, two, three } : {}),
-			...(props.start === 'avatar' && !$detail ? { size: 'small' } : {})
+			...(props.begins === 'avatar' && !$detail ? { size: 'small' } : {})
 		};
 	},
 	states: {

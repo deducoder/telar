@@ -1,10 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual } from '../browser/harness';
+import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 import { codeIn, demoOf, flip, leads, pick } from './tried';
 
 afterAll(closeHarness);
 
 const TRY = 'try-list';
+/** Its code, without the numbers of its lines. */
+const code = async (page: FixturePage) => (await codeIn(page, TRY)).replace(/^\d+/gm, '');
 const open = (width = 1280) => openManual('components/lists', { width, height: 900, touch: width < 720 });
 
 describe('the page of List in the manual', () => {
@@ -18,9 +20,9 @@ describe('the page of List in the manual', () => {
 			await flip(page, TRY, 'Sin fondo');
 			await flip(page, TRY, 'Una desactivada');
 			await pick(page, TRY, 'Al inicio', 'Avatar');
-			await expect.poll(() => codeIn(page, TRY)).toMatch(/<List title="Mi espacio" plain>\n {2}<ListItem label="Ana Ruiz" detail="Diseño" href="#ana">\n {4}\{#snippet start\(\)\}<Avatar name="Ana Ruiz" decorative \/>/);
-			expect(await codeIn(page, TRY)).toMatch(/label="Luis Mora"[^>]* disabled>/);
-			expect(await codeIn(page, TRY)).not.toMatch(/#if|props|undefined|Switch|PERSON/);
+			await expect.poll(() => code(page)).toMatch(/<List title="Mi espacio" plain>\n {2}<ListItem label="Ana Ruiz" detail="Diseño" href="#ana">\n {4}\{#snippet start\(\)\}<Avatar name="Ana Ruiz" decorative \/>/);
+			expect(await code(page)).toMatch(/label="Luis Mora"[^>]* disabled>/);
+			expect(await code(page)).not.toMatch(/#if|props|undefined|\$state|Switch|PERSON/);
 			expect(await stage.locator('.t-list-title').textContent()).toBe('Mi espacio');
 			expect(await stage.locator('.t-group').count()).toBe(0);
 			expect(await stage.locator('li > .t-dl-row.is-off .t-list-text > span').allTextContents()).toEqual(['Luis Mora']);
@@ -64,13 +66,18 @@ describe('the page of List in the manual', () => {
 		try {
 			const row = demoOf(page, 'what-applies-at-once').locator('li', { hasText: 'Resumen' });
 			for (const [option, says] of [['Cada día', 'No se guardó. Elige otra vez.'], ['Nunca', '']]) {
-				await row.getByRole('combobox').click();
-				await page.raw.getByRole('option', { name: option }).click();
+				await row.getByRole('combobox').selectOption({ label: option });
 				await expect.poll(() => row.getByRole('status').innerText()).toBe(says);
 			}
 			const team = demoOf(page, 'take-one-out');
 			await team.getByRole('button', { name: 'Quitar a Luis Mora' }).click();
 			await expect.poll(() => team.locator('li .t-list-text').allInnerTexts()).toEqual(['Ana Ruiz', 'Sara León']);
+			// The keyboard goes on from the next one, from the one before it when it was the last, and then from what brings them back
+			const focused = () => page.raw.evaluate(() => document.activeElement!.getAttribute('aria-label') ?? document.activeElement!.textContent!.trim());
+			for (const next of ['Quitar a Sara León', 'Quitar a Ana Ruiz', 'Volver a ponerlos', 'Quitar a Ana Ruiz']) {
+				await expect.poll(focused).toBe(next);
+				await page.raw.keyboard.press('Enter');
+			}
 		} finally {
 			await page.close();
 		}

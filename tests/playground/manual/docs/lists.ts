@@ -73,7 +73,8 @@ export const docs: Docs = {
 					"<b>Un enlace también abre.</b> La fila que abre su detalle puede hacerlo con un enlace (<code>a.t-row-open</code>), que funciona sin scripts y se ve y responde igual que la que abre con un botón, con su flecha al final.",
 					"<b>El precio se ve completo.</b> Cuando su segunda línea junta una descripción y un precio, la descripción va en <code>t-row-cut</code>: termina en puntos suspensivos y el precio se ve completo, en una sola línea también en una pantalla angosta."
 				] },
-				{ type: 'demo', id: "row-open-link", piece: "Row", caption: "Dos filas que abren con enlace: la descripción se corta y el precio se queda." },
+				{ type: 'text', text: "Dos filas que abren con enlace: la descripción se corta y el precio se queda." },
+				{ type: 'demo', id: "row-open-link", piece: "Row" },
 			]
 		},
 		{
@@ -120,7 +121,8 @@ export const docs: Docs = {
 					"<b>Suelta, si siempre es una.</b> La fila suelta es para un grupo que, por su naturaleza, siempre tiene una sola fila que se toca, como los datos de acceso de una cuenta.",
 					"<b>Lo que crece no cambia.</b> Una lista que puede tener uno o más elementos se queda en su grupo aunque hoy tenga uno: si cambiara de pieza al llegar el segundo, la pantalla saltaría."
 				] },
-				{ type: 'demo', id: "group-or-loose", piece: "Row", caption: "Arriba, una sola fila que se toca: suelta, se enciende completa. En medio, varias filas en un grupo: se enciende la que se toca y el relleno del grupo la enmarca. Abajo, una lista que hoy tiene un elemento: sigue en su grupo." },
+				{ type: 'text', text: "Arriba, una sola fila que se toca: suelta, se enciende completa. En medio, varias filas en un grupo: se enciende la que se toca y el relleno del grupo la enmarca. Abajo, una lista que hoy tiene un elemento: sigue en su grupo." },
+				{ type: 'demo', id: "group-or-loose", piece: "Row" },
 			]
 		},
 		{
@@ -129,8 +131,10 @@ export const docs: Docs = {
 			title: "Fields and cards",
 			blocks: [
 				{ type: 'text', text: "Un campo ya es una caja. Se meten en otra solo para separarlos de lo demás, nunca para adornar." },
-				{ type: 'demo', id: "fields-and-cards-part", piece: "Card", caption: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
-				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card", caption: "Un conjunto de campos que se repite: cada uno en su tarjeta, con el título dentro." },
+				{ type: 'text', text: "Una parte de la página que pide escribir: sus campos van en una tarjeta con esa parte." },
+				{ type: 'demo', id: "fields-and-cards-part", piece: "Card" },
+				{ type: 'text', text: "Un conjunto de campos que se repite: cada uno en su tarjeta, con el título dentro." },
+				{ type: 'demo', id: "fields-and-cards-repeat", piece: "Card" },
 				{ type: 'rules', items: [
 					"<b>Cajas, solo para separar.</b> Una caja lleva campos solo si los separa de otra cosa que está en la misma pantalla u hoja. La única caja que lleva campos es <code>Card</code>; un grupo solo lleva los que abre una opción de <code>Choice</code>, debajo de su fila.",
 					"<b>La hoja ya los separa.</b> Cuando una hoja o una pantalla es el formulario, sus campos van sueltos.",
@@ -178,8 +182,10 @@ export const docs: Docs = {
 			title: "What turns on and has a detail",
 			blocks: [
 				{ type: 'text', text: "Cuando varias cosas se activan y cada una puede tener sus datos, la lista solo ordena y lleva al detalle: cada cosa es una fila con flecha, las activas arriba y las inactivas abajo." },
-				{ type: 'demo', id: "what-turns-on-list", piece: "Row", caption: "La lista: activas arriba, inactivas abajo, todas con flecha." },
-				{ type: 'demo', id: "what-turns-on-detail", piece: "Switch", caption: "El detalle: el interruptor en su grupo y, debajo, sus campos sueltos." },
+				{ type: 'text', text: "La lista: activas arriba, inactivas abajo, todas con flecha." },
+				{ type: 'demo', id: "what-turns-on-list", piece: "Row" },
+				{ type: 'text', text: "El detalle: el interruptor en su grupo y, debajo, sus campos sueltos." },
+				{ type: 'demo', id: "what-turns-on-detail", piece: "Switch" },
 				{ type: 'rules', items: [
 					"<b>La lista solo lleva al detalle.</b> Cada cosa es una fila con flecha que abre su detalle; la lista no lleva interruptores.",
 					"<b>Lo activo, primero.</b> Las activas van arriba y las inactivas abajo, cada grupo con su título; un grupo vacío no se dibuja.",
@@ -198,8 +204,10 @@ export const docs: Docs = {
 			title: "Row or card",
 			blocks: [
 				{ type: 'text', text: "El principio: lo que se abre en otro lugar es una fila dentro de un grupo; lo que se trabaja ahí mismo es su propia tarjeta. Un solo elemento sigue la misma regla: una fila en un grupo de una, o una tarjeta." },
-				{ type: 'demo', id: "row-or-card-one", piece: "Row", caption: "Un elemento: la fila que se abre en otra pantalla y la tarjeta que se trabaja aquí." },
-				{ type: 'demo', id: "row-or-card-many", piece: "Row", caption: "Varios elementos: sus filas comparten un grupo, con el símbolo del estado al final; cada tarjeta va suelta, con el estado en la línea de detalle de su cabecera." },
+				{ type: 'text', text: "Un elemento: la fila que se abre en otra pantalla y la tarjeta que se trabaja aquí." },
+				{ type: 'demo', id: "row-or-card-one", piece: "Row" },
+				{ type: 'text', text: "Varios elementos: sus filas comparten un grupo, con el símbolo del estado al final; cada tarjeta va suelta, con el estado en la línea de detalle de su cabecera." },
+				{ type: 'demo', id: "row-or-card-many", piece: "Row" },
 				{ type: 'rules', items: [
 					"<b>El estado, según la forma.</b> En una fila que abre su detalle, el estado es solo el símbolo, al final y antes del chevron o del menú; en una tarjeta, el símbolo con su nombre va en la línea de detalle de su cabecera, sin relleno.",
 					"<b>Nunca una caja en otra.</b> Una tarjeta nunca va dentro de un grupo: ya es una caja.",
@@ -214,7 +222,8 @@ export const docs: Docs = {
 			components: ["RemovedPlace"],
 			blocks: [
 				{ type: 'text', text: "Lo que se quita de una lista deja su lugar, del mismo tamaño y forma, con lo quitado atenuado y Deshacer, para que la persona vea qué quitó y lo regrese ahí mismo. Con <code>RemovedPlace</code>." },
-				{ type: 'demo', id: "removed-place", piece: "RemovedPlace", caption: "Quita una fila desde su menú: queda su lugar con Deshacer 8 s, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'text', text: "Quita una fila desde su menú: queda su lugar con Deshacer un momento, o hasta que quitas otra de su lista o sales de la pantalla; entonces lo que sigue se desliza a su lugar." },
+				{ type: 'demo', id: "removed-place", piece: "RemovedPlace" },
 				{ type: 'rules', items: [
 					"<b>Deshacer, no un aviso.</b> Lo que se quita de una lista deja su lugar con Deshacer (<code>RemovedPlace</code>), nunca un aviso con acción: el lugar se cierra solo a los 8 s, con el tiempo detenido mientras el dedo o el foco están en la lista, y también cuando se quita otra cosa o se sale de la pantalla.",
 					"<b>Solo lo último.</b> Hay un lugar a la vez en cada lista, el de lo último que se quitó: quitar otra cosa de la lista cierra el anterior, y lo demás se reacomoda llevando consigo el lugar nuevo.",

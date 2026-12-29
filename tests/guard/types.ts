@@ -46,7 +46,9 @@ export function codeErrors(codes: string[]): string[][] {
 			// What each one of a list is, in the lists it is in
 			const each = lists.filter((one) => one.context).map((one) => `for (const ${source(one.context)} of ${source(one.expression)})`);
 			const places = lists.filter((one) => one.index).map((one) => `const ${one.index}: number = 0;`);
-			pieces.push(`${each.join(' ')} { ${places.join(' ')} const piece: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} }; }`);
+			// What a snippet is given, with the type it says: it may be in one, or hold a list
+			const taken = lists.filter((one) => one.type === 'SnippetBlock' && one.parameters.length).map((one) => one.parameters.map(source).join(', '));
+			pieces.push(`${taken.map((one) => `((${one}) => {`).join(' ')} ${each.join(' ')} { ${places.join(' ')} const piece: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} }; } ${taken.map(() => '});').join(' ')}`);
 		});
 		const script = (ast.instance?.content.body ?? []).filter((one: any) => one.type !== 'ImportDeclaration').map((one: any) => source(one));
 		// A snippet out of every piece is a value that its script and its markup give, as the fields of an option
@@ -56,11 +58,11 @@ export function codeErrors(codes: string[]): string[][] {
 	return compiled(`import type { ComponentProps, Snippet } from 'svelte'; ${[...used].map(imported).join(' ')} ${[...types].map(([name, component]) => `import type { ${name} } from '../../dist/svelte/${component}/${component}.svelte';`).join(' ')} declare const text: Snippet; declare function $state<T>(value: T): T; declare function $derived<T>(value: T): T;`, cases);
 }
 
-/** Calls `visit` with each node of a markup, the ones inside others too, and the `{#each}` it is in. */
+/** Calls `visit` with each node of a markup, the ones inside others too, and each `{#each}` and snippet it is in. */
 function walk(node: any, visit: (node: any, lists: any[]) => void, lists: any[] = []): void {
 	if (!node || typeof node !== 'object') return;
 	if (typeof node.type === 'string') visit(node, lists);
-	const within = node.type === 'EachBlock' ? [...lists, node] : lists;
+	const within = node.type === 'EachBlock' || node.type === 'SnippetBlock' ? [...lists, node] : lists;
 	for (const inside of Object.values(node)) for (const one of Array.isArray(inside) ? inside : [inside]) walk(one, visit, within);
 }
 
