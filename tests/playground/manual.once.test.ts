@@ -125,7 +125,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 
 	it('gives Choice, Checkbox and Switch a page each, which tell one from the others, and Selection sends to them', () => {
 		expect(titles(choice)).toEqual(['One option', 'Several options', 'Fields of an option', 'More than six', 'Error']);
-		expect(titles(checkbox)).toEqual(['Checkbox', 'With links', 'Error']);
+		expect(titles(checkbox)).toEqual(['Try it', 'Examples', 'In a form', 'With links', 'Error', 'Disabled with its reason', 'States']);
 		expect(titles(switchPage)).toEqual(['Switch', 'Error']);
 		for (const docs of [choice, checkbox, switchPage]) expect(docs.which!.rows.map(([, use]) => use)).toEqual(expect.arrayContaining(['Checkbox', 'Switch', 'Choice con multiple']));
 		expect(selection.which!.rows.flat().join(' ')).not.toMatch(/MultiChoice|OneChoice/);

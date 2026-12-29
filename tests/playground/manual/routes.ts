@@ -52,6 +52,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#demo-upload-crop': '#demo-try-crop-frame',
 		'#demo-code-field': '#demo-try-code-input'
 	},
+	'components/checkbox': { '#checkbox': '#try-it', '#demo-checkbox': '#try-it', '#checkbox-props': '#props' },
 	'components/locked-row': {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
