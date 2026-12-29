@@ -17,6 +17,8 @@ interface Props {
     label: string;
     /** The text of the button that opens the other actions: «Más». It is needed with four actions or more. */
     moreLabel?: string;
+    /** What scrolls under the bar, when it is not the page. */
+    scroller?: HTMLElement;
 }
 declare const ActionBar: import("svelte").Component<Props, {}, "">;
 type ActionBar = ReturnType<typeof ActionBar>;

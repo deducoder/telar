@@ -3,6 +3,7 @@
 	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { homeOf } from './home';
+	import { makeRoom, pageOf } from './room';
 
 	interface Action {
 		/** What it does, in one verb: «Exportar». It is always drawn, and it is what a screen reader says. */
@@ -23,9 +24,11 @@
 		label: string;
 		/** The text of the button that opens the other actions: «Más». It is needed with four actions or more. */
 		moreLabel?: string;
+		/** What scrolls under the bar, when it is not the page. */
+		scroller?: HTMLElement;
 	}
 
-	let { actions, open = false, label, moreLabel }: Props = $props();
+	let { actions, open = false, label, moreLabel, scroller }: Props = $props();
 
 	const MORE =
 		'M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z';
@@ -74,6 +77,11 @@
 		// A name that is cut keeps its size when it changes
 		void [...seen.map((action) => action.label), moreLabel];
 		measure();
+	});
+
+	// The last row of the list stops above it. The frames of Telar know it from their CSS
+	$effect(() => {
+		if (shown && !bar!.closest('.t-screen,.t-desk')) return makeRoom(scroller ?? pageOf(bar!));
 	});
 
 	// When the bar goes with the focus in it, as when its action leaves nothing chosen, the focus goes back to where it was
