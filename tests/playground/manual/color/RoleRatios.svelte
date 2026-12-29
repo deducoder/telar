@@ -18,6 +18,6 @@
 		flex-wrap: wrap;
 		gap: 6px 12px;
 		font-size: 13px;
-		line-height: 22px;
+		line-height: 18px;
 	}
 </style>

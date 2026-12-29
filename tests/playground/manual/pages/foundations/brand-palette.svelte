@@ -123,7 +123,7 @@
 	/* A label, not a heading: "En esta página" lists only the sections */
 	.group .title {
 		margin: 0 0 8px;
-		font: 500 14px/20px var(--font-text);
+		font: 500 13px/18px var(--font-text);
 		color: var(--text-muted);
 	}
 	/* Two to a row on a phone, and as many as fit beyond it, as the cards of Radius */
@@ -147,10 +147,10 @@
 		font: 400 28px/36px var(--font-title);
 	}
 	.said {
-		font: 500 15px/20px var(--font-text);
+		font: 500 15px/22px var(--font-text);
 	}
 	.ratio {
-		font: 400 14px/20px var(--font-text);
+		font: 400 13px/18px var(--font-text);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 		opacity: 0.8;

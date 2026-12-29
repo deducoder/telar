@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { heavyTexts } from '../browser/heavy';
 
 afterAll(closeHarness);
 
@@ -14,7 +15,7 @@ const root = fileURLToPath(new URL('./manual/pages/', import.meta.url));
 const paths = ['start', ...['foundations', 'components'].flatMap((folder) => readdirSync(`${root}/${folder}`).filter((file) => file.endsWith('.svelte')).map((file) => `${folder}/${file.slice(0, -'.svelte'.length)}`))];
 
 describe('the type of the text of the manual (TELAR-282)', () => {
-	it('draws every text of every page with a family of Telar, and its code with the mono one', async () => {
+	it('draws every text of every page with a family of Telar, its code with the mono one, and none in 600 or more', async () => {
 		expect(paths.length).toBeGreaterThan(30);
 		const page = await openManual('start', { width: 1280, height: 900, touch: false });
 		try {
@@ -36,7 +37,8 @@ describe('the type of the text of the manual (TELAR-282)', () => {
 							}),
 					{ telar, mono }
 				);
-				if (found.length) wrong.push(`${path} (${found.length}): ${found[0]}`);
+				const heavy = await heavyTexts(page.raw);
+				for (const list of [found, heavy]) if (list.length) wrong.push(`${path} (${list.length}): ${list[0]}`);
 			}
 			expect(wrong).toEqual([]);
 		} finally {

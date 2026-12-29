@@ -48,7 +48,7 @@
 		border-collapse: separate;
 		border-spacing: 8px 12px;
 		table-layout: fixed;
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	th {
 		padding: 0;
@@ -56,7 +56,7 @@
 		font-weight: 400;
 	}
 	thead th {
-		font-weight: 500;
+		font: 500 14px/20px var(--font-text);
 	}
 	thead th:first-child {
 		width: 84px;
@@ -127,9 +127,14 @@
 		table:not(.columns) td {
 			margin-top: 8px;
 		}
-		/* The longest name of a column has to leave room before the next one */
+		/* The longest name of a column has to leave room before the next one, whatever the width of the phone: each is as wide as its name needs, and they take the gaps of the edges and of the name of the state, which draw nothing */
+		.columns {
+			width: calc(100% + 24px);
+			margin-inline: -16px -8px;
+			table-layout: auto;
+		}
 		.columns thead th {
-			font-size: 12px;
+			font: 500 13px/18px var(--font-text);
 		}
 		/* Side by side, the only state needs no name in sight: its room goes to the columns */
 		.columns thead th:first-child {

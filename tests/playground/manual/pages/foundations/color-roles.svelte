@@ -103,8 +103,8 @@
 		padding: 12px;
 		border-radius: 16px;
 		background: var(--surface-alt);
-		font-size: 14px;
-		line-height: 20px;
+		font-size: 15px;
+		line-height: 22px;
 	}
 	.values {
 		display: flex;

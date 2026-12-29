@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openPiece } from '../browser/harness';
+import { heavyTexts } from '../browser/heavy';
 import { INLINE_PIECES } from './inline';
 
 const pieces = readdirSync(fileURLToPath(new URL('./pieces/', import.meta.url)))
@@ -16,7 +17,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		for (const name of INLINE_PIECES) expect(pieces).toContain(name);
 	});
 
-	it('stretches every state of every other piece to the whole width of the page', async () => {
+	it('stretches every state of every other piece to the whole width of the page, with no text in 600 or more', async () => {
 		for (const name of pieces.filter((piece) => !INLINE_PIECES.includes(piece))) {
 			const page = await openPiece(name);
 			try {
@@ -32,6 +33,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 							.map((child) => child.getBoundingClientRect().width)
 					}))
 				);
+				expect(await heavyTexts(page.raw), name).toEqual([]);
 				expect(states.length, name).toBeGreaterThan(0);
 				for (const state of states) for (const width of state.content) expect(width, `${name} · ${state.name}`).toBeGreaterThanOrEqual(state.width - 0.5);
 			} finally {
@@ -40,7 +42,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 		}
 	}, 600000);
 
-	it('keeps the inline pieces at their natural width', async () => {
+	it('keeps the inline pieces at their natural width, with no text in 600 or more', async () => {
 		for (const name of INLINE_PIECES) {
 			const page = await openPiece(name);
 			try {
@@ -48,6 +50,7 @@ describe('the layout of the pieces in the playground, the way a product puts the
 					width: section.getBoundingClientRect().width,
 					content: section.children[1].getBoundingClientRect().width
 				}));
+				expect(await heavyTexts(page.raw), name).toEqual([]);
 				expect(first.content, name).toBeLessThan(first.width);
 			} finally {
 				await page.close();

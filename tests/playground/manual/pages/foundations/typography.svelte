@@ -135,10 +135,10 @@
 		border-radius: 22px;
 		background: var(--surface-alt);
 		font-size: 24px;
-		line-height: 30px;
+		line-height: 32px;
 	}
 	.head small {
-		font: 400 14px/20px var(--font-text);
+		font: 400 13px/18px var(--font-text);
 		color: var(--text-muted);
 	}
 	.cases {

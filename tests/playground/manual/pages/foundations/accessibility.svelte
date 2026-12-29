@@ -159,14 +159,14 @@
 		font: 400 38px/44px var(--font-title);
 	}
 	li[data-contrast] b {
-		font: 500 16px/22px var(--font-text);
+		font: 500 16px/24px var(--font-text);
 	}
 	li[data-contrast] p {
 		margin: 0;
 		color: var(--text-muted);
 	}
 	small {
-		font: 400 12px/16px var(--font-text);
+		font: 400 13px/18px var(--font-text);
 		color: var(--text-muted);
 	}
 </style>

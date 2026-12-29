@@ -33,3 +33,5 @@ Cuando la prueba comprueba el tiempo mismo, como lo que tarda en salir una ayuda
 Todo texto de un componente usa uno de los nueve estilos de `type.interface` en `tokens/tokens.json`. `tests/guard/type-scale.test.ts` lee cada tamaño, renglón y peso de `styles/telar.css` y los que escribe un componente, y falla con el selector y la medida que no son de los nueve, o que usan otro peso que 400 y 500.
 
 Lo que se dibuja fuera de la escala está en la lista `APART` de esa prueba, cada uno con su razón: la marca, las iniciales de 120, la barra con cinco lugares en menos de 360 y los renglones que solo centran un texto en su caja. Un texto que puede usar uno de los nueve no va ahí. El código, en Plex Mono, tiene sus propias medidas.
+
+El manual, las galerías y los escenarios cumplen lo mismo en sus propios estilos. Ahí un texto en serif es un titular o un texto que se lee, con el tamaño de la escala editorial, y la cabeza de una tabla usa `table-head`. Lo demás que queda fuera está en `APART_MANUAL`: solo la muestra de letras de Typography. La misma prueba revisa que se carguen solo los pesos de `type.families.weights`.

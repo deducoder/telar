@@ -150,7 +150,7 @@
 	.anchor {
 		color: var(--text-muted);
 		text-decoration: none;
-		font: 400 18px/1 var(--font-text);
+		font: 400 16px/24px var(--font-text);
 		opacity: 0.6;
 	}
 	.text {
@@ -175,7 +175,7 @@
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	th,
 	td {
@@ -191,15 +191,19 @@
 		}
 	}
 	th {
-		font-weight: 500;
+		font: 500 14px/20px var(--font-text);
 		color: var(--text-muted);
+	}
+	/* The code of a cell keeps its own size, so the names of the props leave their room to what they do */
+	td :global(code) {
+		font: 400 14px/22px var(--font-mono);
 	}
 	.rules {
 		margin: 8px 0 0;
 		padding-left: 20px;
 		display: grid;
 		gap: 8px;
-		font: 400 15px/24px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	/* What follows a table or a list of the same section goes as far from it as from a paragraph */
 	section > :is(.scroll, .rules) + :global(:is(.scroll, .rules, .text, [data-demo])) {

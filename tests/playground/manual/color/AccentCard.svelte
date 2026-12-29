@@ -79,6 +79,7 @@
 		padding: 0 12px;
 		border-radius: 999px;
 		font-size: 13px;
+		line-height: 18px;
 	}
 	.chosen {
 		font-weight: 500;
@@ -104,7 +105,7 @@
 		align-items: center;
 		gap: 6px 8px;
 		margin: 0;
-		font-size: 14px;
+		font-size: 15px;
 		line-height: 22px;
 	}
 	dt {
@@ -122,8 +123,8 @@
 		align-items: center;
 		gap: 4px 8px;
 		min-height: 44px;
-		font-size: 14px;
-		line-height: 20px;
+		font-size: 15px;
+		line-height: 22px;
 		cursor: pointer;
 	}
 	.count {

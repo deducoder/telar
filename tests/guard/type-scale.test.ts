@@ -6,7 +6,8 @@ const file = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const css = readFileSync(file('../../styles/telar.css'), 'utf8');
 
 type Style = { name: string; family: string; fontSize: string; lineHeight: string; fontWeight: number; desktop?: string };
-const scale: Style[] = JSON.parse(readFileSync(file('../../tokens/tokens.json'), 'utf8')).type.interface;
+const type: { interface: Style[]; data: Style[] } = JSON.parse(readFileSync(file('../../tokens/tokens.json'), 'utf8')).type;
+const scale = type.interface;
 
 /** A style as the `font` of a rule writes it, `title 400 28px/36px`, the title of a screen with the size of a computer too. */
 const styles = new Set(
@@ -37,6 +38,13 @@ const APART: [selector: string, value: string, reason: string][] = [
 	['.t-badge:not(.t-badge--compact)', '24px', 'the line only centers a status in its badge']
 ];
 
+/** What the manual draws out of the nine and of the two scales of a page that is read, each with its reason. */
+const APART_MANUAL: typeof APART = [
+	['.aa', '48px', 'the specimen of a family is a drawing of its letters'],
+	['.aa', '56px', 'the specimen of a family is a drawing of its letters']
+];
+const tableHead = type.data.find((one) => one.name === 'table-head')!;
+
 /** Every declaration of the type of a text, with the rule it is in; a rule inside another, as in `@media`, by its own selector. */
 function declared(code: string): { selector: string; property: string; value: string }[] {
 	const found: { selector: string; property: string; value: string }[] = [];
@@ -56,13 +64,13 @@ function declared(code: string): { selector: string; property: string; value: st
 function drawn({ property, value }: { property: string; value: string }): string | undefined {
 	if (value === 'inherit' || (property === 'font-size' && value === '0')) return undefined;
 	if (property !== 'font') return value;
-	if (value.endsWith('var(--font-mono)')) return undefined;
+	if (/var\(--font-mono[^)]*\)$/.test(value)) return undefined;
 	const [, weight, size, family] = /^(\d+) (\S+) var\(--font-(title|text)\)$/.exec(value) ?? [];
 	return family ? `${family} ${weight} ${size}` : value;
 }
 
 const inScale = (property: string, value: string): boolean => (({ font: styles, 'font-size': sizes, 'line-height': lines, 'font-weight': new Set(['400', '500']) }) as Record<string, Set<string>>)[property].has(value);
-const apart = (selector: string, value: string) => APART.find((one) => selector.includes(one[0]) && one[1] === value);
+const apart = (selector: string, value: string, list = APART) => list.find((one) => selector.includes(one[0]) && one[1] === value);
 
 /** The declarations out of the scale, each as `selector { property: value }`. */
 const outside = (code: string): string[] =>
@@ -70,6 +78,20 @@ const outside = (code: string): string[] =>
 		const value = drawn(one);
 		return value === undefined || inScale(one.property, value) || apart(one.selector, value) ? [] : [`${one.selector} { ${one.property}: ${one.value} }`];
 	});
+
+/** In the manual, a serif is a headline or a text that is read, which the editorial scale sets, and the head of a table has its own style. */
+const inManual = (value: string) => /^title 400 /.test(value) || value === `text ${tableHead.fontWeight} ${tableHead.fontSize}/${tableHead.lineHeight}`;
+
+/** The styles a page of the manual or of the galleries writes: the ones of its sheet, with their rules, and the ones on an element, with the name of the file. */
+const written = (path: string): string => {
+	const code = readFileSync(file(path), 'utf8');
+	const sheet = path.endsWith('.css') ? code : [...code.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, text]) => text).join('');
+	const inline = [...code.matchAll(/\sstyle="([^"]*)"/g)].map(([, text]) => `${text.replace(/\{[^}]*\}/g, '0')};`).join('');
+	return `${sheet}style{${inline}}`;
+};
+const manual = ['../playground/', '../browser/scenarios/'].flatMap((folder) =>
+	readdirSync(file(folder), { recursive: true, encoding: 'utf8' }).filter((one) => /\.(svelte|css)$/.test(one)).map((one) => `${folder}${one}`)
+);
 
 describe('the text of the components', () => {
 	it('is in one of the nine styles in every rule of telar.css', () => {
@@ -102,5 +124,40 @@ describe('the text of the components', () => {
 	it('keeps no exception that nothing uses', () => {
 		const used = declared(css).map((one) => apart(one.selector, drawn(one) ?? ''));
 		expect(APART.filter((one) => !used.includes(one)).map(([selector, value]) => `${selector}: ${value}`)).toEqual([]);
+	});
+});
+
+describe('the text of the manual', () => {
+	const outsideManual = (code: string): string[] =>
+		declared(code).flatMap((one) => {
+			const value = drawn(one);
+			return value === undefined || inScale(one.property, value) || inManual(value) || apart(one.selector, value, APART_MANUAL) ? [] : [`${one.selector} { ${one.property}: ${one.value} }`];
+		});
+
+	it('is in one of the nine styles, or in the scales of a page that is read, in every page, gallery and scenario', () => {
+		expect(manual.length).toBeGreaterThan(100);
+		expect(manual.flatMap((path) => outsideManual(written(path)).map((one) => `${path}: ${one}`))).toEqual([]);
+	});
+
+	it('loads the weights the tokens list and no other', () => {
+		const weights: { serif: (number | string)[]; sans: number[]; mono: number[] } = JSON.parse(readFileSync(file('../../tokens/tokens.json'), 'utf8')).type.families.weights;
+		for (const path of ['../browser/index.html', '../visual/fonts.ts'])
+			expect([...readFileSync(file(path), 'utf8').matchAll(/IBM\+Plex\+(\w+):wght@([\d;]+)/g)].map(([, name, list]) => `${name} ${list}`), path).toEqual([`Mono ${weights.mono.join(';')}`, `Sans ${weights.sans.join(';')}`]);
+	});
+
+	it('names what leaves them, and lets a headline, the head of a table and the code be', () => {
+		expect(outsideManual('.a{font:400 14px/20px var(--font-text)}.b{font:500 18px/24px var(--font-title)}.c{font-size:12px}style{font:400 17px/26px var(--font-text);font-weight:600}')).toEqual([
+			'.a { font: 400 14px/20px var(--font-text) }',
+			'.b { font: 500 18px/24px var(--font-title) }',
+			'.c { font-size: 12px }',
+			'style { font: 400 17px/26px var(--font-text) }',
+			'style { font-weight: 600 }'
+		]);
+		expect(outsideManual('.a{font:400 30px/38px var(--font-title)}th{font:500 14px/20px var(--font-text)}code{font:400 13px/18px var(--font-mono, monospace)}')).toEqual([]);
+	});
+
+	it('keeps no exception that nothing uses', () => {
+		const used = manual.flatMap((path) => declared(written(path)).map((one) => apart(one.selector, drawn(one) ?? '', APART_MANUAL)));
+		expect(APART_MANUAL.filter((one) => !used.includes(one)).map(([selector, value]) => `${selector}: ${value}`)).toEqual([]);
 	});
 });

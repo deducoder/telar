@@ -60,7 +60,7 @@
 	li::after {
 		content: '';
 		position: absolute;
-		top: 7px;
+		top: 6px;
 		left: calc(var(--at) - 3px);
 		width: 7px;
 		height: 7px;
@@ -72,7 +72,7 @@
 	}
 	[data-version] {
 		display: block;
-		font: 400 13px/20px var(--font-text);
+		font: 400 13px/18px var(--font-text);
 		color: var(--text-muted);
 	}
 	li a {

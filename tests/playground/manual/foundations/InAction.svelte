@@ -200,13 +200,13 @@
 		height: 64px;
 		padding: 0 48px;
 		border-bottom: 1px solid var(--line);
-		font: 400 15px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 	}
 	[data-bp='desktop'] .ltop {
 		display: flex;
 	}
 	.ltop b {
-		font: 500 18px/24px var(--font-title);
+		font: 400 18px/24px var(--font-title);
 	}
 	.ltop nav {
 		display: flex;
@@ -259,7 +259,7 @@
 	}
 	.lsec h2 {
 		margin: 0 0 16px;
-		font: 400 20px/28px var(--font-title);
+		font: 500 18px/26px var(--font-text);
 	}
 	.lgrid {
 		display: grid;
@@ -280,7 +280,7 @@
 	}
 	.lc h4 {
 		margin: 0;
-		font: 500 15px/20px var(--font-text);
+		font: 500 16px/24px var(--font-text);
 	}
 	.lc p {
 		margin: 4px 0 0;
@@ -350,11 +350,12 @@
 		padding: 24px;
 		border-radius: 16px;
 		background: var(--surface-alt);
-		font: 400 14px/20px var(--font-text);
+		font: 400 15px/22px var(--font-text);
 		color: var(--text-muted);
 	}
 	.lsum b {
-		font: 400 32px/40px var(--font-title);
+		font: 500 24px/32px var(--font-text);
+		font-variant-numeric: tabular-nums;
 		color: var(--text);
 	}
 	.lempty {
@@ -376,7 +377,7 @@
 	}
 	.lcenter h3 {
 		margin: 0;
-		font: 400 20px/28px var(--font-title);
+		font: 400 22px/28px var(--font-title);
 	}
 	.lcenter p {
 		margin: 0;

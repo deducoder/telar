@@ -80,7 +80,7 @@
 	{#if pages}
 		<!-- What each page shows under the selector, so a change of page can be seen as a reader would see it -->
 		{@const shown = bare ? 'Inicio' : (labels[Number(at)] ?? 'Otra página')}
-		<h1 style="font:600 28px/36px var(--font-display);margin:24px 0 8px">{shown}</h1>
+		<h1 style="font:400 28px/36px var(--font-title);margin:24px 0 8px">{shown}</h1>
 		{#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
 			<div class="t-card" style="margin-top:16px">
 				<strong>{shown} · {i + 1}</strong>
