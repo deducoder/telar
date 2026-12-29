@@ -37,4 +37,19 @@ describe('the focus in a sticky AppBar, which is in view wherever the page is', 
 		expect(await page.raw.evaluate(() => !!document.activeElement!.closest('.t-appbar'))).toBe(true);
 		expect(await top(page)).toBe(500);
 	});
+
+	for (const width of [390, 1280])
+		it(`does not bring back open the menu that was open when its actions left, at ${width}`, async () => {
+			const page = await openFixture('AppBarFixture', { width, height: 844, props: { sticky: 'yes', back: 'yes', lines: '40', title: 'Elementos por entregar hoy', acts: '3' } });
+			const change = (acts: string) => page.raw.evaluate((acts) => (window as unknown as { change: (next: object) => void }).change({ acts }), acts);
+			await more(page).click();
+			await page.raw.getByRole('menu').waitFor();
+			await change('2');
+			await page.settled();
+			await change('3');
+			await page.settled();
+			expect(await page.raw.getByRole('menu').count()).toBe(0);
+			expect(await more(page).getAttribute('aria-expanded')).toBe('false');
+			await page.close();
+		});
 });

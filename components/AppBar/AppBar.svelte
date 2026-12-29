@@ -58,6 +58,12 @@
 	const beside = $derived(list.slice(2));
 	let besideOpen = $state(false);
 
+	// A menu goes with the actions it had, and does not come back open
+	$effect(() => {
+		if (!rest.length) open = false;
+		if (!beside.length) besideOpen = false;
+	});
+
 	let head = $state<HTMLElement>();
 	let row = $state<HTMLElement>();
 	let heading = $state<HTMLElement>();
