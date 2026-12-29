@@ -45,7 +45,7 @@ describe('a file that fails in a FileUpload', () => {
 			expect(await row.locator('small > .t-ico').count()).toBe(1);
 			expect(await page.raw.locator('li').first().locator('small').innerText()).toBe('20 %');
 			// It is heard without going to it, by its name
-			expect(await page.raw.locator('.t-file > .t-vh[role=status]').textContent()).toBe('B.pdf: No se subió.');
+			expect(await page.raw.locator('.t-file > .t-vh[role=status]').textContent().then((said) => said?.trim())).toBe('B.pdf: no se subió.');
 			await page.raw.getByRole('button', { name: 'Reintentar B.pdf' }).click();
 			expect(await heard(page)).toBe('retry: B.pdf');
 			// What tried again leaves: its X takes the focus

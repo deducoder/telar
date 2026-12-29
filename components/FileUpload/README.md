@@ -57,6 +57,22 @@ Si falla, `error` dice qué pasó en pocas palabras. Con `onretry` se puede rein
 
 `max` dice cuántos caben con `multiple`. Si de una vez se eligen más, entran los primeros y el mensaje dice cuántos no. Con todos adentro ya no se ofrece agregar, y al quitar uno vuelve. Sin `multiple` cabe uno.
 
+### Where it is dropped
+
+En una computadora, un archivo se puede soltar sobre cualquiera, con el botón o con la zona: entra igual que si se eligiera, y un contorno lo anuncia antes de soltarlo. Es un atajo, nunca la única forma. Una carpeta no entra. Con todos adentro no se puede soltar nada, y el navegador tampoco abre el archivo en lugar de la página.
+
+`dropzone` cambia el botón por una zona punteada, para una pantalla donde subir archivos es lo principal.
+
+### A grid
+
+`grid` pone lo elegido en cuadros de tres por línea, para fotos, que se reconocen al verlas. Con renglones importa el nombre: van mejor los documentos. Mientras uno sube, su cuadro lleva un anillo con la X que lo cancela; lo que falló se dice abajo, con el nombre del archivo.
+
+Con `dropzone`, después de la primera foto la zona es un cuadro más, el último.
+
+```svelte
+<FileUpload label="Fotos del local" accept="image/*" multiple max={6} grid dropzone bind:files={photos} />
+```
+
 ### Long names
 
 Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
@@ -81,7 +97,9 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `maxBytes` | `number` | `Infinity` | lo más que pesa cada archivo, en bytes |
 | `multiple` | `boolean` | `false` | varios archivos y no uno |
 | `max` | `number` | `Infinity` | con `multiple`, cuántos caben |
-| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected` y `over` |
+| `dropzone` | `boolean` | `false` | una zona punteada en vez del botón; con `grid`, un cuadro más |
+| `grid` | `boolean` | `false` | lo elegido, en cuadros y no en renglones |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected` y `over` |
 
 ## Events
 
@@ -104,5 +122,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | File | Description |
 |---|---|
 | `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
+| `tests/FileUploadGrid.browser.test.ts` | la cuadrícula con sus fotos, su anillo, lo que falló y la zona como un cuadro más, también angosta |
+| `tests/FileUploadDrop.browser.test.ts` | soltar archivos encima: el contorno, los que entran, los que no, una carpeta y cuando no caben más |
 | `tests/FileUploadState.browser.test.ts` | un archivo que sube, que se cancela, que falla y que se reintenta, el foco en cada cambio y que lo de abajo no se mueve |
 | `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

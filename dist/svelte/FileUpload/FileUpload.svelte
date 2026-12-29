@@ -18,6 +18,8 @@
 	export interface FileTexts {
 		choose: string;
 		chooseMany: string;
+		/** In a square, where only one word fits. */
+		add: string;
 		/** The name of the list, for a screen reader. */
 		chosen: string;
 		/** The type of a picture, before what it weighs. */
@@ -38,6 +40,7 @@
 	const TEXTS: FileTexts = {
 		choose: 'Elegir archivo',
 		chooseMany: 'Elegir archivos',
+		add: 'Agregar',
 		chosen: 'Archivos elegidos',
 		picture: 'Foto',
 		remove: (name) => `Quitar ${name}`,
@@ -79,6 +82,10 @@
 		multiple?: boolean;
 		/** With `multiple`, how many there can be: when they are all there, it offers no more. */
 		max?: number;
+		/** A dashed zone to drop files on instead of the button, when they are the main thing of the page. With `grid` it is one more square after the first one. They can be dropped on the button too. */
+		dropzone?: boolean;
+		/** What was chosen goes in a grid and not in rows: pictures are told apart by looking at them. */
+		grid?: boolean;
 		texts?: Partial<FileTexts>;
 		/** The files that came in: the product uploads them. */
 		onselect?: (items: FileItem[]) => void;
@@ -88,11 +95,13 @@
 		onretry?: (item: FileItem) => void;
 	}
 
-	let { files = $bindable(), label, hint, error, accept, maxBytes = Infinity, multiple = false, max = Infinity, texts, onselect, onremove, onretry }: Props = $props();
+	let { files = $bindable(), label, hint, error, accept, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, texts, onselect, onremove, onretry }: Props = $props();
 
 	const UP = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const DOCUMENT = 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z';
 	const CLOSE = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
+	const PLUS = 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z';
+	const AGAIN = 'M204-318q-22-38-33-78t-11-82q0-134 93-228t227-94h7l-64-64 56-56 160 160-160 160-56-56 64-64h-7q-100 0-170 70.5T240-478q0 26 6 51t18 49l-60 60ZM481-40 321-200l160-160 56 56-64 64h7q100 0 170-70.5T720-482q0-26-6-51t-18-49l60-60q22 38 33 78t11 82q0 134-93 228t-227 94h-7l64 64-56 56Z';
 	const FAILED = STATUS_SYMBOLS.failed.shapes[0].d!;
 
 	const uid = $props.id();
@@ -105,6 +114,8 @@
 	/** How many can there be. */
 	const most = $derived(multiple ? max : 1);
 	const free = $derived(list.length < most);
+	/** In a grid, what adds is one more square of it. */
+	const cell = $derived(grid && dropzone && free && list.length > 0);
 
 	/** Which files did not go in the last time, and why. */
 	let refused = $state('');
@@ -150,10 +161,14 @@
 	const going = ({ progress }: FileItem) => (progress === undefined || progress === null ? undefined : Math.round(Math.min(Math.max(progress || 0, 0), 100)));
 	const failed = (item: FileItem) => (going(item) === undefined && item.error) || undefined;
 
+	/** Which one failed and what happened, in one sentence. */
+	const told = ({ name, error = '' }: FileItem) => `${name}: ${/^.[a-záéíóúñü]/.test(error) ? error[0].toLowerCase() : error[0]}${error.slice(1)}`;
+
 	const about = ({ name, size, file, image }: FileItem) => [(file ? isPicture(file) : image) ? says.picture : ending(name), size === undefined ? '' : weight(size)].filter(Boolean).join(', ');
 
-	function take(chosen: File[]) {
-		const [fine, not] = [true, false].map((good) => chosen.filter((file) => accepts(file, accept, maxBytes) === good));
+	/** `folders` are the ones of what was dropped that are a folder, which look like a file without type. */
+	function take(chosen: File[], folders?: Set<File>) {
+		const [fine, not] = [true, false].map((good) => chosen.filter((file) => (accepts(file, accept, maxBytes) && !folders?.has(file)) === good));
 		const room = Math.max(most - list.length, 0);
 		const left = fine.length - Math.min(room, fine.length);
 		refused = [not.length && [says.rejected(not.map(({ name }) => name)), hint], left && says.over(left, most)].flat().filter(Boolean).join(' ');
@@ -184,6 +199,34 @@
 		if (chosen.length) take(chosen);
 	}
 
+	/** Files are over it, and it takes them if they are dropped. */
+	let over = $state(false);
+	/** What the drag entered last: it leaves the piece when it leaves that. */
+	let entered: EventTarget | null = null;
+	const brings = ({ dataTransfer }: DragEvent) => !!dataTransfer?.types.includes('Files');
+	function ondragover(event: DragEvent) {
+		if (!brings(event)) return;
+		// Also where nothing fits: the browser would open the file in place of the page
+		event.preventDefault();
+		if (event.type === 'dragenter') entered = event.target;
+		over = free;
+		event.dataTransfer!.dropEffect = free ? 'copy' : 'none';
+	}
+	function ondragleave({ target }: DragEvent) {
+		if (target === entered) over = false;
+	}
+	function ondrop(event: DragEvent) {
+		if (!brings(event)) return;
+		event.preventDefault();
+		over = false;
+		if (!free) return;
+		const brought = [...event.dataTransfer!.items].flatMap((one) => {
+			const file = one.kind === 'file' && one.getAsFile();
+			return file ? [{ file, folder: !!one.webkitGetAsEntry?.()?.isDirectory }] : [];
+		});
+		take(brought.map(({ file }) => file), new Set(brought.filter(({ folder }) => folder).map(({ file }) => file)));
+	}
+
 	/** The control that has the focus and its place in the list. */
 	let at: { control: HTMLElement; place: number } | undefined;
 	function onfocusin({ target }: FocusEvent) {
@@ -209,45 +252,66 @@
 	<span class="t-file-name" title={name}><span class="t-vh">{name}</span><span aria-hidden="true">{start}</span><span aria-hidden="true">{end}</span></span>
 {/snippet}
 
+{#snippet photo(url: string, alt = '')}{#key url}<img class="t-img" src={url} {alt} draggable="false" onerror={() => broken.add(url)} {@attach drawn(url)} />{/key}{/snippet}
+
 {#snippet lead(item: FileItem)}
 	{@const url = shown(item)}
-	{#if url}{#key url}<img class="t-img" src={url} alt="" draggable="false" onerror={() => broken.add(url)} {@attach drawn(url)} />{/key}{:else}{@render symbol(DOCUMENT)}{/if}
+	{#if url}{@render photo(url)}{:else}{@render symbol(DOCUMENT)}{/if}
 {/snippet}
 
-{#snippet bar(item: FileItem, now: number)}
-	<span class="t-file-bar" role="progressbar" aria-label={says.uploading(item.name)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={now}><i style:--v="{now}%"></i></span>
+{#snippet bar(item: FileItem, now: number, shape: string)}
+	<span class={shape} role="progressbar" aria-label={says.uploading(item.name)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={now}><i style:--v="{now}%"></i></span>
 {/snippet}
+
+{#snippet off(item: FileItem, now?: number, plain = '')}
+	<!-- One same button as it goes up and when it ends, so the focus stays on it -->
+	<button type="button" class={['t-iconbtn t-file-off', plain]} aria-label={now === undefined ? says.remove(item.name) : says.cancel(item.name)} onclick={() => remove(item)}>
+		{#if grid && now !== undefined}<svg class="t-file-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="17" pathLength="48" style:--t-r="{now}%" /></svg>{/if}
+		{@render symbol(CLOSE)}
+	</button>
+{/snippet}
+
+{#snippet adds(shape: string, path: string, text: string)}<label class={['t-file-add', shape]} for="{uid}-file">{@render symbol(path)}<span id="{uid}-add">{text}</span></label>{/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div bind:this={root} class="t-field t-file" role="group" aria-labelledby="{uid}-label" {onfocusin}>
+<div bind:this={root} class={['t-field t-file', over && 'is-drop']} role="group" aria-labelledby="{uid}-label" {onfocusin} ondragenter={ondragover} {ondragover} {ondragleave} {ondrop}>
 	<span class="t-label" id="{uid}-label">{label}</span>
 	<input bind:this={input} id="{uid}-file" class="t-vh" type="file" {accept} {multiple} hidden={!free} aria-labelledby="{uid}-label {uid}-add" aria-describedby={wrong || hint ? `${uid}-says` : undefined} {onchange} />
-	{#if free}
-		<label class="t-btn t-btn--secondary t-file-add" for="{uid}-file">{@render symbol(UP)}<span id="{uid}-add">{multiple ? says.chooseMany : says.choose}</span></label>
-	{/if}
+	{#if free && !cell}{@render adds(dropzone ? 't-file-zone' : 't-btn t-btn--secondary', UP, multiple ? says.chooseMany : says.choose)}{/if}
 	<div role="status" id="{uid}-says">{#if wrong}<span class="t-help t-help--error">{@render symbol(FAILED)}{wrong}</span>{:else if hint}<span class="t-help">{hint}</span>{/if}</div>
 	{#if list.length}
-		<ul class="t-file-rows" aria-label={says.chosen}>
+		<ul class={grid ? 't-file-grid' : 't-file-rows'} aria-label={says.chosen}>
 			{#each list as item}
 				{@const now = going(item)}
 				{@const wrong = failed(item)}
-				<li>
-					<span class="t-file-lead">{@render lead(item)}</span>
-					<span class="t-file-text">
-						{@render named(item.name)}
-						{#if now !== undefined}
-							<small>{@render bar(item, now)}{now} %</small>
-						{:else if wrong}
-							<small class="is-error">{@render symbol(FAILED)}<span>{wrong}</span>{#if onretry}<button type="button" class="t-file-again" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{says.retry}</button>{/if}</small>
-						{:else}
-							<small>{about(item)}</small>
-						{/if}
-					</span>
-					<button type="button" class="t-iconbtn t-iconbtn--plain t-file-off" aria-label={now === undefined ? says.remove(item.name) : says.cancel(item.name)} onclick={() => remove(item)}>{@render symbol(CLOSE)}</button>
-				</li>
+				{#if grid}
+					{@const url = shown(item)}
+					<li class={[now !== undefined && 'is-busy', wrong && 'is-error']}>
+						{#if url}{@render photo(url, item.name)}{:else}<span class="t-file-doc">{@render symbol(DOCUMENT)}{@render named(item.name)}</span>{/if}
+						{#if now !== undefined}{@render bar(item, now, 't-vh')}{/if}
+						{@render off(item, now)}
+						{#if wrong && onretry}<button type="button" class="t-iconbtn t-file-retry" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{@render symbol(AGAIN)}</button>{/if}
+					</li>
+				{:else}
+					<li>
+						<span class="t-file-lead">{@render lead(item)}</span>
+						<span class="t-file-text">
+							{@render named(item.name)}
+							{#if now !== undefined}
+								<small>{@render bar(item, now, 't-file-bar')}{now} %</small>
+							{:else if wrong}
+								<small class="is-error">{@render symbol(FAILED)}<span>{wrong}</span>{#if onretry}<button type="button" class="t-file-again" aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{says.retry}</button>{/if}</small>
+							{:else}
+								<small>{about(item)}</small>
+							{/if}
+						</span>
+						{@render off(item, now, 't-iconbtn--plain')}
+					</li>
+				{/if}
 			{/each}
+			{#if cell}<li>{@render adds('t-file-zone', PLUS, says.add)}</li>{/if}
 		</ul>
 	{/if}
-	<!-- One that fails is heard, wherever the person is -->
-	<span class="t-vh" role="status">{list.filter(failed).map(({ name, error }) => `${name}: ${error}`).join(' ')}</span>
+	<!-- One that fails is heard, wherever the person is. A square has no room for what happened: it goes under them, by its name -->
+	<div class={grid ? 't-file-failed' : 't-vh'} role="status">{#each list.filter(failed) as item}<span class="t-help t-help--error">{@render symbol(FAILED)}<span>{told(item)}</span></span>{/each}</div>
 </div>

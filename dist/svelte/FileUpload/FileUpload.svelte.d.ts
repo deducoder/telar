@@ -16,6 +16,8 @@ export interface FileItem {
 export interface FileTexts {
     choose: string;
     chooseMany: string;
+    /** In a square, where only one word fits. */
+    add: string;
     /** The name of the list, for a screen reader. */
     chosen: string;
     /** The type of a picture, before what it weighs. */
@@ -50,6 +52,10 @@ interface Props {
     multiple?: boolean;
     /** With `multiple`, how many there can be: when they are all there, it offers no more. */
     max?: number;
+    /** A dashed zone to drop files on instead of the button, when they are the main thing of the page. With `grid` it is one more square after the first one. They can be dropped on the button too. */
+    dropzone?: boolean;
+    /** What was chosen goes in a grid and not in rows: pictures are told apart by looking at them. */
+    grid?: boolean;
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;

@@ -2335,7 +2335,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 /* File upload: a button that chooses and, under it, what was chosen. Its field of the browser is there, only not seen: the button is its label, so it chooses with no script too */
 .t-file{position:relative}
 .t-file>.t-file-add{align-self:flex-start}
-.t-file>input:focus-visible~.t-file-add{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file>input:focus-visible~.t-file-add,.t-file>input:focus-visible~* .t-file-add{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-file>[role=status]:not(:has(*)){position:absolute}
 .t-file-rows{list-style:none;margin:4px 0 0;padding:4px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
 @media (forced-colors:active){.t-file-rows{outline:1px solid CanvasText;outline-offset:-1px}}
@@ -2357,6 +2357,41 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-again::before{content:"";position:absolute;inset:-13px -8px}
 .t-file-again:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-file-again:active{color:var(--text-muted)}
+/* Files over it, before they are dropped: it takes them all over its place, the button too */
+.t-file::before{content:"";position:absolute;inset:-10px;border:2px solid var(--accent);border-radius:calc(var(--radius-card) + 4px);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-file.is-drop::before{opacity:1}
+.t-file-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:112px;padding:16px;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);border-radius:var(--radius-card);color:var(--text);font:400 15px/22px var(--font-text);text-align:center;cursor:pointer}
+.t-file-zone>.t-ico{color:var(--text-muted)}
+.t-file-zone.is-hover{background:color-mix(in srgb,var(--text) 5%,transparent)}@media (hover:hover){.t-file-zone:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}}
+.t-file-zone:is(:active,.is-active){background:color-mix(in srgb,var(--text) 11%,transparent)}
+/* Three in a line, and fewer where a square would have no room for its X and what tries again */
+.t-file-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(84px,(100% - 25px)/3),1fr));gap:12px}
+.t-file-grid>li{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;aspect-ratio:1;margin:0;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-muted)}
+.t-file-grid>li:has(>.t-file-zone){background:none}
+.t-file-grid>li>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.t-file-grid>:is(.is-busy,.is-error)>:is(img,.t-file-doc){opacity:.5}
+.t-file-grid .t-file-zone{position:absolute;inset:0;min-height:0;padding:8px;border-radius:inherit;font:400 13px/18px var(--font-text)}
+.t-file-doc{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;box-sizing:border-box;width:100%;padding:8px;color:var(--text);font:400 13px/18px var(--font-text)}
+.t-file-doc>.t-ico{color:var(--text-muted)}
+.t-file-doc>.t-file-name{justify-content:center;width:100%}
+.t-file-grid :is(.t-file-off,.t-file-retry){position:absolute;background:var(--surface-raised)}
+.t-file-grid :is(.t-file-off,.t-file-retry).is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-file-grid :is(.t-file-off,.t-file-retry):hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
+.t-file-grid :is(.t-file-off,.t-file-retry):is(:active,.is-active){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+.t-file-grid .t-file-off{right:6px;top:6px;width:32px;height:32px}
+.t-file-grid .t-file-off>.t-ico{width:18px;height:18px}
+.t-file-grid .t-file-off::before{content:"";position:absolute;inset:-6px}
+/* What is square says how far it is with a ring at its center, on a disc so it is seen over any photo */
+.t-file-grid>.is-busy>.t-file-off,.t-file-grid .t-file-retry{inset:0;margin:auto;width:48px;height:48px}
+.t-file-grid .t-file-retry{color:var(--danger)}
+.t-file-ring{--t-r:0%;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--text);stroke-width:3;transform:rotate(-90deg);pointer-events:none}
+.t-file-ring>circle:first-child{opacity:.2}
+.t-file-ring>circle+circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:var(--t-r) 100%;transition:--t-r var(--motion-base) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.t-file-ring>circle+circle{transition:none}}
+@media (forced-colors:active){.t-file-ring{stroke:CanvasText}.t-file-ring>circle+circle{stroke:Highlight}.t-file-grid>li{outline:1px solid CanvasText;outline-offset:-1px}.t-file-grid :is(.t-file-off,.t-file-retry){outline:1px solid ButtonText}.t-file.is-drop::before{border-color:Highlight}}
+/* In a narrow square, at its foot, so the X of its corner does not touch it */
+@container (max-width:100px){.t-file-grid>.is-error>.t-file-retry{inset:auto 0 6px;width:40px;height:40px;margin-block:0}}
+.t-file-failed{display:grid;gap:4px}
+.t-file-failed:empty{position:absolute}
 /* A name that does not fit is cut in the middle: its end, with its type, always shows */
 .t-file-name{display:flex}
 .t-file-name>span{flex:none;white-space:pre}
