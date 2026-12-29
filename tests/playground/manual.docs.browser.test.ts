@@ -7,7 +7,7 @@ afterAll(closeHarness);
 type Page = Awaited<ReturnType<typeof openManual>>;
 const texts = (page: Page, selector: string) => page.raw.locator(selector).allTextContents().then((all) => all.map((one) => one.replace(/\s+/g, ' ').trim()));
 
-const SECTIONS = ['Pill and segmented', 'Common choices', 'Segmented in a form', 'Scrolling pills', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Fields that open', 'Group of options', 'Swatch', 'Days of the week', 'Which one', 'Rules'];
+const SECTIONS = ['Try it', 'Examples', 'Change the view', 'Swatch', 'Typeface', 'States', 'Pill and segmented', 'Common choices', 'Segmented in a form', 'Scrolling pills', 'Switch', 'Check and radio', 'Choice row', 'With a second line', 'Fields that open', 'Group of options', 'Days of the week', 'Props', 'Which one', 'Rules'];
 
 for (const theme of behaviorThemes) {
 	describe(`a page of components as the canvas documents it: Selection (${theme})`, () => {
@@ -32,9 +32,9 @@ for (const theme of behaviorThemes) {
 			try {
 				expect((await texts(page, 'main h2, main h3')).map((one) => one.replace(/ ?#$/, ''))).toEqual(SECTIONS);
 				const levels = await page.raw.locator('main h2, main h3').evaluateAll((all) => all.map((one) => one.tagName));
-				expect(levels).toEqual(['H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H2', 'H3', 'H2', 'H2', 'H2', 'H2', 'H2', 'H2']);
+				expect(levels).toEqual(['H2', 'H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H3', 'H3', 'H3', 'H2', 'H2', 'H2', 'H3', 'H2', 'H2', 'H2', 'H2', 'H2', 'H2']);
 				const ids = await page.raw.locator('main h2, main h3').evaluateAll((all) => all.map((one) => one.id));
-				expect(ids[0]).toBe('pill-and-segmented');
+				expect(ids[0]).toBe('try-it');
 				expect(new Set(ids).size).toBe(ids.length);
 				const links = await page.raw.locator('main h2 > a[href^="#"], main h3 > a[href^="#"]').evaluateAll((all) => all.map((one) => one.getAttribute('href')));
 				expect(links).toEqual(ids.map((id) => `#${id}`));
@@ -48,13 +48,16 @@ for (const theme of behaviorThemes) {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
 				const demos = page.raw.locator('[data-demo]');
-				expect(await demos.count()).toBe(14);
-				for (let index = 0; index < 14; index++) {
+				expect(await demos.count()).toBe(20);
+				for (let index = 0; index < 20; index++) {
 					const demo = demos.nth(index);
 					expect(await demo.locator('[data-stage]').count(), `demo ${index}`).toBe(1);
-					expect(await demo.locator('[data-bar] button', { hasText: 'Ver código' }).count(), `demo ${index}`).toBe(1);
+					expect(await demo.locator('[data-bar] button', { hasText: /Ver código|Ocultar código/ }).count(), `demo ${index}`).toBe(1);
 				}
-				expect(await texts(page, '[data-demo] [data-caption]')).toEqual([
+				// What each one shows is said over it, as in every page whose first example is tried
+				expect(await page.raw.locator('[data-caption]').count()).toBe(0);
+				const said = await texts(page, '[data-section] > p');
+				for (const one of [
 					'Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas.',
 					'Dos y tres opciones en un formulario.',
 					'Al inicio, deslizada hasta el final y como filtro debajo de un segmentado.',
@@ -62,7 +65,7 @@ for (const theme of behaviorThemes) {
 					'Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja.',
 					'Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan.',
 					'Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta.'
-				]);
+				]) expect(said).toContain(one);
 			} finally {
 				await page.close();
 			}
@@ -71,7 +74,7 @@ for (const theme of behaviorThemes) {
 		it('opens the code of a demo under its bar, and it is the code of that demo: what draws it, to paste as it is', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
-				const first = page.raw.locator('[data-demo]').first();
+				const first = page.raw.locator('[data-demo="pill-and-segmented"]');
 				await first.getByRole('button', { name: 'Ver código' }).click();
 				const code = (await first.locator('[data-code] code').first().textContent())!;
 				expect(code).toContain('OptionGroup');
@@ -133,7 +136,7 @@ describe('the import line of a page of components', () => {
 	it('brings beside Copiar a GitHub icon, "OptionGroup en GitHub", that opens in another tab the folder of its component at the tag of the version of the manual', async () => {
 		const page = await openManual('components/selection', { width: 1440, height: 900 });
 		try {
-			const line = page.raw.locator('[data-section="pill-and-segmented"] [data-import]');
+			const line = page.raw.locator('[data-section="try-it"] [data-import]');
 			expect(await line.locator('button, a').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Copiar', 'OptionGroup en GitHub']);
 			const link = line.getByRole('link', { name: 'OptionGroup en GitHub' });
 			expect(await link.getAttribute('href')).toBe(`https://github.com/deducoder/telar/tree/v${version}/components/OptionGroup`);
@@ -160,7 +163,7 @@ describe('the import line of a page of components', () => {
 					return old;
 				};
 			}, old);
-			const button = page.raw.locator('[data-section="pill-and-segmented"] [data-import] button');
+			const button = page.raw.locator('[data-section="try-it"] [data-import] button');
 			await button.click();
 			await page.raw.waitForFunction(() => (window as unknown as { __asked: number }).__asked === 1);
 			await page.raw.waitForTimeout(200);

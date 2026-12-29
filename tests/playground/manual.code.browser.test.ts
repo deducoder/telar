@@ -22,7 +22,7 @@ for (const theme of behaviorThemes) {
 			const press = (target: ReturnType<FixturePage['raw']['locator']>) => (phone ? target.tap() : target.click());
 
 			it('gives every example of the page a closed "Ver código" button, with no code drawn until it is opened', async () => {
-				const page = await openManual('components/selection', { theme, ...size });
+				const page = await openManual('components/lists', { theme, ...size });
 				try {
 					const examples = await page.raw.locator('[data-demo]').count();
 					expect(examples).toBeGreaterThan(5);
@@ -36,16 +36,16 @@ for (const theme of behaviorThemes) {
 			});
 
 			it('opens the code of an example that is only classes, with its file, in Svelte alone, and closes it', async () => {
-				const page = await openManual('components/selection', { theme, ...size });
+				const page = await openManual('components/lists', { theme, ...size });
 				try {
-					const on = demo(page, 'switch');
+					const on = demo(page, 'section-head');
 					const button = on.getByRole('button', { name: 'Ver código' });
 					await press(button);
 					expect(await on.getByRole('button', { name: 'Ocultar código' }).getAttribute('aria-expanded')).toBe('true');
-					expect(await on.locator('.t-codeblock-file').textContent()).toBe('Switch.svelte');
+					expect(await on.locator('.t-codeblock-file').textContent()).toBe('SectionHead.svelte');
 					expect(await on.locator('.t-codeblock-kind').isVisible()).toBe(!phone);
 					expect(await on.locator('[role="tab"]').count()).toBe(0);
-					expect(await lines(on)).toContain('t-switch');
+					expect(await lines(on)).toContain('t-sechead');
 					// Only that example opened
 					expect(await page.raw.locator('.t-codeblock').count()).toBe(1);
 					await press(on.getByRole('button', { name: 'Ocultar código' }));
@@ -57,23 +57,23 @@ for (const theme of behaviorThemes) {
 			});
 
 			it('shows the Svelte of an example with a component, and its HTML in the other tab, read from what the page draws', async () => {
-				const page = await openManual('components/selection', { theme, ...size });
+				const page = await openManual('components/steps', { theme, ...size });
 				try {
-					const segmented = demo(page, 'pill-and-segmented');
-					await press(segmented.getByRole('button', { name: 'Ver código' }));
+					const steps = demo(page, 'vertical');
+					await press(steps.getByRole('button', { name: 'Ver código' }));
 					// The code of an example is asked for when it opens: its tabs show once it has come
-					await segmented.locator('[role="tab"]').first().waitFor();
-					expect(await segmented.locator('[role="tab"]').allTextContents()).toEqual(['Svelte', 'HTML']);
-					expect(await segmented.locator('.t-codeblock-file').textContent()).toBe('PillAndSegmented.svelte');
-					const svelte = await lines(segmented);
-					expect(await lines(segmented)).toBe(svelte);
-					expect(svelte).toContain("import OptionGroup from '@deducoder/telar/components/OptionGroup.svelte';");
-					await press(segmented.locator('[role="tab"]', { hasText: 'HTML' }));
-					const html = await lines(segmented);
-					// It is the DOM of the example: the segments with their classes, and nothing of Svelte
-					expect(html).toContain('t-seg');
+					await steps.locator('[role="tab"]').first().waitFor();
+					expect(await steps.locator('[role="tab"]').allTextContents()).toEqual(['Svelte', 'HTML']);
+					expect(await steps.locator('.t-codeblock-file').textContent()).toBe('Vertical.svelte');
+					const svelte = await lines(steps);
+					expect(await lines(steps)).toBe(svelte);
+					expect(svelte).toContain("import Steps from '@deducoder/telar/components/Steps.svelte';");
+					await press(steps.locator('[role="tab"]', { hasText: 'HTML' }));
+					const html = await lines(steps);
+					// It is the DOM of the example: the steps with their classes, and nothing of Svelte
+					expect(html).toContain('t-step');
 										expect(html).not.toMatch(/svelte-|<!--|import /);
-					const drawn = await segmented.locator('[data-stage] button').count();
+					const drawn = await steps.locator('[data-stage] button').count();
 					expect(html.match(/<button/g)!.length).toBe(drawn);
 				} finally {
 					await page.close();
@@ -81,35 +81,35 @@ for (const theme of behaviorThemes) {
 			});
 
 			it('copies the code of the chosen tab of an example and says "Copiado"', async () => {
-				const page = await openManual('components/selection', { theme, ...size });
+				const page = await openManual('components/steps', { theme, ...size });
 				try {
 					const copied = await recordClipboard(page);
-					const segmented = demo(page, 'pill-and-segmented');
-					await press(segmented.getByRole('button', { name: 'Ver código' }));
-					await press(segmented.locator('[data-code]').getByRole('button', { name: 'Copiar código' }));
-					await segmented.locator('.t-codeblock-copied').waitFor();
-					expect(await segmented.locator('.t-codeblock-copied').textContent()).toBe('Copiado');
-					expect(await copied()).toBe(await lines(segmented));
-					await press(segmented.locator('[role="tab"]', { hasText: 'HTML' }));
-					await press(segmented.locator('[data-code]').getByRole('button', { name: 'Copiar código' }));
+					const steps = demo(page, 'vertical');
+					await press(steps.getByRole('button', { name: 'Ver código' }));
+					await press(steps.locator('[data-code]').getByRole('button', { name: 'Copiar código' }));
+					await steps.locator('.t-codeblock-copied').waitFor();
+					expect(await steps.locator('.t-codeblock-copied').textContent()).toBe('Copiado');
+					expect(await copied()).toBe(await lines(steps));
+					await press(steps.locator('[role="tab"]', { hasText: 'HTML' }));
+					await press(steps.locator('[data-code]').getByRole('button', { name: 'Copiar código' }));
 					await page.raw.waitForFunction(() => (window as unknown as { __copied?: string }).__copied?.startsWith('<'));
-					expect(await copied()).toBe(await lines(segmented));
+					expect(await copied()).toBe(await lines(steps));
 				} finally {
 					await page.close();
 				}
 			});
 
 			it(phone ? 'draws the code compact on the phone: the whole width with 16 of margin, no kind' : 'draws the code in its full width, with its kind', async () => {
-				const page = await openManual('components/selection', { theme, ...size });
+				const page = await openManual('components/steps', { theme, ...size });
 				try {
-					const segmented = demo(page, 'pill-and-segmented');
-					await press(segmented.getByRole('button', { name: 'Ver código' }));
-					const block = segmented.locator('.t-codeblock');
+					const steps = demo(page, 'vertical');
+					await press(steps.getByRole('button', { name: 'Ver código' }));
+					const block = steps.locator('.t-codeblock');
 					expect(await block.evaluate((node) => node.classList.contains('t-codeblock--compact'))).toBe(phone);
-					const box = await page.rect('[data-demo="pill-and-segmented"] .t-codeblock');
+					const box = await page.rect('[data-demo="vertical"] .t-codeblock');
 					if (phone) {
 						// The frame of the example keeps the 16 of margin; the code fills it inside its 1px line
-						const frame = await page.rect('[data-demo="pill-and-segmented"]');
+						const frame = await page.rect('[data-demo="vertical"]');
 						expect([Math.round(frame.left), Math.round(390 - frame.right)]).toEqual([16, 16]);
 						expect([Math.round(box.left - frame.left), Math.round(frame.right - box.right)]).toEqual([1, 1]);
 					}

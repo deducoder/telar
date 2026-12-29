@@ -18,7 +18,7 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/selection', DESKTOP);
 		try {
 			expect(await lines(page)).toEqual(
-				[['pill-and-segmented', 'OptionGroup'], ['days-of-the-week', 'Days']].map(([section, name]) => ({
+				[['try-it', 'OptionGroup'], ['days-of-the-week', 'Days']].map(([section, name]) => ({
 					section,
 					says: importOf(name),
 					github: `https://github.com/deducoder/telar/tree/v${version}/components/${name}`

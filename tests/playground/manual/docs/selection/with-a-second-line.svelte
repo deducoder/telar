@@ -1,4 +1,4 @@
-<div style="display:flex;flex-direction:column;gap:8px;width:360px">
+<div style="display:flex;flex-direction:column;gap:8px;max-width:360px">
 	<label class="t-choice t-choice--2">
 		<input type="radio" class="t-radio" name="c2light" checked />
 		<span>Lugar uno<small>Calle Uno 12, Centro · Sábados de 10:00 a 13:00</small></span>

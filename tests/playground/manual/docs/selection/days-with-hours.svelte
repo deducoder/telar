@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Days from '../../../../../components/Days/Days.svelte';
+	import TimePicker from '../../../../../components/TimePicker/TimePicker.svelte';
 
 	const days = [
 		{ short: 'Lu', name: 'Lunes' },
@@ -14,13 +15,13 @@
 		none: 'Ningún día',
 		all: 'Todos los días',
 		range: (from: string, to: string) => `de ${from} a ${to}`,
-		join: (parts: string[]) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`)
+		join: (parts: string[]) => new Intl.ListFormat('es').format(parts)
 	};
-	let some = $state([1, 3]);
-	let week = $state([0, 1, 2, 3, 4]);
+	let value = $state([0, 1, 2, 3, 4]);
+	let hour = $state<string | null>('09:00');
 </script>
 
-<div style="display:flex;flex-direction:column;gap:20px;width:328px">
-	<Days label="Cuándo" {days} {words} bind:value={some} />
-	<Days label="Cuándo" {days} {words} bind:value={week} />
+<div style="display:flex;flex-direction:column;gap:20px;max-width:328px">
+	<Days label="Cuándo" {days} {words} bind:value />
+	<TimePicker label="A qué hora" bind:value={hour} />
 </div>

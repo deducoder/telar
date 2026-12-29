@@ -1,16 +1,70 @@
 import type { Docs } from './types';
 
-/** The page of the board 02 Selection: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+/** The page of the board 02 Selection. It starts with `OptionGroup`; `Days` has a section of its own, which starts with its example to try, and the rest are pieces that are only classes. */
 export const docs: Docs = {
 	sections: [
+		{
+			id: "try-it",
+			level: 2,
+			title: "Try it",
+			components: ["OptionGroup"],
+			blocks: [
+				{ type: 'text', text: "Elegir una entre pocas, todas a la vista: un control segmentado, muestras de color o mosaicos con una muestra arriba del nombre." },
+				{ type: 'try', id: "try-option-group", piece: "OptionGroup" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [
+				{ type: 'text', text: "Dónde se usa, junto a otras piezas. Las opciones de cada prop se prueban arriba." },
+			]
+		},
+		{
+			id: "change-the-view",
+			level: 3,
+			title: "Change the view",
+			blocks: [
+				{ type: 'text', text: "Lo mismo, visto de otra forma: el segmentado va arriba y aplica al tocarlo." },
+				{ type: 'demo', id: "change-the-view", piece: "OptionGroup" },
+			]
+		},
+		{
+			id: "swatch",
+			level: 3,
+			title: "Swatch",
+			blocks: [
+				{ type: 'text', text: "Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta." },
+				{ type: 'demo', id: "swatch", piece: "OptionGroup" },
+			]
+		},
+		{
+			id: "typeface",
+			level: 3,
+			title: "Typeface",
+			blocks: [
+				{ type: 'text', text: "Cada mosaico enseña su letra (<code>font</code>), y el texto de abajo cambia con la elegida." },
+				{ type: 'demo', id: "typeface", piece: "OptionGroup" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Todos los estados fijos, para compararlos: la segunda opción es la que cambia. Una que no se puede elegir se apaga en las muestras y los mosaicos; en el segmentado no se dibuja." },
+				{ type: 'state-table', id: "try-option-group", piece: "OptionGroup" },
+			]
+		},
 		{
 			id: "pill-and-segmented",
 			level: 2,
 			title: "Pill and segmented",
-			components: ["OptionGroup"],
 			blocks: [
 				{ type: 'text', text: "Las dos marcan lo elegido con el tinte del acento, no con un anillo." },
-				{ type: 'demo', id: "pill-and-segmented", piece: "Pill", caption: "Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas." },
+				{ type: 'text', text: "Pill filtra o elige entre opciones sueltas. Segmented cambia la vista entre dos a cuatro opciones fijas." },
+				{ type: 'demo', id: "pill-and-segmented", piece: "Pill" },
 			]
 		},
 		{
@@ -28,7 +82,8 @@ export const docs: Docs = {
 			title: "Segmented in a form",
 			blocks: [
 				{ type: 'text', text: "Con <code>name</code>, el segmentado (<code>OptionGroup</code>) es un campo del formulario: cada segmento lleva un radio real y el formulario manda la opción elegida, también sin JavaScript." },
-				{ type: 'demo', id: "segmented-in-a-form", piece: "Pill", caption: "Dos y tres opciones en un formulario." },
+				{ type: 'text', text: "Dos y tres opciones en un formulario." },
+				{ type: 'demo', id: "segmented-in-a-form", piece: "Pill" },
 				{ type: 'rules', items: [
 					"<b>El segmentado es un control.</b> Muestra solo lo que se puede elegir.",
 					"<b>Con una razón, va en filas.</b> Si una opción necesita explicar por qué no se puede, va en filas y no en un segmentado. Con <code>Choice</code>, la fila se queda a la vista, apagada, no responde y su segunda línea dice por qué (<code>detail</code>).",
@@ -46,7 +101,8 @@ export const docs: Docs = {
 			title: "Scrolling pills",
 			blocks: [
 				{ type: 'text', text: "Para secciones o filtros que pueden no caber (<code>t-pills--scroll</code>): la fila llega a los dos bordes de la pantalla y se corta en el derecho, y se desliza de lado con el dedo." },
-				{ type: 'demo', id: "scrolling-pills", piece: "Pill", caption: "Al inicio, deslizada hasta el final y como filtro debajo de un segmentado." },
+				{ type: 'text', text: "Al inicio, deslizada hasta el final y como filtro debajo de un segmentado." },
+				{ type: 'demo', id: "scrolling-pills", piece: "Pill" },
 				{ type: 'rules', items: [
 					"<b>Juntas desde el margen.</b> Nunca estirar las pastillas para llenar el ancho cuando caben: la fila cambiaría de forma al agregar o quitar una sección. Si caben, quedan juntas desde el margen.",
 					"<b>El corte ya avisa.</b> Sin flechas ni sombras: el corte en el borde dice que hay más.",
@@ -116,11 +172,14 @@ export const docs: Docs = {
 					"<b>Con menos movimiento, sin crecer.</b> El espacio cambia de una vez y los campos solo aparecen y desaparecen.",
 					"<b>Lo cerrado no se envía.</b> Para que los campos cerrados no se envíen, la página carga <code>hold.js</code>: sin JavaScript se ocultan igual, pero el navegador los envía."
 				] },
-				{ type: 'demo', id: "fields-that-open-option", piece: "ChoiceRow", caption: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
-				{ type: 'demo', id: "fields-that-open-check", piece: "ChoiceRow", caption: "Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja." },
+				{ type: 'text', text: "Una opción elegida con sus campos; otra con los suyos, cerrada; y una sin campos." },
+				{ type: 'demo', id: "fields-that-open-option", piece: "ChoiceRow" },
+				{ type: 'text', text: "Una casilla marcada con sus campos, que se guardan con el botón de guardar de la hoja." },
+				{ type: 'demo', id: "fields-that-open-check", piece: "ChoiceRow" },
 				{ type: 'text', text: "Cuando un interruptor tiene campos, va en su propio grupo y sus campos van sueltos debajo, a 16." },
 				{ type: 'text', text: "La variante de la tarjeta con interruptor (<code>.t-opens&gt;.t-line</code>) se quitó en v0.14.0: un interruptor dentro de la tarjeta ya no abre sus campos." },
-				{ type: 'demo', id: "switch-with-fields", piece: "Switch", caption: "Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan." },
+				{ type: 'text', text: "Un interruptor con su campo suelto debajo y, aparte, el grupo de los que solo se encienden o apagan." },
+				{ type: 'demo', id: "switch-with-fields", piece: "Switch" },
 				{ type: 'rules', items: [
 					"<b>Los campos, con su opción.</b> Lo que abre campos va en su propia tarjeta, y sus campos viven dentro de ella.",
 					"<b>Los que no abren, juntos.</b> Los interruptores que solo se encienden o apagan pueden compartir grupo.",
@@ -145,22 +204,20 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "swatch",
-			level: 2,
-			title: "Swatch",
-			blocks: [
-				{ type: 'demo', id: "swatch", piece: "OptionGroup", caption: "Elige un color de un conjunto cerrado. El anillo, en el contorno del botón Secondary, marca el elegido sin pesar más que el color; el nombre va al lado o en su etiqueta." },
-			]
-		},
-		{
 			id: "days-of-the-week",
 			level: 2,
 			title: "Days of the week",
 			components: ["Days"],
 			blocks: [
 				{ type: 'text', text: "Siete círculos con dos letras, para elegir uno o varios días." },
+				{ type: 'try', id: "try-days", piece: "Days" },
 				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Cada círculo", "40"], ["Entre círculos", "8"], ["Los siete juntos", "7 × 40 + 6 × 8 = 328, el ancho de un teléfono de 360"]] },
-				{ type: 'demo', id: "days-of-the-week", piece: "Days" },
+				{ type: 'text', text: "Con la hora, en el mismo formulario." },
+				{ type: 'demo', id: "days-with-hours", piece: "Days" },
+				{ type: 'text', text: "Con los conjuntos más comunes a un toque." },
+				{ type: 'demo', id: "days-with-shortcuts", piece: "Days" },
+				{ type: 'text', text: "Si hace falta uno, el producto lo dice al guardar: <code>Days</code> no trae error." },
+				{ type: 'demo', id: "days-that-need-one", piece: "Days" },
 			]
 		},
 	],

@@ -70,6 +70,12 @@
 		position: absolute;
 		clip-path: inset(50%);
 	}
+	/* A swatch keeps its room for the rings of what is chosen and of the focus, which a column does not give to a line of five */
+	td :global(.t-swatches) {
+		grid-template-columns: repeat(auto-fill, 44px);
+		justify-content: start;
+		column-gap: 16px;
+	}
 	/* The text of a tooltip, held open: over its control and at its distance, in the cell and not over the page */
 	td > div:has(> :global(.t-tipped > .is-on)) {
 		display: grid;

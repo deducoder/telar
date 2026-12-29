@@ -118,9 +118,9 @@ for (const theme of behaviorThemes) {
 			const narrow = size.width < 720;
 
 			it(`stays in its box, under the example and at its margins, at ${size.width}`, async () => {
-				const page = await openManual('components/selection', { ...size, theme });
+				const page = await openManual('components/lists', { ...size, theme });
 				try {
-					for (const id of ['pill-and-segmented', 'segmented-in-a-form']) {
+					for (const id of ['row-open-link', 'what-turns-on-list']) {
 						const at = await captionOf(page, id);
 						expect([at.inStage, at.last], id).toEqual([true, true]);
 						expect(at.above, id).toBeCloseTo(16, 0);
