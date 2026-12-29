@@ -39,7 +39,7 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], Upload: ['accept', 'emptyLabel', 'editLabel', 'editAriaLabel', 'chooseAnotherLabel', 'removeLabel', 'progressLabel', 'rejectedText'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], Upload: ['accept', 'emptyLabel', 'editLabel', 'editAriaLabel', 'chooseAnotherLabel', 'removeLabel', 'progressLabel', 'rejectedText'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'] };
 
 describe('the code of an example that a person tries', () => {
 	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button', 'field'])('is there for the page of %s', (page) => {
@@ -162,6 +162,8 @@ describe('the code of the examples that go with one that a person tries', () => 
 
 	it('would not pass with a prop that does not exist or a value of another type', () => {
 		const code = (attributes: string) => `<script>\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n<Select label="Uno" options={[]} ${attributes} />`;
+		const fields = (name: string) => `{#snippet card()}Uno{/snippet}\n\n<Choice label="Uno" options={[{ value: 'a', label: 'A', fields: ${name} }]} />`;
+		expect(codeErrors([fields('card'), fields('other')]).map((found) => found.length > 0)).toEqual([false, true]);
 		expect(codeErrors([code(''), code('sise="big"'), code('compact="yes"')]).map((found) => found.length > 0)).toEqual([false, true, true]);
 	});
 });

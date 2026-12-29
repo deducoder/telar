@@ -47,7 +47,9 @@ export function codeErrors(codes: string[]): string[][] {
 			pieces.push(`${each.join(' ')} { ${places.join(' ')} const piece: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} }; }`);
 		});
 		const script = (ast.instance?.content.body ?? []).filter((one: any) => one.type !== 'ImportDeclaration').map((one: any) => source(one));
-		return `export function case${at}() { ${[...script, ...pieces].join(' ')} }`.replace(/\s*\n\s*/g, ' ');
+		// A snippet out of every piece is a value that its script and its markup give, as the fields of an option
+		const loose = ast.fragment.nodes.filter((one: any) => one.type === 'SnippetBlock').map((one: any) => `const ${one.expression.name} = text;`);
+		return `export function case${at}() { ${[...loose, ...script, ...pieces].join(' ')} }`.replace(/\s*\n\s*/g, ' ');
 	});
 	return compiled(`import type { ComponentProps, Snippet } from 'svelte'; ${[...used].map(imported).join(' ')} declare const text: Snippet; declare function $state<T>(value: T): T; declare function $derived<T>(value: T): T;`, cases);
 }
