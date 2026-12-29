@@ -323,6 +323,7 @@
 	"t-skel--pill": "public",
 	"t-slider": "internal",
 	"t-slider--from": "internal",
+	"t-slider--list": "internal",
 	"t-slider--range": "internal",
 	"t-slider--sides": "internal",
 	"t-slider--small": "internal",

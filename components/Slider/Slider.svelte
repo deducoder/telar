@@ -1,6 +1,12 @@
+<script lang="ts" module>
+	/** The controls that a Slider of this page has already taken: the others are the ones a server drew. */
+	const mine = new WeakSet<Element>();
+</script>
+
 <script lang="ts" generics="V extends number | string = number">
-	import { untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import '../shared/hold.js';
+	import { onForm } from '../shared/form';
 	import FieldFrame from '../FieldFrame/FieldFrame.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { decimalsIn, decimalsOf, sayNumber } from '../shared/number';
@@ -55,17 +61,21 @@
 		help?: string;
 		/** What is wrong, in the words of the product. It shows at once. */
 		error?: string;
-		/** It is seen but not moved. */
+		/** The name its value is sent with in a form. In a range each end has its own. */
+		name?: string;
+		startName?: string;
+		endName?: string;
+		/** It is seen but not moved, and not sent. */
 		disabled?: boolean;
 		/** A person let it go in another value: the moment to save it. A range gives its start and its end. */
 		onchange?: ((value: V) => void) | ((start: V, end: V) => void);
 	}
-	type OfRange = 'range' | 'start' | 'end' | 'minGap' | 'startLabel' | 'endLabel' | 'separator';
+	type OfRange = 'range' | 'start' | 'end' | 'minGap' | 'startLabel' | 'endLabel' | 'separator' | 'startName' | 'endName';
 	/** One value or a range, never the two. */
 	type One = Omit<Props, OfRange | 'onchange'> & { [name in OfRange]?: undefined } & { onchange?: (value: V) => void };
-	type Range = Omit<Props, 'range' | 'value' | 'origin' | 'valuePlace' | 'buttons' | 'decreaseLabel' | 'increaseLabel' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; origin?: undefined; valuePlace?: 'label'; buttons?: false; decreaseLabel?: undefined; increaseLabel?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
+	type Range = Omit<Props, 'range' | 'value' | 'name' | 'origin' | 'valuePlace' | 'buttons' | 'decreaseLabel' | 'increaseLabel' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; name?: undefined; origin?: undefined; valuePlace?: 'label'; buttons?: false; decreaseLabel?: undefined; increaseLabel?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
 
-	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, marks = false, origin, startText, endText, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', size = 'default', help, error, disabled = false, onchange }: One | Range = $props();
+	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, marks = false, origin, startText, endText, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', size = 'default', help, error, name, startName, endName, disabled = false, onchange }: One | Range = $props();
 
 	const uid = $props.id();
 	const MINUS = 'M200-440v-80h560v80H200Z';
@@ -208,7 +218,7 @@
 			const side = Math.abs(off) > round / 2 ? off : x;
 			if (first === last && Math.abs(side) < SLOP) return;
 			held = first === last ? +(side > 0) : +(Math.abs(to - last) < Math.abs(to - first));
-			bar!.querySelectorAll('input')[held].focus({ preventScroll: true });
+			bar!.querySelectorAll<HTMLInputElement>('input[type=range]')[held].focus({ preventScroll: true });
 		}
 		move(held, to);
 	}
@@ -224,6 +234,37 @@
 		press = held = undefined;
 		commit();
 	}
+
+	const names = $derived(range ? [startName, endName] : [name]);
+	/** What the product gave first, where a reset goes back to. */
+	const initial = untrack(() => ({ value, start, end }));
+	/** Where a person took the circles that the server drew, before the page ran: it is read before Svelte puts the values they came with. */
+	const early = [0, 1].map((at) => {
+		const drawn = globalThis.document?.getElementById(`${uid}-${at}`);
+		return drawn && drawn instanceof HTMLInputElement && !mine.has(drawn) && drawn.value !== drawn.defaultValue ? drawn.valueAsNumber : undefined;
+	});
+	$effect.pre(() =>
+		untrack(() => {
+			// The end goes twice: the two could have gone past where the other one was
+			for (const at of range ? [1, 0, 1] : [0]) if (early[at] !== undefined) move(at, early[at]);
+			commit();
+		})
+	);
+	$effect(() => {
+		const controls = () => bar!.querySelectorAll<HTMLInputElement>('input[type=range]');
+		void range;
+		for (const one of controls()) mine.add(one);
+		return onForm(controls()[0], {
+			sent() {},
+			reset() {
+				if (range) [start, end] = [initial.start, initial.end];
+				else value = initial.value;
+				// The browser has already put its own in each control, also when the value did not change
+				flushSync();
+				controls().forEach((one, at) => (one.valueAsNumber = spots[at]));
+			}
+		});
+	});
 
 	const sided = $derived(buttons && !range);
 	/** A button goes on while it is held, after a moment. */
@@ -298,6 +339,7 @@
 		max={hi}
 		step={free ? 'any' : by}
 		value={spots[at]}
+		name={list ? undefined : names[at]}
 		{disabled}
 		aria-label={name}
 		aria-valuetext={say(spots[at])}
@@ -313,10 +355,14 @@
 		onblur={() => (focused = false)}
 	/>
 	<span class={['t-slider-thumb', held === at && 'is-active']}></span>
+	{#if list && names[at]}
+		<!-- With a list the control has the place, and what is sent is its value. Until the page runs it goes in a select, which without a script is seen and is where it is chosen -->
+		{#if live}<input type="hidden" name={names[at]} value={valueOf(spots[at])} {disabled} />{:else}<select class="t-input" name={names[at]} aria-label={name ?? label} {disabled}>{#each list as one, place (place)}<option value={one.value} selected={place === spots[at]}>{say(place)}</option>{/each}</select>{/if}
+	{/if}
 {/snippet}
 
 <div
-	class={['t-slider', size === 'small' && 't-slider--small', !free && 't-slider--steps', range && 't-slider--range', from !== undefined && 't-slider--from', sided && 't-slider--sides', live && 'is-live']}
+	class={['t-slider', size === 'small' && 't-slider--small', !free && 't-slider--steps', range && 't-slider--range', list && 't-slider--list', from !== undefined && 't-slider--from', sided && 't-slider--sides', live && 'is-live']}
 	style:--t-slider-0={along(spots[0])}
 	style:--t-slider-1={range ? along(spots[1]) : undefined}
 	style:--t-slider-from={from}

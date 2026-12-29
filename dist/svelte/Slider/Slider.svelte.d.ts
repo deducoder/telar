@@ -56,11 +56,15 @@ declare function $$render<V extends number | string = number>(): {
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
-        /** It is seen but not moved. */
+        /** The name its value is sent with in a form. In a range each end has its own. */
+        name?: string;
+        startName?: string;
+        endName?: string;
+        /** It is seen but not moved, and not sent. */
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "onchange" | ("start" | "end" | "range" | "minGap" | "startLabel" | "endLabel" | "separator")> & {
+    }, "onchange" | ("start" | "end" | "range" | "minGap" | "startLabel" | "endLabel" | "separator" | "startName" | "endName")> & {
         start?: undefined;
         end?: undefined;
         range?: undefined;
@@ -68,6 +72,8 @@ declare function $$render<V extends number | string = number>(): {
         startLabel?: undefined;
         endLabel?: undefined;
         separator?: undefined;
+        startName?: undefined;
+        endName?: undefined;
     } & {
         onchange?: (value: V) => void;
     }) | (Omit<{
@@ -126,13 +132,18 @@ declare function $$render<V extends number | string = number>(): {
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
-        /** It is seen but not moved. */
+        /** The name its value is sent with in a form. In a range each end has its own. */
+        name?: string;
+        startName?: string;
+        endName?: string;
+        /** It is seen but not moved, and not sent. */
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "value" | "onchange" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
+    }, "value" | "name" | "onchange" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
         range: true;
         value?: undefined;
+        name?: undefined;
         origin?: undefined;
         valuePlace?: "label";
         buttons?: false;

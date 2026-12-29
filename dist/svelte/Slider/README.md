@@ -66,6 +66,12 @@ Va junto al nombre, donde el dedo no lo tapa. Si no hay un nombre arriba, con `v
 
 Con `size="small"` el círculo mide 16 y la barra 4, en lugar de 24 y 8, y sus botones 32. El dedo siempre tiene 44.
 
+### In a form
+
+Con `name` su valor viaja en el formulario; en un rango cada extremo lleva el suyo, `startName` y `endName`. Con una lista viaja el valor y no su lugar. Deshabilitado no se envía, y al reiniciar el formulario regresa a donde empezó.
+
+Sin JavaScript se ve el control del navegador, y una lista se elige en un `select`. Lo que alguien mueva antes de que la página termine de cargar se conserva.
+
 ### Out of its limits
 
 Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que no está en `values`, en el primero. En desarrollo la consola lo avisa.
@@ -102,6 +108,9 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 | `size` | `'small' \| 'default'` | `'default'` | 16 o 24 de círculo |
 | `help` | `string` | | la ayuda, debajo de la barra |
 | `error` | `string` | | qué está mal; sale de inmediato, en el lugar de la ayuda |
+| `name` | `string` | | con qué nombre se envía |
+| `startName` | `string` | | en un rango, el nombre con que se envía el inicio |
+| `endName` | `string` | | en un rango, el del fin |
 | `disabled` | `boolean` | `false` | se ve pero no se mueve |
 
 ## Events
@@ -125,6 +134,7 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 | `tests/Slider.buttons.browser.test.ts` | con botones: que un toque avanza un salto, que siguen al mantenerlos y se apagan en el límite; cuándo se entera el producto; el teclado y lo que se oye |
 | `tests/Slider.marks.browser.test.ts` | las marcas, en cada salto o donde dice el producto, y su color bajo el de la barra; el color desde un origen, y los textos de los extremos |
 | `tests/Slider.range.browser.test.ts` | con dos círculos: que nunca se cruzan y guardan su distancia, con el puntero y con el teclado; que se separan si están en el mismo lugar; que se mueve el más cercano; lo que se oye, y que con el dedo la página se sigue desplazando |
+| `tests/Slider.server.test.ts` | en un formulario, con JavaScript y sin él: que cada valor viaja una vez, el de una lista también, que deshabilitado no viaja y que regresa al reiniciar; lo que dibuja el servidor y lo que se movió antes de cargar |
 | `tests/Slider.small.browser.test.ts` | las medidas del chico y de sus botones, y los 44 que toca el dedo en los dos tamaños |
 | `tests/Slider.thumb.browser.test.ts` | con el valor sobre el círculo: que lo sigue también en el camino, que no se sale de la barra en los extremos, a 320 y con un texto largo, y que el nombre solo se oye |
 | `tests/Slider.values.browser.test.ts` | con una lista: que recorre solo sus valores, a la misma distancia; que da el valor y no su lugar; sus nombres, y un valor que no está en ella |
