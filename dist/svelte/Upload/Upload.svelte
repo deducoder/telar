@@ -2,6 +2,7 @@
 	import '../shared/hold.js';
 	import CropLayer from '../CropLayer/CropLayer.svelte';
 	import Menu from '../Menu/Menu.svelte';
+	import { accepts } from '../shared/accept';
 	import { STATUS_SYMBOLS } from '../shared/status';
 
 	interface Props {
@@ -130,19 +131,6 @@
 		...(onremove ? [{ value: 'remove', label: removeLabel, danger: true, separated: true }] : [])
 	]);
 
-	function accepted(file: File) {
-		const types = accept.split(',').map((t) => t.trim().toLowerCase());
-		const name = file.name.toLowerCase();
-		const type = types.some((t) =>
-			t.startsWith('.')
-				? name.endsWith(t)
-				: t.endsWith('/*')
-					? file.type.startsWith(t.slice(0, -1))
-					: file.type === t
-		);
-		return type && file.size <= maxBytes;
-	}
-
 	// While it uploads, its field opens no picker: not from its label, nor from the keyboard
 	function onclick(e: MouseEvent) {
 		if (progress !== undefined) e.preventDefault();
@@ -158,7 +146,7 @@
 			if (form) giveBack(input);
 			return;
 		}
-		rejected = !accepted(file);
+		rejected = !accepts(file, accept, maxBytes);
 		if (rejected) {
 			if (form) giveBack(input);
 			return;

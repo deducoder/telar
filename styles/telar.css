@@ -2332,6 +2332,25 @@ button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transpa
 /* The button of the name stands for the whole bar: a tap anywhere on it, its segments too, opens the sections */
 button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 
+/* File upload: a button that chooses and, under it, what was chosen. Its field of the browser is there, only not seen: the button is its label, so it chooses with no script too */
+.t-file{position:relative}
+.t-file>.t-file-add{align-self:flex-start}
+.t-file>input:focus-visible~.t-file-add{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file>[role=status]:not(:has(*)){position:absolute}
+.t-file-rows{list-style:none;margin:4px 0 0;padding:4px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
+@media (forced-colors:active){.t-file-rows{outline:1px solid CanvasText;outline-offset:-1px}}
+.t-file-rows>li{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;margin:0;padding:8px 0}
+.t-file-rows>li+li{border-top:1px solid var(--line)}
+.t-file-lead{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:var(--radius-photo);overflow:hidden;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-muted)}
+.t-file-lead>.t-ico{width:20px;height:20px}
+.t-file-lead>img{width:100%;height:100%;object-fit:cover}
+.t-file-text{flex:1;min-width:0;font:400 16px/24px var(--font-text)}
+.t-file-text>small{display:flex;align-items:center;gap:8px;min-height:18px;font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
+/* A name that does not fit is cut in the middle: its end, with its type, always shows */
+.t-file-name{display:flex}
+.t-file-name>span{flex:none;white-space:pre}
+.t-file-name>span:nth-child(2){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
 /* Command palette: its field and its results are two pieces that float at the top of the dimmed page. What holds them draws
    nothing and takes no touch, so a touch around them, between them too, is a touch on the veil */
 .t-veil:has(+.t-palette),.t-palette{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}

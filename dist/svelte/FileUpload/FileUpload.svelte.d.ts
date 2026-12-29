@@ -1,0 +1,47 @@
+/** A file of the list: one that a person chose, or one that the product already has. */
+export interface FileItem {
+    name: string;
+    /** How many bytes it weighs. */
+    size?: number;
+    /** The address of its picture. Telar gives one to a picture that a person chooses, and it lasts while the piece draws it. */
+    image?: string;
+    /** What a person chose. One that comes from the server has none, and does not travel with its form. */
+    file?: File;
+}
+/** What the piece says. Each one has its words; the product changes the ones it wants. */
+export interface FileTexts {
+    choose: string;
+    chooseMany: string;
+    /** The name of the list, for a screen reader. */
+    chosen: string;
+    /** The type of a picture, before what it weighs. */
+    picture: string;
+    remove: (name: string) => string;
+    /** Which files did not go in. What is accepted goes after it: it is the `hint`. */
+    rejected: (names: string[]) => string;
+}
+import '../shared/hold.js';
+interface Props {
+    /** What was chosen. With `bind:files` Telar adds and removes; without it, each new list of the product rules. It can start as `undefined`. */
+    files?: FileItem[];
+    /** The name of the field. */
+    label: string;
+    /** What it accepts, before anything is chosen: types and weight. */
+    hint?: string;
+    /** What is wrong, in the words of the product. */
+    error?: string;
+    /** The types it accepts, as the `accept` of a file input. */
+    accept?: string;
+    /** The most that each file weighs, in bytes. */
+    maxBytes?: number;
+    /** Several files, not one. */
+    multiple?: boolean;
+    texts?: Partial<FileTexts>;
+    /** The files that came in: the product uploads them. */
+    onselect?: (items: FileItem[]) => void;
+    /** The one that was removed. */
+    onremove?: (item: FileItem) => void;
+}
+declare const FileUpload: import("svelte").Component<Props, {}, "files">;
+type FileUpload = ReturnType<typeof FileUpload>;
+export default FileUpload;

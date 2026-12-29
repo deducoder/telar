@@ -1,0 +1,78 @@
+# FileUpload
+
+Un campo para elegir documentos y fotos: revisa lo elegido y lo muestra con su nombre. El producto lo sube.
+
+## Import
+
+```js
+import FileUpload from "@deducoder/telar/components/FileUpload.svelte";
+```
+
+## Use
+
+```svelte
+<script>
+	let files = $state([]);
+</script>
+
+<FileUpload label="Documentos" hint="PDF o foto, hasta 5 MB cada uno." accept="application/pdf,image/*" maxBytes={5_000_000} multiple bind:files />
+```
+
+Telar elige, revisa y dibuja, y no manda nada a ningún lado: `onselect` entrega los archivos que entraron y el producto los sube. `hint` dice los tipos y el peso antes de elegir, y vuelve a salir si uno no se acepta.
+
+### The list of files
+
+Con `bind:files`, Telar agrega y quita. Sin `bind`, manda la lista del producto: cada vez que la cambia, se dibuja la suya. Un archivo que ya está en el servidor es uno más de la lista, con su `name` y, si es una foto, su `image`; no lleva `file`.
+
+La foto que una persona elige trae su `image` lista para mostrarse. Telar la libera cuando sale de la lista o de la página, así que no la guardes: la que queda es la dirección que da tu servidor.
+
+### A file that is not accepted
+
+Uno que no es de `accept`, o que pesa más que `maxBytes`, no entra: el mensaje dice cuál fue y repite `hint`. Los demás sí entran. Si el teléfono no sabe de qué tipo es un archivo, cuenta el final de su nombre. El servidor lo revisa otra vez.
+
+### Long names
+
+Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
+
+### Texts
+
+`texts` cambia lo que dice, solo lo que necesites: lo demás se queda igual.
+
+```svelte
+<FileUpload label="Facturas" multiple texts={{ chooseMany: 'Elegir facturas', chosen: 'Facturas elegidas' }} />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `files` | `FileItem[]` | | lo elegido; enlazable. Cada uno lleva `name` y, si los hay, `size` en bytes, `image` y `file` |
+| `label` | `string` | obligatorio | el nombre del campo |
+| `hint` | `string` | | qué acepta, con sus tipos y su peso |
+| `error` | `string` | | qué está mal, en palabras del producto, en lugar de la ayuda |
+| `accept` | `string` | | los tipos que acepta, como el `accept` de un campo de archivo; sin él, cualquiera |
+| `maxBytes` | `number` | `Infinity` | lo más que pesa cada archivo, en bytes |
+| `multiple` | `boolean` | `false` | varios archivos y no uno |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `chosen`, `picture`, `remove` y `rejected` |
+
+## Events
+
+| Event | Signature | Description |
+|---|---|---|
+| `onselect` | `(items: FileItem[]) => void` | al elegir; recibe los que entraron, que el producto sube |
+| `onremove` | `(item: FileItem) => void` | al tocar la X de uno; recibe el que salió |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/accept`: si un archivo es de un tipo que acepta y no pesa de más
+- `shared/status`: guarda el símbolo de lo que falló, que lleva su mensaje
+- `describe`: cómo se corta un nombre y cómo se dice lo que pesa
+- `previews`: la dirección para dibujar una foto elegida, y cuándo se libera
+
+## Tests
+
+| File | Description |
+|---|---|
+| `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
+| `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

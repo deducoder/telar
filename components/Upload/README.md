@@ -107,6 +107,7 @@ Con `maxBytes` se hace más ligero hasta caber: primero un JPEG con menos calida
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su error
 - `Menu`: las acciones sobre la imagen
 - `CropLayer`: la hoja o el diálogo donde se encuadra una foto redonda
+- `shared/accept`: si el archivo elegido es de un tipo que acepta y no pesa de más
 
 ## Tests
 
