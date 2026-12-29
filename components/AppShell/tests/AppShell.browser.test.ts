@@ -191,4 +191,16 @@ describe('AppShell', () => {
 			await page.close();
 		}
 	});
+
+	it('brings its last row over the summary bar from 1024 when its main block is what scrolls', async () => {
+		const page = await openFixture('AppShellFixture', { theme, width: 1280, height: 800, props: { lines: '40', sticky: 'yes', summary: 'yes' } });
+		try {
+			await page.evaluate(() => document.querySelector('.t-app > .t-screen-body')!.scrollTo(0, 99999));
+			await page.settled();
+			const [row, bar] = [await page.rect('#list > :last-child'), await page.rect('.t-sumbar')];
+			expect(bar.top - row.bottom).toBe(24);
+		} finally {
+			await page.close();
+		}
+	});
 });

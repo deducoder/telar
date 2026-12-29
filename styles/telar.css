@@ -1162,6 +1162,8 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 @media (min-width:1024px){
 :is(.t-desk-main,.t-app>.t-screen-body):has(>.t-appbar--sticky){overflow-y:auto}
 :is(.t-desk-main,.t-app>.t-screen-body):has(>.t-appbar--sticky)>*{flex:none}
+/* Its last row stops 24 over the summary bar, which is 24 from the foot of the window, where that block ends at 16 */
+.t-app:has(>.t-sumbar-wrap)>.t-screen-body:has(>.t-appbar--sticky){padding-bottom:calc(96px + var(--t-above));scroll-padding-bottom:calc(96px + var(--t-above))}
 }
 /* On a computer the title leaves a line: its place, its name, its state and the menu, on a surface of 16 over and under the buttons that ends in a line */
 @media (min-width:1024px){
