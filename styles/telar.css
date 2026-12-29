@@ -824,7 +824,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 
 .t-sechead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px -8px 8px 0}
 /* A part of the page is titled as a section, whatever the level of its heading: the level is for a screen reader */
-.t-sechead :is(h1,h2,h3,h4,h5,h6){margin:0;font:500 18px/26px var(--font-text)}
+.t-sechead :is(h3,h4),:where(.t-sechead) :where(h1,h2,h5,h6){margin:0;font:500 18px/26px var(--font-text)}
 .t-sechead>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){margin-right:8px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-section{display:flex;flex-direction:column;gap:16px}
 .t-section>h4{margin:0;font:500 18px/26px var(--font-text)}
@@ -1009,8 +1009,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 :where(.t-dialog-head) :where(h1,h2,h3,h4){margin:0;font:400 22px/28px var(--font-title)}
 /* The text under the title of what opens, in a head the product writes: only its size, with no weight, so any style of the product wins */
 :where(.t-sheet-header,.t-dialog-head,.t-sidepanel-head) :where(h1,h2,h3,h4,:has(>:is(h1,h2,h3,h4)))+:where(p,span:not(.t-tipwrap,.t-tipped)){font:400 15px/22px var(--font-text)}
-/* What a dialog that asks holds is the text under its title; the content of any other is its own */
-.t-dialog--zones[role="alertdialog"]>.t-dialog-body{font-size:15px;line-height:22px}
+/* What a dialog that asks holds is the text under its title; the content of any other is its own. As light as the text of a dialog */
+.t-dialog--zones:where([role="alertdialog"]){font-size:15px;line-height:22px}
 .t-dialog-body{position:relative;flex:0 1 auto;min-height:0;overflow:auto;scroll-padding-block:24px;margin:-4px -24px;padding:4px 24px}
 .t-dialog-body:first-child{margin-top:-24px;padding-top:24px;border-radius:var(--radius-block) var(--radius-block) 0 0}
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}

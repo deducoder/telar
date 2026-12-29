@@ -184,6 +184,19 @@ for (const theme of behaviorThemes) {
 			expect(found).toEqual({ ...all(ids(['card', 'popover']), 'title 400 28px/36px'), ...all(ids(['own']), 'title 400 24px/32px') });
 		});
 
+		it('leaves the text of a question and the title of a part of the page to a class of the product, as before', async () => {
+			const own = '<style>.mine{font-size:18px;line-height:26px}.own{font:400 20px/30px var(--font-title)}</style>';
+			const question = (dialog: string, body: string, id: string) => `<div class="t-dialog t-dialog--zones ${dialog}" role="alertdialog" aria-label="Pregunta" style="position:static"><div class="t-dialog-body ${body}"><p id="${id}">Mensaje.</p></div></div>`;
+			const levels = ['h1', 'h2', 'h5', 'h6'];
+			const found = await written(theme, `${own}${question('mine', '', 'by-dialog')}${question('', 'mine', 'by-body')}${question('', '', 'by-telar')}${levels.map((level) => `<div class="t-sechead"><${level} class="own" id="own-${level}">Parte</${level}></div><div class="t-sechead"><${level} id="plain-${level}">Parte</${level}></div>`).join('')}`);
+			expect(found).toEqual({
+				...all(['by-dialog', 'by-body'], 'text 400 18px/26px'),
+				...all(['by-telar'], 'text 400 15px/22px'),
+				...all(levels.map((level) => `own-${level}`), 'title 400 20px/30px'),
+				...all(levels.map((level) => `plain-${level}`), 'text 500 18px/26px')
+			});
+		});
+
 		it('keeps the group-title of the type scale as the title of a section is set', async () => {
 			const style = scale.find((one) => one.name === 'group-title')!;
 			const voice = `${style.family.replace('font-', '')} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;
