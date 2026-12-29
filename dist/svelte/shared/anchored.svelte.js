@@ -741,13 +741,13 @@ export function anchored(piece) {
         const resized = () => {
             if (!piece.trigger || !piece.panel || lifted || (piece.steady && free))
                 return;
+            const { top, bottom } = piece.trigger.getBoundingClientRect();
+            if ((piece.over === 'cut' || free) && (bottom <= 0 || top >= lowest()))
+                return close(true, true);
             if (piece.over === 'cut')
                 bring(full());
             if (!piece.over || !free)
                 return side();
-            const { top, bottom } = piece.trigger.getBoundingClientRect();
-            if (bottom <= 0 || top >= lowest())
-                return close(true, true);
             turn();
         };
         document.addEventListener('pointerdown', outside);

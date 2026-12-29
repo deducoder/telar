@@ -76,7 +76,7 @@ Si lo que lo contiene se mueve sin que nadie lo desplace, sigue a su botón, cam
 
 ### Scrolling
 
-Se cierra cuando una persona desplaza la página, o la caja en la que está su botón, con el dedo, la rueda o el teclado. Se va del lado en el que estaba, sin elegir nada, y el foco regresa a su botón sin mover la página. No lo cierran sus propias opciones al desplazarse, arrastrar la hoja que lo contiene ni lo que mueven el navegador o el producto.
+Se cierra cuando una persona desplaza la página, o la caja en la que está su botón, con el dedo, la rueda o el teclado. Se va del lado en el que estaba, sin elegir nada, y el foco regresa a su botón sin mover la página. También se cierra si al girar el teléfono su botón queda fuera de la ventana. No lo cierran sus propias opciones al desplazarse, arrastrar la hoja que lo contiene ni lo que mueven el navegador o el producto.
 
 ### Motion
 
