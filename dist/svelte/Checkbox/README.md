@@ -36,7 +36,7 @@ Además acepta los atributos de `<input>`, menos `type`, `class`: con `name`, su
 
 | Snippet | Description |
 |---|---|
-| `children` | el texto de la línea cuando lleva enlaces (`t-link t-link--inline`), en lugar de `label`, que es lo que oye un lector de pantalla |
+| `children` | el texto de la línea cuando lleva enlaces (`Link` con `inline`), en lugar de `label`, que es lo que oye un lector de pantalla |
 
 ## Internal pieces
 

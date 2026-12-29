@@ -17,7 +17,7 @@ const links = (page: Awaited<ReturnType<typeof openManual>>) =>
 	);
 
 describe('holding the links of the manual', () => {
-	it.each(['buttons', 'navigation', 'tab-screen', 'lists', 'desktop', 'footer', 'feedback', 'locked-row'])('follows the rule in the examples of %s', async (name) => {
+	it.each(['buttons', 'link', 'navigation', 'tab-screen', 'lists', 'desktop', 'footer', 'feedback', 'locked-row'])('follows the rule in the examples of %s', async (name) => {
 		const page = await openManual(`components/${name}`, { width: 390, height: 844, touch: true });
 		try {
 			await page.raw.waitForSelector('[data-stage] a[href]');
@@ -41,10 +41,10 @@ describe('holding the links of the manual', () => {
 		}
 	});
 
-	it('says in the page of buttons when a link keeps its menu and how to change it', async () => {
-		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+	it('says in the page of Link when a link keeps its menu and how to change it', async () => {
+		const page = await openManual('components/link', { width: 390, height: 844, touch: true });
 		try {
-			await page.raw.waitForSelector('#link');
+			await page.raw.waitForSelector('#when-it-is-held');
 			const text = await page.raw.locator('body').innerText();
 			expect(text).toContain('Al mantenerlo presionado');
 			expect(text).toContain('data-hold="menu"');
@@ -61,8 +61,8 @@ describe('holding the links of the manual', () => {
 });
 
 describe('the menu of Telar on a link of the manual that leaves it', () => {
-	it('opens on the example of the page of buttons held with a finger, with the piece pressed, and Escape closes it', async () => {
-		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+	it('opens on the example of the page of Link held with a finger, with the piece pressed, and Escape closes it', async () => {
+		const page = await openManual('components/link', { width: 390, height: 844, touch: true });
 		try {
 			const row = page.raw.locator('[data-stage] a.t-row[href^="https://"]').first();
 			await row.scrollIntoViewIfNeeded();
@@ -82,10 +82,10 @@ describe('the menu of Telar on a link of the manual that leaves it', () => {
 		}
 	});
 
-	it('says in the page of buttons that what leaves the app opens it', async () => {
-		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
+	it('says in the page of Link that what leaves the app opens it', async () => {
+		const page = await openManual('components/link', { width: 390, height: 844, touch: true });
 		try {
-			await page.raw.waitForSelector('#link');
+			await page.raw.waitForSelector('#when-it-is-held');
 			const text = await page.raw.locator('body').innerText();
 			expect(text).toContain('lo que sale de la app abre el menú de Telar al mantenerlo con el dedo');
 			expect(text).toContain('Abrir, Copiar enlace y Compartir');

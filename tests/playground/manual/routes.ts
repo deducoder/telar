@@ -35,7 +35,11 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#bottom-action-busy': '#bottom-action',
 		'#demo-bottom-action-busy': '#bottom-action',
 		'#bottom-action-disabled': '#bottom-action',
-		'#demo-bottom-action-disabled': '#bottom-action'
+		'#demo-bottom-action-disabled': '#bottom-action',
+		'#link': 'components/link#try-it',
+		'#demo-link': 'components/link#try-it',
+		'#link-held': 'components/link#when-it-is-held',
+		'#demo-link-held': 'components/link#demo-when-it-is-held'
 	},
 	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste', '#copy-button-props': '#props' },
 	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types', '#field-props': '#props' },

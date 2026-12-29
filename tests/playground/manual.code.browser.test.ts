@@ -177,15 +177,15 @@ for (const theme of behaviorThemes) {
 	for (const [name, size] of [['a phone', { width: 390, height: 844, touch: true }], ['a desktop', { width: 1440, height: 900 }]] as const) {
 		const phone = name === 'a phone';
 		describe(`the code toggle of an example in the manual, on ${name} (${theme})`, () => {
-			it('keeps the button and its bar where they were and as they looked when it opens the code of Link of Buttons, and when it closes it', async () => {
-				const page = await openManual('components/buttons', { theme, ...size });
+			it('keeps the button and its bar where they were and as they looked when it opens the code of an example of Link, and when it closes it', async () => {
+				const page = await openManual('components/link', { theme, ...size });
 				try {
-					const link = demo(page, 'link');
+					const link = demo(page, 'in-a-long-text');
 					const rest = async () => {
 						// Not pressed: on a desktop the mouse leaves it; on the phone the finger already left
 						if (!phone) await page.raw.mouse.move(0, 0);
-						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="link"] [data-bar] button[aria-expanded]:active'), undefined, { timeout: 3000 });
-						return toggleOf(page, 'link');
+						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="in-a-long-text"] [data-bar] button[aria-expanded]:active'), undefined, { timeout: 3000 });
+						return toggleOf(page, 'in-a-long-text');
 					};
 					await link.getByRole('button', { name: 'Ver código' }).scrollIntoViewIfNeeded();
 					const closed = await rest();
@@ -206,17 +206,17 @@ for (const theme of behaviorThemes) {
 
 			if (!phone)
 				it('still lights the toggle under the mouse and still rings it for the keyboard, open as closed', async () => {
-					const page = await openManual('components/buttons', { theme, ...size });
+					const page = await openManual('components/link', { theme, ...size });
 					try {
-						const link = demo(page, 'link');
+						const link = demo(page, 'in-a-long-text');
 						const button = link.locator('[data-bar] button[aria-expanded]');
 						await button.scrollIntoViewIfNeeded();
 						await button.hover();
-						const hovered = await toggleOf(page, 'link');
+						const hovered = await toggleOf(page, 'in-a-long-text');
 						expect(hovered.look.background).not.toBe('rgba(0, 0, 0, 0)');
 						await button.click();
 						expect(await button.getAttribute('aria-expanded')).toBe('true');
-						expect((await toggleOf(page, 'link')).look).toEqual(hovered.look);
+						expect((await toggleOf(page, 'in-a-long-text')).look).toEqual(hovered.look);
 						await page.raw.mouse.move(0, 0);
 						await button.focus();
 						await page.raw.keyboard.press('Enter');
@@ -224,7 +224,7 @@ for (const theme of behaviorThemes) {
 						await page.raw.keyboard.press('Enter');
 						expect(await button.getAttribute('aria-expanded')).toBe('true');
 						expect(await button.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
-						expect((await toggleOf(page, 'link')).look.outline).toBe('solid');
+						expect((await toggleOf(page, 'in-a-long-text')).look.outline).toBe('solid');
 					} finally {
 						await page.close();
 					}

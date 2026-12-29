@@ -267,3 +267,22 @@ describe('the addresses a page had before its example to try', () => {
 		}
 	}, 120000);
 });
+
+describe('the addresses of the link that the page of Buttons told', () => {
+	it('lead to the page of Link, at what tells it now, in the page and from a screen of its own', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			for (const [old, now] of [['?doc=components/buttons#link', '#try-it'], ['?doc=components/buttons#demo-link', '#try-it'], ['?doc=components/buttons#demo-link-held', '#demo-when-it-is-held'], ['?screen=components/buttons/link', '#try-it'], ['?screen=components/buttons/link-held', '#when-it-is-held']]) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(old, home).href);
+				await page.raw.waitForFunction((now) => {
+					const box = document.querySelector(now)?.getBoundingClientRect();
+					return location.search === '?doc=components/link' && location.hash === now && box && box.top >= 0 && box.top < innerHeight;
+				}, now, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${now}`); });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

@@ -27,13 +27,14 @@
 
 <script lang="ts">
 	import State from '../State.svelte';
+	import Link from '../../../components/Link/Link.svelte';
 	import Checkbox from '../../../components/Checkbox/Checkbox.svelte';
 </script>
 
 <State name="Default"><Checkbox label="Quiero recibir el resumen por correo." /></State>
 <State name="Checked"><Checkbox label="Quiero recibir el resumen por correo." checked /></State>
 <State name="With second line"><Checkbox label="Guardar mis datos" detail="Para no escribirlos la próxima vez." /></State>
-<State name="With links"><Checkbox label="Acepto los términos y el aviso de privacidad.">Acepto los <a class="t-link t-link--inline" href="#terms">términos</a> y el <a class="t-link t-link--inline" href="#privacy">aviso de privacidad</a>.</Checkbox></State>
+<State name="With links"><Checkbox label="Acepto los términos y el aviso de privacidad.">Acepto los <Link inline href="#terms">términos</Link> y el <Link inline href="#privacy">aviso de privacidad</Link>.</Checkbox></State>
 <State name="With help"><Checkbox label="Guardar mis datos" help="Puedes borrarlos cuando quieras." /></State>
 <State name="With error"><Checkbox label="Acepto los términos y el aviso de privacidad." error="Acepta los términos para seguir." submitted /></State>
 <State name="Disabled"><Checkbox label="Compartir con mi equipo" detail="Primero invita a alguien." disabled /></State>

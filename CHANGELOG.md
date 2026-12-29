@@ -17,6 +17,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `CodeBlock` sin `copyLabel` va sin su botón de copiar, para una página que ya copia ese código desde otro lugar.
 - `Divider`: una línea que separa dos grupos, a todo lo ancho de donde está y sin margen propio. Es un `<hr>` con la clase `t-divider`, y un lector de pantalla la oye como separador. `Menu` separa sus opciones con ella y se ve igual.
 - `IconButton`: el botón que solo lleva un ícono, con su nombre en `label`, que se oye en un lector de pantalla y aparece al lado con el puntero, el teclado o al mantener el dedo. Lleva las formas de `t-iconbtn` en `variant`, `danger` y `large`, espera al servidor con `busy` como `Button` y con `href` es un enlace.
+- `Link`: un enlace de texto que lleva a otro lugar. Suelto va en el color de acento y se toca en 44; su línea sale al señalarlo, al presionarlo y con el foco. Con `inline` va dentro de un párrafo, con la letra y el color del texto y su línea siempre a la vista. Lleva `href` y los demás atributos de un `<a>`. Las clases `t-link` se ven igual que antes, salvo al presionarlas.
 - `Popover`: una caja que sale de un botón, o de una fila completa, con lo que el producto quiera adentro: un detalle, unos ajustes, un desglose o un campo. Lleva una flecha que señala su botón y la superficie y el movimiento de `Menu`. Con `side` y `align` dices dónde sale; si no cabe de un lado, sale del otro. `header` y `footer` quedan siempre a la vista. Se cierra con Escape, con un toque afuera, al desplazar la página o al abrir otra. Con `keepOnScroll` sigue abierta al desplazar, y con `beforeclose` decides cuándo se queda.
 - `Select`: un campo para elegir una opción de una lista cerrada, sobre la lista del navegador. Lleva nombre, ayuda, opcional y respuestas como `Field`, y una vez elegida una opción ya no se queda vacío, salvo que sea opcional. Su formulario lo envía también sin JavaScript. En una computadora y en un teléfono sale la lista de Telar, con ícono, segunda línea y grupo en cada opción. Donde el navegador no la permite sale siempre la suya, con los nombres. Una lista larga abre con la elegida a la vista, sin cortar lo primero que se ve, y se cierra al desplazar la página. Con `compact` es suelto: solo el valor y su flecha, para una fila, una barra o una cabecera.
 - `Skeleton`: la forma de lo que está por llegar, con el tamaño que le des (`width`, `height`). Es la de `t-skel`, que se sigue viendo igual, y un lector de pantalla no la oye. Con `shape` es un rectángulo, una línea, una píldora o un círculo, con las clases nuevas `t-skel--pill` y `t-skel--circle`, y con `radius` un rectángulo toma las esquinas de una tarjeta, una foto, un interior o un bloque.
@@ -162,6 +163,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 15/24.
   - Después: 16/24, como todo texto.
   - Revisa: nada, salvo que hayas contado sus renglones.
+- Un enlace de texto (`t-link`) se oscurece al presionarlo, o se aclara en oscuro, como los botones.
+  - Antes: presionado se veía igual que señalado.
+  - Después: su texto y su línea van más lejos que al señalarlo, también con `t-link--inline`. En reposo, señalado y con el foco se ve igual.
+  - Revisa: nada, salvo una captura tuya de un enlace presionado.
 - `t-search`: la tecla del atajo mide 13/18.
   - Antes: 12/16.
   - Después: 13/18.

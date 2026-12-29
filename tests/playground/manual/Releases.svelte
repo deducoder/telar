@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { slug } from './contents';
 	import ReleaseDate from './ReleaseDate.svelte';
+	import Link from '../../../components/Link/Link.svelte';
 	import { dates, releases } from './releases';
 	import { address } from './routes';
 
@@ -17,13 +18,13 @@
 				<ReleaseDate version="v{version}" />
 				<div>
 					<span data-version>v{version}</span>
-					<a class="t-link t-link--inline" href={section(`v${version}`)}>{title}</a>
+					<Link inline href={section(`v${version}`)}>{title}</Link>
 					<p>{summary}</p>
 				</div>
 			</li>
 		{/each}
 	</ol>
-	<a class="t-link" href={changes}>Ver todas las versiones</a>
+	<Link href={changes}>Ver todas las versiones</Link>
 </div>
 
 <style>
@@ -75,7 +76,7 @@
 		font: 400 13px/18px var(--font-text);
 		color: var(--text-muted);
 	}
-	li a {
+	li :global(a) {
 		font-weight: 500;
 		/* Touched in 44 without taking more room */
 		padding-block: 12px;
@@ -85,7 +86,7 @@
 		font: 400 15px/22px var(--font-text);
 		color: var(--text-muted);
 	}
-	.releases > a {
+	.releases > :global(a) {
 		margin-left: 136px;
 	}
 	@container (max-width: 480px) {
@@ -99,7 +100,7 @@
 		li > div {
 			padding-left: 0;
 		}
-		.releases > a {
+		.releases > :global(a) {
 			margin-left: 24px;
 		}
 	}

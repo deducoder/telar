@@ -35,7 +35,7 @@ Un producto que usa solo las clases escribe la misma cabecera con un `div.t-flow
 
 Los campos pueden ir dentro de un `<form>`, lo normal en una pantalla que envía datos: el formulario es la misma columna del contenido, con 20 entre bloques.
 
-El enlace que va debajo del último campo (`t-link`, como «¿Olvidaste tu contraseña?») ocupa solo su texto y queda a 8 del campo, también dentro del formulario.
+El enlace que va debajo del último campo (`Link`, o la clase `t-link`, como «¿Olvidaste tu contraseña?») ocupa solo su texto y queda a 8 del campo, también dentro del formulario.
 
 ### Action
 
