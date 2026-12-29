@@ -11,6 +11,7 @@
 	<div class="t-desk-head"><h1 id="deskhead">Escritorio</h1></div>
 	<div class="t-sheet-head"><span></span><div><h4 id="sheet">Hoja</h4><span id="under-sheet">Subtítulo</span></div></div>
 	<div class="t-sheet-head"><span></span><div><h4>Hoja con estado</h4><span class="t-sheet-sub"><span class="t-badge t-badge--plain" id="under-sheet-status">En proceso</span><span class="t-sheet-sub-sep">{' '}</span><span id="under-sheet-rest">10:42</span></span></div></div>
+	<div class="t-sheet-head"><span></span><div><h4>Hoja con solo su estado</h4><span class="t-badge t-badge--plain" id="under-sheet-badge">En proceso</span></div></div>
 	<div class="t-sidepanel-head"><div><h2 id="sidepanel">Panel</h2><span id="under-sidepanel">Subtítulo</span></div></div>
 	<div class="t-dialog" style="position:static"><h4 id="dialog">Diálogo</h4><p id="under-dialog">Mensaje.</p></div>
 	<div class="t-sheet-header"><h2 id="sheet-zones">Hoja con zonas</h2><p id="under-sheet-zones">Subtítulo</p></div>

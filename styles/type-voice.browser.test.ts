@@ -165,6 +165,16 @@ for (const theme of behaviorThemes) {
 			expect(await written(theme, under)).toEqual(all(['beside', 'line'], 'text 400 15px/22px'));
 		});
 
+		it('gives the status right under the title of a sheet, with no line of its own, the box of its 15/22', async () => {
+			const page = await openFixture('TypeVoiceFixture', { theme, width: 390, height: 900 });
+			try {
+				expect(await voices(page, ['under-sheet-badge'])).toEqual({ 'under-sheet-badge': 'text 400 15px/22px' });
+				expect((await page.rect('#under-sheet-badge')).height).toBe(22);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('keeps the group-title of the type scale as the title of a section is set', async () => {
 			const style = scale.find((one) => one.name === 'group-title')!;
 			const voice = `${style.family.replace('font-', '')} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;
