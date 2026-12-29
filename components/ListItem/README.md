@@ -1,0 +1,52 @@
+# ListItem
+
+Una fila de `List`: abre algo o dice un dato.
+
+## Import
+
+```js
+import ListItem from "@deducoder/telar/components/ListItem.svelte";
+```
+
+## Use
+
+```svelte
+<List label="Cuenta">
+	<ListItem label="Perfil" detail="Nombre y foto" href="/perfil" />
+	<ListItem label="Folio" value="A-1042" />
+</List>
+```
+
+Va siempre dentro de `List`. El producto pone lo que dice; Telar pone la flecha y la línea. Mide 48 de alto, o 68 con `detail`. Un texto largo baja de renglón y nunca se corta.
+
+### What it does
+
+Con `href` toda la fila es un enlace y con `onclick`, un botón que abre algo, como una hoja. Las dos llevan su flecha al final. Sin ninguno, la fila solo informa: no cambia al señalarla ni al presionarla.
+
+Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se toca, tampoco con el teclado.
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` | `string` | obligatorio | el nombre de la fila |
+| `detail` | `string` | | una segunda línea, más chica |
+| `value` | `string` | | el dato, al final |
+| `href` | `string` | | a dónde lleva; toda la fila es un enlace, con su flecha |
+| `disabled` | `boolean` | `false` | se ve apagada y no se toca; solo en una fila que abre algo |
+
+## Events
+
+| Event | Signature | Description |
+|---|---|---|
+| `onclick` | `(event: MouseEvent) => void` | al tocar la fila; sin `href`, la hace un botón, con su flecha |
+
+## Internal pieces
+
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+
+## Tests
+
+| File | Description |
+|---|---|
+| `tests/ListItem.browser.test.ts` | cuánto mide; que la que abre algo se toca completa, también con el teclado, y lleva su flecha; que la que solo informa no cambia; la línea entre dos, también en colores forzados; la desactivada; y un texto largo sin espacios |
