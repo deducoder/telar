@@ -1068,11 +1068,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    at the right the alternative (⋮ with the options of the page, search or the settings of the page). One action alone goes with no pill.
    The pill draws the veil; each half is a plain icon button (`t-iconbtn--plain`), so it answers on its own over it the way a lone icon
    button does. A half may come in a box of its own, as the trigger of a menu or of a tooltip */
-.t-headpill{display:flex;align-items:center;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
+.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
 @media (forced-colors:active){.t-headpill{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-headpill>.t-iconbtn,.t-headpill>*>.t-iconbtn{width:48px}
-.t-headpill>.t-iconbtn:first-child,.t-headpill>:first-child>.t-iconbtn{padding-left:4px}
-.t-headpill>.t-iconbtn:not(:first-child),.t-headpill>:not(:first-child)>.t-iconbtn{padding-right:4px}
 /* App bar: the way back and the actions of a screen in one line, and under it the title, which goes up to the line when there is no way back.
    The line and the title are two boxes of one grid with its columns shared, so a title at the side of the buttons always knows their width */
 .t-appbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:start;min-width:0}
@@ -1095,7 +1092,6 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar--back:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-row+.t-appbar-title{grid-area:1/2/2/3;min-height:44px}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-btn{display:inline-flex}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-tipwrap,.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-headpill>:first-child{display:none}
-.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-headpill>*>.t-iconbtn{width:44px;padding:0}
 /* The head of a desktop frame keeps its height, with buttons or without them */
 :is(.t-desk-main,.t-app>.t-screen-body)>.t-appbar{min-height:48px;align-content:center}
 }

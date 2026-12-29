@@ -52,7 +52,7 @@ Si el contenido se desplaza dentro de una caja y no con la página, Telar la enc
 
 ### Long title
 
-Si el título no cabe entre los botones, dos o más acciones se juntan en el menú y, si aún no cabe, se corta con «…». Arriba de la página siempre se lee completo. Al juntarse, la píldora toma su nuevo ancho con el resorte con que cambia de pestaña: el ícono que se va se encoge, el que llega crece y ⋮, si ya estaba, se desliza a su lugar. Con menos movimiento cambia de una vez.
+Si el título no cabe entre los botones, dos o más acciones se juntan en el menú y, si aún no cabe, se corta con «…». Arriba de la página siempre se lee completo. Al juntarse, la píldora toma su nuevo ancho con el resorte con que cambia de pestaña: el ícono que se va se encoge, el que llega crece y ⋮, si ya estaba, se queda en su lugar. Con menos movimiento cambia de una vez.
 
 ## Props
 
@@ -85,5 +85,5 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 | `tests/AppBar.gather.browser.test.ts` | un título largo a 320 y 390: primero las acciones se juntan en el menú y luego se corta; el foco, el menú abierto y la computadora |
 | `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript, en teléfono y en computadora |
 | `tests/AppBar.sticky.browser.test.ts` | al desplazar, los botones quietos con el fondo de la barra de pestañas y el título centrado, y arriba todo como al inicio, en la página y en una caja; que nada se ve detrás, los toques, el foco, menos movimiento y el área segura |
-| `tests/AppBar.turn.browser.test.ts` | el movimiento con que dos botones se vuelven uno y al revés: el ancho, los íconos que se van, llegan o se deslizan, que nada se sale de la píldora, el regreso a medio camino, el menú que se abre entonces, menos movimiento y colores forzados |
+| `tests/AppBar.turn.browser.test.ts` | el movimiento con que dos botones se vuelven uno y al revés: el ancho, los íconos que se van, llegan o se quedan, que nada se sale de la píldora, el regreso a medio camino, el menú que se abre entonces, menos movimiento y colores forzados |
 | `tests/AppBar.wide.browser.test.ts` | en computadora, regresar al lado del título de 32; la acción principal con su texto al final y antes la segunda o el menú, sin oírse dos veces; un título largo, y el cambio de forma en 1024 |

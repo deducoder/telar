@@ -155,7 +155,7 @@
 		pill.style.transition = '';
 	}
 
-	/** The movement of the action pill when the tab changes: the surface goes to its new width, the icon that leaves shrinks, the one that arrives grows and the one on both sides slides. */
+	/** The movement of the action pill when the tab changes: the surface goes to its new width, the icon that leaves shrinks, the one that arrives grows and the one on both sides, in the same place, stays. */
 	function turn(from: number, was: Icon[]) {
 		const moved = !!turning;
 		settle();
@@ -200,7 +200,7 @@
 			const at = was.findIndex((old) => old.name === one.name);
 			const [old] = at < 0 ? [] : was.splice(at, 1);
 			if (!old) draw(one.node, small, whole, { ...arrive, delay: milliseconds(token(acts!, '--motion-stagger')), fill: 'backwards' });
-			else if (Math.abs(old.x - one.x) > 0.5 || old.scale < 0.99 || old.opacity < 1) draw(one.node, { opacity: old.opacity, transform: `translateX(${one.x - old.x}px) scale(${old.scale})` }, whole, spring);
+			else if (old.scale < 0.99 || old.opacity < 1) draw(one.node, { opacity: old.opacity, transform: `scale(${old.scale})` }, whole, spring);
 		}
 		for (const { node, name, x, opacity, scale } of was) {
 			const copy = node.cloneNode(true) as SVGElement;

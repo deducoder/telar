@@ -146,7 +146,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				await page.raw.evaluate('window.calls = []; window.still = true');
 				await turn(page, top, [...names]);
 				const all = await calls(page);
-				expect(all.length).toBeGreaterThan(3);
+				expect(all.length).toBeGreaterThanOrEqual(3);
 				expect(all.filter((one) => !one.held)).toEqual([]);
 				await end(page);
 				const left = await page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts :is(.t-headpill,.t-headpill>*,.t-iconbtn,.t-iconbtn>.t-ico)')].filter((one) => /clip|transform|opacity|transition/.test(one.getAttribute('style') ?? '') || getComputedStyle(one).clipPath !== 'none').length);
@@ -164,8 +164,8 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 			await at(page, 0);
 			const start = (await drawn(page)).icons;
 			expect(start.filter((one) => one.leaving).map(({ x, opacity, scale }) => [Math.round(x), opacity, scale])).toEqual([
-				[70, 1, 1],
-				[26, 1, 1]
+				[74, 1, 1],
+				[22, 1, 1]
 			]);
 			const more = start.find((one) => !one.leaving)!;
 			expect(more).toMatchObject({ name: 'Más opciones', opacity: 0 });
@@ -185,23 +185,20 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
-	it('slides the menu, which is on both sides, to its place', async () => {
+	it('leaves the menu, which is on both sides, where it is', async () => {
 		const page = await open('3');
 		const more = async () => (await drawn(page)).icons.filter((one) => one.name === 'Más opciones');
 		try {
-			for (const [top, names, from, to] of [
-				[500, ['Más opciones'], 26, 22],
-				[0, ['Crear elemento', 'Más opciones'], 22, 26]
+			for (const [top, names] of [
+				[500, ['Más opciones']],
+				[0, ['Crear elemento', 'Más opciones']]
 			] as const) {
 				await page.raw.evaluate('window.still = true');
 				await turn(page, top, [...names]);
-				await at(page, 0);
-				const [one, ...others] = await more();
-				expect(others).toEqual([]);
-				expect(one).toMatchObject({ opacity: 1, scale: 1 });
-				expect(one.x).toBeCloseTo(from, 0);
-				await at(page, 399.9);
-				expect((await more())[0].x).toBeCloseTo(to, 0);
+				for (const ms of [0, 60, 200, 399.9]) {
+					await at(page, ms);
+					expect(await more(), `${ms}`).toMatchObject([{ x: 22, opacity: 1, scale: 1 }]);
+				}
 				await end(page);
 			}
 		} finally {
@@ -295,7 +292,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				await at(page, 0);
 				const after = await drawn(page);
 				expect(after.width).toBeCloseTo(before.width, 0);
-				const look = ({ icons }: Drawn) => icons.filter((one) => one.opacity > 0).map(({ x, opacity, scale }) => [x, opacity * 100, scale * 100].map(Math.round)).sort((a, b) => b[0] - a[0]);
+				const look = ({ icons }: Drawn) => icons.filter((one) => one.opacity > 0).map(({ x, opacity, scale }) => [x, opacity * 100, scale * 100].map(Math.round)).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
 				expect(look(after)).toEqual(look(before));
 				await end(page);
 				expect(await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-appbar-acts')!.offsetWidth)).toBe(TWO);

@@ -17,7 +17,7 @@ for (const theme of behaviorThemes) {
 				for (const nth of [1, 2]) {
 					const action = size(await page.rect(`#own .t-headpill > :nth-child(${nth})`));
 					expect(action).toEqual(size(await page.rect(`#byhand .t-headpill > :nth-child(${nth})`)));
-					expect(action).toEqual({ width: 48, height: 44 });
+					expect(action).toEqual({ width: 44, height: 44 });
 				}
 				// The pill ends at the same place of the head, to the right of its title
 				expect(Math.round((await page.rect('#own .t-headpill')).right)).toBe(Math.round((await page.rect('#byhand .t-headpill')).right));
@@ -30,7 +30,7 @@ for (const theme of behaviorThemes) {
 			const page = await openFixture('HeadPillComponentFixture', { ...phone, theme });
 			try {
 				expect(size(await page.rect('#own-menu .t-headpill'))).toEqual({ width: 96, height: 44 });
-				expect(size(await page.rect('#own-menu .t-headpill > * > .t-iconbtn'))).toEqual({ width: 48, height: 44 });
+				expect(size(await page.rect('#own-menu .t-headpill > * > .t-iconbtn'))).toEqual({ width: 44, height: 44 });
 				expect(Math.round((await page.rect('#own-menu .t-headpill')).right)).toBe(Math.round((await page.rect('#byhand .t-headpill')).right));
 				await page.raw.locator('#own-menu').getByRole('button', { name: 'Más opciones' }).tap();
 				await page.raw.locator('#own-menu').getByRole('menuitem', { name: 'Duplicar' }).tap();
@@ -57,7 +57,7 @@ for (const theme of behaviorThemes) {
 							};
 						});
 					const byhand = await read('#byhand');
-					expect(byhand).toEqual({ pill: [width - 16, 96, 44], buttons: [[0, 0, 48, 44, '4px', '0px'], [48, 0, 48, 44, '0px', '4px']] });
+					expect(byhand).toEqual({ pill: [width - 16, 96, 44], buttons: [[0, 0, 44, 44, '0px', '0px'], [52, 0, 44, 44, '0px', '0px']] });
 					for (const id of ['#own', '#own-menu', '#own-menu-first', '#own-tip', '#own-tip-first']) expect(await read(id), id).toEqual(byhand);
 				} finally {
 					await page.close();
