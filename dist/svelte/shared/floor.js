@@ -1,3 +1,4 @@
+import { scaleOf } from './top-layer';
 // A bar fixed to the bottom of the screen ends the room below a piece just as the screen does: a menu that opens under the piece
 // measures the room it has down to the first of them under it, or to the bottom of the screen.
 const BARS = '.t-tabbar,.t-sumbar-wrap';
@@ -38,7 +39,8 @@ export function rise(piece, gap, still = false) {
         // A sticky one leaves with what holds it
         if (position === 'sticky' && (top === 'auto' || one.parentElement.getBoundingClientRect().bottom <= at.top || !ofWindow(one)))
             continue;
-        const from = position === 'sticky' && !still ? parseFloat(top) : box.top;
+        // Its `top` is in px of its style, and a zoom of the app makes them bigger in the window
+        const from = position === 'sticky' && !still ? parseFloat(top) * scaleOf(one) : box.top;
         bars.push({ top: from, bottom: from + box.height });
     }
     let end = 0;

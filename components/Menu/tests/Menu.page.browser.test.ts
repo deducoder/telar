@@ -179,13 +179,14 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		}
 	});
 
-	it('leaves its button 8 under two bars, one that stacks from the other', async () => {
+	it.each(['1', '1.5'])('leaves its button 8 under two bars, one that stacks from the other, with the app at a zoom of %s', async (zoom) => {
 		const at = { ...LANDSCAPE, height: 600, count: 10, top: 300 };
-		const page = await start(at, STACKED);
+		const page = await start(at, STACKED, { props: { css: 'overflow:visible', side: 'right', count: '10', before: '100', zoom } });
 		try {
 			await open(page, one);
-			await rests(page, at.top - 120);
-			expect((await page.rect(opener)).top).toBe(120);
+			await rests(page, (at.top - 120) * Number(zoom));
+			const bars = await page.raw.$$eval('.bar', (all) => Math.max(...all.map((one) => one.getBoundingClientRect().bottom)));
+			expect([bars, (await page.rect(opener)).top]).toEqual([112 * Number(zoom), 120 * Number(zoom)]);
 		} finally {
 			await page.close();
 		}
