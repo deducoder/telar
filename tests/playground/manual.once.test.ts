@@ -111,7 +111,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	it('gives TimePicker its own page, and the pages next to it send a single time there', () => {
 		expect(titles(timePicker)).toEqual(['Try it', 'Examples', 'In a form', 'With a switch', 'With days', 'States', 'The panel', 'Typed and 12 hours', 'Step and limits']);
 		for (const page of [field, datePicker]) expect(page.which?.rows).toContainEqual(['Elegir una hora', 'TimePicker']);
-		const range = rangeField.sections.find((one) => one.title === 'RangeField')!;
+		const range = rangeField.sections.find((one) => one.id === 'the-boxes')!;
 		expect(range.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('una sola hora con <code>TimePicker</code>');
 	});
 
@@ -119,7 +119,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect(titles(datePicker)).toEqual(['Try it', 'Examples', 'In a form', 'With a time', 'With a switch', 'States', 'The calendar', 'Another year', 'Limits']);
 		expect(datePicker.which?.rows).toContainEqual(['Pedir un inicio y un fin', 'RangeField']);
 		expect(field.which?.rows).toContainEqual(['Elegir un día', 'DatePicker']);
-		const range = rangeField.sections.find((section) => section.title === 'RangeField')!;
+		const range = rangeField.sections.find((section) => section.id === 'the-boxes')!;
 		expect(range.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('Un solo día se pide con <code>DatePicker</code>');
 	});
 

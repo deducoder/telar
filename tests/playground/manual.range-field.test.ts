@@ -10,7 +10,7 @@ const blocks = docs.sections.flatMap((one) => one.blocks);
 describe('the Range field section of the manual shows a range the product marks wrong', () => {
 	it('draws two shifts that overlap, the second marked with the message of the product', () => {
 		const demos = blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
-		expect(demos).toEqual(['range-field', 'range-field-numbers', 'range-field-quantity', 'range-field-error', 'range-field-overlap', 'range-field-remove']);
+		expect(demos).toEqual(['in-a-form', 'in-a-filter', 'with-days', 'range-field-numbers', 'range-field-quantity', 'range-field-error', 'range-field-overlap', 'range-field-remove']);
 		const code = example('range-field-overlap');
 		expect(code.match(/<RangeField /g)).toHaveLength(2);
 		expect(code).toMatch(/invalid="[^"]*encima[^"]*"/);

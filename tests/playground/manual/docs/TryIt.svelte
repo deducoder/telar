@@ -48,7 +48,7 @@
 </script>
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
-	<div class={['top', controls && 'beside']}>
+	<div class={['top', controls && !attempt.wide && 'beside']}>
 		<Inset theme={mode.now} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...props} />{/key}</Inset>
 		{#if controls}
 			<div class="panel" role="group" aria-label="Opciones de {piece}">

@@ -60,6 +60,8 @@ export interface Attempt {
 	tall?: number;
 	/** The height of the screen it draws, for a piece that is fixed to its screen: the box is that screen, from edge to edge. */
 	screen?: number;
+	/** The piece needs the whole width of its box: its controls go under it, not next to it. */
+	wide?: boolean;
 	picks: Pick[];
 	toggles: Toggle[];
 	/** The props of the piece from the ones the controls give. */

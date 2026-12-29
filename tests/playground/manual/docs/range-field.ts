@@ -4,13 +4,63 @@ import type { Docs } from './types';
 export const docs: Docs = {
 	sections: [
 		{
-			id: "range-field",
+			id: "try-it",
 			level: 2,
-			title: "RangeField",
+			title: "Try it",
 			components: ["RangeField"],
 			blocks: [
 				{ type: 'text', text: "Pide un inicio y un fin en un solo campo de dos cajas. El producto dice qué dato es (<code>type</code>) y cada caja se comporta como ese dato: trae su ícono o su signo, su formato y lo que abre." },
-				{ type: 'demo', id: "range-field", piece: "RangeField" },
+				{ type: 'try', id: "try-range-field", piece: "RangeField" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "Dónde se usa, junto a otras piezas. Las opciones de cada prop se prueban arriba." }]
+		},
+		{
+			id: "in-a-form",
+			level: 3,
+			title: "In a form",
+			blocks: [
+				{ type: 'text', text: "El producto recibe el inicio y el fin por separado. Con el fin antes del inicio, el formulario dice qué corregir y no envía nada." },
+				{ type: 'demo', id: "in-a-form", piece: "RangeField" },
+			]
+		},
+		{
+			id: "in-a-filter",
+			level: 3,
+			title: "In a filter",
+			blocks: [
+				{ type: 'text', text: "Para dejar solo lo que está entre dos precios. Una caja vacía no pone límite de ese lado." },
+				{ type: 'demo', id: "in-a-filter", piece: "RangeField" },
+			]
+		},
+		{
+			id: "with-days",
+			level: 3,
+			title: "With days",
+			blocks: [
+				{ type: 'text', text: "Un horario de la semana: primero los días y luego de qué hora a qué hora." },
+				{ type: 'demo', id: "with-days", piece: "RangeField" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. El foco va en una caja; el error, en las dos o solo en la que tiene algo que no va." },
+				{ type: 'state-table', id: "try-range-field", piece: "RangeField" },
+			]
+		},
+		{
+			id: "the-boxes",
+			level: 2,
+			title: "The boxes",
+			blocks: [
+				{ type: 'text', text: "Qué abre cada caja y qué se dice de las dos." },
 				{ type: 'rules', items: [
 					"<b>El teléfono usa el suyo.</b> En una fecha (<code>date</code>) y en una hora (<code>time</code>), un teléfono abre el calendario o el reloj del dispositivo.",
 					"<b>En pantalla grande, encima.</b> En una tableta o una computadora salen los de Telar, encima del contenido y bajo la caja que se tocó.",
@@ -30,7 +80,8 @@ export const docs: Docs = {
 				{ type: 'rules', items: [
 					"<b>El formato solo se ve.</b> El producto recibe el número, sin comas ni signo."
 				] },
-				{ type: 'demo', id: "range-field-numbers", piece: "RangeField", caption: "Escribe un descuento de 120 y sal de la caja." },
+				{ type: 'text', text: "Escribe un descuento de 120 y sal de la caja." },
+				{ type: 'demo', id: "range-field-numbers", piece: "RangeField" },
 			]
 		},
 		{
@@ -43,7 +94,8 @@ export const docs: Docs = {
 					"<b>No deja pasar el límite.</b> Se apaga el botón que pasaría el inicio del fin, o un número de los límites (<code>min</code> y <code>max</code>).",
 					"<b>Revisa al salir.</b> Lo que se escribe se revisa al salir de la caja: si no va, lo dice y no cambia el número."
 				] },
-				{ type: 'demo', id: "range-field-quantity", piece: "RangeField", caption: "Escribe 9 en la primera caja, o 30, y sal de ella." },
+				{ type: 'text', text: "Escribe en la primera caja un número mayor que el de la segunda, o uno fuera de los límites, y sal de ella." },
+				{ type: 'demo', id: "range-field-quantity", piece: "RangeField" },
 			]
 		},
 		{
@@ -56,9 +108,11 @@ export const docs: Docs = {
 					"<b>Dos mensajes distintos.</b> El texto lo da el producto: <code>error</code> para el periodo e <code>invalidText</code> para una caja.",
 					"<b>Lo opcional se borra.</b> En una fecha o una hora que se puede dejar vacía (<code>optional</code>), cada caja trae un botón que la borra; en un teléfono no sale."
 				] },
-				{ type: 'demo', id: "range-field-error", piece: "RangeField", caption: "El fin antes del inicio, un día fuera de los límites, uno opcional y uno que no se puede cambiar." },
+				{ type: 'text', text: "El fin antes del inicio, un día fuera de los límites, uno opcional y uno que no se puede cambiar." },
+				{ type: 'demo', id: "range-field-error", piece: "RangeField" },
 				{ type: 'text', text: "Una regla que solo el producto sabe, como dos turnos que se enciman, la marca él con <code>invalid</code> y su mensaje: las dos cajas quedan en rojo y el mensaje gana sobre los demás. Al quitarlo, vuelven a la normalidad." },
-				{ type: 'demo', id: "range-field-overlap", piece: "RangeField", caption: "Dos turnos que se enciman: el producto marca el segundo." },
+				{ type: 'text', text: "Dos turnos que se enciman: el producto marca el segundo." },
+				{ type: 'demo', id: "range-field-overlap", piece: "RangeField" },
 				{ type: 'rules', items: [
 					"<b>Las demás reglas, del producto.</b> <code>RangeField</code> solo marca un fin antes del inicio y lo que queda fuera de <code>min</code> y <code>max</code>. Si el producto necesita otra regla, como un fin estrictamente después del inicio, la valida él y la marca con <code>invalid</code>."
 				] },
@@ -75,7 +129,8 @@ export const docs: Docs = {
 					"<b>La línea la escribe el producto.</b> Con <code>labelledby</code> le dice al campo cuál es su nombre.",
 					"<b>Lo que se quita se oye.</b> En pantalla dice solo «Quitar», porque la etiqueta ya dice qué quita; el lector de pantalla oye también la etiqueta (<code>aria-label=\"Quitar turno de la mañana\"</code>)."
 				] },
-				{ type: 'demo', id: "range-field-remove", piece: "RangeField", caption: "Dos turnos que se pueden quitar." },
+				{ type: 'text', text: "Dos turnos que se pueden quitar." },
+				{ type: 'demo', id: "range-field-remove", piece: "RangeField" },
 			]
 		},
 	],
