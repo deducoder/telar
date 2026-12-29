@@ -31,3 +31,24 @@ describe('the summary bar with a piece of the product above it, in its zone', ()
 		}
 	});
 });
+
+describe.each(behaviorThemes)('the summary bar with a long title (%s)', (theme) => {
+	it('is 64 with a title of one line and grows with one of two, upwards and with 8 of room around the text', async () => {
+		const page = await openFixture('SummaryBarSheetFixture', { theme, width: 360, height: 760, touch: true });
+		try {
+			const one = await page.rect('.t-sumbar');
+			expect(one.height).toBe(64);
+			await page.raw.locator('.t-sumbar b').evaluate((title) => {
+				title.textContent = '12 productos seleccionados';
+				title.insertAdjacentHTML('afterend', '<small>Total $180</small>');
+			});
+			const [bar, title, detail] = [await page.rect('.t-sumbar'), await page.rect('.t-sumbar b'), await page.rect('.t-sumbar small')];
+			expect([title.height, detail.height]).toEqual([44, 18]);
+			expect(title.top - bar.top).toBeGreaterThanOrEqual(8);
+			expect(bar.bottom - detail.bottom).toBeGreaterThanOrEqual(8);
+			expect(bar.bottom).toBe(one.bottom);
+		} finally {
+			await page.close();
+		}
+	});
+});

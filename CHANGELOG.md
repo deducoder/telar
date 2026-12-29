@@ -134,6 +134,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 12/16.
   - Después: 13/18, con 4 más de ancho para cada nombre.
   - Revisa: con cinco pasos o más en un teléfono, que ningún nombre se parta.
+- `SummaryBar` y la clase `t-sumbar`: la barra crece cuando su título pasa a dos renglones.
+  - Antes: medía 64 siempre, y dos renglones con su detalle llenaban todo el alto.
+  - Después: mide 64 con un renglón, y con dos crece hacia arriba, con 8 de aire alrededor del texto.
+  - Revisa: un título largo en un teléfono: la barra queda 14 más cerca del final del contenido.
 - `TabBar` y `SideNav` plegada: los nombres de la barra y el número sobre un ícono miden 13.
   - Antes: los nombres y el número de `TabBar` medían 12, y el número de `SideNav` plegada, 11.
   - Después: miden 13. Con cinco lugares en una pantalla de menos de 360 de ancho, los nombres miden 12. El número sigue en 18 de alto.

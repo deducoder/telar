@@ -1296,7 +1296,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 @media (min-width:1024px){.t-foot--wide{padding:40px 40px 16px}.t-foot--wide .top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}.t-foot--wide .who{grid-column:1/span 4}.t-foot--wide .cols{grid-column:6/-1;grid-template-columns:3fr 2fr 4fr;column-gap:24px;align-content:start}.t-foot--wide .cols .wide{grid-column:auto}.t-foot--wide .strip{flex-direction:row;align-items:center;gap:24px}.t-foot--wide .strip>span:last-child{margin-left:auto;padding-top:0}}
 
 /* Summary bar: running selection over a list, level 2 */
-.t-sumbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;box-sizing:border-box;padding:8px 8px 8px 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text)}
+.t-sumbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;box-sizing:border-box;padding:7px 8px 7px 20px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:var(--elevation);color:var(--text)}
 .t-sumbar-t{display:flex;flex-direction:column;min-width:0}
 .t-sumbar-t b{font:500 15px/22px var(--font-text)}
 .t-sumbar-t small{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
