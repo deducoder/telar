@@ -4,8 +4,9 @@
 	import Popover from '../../../components/Popover/Popover.svelte';
 	import Switch from '../../../components/Switch/Switch.svelte';
 
-	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, one that is `off`, or one of each piece that goes in a list (`mixed`). */
-	let { theme = 'light', kind = 'open', title = '', detail = '', plain = '' }: { theme?: string; kind?: string; title?: string; detail?: string; plain?: string } = $props();
+	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, one that is `off`, some switches between other rows (`switch`), or one of each piece that goes in a list (`mixed`). */
+	let { theme = 'light', kind = 'open', title = '', detail = '', plain = '', error = '' }: { theme?: string; kind?: string; title?: string; detail?: string; plain?: string; error?: string } = $props();
+	let on = $state(false);
 	let touched = $state<string[]>([]);
 	const touch = (name: string) => () => void touched.push(name);
 	const LONG = 'Aviso'.repeat(24);
@@ -13,7 +14,7 @@
 
 <svelte:window onhashchange={() => touched.push(location.hash)} />
 
-<div class="telar" data-theme={theme} data-touched={touched.join(' ')} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;box-sizing:border-box">
+<div class="telar" data-theme={theme} data-touched={touched.join(' ')} data-on={on} style="background:var(--surface);color:var(--text);min-height:100vh;padding:16px;box-sizing:border-box">
 	<List title={title || undefined} label={title ? undefined : 'Cuenta'} plain={!!plain}>
 		{#if kind === 'open'}
 			<ListItem label="Perfil" detail={detail ? 'Nombre y foto' : undefined} href="#perfil" />
@@ -32,6 +33,12 @@
 			<ListItem label="Idioma" href="#idioma" onclick={touch('idioma')} disabled />
 			<ListItem label="Avisos" onclick={touch('avisos')} disabled />
 			<ListItem label="Contraseña" href="#contrasena" />
+		{:else if kind === 'switch'}
+			<Switch label="Correo" detail={detail ? 'Un resumen al día' : undefined} bind:checked={on} error={error || undefined} />
+			<ListItem label="Perfil" href="#perfil" />
+			<Switch label="Teléfono" detail={detail ? 'Solo lo urgente' : undefined} />
+			<Switch label="Sonido" detail={detail ? 'Al recibir un aviso' : undefined} disabled />
+			<ListItem label="Folio" value="A-1042" />
 		{:else if kind === 'mixed'}
 			<ListItem label="Perfil" href="#perfil" />
 			<ListItem label="Folio" value="A-1042" />

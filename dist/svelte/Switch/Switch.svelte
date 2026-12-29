@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import '../shared/hold.js';
+	import { isRow } from '../shared/in-list';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { onFree } from '../shared/leave';
 	import { STATUS_SYMBOLS, symbolMarkup } from '../shared/status';
@@ -18,6 +19,7 @@
 	let { label, detail, checked = $bindable(false), disabled = false, error, ...rest }: Props = $props();
 
 	const uid = $props.id();
+	const listed = isRow();
 	/** What it came with: the browser and `bind:checked` go back to it when its form is reset. */
 	const initial = untrack(() => checked);
 
@@ -60,21 +62,25 @@
 	});
 </script>
 
-<!-- The name is only `label`: the second line and the error are read after it, as the help and the error of a Field -->
-<label class="t-line" class:is-off={disabled}>
-	<span>
-		<span id="{uid}-name">{label}</span>{#if detail}{' '}<small id="{uid}-detail">{detail}</small>{/if}<span class="t-line-error" class:is-on={shown} role="status" id="{uid}-error" ontransitionend={closed} bind:this={line}><span>{#if shown || last}<svg class="t-ico" viewBox={STATUS_SYMBOLS.failed.viewBox} aria-hidden="true">{@html symbolMarkup('failed')}</svg><span>{shown || last}</span>{/if}</span></span>
-	</span>
-	<input
-		aria-labelledby={rest['aria-label'] ? undefined : `${uid}-name`}
-		defaultChecked={initial}
-		{...rest}
-		type="checkbox"
-		role="switch"
-		class="t-switch"
-		{disabled}
-		bind:checked
-		aria-invalid={shown ? 'true' : rest['aria-invalid']}
-		aria-describedby={[detail && `${uid}-detail`, shown && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
-	/>
-</label>
+{#snippet row()}
+	<!-- The name is only `label`: the second line and the error are read after it, as the help and the error of a Field -->
+	<label class="t-line" class:is-off={disabled}>
+		<span>
+			<span id="{uid}-name">{label}</span>{#if detail}{' '}<small id="{uid}-detail">{detail}</small>{/if}<span class="t-line-error" class:is-on={shown} role="status" id="{uid}-error" ontransitionend={closed} bind:this={line}><span>{#if shown || last}<svg class="t-ico" viewBox={STATUS_SYMBOLS.failed.viewBox} aria-hidden="true">{@html symbolMarkup('failed')}</svg><span>{shown || last}</span>{/if}</span></span>
+		</span>
+		<input
+			aria-labelledby={rest['aria-label'] ? undefined : `${uid}-name`}
+			defaultChecked={initial}
+			{...rest}
+			type="checkbox"
+			role="switch"
+			class="t-switch"
+			{disabled}
+			bind:checked
+			aria-invalid={shown ? 'true' : rest['aria-invalid']}
+			aria-describedby={[detail && `${uid}-detail`, shown && `${uid}-error`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined}
+		/>
+	</label>
+{/snippet}
+
+{#if listed}<li>{@render row()}</li>{:else}{@render row()}{/if}

@@ -11,7 +11,7 @@
 		label?: string;
 		/** With no background of its own, for a list inside a sheet or a card. */
 		plain?: boolean;
-		/** Its rows: each one a `ListItem`, or a `Popover` whose button is the whole row. */
+		/** Its rows: each one a `ListItem`, a `Switch`, or a `Popover` whose button is the whole row. */
 		children?: Snippet;
 	}
 
