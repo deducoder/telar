@@ -1,6 +1,7 @@
 <script lang="ts">
-	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
+	import AppBar from '../AppBar/AppBar.svelte';
+	import '../shared/hold.js';
 
 	interface Props {
 		/** The title of the screen, in the header of the main block. */
@@ -16,19 +17,13 @@
 		children: Snippet;
 	}
 
-	const ARROW = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
-
 	let { title, back, nav, actions, panel, children }: Props = $props();
 </script>
 
 <div class="t-desk">
 	{@render nav()}
 	<div class="t-desk-main">
-		<div class="t-desk-head">
-			{#if back}<a class="t-iconbtn" href={back.href} aria-label={back.label}><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg></a>{/if}
-			<h1>{title}</h1>
-			{#if actions}{@render actions()}{/if}
-		</div>
+		<AppBar {title} {back} {actions} />
 		{@render children()}
 	</div>
 	{#if panel}{@render panel()}{/if}

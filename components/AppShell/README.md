@@ -40,7 +40,9 @@ Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | obligatorio | el título de la pantalla, el `h1` de su cabecera |
+| `subtitle` | `string` | | una frase debajo del título |
 | `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra: sobre el título en teléfono, a su izquierda en escritorio |
+| `sticky` | `boolean` | `false` | al desplazar la página de un teléfono, los botones de la cabecera se quedan arriba y el título los acompaña |
 | `tabs` | `Tab[]` | obligatorio | las pestañas de la barra de abajo, con la misma forma que en `TabBar` |
 | `current` | `number` | obligatorio | el índice de la pestaña donde está la persona |
 | `label` | `string` | obligatorio | el nombre de la barra de pestañas para un lector de pantalla |
@@ -64,6 +66,7 @@ Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
 
 ## Internal pieces
 
+- `AppBar`: la cabecera, con la forma de cada marco
 - `TabBar`: la barra de pestañas, dentro de su envoltura fija
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
@@ -72,4 +75,4 @@ Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
 | File | Description |
 |---|---|
 | `tests/AppShell.svelte.test.ts` | un solo marcado con la navegación, el cuerpo, el panel, la barra de resumen y la de pestañas, el contenido una vez y la flecha atrás (jsdom) |
-| `tests/AppShell.browser.test.ts` | el marco de escritorio desde 1024 y el de teléfono abajo, en la página del servidor sin JavaScript; el cambio de marco sin recargar, con lo escrito intacto; las mismas medidas que `TabScreen` y `DesktopShell` |
+| `tests/AppShell.browser.test.ts` | el marco de escritorio desde 1024 y el de teléfono abajo, en la página del servidor sin JavaScript; el cambio de marco sin recargar, con lo escrito intacto; las mismas medidas que `TabScreen` y `DesktopShell`; la frase debajo del título y la cabecera que se queda al desplazar |

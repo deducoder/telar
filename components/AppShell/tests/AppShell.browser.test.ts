@@ -144,12 +144,26 @@ describe('AppShell', () => {
 	for (const props of [{}, { back: '1' }, { panel: '1' }] as Record<string, string>[]) {
 		it(`draws from 1024 the frame of DesktopShell${props.back ? ', with the back arrow at the left of the title' : props.panel ? ', with its side panel' : ''}`, async () => {
 			const app = await deskFrame('AppShellFixture', props, '.t-app > .t-screen-body', '.t-app .t-screen-body > header');
-			const shell = await deskFrame('DesktopShellFixture', props, '.t-desk-main', '.t-desk-head');
+			const shell = await deskFrame('DesktopShellFixture', props, '.t-desk-main', '.t-desk-main > header');
 			// Each fixture has its own links and its own button text: the frame is where the navigation and the main block start, and where the action ends
 			const frame = (seen: typeof app) => ({ ...seen, nav: seen.nav!.slice(0, 3), main: seen.main!.slice(0, 3), action: [seen.action![0], seen.action![1] + seen.action![2], seen.action![3]] });
 			expect(frame(app)).toEqual(frame(shell));
 		});
 	}
+
+	it('writes a line under the title, and keeps its buttons in view as the page of a phone scrolls when it is asked', async () => {
+		const page = await openFixture('AppShellFixture', { theme, width: 390, height: 844, touch: true, props: { back: 'yes', lines: '30', subtitle: 'Los de hoy', sticky: 'yes', action: 'icon' } });
+		try {
+			expect((await page.rect('.t-appbar p')).top - (await page.rect('h1')).bottom).toBe(4);
+			const before = await page.rect('.t-appbar-back a');
+			await page.evaluate(() => window.scrollTo(0, 400));
+			await page.settled();
+			expect(await page.rect('.t-appbar-back a')).toEqual(before);
+			expect(await page.style('.t-appbar-name', ['visibility'])).toEqual({ visibility: 'visible' });
+		} finally {
+			await page.close();
+		}
+	});
 
 	it('keeps the summary bar off the place of the tab bar from 1024, 24 above the bottom', async () => {
 		const page = await openFixture('AppShellFixture', { theme, width: 1280, height: 800, props: { summary: 'yes' } });

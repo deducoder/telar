@@ -5,6 +5,8 @@ type Bar = ComponentProps<typeof TabBar>;
 interface Props {
     /** The title of the screen, in its header. */
     title: string;
+    /** One sentence under the title. */
+    subtitle?: string;
     /** A page opened from another one: the arrow back to `href`, read as `label`. Over the title on a phone, at its left on a desktop. */
     back?: {
         href: string;
@@ -12,6 +14,8 @@ interface Props {
     };
     /** The buttons at the end of the header. */
     actions?: Snippet;
+    /** While the page scrolls, the buttons of the header stay at the top and the title goes with them. */
+    sticky?: boolean;
     /** The content, written once: under the header on a phone, in the main block on a desktop. */
     children: Snippet;
     /** The side navigation (`SideNav`): the first block from 1024. Under 1024 it is not drawn and the tab bar takes its place. */

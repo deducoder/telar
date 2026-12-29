@@ -1079,21 +1079,25 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar-row{grid-area:1/1/2/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:44px}
 .t-appbar-back,.t-appbar-acts{display:flex;align-items:center;min-width:0}
 .t-appbar-back{grid-column:1}
-.t-appbar-acts{grid-column:3;gap:8px}
+.t-appbar-acts{grid-column:3;gap:12px}
+.t-appbar-acts--list{gap:8px}
 .t-appbar-title{grid-area:1/1/2/-1;min-width:0}
 .t-appbar-row+.t-appbar-title{grid-column-end:3;align-self:center;box-sizing:border-box;min-height:44px;padding-top:4px}
 .t-appbar--back>.t-appbar-row+.t-appbar-title{grid-area:2/1/3/-1;min-height:0;padding-top:12px}
 .t-appbar h1{margin:0;font:400 28px/36px var(--font-title);overflow-wrap:anywhere}
 .t-appbar-title>p{margin:4px 0 0;font:400 16px/24px var(--font-text);color:var(--text-muted);overflow-wrap:anywhere}
-@media (max-width:1023px){.t-appbar-acts--list>.t-btn{display:none}}
-/* On a computer everything goes in the line: the way back at the side of the title and the main action, written, at the end. Its icon, the
+.t-appbar-acts--list>.t-btn{display:none}
+/* On a computer, but in a tab screen, which is a phone at any width, everything goes in the line: the way back at the side of the title and the main action, written, at the end. Its icon, the
    first of the pill, leaves, and what stays there looks as the round button that it is */
 @media (min-width:1024px){
-.t-appbar h1{font:400 32px/40px var(--font-title)}
-.t-appbar .t-appbar-row+.t-appbar-title{padding-top:2px}
-.t-appbar--back>.t-appbar-row+.t-appbar-title{grid-area:1/2/2/3;min-height:44px}
-.t-appbar-acts--list>.t-tipwrap,.t-appbar-acts--list>.t-headpill>:first-child{display:none}
-.t-appbar-acts--list>.t-headpill>*>.t-iconbtn{width:44px;padding:0}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) h1{font:400 32px/40px var(--font-title)}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-row+.t-appbar-title{padding-top:2px}
+.t-appbar--back:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-row+.t-appbar-title{grid-area:1/2/2/3;min-height:44px}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-btn{display:inline-flex}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-tipwrap,.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-headpill>:first-child{display:none}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>.t-headpill>*>.t-iconbtn{width:44px;padding:0}
+/* The head of a desktop frame keeps its height, with buttons or without them */
+:is(.t-desk-main,.t-app>.t-screen-body)>.t-appbar{min-height:48px;align-content:center}
 }
 /* Sticky: the buttons stay where they are and only the title leaves. The head goes up with the page until nothing but an empty tail as tall as
    the line is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
@@ -1402,7 +1406,7 @@ html[data-t-change=fade]::view-transition-new(t-page){animation:t-page-in 210ms 
 /* The action pill of the head stays in its place: with a pill on both pages it takes the width of the new one with the spring of the mark
    of the tab bar, drawn with its veil so its round ends never stretch; the icon on both slides to its place, the one that goes shrinks
    and fades, and the one that arrives grows after the stagger */
-html[data-t-change]:not([data-t-pill-away]) .t-pagehead--tab>:is(.t-headpill,.t-iconbtn),html[data-t-change]:not([data-t-pill-away]) .t-pagehead--tab>:where(.t-tipwrap,.t-tipped)>.t-iconbtn{view-transition-name:t-headpill}
+html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:is(.t-headpill,.t-iconbtn),html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:where(.t-tipwrap,.t-tipped)>.t-iconbtn{view-transition-name:t-headpill}
 html[data-t-pill=morph]::view-transition-group(t-headpill){animation-duration:var(--motion-slide);animation-timing-function:var(--spring);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
 html[data-t-pill=morph]::view-transition-old(t-headpill),html[data-t-pill=morph]::view-transition-new(t-headpill){display:none}
 html[data-t-pill=morph]::view-transition-group(*.t-act){animation-duration:var(--motion-slide);animation-timing-function:var(--spring)}
@@ -2194,7 +2198,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 /* A result and a profile are the title of their screen: on a computer they take its size, but not in what opens over it
    or in a card. The frame adds no weight, so a style of the product wins as it does out of it */
 .t-statehead h1:where(.t-desk-main *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)),.t-ident h2:where(.t-desk-main *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)){font-size:32px;line-height:40px}
-.t-desk-head .t-btn>.t-ico,.t-desk-head .t-btn-faces>*>.t-ico{margin-left:-4px}
+:is(.t-desk-head,.t-desk-main>.t-appbar) .t-btn>.t-ico,:is(.t-desk-head,.t-desk-main>.t-appbar) .t-btn-faces>*>.t-ico{margin-left:-4px}
 /* App shell: one markup for the two frames, so the server sends the frame of the width and the content is written once. Under 1024 it is the
    tab screen (t-screen) with no side navigation or panel; from 1024 the same blocks are drawn as the desktop (t-desk) and the tab bar goes away. */
 .t-app>:is(.t-app-nav,.t-app-panel){display:contents}
@@ -2207,7 +2211,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-app>.t-screen-body>.t-pagehead>.t-pagehead--tab{flex:1;min-width:0}
 .t-app>.t-screen-body>.t-pagehead h1{flex:1;font:400 32px/40px var(--font-title)}
 .t-statehead h1:where(.t-app>.t-screen-body *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)),.t-ident h2:where(.t-app>.t-screen-body *:not(:is(.t-sheet,.t-dialog,.t-sidepanel,.t-card,.t-popover) *)){font-size:32px;line-height:40px}
-.t-app>.t-screen-body>.t-pagehead .t-btn>.t-ico,.t-app>.t-screen-body>.t-pagehead .t-btn-faces>*>.t-ico{margin-left:-4px}
+.t-app>.t-screen-body>:is(.t-pagehead,.t-appbar) .t-btn>.t-ico,.t-app>.t-screen-body>:is(.t-pagehead,.t-appbar) .t-btn-faces>*>.t-ico{margin-left:-4px}
 .t-screen.t-app>.t-sumbar-wrap{left:48px;right:calc(48px + var(--t-page-bar,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .t-screen.t-app>.t-sumbar-wrap::before,.t-screen.t-app>.t-sumbar-wrap::after{content:none}
 }

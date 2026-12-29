@@ -95,7 +95,9 @@
 		over = line.top - bar.top > FEW;
 		away = over && title.bottom < line.bottom - FEW;
 		const beside = back ? ONE : 0;
-		needed = away && list.length > 1 && !matchMedia('(min-width:1024px)').matches && written() > line.width - 2 * (Math.max(beside, TWO) + FEW);
+		// On a computer the main action is written and never leaves
+		const said = !!acts?.querySelector<HTMLElement>(':scope>.t-btn')?.offsetWidth;
+		needed = away && list.length > 1 && !said && written() > line.width - 2 * (Math.max(beside, TWO) + FEW);
 		const widest = Math.max(beside, needed && !open ? ONE : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}

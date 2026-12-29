@@ -1,5 +1,5 @@
-import '../shared/hold.js';
 import type { Snippet } from 'svelte';
+import '../shared/hold.js';
 interface Props {
     /** The title of the screen, in the header of the main block. */
     title: string;

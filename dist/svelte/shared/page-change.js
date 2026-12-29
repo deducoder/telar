@@ -10,8 +10,8 @@ let step = null;
 const place = (url) => `${url.origin}${url.pathname.replace(/\/+$/, '') || '/'}${url.search}${url.hash}`;
 /** The changes started, so an older one that ends late does not undo the attributes of a newer one. */
 let changes = 0;
-/** The action pill of the head of a tab: a `t-headpill`, or one action alone, a round `t-iconbtn`, which may come in the box of its tooltip. */
-const PILL = ':is(.t-pagehead--tab>:is(.t-headpill,.t-iconbtn),.t-pagehead--tab>:is(.t-tipwrap,.t-tipped)>.t-iconbtn)';
+/** The action pill of the head of a tab, in `AppBar` or written with the classes: a `t-headpill`, or one action alone, a round `t-iconbtn`, which may come in the box of its tooltip. */
+const PILL = ':is(.t-pagehead--tab,.t-appbar-acts)>:is(.t-headpill,.t-iconbtn,:is(.t-tipwrap,.t-tipped)>.t-iconbtn)';
 /** Whether the pill of the head is on screen: one scrolled away neither reshapes nor fades, the new one only appears. */
 function pillInView() {
     const pill = document.querySelector(PILL)?.getBoundingClientRect();

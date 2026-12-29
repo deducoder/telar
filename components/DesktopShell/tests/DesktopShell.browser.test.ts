@@ -38,9 +38,9 @@ for (const theme of behaviorThemes) {
 		it('draws the title as a 32/40 title with the actions at the end of the same line', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900 });
 			try {
-				expect(await page.style('.t-desk-head > h1', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '32px', lineHeight: '40px' });
-				const title = await page.rect('.t-desk-head > h1');
-				const action = await page.rect('.t-desk-head > .t-btn');
+				expect(await page.style('.t-desk-main > .t-appbar h1', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '32px', lineHeight: '40px' });
+				const title = await page.rect('.t-desk-main > .t-appbar h1');
+				const action = await page.rect('.t-appbar-acts > .t-btn');
 				expect(Math.round(action.right)).toBe(Math.round((await page.rect('.t-desk-main')).right));
 				expect(action.left).toBeGreaterThan(title.left);
 				expect(Math.abs(action.top + action.height / 2 - (title.top + title.height / 2))).toBeLessThan(2);
@@ -52,9 +52,9 @@ for (const theme of behaviorThemes) {
 		it('puts the back arrow at the left of the title, 12 apart and on its line', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
 			try {
-				const arrow = await page.rect('.t-desk-head > a.t-iconbtn');
-				const title = await page.rect('.t-desk-head > h1');
-				expect(Math.round(arrow.left)).toBe(Math.round((await page.rect('.t-desk-head')).left));
+				const arrow = await page.rect('.t-appbar-back a.t-iconbtn');
+				const title = await page.rect('.t-desk-main > .t-appbar h1');
+				expect(Math.round(arrow.left)).toBe(Math.round((await page.rect('.t-desk-main > .t-appbar')).left));
 				expect(Math.round(title.left - arrow.right)).toBe(12);
 				expect(Math.abs(arrow.top + arrow.height / 2 - (title.top + title.height / 2))).toBeLessThan(2);
 			} finally {
@@ -65,8 +65,8 @@ for (const theme of behaviorThemes) {
 		it('takes the back arrow to the page it came from, as a link that needs no script', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
 			try {
-				expect(await page.attribute('.t-desk-head > a.t-iconbtn', 'href')).toBe('#origen');
-				await page.raw.click('.t-desk-head > a.t-iconbtn');
+				expect(await page.attribute('.t-appbar-back a.t-iconbtn', 'href')).toBe('#origen');
+				await page.raw.click('.t-appbar-back a.t-iconbtn');
 				expect(await page.evaluate<string>('location.hash')).toBe('#origen');
 			} finally {
 				await page.close();

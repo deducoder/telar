@@ -29,7 +29,7 @@ Un `IconButton` va con `variant="text"` y un `Menu` lleva esas clases en `trigge
 
 ### Place
 
-Va dentro de la cabecera (`t-pagehead`), a la derecha de su título, o en `actions` de `TabScreen`. Con un solo botón no se usa: el botón de ícono va solo, sin pastilla.
+Va en `actions` de `AppBar` o de `TabScreen`, a la derecha del título. `AppBar` ya la dibuja si le das sus acciones como lista. Con un solo botón no se usa: el botón de ícono va solo, sin pastilla.
 
 ## Props
 

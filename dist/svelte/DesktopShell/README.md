@@ -21,7 +21,7 @@ import DesktopShell from "@deducoder/telar/components/DesktopShell.svelte";
 El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. Por debajo de 1024 este marco no se usa.
 
 - Primero, la navegación: `nav`.
-- Después, el bloque principal (`t-desk-main`): `children` con su encabezado (`t-desk-head`), que lleva el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`.
+- Después, el bloque principal (`t-desk-main`): `children` con su encabezado (`AppBar`), que lleva el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`.
 - Al último, si hay uno, el panel lateral: `panel`, dentro del flujo de la página.
 
 ## Props
@@ -42,6 +42,7 @@ El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres blo
 
 ## Internal pieces
 
+- `AppBar`: el encabezado del bloque principal
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests

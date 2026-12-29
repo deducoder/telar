@@ -5,13 +5,17 @@ type Bar = ComponentProps<typeof TabBar>;
 interface Props {
     /** The name of the tab, the title of its header. */
     title: string;
-    /** A page opened from another one, as the sections of a business from its tab: the arrow back over the title, to `href`, read as `label`. The tab bar, when there is one, stays with its tab marked. */
+    /** One sentence under the title. */
+    subtitle?: string;
+    /** A page opened from another one, as the sections of a business from its tab: the arrow back in the line over the title, to `href`, read as `label`. The tab bar, when there is one, stays with its tab marked. */
     back?: {
         href: string;
         label: string;
     };
-    /** The right of the header: create alone, or as the left half of the pill (`t-headpill`) with the alternative at its right. A tab screen has no floating button. */
+    /** The right of the header, in the line of the arrow when there is one: create alone, or as the left half of the pill (`t-headpill`) with the alternative at its right. A tab screen has no floating button. */
     actions?: Snippet;
+    /** While the page scrolls, the buttons of the header stay at the top and the title goes with them. */
+    sticky?: boolean;
     /** The content, under the header: 16 from the sides and 24 between blocks. */
     children: Snippet;
     /** The summary bar of a selection in course (`SummaryBar`): it goes 16 above the tabs, or on their line with no tabs, and the content stops 24 above it. */

@@ -36,9 +36,9 @@ describe('AppShell', () => {
 	it('puts the title and the actions in the header, then the content, once', () => {
 		setup();
 		const body = document.querySelector('.t-screen-body')!;
-		expect(body.children[0].matches('header.t-pagehead.t-pagehead--tab')).toBe(true);
-		expect(body.querySelector('header > h1')!.textContent).toBe('Elementos');
-		expect(body.querySelector('header > .t-btn')).not.toBeNull();
+		expect(body.children[0].matches('header.t-appbar')).toBe(true);
+		expect(body.querySelector('header h1')!.textContent).toBe('Elementos');
+		expect(body.querySelector('header .t-appbar-acts > .t-btn')).not.toBeNull();
 		expect(body.children[1].className).toBe('content');
 		expect(document.querySelectorAll('.content')).toHaveLength(1);
 		expect(document.querySelectorAll('h1')).toHaveLength(1);
@@ -46,12 +46,12 @@ describe('AppShell', () => {
 
 	it('puts the back arrow before the title, read as its label', () => {
 		setup({ back: { href: '#origen', label: 'Regresar' } });
-		const head = document.querySelector('.t-screen-body > header.t-pagehead')!;
-		const arrow = head.children[0];
+		const head = document.querySelector('.t-screen-body > header.t-appbar')!;
+		const arrow = head.querySelector('a, button, h1')!;
 		expect(arrow.matches('a.t-iconbtn')).toBe(true);
 		expect(arrow.getAttribute('href')).toBe('#origen');
 		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
-		expect(head.children[1].matches('.t-pagehead--tab')).toBe(true);
+		expect(arrow.compareDocumentPosition(head.querySelector('h1')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
 	it('leaves out the panel when there is none', () => {

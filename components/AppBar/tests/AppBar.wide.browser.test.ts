@@ -87,4 +87,16 @@ describe('AppBar on a computer', () => {
 			await page.close();
 		}
 	});
+
+	it('keeps the form of a phone in a tab screen, which is one at any width', async () => {
+		const page = await open({ back: 'yes', acts: '3', screen: 'yes' });
+		try {
+			expect(await page.style(TITLE, ['fontSize'])).toEqual({ fontSize: '28px' });
+			expect((await page.rect(TITLE)).top - (await page.rect(BACK)).bottom).toBe(12);
+			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Más opciones', false]]);
+			expect((await page.rect('.t-headpill')).width).toBe(96);
+		} finally {
+			await page.close();
+		}
+	});
 });

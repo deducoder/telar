@@ -28,7 +28,7 @@ describe('TabScreen', () => {
 		setup();
 		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body', 't-tabbar-wrap']);
 		const body = screen().querySelector('.t-screen-body')!;
-		expect(body.children[0].matches('header.t-pagehead.t-pagehead--tab')).toBe(true);
+		expect(body.children[0].matches('header.t-appbar')).toBe(true);
 		expect(body.querySelector('h1')!.textContent).toBe('Elementos');
 		expect(body.children[1].id).toBe('content');
 		const bar = screen().querySelector('.t-tabbar-wrap > nav')!;
@@ -38,7 +38,7 @@ describe('TabScreen', () => {
 
 	it('puts create in the header, at the right of the title, and never a floating button', () => {
 		setup({ actions: html('<button class="t-iconbtn" aria-label="Crear"></button>') });
-		expect(screen().querySelector('.t-pagehead > h1 + [aria-label="Crear"]')).not.toBeNull();
+		expect(screen().querySelector('header.t-appbar .t-appbar-acts > [aria-label="Crear"]')).not.toBeNull();
 		// Nothing floats over the list: the screen is its content and its tab bar, and the body its header and what it was given
 		expect([...screen().children].map((child) => child.className)).toEqual(['t-screen-body', 't-tabbar-wrap']);
 		expect([...screen().querySelector('.t-screen-body')!.children].map((child) => child.id || child.tagName)).toEqual(['HEADER', 'content']);
@@ -49,28 +49,27 @@ describe('TabScreen', () => {
 		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body', 't-sumbar-wrap', 't-tabbar-wrap']);
 	});
 
-	it('puts the back arrow over the title and its actions when it was opened from another page, and keeps its tab marked', () => {
+	it('puts the back arrow and the actions over the title when it was opened from another page, and keeps its tab marked', () => {
 		setup({ back: { href: '/negocio', label: 'Regresar' }, actions: html('<button class="t-iconbtn" aria-label="Crear"></button>') });
-		const head = screen().querySelector('.t-screen-body > header.t-pagehead')!;
-		expect(head.classList.contains('t-pagehead--tab')).toBe(false);
-		expect(Array.from(head.children).map((child) => child.tagName.toLowerCase() + '.' + child.className.split(' ').join('.'))).toEqual(['a.t-iconbtn', 'div.t-pagehead.t-pagehead--tab']);
-		const arrow = head.querySelector<HTMLAnchorElement>(':scope > a.t-iconbtn')!;
+		const head = screen().querySelector('.t-screen-body > header.t-appbar')!;
+		// Heard in that order: the way back, what can be done and the title
+		expect([...head.querySelectorAll('a,button,h1')].map((one) => one.tagName)).toEqual(['A', 'BUTTON', 'H1']);
+		const arrow = head.querySelector<HTMLAnchorElement>('a.t-iconbtn')!;
 		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
 		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
-		expect(head.querySelector('.t-pagehead--tab > h1 + [aria-label="Crear"]')).not.toBeNull();
 		expect(screen().querySelector('.t-tabbar [aria-current="page"]')!.textContent).toContain('Elementos');
 	});
 
 	it('has no arrow when no page opened it, with the head of a tab as before', () => {
 		setup();
-		expect(screen().querySelector('a.t-iconbtn, .t-pagehead > .t-pagehead')).toBeNull();
-		expect(screen().querySelector('.t-screen-body > header')!.className).toBe('t-pagehead t-pagehead--tab');
+		expect(screen().querySelector('a.t-iconbtn, .t-appbar-back')).toBeNull();
+		expect(screen().querySelector('.t-screen-body > header')!.className).toBe('t-appbar');
 	});
 
 	it('draws its header and its content and no tab bar with no tabs, current nor label', () => {
 		setup({ tabs: undefined, current: undefined, label: undefined });
 		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body']);
-		expect(screen().querySelector('.t-screen-body > header.t-pagehead--tab > h1')!.textContent).toBe('Elementos');
+		expect(screen().querySelector('.t-screen-body > header.t-appbar h1')!.textContent).toBe('Elementos');
 		expect(screen().querySelector('.t-screen-body > #content')).not.toBeNull();
 		expect(screen().querySelector('nav')).toBeNull();
 	});

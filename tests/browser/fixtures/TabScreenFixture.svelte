@@ -2,7 +2,7 @@
 	import TabScreen from '../../../components/TabScreen/TabScreen.svelte';
 	import SummaryBar from '../../../components/SummaryBar/SummaryBar.svelte';
 
-	let { theme = 'light', lines = '3', summary = '', short = '', empty = '', component = '', back = '', field = '', bare = '', over = '' }: { theme?: string; lines?: string; summary?: string; short?: string; empty?: string; component?: string; back?: string; field?: string; bare?: string; over?: string } = $props();
+	let { theme = 'light', lines = '3', summary = '', short = '', empty = '', component = '', back = '', field = '', bare = '', over = '', subtitle = '', sticky = '' }: { theme?: string; lines?: string; summary?: string; short?: string; empty?: string; component?: string; back?: string; field?: string; bare?: string; over?: string; subtitle?: string; sticky?: string } = $props();
 	const rows = $derived(Array.from({ length: Number(lines) }, (_, at) => at + 1));
 	const icon = 'M200-200h560v-560H200v560Z';
 	const tabs = ['Inicio', 'Elementos', 'Cuenta'].map((label) => ({ href: `#${label}`, label, icon }));
@@ -42,7 +42,7 @@
 
 <div class="telar" data-theme={theme}>
 	{#if component}
-		<TabScreen title="Elementos" back={back ? { href: '#origen', label: 'Regresar' } : undefined} actions={create} summary={summary ? selection : undefined} {...bare ? {} : { tabs, current: 1, label: 'Principal' }}>{@render content()}</TabScreen>
+		<TabScreen title="Elementos" subtitle={subtitle || undefined} sticky={!!sticky} back={back ? { href: '#origen', label: 'Regresar' } : undefined} actions={create} summary={summary ? selection : undefined} {...bare ? {} : { tabs, current: 1, label: 'Principal' }}>{@render content()}</TabScreen>
 	{:else}
 		<!-- A tab screen built with the classes only: what a product without the component writes. -->
 		<div class="t-screen">
