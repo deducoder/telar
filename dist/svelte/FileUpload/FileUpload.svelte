@@ -1,4 +1,6 @@
 <script module lang="ts">
+	import type { CropTexts } from '../CropLayer/CropLayer.svelte';
+
 	/** A file of the list: one that a person chose, or one that the product already has. */
 	export interface FileItem {
 		name: string;
@@ -40,6 +42,8 @@
 		rejected: (names: string[]) => string;
 		/** How many of the ones just chosen did not fit, and how many can there be. */
 		over: (left: number, max: number) => string;
+		/** The title of the layer that frames a photo, and what each of its controls says. */
+		crop: CropTexts;
 	}
 
 	const TEXTS: FileTexts = {
@@ -57,7 +61,8 @@
 		retry: 'Reintentar',
 		retryFile: (name) => `Reintentar ${name}`,
 		rejected: ([first, ...rest]) => (!rest.length ? `«${first}» no se puede usar.` : rest.length === 1 ? `«${first}» y «${rest[0]}» no se pueden usar.` : `«${first}» y ${rest.length} más no se pueden usar.`),
-		over: (left, max) => `${left === 1 ? 'No entró 1 archivo' : `No entraron ${left} archivos`}. ${max === 1 ? 'Solo cabe uno' : `El máximo es ${max}`}.`
+		over: (left, max) => `${left === 1 ? 'No entró 1 archivo' : `No entraron ${left} archivos`}. ${max === 1 ? 'Solo cabe uno' : `El máximo es ${max}`}.`,
+		crop: { title: 'Encuadra la foto', doneLabel: 'Usar foto', closeLabel: 'Cerrar', frameLabel: 'Mueve la foto', zoomInLabel: 'Acercar', zoomOutLabel: 'Alejar' }
 	};
 
 	/** The items made here, for what a person chose. */
@@ -66,10 +71,12 @@
 
 <script lang="ts">
 	import '../shared/hold.js';
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
+	import CropLayer from '../CropLayer/CropLayer.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { accepts, typeOf } from '../shared/accept';
+	import { leaveTo } from '../shared/focusable';
 	import { STATUS_SYMBOLS } from '../shared/status';
 	import { cut, ending, weight } from './describe';
 	import { hold, isPreview, previewOf, release } from './previews';
@@ -103,6 +110,8 @@
 		large?: boolean;
 		/** With `photo`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). A camera without it. */
 		icon?: string;
+		/** With a round `photo`, the person frames it in its circle before the product receives it: in a sheet on a phone and in a dialog from 600. */
+		crop?: boolean;
 		texts?: Partial<FileTexts>;
 		/** The files that came in: the product uploads them. */
 		onselect?: (items: FileItem[]) => void;
@@ -112,7 +121,7 @@
 		onretry?: (item: FileItem) => void;
 	}
 
-	let { files = $bindable(), label, hint, error, accept: acceptProp, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, photo = false, shape = 'square', large = false, icon, texts, onselect, onremove, onretry }: Props = $props();
+	let { files = $bindable(), label, hint, error, accept: acceptProp, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, photo = false, shape = 'square', large = false, icon, crop = false, texts, onselect, onremove, onretry }: Props = $props();
 
 	const UP = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const DOCUMENT = 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z';
@@ -197,8 +206,15 @@
 		const room = swaps ? 1 : Math.max(most - list.length, 0);
 		const left = fine.length - Math.min(room, fine.length);
 		refused = [not.length && [says.rejected(not.map(({ name }) => name)), hint], left && says.over(left, most)].flat().filter(Boolean).join(' ');
-		add(fine.slice(0, room));
+		const [first] = fine;
+		if (photo && shape === 'round' && crop && room && first && isPicture(first)) framing = first;
+		else add(fine.slice(0, room));
 	}
+
+	const refuse = ({ name }: File) => [says.rejected([name]), hint].filter(Boolean).join(' ');
+
+	/** The photo being framed, until its layer closes. */
+	let framing = $state.raw<File>();
 
 	function add(chosen: File[]) {
 		if (!chosen.length) return;
@@ -262,18 +278,44 @@
 	function onfocusin({ target }: FocusEvent) {
 		const control = target as HTMLElement;
 		at = { control, place: [...root!.querySelectorAll('li')].findIndex((one) => one.contains(control)) };
+		const { place } = at;
+		// A layer that opens from it gives the focus back to the one that took its place
+		leaveTo(control, () => heir(place));
 	}
-	// A control that leaves with the focus gives it to the X of its file, to the one that takes its place, to the last one, or to what adds
+	/** Who takes the focus of a control that leaves: the X of its file, the one that takes its place, the last one, what is there, or what adds. */
+	function heir(place: number): HTMLElement | null | undefined {
+		const off = [...(root?.querySelectorAll<HTMLElement>('.t-file-off') ?? [])];
+		return off[Math.min(place < 0 ? off.length : place, off.length - 1)] ?? root?.querySelector('button') ?? input;
+	}
+	/** Gives the focus of a control that left to its heir, unless the person is in another place. `leaving` is the layer that closes, when it still has it. */
+	function pass(leaving?: Element | null) {
+		if (!at || (at.control.isConnected && !at.control.hidden)) return;
+		const now = document.activeElement;
+		if (now && now !== document.body && now !== at.control && !leaving?.contains(now)) return;
+		const next = heir(at.place);
+		at = undefined;
+		next?.focus({ preventScroll: true });
+	}
 	$effect(() => {
 		void list.map((item) => [going(item), failed(item)]);
 		void free;
-		if (!at || (at.control.isConnected && !at.control.hidden) || ![null, document.body, at.control].includes(document.activeElement as HTMLElement | null)) return;
-		const off = [...root!.querySelectorAll<HTMLElement>('.t-file-off')];
-		const next = off[Math.min(at.place < 0 ? off.length : at.place, off.length - 1)] ?? root!.querySelector('button') ?? input;
-		at = undefined;
-		next?.focus({ preventScroll: true });
+		pass();
 	});
+
+	async function onclose() {
+		framing = undefined;
+		const layer = document.activeElement?.closest('[aria-modal="true"]');
+		// The layer first gives the focus back to what opened it, which may no longer be in sight
+		await tick();
+		await tick();
+		pass(layer && !layer.contains(root!) ? layer : undefined);
+	}
 </script>
+
+{#if framing}
+	{@const file = framing}
+	<CropLayer {file} texts={says.crop} {maxBytes} onframe={(framed) => add([framed])} onunfit={() => (refused = refuse(file))} {onclose} />
+{/if}
 
 {#snippet symbol(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
 

@@ -1,5 +1,5 @@
 <script module lang="ts">
-	/** What the layer says, in the words of the product. */
+	/** What the layer says. */
 	export interface CropTexts {
 		title: string;
 		doneLabel: string;

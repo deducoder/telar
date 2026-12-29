@@ -1,3 +1,4 @@
+import type { CropTexts } from '../CropLayer/CropLayer.svelte';
 /** A file of the list: one that a person chose, or one that the product already has. */
 export interface FileItem {
     name: string;
@@ -38,6 +39,8 @@ export interface FileTexts {
     rejected: (names: string[]) => string;
     /** How many of the ones just chosen did not fit, and how many can there be. */
     over: (left: number, max: number) => string;
+    /** The title of the layer that frames a photo, and what each of its controls says. */
+    crop: CropTexts;
 }
 import '../shared/hold.js';
 interface Props {
@@ -69,6 +72,8 @@ interface Props {
     large?: boolean;
     /** With `photo`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). A camera without it. */
     icon?: string;
+    /** With a round `photo`, the person frames it in its circle before the product receives it: in a sheet on a phone and in a dialog from 600. */
+    crop?: boolean;
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;

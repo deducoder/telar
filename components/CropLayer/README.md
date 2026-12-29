@@ -1,6 +1,6 @@
 # CropLayer
 
-Base de las cargas de foto: la hoja, en un teléfono, o el diálogo, desde 600 de ancho, donde una foto redonda se encuadra antes de entregarla. La usa `Upload`; el producto usa esas piezas y no esta.
+Base de las cargas de foto: la hoja, en un teléfono, o el diálogo, desde 600 de ancho, donde una foto redonda se encuadra antes de entregarla. La usan `FileUpload` y `Upload`; el producto usa esas piezas y no esta.
 
 ## Import
 

@@ -83,6 +83,14 @@ Con `dropzone`, después de la primera foto la zona es un cuadro más, el últim
 
 Mientras sube lleva un anillo con la X que la cancela. Si falla, tocarla reintenta y abajo se puede elegir otra. `icon` cambia el ícono de la caja vacía. Dentro de `Identity`, `label` solo se oye.
 
+### Framing a round photo
+
+Con `crop`, una foto redonda se encuadra antes de entregarla: la persona la mueve y la acerca dentro de su círculo, en una hoja en el teléfono y en un diálogo desde 600 de ancho. `onselect` recibe lo de adentro como un archivo cuadrado, de hasta 1024 de lado, y más ligero si no cabe en `maxBytes`. Si se cierra sin confirmar, la foto que había se queda. Una que el navegador no puede dibujar no entra, y el mensaje lo dice. Sus textos van en `texts.crop`, todos juntos.
+
+```svelte
+<FileUpload label="Foto de perfil" photo shape="round" crop bind:files={photo} onselect={upload} />
+```
+
 ### Long names
 
 Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
@@ -113,7 +121,8 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `shape` | `'square' \| 'round'` | `'square'` | con `photo`, su forma |
 | `large` | `boolean` | `false` | con `photo` cuadrada, la caja de 160 y no de 120 |
 | `icon` | `string` | una cámara | con `photo`, el ícono de la caja vacía, como trazo de 960 |
-| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `change`, `anotherPhoto`, `takeOff`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected` y `over` |
+| `crop` | `boolean` | `false` | con `photo` redonda, se encuadra antes de entregarla |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `change`, `anotherPhoto`, `takeOff`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected`, `over` y `crop` |
 
 ## Events
 
@@ -127,7 +136,9 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/accept`: si un archivo es de un tipo que acepta y no pesa de más
+- `shared/focusable`: quién recibe el foco de un control que ya no está
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su mensaje
+- `CropLayer`: la hoja o el diálogo donde se encuadra una foto redonda
 - `Menu`: las acciones de una foto
 - `describe`: cómo se corta un nombre y cómo se dice lo que pesa
 - `previews`: la dirección para dibujar una foto elegida, y cuándo se libera
@@ -139,6 +150,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
 | `tests/FileUploadGrid.browser.test.ts` | la cuadrícula con sus fotos, su anillo, lo que falló y la zona como un cuadro más, también angosta |
 | `tests/FileUploadPhoto.browser.test.ts` | una foto en grande: sus formas y medidas, elegir otra, quitarla, su anillo, reintentar, el foco y que lo de abajo no se mueve |
+| `tests/FileUploadCrop.browser.test.ts` | el encuadre de una foto redonda: la hoja en un teléfono y el diálogo desde 600, lo que recibe el producto, cerrar sin confirmar y una que no se puede dibujar |
 | `tests/FileUploadDrop.browser.test.ts` | soltar archivos encima: el contorno, los que entran, los que no, una carpeta y cuando no caben más |
 | `tests/FileUploadState.browser.test.ts` | un archivo que sube, que se cancela, que falla y que se reintenta, el foco en cada cambio y que lo de abajo no se mueve |
 | `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |
