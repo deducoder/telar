@@ -3,9 +3,9 @@
 	import Button from '../../../../../components/Button/Button.svelte';
 
 	let code = $state<string | null>(null);
-	let error = $state<string>();
-	let checking = $state<string>();
-	let success = $state<string>();
+	let error = $state<string | undefined>(undefined);
+	let checking = $state<string | undefined>(undefined);
+	let success = $state<string | undefined>(undefined);
 	let submitted = $state(false);
 	let waiting: ReturnType<typeof setTimeout>;
 

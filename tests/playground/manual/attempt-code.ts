@@ -1,4 +1,4 @@
-import type { Props } from './attempt';
+import { codeSaid, type Props } from './attempt';
 import { exampleOfDemo, type Example } from './code';
 
 /** The room of a tag in one line: past it, each attribute goes in its own. */
@@ -38,6 +38,8 @@ export function codeOf(from: string, props: Props, names: Record<string, string>
 			if (name) used.add(name);
 			return name ?? quoted(value);
 		}
+		const own = codeSaid(value);
+		if (own) return own;
 		const pad = '\t'.repeat(depth + 1);
 		if (Array.isArray(value)) return value.length ? `[\n${value.map((one) => `${pad}\t${written(one, depth + 1)}`).join(',\n')}\n${pad}]` : '[]';
 		if (value && typeof value === 'object') return `{ ${Object.entries(value).map(([key, one]) => `${key}: ${written(one, depth)}`).join(', ')} }`;

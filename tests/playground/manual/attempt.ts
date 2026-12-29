@@ -67,6 +67,15 @@ export interface Attempt {
 	states?: States;
 }
 
+const says = new WeakMap<object, string>();
+/**
+ * A value that is not written from what it holds, as a function, a file or a pattern: `value` is the one the example uses and `code` the one
+ * its code says. A function of the published manual is no longer as its file wrote it.
+ */
+export const written = <T extends object>(code: string, value: T): T => (says.set(value, code), value);
+/** What the code says for a value of those. */
+export const codeSaid = (value: unknown): string | undefined => (value && ['object', 'function'].includes(typeof value) ? says.get(value as object) : undefined);
+
 /** What the controls say as the example opens. */
 export const fresh = ({ picks, toggles }: Attempt): Chosen => ({
 	pick: Object.fromEntries(picks.map(({ name, options }) => [name, options[0][0]])),

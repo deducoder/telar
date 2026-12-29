@@ -86,7 +86,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Field its own page, with its parts and the rules of what is typed in one line, and takes them out of Inputs', () => {
-		expect(titles(field)).toEqual(['Field', 'Types', 'Start and end', 'Numbers', 'Answers', 'Password and search']);
+		expect(titles(field)).toEqual(['Try it', 'Examples', 'In a form', 'Answers', 'Password and search', 'States', 'Types', 'Start and end', 'Numbers']);
 		expect(titles(inputs).filter((title) => title.startsWith('Field'))).toEqual([]);
 		for (const rule of ['Toda entrada tiene etiqueta visible', 'El error aparece al salir del campo', 'Izquierda ilustra', 'Derecha actúa']) {
 			expect((field.rules ?? []).join(' ')).toContain(rule);

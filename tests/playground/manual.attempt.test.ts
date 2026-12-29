@@ -6,7 +6,7 @@ import * as internal from 'svelte/internal/server';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { codeErrors } from '../guard/types';
-import { fresh, propsOf, type Attempt, type Chosen } from './manual/attempt';
+import { fresh, propsOf, written, type Attempt, type Chosen } from './manual/attempt';
 import { codeOf } from './manual/attempt-code';
 import { controlProblems } from './manual/props';
 import { exampleOfDemo } from './manual/code';
@@ -39,10 +39,10 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button', 'field'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
@@ -71,6 +71,10 @@ describe('the code of an example that a person tries', () => {
 	it.each(all)('uses only props that the published component has, with their types, in $file', ({ file, attempt }) => {
 		const codes = [...new Set(choices(attempt).map((chosen) => codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts).svelte))];
 		expect(codeErrors(codes).flat()).toEqual([]);
+	});
+
+	it('writes a function of the product as its file does, however the published one is written', () => {
+		expect(codeOf(sourceOf('./manual/docs/field/try-field.svelte'), { label: 'Uno', count: written('(n, max) => `${n} de ${max}`', (e) => `${e}`) }, {}, 'Field.svelte').svelte).toContain('count={(n, max) => `${n} de ${max}`}');
 	});
 
 	it('names an icon once and writes only what the example uses', () => {

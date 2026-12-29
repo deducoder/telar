@@ -1,4 +1,4 @@
-import type { Attempt } from '../../attempt';
+import { written, type Attempt } from '../../attempt';
 
 const settings = { inside: 'settings', label: 'Filtros', triggerClass: 't-btn t-btn--secondary' };
 
@@ -16,7 +16,7 @@ export const attempt: Attempt = {
 		{ name: 'Cabecera', prop: 'header', props: { head: true } },
 		{ name: 'Pie', prop: 'footer', props: { foot: true } },
 		{ name: 'Sigue al desplazar', prop: 'keepOnScroll', props: { keepOnScroll: true } },
-		{ name: 'Sigue abierta', prop: 'beforeclose', props: { beforeclose: () => false } }
+		{ name: 'Sigue abierta', prop: 'beforeclose', props: { beforeclose: written('() => false', () => false) } }
 	],
 	states: {
 		control: '[aria-haspopup="dialog"],.t-popover-wrap',

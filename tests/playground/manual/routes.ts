@@ -37,6 +37,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#demo-bottom-action-disabled': '#bottom-action'
 	},
 	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste' },
+	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types' },
 	'components/locked-row': {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
