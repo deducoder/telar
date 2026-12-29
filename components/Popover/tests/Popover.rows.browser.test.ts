@@ -53,6 +53,8 @@ describe.each(kinds)('a row that opens a popover, in a %s', (kind) => {
 			await page.raw.emulateMedia({ forcedColors: 'active' });
 			// The system gives the text of a link its own color, and `t-row` alone is a link
 			await page.raw.addStyleTag({ content: '.t-row,.t-row *{forced-color-adjust:none;color:CanvasText!important}' });
+			// Nor does it let the letters of a value be transparent, as the picture needs them
+			await page.raw.addStyleTag({ content: '.t-dl-row .v{forced-color-adjust:none;color:CanvasText!important}' });
 		});
 	});
 
