@@ -175,6 +175,15 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('draws at 32/40 only the title of the screen: at 28/36 in a card or a popover, and at the size a product gives it', async () => {
+			const titles = (at: string) => `<div class="t-statehead"><h1 id="state-${at}">Pedido</h1></div><div class="t-ident"><h2 id="ident-${at}">Negocio</h2></div>`;
+			const inside = (at: string) => `<div class="t-card">${titles(`card-${at}`)}</div><div class="t-popover">${titles(`popover-${at}`)}</div><div class="mine">${titles(`own-${at}`)}</div>`;
+			const own = '<style>.mine .t-ident h2,.mine .t-statehead h1{font-size:24px;line-height:32px}</style>';
+			const found = await written(theme, `${own}<div class="t-desk-main">${inside('desk')}</div><div class="t-app"><div class="t-screen-body">${inside('app')}</div></div>`, 1280);
+			const ids = (places: string[]) => places.flatMap((place) => ['desk', 'app'].flatMap((at) => [`state-${place}-${at}`, `ident-${place}-${at}`]));
+			expect(found).toEqual({ ...all(ids(['card', 'popover']), 'title 400 28px/36px'), ...all(ids(['own']), 'title 400 24px/32px') });
+		});
+
 		it('keeps the group-title of the type scale as the title of a section is set', async () => {
 			const style = scale.find((one) => one.name === 'group-title')!;
 			const voice = `${style.family.replace('font-', '')} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;

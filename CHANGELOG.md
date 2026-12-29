@@ -76,7 +76,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: una etiqueta larga en un teléfono angosto, que puede pasar a otro renglón, y lo que alineaste con un campo contando el alto de su etiqueta.
 - `Identity` y las clases `t-ident` y `t-statehead`: en una computadora, su título mide 32/40 dentro de `AppShell` o `DesktopShell`.
   - Antes: 28/36 en cualquier lugar.
-  - Después: 32/40 desde 1024 de ancho dentro de `AppShell` y siempre dentro de `DesktopShell`, como el título de la pantalla. Fuera de ahí, y en una hoja, un diálogo o un panel, sigue en 28/36.
+  - Después: 32/40 desde 1024 de ancho dentro de `AppShell` y siempre dentro de `DesktopShell`, como el título de la pantalla. Fuera de ahí, y en una hoja, un diálogo, un panel, una tarjeta o un `Popover`, sigue en 28/36. El estilo que tú le pongas sigue ganando.
   - Revisa: un nombre o un título largo, que puede pasar a otro renglón.
 - `Layer` con `motion="sheet"`: sube desde abajo en cualquier ancho.
   - Antes: desde 1024 de ancho aparecía mientras subía 8, como con `motion="panel"`.
