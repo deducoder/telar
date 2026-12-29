@@ -158,48 +158,61 @@
 			margin-top: 0;
 		}
 	}
-	/* As wide as their words: where the name of the state leaves them no room, it goes over them, and they stay under their names */
+	/* As wide as their words: where the name of the state leaves them no room, it goes over them, and they stay under their names. Small pieces still have it here */
 	@container (max-width: 759px) {
-		.words,
-		.words :is(thead, tbody, tbody th, td) {
+		:where(.box:not(.small)) .words,
+		:where(.box:not(.small)) .words :is(thead, tbody, tbody th, td) {
 			display: block;
 		}
-		.words tr {
+		:where(.box:not(.small)) .words tr {
 			display: grid;
 			grid-template-columns: repeat(var(--forms), minmax(0, 1fr));
 			gap: 8px;
 		}
-		.words tbody tr {
+		:where(.box:not(.small)) .words tbody tr {
 			margin-top: 20px;
 		}
-		.words thead th:first-child {
+		:where(.box:not(.small)) .words thead th:first-child {
 			position: absolute;
 			clip-path: inset(50%);
 		}
-		.words tbody th {
+		:where(.box:not(.small)) .words tbody th {
 			grid-column: 1 / -1;
 			color: var(--text-muted);
 		}
 	}
 	/* And where not even alone they fit in a line, three in each */
 	@container (max-width: 599px) {
+		.words,
+		.words :is(tbody, tbody th, td) {
+			display: block;
+		}
 		.words thead {
 			position: absolute;
 			clip-path: inset(50%);
 		}
 		.words tr {
+			display: grid;
 			grid-template-columns: repeat(3, max-content);
 			gap: 12px;
+		}
+		.small .words tr {
+			column-gap: 20px;
+		}
+		.words tbody tr + tr {
+			margin-top: 20px;
 		}
 		.words tbody tr:first-child {
 			margin-top: 0;
 		}
 		.words tbody th {
+			grid-column: 1 / -1;
 			margin-bottom: -4px;
+			color: var(--text-muted);
 		}
 	}
 	@container (max-width: 319px) {
-		.words tr {
+		:where(.box:not(.small)) .words tr {
 			grid-template-columns: repeat(2, max-content);
 		}
 	}

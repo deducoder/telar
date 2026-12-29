@@ -41,7 +41,7 @@ export interface States {
 	columns?: boolean;
 	/** The piece is as small as what is in it: on a phone the forms of a state go three in a line, not one under the other. */
 	small?: boolean;
-	/** Its forms are as wide as their words, as buttons side by side: they take more or fewer lines with the room of their box, not of the window. */
+	/** Its forms are as wide as their words, as buttons side by side: they take more or fewer lines with the room of their box, not of the window. With `small`, three in a line until each one has its column. */
 	words?: boolean;
 	forms: { name: string; props: Props }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */

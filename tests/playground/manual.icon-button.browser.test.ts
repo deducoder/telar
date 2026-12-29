@@ -26,11 +26,11 @@ describe('the page of IconButton in the manual', () => {
 		}
 	}, 60000);
 
-	it.each([320, 390])('puts the forms of a state in two lines of three on a phone %i wide, within the screen and with room for their rings', async (width) => {
-		const page = await openManual('components/icon-button', { width, height: 700, touch: true });
+	it.each([320, 390, 768, 1024])('puts the forms of a state in two lines of three in a window %i wide, within its box and with room for their rings', async (width) => {
+		const page = await openManual('components/icon-button', { width, height: 700, touch: width < 1024 });
 		try {
 			const found = await page.raw.locator(`${TABLE} tbody tr`).evaluateAll((rows) => ({
-				past: Math.max(...rows.flatMap((row) => [...row.querySelectorAll('.t-iconbtn')].map((one) => one.getBoundingClientRect().right))) - innerWidth,
+				past: Math.max(...rows.flatMap((row) => [...row.querySelectorAll('.t-iconbtn')].map((one) => one.getBoundingClientRect().right))) - rows[0].closest('[data-stage]')!.getBoundingClientRect().right,
 				lines: rows.map((row) => Object.values(Object.groupBy([...row.querySelectorAll('.t-iconbtn')], (one) => Math.round(one.getBoundingClientRect().top))).map((line) => line!.length)),
 				// The ring of the focus goes 3.5 out of each one
 				close: rows.flatMap((row) => {
