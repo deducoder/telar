@@ -26,9 +26,9 @@
 	<form id="form" method="post" {action} enctype="multipart/form-data" style="width:{wide}px">
 		{#if there}
 			{#if keeps}
-				<FileUpload {...props} {files} {...retry} onselect={say('select')} onremove={say('remove')} />
+				<FileUpload {...props} {files} {...retry} onselect={say('select')} onreject={(message) => heard.push(`reject: ${message}`)} onremove={say('remove')} />
 			{:else}
-				<FileUpload {...props} bind:files {...retry} onselect={say('select')} onremove={say('remove')} />
+				<FileUpload {...props} bind:files {...retry} onselect={say('select')} onreject={(message) => heard.push(`reject: ${message}`)} onremove={say('remove')} />
 			{/if}
 		{/if}
 		<p id="after">Lo que sigue</p>

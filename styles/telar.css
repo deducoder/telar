@@ -2401,6 +2401,21 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 /* In an identity, its name goes under it: the photo carries no name in sight and leaves no room for its camera */
 .t-ident .t-file--photo>.t-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .t-ident .t-file--photo .t-upload-wrap{margin-bottom:0}
+/* The whole piece is one button, with one symbol and one thing to do in each state */
+.t-file--compact{display:inline-grid;vertical-align:top;flex:none;width:44px;height:44px}
+.t-file--compact::before{inset:-4px;border-radius:24px}
+.t-file--compact:has(.t-file-one--square)::before{border-radius:calc(var(--radius-photo) + 4px)}
+.t-file-one{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);cursor:pointer}
+.t-file-one--square{border-radius:var(--radius-photo)}
+.t-file-one.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-file-one:hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-file-one:is(:active,.is-active){background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-file-one:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file-one>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+@media (hover:hover){.t-file-one:hover>img{filter:brightness(.92)}}
+.t-file-one.is-bad{color:var(--danger)}
+.t-file--compact .t-file-off{position:relative}
+.t-file--compact .t-file-off>.t-ico{width:18px;height:18px}
+@media (forced-colors:active){.t-file-one{outline:1px solid ButtonText;outline-offset:-1px}}
 /* In a narrow square, at its foot, so the X of its corner does not touch it */
 @container (max-width:100px){.t-file-grid>.is-error>.t-file-retry{inset:auto 0 6px;width:40px;height:40px;margin-block:0}}
 .t-file-failed{display:grid;gap:4px}

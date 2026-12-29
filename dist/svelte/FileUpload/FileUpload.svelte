@@ -26,6 +26,8 @@
 		change: string;
 		/** What takes the place of a photo, in its menu and where it failed. */
 		anotherPhoto: string;
+		/** The same for a document, in the menu of `compact`. */
+		anotherFile: string;
 		takeOff: string;
 		/** The name of the list, for a screen reader. */
 		chosen: string;
@@ -52,6 +54,7 @@
 		add: 'Agregar',
 		change: 'Cambiar foto',
 		anotherPhoto: 'Elegir otra',
+		anotherFile: 'Elegir otro',
 		takeOff: 'Quitar',
 		chosen: 'Archivos elegidos',
 		picture: 'Foto',
@@ -108,20 +111,24 @@
 		shape?: 'square' | 'round';
 		/** With `photo`, a square of 160 and not of 120: the main photo of something. */
 		large?: boolean;
-		/** With `photo`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). A camera without it. */
+		/** The whole piece is one button of 44, for a row, a bar or a chat, with one file. What happened is told by the product beside it: see `onreject`. */
+		compact?: boolean;
+		/** With `photo` or `compact`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). Without it, a camera for a photo and an arrow for a document. */
 		icon?: string;
 		/** With a round `photo`, the person frames it in its circle before the product receives it: in a sheet on a phone and in a dialog from 600. */
 		crop?: boolean;
 		texts?: Partial<FileTexts>;
 		/** The files that came in: the product uploads them. */
 		onselect?: (items: FileItem[]) => void;
+		/** What was chosen and did not go in, already in words: with `compact` there is no room to read it. */
+		onreject?: (message: string) => void;
 		/** The one that was removed, or canceled while it went up. */
 		onremove?: (item: FileItem) => void;
 		/** The one that failed and has to go up again. Without it, it is only removed. */
 		onretry?: (item: FileItem) => void;
 	}
 
-	let { files = $bindable(), label, hint, error, accept: acceptProp, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, photo = false, shape = 'square', large = false, icon, crop = false, texts, onselect, onremove, onretry }: Props = $props();
+	let { files = $bindable(), label, hint, error, accept: acceptProp, maxBytes = Infinity, multiple = false, max = Infinity, dropzone = false, grid = false, photo = false, shape = 'square', large = false, compact = false, icon, crop = false, texts, onselect, onreject, onremove, onretry }: Props = $props();
 
 	const UP = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const DOCUMENT = 'M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520Z';
@@ -140,20 +147,23 @@
 	let input = $state<HTMLInputElement>();
 
 	/** How many can there be. */
-	const many = $derived(multiple && !photo);
+	/** It is one file and its own box, not a list under what adds. */
+	const single = $derived(photo || compact);
+	const many = $derived(multiple && !single);
 	const most = $derived(many ? max : 1);
 	const free = $derived(list.length < most);
 	/** In a grid, what adds is one more square of it. */
 	const cell = $derived(grid && dropzone && free && list.length > 0);
-	/** A photo that is there gives its place to another one, unless it is going up. */
-	const swaps = $derived(photo && !free && going(list[0]) === undefined);
+	/** The one that is there gives its place to another one, unless it is going up. */
+	const swaps = $derived(single && !free && going(list[0]) === undefined);
 	const takes = $derived(free || swaps);
 
 	/** Which files did not go in the last time, and why. */
 	let refused = $state('');
-	const wrong = $derived(refused || (photo && list[0] && failed(list[0])) || error);
+	const wrong = $derived(refused || (single && list[0] && failed(list[0])) || error);
 	/** How far it is with a ring and not with a bar: what is square or round. */
-	const rings = $derived(grid || photo);
+	const rings = $derived(grid || single);
+	const empty = $derived(icon ?? (photo ? CAMERA : UP));
 
 	/** The pictures it draws: their addresses are its own to release. */
 	const held = new Set<File>();
@@ -206,12 +216,11 @@
 		const room = swaps ? 1 : Math.max(most - list.length, 0);
 		const left = fine.length - Math.min(room, fine.length);
 		refused = [not.length && [says.rejected(not.map(({ name }) => name)), hint], left && says.over(left, most)].flat().filter(Boolean).join(' ');
+		if (refused) onreject?.(refused);
 		const [first] = fine;
 		if (photo && shape === 'round' && crop && room && first && isPicture(first)) framing = first;
 		else add(fine.slice(0, room));
 	}
-
-	const refuse = ({ name }: File) => [says.rejected([name]), hint].filter(Boolean).join(' ');
 
 	/** The photo being framed, until its layer closes. */
 	let framing = $state.raw<File>();
@@ -268,6 +277,10 @@
 		take(brought.map(({ file }) => file), new Set(brought.filter(({ folder }) => folder).map(({ file }) => file)));
 	}
 
+	const items = $derived([
+		{ value: 'another', label: photo ? says.anotherPhoto : says.anotherFile },
+		{ value: 'off', label: says.takeOff, danger: true, separated: true }
+	]);
 	function onmenu(what: string) {
 		if (what === 'another') input!.click();
 		else remove(list[0]);
@@ -314,7 +327,7 @@
 
 {#if framing}
 	{@const file = framing}
-	<CropLayer {file} texts={says.crop} {maxBytes} onframe={(framed) => add([framed])} onunfit={() => (refused = refuse(file))} {onclose} />
+	<CropLayer {file} texts={says.crop} {maxBytes} onframe={(framed) => add([framed])} onunfit={() => onreject?.((refused = [says.rejected([file.name]), hint].filter(Boolean).join(' ')))} {onclose} />
 {/if}
 
 {#snippet symbol(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
@@ -338,7 +351,11 @@
 {#snippet off(item: FileItem, now?: number, plain = '')}
 	<!-- One same button as it goes up and when it ends, so the focus stays on it -->
 	<button type="button" class={['t-iconbtn t-file-off', plain]} aria-label={now === undefined ? says.remove(item.name) : says.cancel(item.name)} onclick={() => remove(item)}>
-		{#if rings && now !== undefined}<svg class="t-file-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="17" pathLength="48" style:--t-r="{now}%" /></svg>{/if}
+		{#if rings && now !== undefined}
+			<!-- A share of a dash is a share of the side of its view, so the ring measures that -->
+			{@const [side, radius] = compact ? [44, 20] : [48, 17]}
+			<svg class="t-file-ring" viewBox="0 0 {side} {side}" aria-hidden="true"><circle cx={side / 2} cy={side / 2} r={radius} /><circle cx={side / 2} cy={side / 2} r={radius} pathLength={side} style:--t-r="{now}%" /></svg>
+		{/if}
 		{@render symbol(CLOSE)}
 	</button>
 {/snippet}
@@ -350,10 +367,10 @@
 	{@const now = item && going(item)}
 	{@const bad = item && failed(item)}
 	{@const url = item && shown(item)}
-	{#snippet inside()}{#if url}<img class="img t-img" src={url} alt="" draggable="false" onerror={() => broken.add(url)} {@attach drawn(url)} />{:else}{@render symbol(icon ?? CAMERA)}{/if}{/snippet}
+	{#snippet inside()}{#if url}<img class="img t-img" src={url} alt="" draggable="false" onerror={() => broken.add(url)} {@attach drawn(url)} />{:else}{@render symbol(empty)}{/if}{/snippet}
 	<span class="t-upload-wrap">
 		{#if !item}
-			<label class={[shaped, 't-file-add', dropzone && 't-file-dash', wrong && 'is-error']} for="{uid}-file"><span class="in">{@render symbol(icon ?? CAMERA)}<span id="{uid}-add">{says.add}</span></span></label>
+			<label class={[shaped, 't-file-add', dropzone && 't-file-dash', wrong && 'is-error']} for="{uid}-file"><span class="in">{@render symbol(empty)}<span id="{uid}-add">{says.add}</span></span></label>
 		{:else if now !== undefined}
 			<span class={[shaped, 'is-busy']}>{@render inside()}</span>
 			{@render bar(item, now, 't-vh')}
@@ -361,19 +378,36 @@
 		{:else if bad && onretry}
 			<button type="button" class={[shaped, 'is-bad']} aria-label={says.retryFile(item.name)} onclick={() => onretry(item)}>{@render inside()}<span class="t-iconbtn t-file-retry">{@render symbol(AGAIN)}</span></button>
 		{:else}
-			<Menu items={[{ value: 'another', label: says.anotherPhoto }, { value: 'off', label: says.takeOff, danger: true, separated: true }]} label={says.change} triggerClass={[shaped, bad && 'is-bad'].flat().filter(Boolean).join(' ')} center onselect={onmenu} trigger={inside} />
+			<Menu {items} label={says.change} triggerClass={[shaped, bad && 'is-bad'].flat().filter(Boolean).join(' ')} center onselect={onmenu} trigger={inside} />
 			<span class="t-iconbtn t-iconbtn--float t-upload-cam" aria-hidden="true">{@render symbol(CAMERA)}</span>
 		{/if}
 	</span>
 {/snippet}
 
+{#snippet button(item: FileItem | undefined)}
+	{@const shaped = ['t-file-one', photo && shape !== 'round' && 't-file-one--square']}
+	{@const now = item && going(item)}
+	{@const bad = item && failed(item)}
+	{#snippet inside()}{#if item}{@render lead(item)}{/if}{/snippet}
+	{#if !item}
+		<label class={[shaped, 't-file-add']} for="{uid}-file">{@render symbol(empty)}<span class="t-vh" id="{uid}-add">{says.add}</span></label>
+	{:else if now !== undefined}
+		{@render bar(item, now, 't-vh')}
+		{@render off(item, now, 't-iconbtn--plain')}
+	{:else if bad && onretry}
+		<button type="button" class={[shaped, 'is-bad']} aria-label={`${label}: ${bad} ${says.retry}`} onclick={() => onretry(item)}>{@render symbol(AGAIN)}</button>
+	{:else}
+		<Menu {items} label={`${label}: ${item.name}`} triggerClass={[shaped, bad && 'is-bad'].flat().filter(Boolean).join(' ')} onselect={onmenu} trigger={inside} />
+	{/if}
+{/snippet}
+
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div bind:this={root} class={['t-field t-file', photo && 't-file--photo', over && 'is-drop']} role="group" aria-labelledby="{uid}-label" {onfocusin} ondragenter={ondragover} {ondragover} {ondragleave} {ondrop}>
-	<span class="t-label" id="{uid}-label">{label}</span>
+<div bind:this={root} class={['t-file', compact ? 't-file--compact' : 't-field', photo && !compact && 't-file--photo', over && 'is-drop']} role="group" aria-labelledby="{uid}-label" {onfocusin} ondragenter={ondragover} {ondragover} {ondragleave} {ondrop}>
+	<span class={compact ? 't-vh' : 't-label'} id="{uid}-label">{label}</span>
 	<input bind:this={input} id="{uid}-file" class="t-vh" type="file" {accept} multiple={many} hidden={!free} aria-labelledby="{uid}-label {uid}-add" aria-describedby={wrong || hint ? `${uid}-says` : undefined} {onchange} />
-	{#if photo}{@render box(list[0])}{:else if free && !cell}{@render adds(dropzone ? 't-file-zone' : 't-btn t-btn--secondary', UP, many ? says.chooseMany : says.choose)}{/if}
-	<div role="status" id="{uid}-says">{#if wrong}<span class={['t-help t-help--error', photo && 't-help--center']}>{@render symbol(FAILED)}{wrong}{#if photo && list[0] && failed(list[0])}{' '}<button type="button" class="t-file-again" onclick={() => input!.click()}>{says.anotherPhoto}</button>{/if}</span>{:else if hint}<span class={['t-help', photo && 't-help--center']}>{hint}</span>{/if}</div>
-	{#if list.length && !photo}
+	{#if compact}{@render button(list[0])}{:else if photo}{@render box(list[0])}{:else if free && !cell}{@render adds(dropzone ? 't-file-zone' : 't-btn t-btn--secondary', UP, many ? says.chooseMany : says.choose)}{/if}
+	<div role="status" class={[compact && 't-vh']} id="{uid}-says">{#if wrong}<span class={['t-help t-help--error', photo && 't-help--center']}>{@render symbol(FAILED)}{wrong}{#if photo && !compact && list[0] && failed(list[0])}{' '}<button type="button" class="t-file-again" onclick={() => input!.click()}>{says.anotherPhoto}</button>{/if}</span>{:else if hint}<span class={['t-help', photo && 't-help--center']}>{hint}</span>{/if}</div>
+	{#if list.length && !single}
 		<ul class={grid ? 't-file-grid' : 't-file-rows'} aria-label={says.chosen}>
 			{#each list as item}
 				{@const now = going(item)}
@@ -407,5 +441,5 @@
 		</ul>
 	{/if}
 	<!-- One that fails is heard, wherever the person is. A square has no room for what happened: it goes under them, by its name -->
-	{#if !photo}<div class={grid ? 't-file-failed' : 't-vh'} role="status">{#each list.filter(failed) as item}<span class="t-help t-help--error">{@render symbol(FAILED)}<span>{told(item)}</span></span>{/each}</div>{/if}
+	{#if !single}<div class={grid ? 't-file-failed' : 't-vh'} role="status">{#each list.filter(failed) as item}<span class="t-help t-help--error">{@render symbol(FAILED)}<span>{told(item)}</span></span>{/each}</div>{/if}
 </div>

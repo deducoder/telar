@@ -91,6 +91,16 @@ Con `crop`, una foto redonda se encuadra antes de entregarla: la persona la muev
 <FileUpload label="Foto de perfil" photo shape="round" crop bind:files={photo} onselect={upload} />
 ```
 
+### One button
+
+`compact` es el componente entero en un botón de 44, para una fila, una barra o un chat, con un solo archivo. Es redondo, o cuadrado con `photo`. Vacío elige; mientras sube es un anillo con la X que cancela; listo muestra la foto o el ícono de un documento, y su menú lo cambia o lo quita; si falla, reintenta.
+
+```svelte
+<FileUpload label="Recibo de luz" accept="application/pdf" compact bind:files={receipt} onreject={(message) => (told = message)} />
+```
+
+`label` solo se oye. Lo que pasó lo dice el producto a un lado, porque aquí no cabe: lo que falló está en el `error` del archivo, y lo que no se aceptó llega en `onreject`. Un lector de pantalla oye las dos sin que el producto haga nada.
+
 ### Long names
 
 Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van la fecha, el número y el tipo. Un lector de pantalla lo oye completo.
@@ -120,15 +130,17 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `photo` | `boolean` | `false` | una sola foto, que se ve en grande |
 | `shape` | `'square' \| 'round'` | `'square'` | con `photo`, su forma |
 | `large` | `boolean` | `false` | con `photo` cuadrada, la caja de 160 y no de 120 |
-| `icon` | `string` | una cámara | con `photo`, el ícono de la caja vacía, como trazo de 960 |
+| `compact` | `boolean` | `false` | todo es un botón de 44, con un archivo |
+| `icon` | `string` | | con `photo` o `compact`, el ícono cuando está vacía, como trazo de 960; sin él, una cámara o una flecha |
 | `crop` | `boolean` | `false` | con `photo` redonda, se encuadra antes de entregarla |
-| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `change`, `anotherPhoto`, `takeOff`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected`, `over` y `crop` |
+| `texts` | `Partial<FileTexts>` | | lo que dice, si no es lo de siempre: `choose`, `chooseMany`, `add`, `change`, `anotherPhoto`, `anotherFile`, `takeOff`, `chosen`, `picture`, `remove`, `cancel`, `uploading`, `retry`, `retryFile`, `rejected`, `over` y `crop` |
 
 ## Events
 
 | Event | Signature | Description |
 |---|---|---|
 | `onselect` | `(items: FileItem[]) => void` | al elegir; recibe los que entraron, que el producto sube |
+| `onreject` | `(message: string) => void` | cuando algo de lo elegido no entró; recibe el mensaje que lo dice, para mostrarlo con `compact` |
 | `onremove` | `(item: FileItem) => void` | al tocar la X de uno, también mientras sube; recibe el que salió, y el producto cancela su subida |
 | `onretry` | `(item: FileItem) => void` | al reintentar el que falló; el producto lo sube otra vez y quita su `error`. Sin él solo se puede quitar |
 
@@ -139,7 +151,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 - `shared/focusable`: quién recibe el foco de un control que ya no está
 - `shared/status`: guarda el símbolo de lo que falló, que lleva su mensaje
 - `CropLayer`: la hoja o el diálogo donde se encuadra una foto redonda
-- `Menu`: las acciones de una foto
+- `Menu`: las acciones de una foto, y de lo que lleva `compact`
 - `describe`: cómo se corta un nombre y cómo se dice lo que pesa
 - `previews`: la dirección para dibujar una foto elegida, y cuándo se libera
 
@@ -151,6 +163,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | `tests/FileUploadGrid.browser.test.ts` | la cuadrícula con sus fotos, su anillo, lo que falló y la zona como un cuadro más, también angosta |
 | `tests/FileUploadPhoto.browser.test.ts` | una foto en grande: sus formas y medidas, elegir otra, quitarla, su anillo, reintentar, el foco y que lo de abajo no se mueve |
 | `tests/FileUploadCrop.browser.test.ts` | el encuadre de una foto redonda: la hoja en un teléfono y el diálogo desde 600, lo que recibe el producto, cerrar sin confirmar y una que no se puede dibujar |
+| `tests/FileUploadCompact.browser.test.ts` | el botón de 44 en sus cuatro estados, con su forma, su menú, lo que se oye y lo que recibe el producto |
 | `tests/FileUploadDrop.browser.test.ts` | soltar archivos encima: el contorno, los que entran, los que no, una carpeta y cuando no caben más |
 | `tests/FileUploadState.browser.test.ts` | un archivo que sube, que se cancela, que falla y que se reintenta, el foco en cada cambio y que lo de abajo no se mueve |
 | `tests/FileUpload.browser.test.ts` | el botón y su ayuda, los renglones de lo elegido con su foto, lo que no se acepta, los que no caben, quitar con el foco en la X que sigue, la lista del producto y el nombre cortado en medio |

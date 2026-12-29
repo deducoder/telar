@@ -116,7 +116,7 @@ describe('a file that a FileUpload does not accept', () => {
 			expect(await says(page)).toBe('«Plano.pdf» no se puede usar. PDF o foto, hasta 5 MB cada uno.');
 			await choose(page, ADD, [1, 2, 3].map((n) => file(`${n}.mov`, 'video/quicktime')));
 			expect(await says(page)).toBe('«1.mov» y 2 más no se pueden usar. PDF o foto, hasta 5 MB cada uno.');
-			expect(await heard(page)).toBe('select: Contrato.pdf');
+			expect(await heard(page)).toMatch(/^reject: «Video.mov» no .* \| select: Contrato.pdf \| reject: «Plano.pdf» no /);
 			// It goes with the next one that is accepted
 			await choose(page, ADD, [file('Plano.pdf', 'application/pdf')]);
 			expect(await says(page)).toBe('PDF o foto, hasta 5 MB cada uno.');
@@ -140,7 +140,7 @@ describe('how many files fit in a FileUpload', () => {
 			await choose(page, ADD, pages(5, 2));
 			expect(await names(page)).toEqual(['1.pdf', '2.pdf', '3.pdf']);
 			expect(await says(page)).toBe('No entraron 3 archivos. El máximo es 3.');
-			expect(await heard(page)).toBe('select: 1.pdf | select: 2.pdf, 3.pdf');
+			expect(await heard(page)).toBe('select: 1.pdf | reject: No entraron 3 archivos. El máximo es 3. | select: 2.pdf, 3.pdf');
 		}));
 
 	it('says both which one is not accepted and how many did not fit', () =>

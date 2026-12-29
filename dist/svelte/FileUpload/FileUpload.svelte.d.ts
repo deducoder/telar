@@ -23,6 +23,8 @@ export interface FileTexts {
     change: string;
     /** What takes the place of a photo, in its menu and where it failed. */
     anotherPhoto: string;
+    /** The same for a document, in the menu of `compact`. */
+    anotherFile: string;
     takeOff: string;
     /** The name of the list, for a screen reader. */
     chosen: string;
@@ -70,13 +72,17 @@ interface Props {
     shape?: 'square' | 'round';
     /** With `photo`, a square of 160 and not of 120: the main photo of something. */
     large?: boolean;
-    /** With `photo`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). A camera without it. */
+    /** The whole piece is one button of 44, for a row, a bar or a chat, with one file. What happened is told by the product beside it: see `onreject`. */
+    compact?: boolean;
+    /** With `photo` or `compact`, the symbol it has with nothing chosen, as the path of an icon of 960 (as in `Menu`). Without it, a camera for a photo and an arrow for a document. */
     icon?: string;
     /** With a round `photo`, the person frames it in its circle before the product receives it: in a sheet on a phone and in a dialog from 600. */
     crop?: boolean;
     texts?: Partial<FileTexts>;
     /** The files that came in: the product uploads them. */
     onselect?: (items: FileItem[]) => void;
+    /** What was chosen and did not go in, already in words: with `compact` there is no room to read it. */
+    onreject?: (message: string) => void;
     /** The one that was removed, or canceled while it went up. */
     onremove?: (item: FileItem) => void;
     /** The one that failed and has to go up again. Without it, it is only removed. */
