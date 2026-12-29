@@ -32,6 +32,14 @@ Cada acción es un verbo, con `label`, `icon` (el trazo de un ícono de 960 unid
 
 Todas miden lo mismo de ancho. Si un nombre no cabe así, cada una toma el lugar que pide el suyo; solo si ni así caben juntos se cortan con «…».
 
+### Four or more
+
+Hasta tres se ven todas. Con cuatro o más quedan las dos primeras y un botón que abre las demás en un `Menu`, hacia arriba. Su texto va en `moreLabel`, como "Más"; en desarrollo, la consola avisa si falta.
+
+```svelte
+<ActionBar open={chosen.length > 0} label="Con lo elegido" moreLabel="Más" {actions} />
+```
+
 Eliminar va al final y, si no se puede deshacer, pregunta antes con `Dialog`.
 
 ### Size and place
@@ -49,10 +57,13 @@ Al aparecer no mueve el foco. Si se va con el foco en ella, porque su acción de
 | `actions` | `{ label: string; icon: string; onclick?: () => void; disabled?: boolean }[]` | obligatorio | lo que se puede hacer, en el orden en que se ve |
 | `open` | `boolean` | `false` | la muestra: suele ser que hay algo elegido |
 | `label` | `string` | obligatorio | cómo la llama un lector de pantalla, como "Con lo elegido" |
+| `moreLabel` | `string` | | el texto del botón que abre las demás, como "Más"; obligatorio con cuatro acciones o más |
 
 ## Internal pieces
 
 - `shared/hold`: hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: el aviso en desarrollo
+- `Menu`: las acciones que no se ven
 - `home`: dónde estaba el foco antes de entrar en la barra, y a dónde regresa
 
 ## Tests
@@ -60,4 +71,5 @@ Al aparecer no mueve el foco. Si se va con el foco en ella, porque su acción de
 | File | Description |
 |---|---|
 | `tests/ActionBar.browser.test.ts` | que llega y se va con lo elegido y cerrada no se alcanza; su movimiento, y sin él con menos movimiento; una, dos y tres acciones a la vista, con nombres largos a 320 y una apagada; hasta 432 al centro; su nombre y a dónde va el foco |
+| `tests/ActionBar.more.browser.test.ts` | que con cuatro o más quedan dos y «Más», cómo abre las demás, una apagada adentro, el foco y el aviso de `moreLabel` |
 | `tests/ActionBar.server.test.ts` | cómo la dibuja el servidor, abierta y cerrada, y que despierta en su lugar |

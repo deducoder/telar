@@ -15,6 +15,8 @@ interface Props {
     open?: boolean;
     /** What a screen reader calls the bar: «Con lo elegido». */
     label: string;
+    /** The text of the button that opens the other actions: «Más». It is needed with four actions or more. */
+    moreLabel?: string;
 }
 declare const ActionBar: import("svelte").Component<Props, {}, "">;
 type ActionBar = ReturnType<typeof ActionBar>;

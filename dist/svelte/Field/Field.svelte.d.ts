@@ -4,7 +4,7 @@ import type { HTMLInputAttributes } from 'svelte/elements';
 import '../shared/hold.js';
 import { type Why } from '../shared/number';
 declare function $$render<T extends FieldType = 'text'>(): {
-    props: Omit<HTMLInputAttributes, "value" | "type" | "class" | "max" | "min" | "prefix"> & {
+    props: Omit<HTMLInputAttributes, "class" | "prefix" | "value" | "type" | "max" | "min"> & {
         /** What is written: it brings its keyboard, its format and what goes inside. */
         type?: T;
         /** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Emptied, it is `null`; it can start as `undefined`. */
