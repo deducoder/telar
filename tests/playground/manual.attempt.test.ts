@@ -81,6 +81,27 @@ describe('the code of an example that a person tries', () => {
 		expect(codeOf(sourceOf('./manual/docs/field/try-field.svelte'), { label: 'Uno', count: written('(n, max) => `${n} de ${max}`', (e) => `${e}`) }, {}, 'Field.svelte').svelte).toContain('count={(n, max) => `${n} de ${max}`}');
 	});
 
+	it.each(all)('declares nothing that it does not use, in $file', ({ file, attempt }) => {
+		for (const chosen of choices(attempt)) {
+			const { svelte } = codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts);
+			const said = svelte.replace(/[\w:-]+=(?=["{])/g, ' ');
+			for (const [, name] of svelte.matchAll(/^ {2}(?:let|const) (\w+)\b/gm)) expect(said.match(new RegExp(`\\b${name}\\b`, 'g'))!.length, `${name}: ${JSON.stringify(chosen)}`).toBeGreaterThan(1);
+		}
+	});
+
+	it('says a number as a product does, with no name of the example', () => {
+		const code = (page: string, on: string[], pick: Record<string, string>) => {
+			const attempt = attempts[`./manual/docs/${page}/try-${page}.ts`];
+			const start = fresh(attempt);
+			return codeOf(sourceOf(`./manual/docs/${page}/try-${page}.svelte`), propsOf(attempt, { pick: { ...start.pick, ...pick }, on: { ...start.on, ...Object.fromEntries(on.map((one) => [one, true])) } }), attempt.names, 'Example.svelte').svelte;
+		};
+		expect(code('field', [], { Tipo: 'Número', 'Al abrir': 'Con algo escrito' })).toMatch(/let value = \$state<number \| null>\(12500\);\n<\/script>[^]* bind:value\b(?!=)/);
+		const range = code('range-field', ['Con «Quitar»'], { Tipo: 'Cantidad' });
+		expect(range).toMatch(/let start = \$state<number \| null>\(2\);\n {2}let end = \$state<number \| null>\(8\);\n<\/script>/);
+		expect(range).toMatch(/id="period">Personas por grupo<[^]*aria-label="Quitar Personas por grupo"[^]*\bbind:start\b(?!=)\s+bind:end\b(?!=)/);
+		expect(range).not.toMatch(/apart|least|most/);
+	});
+
 	it('names an icon once and writes only what the example uses', () => {
 		const attempt = attempts['./manual/docs/select/try-select.ts'];
 		const { svelte } = codeOf(sourceOf('./manual/docs/select/try-select.svelte'), propsOf(attempt, fresh(attempt)), attempt.names, 'Select.svelte');

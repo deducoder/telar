@@ -64,7 +64,8 @@ function build(source: string, body: string, file: string): Example {
 
 	// What the markup uses, and what that uses in turn
 	const used = new Set<string>();
-	let reach = words(body);
+	// The name of an attribute is not what it takes: `bind:value={amount}` uses `amount`
+	let reach = words(body.replace(/[\w:-]+=(?=["'{])/g, ''));
 	for (let again = true; again; ) {
 		again = false;
 		for (const one of all) {

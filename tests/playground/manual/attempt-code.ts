@@ -19,7 +19,10 @@ function drawnNow(source: string, props: Props): string {
 			if (!from && !taken.includes(name)) return `${pad}{#if ${name}${value === undefined ? '' : ` === '${value}'`}}\n${chosen(on)}${pad}{:else}\n${chosen(off)}${pad}{/if}`;
 			return chosen((value === undefined ? props[name] : props[name] === value) ? on : off).replace(/^\t/gm, '').trimEnd();
 		});
-	return chosen(source).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+	// A text that the example only reads is written where it is read: it is no state of a product
+	const read = taken.filter((name) => typeof props[name] === 'string' && !new RegExp(`bind:(?:${name}\\b|\\w+=\\{${name}\\})|\\b${name} = `).test(source.replace(TAKES, '')));
+	const said = (markup: string) => read.reduce((text, name) => text.replace(new RegExp(`(?<![=\\w])\\{${name}\\}`, 'g'), () => props[name]), markup);
+	return said(chosen(source)).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
 }
 
 /**
@@ -71,9 +74,25 @@ export function codeOf(from: string, props: Props, names: Record<string, string>
 		return line.length <= WIDE ? line : [`${pad}<${tag}`, ...all.map((one) => `${pad}\t${one}`), `${pad}${end.trim()}`].join('\n');
 	});
 	const strokes = Object.entries(names).filter(([name]) => used.has(name)).map(([name, value]) => `\tconst ${name} = ${quoted(value)};`);
-	const script = [...strokes, ...lists, ...held].join('\n');
+	const { markup, states: own } = asProduct(tagged, held);
+	const script = [...strokes, ...lists, ...own].join('\n');
 	// One with nothing to declare leaves no empty line where the props were taken
-	return exampleOfDemo(script ? tagged.replace(TAKES, () => script) : tagged.replace(new RegExp(`\\n${TAKES.source.slice(1)}\\n`, 'm'), ''), file);
+	return exampleOfDemo(script ? markup.replace(TAKES, () => script) : markup.replace(new RegExp(`\\n${TAKES.source.slice(1)}\\n`, 'm'), ''), file);
+}
+
+/**
+ * An example that takes a text and a number has a state for each (`value` and `amount`); a product has one, with the name of what it is bound
+ * to: `bind:value={amount}` is `bind:value` when nothing else uses `value`.
+ */
+function asProduct(markup: string, states: string[]): { markup: string; states: string[] } {
+	const of = (name: string) => states.findIndex((one) => one.startsWith(`\tlet ${name} =`));
+	for (const [bound, prop, name] of [...markup.matchAll(/\bbind:(\w+)=\{(\w+)\}/g)]) {
+		if (of(prop) < 0 || of(name) < 0 || new RegExp(`bind:${prop}\\b(?!=)|bind:\\w+=\\{${prop}\\}`).test(markup)) continue;
+		const own = states[of(name)].replace(`let ${name}`, `let ${prop}`);
+		states = states.map((one, at) => (at === of(prop) ? own : one)).filter((one) => !one.startsWith(`\tlet ${name} =`));
+		markup = markup.replace(bound, `bind:${prop}`);
+	}
+	return { markup, states };
 }
 
 /**
