@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docs } from './manual/docs/inputs';
+import { attempt } from './manual/docs/inputs/try-crop-frame';
 
 const example = (id: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/inputs/${id}.svelte`, import.meta.url)), 'utf8');
 const section = docs.sections.find((one) => one.id === 'upload-crop');
@@ -11,10 +12,11 @@ describe('the Inputs page of the manual shows how a round photo is framed', () =
 		expect(section).toBeDefined();
 		const ids = docs.sections.map((one) => one.id);
 		expect(ids.indexOf('upload-crop')).toBe(ids.indexOf('upload-form') + 1);
-		expect(section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['upload-crop']);
-		const code = example('upload-crop');
+		expect(section!.blocks.flatMap((block) => (block.type === 'try' ? [block.id] : []))).toEqual(['try-crop-frame']);
+		const code = example('try-crop-frame');
 		expect(code).toMatch(/import CropFrame from '[./]+\/components\/CropFrame\/CropFrame\.svelte'/);
-		expect(code).toMatch(/<CropFrame file=\{[a-zA-Z]+\} label="[^"]+" zoomInLabel="[^"]+" zoomOutLabel="[^"]+" \/>/);
+		expect(code).toMatch(/<CropFrame \{\.\.\.props\} label="[^"]+" zoomInLabel="[^"]+" zoomOutLabel="[^"]+" \/>/);
+		for (const [, props] of attempt.picks.find(({ prop }) => prop === 'file')!.options) expect(props.file).toBeInstanceOf(File);
 		expect(code).not.toMatch(/class="t-crop/);
 	});
 

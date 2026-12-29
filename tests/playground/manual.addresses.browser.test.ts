@@ -218,6 +218,24 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/field': {
 		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search' },
 		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }
+	},
+	'components/inputs': {
+		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', 'upload-menu': '#upload-menu', 'upload-form': '#upload-form', 'upload-crop': '#upload-crop', 'code-field': '#code-field' },
+		demos: {
+			'text-area': '#try-it',
+			'number-range-and-upload': '#stepper',
+			'editable-list-states': '#demo-try-editable-list',
+			'editable-list': '#demo-try-editable-list',
+			'editable-list-error': '#demo-try-editable-list',
+			'editable-list-empty': '#demo-try-editable-list',
+			'editable-list-second-language': '#demo-editable-list-second-language',
+			'upload-menu': '#demo-upload-menu',
+			'upload-form': '#demo-upload-form',
+			'upload-form-photo': '#demo-upload-form-photo',
+			'upload-form-disabled': '#demo-upload-form-disabled',
+			'upload-crop': '#demo-try-crop-frame',
+			'code-field': '#demo-try-code-input'
+		}
 	}
 };
 

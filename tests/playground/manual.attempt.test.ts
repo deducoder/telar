@@ -39,7 +39,7 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], Upload: ['accept', 'emptyLabel', 'editLabel', 'editAriaLabel', 'chooseAnotherLabel', 'removeLabel', 'progressLabel', 'rejectedText'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'] };
 
 describe('the code of an example that a person tries', () => {
 	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button', 'field'])('is there for the page of %s', (page) => {
@@ -48,6 +48,10 @@ describe('the code of an example that a person tries', () => {
 
 	it('is there for each component of the page of buttons', () => {
 		for (const name of ['button', 'bottom-action', 'add-button']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/buttons/try-${name}.svelte`);
+	});
+
+	it('is there for each component of the page of inputs', () => {
+		for (const name of ['text-area', 'stepper', 'editable-list', 'upload', 'crop-frame', 'code-input']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/inputs/try-${name}.svelte`);
 	});
 
 	it.each(all)('draws the same as the example with whatever is chosen, in $file', ({ file, attempt }) => {

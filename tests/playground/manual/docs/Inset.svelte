@@ -45,6 +45,7 @@
 	/* A piece as wide as what it says, alone in its example, goes in the middle of its box */
 	.inset > div:has(> :global(:is(.t-select--compact, .t-tipwrap, .t-tipped, .t-avatar, .t-avatars, .t-chip, .t-chips, .t-btn):only-child)),
 	.inset > div:has(> :global(:is(.t-btn, .t-iconbtn):first-child + [role="status"]:last-child)),
+	.inset > div:has(> :global(.t-stepper)),
 	.inset > div:has(> :global(div:only-child > .t-popover-wrap)) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

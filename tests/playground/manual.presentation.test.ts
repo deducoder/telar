@@ -84,7 +84,7 @@ describe('the examples of the pages of components', () => {
 
 	it('have an address of their own in their page, the states of a screen and the box that gathers them too', () => {
 		for (const { name, docs } of pages) {
-			const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'states' ? [block.id, ...examplesOf(block)] : examplesOf(block))));
+			const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'states' ? [block.id, ...examplesOf(block)] : block.type === 'try' ? [block.id] : examplesOf(block))));
 			expect(ids.filter((id, at) => ids.indexOf(id) !== at), name).toEqual([]);
 		}
 	});
@@ -94,7 +94,7 @@ describe('the examples of the pages of components', () => {
 		expect(led.length).toBeGreaterThan(0);
 		for (const { name, old, now } of led) {
 			const blocks = pages.find((page) => page.name === name)!.docs.sections.flatMap((section) => section.blocks);
-			const ids = blocks.flatMap((block) => (block.type === 'states' ? [block.id, ...examplesOf(block)] : examplesOf(block)));
+			const ids = blocks.flatMap((block) => (block.type === 'states' ? [block.id, ...examplesOf(block)] : block.type === 'try' ? [block.id] : examplesOf(block)));
 			expect(ids, old).toContain(now.replace('#demo-', ''));
 			expect(ids, old).not.toContain(old.replace(/^#(demo-)?/, ''));
 		}
@@ -105,7 +105,6 @@ describe('the examples of the pages of components', () => {
 		const gathered = blocks.flatMap(({ name, block }) => (block.type === 'states' ? [[`${name}/${block.id}`, block.states.map((one) => one.name)]] : []));
 		expect(Object.fromEntries(gathered)).toEqual({
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
-			'inputs/editable-list-states': ['Con filas', 'Con error', 'Sin filas'],
 			'navigation/summary-bar-states': ['Normal', 'Deshabilitada', 'Cifras grandes', 'En computadora'],
 			'page-dots/position-dots-states': ['Primera', 'Última'],
 			'sheets/save-photo-states': ['Lista', 'Guardando', 'Rechazada'],

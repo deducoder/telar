@@ -61,7 +61,7 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/inputs', PHONE);
 		try {
 			await page.raw.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void Reflect.set(window, '__copied', text) } }));
-			const line = page.raw.locator('[data-section="upload-form"] [data-import]');
+			const line = page.raw.locator('[data-section="upload"] [data-import]');
 			await line.getByRole('button', { name: 'Copiar' }).tap();
 			await expect.poll(() => page.raw.evaluate(() => Reflect.get(window, '__copied'))).toBe(importOf('Upload'));
 			// Only the line that was pressed answers

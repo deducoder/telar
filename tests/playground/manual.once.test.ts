@@ -93,7 +93,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 			expect((inputs.rules ?? []).join(' ')).not.toContain(rule);
 		}
 		// What is not a field of one line stays in Inputs
-		expect(titles(inputs)).toEqual(expect.arrayContaining(['Text area', 'Code field']));
+		expect(inputs.sections.flatMap((section) => section.components ?? [])).toEqual(['TextArea', 'Stepper', 'EditableList', 'Upload', 'CropFrame', 'CodeInput']);
 	});
 
 	it('gives Select its own page, which says when to use it and each piece next to it, and those send there', () => {

@@ -54,6 +54,11 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 	it('writes TypeScript in the script only when the lines use types', () => {
 		const source = ['<script lang="ts">', "\timport Thing from '../../../../components/Thing/Thing.svelte';", '\tlet node = $state<HTMLElement>();', '</script>', '<State name="A"><Thing bind:this={node} /></State>'].join('\n');
 		expect(exampleOf(source, 'A')!.svelte.startsWith('<script lang="ts">')).toBe(true);
+		// Also when the only type is the one of an event or of a file
+		for (const type of ['SubmitEvent', 'File']) {
+			const typed = `<script lang="ts">\n\tfunction take(one: ${type}) {}\n</script>\n<State name="A"><form onsubmit={take}></form></State>`;
+			expect(exampleOf(typed, 'A')!.svelte.startsWith('<script lang="ts">'), type).toBe(true);
+		}
 	});
 
 	it('names the file after the state', () => {

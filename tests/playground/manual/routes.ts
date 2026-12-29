@@ -38,6 +38,20 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	},
 	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste' },
 	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types' },
+	'components/inputs': {
+		'#text-area': '#try-it',
+		'#demo-text-area': '#try-it',
+		'#number-range-and-upload': '#stepper',
+		'#demo-number-range-and-upload': '#stepper',
+		'#demo-editable-list-states': '#demo-try-editable-list',
+		'#demo-editable-list': '#demo-try-editable-list',
+		'#demo-editable-list-error': '#demo-try-editable-list',
+		'#editable-list-error': '#demo-try-editable-list',
+		'#demo-editable-list-empty': '#demo-try-editable-list',
+		'#editable-list-empty': '#demo-try-editable-list',
+		'#demo-upload-crop': '#demo-try-crop-frame',
+		'#demo-code-field': '#demo-try-code-input'
+	},
 	'components/locked-row': {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
