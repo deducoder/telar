@@ -208,8 +208,11 @@
 		const { left, width } = bar!.getBoundingClientRect();
 		const round = (bar!.querySelector<HTMLElement>('.t-slider-thumb')!.offsetWidth / bar!.offsetWidth) * width;
 		const [x, y] = [clientX - press!.x, clientY - press!.y];
-		// Until a finger goes sideways it can be scrolling the page
-		if (held === undefined && !whole && (Math.abs(x) < SLOP || Math.abs(x) < Math.abs(y))) return;
+		// Until a finger goes sideways it can be scrolling the page, and one that went up or down is not for the bar anymore
+		if (held === undefined && !whole) {
+			if (Math.abs(y) >= SLOP && Math.abs(y) > Math.abs(x)) press = undefined;
+			if (!press || Math.abs(x) < SLOP) return;
+		}
 		const to = lo + (hi - lo) * Math.min(1, Math.max(0, (clientX - left - round / 2) / (width - round)));
 		if (held === undefined) {
 			const [first, last] = spots;
@@ -265,6 +268,28 @@
 			}
 		});
 	});
+
+	/** A finger that goes sideways on the bar is only for it: a sheet with the bar inside would go down with it. One that goes up or down is left to what is around. */
+	function sideways(node: HTMLElement) {
+		let from: Touch | undefined;
+		let ours: boolean | undefined;
+		const start = (event: TouchEvent) => {
+			from = event.touches[0];
+			ours = undefined;
+		};
+		const slide = (event: TouchEvent) => {
+			const { clientX, clientY } = event.touches[0];
+			const [x, y] = [Math.abs(clientX - from!.clientX), Math.abs(clientY - from!.clientY)];
+			if (ours === undefined && Math.max(x, y) >= SLOP) ours = x >= y;
+			if (ours !== false) event.stopPropagation();
+		};
+		node.addEventListener('touchstart', start, { passive: true });
+		node.addEventListener('touchmove', slide, { passive: true });
+		return () => {
+			node.removeEventListener('touchstart', start);
+			node.removeEventListener('touchmove', slide);
+		};
+	}
 
 	const sided = $derived(buttons && !range);
 	/** A button goes on while it is held, after a moment. */
@@ -386,6 +411,7 @@
 					<div
 						class="t-slider-bar"
 						bind:this={bar}
+						{@attach sideways}
 						onpointerdown={grab}
 						onpointermove={(event) => event.pointerId === press?.pointer && follow(event)}
 						onpointerup={release}

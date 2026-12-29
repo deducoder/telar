@@ -121,6 +121,7 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 
 ## Internal pieces
 
+- `shared/form`: vuelve al valor inicial cuando se reinicia su formulario
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: avisa en desarrollo de un valor fuera de sus límites
 - `shared/number`: escribe el número como `Field`
@@ -135,6 +136,7 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 | `tests/Slider.marks.browser.test.ts` | las marcas, en cada salto o donde dice el producto, y su color bajo el de la barra; el color desde un origen, y los textos de los extremos |
 | `tests/Slider.range.browser.test.ts` | con dos círculos: que nunca se cruzan y guardan su distancia, con el puntero y con el teclado; que se separan si están en el mismo lugar; que se mueve el más cercano; lo que se oye, y que con el dedo la página se sigue desplazando |
 | `tests/Slider.server.test.ts` | en un formulario, con JavaScript y sin él: que cada valor viaja una vez, el de una lista también, que deshabilitado no viaja y que regresa al reiniciar; lo que dibuja el servidor y lo que se movió antes de cargar |
+| `tests/Slider.sheet.browser.test.ts` | dentro de una hoja: que al moverlo de lado la hoja se queda en su lugar, y que con el dedo hacia abajo se cierra |
 | `tests/Slider.small.browser.test.ts` | las medidas del chico y de sus botones, y los 44 que toca el dedo en los dos tamaños |
 | `tests/Slider.thumb.browser.test.ts` | con el valor sobre el círculo: que lo sigue también en el camino, que no se sale de la barra en los extremos, a 320 y con un texto largo, y que el nombre solo se oye |
 | `tests/Slider.values.browser.test.ts` | con una lista: que recorre solo sus valores, a la misma distancia; que da el valor y no su lugar; sus nombres, y un valor que no está en ella |
