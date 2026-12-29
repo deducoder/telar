@@ -1,7 +1,7 @@
 import '../shared/hold.js';
 declare function $$render<V extends number | string = number>(): {
     props: (Omit<{
-        /** What is chosen, over the bar. */
+        /** What is chosen, over the bar. With the value over the circle it is only heard. */
         label: string;
         /** The value chosen. Bindable. Without it, it starts at the least one. */
         value?: V;
@@ -35,6 +35,8 @@ declare function $$render<V extends number | string = number>(): {
         currency?: string;
         /** The words of a value that is not only a number, like «45 min»: they are seen and heard. */
         valueText?: (value: V) => string;
+        /** Where its value is read, always: next to the name, or over the circle, where there is no name over the bar. */
+        valuePlace?: "label" | "thumb";
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
@@ -53,7 +55,7 @@ declare function $$render<V extends number | string = number>(): {
     } & {
         onchange?: (value: V) => void;
     }) | (Omit<{
-        /** What is chosen, over the bar. */
+        /** What is chosen, over the bar. With the value over the circle it is only heard. */
         label: string;
         /** The value chosen. Bindable. Without it, it starts at the least one. */
         value?: V;
@@ -87,6 +89,8 @@ declare function $$render<V extends number | string = number>(): {
         currency?: string;
         /** The words of a value that is not only a number, like «45 min»: they are seen and heard. */
         valueText?: (value: V) => string;
+        /** Where its value is read, always: next to the name, or over the circle, where there is no name over the bar. */
+        valuePlace?: "label" | "thumb";
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
@@ -94,9 +98,10 @@ declare function $$render<V extends number | string = number>(): {
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "value" | "onchange" | "range" | "startLabel" | "endLabel"> & {
+    }, "value" | "onchange" | "range" | "startLabel" | "endLabel" | "valuePlace"> & {
         range: true;
         value?: undefined;
+        valuePlace?: "label";
         startLabel: string;
         endLabel: string;
         onchange?: (start: V, end: V) => void;

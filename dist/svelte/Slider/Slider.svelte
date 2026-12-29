@@ -5,7 +5,7 @@
 	import { decimalsIn, decimalsOf, sayNumber } from '../shared/number';
 
 	interface Props {
-		/** What is chosen, over the bar. */
+		/** What is chosen, over the bar. With the value over the circle it is only heard. */
 		label: string;
 		/** The value chosen. Bindable. Without it, it starts at the least one. */
 		value?: V;
@@ -36,6 +36,8 @@
 		currency?: string;
 		/** The words of a value that is not only a number, like «45 min»: they are seen and heard. */
 		valueText?: (value: V) => string;
+		/** Where its value is read, always: next to the name, or over the circle, where there is no name over the bar. */
+		valuePlace?: 'label' | 'thumb';
 		help?: string;
 		/** What is wrong, in the words of the product. It shows at once. */
 		error?: string;
@@ -47,9 +49,9 @@
 	type OfRange = 'range' | 'start' | 'end' | 'minGap' | 'startLabel' | 'endLabel' | 'separator';
 	/** One value or a range, never the two. */
 	type One = Omit<Props, OfRange | 'onchange'> & { [name in OfRange]?: undefined } & { onchange?: (value: V) => void };
-	type Range = Omit<Props, 'range' | 'value' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
+	type Range = Omit<Props, 'range' | 'value' | 'valuePlace' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; valuePlace?: 'label'; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
 
-	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, help, error, disabled = false, onchange }: One | Range = $props();
+	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', help, error, disabled = false, onchange }: One | Range = $props();
 
 	const uid = $props.id();
 
@@ -109,6 +111,18 @@
 		return typeof read === 'string' ? read : sayNumber(read as number, type, currency, decimals);
 	}
 	const text = $derived(spots.map(say).join(` ${separator} `));
+
+	const over = $derived(valuePlace === 'thumb' && !range);
+	/** How wide the value over the circle is, so it stops at the ends of the bar. Before it is measured, as in the page the server draws, its letters say about how much. */
+	let wide = $state(0);
+	function measure(node: HTMLElement) {
+		const read = () => (wide = node.offsetWidth);
+		read();
+		if (typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(read);
+		watch.observe(node);
+		return () => watch.disconnect();
+	}
 
 	/** Where the circles were when a person began to move one. */
 	let was: number[] | undefined;
@@ -208,27 +222,32 @@
 	role={range ? 'group' : undefined}
 	aria-labelledby={range ? `${uid}-label` : undefined}
 >
-	<div class="t-slider-head">
-		{#if range}<span class="t-label" id="{uid}-label">{label}</span>{:else}<label class="t-label" for="{uid}-0">{label}</label>{/if}
-		<output class="t-slider-value" for={range ? `${uid}-0 ${uid}-1` : `${uid}-0`} aria-live="off">{text}</output>
-	</div>
+	{#if !over}
+		<div class="t-slider-head">
+			{#if range}<span class="t-label" id="{uid}-label">{label}</span>{:else}<label class="t-label" for="{uid}-0">{label}</label>{/if}
+			<output class="t-slider-value" for={range ? `${uid}-0 ${uid}-1` : `${uid}-0`} aria-live="off">{text}</output>
+		</div>
+	{/if}
 	<FieldFrame {help} {error}>
 		{#snippet children({ answer, describedby })}
 			<div class="t-slider-row">
-				<!-- svelte-ignore a11y_no_static_element_interactions -->
-				<div
-					class="t-slider-bar"
-					bind:this={bar}
-					onpointerdown={grab}
-					onpointermove={(event) => event.pointerId === press?.pointer && follow(event)}
-					onpointerup={release}
-					onpointercancel={release}
-					onmousedown={(event) => range && event.preventDefault()}
-				>
-					<span class="t-slider-track"></span>
-					<span class="t-slider-fill"></span>
-					{@render circle(0, range ? startLabel : undefined, describedby, answer === 'error')}
-					{#if range}{@render circle(1, endLabel, describedby, answer === 'error')}{/if}
+				<div class="t-slider-over">
+					{#if over}<output class="t-slider-value" for="{uid}-0" aria-live="off" style:--t-slider-half={wide ? `${wide / 2}px` : `${text.length / 2}ch`} {@attach measure}>{text}</output>{/if}
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<div
+						class="t-slider-bar"
+						bind:this={bar}
+						onpointerdown={grab}
+						onpointermove={(event) => event.pointerId === press?.pointer && follow(event)}
+						onpointerup={release}
+						onpointercancel={release}
+						onmousedown={(event) => range && event.preventDefault()}
+					>
+						<span class="t-slider-track"></span>
+						<span class="t-slider-fill"></span>
+						{@render circle(0, range ? startLabel : over ? label : undefined, describedby, answer === 'error')}
+						{#if range}{@render circle(1, endLabel, describedby, answer === 'error')}{/if}
+					</div>
 				</div>
 			</div>
 		{/snippet}

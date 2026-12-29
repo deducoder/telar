@@ -327,6 +327,7 @@
 	"t-slider-bar": "internal",
 	"t-slider-fill": "internal",
 	"t-slider-head": "internal",
+	"t-slider-over": "internal",
 	"t-slider-row": "internal",
 	"t-slider-thumb": "internal",
 	"t-slider-track": "internal",

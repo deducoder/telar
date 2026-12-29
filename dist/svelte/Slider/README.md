@@ -44,6 +44,10 @@ Tocar la barra mueve el círculo más cercano.
 
 `type`, `decimals` y `currency` escriben el número como en `Field`. Un monto lleva los decimales de su moneda; con `decimals={0}` va sin ellos. Para lo demás está `valueText`, como «45 min». Un lector de pantalla oye lo mismo que se lee.
 
+### Where its value is
+
+Va junto al nombre, donde el dedo no lo tapa. Si no hay un nombre arriba, con `valuePlace="thumb"` va sobre el círculo, siempre a la vista y sin salirse de la barra; `label` solo se oye. Un rango no lo lleva ahí.
+
 ### Out of its limits
 
 Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que no está en `values`, en el primero. En desarrollo la consola lo avisa.
@@ -69,6 +73,7 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 | `decimals` | `number` | | cuántos decimales se leen |
 | `currency` | `string` | `'MXN'` | la moneda de un monto |
 | `valueText` | `(value) => string` | | las palabras del valor, como «45 min» |
+| `valuePlace` | `'label' \| 'thumb'` | `'label'` | dónde se lee el valor: junto al nombre, o sobre el círculo y sin nombre a la vista |
 | `help` | `string` | | la ayuda, debajo de la barra |
 | `error` | `string` | | qué está mal; sale de inmediato, en el lugar de la ayuda |
 | `disabled` | `boolean` | `false` | se ve pero no se mueve |
@@ -92,4 +97,5 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 |---|---|
 | `tests/Slider.browser.test.ts` | cómo se ve y cómo escribe su valor; que se detiene en cada salto y sin ellos se queda donde se suelta; que el círculo y el color se mueven a la vez; el teclado, su anillo y lo que se oye; que sigue al producto; sus límites; desactivado, y que Safari no le pone nada suyo |
 | `tests/Slider.range.browser.test.ts` | con dos círculos: que nunca se cruzan y guardan su distancia, con el puntero y con el teclado; que se separan si están en el mismo lugar; que se mueve el más cercano; lo que se oye, y que con el dedo la página se sigue desplazando |
+| `tests/Slider.thumb.browser.test.ts` | con el valor sobre el círculo: que lo sigue también en el camino, que no se sale de la barra en los extremos, a 320 y con un texto largo, y que el nombre solo se oye |
 | `tests/Slider.values.browser.test.ts` | con una lista: que recorre solo sus valores, a la misma distancia; que da el valor y no su lugar; sus nombres, y un valor que no está en ella |
