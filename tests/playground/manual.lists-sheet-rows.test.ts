@@ -15,10 +15,9 @@ describe('the Lists page of the manual shows the data rows that open another she
 		const demos = section!.blocks.flatMap((block) => (block.type === 'demo' ? [block.id] : []));
 		expect(demos).toEqual(['rows-that-open-another-sheet']);
 		const code = example('rows-that-open-another-sheet');
-		expect(code).toMatch(/<button type="button" class="t-dl-row">[^<]+<span class="v">/);
-		expect(code).toMatch(/<Badge status="[a-z]+" label="[^"]+" plain \/>/);
-		expect(code).toMatch(/class="t-dl-row t-dl-row--2"><span><b>[^<]+<\/b><small>[^<]+<\/small><\/span><svg/);
-		expect(code).not.toMatch(/t-ico--20/);
+		expect(code).toMatch(/<ListItem label="[^"]+" value="[^"]+" onclick=/);
+		expect(code).toMatch(/\{#snippet end\(\)\}<Badge status="[a-z]+" label="[^"]+" plain \/>/);
+		expect(code).toMatch(/<ListItem label="[^"]+" detail="[^"]+" onclick=/);
 		expect(code).not.toMatch(/>Editar</);
 	});
 

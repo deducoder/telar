@@ -150,7 +150,7 @@
 	});
 </script>
 
-<!-- The text, after what it is next to. A screen reader hears it from its button -->
+<!-- The text, after what it is next to, with the arrow that points at it. A screen reader hears it from its button -->
 {#snippet tipOf(tip: Tip, text: string, id?: string)}
 	<span
 		{id}
@@ -171,7 +171,7 @@
 		onpointerenter={tip.stay}
 		onpointerleave={tip.go}
 	>
-		{text}
+		{text}<i class={['t-arrow', !tip.below && 't-arrow--down']} style:left={tip.points === undefined ? undefined : `${tip.points}px`}></i>
 	</span>
 {/snippet}
 

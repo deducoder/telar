@@ -39,15 +39,19 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { ActionBar: ['label', 'scroller'], Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { ActionBar: ['label', 'scroller'], List: ['label'], Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'file-upload', 'copy-button', 'action-bar', 'link', 'field', 'slider', 'action-bar'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'file-upload', 'copy-button', 'action-bar', 'link', 'field', 'slider'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
 	it('is there for each component of the page of buttons', () => {
 		for (const name of ['button', 'bottom-action', 'add-button']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/buttons/try-${name}.svelte`);
+	});
+
+	it('is there for List, in the page of lists', () => {
+		expect(all.map(({ file }) => file)).toContain('./manual/docs/lists/try-list.svelte');
 	});
 
 	it('is there for each component of the page of inputs', () => {
@@ -195,6 +199,17 @@ describe('the code of an example that is drawn in two ways', () => {
 	});
 });
 
+describe('the code of an example that gives something to a piece inside', () => {
+	const source = "<script lang=\"ts\">\n\timport List from '../../../../../components/List/List.svelte';\n\timport ListItem from '../../../../../components/ListItem/ListItem.svelte';\n\n\tlet { detail, off, ...props }: { detail?: string; off?: boolean; [prop: string]: any } = $props();\n</script>\n\n<List {...props}>\n\t<ListItem label=\"Uno\" detail={detail} href=\"#uno\" disabled={off} />\n</List>\n";
+	const code = (props: Record<string, unknown>) => codeOf(source, props, {}, 'List.svelte').svelte;
+
+	it('writes it where it goes when a control gives it, and leaves no trace of it when it does not', () => {
+		expect(code({ label: 'Cosas', detail: 'Dos', off: true }).split('</script>\n\n')[1]).toBe('<List label="Cosas">\n  <ListItem label="Uno" detail="Dos" href="#uno" disabled />\n</List>');
+		expect(code({ label: 'Cosas' }).split('</script>\n\n')[1]).toBe('<List label="Cosas">\n  <ListItem label="Uno" href="#uno" />\n</List>');
+		for (const props of [{ label: 'Cosas' }, { label: 'Cosas', detail: 'Dos' }]) expect(code(props)).not.toMatch(/\$state|undefined/);
+	});
+});
+
 describe('the code of an example that is drawn in more than two ways', () => {
 	const source = "<script lang=\"ts\">\n\timport Chip from '../../../../../components/Chip/Chip.svelte';\n\n\tlet { kind = 'one', begins = '', ...props }: { kind?: string; begins?: string; [prop: string]: any } = $props();\n\tlet there = $state(true);\n</script>\n\n{#if kind === 'two'}\n\t{#if there}\n\t\t{#if begins}\n\t\t\t<Chip {...props}>\n\t\t\t\t{#if begins === 'a'}\n\t\t\t\t\t<i>A</i>\n\t\t\t\t{:else}\n\t\t\t\t\t<i title={props.label}>B {props.label}</i>\n\t\t\t\t{/if}\n\t\t\t</Chip>\n\t\t{:else}\n\t\t\t<Chip {...props} />\n\t\t{/if}\n\t{:else}\n\t\t<p>Nada</p>\n\t{/if}\n{:else}\n\t<Chip {...props} />\n{/if}\n";
 	const code = (props: Record<string, unknown>) => codeOf(source, props, {}, 'Chip.svelte').svelte;
@@ -221,6 +236,8 @@ describe('the code of the examples that go with one that a person tries', () => 
 		const code = (attributes: string) => `<script>\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n<Select label="Uno" options={[]} ${attributes} />`;
 		const fields = (name: string) => `{#snippet card()}Uno{/snippet}\n\n<Choice label="Uno" options={[{ value: 'a', label: 'A', fields: ${name} }]} />`;
 		expect(codeErrors([fields('card'), fields('other')]).map((found) => found.length > 0)).toEqual([false, true]);
+		const taken = (type: string) => `<script lang="ts">\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n{#snippet row(name: ${type})}<Select label={name} options={[]} />{/snippet}\n{@render row('Uno')}`;
+		expect(codeErrors([taken('string'), taken('number')]).map((found) => found.length > 0)).toEqual([false, true]);
 		expect(codeErrors([code(''), code('sise="big"'), code('compact="yes"')]).map((found) => found.length > 0)).toEqual([false, true, true]);
 	});
 });

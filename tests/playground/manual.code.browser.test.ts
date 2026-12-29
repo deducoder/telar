@@ -22,7 +22,7 @@ for (const theme of behaviorThemes) {
 			const press = (target: ReturnType<FixturePage['raw']['locator']>) => (phone ? target.tap() : target.click());
 
 			it('gives every example of the page a closed "Ver código" button, with no code drawn until it is opened', async () => {
-				const page = await openManual('components/lists', { theme, ...size });
+				const page = await openManual('components/navigation', { theme, ...size });
 				try {
 					const examples = await page.raw.locator('[data-demo]').count();
 					expect(examples).toBeGreaterThan(5);
@@ -36,16 +36,16 @@ for (const theme of behaviorThemes) {
 			});
 
 			it('opens the code of an example that is only classes, with its file, in Svelte alone, and closes it', async () => {
-				const page = await openManual('components/lists', { theme, ...size });
+				const page = await openManual('components/line-items', { theme, ...size });
 				try {
-					const on = demo(page, 'section-head');
+					const on = demo(page, 'read');
 					const button = on.getByRole('button', { name: 'Ver código' });
 					await press(button);
 					expect(await on.getByRole('button', { name: 'Ocultar código' }).getAttribute('aria-expanded')).toBe('true');
-					expect(await on.locator('.t-codeblock-file').textContent()).toBe('SectionHead.svelte');
+					expect(await on.locator('.t-codeblock-file').textContent()).toBe('Read.svelte');
 					expect(await on.locator('.t-codeblock-kind').isVisible()).toBe(!phone);
 					expect(await on.locator('[role="tab"]').count()).toBe(0);
-					expect(await lines(on)).toContain('t-sechead');
+					expect(await lines(on)).toContain('t-li');
 					// Only that example opened
 					expect(await page.raw.locator('.t-codeblock').count()).toBe(1);
 					await press(on.getByRole('button', { name: 'Ocultar código' }));

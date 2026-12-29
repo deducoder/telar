@@ -72,6 +72,7 @@ En una ventana de 440 de alto o menos, como con un zoom grande, se desplaza el p
 - `shared/reach`: si el contenido que se desplaza no tiene nada que se alcance con el teclado, se alcanza él
 - `shared/keep-place`: conserva lo que la persona leía, y el campo donde está, cuando la ventana baja o recupera su alto
 - `shared/desktop-state`: el estado de escritorio que comparten `SideNav` y `SidePanel`
+- `shared/in-list`: que lo que va dentro no se tome por una fila de la lista donde se escribió
 
 ## Tests
 

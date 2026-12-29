@@ -32,12 +32,15 @@ describe('the Lists page of the manual says which piece a single row that is tap
 		const code = example('group-or-loose');
 		const loose = tags(code, /<a class="t-row[^"]*"/g);
 		expect(loose).toEqual(['<a class="t-row"', '<a class="t-row is-active"']);
-		const groups = code.split('<div class="t-group">').slice(1);
+		const groups = code.split('<List ').slice(1);
 		expect(groups).toHaveLength(3);
-		const rows = groups.map((group) => tags(group, /<a class="t-dl-row[^"]*"/g));
-		expect(rows[0]).toEqual(['<a class="t-dl-row"', '<a class="t-dl-row"', '<a class="t-dl-row"']);
-		expect(rows[1]).toEqual(['<a class="t-dl-row"', '<a class="t-dl-row is-active"', '<a class="t-dl-row"']);
-		expect(rows[2], 'a list with one item keeps its group').toEqual(['<a class="t-dl-row"']);
+		const rows = groups.map((group) => tags(group, /<ListItem [^>]*href="#" \/>/g).length);
+		// The last one, a list with one item, keeps its group
+		expect(rows).toEqual([3, 3, 1]);
+		// Only the row in the middle of the second group is pressed
+		expect(code).toMatch(/querySelectorAll\('a'\)\[1\]\.classList\.add\('is-active'\)/);
+		expect(code.split('{@attach pressed}')).toHaveLength(2);
+		expect(code.split('{@attach pressed}')[1].indexOf('Grupo, al tocar')).toBeLessThan(code.split('{@attach pressed}')[1].indexOf('Lista con un elemento'));
 		expect(code).not.toMatch(/background/);
 		expect(tags(code, /<span class="t-help">[^<]+/g).map((one) => one.replace(/.*>/, ''))).toEqual(['Fila suelta', 'Fila suelta, al tocar', 'Grupo de varias filas', 'Grupo, al tocar', 'Lista con un elemento']);
 	});

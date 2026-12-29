@@ -12,7 +12,7 @@ Después entra en una versión nueva de Telar: para pasarlo a código se declara
 
 La página de un componente nuevo empieza con un ejemplo que se prueba. `Select` es la muestra: `docs/select.ts` y la carpeta `docs/select/`, en `tests/playground/manual/`.
 
-1. `docs/<página>/try-<nombre>.svelte` dibuja la pieza. Recibe las props de los controles en `{...props}` y, por su nombre, lo que ella cambia, como `value`. La etiqueta va sola en su línea; si la pieza lleva algo adentro, va en los renglones de abajo.
+1. `docs/<página>/try-<nombre>.svelte` dibuja la pieza. Recibe las props de los controles en `{...props}` y, por su nombre, lo que ella cambia, como `value`. La etiqueta va sola en su línea; si la pieza lleva algo adentro, va en los renglones de abajo. Lo que un control le da a una pieza de adentro se recibe por su nombre y sin valor inicial (`detail`), y se escribe `detail={detail}`: en el código sale solo cuando el control lo da.
 2. `docs/<página>/try-<nombre>.ts` exporta `attempt`: sus controles y sus estados. `picks` son los que se eligen y `toggles` los que se encienden. `off` da la razón cuando uno no aplica, y `names` los íconos que el código escribe por su nombre.
 3. `docs/<página>.ts` lleva estas secciones, en este orden:
    - Try it: el componente, una frase y el bloque `try`.

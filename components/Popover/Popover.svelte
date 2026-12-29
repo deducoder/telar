@@ -9,6 +9,7 @@
 	import { byKeyboard, isUnder, layerIsOpen } from '../Layer/Layer.svelte';
 	import { GAP, anchored, onPersonScroll } from '../shared/anchored.svelte';
 	import { focusable } from '../shared/focusable';
+	import { isRow } from '../shared/in-list';
 	import { escapeCloses } from '../shared/over-layer';
 	import { keyboardIsOpen } from '../shared/floor';
 	import { reach } from '../shared/reach.svelte';
@@ -40,6 +41,7 @@
 	let { label, open = $bindable(false), triggerClass = '', side = 'bottom', align = 'end', keepOnScroll = false, beforeclose, trigger, header, children, footer }: Props = $props();
 
 	const uid = $props.id();
+	const listed = isRow();
 	let wrap = $state<HTMLElement>();
 	let button = $state<HTMLElement>();
 	let panel = $state<HTMLElement>();
@@ -232,7 +234,7 @@
 <svelte:document onkeydown={elsewhere} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div bind:this={wrap} class={row ? 't-popover-row' : undefined} style={row ? undefined : 'position:relative;display:inline-block'} {onkeydown} {onfocusout}>
+<svelte:element this={listed ? 'li' : 'div'} bind:this={wrap} class={row ? 't-popover-row' : undefined} style={row ? undefined : 'position:relative;display:inline-block'} {onkeydown} {onfocusout}>
 	<button
 		bind:this={button}
 		type="button"
@@ -281,4 +283,4 @@
 		</div>
 		{#if place.points !== null}<span class={['t-arrow', place.up && 't-arrow--down']} style:left={place.points === undefined ? undefined : `${place.points}px`}></span>{/if}
 	</div>
-</div>
+</svelte:element>

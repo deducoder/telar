@@ -32,6 +32,7 @@ export declare function createTip(button: () => HTMLElement | undefined, { loose
     readonly rests: boolean;
     readonly side: Side;
     readonly below: boolean;
+    readonly points: number | undefined;
     readonly over: {
         left: number;
         top: number;
