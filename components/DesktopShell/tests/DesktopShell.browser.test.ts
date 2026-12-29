@@ -91,3 +91,18 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
+
+describe('the change of page of DesktopShell', () => {
+	it('names only one of the loose buttons of its head: a name said twice leaves the page with no transition', async () => {
+		const page = await openFixture('DesktopShellFixture', { width: 1440, height: 900, props: { two: 'yes' } });
+		try {
+			const named = await page.raw.evaluate(() => {
+				document.documentElement.dataset.tChange = 'fade';
+				return [...document.querySelectorAll('.t-appbar-acts > *')].map((one) => getComputedStyle(one).getPropertyValue('view-transition-name'));
+			});
+			expect(named).toEqual(['t-headpill', 'none']);
+		} finally {
+			await page.close();
+		}
+	});
+});

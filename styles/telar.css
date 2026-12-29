@@ -1471,8 +1471,8 @@ html[data-t-change=step-l]::view-transition-new(t-page){animation:t-page-in-l 21
 html[data-t-change=fade]::view-transition-new(t-page){animation:t-page-in 210ms var(--ease-out) 90ms both}
 /* The action pill of the head stays in its place: with a pill on both pages it takes the width of the new one with the spring of the mark
    of the tab bar, drawn with its veil so its round ends never stretch; the icon on both slides to its place, the one that goes shrinks
-   and fades, and the one that arrives grows after the stagger */
-html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:is(.t-headpill,.t-iconbtn),html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:where(.t-tipwrap,.t-tipped)>.t-iconbtn{view-transition-name:t-headpill}
+   and fades, and the one that arrives grows after the stagger. With loose buttons only the first one is named: a name said twice stops it all */
+html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:is(.t-headpill,.t-iconbtn):where(:not(:is(.t-headpill,.t-iconbtn,.t-tipwrap:has(>.t-iconbtn),.t-tipped:has(>.t-iconbtn))~*)),html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:where(.t-tipwrap,.t-tipped):where(:not(:is(.t-headpill,.t-iconbtn,.t-tipwrap:has(>.t-iconbtn),.t-tipped:has(>.t-iconbtn))~*))>.t-iconbtn{view-transition-name:t-headpill}
 html[data-t-pill=morph]::view-transition-group(t-headpill){animation-duration:var(--motion-slide);animation-timing-function:var(--spring);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
 html[data-t-pill=morph]::view-transition-old(t-headpill),html[data-t-pill=morph]::view-transition-new(t-headpill){display:none}
 html[data-t-pill=morph]::view-transition-group(*.t-act){animation-duration:var(--motion-slide);animation-timing-function:var(--spring)}
