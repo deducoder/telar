@@ -66,7 +66,7 @@ Se abre hacia arriba (`t-menu-wrap--up`) si su alto más 8 no cabe debajo de su 
 
 Si no cabe ni abajo ni arriba, abre abajo y la página sube sola lo justo para verlo entero, con 16 debajo. Su botón queda siempre a la vista, a 8 de la barra de arriba o de la orilla. Ese movimiento no lo cierra, y con menos movimiento es de una vez. Al cerrar, la página se queda donde está.
 
-Si ni así cabe, o la página no puede subir más, toma el lugar que hay y sus opciones se desplazan por dentro (`is-tall`): termina a la mitad de una, para que se vea que hay más. Donde la página termina justo debajo de su botón, abre hacia arriba. Lo mismo si la ventana cambia mientras está abierto, como al girar el teléfono.
+Si ni así cabe, o la página no puede subir más, toma el lugar que hay y sus opciones se desplazan por dentro (`is-tall`): termina a la mitad de una, para que se vea que hay más. Donde la página termina justo debajo de su botón, abre hacia arriba. Lo mismo si la ventana cambia mientras está abierto, como al girar el teléfono. También dentro de un contenedor que crece con la página y no se desplaza, aunque lleve `overflow-x: hidden`.
 
 ### Inside a box that scrolls
 

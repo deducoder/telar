@@ -137,6 +137,39 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		}
 	});
 
+	it.each(['overflow-x:hidden', 'overflow:hidden', 'overflow:auto'])('does the same in an app whose wrapper grows with it and scrolls nothing: %s', async (css) => {
+		const page = await start(PORTRAIT, `document.querySelector('.telar').style.cssText += ';${css}'`);
+		try {
+			await open(page, one);
+			await rests(page, needed(PORTRAIT));
+			const { button, menu, tall } = await seen(page);
+			expect([menu.top - button.bottom, menu.bottom, tall, await isOpen(page)]).toEqual([8, 664 - 16, false, true]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ name: 'the page goes on after it', after: 1200 },
+		{ name: 'the page ends with it', after: 0 }
+	])('is reached whole at the end of a wrapper that clips it, where $name', async ({ after }) => {
+		const page = await start(PORTRAIT, `${short(20)}; const app = document.querySelector('.telar'); app.style.overflowX = 'hidden'; app.insertAdjacentHTML('afterend', '<div style="height:${after}px"></div>')`);
+		try {
+			await open(page, one);
+			await longer(page);
+			const { button, menu, tall } = await seen(page);
+			expect(menu.top).toBeGreaterThanOrEqual(0);
+			expect(menu.bottom).toBeLessThanOrEqual(664);
+			expect(button.top).toBeGreaterThanOrEqual(0);
+			if (tall) await wheel(page, 3000, await middle(page, MENU));
+			await longer(page);
+			const last = await page.raw.evaluate(() => (({ top, bottom }) => ({ top, bottom }))([...document.querySelectorAll('[role="menuitem"]')].at(-1)!.getBoundingClientRect()));
+			expect(last.bottom).toBeLessThanOrEqual((await page.rect(MENU)).bottom + 1);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each([
 		{ name: 'the top of the window', alter: '', top: 8 },
 		{ name: 'a bar that is there', alter: bar(0), top: 64 },

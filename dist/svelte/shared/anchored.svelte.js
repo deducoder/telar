@@ -386,17 +386,18 @@ export function anchored(piece) {
     /**
      * A panel of `cut` in the page that is whole neither under nor over its trigger goes under it, and the page goes up only as far as the
      * panel needs, with its trigger always in sight. With less room than that it scrolls inside. The page does not come back when it closes.
+     * A box that scrolls nothing and does not cut it, as the wrapper of an app, goes with the page: only its ends count.
      */
     function bring(height) {
         mine?.halt();
         brought = false;
         const box = boxesOf(piece.wrap);
-        if (box.scrolls || box.top !== -Infinity || box.bottom !== Infinity || piece.wrap.closest('[aria-modal="true"],dialog'))
+        if (box.scrolls || !wholeIn(natural(), box) || piece.wrap.closest('[aria-modal="true"],dialog'))
             return;
         const gap = GAP * scale();
         const fits = () => {
             const { top, bottom } = piece.trigger.getBoundingClientRect();
-            return { under: height <= floor(bottom) - bottom - gap, over: height <= top - gap };
+            return { under: height <= Math.min(floor(bottom), box.bottom) - bottom - gap, over: height <= top - gap - Math.max(0, box.top) };
         };
         const { under, over } = fits();
         if (under || over) {
@@ -411,7 +412,7 @@ export function anchored(piece) {
         const most = rise(piece.trigger, gap);
         // A bar that stays in the window does not go up with the page, and a page that nobody can scroll would stay where it is taken
         let by = stays(piece.wrap) || locked() ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
-        const [below, above] = [end - trigger.bottom - gap + by, rise(piece.trigger, gap, true) - EDGE];
+        const [below, above] = [Math.min(end + by, box.bottom) - trigger.bottom - gap, Math.min(rise(piece.trigger, gap, true) - EDGE, trigger.top - gap - box.top)];
         up = below < FEW && above > below;
         if (up)
             by = 0;
