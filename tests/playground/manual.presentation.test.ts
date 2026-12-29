@@ -128,7 +128,7 @@ describe('the examples of the pages of components', () => {
 			)
 		);
 		expect(opened.length).toBeGreaterThan(15);
-		// These show something of their own, with a menu in it: a header, a card, or what is removed from a list
-		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['lists/removed-place', 'navigation/header-open', 'surfaces/card', 'surfaces/card-with-actions']);
+		// These show something of their own, with a menu or a question in it: a list with its bar, a header, a card, or what is removed from a list
+		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['action-bar/ask-before-deleting', 'lists/removed-place', 'navigation/header-open', 'surfaces/card', 'surfaces/card-with-actions']);
 	});
 });

@@ -333,7 +333,7 @@ describe('the pieces of the playground, with every state named', () => {
 
 	it('has a gallery for every piece drawn so far', () => {
 		const drawn = [
-			'Switch', 'CheckRadio', 'Checkbox', 'Choice', 'ChoiceRow', 'Button', 'CopyButton', 'IconButton', 'Pill', 'Chip', 'ChipGroup', 'Field',
+			'Switch', 'CheckRadio', 'Checkbox', 'Choice', 'ChoiceRow', 'Button', 'CopyButton', 'IconButton', 'ActionBar', 'Pill', 'Chip', 'ChipGroup', 'Field',
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Progress', 'Steps', 'Breadcrumbs', 'Pagination', 'Empty', 'Notice',
 			'Card', 'CardAct', 'Row', 'GroupLine', 'DescriptionList', 'List', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'PageDots',
 			'TextArea', 'Stepper', 'NumberPair', 'DatePicker', 'TimePicker', 'Autocomplete', 'Select', 'RangeField', 'Slider', 'CodeInput', 'QrCode', 'OptionGroup', 'Days', 'Upload', 'FileUpload', 'Disclosure',

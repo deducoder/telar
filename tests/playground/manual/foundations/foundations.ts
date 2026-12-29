@@ -292,6 +292,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Hoja', piece: 'Sheet', moments: ['Toque', 'Arrastre'], note: 'Sus secciones cambian con los patrones de abajo.' },
 			{ name: 'Panel de escritorio', piece: 'Layer', moments: ['Toque'] },
 			{ name: 'Barra de resumen', piece: 'SummaryBar', moments: ['Toque'] },
+			{ name: 'Barra de acciones', piece: 'ActionBar', moments: ['Toque'], note: 'Con pestañas, primero se van ellas y luego llega la barra. Al bajar por la página se encoge y sus íconos se desvanecen.' },
 			{ name: 'Campos que abre una opción', piece: 't-opens', moments: [] },
 			{ name: 'Campos de una opción en su grupo', piece: 't-line-fields', moments: [], note: 'Primero se estira su lugar y luego aparecen; al cerrar, salen primero.' },
 			{ name: 'Error de un interruptor', piece: 't-line-error', moments: [], note: 'Igual que los campos de una opción, bajando 4 px.' },
