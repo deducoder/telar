@@ -10,6 +10,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 
 ### Added
 
+- `AppBar`: la parte de arriba de una pantalla, con su título (`title`), una frase debajo (`subtitle`) y la flecha para regresar (`back`), que es un enlace y dice a dónde lleva. Los botones van en una línea de 44 y el título debajo; sin regresar, el título sube a esa línea. Uno largo baja de renglón.
 - `Avatar`: la foto de una persona o, mientras no hay o si no carga, las iniciales de su nombre. Un nombre sin letras, como un teléfono, lleva el ícono de persona. Mide 32, 48 o 120 (`size`), y con `shape="square"` lleva esquinas en lugar de círculo, para un equipo o un proyecto. Un lector de pantalla dice el nombre; con `decorative`, cuando ya está escrito al lado, no lo repite.
 - `AvatarGroup`: varias personas en poco espacio, las primeras y cuántas faltan. El producto elige cuántas se ven con `max`, y un lector de pantalla oye solo `label`.
 - `Chip`: una palabra que filtra al tocarla (`pressed`), o que se quita con su X (`onremove`), nunca las dos. Un filtro encendido lleva una palomita en un círculo y no cambia de ancho, así nada se mueve alrededor. Puede llevar al inicio un símbolo o un `Avatar` (`start`), y la palomita toma su lugar, y al final cuántos hay (`count`). En el que se quita solo se toca la X, que dice qué quita (`removeLabel`). Mide 40 o 32 de alto (`size`) y siempre se toca en 44. Un texto largo se corta con «…».

@@ -140,7 +140,7 @@ declare function $$render<V extends number | string = number>(): {
         disabled?: boolean;
         /** A person let it go in another value: the moment to save it. A range gives its start and its end. */
         onchange?: ((value: V) => void) | ((start: V, end: V) => void);
-    }, "value" | "name" | "onchange" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
+    }, "name" | "value" | "onchange" | "range" | "startLabel" | "endLabel" | "origin" | "valuePlace" | "buttons" | "decreaseLabel" | "increaseLabel"> & {
         range: true;
         value?: undefined;
         name?: undefined;
@@ -154,7 +154,7 @@ declare function $$render<V extends number | string = number>(): {
         onchange?: (start: V, end: V) => void;
     });
     exports: {};
-    bindings: "value" | "start" | "end";
+    bindings: "start" | "end" | "value";
     slots: {};
     events: {};
 };
@@ -162,7 +162,7 @@ declare class __sveltets_Render<V extends number | string = number> {
     props(): ReturnType<typeof $$render<V>>['props'];
     events(): ReturnType<typeof $$render<V>>['events'];
     slots(): ReturnType<typeof $$render<V>>['slots'];
-    bindings(): "value" | "start" | "end";
+    bindings(): "start" | "end" | "value";
     exports(): {};
 }
 interface $$IsomorphicComponent {
