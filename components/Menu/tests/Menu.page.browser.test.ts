@@ -223,6 +223,20 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		}
 	});
 
+	it.each(['documentElement', 'body'])('scrolls inside, with the page still, when a person cannot scroll it: overflow hidden in %s', async (which) => {
+		const page = await start(PORTRAIT, `document.${which}.style.overflow = 'hidden'`);
+		try {
+			await open(page, one);
+			await longer(page);
+			const { button, menu, tall } = await seen(page);
+			expect([await scrolled(page, null), button.top, menu.top, tall]).toEqual([0, 310, 362, true]);
+			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);
+			expect(await shows(page)).toBeCloseTo(0.5, 1);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('goes over its button, in sight, when the page ends under it', async () => {
 		const page = await start({ width: 390, height: 500, count: 12, top: 800 }, short(20));
 		try {

@@ -36,6 +36,11 @@ function stays(piece) {
             return true;
     return false;
 }
+/** Whether a person cannot scroll the page, as under a layer of the product: what the root says rules it, and without it what the body says. */
+function locked() {
+    const root = getComputedStyle(document.documentElement).overflowY;
+    return /hidden|clip/.test(root === 'visible' ? getComputedStyle(document.body).overflowY : root);
+}
 /** With less room than this under what opens it, where the page ends, a panel that scrolls inside goes over it, and it is never made shorter while the window has room: two options and a half. */
 const FEW = 120;
 /** What stays between the option with the focus and the edge of a panel that scrolls to it. */
@@ -338,8 +343,8 @@ export function anchored(piece) {
         const trigger = piece.trigger.getBoundingClientRect();
         const end = floor(trigger.bottom) - EDGE;
         const most = rise(piece.trigger, gap);
-        // A bar that stays in the window does not go up with the page
-        let by = stays(piece.wrap) ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
+        // A bar that stays in the window does not go up with the page, and a page that nobody can scroll would stay where it is taken
+        let by = stays(piece.wrap) || locked() ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
         const [below, above] = [end - trigger.bottom - gap + by, rise(piece.trigger, gap, true) - EDGE];
         up = below < FEW && above > below;
         if (up)
