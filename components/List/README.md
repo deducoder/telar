@@ -17,7 +17,9 @@ import List from "@deducoder/telar/components/List.svelte";
 </List>
 ```
 
-El producto pone el nombre de la lista y sus filas. Telar pone la caja, las líneas entre filas y lo que oye un lector de pantalla. Cada fila es un `ListItem`.
+El producto pone el nombre de la lista y sus filas. Telar pone la caja, las líneas entre filas y lo que oye un lector de pantalla. Cada fila es un `ListItem`, o un `Popover` con `triggerClass="t-dl-row"`.
+
+La fila que se señala, se presiona o recibe el foco oculta sus dos líneas, la de arriba y la de abajo.
 
 ### Name
 
@@ -44,6 +46,7 @@ Dentro de una hoja o de una tarjeta, que ya son una caja, va con `plain`: las mi
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/in-list`: le dice a lo que va adentro que es una de sus filas
 - `shared/deprecated`: avisa una sola vez, en desarrollo, que falta su nombre
 
 ## Tests
@@ -51,4 +54,5 @@ Dentro de una hoja o de una tarjeta, que ya son una caja, va con `plain`: las mi
 | File | Description |
 |---|---|
 | `tests/List.svelte.test.ts` | que avisa en desarrollo si le falta su nombre, y nunca en producción (jsdom) |
+| `tests/List.lines.browser.test.ts` | que la fila que se señala, se presiona o recibe el foco oculta sus dos líneas, también junto a una que solo informa o a un `Popover`; y un `Popover` como fila, cerrado, abierto y en colores forzados |
 | `tests/List.browser.test.ts` | su título, dónde empieza y qué letra lleva; que sin fondo sus filas son las mismas; y cómo la oye un lector de pantalla |

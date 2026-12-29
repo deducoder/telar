@@ -1975,10 +1975,15 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* One that opens nothing is no button: it stays as it is when it is pointed at or pressed */
 .t-list-rows.t-list-rows>li>div.t-dl-row{background-color:transparent;background-image:linear-gradient(var(--line),var(--line))}
 .t-list-rows.t-list-rows>li:first-child>.t-dl-row{background-image:none}
+/* The touched one shows its whole shape: its own line hides, and the one of the row under it, whatever that one is */
+.t-list-rows.t-list-rows>li:has(>:is(a,button).t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus,[aria-expanded="true"]))+li>.t-dl-row{background-image:none}@media (hover:hover){.t-list-rows.t-list-rows>li:has(>:is(a,button).t-dl-row:hover)+li>.t-dl-row{background-image:none}}
 @media (forced-colors:active){.t-list-rows>li:not(:first-child)>.t-dl-row{padding-top:11px;border-top:1px solid CanvasText;border-radius:0}}
 .t-list-text{flex:1 1 auto;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .t-list-text>small{margin-top:2px;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-list-value{flex:none;max-width:45%;color:var(--text-muted);text-align:right;overflow-wrap:anywhere}
+/* The value that a product writes in the button of a popover */
+.t-list-rows>li>.t-dl-row>.v{font-weight:400;color:var(--text-muted)}
+.t-list-rows>li>.t-dl-row>.v+.t-ico{margin-left:-8px}
 .t-list-rows>li>.t-dl-row>:is(.t-list-text,.t-list-value)+.t-ico{margin-left:0}
 .t-list-rows>li>.t-dl-row>.t-list-value+.t-ico{margin-left:-8px}
 .t-list-rows>li>.t-dl-row.is-off{opacity:.5;color:var(--text)}

@@ -1,8 +1,10 @@
 <script lang="ts">
 	import List from '../../../components/List/List.svelte';
 	import ListItem from '../../../components/ListItem/ListItem.svelte';
+	import Popover from '../../../components/Popover/Popover.svelte';
+	import Switch from '../../../components/Switch/Switch.svelte';
 
-	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, or one that is `off`. */
+	/** A `List` with one kind of row: the ones that `open`, the ones that only say a `fact`, a `long` one, one that is `off`, or one of each piece that goes in a list (`mixed`). */
 	let { theme = 'light', kind = 'open', title = '', detail = '', plain = '' }: { theme?: string; kind?: string; title?: string; detail?: string; plain?: string } = $props();
 	let touched = $state<string[]>([]);
 	const touch = (name: string) => () => void touched.push(name);
@@ -29,6 +31,16 @@
 			<ListItem label="Perfil" href="#perfil" />
 			<ListItem label="Idioma" href="#idioma" onclick={touch('idioma')} disabled />
 			<ListItem label="Avisos" onclick={touch('avisos')} disabled />
+			<ListItem label="Contraseña" href="#contrasena" />
+		{:else if kind === 'mixed'}
+			<ListItem label="Perfil" href="#perfil" />
+			<ListItem label="Folio" value="A-1042" />
+			<ListItem label="Idioma" value="Español" onclick={touch('idioma')} />
+			<Popover label="Desglose" triggerClass="t-dl-row">
+				{#snippet trigger()}Total<span class="v">$540</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg>{/snippet}
+				<Switch label="Con envío" />
+				<Switch label="Con propina" />
+			</Popover>
 			<ListItem label="Contraseña" href="#contrasena" />
 		{/if}
 	</List>

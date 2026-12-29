@@ -44,6 +44,7 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/in-list`: que lo que va dentro de la fila no se tome por otra fila de la lista
 
 ## Tests
 

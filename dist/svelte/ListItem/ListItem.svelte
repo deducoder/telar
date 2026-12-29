@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../shared/hold.js';
+	import { isRow } from '../shared/in-list';
 
 	interface Props {
 		/** The name of the row. */
@@ -18,6 +19,8 @@
 
 	let { label, detail, value, href, onclick, disabled = false }: Props = $props();
 
+	// It is the row: what the product puts in it is not another one
+	isRow();
 	const GO = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 </script>
 
