@@ -15,14 +15,13 @@
 		{ id: 'menu', title: 'Menu', drawn: 440, states: [{ file: 'surfaces/card-with-actions' }] },
 		{ id: 'palette', title: 'Command palette', drawn: 560, states: [{ file: 'command-palette/palette' }] },
 		{
-			id: 'bottom-action-states',
-			title: 'Bottom action',
-			screen: 412,
+			id: 'summary-bar-states',
+			title: 'Summary bar',
 			states: [
-				{ file: 'buttons/bottom-action', name: 'Normal', text: 'Lleva a su destino, también sin JavaScript.' },
-				{ file: 'buttons/bottom-action-quiet', name: 'Quieta', text: 'A la mitad y sin sombra, pero responde; un lugar cerrado.' },
-				{ file: 'buttons/bottom-action-busy', name: 'Esperando', text: 'No acepta otro toque y, pasados 300 ms, muestra el giro.' },
-				{ file: 'buttons/bottom-action-disabled', name: 'Deshabilitada', text: 'A la mitad, sin sombra, y no responde.' }
+				{ file: 'navigation/summary-bar', name: 'Normal', text: 'Cuenta arriba, total abajo.' },
+				{ file: 'navigation/summary-bar-disabled', name: 'Deshabilitada', text: 'El resumen se queda y dice por qué.' },
+				{ file: 'navigation/summary-bar-large-figures', name: 'Cifras grandes', text: 'Solo número y unidad.' },
+				{ file: 'navigation/summary-bar-desktop', name: 'En computadora', text: 'Centrada, sobre el borde inferior.' }
 			]
 		},
 		{

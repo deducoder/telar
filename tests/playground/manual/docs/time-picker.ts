@@ -4,13 +4,63 @@ import type { Docs } from './types';
 export const docs: Docs = {
 	sections: [
 		{
-			id: "time-picker",
+			id: "try-it",
 			level: 2,
-			title: "TimePicker",
+			title: "Try it",
 			components: ["TimePicker"],
 			blocks: [
 				{ type: 'text', text: "Un campo que se toca y abre dos columnas, hora y minuto. Se deslizan con el dedo o con la rueda del mouse, y lo que queda en la banda del centro es lo elegido: el campo cambia al mismo tiempo. Un número que se toca va al centro." },
-				{ type: 'demo', id: "time-picker", piece: "TimePicker" },
+				{ type: 'try', id: "try-time-picker", piece: "TimePicker" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "Dónde se usa, junto a otras piezas. Las opciones de cada prop se prueban arriba." }]
+		},
+		{
+			id: "in-a-form",
+			level: 3,
+			title: "In a form",
+			blocks: [
+				{ type: 'text', text: "Sin hora, el formulario no se envía y el campo dice qué falta. El producto recibe <code>10:30</code>, sin importar cómo se ve." },
+				{ type: 'demo', id: "in-a-form", piece: "TimePicker" },
+			]
+		},
+		{
+			id: "with-a-switch",
+			level: 3,
+			title: "With a switch",
+			blocks: [
+				{ type: 'text', text: "Una hora que solo a veces hace falta sale al encender su interruptor." },
+				{ type: 'demo', id: "with-a-switch", piece: "TimePicker" },
+			]
+		},
+		{
+			id: "with-days",
+			level: 3,
+			title: "With days",
+			blocks: [
+				{ type: 'text', text: "Lo que se repite pide sus días y su hora. Aquí las clases empiezan cada cuarto de hora." },
+				{ type: 'demo', id: "with-days", piece: "TimePicker" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. La etiqueta, la ayuda, el error y lo opcional se ven como en Field. Uno que se puede dejar vacío (<code>optional</code>) trae, cuando tiene una hora, un botón que la borra." },
+				{ type: 'state-table', id: "try-time-picker", piece: "TimePicker" },
+			]
+		},
+		{
+			id: "the-panel",
+			level: 2,
+			title: "The panel",
+			blocks: [
+				{ type: 'text', text: "Dónde sale y cómo se recorre." },
 				{ type: 'rules', items: [
 					"<b>Sale encima, sin empujar.</b> En una tableta o una computadora el panel aparece encima del contenido, a 8 del campo y con su mismo ancho.",
 					"<b>El teléfono usa el suyo.</b> En un teléfono se abre el reloj del dispositivo, que la persona ya conoce.",
@@ -31,7 +81,8 @@ export const docs: Docs = {
 					"<b>Con am o pm.</b> Con <code>hourCycle={12}</code> la hora lleva su am o pm, y una escrita sin él conserva el de la hora anterior.",
 					"<b>Un solo formato al guardar.</b> Lo que recibe el producto es igual en las dos formas: <code>17:20</code>."
 				] },
-				{ type: 'demo', id: "typed-and-12-hours", piece: "TimePicker", caption: "En una computadora, escribe 6:45 y sal del campo: sigue siendo de la tarde." },
+				{ type: 'text', text: "En una computadora, escribe 6:45 y sal del campo: sigue siendo de la tarde." },
+				{ type: 'demo', id: "typed-and-12-hours", piece: "TimePicker" },
 			]
 		},
 		{
@@ -45,16 +96,7 @@ export const docs: Docs = {
 					"<b>Pocas horas no dan vuelta.</b> Con menos de cinco horas, la columna tiene principio y fin.",
 					"<b>Fuera de horario, lo dice.</b> Si se escribe una hora que no va, el campo la conserva y dice cuáles van, y su formulario no se envía."
 				] },
-				{ type: 'demo', id: "step-and-limits", piece: "TimePicker", caption: "La primera va de 09:00 a 18:00 cada 15 minutos; la segunda, de 09:00 a 12:00 cada 30." },
-			]
-		},
-		{
-			id: "error-and-optional",
-			level: 2,
-			title: "Error and optional",
-			blocks: [
-				{ type: 'text', text: "La etiqueta, la ayuda, el error y lo opcional se ven como en Field. Uno que se puede dejar vacío (<code>optional</code>) trae, cuando tiene una hora, un botón que la borra." },
-				{ type: 'demo', id: "error-and-optional", piece: "TimePicker" },
+				{ type: 'demo', id: "step-and-limits", piece: "TimePicker" },
 			]
 		},
 	],

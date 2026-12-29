@@ -23,6 +23,7 @@ export const attempt: Attempt = {
 	states: {
 		control: '.t-iconbtn',
 		small: true,
+		words: true,
 		forms: [...LOOKS, { name: 'Quita algo', props: { variant: 'text', danger: true } }],
 		rows: [
 			{ name: 'Reposo' },

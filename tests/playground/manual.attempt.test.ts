@@ -6,7 +6,7 @@ import * as internal from 'svelte/internal/server';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { codeErrors } from '../guard/types';
-import { fresh, propsOf, type Attempt, type Chosen } from './manual/attempt';
+import { fresh, propsOf, settled, steady, written, type Attempt, type Chosen } from './manual/attempt';
 import { codeOf } from './manual/attempt-code';
 import { controlProblems } from './manual/props';
 import { exampleOfDemo } from './manual/code';
@@ -39,11 +39,19 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], Upload: ['accept', 'emptyLabel', 'editLabel', 'editAriaLabel', 'chooseAnotherLabel', 'removeLabel', 'progressLabel', 'rejectedText'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button', 'field'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
+	});
+
+	it('is there for each component of the page of buttons', () => {
+		for (const name of ['button', 'bottom-action', 'add-button']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/buttons/try-${name}.svelte`);
+	});
+
+	it('is there for each component of the page of inputs', () => {
+		for (const name of ['text-area', 'stepper', 'editable-list', 'upload', 'crop-frame', 'code-input']) expect(all.map(({ file }) => file)).toContain(`./manual/docs/inputs/try-${name}.svelte`);
 	});
 
 	it.each(all)('draws the same as the example with whatever is chosen, in $file', ({ file, attempt }) => {
@@ -69,6 +77,31 @@ describe('the code of an example that a person tries', () => {
 		expect(codeErrors(codes).flat()).toEqual([]);
 	});
 
+	it('writes a function of the product as its file does, however the published one is written', () => {
+		expect(codeOf(sourceOf('./manual/docs/field/try-field.svelte'), { label: 'Uno', count: written('(n, max) => `${n} de ${max}`', (e) => `${e}`) }, {}, 'Field.svelte').svelte).toContain('count={(n, max) => `${n} de ${max}`}');
+	});
+
+	it.each(all)('declares nothing that it does not use, in $file', ({ file, attempt }) => {
+		for (const chosen of choices(attempt)) {
+			const { svelte } = codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts);
+			const said = svelte.replace(/[\w:-]+=(?=["{])/g, ' ');
+			for (const [, name] of svelte.matchAll(/^ {2}(?:let|const) (\w+)\b/gm)) expect(said.match(new RegExp(`\\b${name}\\b`, 'g'))!.length, `${name}: ${JSON.stringify(chosen)}`).toBeGreaterThan(1);
+		}
+	});
+
+	it('says a number as a product does, with no name of the example', () => {
+		const code = (page: string, on: string[], pick: Record<string, string>) => {
+			const attempt = attempts[`./manual/docs/${page}/try-${page}.ts`];
+			const start = fresh(attempt);
+			return codeOf(sourceOf(`./manual/docs/${page}/try-${page}.svelte`), propsOf(attempt, { pick: { ...start.pick, ...pick }, on: { ...start.on, ...Object.fromEntries(on.map((one) => [one, true])) } }), attempt.names, 'Example.svelte').svelte;
+		};
+		expect(code('field', [], { Tipo: 'Número', 'Al abrir': 'Con algo escrito' })).toMatch(/let value = \$state<number \| null>\(12500\);\n<\/script>[^]* bind:value\b(?!=)/);
+		const range = code('range-field', ['Con «Quitar»'], { Tipo: 'Cantidad' });
+		expect(range).toMatch(/let start = \$state<number \| null>\(2\);\n {2}let end = \$state<number \| null>\(8\);\n<\/script>/);
+		expect(range).toMatch(/id="period">Personas por grupo<[^]*aria-label="Quitar Personas por grupo"[^]*\bbind:start\b(?!=)\s+bind:end\b(?!=)/);
+		expect(range).not.toMatch(/apart|least|most/);
+	});
+
 	it('names an icon once and writes only what the example uses', () => {
 		const attempt = attempts['./manual/docs/select/try-select.ts'];
 		const { svelte } = codeOf(sourceOf('./manual/docs/select/try-select.svelte'), propsOf(attempt, fresh(attempt)), attempt.names, 'Select.svelte');
@@ -76,6 +109,40 @@ describe('the code of an example that a person tries', () => {
 		expect(svelte).toContain('icon={BELL}');
 		expect(svelte).not.toMatch(/MAIL|\$props|props\}/);
 		expect(svelte).toContain("let value = $state<string | null>(null);");
+	});
+});
+
+describe('the controls of an example', () => {
+	const of = (path: string, pick: Record<string, string> = {}, on: Record<string, boolean> = {}) => {
+		const attempt = attempts[`./manual/docs/${path}.ts`];
+		const start = fresh(attempt);
+		const chosen = { pick: { ...start.pick, ...pick }, on: { ...start.on, ...on } };
+		return { props: propsOf(attempt, chosen), now: settled(attempt, chosen) };
+	};
+
+	it('are off where they would change nothing, and on where they do', () => {
+		expect(of('range-field/try-range-field', { Tipo: 'Cantidad', 'Al abrir': 'El fin fuera de los límites' }, { 'Con límites': true }).now.pick['Al abrir']).toBe('Bien');
+		expect(of('inputs/try-code-input', { Respuesta: 'Error' }, { 'Con texto aparte': true }).props.help).toBe('Solo letras y números.');
+		expect(of('inputs/try-upload', { Forma: 'Al centro', 'Dónde va': 'En un formulario' }).props.centered).toBeUndefined();
+		const both = { 'Otra respuesta al copiar': true, 'Otra respuesta si no pudo': true };
+		expect(Object.keys(of('copy-button/try-copy-button', {}, both).props)).toEqual(['value', 'copiedLabel', 'label']);
+		expect(Object.keys(of('copy-button/try-copy-button', { 'Texto que copia': 'Vacío' }, both).props)).toEqual(['value', 'errorLabel', 'label']);
+	});
+
+	it('leave no text that is not true', () => {
+		const words = (on: boolean) => { const { hint, rejectedText } = of('inputs/try-upload', {}, { 'Con un peso máximo': on }).props; return `${hint} ${rejectedText}`; };
+		expect([words(true).match(/5 MB/g)?.length, words(false).includes('MB')]).toEqual([2, false]);
+		const { invalidText } = of('time-picker/try-time-picker', {}, { 'Tu aviso de una hora que no va': true }).props;
+		expect(new Set(['format', 'step', 'min'].map(invalidText)).size).toBe(3);
+	});
+
+	it('leave what a person wrote in the piece when they change something else', () => {
+		const rows = (on: Record<string, boolean>) => of('inputs/try-editable-list', {}, on).props;
+		const before = steady({}, rows({}));
+		const headers = steady(before, rows({ Encabezados: false }));
+		expect(headers.rows).toBe(before.rows);
+		expect(headers.headers).toBeUndefined();
+		expect(steady(headers, rows({ 'Con monto': true })).rows).not.toBe(before.rows);
 	});
 });
 
@@ -150,6 +217,8 @@ describe('the code of the examples that go with one that a person tries', () => 
 
 	it('would not pass with a prop that does not exist or a value of another type', () => {
 		const code = (attributes: string) => `<script>\n  import Select from '@deducoder/telar/components/Select.svelte';\n</script>\n\n<Select label="Uno" options={[]} ${attributes} />`;
+		const fields = (name: string) => `{#snippet card()}Uno{/snippet}\n\n<Choice label="Uno" options={[{ value: 'a', label: 'A', fields: ${name} }]} />`;
+		expect(codeErrors([fields('card'), fields('other')]).map((found) => found.length > 0)).toEqual([false, true]);
 		expect(codeErrors([code(''), code('sise="big"'), code('compact="yes"')]).map((found) => found.length > 0)).toEqual([false, true, true]);
 	});
 });

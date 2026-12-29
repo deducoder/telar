@@ -165,7 +165,7 @@
 	.text:has(+ :global([data-demo])) {
 		margin-bottom: 12px;
 	}
-	section > :global([data-demo] + .text) {
+	section > :global(:is([data-demo], [data-state-table]) + .text) {
 		margin-top: 24px;
 	}
 	.scroll {
@@ -204,6 +204,10 @@
 		display: grid;
 		gap: 8px;
 		font: 400 15px/22px var(--font-text);
+	}
+	/* The rules after an example go as far from it as a text */
+	section > :global(:is([data-demo], [data-state-table]) + .rules) {
+		margin-top: 24px;
 	}
 	/* What follows a table or a list of the same section goes as far from it as from a paragraph */
 	section > :is(.scroll, .rules) + :global(:is(.scroll, .rules, .text, [data-demo])) {

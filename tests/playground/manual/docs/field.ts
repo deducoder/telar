@@ -4,18 +4,63 @@ import type { Docs } from './types';
 export const docs: Docs = {
 	sections: [
 		{
-			id: "field",
+			id: "try-it",
 			level: 2,
-			title: "Field",
+			title: "Try it",
 			components: ["Field"],
 			blocks: [
 				{ type: 'text', text: "Etiqueta arriba, campo de 52 en surface-alt y ayuda abajo, en una sola pieza." },
+				{ type: 'try', id: "try-field", piece: "Field" },
 				{ type: 'rules', items: [
 					"<b>Dice si es opcional.</b> Si se puede dejar vacío, lo dice junto a su nombre (<code>optional</code>).",
 					"<b>Dice cuánto cabe.</b> Si tiene un máximo, dice cuántos caracteres van (<code>count</code>).",
 					"<b>El error ayuda a arreglarlo.</b> Cambia el borde y dice cómo arreglarlo."
 				] },
-				{ type: 'demo', id: "field", piece: "Field" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [
+				{ type: 'text', text: "Dónde se usa, junto a otras piezas. Las opciones de cada prop se prueban arriba." },
+			]
+		},
+		{
+			id: "in-a-form",
+			level: 3,
+			title: "In a form",
+			blocks: [
+				{ type: 'text', text: "Al guardar, cada campo dice qué le falta. El que no se puede cambiar lo explica en su ayuda." },
+				{ type: 'demo', id: "in-a-form", piece: "Field" },
+			]
+		},
+		{
+			id: "answers",
+			level: 3,
+			title: "Answers",
+			blocks: [
+				{ type: 'text', text: "El producto revisa el código y contesta en el lugar de la ayuda. «MURAL-27» sirve; cualquier otro código no existe." },
+				{ type: 'demo', id: "answers", piece: "Field" },
+			]
+		},
+		{
+			id: "password-and-search",
+			level: 3,
+			title: "Password and search",
+			blocks: [
+				{ type: 'text', text: "El ojo dibuja lo que hará al tocarlo, y el cursor se queda en su lugar. Una contraseña a la vista vuelve a ocultarse al enviar. Una búsqueda con texto muestra el botón que lo borra." },
+				{ type: 'demo', id: "password-and-search", piece: "Field" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. El campo enfoca con su borde." },
+				{ type: 'state-table', id: "try-field", piece: "Field" },
+				{ type: 'text', text: "La respuesta ocupa el lugar de la ayuda, con el símbolo y el tono de su estado, y un lector de pantalla la oye. Si hay varias, gana el error (<code>error</code>), luego lo que se revisa (<code>checking</code>) y luego el éxito (<code>success</code>), que se quita al volver a escribir." },
 			]
 		},
 		{
@@ -23,8 +68,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "Types",
 			blocks: [
-				{ type: 'text', text: "El tipo (<code>type</code>) trae el teclado, el formato y lo que va dentro. Prueba cada uno." },
-				{ type: 'demo', id: "types", piece: "Field", caption: "Los nueve tipos. El formato de un número sale al dejar el campo." },
+				{ type: 'text', text: "El tipo (<code>type</code>) trae el teclado, el formato y lo que va dentro. Prueba cada uno arriba, en Tipo." },
 				{ type: 'table', head: ["Tipo", "Teclado", "Qué trae"], rows: [["text", "De letras", "Nada más"], ["email", "Con @", "Tu correo, si el teléfono lo tiene guardado"], ["url", "Con diagonal y punto", "Nada más"], ["tel", "De teléfono", "Tu número, si el teléfono lo tiene guardado"], ["number", "De números", "Comas en los miles: 12,500"], ["money", "De números con punto", "El signo de la moneda al inicio, comas y centavos: 1,250.00"], ["percent", "De números", "El signo % al final"], ["password", "De letras", "Un ojo que la muestra y la oculta"], ["search", "De búsqueda", "Una lupa al inicio y, con texto, un botón que lo borra"]] },
 			]
 		},
@@ -47,31 +91,14 @@ export const docs: Docs = {
 			title: "Numbers",
 			blocks: [
 				{ type: 'text', text: "Un número, un monto o un porcentaje no acepta letras ni cambia con la rueda del mouse, y se puede pegar «$1,250»." },
-				{ type: 'demo', id: "numbers", piece: "Field", caption: "Prueba 20 personas, un precio de 12.345 o pegar $1,250." },
+				{ type: 'text', text: "Su formato sale al dejar el campo. Prueba «20» personas, un precio de «12.345» o pegar «$1,250»." },
+				{ type: 'demo', id: "numbers", piece: "Field" },
 				{ type: 'rules', items: [
 					"<b>El producto recibe un número.</b> No un texto: 15 es 15 %.",
 					"<b>Nunca corrige por su cuenta.</b> Si tiene más decimales de los que admite, está fuera de rango o no se puede leer, el campo lo dice al salir y nunca lo redondea; el texto lo da el producto (<code>invalidText</code>). Mientras tanto su formulario no se envía.",
 					"<b>La moneda, solo si hay varias.</b> La clave de la moneda (<code>showCurrency</code>) va solo donde hay más de una.",
 					"<b>De uno en uno, otra pieza.</b> Una cantidad chica que se ajusta de uno en uno va con Stepper."
 				] },
-			]
-		},
-		{
-			id: "answers",
-			level: 2,
-			title: "Answers",
-			blocks: [
-				{ type: 'text', text: "La respuesta ocupa el lugar de la ayuda, con el símbolo y el tono de su estado, y un lector de pantalla la oye. Si hay varias, gana el error (<code>error</code>), luego lo que se revisa (<code>checking</code>) y luego el éxito (<code>success</code>), que se quita al volver a escribir." },
-				{ type: 'demo', id: "answers", piece: "Field", caption: "MURAL-27 sirve; cualquier otro código no existe." },
-			]
-		},
-		{
-			id: "password-and-search",
-			level: 2,
-			title: "Password and search",
-			blocks: [
-				{ type: 'text', text: "El ojo dibuja lo que hará al tocarlo, y el cursor se queda en su lugar. Una contraseña a la vista vuelve a ocultarse al enviar. Una búsqueda con texto muestra el botón que lo borra." },
-				{ type: 'demo', id: "password-and-search", piece: "Field" },
 			]
 		},
 	],

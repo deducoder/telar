@@ -64,7 +64,8 @@ function build(source: string, body: string, file: string): Example {
 
 	// What the markup uses, and what that uses in turn
 	const used = new Set<string>();
-	let reach = words(body);
+	// The name of an attribute is not what it takes: `bind:value={amount}` uses `amount`
+	let reach = words(body.replace(/[\w:-]+=(?=["'{])/g, ''));
 	for (let again = true; again; ) {
 		again = false;
 		for (const one of all) {
@@ -78,7 +79,7 @@ function build(source: string, body: string, file: string): Example {
 	const imports = kept.filter((one) => one.import).map((one) => `import ${one.import!.name} from '@deducoder/telar/components/${/([A-Za-z]+\.svelte)$/.exec(one.import!.from)![1]}';`);
 	const code = kept.filter((one) => !one.import).map((one) => dedent(one.text));
 	const lines = [...imports, ...(imports.length && code.length ? [''] : []), ...code.flatMap((text) => text.split('\n'))];
-	const typed = /\$state<|\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null)\b/.test(code.join('\n'));
+	const typed = /\$state<|\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null|File|\w*Event)\b/.test(code.join('\n'));
 	const svelte = lines.length ? `<script${typed ? ' lang="ts"' : ''}>\n${lines.map((line) => (line ? `  ${line}` : '')).join('\n')}\n</script>\n\n${body}` : body;
 	const component = kept.find((one) => one.import && new RegExp(`<${one.import.name}\\b`).test(body))?.import?.name;
 	return { file, kind: component ? `Componente ${component}` : 'Solo clases', svelte, scripted: lines.length > 0 };

@@ -1,28 +1,75 @@
 import type { Docs } from './types';
 
-/** The page of the board 03 Inputs: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+/** The page of the board 03 Inputs. It starts with `TextArea`; each of the others has a section, which starts with its own example to try. */
 export const docs: Docs = {
 	sections: [
 		{
-			id: "text-area",
+			id: "try-it",
 			level: 2,
-			title: "Text area",
+			title: "Try it",
 			components: ["TextArea"],
 			blocks: [
 				{ type: 'text', text: "Para un texto de varias líneas (<code>TextArea</code>): crece solo con lo escrito, desde 104." },
+				{ type: 'try', id: "try-text-area", piece: "TextArea" },
 				{ type: 'rules', items: [
 					"<b>Lo demás, como un campo.</b> Su nombre, su ayuda, su contador y su respuesta son los de Field."
 				] },
-				{ type: 'demo', id: "text-area", piece: "TextArea" },
 			]
 		},
 		{
-			id: "number-range-and-upload",
+			id: "examples",
 			level: 2,
-			title: "Number, range and upload",
+			title: "Examples",
+			blocks: [
+				{ type: 'text', text: "Dónde se usa, junto a otras piezas. Las opciones de cada prop se prueban arriba." },
+			]
+		},
+		{
+			id: "in-a-form",
+			level: 3,
+			title: "In a form",
+			blocks: [
+				{ type: 'text', text: "Al guardar, el campo dice qué le falta." },
+				{ type: 'demo', id: "in-a-form", piece: "TextArea" },
+			]
+		},
+		{
+			id: "with-a-limit",
+			level: 3,
+			title: "With a limit",
+			blocks: [
+				{ type: 'text', text: "Si tiene un máximo, dice cuántos caracteres van." },
+				{ type: 'demo', id: "with-a-limit", piece: "TextArea" },
+			]
+		},
+		{
+			id: "long-text",
+			level: 3,
+			title: "Long text",
+			blocks: [
+				{ type: 'text', text: "Un texto largo deja de crecer y se desplaza por dentro, así los campos de abajo no se alejan." },
+				{ type: 'demo', id: "long-text", piece: "TextArea" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Todos los estados fijos del campo de varias líneas, para compararlos. Los de las otras piezas de esta página se ven en su propio ejemplo." },
+				{ type: 'state-table', id: "try-text-area", piece: "TextArea" },
+			]
+		},
+		{
+			id: "stepper",
+			level: 2,
+			title: "Stepper",
 			components: ["Stepper"],
 			blocks: [
-				{ type: 'demo', id: "number-range-and-upload", piece: "CodeInput" },
+				{ type: 'text', text: "Una cantidad chica que se ajusta de uno en uno. Suelto, chico dentro de una línea o con forma de campo." },
+				{ type: 'try', id: "try-stepper", piece: "Stepper" },
+				{ type: 'text', text: "En una línea, el chico queda al final. Si puede quedarse sin ninguno, empieza en cero y ahí el menos se apaga." },
+				{ type: 'demo', id: "stepper-in-a-line", piece: "Stepper" },
 			]
 		},
 		{
@@ -32,15 +79,14 @@ export const docs: Docs = {
 			components: ["EditableList"],
 			blocks: [
 				{ type: 'text', text: "Una lista de filas de campos que se agregan, se quitan y se ordenan (<code>EditableList</code>): un nombre y, si se pide, un monto." },
+				{ type: 'try', id: "try-editable-list", piece: "EditableList" },
 				{ type: 'rules', items: [
 					"<b>Viaja con su formulario.</b> Con <code>names</code>, cada campo de cada fila viaja con su formulario, también sin JavaScript, una vez por fila y en el orden de las filas.",
 					"<b>Cada encabezado, sobre su campo.</b> Con <code>headers</code> lleva encabezados de columna: cada uno empieza donde empieza su campo y el del monto termina donde termina el suyo.",
-					"<b>El botón, debajo de todo.</b> El botón de agregar va centrado bajo la lista."
-				] },
-				{ type: 'states', id: "editable-list-states", piece: "EditableList", states: [
-					{ id: "editable-list", name: "Con filas", text: "Con encabezados, dentro de un formulario." },
-					{ id: "editable-list-error", name: "Con error", text: "Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>." },
-					{ id: "editable-list-empty", name: "Sin filas", text: "Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar." },
+					"<b>El botón, debajo de todo.</b> El botón de agregar va centrado bajo la lista.",
+					"<b>El error dice cuál fila.</b> Una fila con error pone su campo en rojo y, debajo, una línea dice cuál fila y por qué; el producto la arma con <code>errorLine</code>.",
+					"<b>Sin filas, una en blanco.</b> Sin filas, la lista muestra sus encabezados, una fila en blanco lista para escribir, que se puede quitar, y debajo el botón de agregar.",
+					"<b>Nunca una lista a medias.</b> Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."
 				] },
 				{ type: 'text', text: "Los nombres en un segundo idioma van en sus propios campos (<code>Field</code>), debajo de la lista: uno por fila de la principal, en su orden, con el nombre principal de ejemplo mientras está vacío." },
 				{ type: 'rules', items: [
@@ -48,15 +94,23 @@ export const docs: Docs = {
 					"<b>Se envía todo junto.</b> Con <code>name</code> viajan con el mismo formulario, también sin JavaScript.",
 					"<b>Cambiar de idioma va aparte.</b> El selector de idioma lo pone el producto."
 				] },
-				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList", caption: "Los tamaños y sus nombres en inglés." },
-				{ type: 'rules', items: [
-					"<b>Nunca una lista a medias.</b> Nunca solo encabezados sobre nada, ni solo el botón de agregar, cuando no hay filas."
-				] },
+				{ type: 'text', text: "Los tamaños y sus nombres en inglés." },
+				{ type: 'demo', id: "editable-list-second-language", piece: "EditableList" },
+			]
+		},
+		{
+			id: "upload",
+			level: 2,
+			title: "Upload",
+			components: ["Upload"],
+			blocks: [
+				{ type: 'text', text: "Una imagen que se elige, se ve y se cambia en el mismo cuadro." },
+				{ type: 'try', id: "try-upload", piece: "Upload" },
 			]
 		},
 		{
 			id: "upload-menu",
-			level: 2,
+			level: 3,
 			title: "Upload menu",
 			blocks: [
 				{ type: 'text', text: "Con imagen, tocar la pieza abre un menú: Elegir otra y Quitar." },
@@ -65,14 +119,13 @@ export const docs: Docs = {
 					"<b>Siempre la misma señal.</b> Va igual cuando la imagen se cambia en una página del producto (<code>href</code>).",
 					"<b>El menú sigue a la foto.</b> En un perfil la foto va centrada (identidad, 10 Layout) y su menú se centra bajo ella; en cualquier otro lugar la foto va a la izquierda y el menú se alinea con su borde."
 				] },
-				{ type: 'demo', id: "upload-menu", piece: "CodeInput" },
+				{ type: 'demo', id: "upload-menu", piece: "Upload" },
 			]
 		},
 		{
 			id: "upload-form",
-			level: 2,
+			level: 3,
 			title: "Upload in a form",
-			components: ["Upload"],
 			blocks: [
 				{ type: 'text', text: "Con <code>name</code>, <code>Upload</code> es un campo de su formulario: la foto elegida viaja con él, también sin JavaScript." },
 				{ type: 'rules', items: [
@@ -80,7 +133,8 @@ export const docs: Docs = {
 					"<b>Centrado, como el logotipo.</b> Va centrado, con su etiqueta (<code>label</code>) arriba y su ayuda abajo, como el logotipo.",
 					"<b>El cuadro de siempre.</b> Vacío, subiendo o con error, el cuadro es el mismo que fuera de un formulario."
 				] },
-				{ type: 'demo', id: "upload-form", piece: "Upload", caption: "Vacío, subiendo y con error." },
+				{ type: 'text', text: "Vacío, subiendo y con error." },
+				{ type: 'demo', id: "upload-form", piece: "Upload" },
 				{ type: 'text', text: "Con foto no hay menú: tocar el cuadro elige otra." },
 				{ type: 'table', head: ["Foto", "Cuánto mide"], rows: [["La principal de algo que se vende (<code>large</code>)", "160, en 1:1 como la muestran sus tarjetas"], ["La de perfil", "120, redonda"]] },
 				{ type: 'rules', items: [
@@ -88,9 +142,10 @@ export const docs: Docs = {
 					"<b>La principal va grande.</b> La foto principal de algo que se vende, como un producto, va centrada y con su ayuda debajo; el menú, la barra y los errores son los mismos.",
 					"<b>Sin huecos en la redonda.</b> En el cuadro redondo la imagen llena el círculo, centrada, y donde es transparente se ve el fondo de las tarjetas: un logotipo se ve igual que en la identidad de quien lo sube (<code>Identity</code> con <code>logo</code>), y uno que no es cuadrado se recorta por sus lados."
 				] },
-				{ type: 'demo', id: "upload-form-photo", piece: "Upload", caption: "La foto del platillo y la foto de perfil." },
-				{ type: 'text', text: "Deshabilitado (<code>disabled</code>), va a la mitad, no abre el selector y la ayuda dice por qué (<code>disabledReason</code>)." },
-				{ type: 'demo', id: "upload-form-disabled", piece: "Upload", caption: "Una foto que todavía no se puede cambiar." },
+				{ type: 'text', text: "La foto del mural y la foto de perfil." },
+				{ type: 'demo', id: "upload-form-photo", piece: "Upload" },
+				{ type: 'text', text: "Una foto que todavía no se puede cambiar. Deshabilitado (<code>disabled</code>), va a la mitad, no abre el selector y la ayuda dice por qué (<code>disabledReason</code>)." },
+				{ type: 'demo', id: "upload-form-disabled", piece: "Upload" },
 				{ type: 'rules', items: [
 					"<b>Se cambia, no se quita.</b> En un formulario la foto se reemplaza y no se quita; quitarla es del menú de la foto de perfil fuera de un formulario.",
 					"<b>Sin otro botón debajo.</b> No hay un botón de Cambiar foto debajo del cuadro: el cuadro es el que se toca."
@@ -109,7 +164,8 @@ export const docs: Docs = {
 					"<b>Con dedos, teclado o botones.</b> La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño.",
 					"<b>El círculo siempre se llena.</b> Nunca queda un hueco dentro del círculo."
 				] },
-				{ type: 'demo', id: "upload-crop", piece: "Upload", caption: "El marco: el círculo es lo que se usa." },
+				{ type: 'text', text: "El marco: el círculo es lo que se usa." },
+				{ type: 'try', id: "try-crop-frame", piece: "CropFrame" },
 				{ type: 'rules', items: [
 					"<b>Cerrar no cambia la foto.</b> El botón que termina usa la foto como se ve; cerrar conserva la que había.",
 					"<b>El zoom tiene límites.</b> En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.",
@@ -127,7 +183,7 @@ export const docs: Docs = {
 			components: ["CodeInput"],
 			blocks: [
 				{ type: 'text', text: "Para un código de largo fijo: una caja por carácter, centradas como bloque (<code>CodeInput</code>). La etiqueta y la ayuda se quedan a la izquierda. Su respuesta sale de inmediato, porque el código se revisa sin salir del campo." },
-				{ type: 'demo', id: "code-field", piece: "CodeInput" },
+				{ type: 'try', id: "try-code-input", piece: "CodeInput" },
 				{ type: 'rules', items: [
 					"<b>Una caja por carácter.</b> Tantas cajas como caracteres tiene el código; la ayuda ya no tiene que decir cuántos son, solo qué se acepta (\"Solo letras y números\").",
 					"<b>Por dentro es un solo campo.</b> Pegar funciona, se pasa a mayúsculas, avanza solo de caja en caja y, al llenar la última, busca.",
@@ -136,6 +192,7 @@ export const docs: Docs = {
 			]
 		},
 	],
+	which: { head: ["Need", "Use"], rows: [["Escribir varias líneas", "TextArea"], ["Escribir algo en una línea", "Field"], ["Ajustar una cantidad chica de uno en uno", "Stepper"], ["Escribir varios nombres seguidos, con su monto o sin él", "EditableList"], ["Elegir una imagen, verla y cambiarla", "Upload"], ["Encuadrar una foto redonda en un paso propio del producto", "CropFrame"], ["Escribir un código de largo fijo", "CodeInput"], ["Pedir un inicio y un fin", "RangeField"]] },
 	rules: [
 		"<b>Solo, con forma de campo.</b> Stepper o stepper chico: si lleva etiqueta y está solo, es el que tiene forma de campo, de 52 (elegir una cantidad antes de que exista la cosa; en el mínimo, el menos se desactiva).",
 		"<b>En una línea, el chico.</b> Si vive dentro de una línea con nombre y precio, es el chico (04 Lists, Line items; en 1, el menos se vuelve quitar).",
@@ -143,7 +200,7 @@ export const docs: Docs = {
 		"<b>Crece y luego se desplaza.</b> El texto de varias líneas crece solo con lo escrito, de 104 a 240; después se desplaza por dentro. No lleva esquina de arrastre. Su error (<code>error</code>) sale al salir del campo o al enviar, como en Field.",
 		"<b>Mantener presionado repite.</b> En el Stepper, tras 400 ms, cada 100 ms.",
 		"<b>Un tope que se explica.</b> El máximo lo pone el producto: al llegar, el más se apaga y, si lleva etiqueta, la ayuda dice el rango (\"De 1 a 10.\").",
-		"<b>El número no se escribe.</b> Para cantidades grandes se usa un campo numérico, no el Stepper.",
+		"<b>Para cantidades pequeñas.</b> El número solo se escribe en la forma de campo (<code>field</code>). Para cantidades grandes se usa un campo numérico, no el Stepper.",
 		"<b>Editar, solo al pasar.</b> Upload con imagen: hover o foco oscurecen la caja y dicen Editar; en el teléfono no hay hover y la imagen se ve limpia.",
 		"<b>Con imagen, abre su menú.</b> Tocarla abre el menú Elegir otra · Quitar; Quitar sale solo si el producto deja quitarla (<code>onremove</code>).",
 		"<b>Otra página, el mismo cuadro.</b> Si cambiarla pide confirmar o una página propia, el cuadro lleva a esa página (<code>href</code>): se ve igual, dice Editar y funciona sin JavaScript.",

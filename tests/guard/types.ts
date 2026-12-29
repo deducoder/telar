@@ -31,20 +31,25 @@ export function codeErrors(codes: string[]): string[][] {
 			// A text, whole or with values in it: «Quitar {tag}»
 			return value.map((one: any) => (one.type === 'Text' ? JSON.stringify(one.data) : `String(${source(one.expression)})`)).join(' + ');
 		};
+		// What is bound with two functions is what the first one gives, and the second takes any
+		const bound = (value: any): string => (value.type === 'SequenceExpression' ? `(((get, set: (next: any) => unknown) => get()) as <T>(get: () => T, set: (next: any) => unknown) => T)(${value.expressions.map(source).join(', ')})` : source(value));
 		walk(ast.fragment, (node, lists) => {
 			if (node.type !== 'Component') return;
 			used.add(node.name);
-			const props = node.attributes.map((one: any) => (one.type === 'BindDirective' ? `${JSON.stringify(one.name)}: ${source(one.expression)}` : one.type === 'SpreadAttribute' ? `...${source(one.expression)}` : `${JSON.stringify(one.name)}: ${given(one.value)}`));
+			const props = node.attributes.map((one: any) => (one.type === 'BindDirective' ? `${JSON.stringify(one.name)}: ${bound(one.expression)}` : one.type === 'SpreadAttribute' ? `...${source(one.expression)}` : `${JSON.stringify(one.name)}: ${given(one.value)}`));
 			// A named snippet is the prop of its name; what else is inside is its content
 			const inside = node.fragment.nodes.filter((one: any) => one.type !== 'Comment' && !(one.type === 'Text' && !one.data.trim()));
 			for (const one of inside) if (one.type === 'SnippetBlock') props.push(`${JSON.stringify(one.expression.name)}: text`);
 			if (inside.some((one: any) => one.type !== 'SnippetBlock')) props.push('children: text');
 			// What each one of a list is, in the lists it is in
 			const each = lists.filter((one) => one.context).map((one) => `for (const ${source(one.context)} of ${source(one.expression)})`);
-			pieces.push(`${each.join(' ')} { const piece: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} }; }`);
+			const places = lists.filter((one) => one.index).map((one) => `const ${one.index}: number = 0;`);
+			pieces.push(`${each.join(' ')} { ${places.join(' ')} const piece: ComponentProps<typeof ${node.name}> = { ${props.join(', ')} }; }`);
 		});
 		const script = (ast.instance?.content.body ?? []).filter((one: any) => one.type !== 'ImportDeclaration').map((one: any) => source(one));
-		return `export function case${at}() { ${[...script, ...pieces].join(' ')} }`.replace(/\s*\n\s*/g, ' ');
+		// A snippet out of every piece is a value that its script and its markup give, as the fields of an option
+		const loose = ast.fragment.nodes.filter((one: any) => one.type === 'SnippetBlock').map((one: any) => `const ${one.expression.name} = text;`);
+		return `export function case${at}() { ${[...loose, ...script, ...pieces].join(' ')} }`.replace(/\s*\n\s*/g, ' ');
 	});
 	return compiled(`import type { ComponentProps, Snippet } from 'svelte'; ${[...used].map(imported).join(' ')} declare const text: Snippet; declare function $state<T>(value: T): T; declare function $derived<T>(value: T): T;`, cases);
 }

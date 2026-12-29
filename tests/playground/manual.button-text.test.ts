@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { fresh, propsOf } from './manual/attempt';
+import { attempt as editableList } from './manual/docs/inputs/try-editable-list';
 
 const example = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/docs/${path}.svelte`, import.meta.url)), 'utf8');
 
@@ -15,9 +17,11 @@ describe('the buttons of the manual whose place already names what they act on',
 	});
 
 	it('say only the action under a list of sizes, and give screen readers the whole name', () => {
-		for (const path of ['inputs/editable-list', 'inputs/editable-list-error', 'inputs/editable-list-empty', 'inputs/editable-list-second-language']) {
+		for (const path of ['inputs/editable-list-second-language']) {
 			const code = example(path);
 			expect(code, path).toMatch(/addLabel="Agregar"\s+addName="Agregar tamaño"/);
 		}
+		expect(example('inputs/try-editable-list')).toContain('addLabel="Agregar"');
+		expect(propsOf(editableList, fresh(editableList)).addName).toBe('Agregar tamaño');
 	});
 });

@@ -2,7 +2,7 @@
 	import Switch from '../../../../../components/Switch/Switch.svelte';
 
 	let checked = $state(false);
-	let error = $state<string>();
+	let error = $state<string | undefined>(undefined);
 	let failed = false;
 
 	function save() {

@@ -34,5 +34,5 @@
 </form>
 
 <style>
-	.w328{ width:328px}
+	.w328{ max-width:328px}
 </style>

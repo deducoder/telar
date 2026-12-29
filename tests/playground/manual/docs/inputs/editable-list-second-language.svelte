@@ -10,7 +10,7 @@
 	let values = $state<Record<string, string | null>>({ chico: 'Small' });
 </script>
 
-<form class="t-section w328" onsubmit={(event) => event.preventDefault()}>
+<form class="t-section" onsubmit={(event) => event.preventDefault()}>
 	<div class="t-field">
 		<span class="t-label">Tamaños</span>
 		<EditableList
@@ -29,7 +29,3 @@
 		<Field label={`${row.name || `Tamaño ${at + 1}`} en inglés`} placeholder={row.name} name="tamano_en" bind:value={() => values[row.id], (next) => (values[row.id] = next)} />
 	{/each}
 </form>
-
-<style>
-	.w328{ width:328px}
-</style>

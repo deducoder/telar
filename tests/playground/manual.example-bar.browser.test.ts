@@ -136,9 +136,9 @@ describe('Copiar código in the bar of an example, pressed before its file arriv
 
 describe('Reiniciar ejemplo in the bar of an example', () => {
 	const cases: [path: string, id: string, what: string, use: (demo: ReturnType<FixturePage['raw']['locator']>) => Promise<void>][] = [
-		['components/field', 'field', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
+		['components/field', 'in-a-form', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
 		['components/selection', 'check-and-radio', 'what is chosen', (demo) => demo.locator('input[type="checkbox"]').first().check()],
-		['components/inputs', 'editable-list-states', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
+		['components/inputs', 'editable-list-second-language', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
 		['components/disclosure', 'closed', 'what is open', (demo) => demo.locator('[data-stage] [aria-expanded="false"]').first().click()]
 	];
 	for (const [path, id, what, use] of cases)
@@ -182,7 +182,8 @@ describe('the bar of every example', () => {
 	it('has Ver código on the left and, on the right, Copiar código and Reiniciar ejemplo, each with its name, and no link to GitHub', async () => {
 		const page = await openManual('components/buttons', DESKTOP);
 		try {
-			const demos = page.raw.locator('[data-demo]');
+			// The ones to try have one more, their mode: `manual.try` checks theirs
+			const demos = page.raw.locator('[data-demo]:not([data-try])');
 			const count = await demos.count();
 			expect(count).toBeGreaterThan(10);
 			for (let index = 0; index < count; index++) {
@@ -203,7 +204,8 @@ describe('the bar of an example on a phone of 390', () => {
 	it('fits its three controls inside the box of the example, with Ver código in words, closed and open', async () => {
 		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
 		try {
-			const demos = page.raw.locator('[data-demo]');
+			// The ones to try have one more, their mode: `manual.try` checks theirs
+			const demos = page.raw.locator('[data-demo]:not([data-try])');
 			for (let index = 0; index < (await demos.count()); index++) {
 				const demo = demos.nth(index);
 				for (const open of [false, true]) {

@@ -48,7 +48,7 @@ if (params.has('fixture')) {
 	// An example that is no longer drawn leads to the section that keeps its rules
 	const section = new URL(address(path, (params.get('theme') as 'light' | 'dark' | null) ?? undefined), location.href);
 	section.hash = id;
-	const now = demo ? undefined : addressNow(section.href);
+	const now = demo ? undefined : (addressNow(section.href) ?? (docs?.sections.some((one) => one.id === id) ? section.href : undefined));
 	if (now) {
 		history.replaceState(history.state, '', now);
 		await mountManual();

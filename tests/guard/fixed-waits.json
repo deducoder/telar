@@ -391,9 +391,6 @@
 		"while (html.hasAttribute('data-t-theme')) await new Promise((done) => setTimeout(done, 20));",
 		"await new Promise((done) => setTimeout(done, 100));"
 	],
-	"tests/playground/manual.wide.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);"
-	],
 	"tests/playground/playground.test.ts": [
 		"await page.waitForTimeout(450);"
 	],

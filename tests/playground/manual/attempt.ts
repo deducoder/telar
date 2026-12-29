@@ -41,6 +41,8 @@ export interface States {
 	columns?: boolean;
 	/** The piece is as small as what is in it: on a phone the forms of a state go three in a line, not one under the other. */
 	small?: boolean;
+	/** Its forms are as wide as their words, as buttons side by side: they take more or fewer lines with the room of their box, not of the window. With `small`, three in a line until each one has its column. */
+	words?: boolean;
 	forms: { name: string; props: Props }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
 	rows: { name: string; held?: string; props?: Props }[];
@@ -56,12 +58,25 @@ export interface Attempt {
 	parts?: string[];
 	/** The height of the tallest thing it draws: its box keeps the room for it, so nothing under it moves with what is chosen. */
 	tall?: number;
+	/** The height of the screen it draws, for a piece that is fixed to its screen: the box is that screen, from edge to edge. */
+	screen?: number;
+	/** The piece needs the whole width of its box: its controls go under it, not next to it. */
+	wide?: boolean;
 	picks: Pick[];
 	toggles: Toggle[];
 	/** The props of the piece from the ones the controls give. */
 	make?: (props: Props) => Props;
 	states?: States;
 }
+
+const says = new WeakMap<object, string>();
+/**
+ * A value that is not written from what it holds, as a function, a file or a pattern: `value` is the one the example uses and `code` the one
+ * its code says. A function of the published manual is no longer as its file wrote it.
+ */
+export const written = <T extends object>(code: string, value: T): T => (says.set(value, code), value);
+/** What the code says for a value of those. */
+export const codeSaid = (value: unknown): string | undefined => (value && ['object', 'function'].includes(typeof value) ? says.get(value as object) : undefined);
 
 /** What the controls say as the example opens. */
 export const fresh = ({ picks, toggles }: Attempt): Chosen => ({
@@ -87,3 +102,13 @@ export function propsOf(attempt: Attempt, wanted: Chosen): Props {
 	for (const { name, props } of toggles) if (chosen.on[name]) Object.assign(given, props);
 	return make ? make(given) : given;
 }
+
+/** The props of now, with the same list or object of `before` for the ones that say the same. */
+export function steady(before: Props, now: Props): Props {
+	const says = (value: unknown) => JSON.stringify(value, (_, one) => codeSaid(one) ?? (typeof one === 'function' ? String(one) : one));
+	const steadied = Object.fromEntries(Object.entries(now).map(([name, value]) => [name, value && typeof value === 'object' && said.get(before[name]) === says(value) ? before[name] : value]));
+	// As they are given: a piece writes in its own list what a person changes
+	for (const value of Object.values(steadied)) if (value && typeof value === 'object' && !said.has(value)) said.set(value, says(value));
+	return steadied;
+}
+const said = new WeakMap<object, string>();

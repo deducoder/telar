@@ -4,27 +4,33 @@ import { closeHarness, openManual } from '../browser/harness';
 afterAll(closeHarness);
 
 /** What is typed in the example of each type and what the field shows when it is left, with what only that type brings: `type` and `inputmode` of the browser, what goes at its start and at its end, and its button. */
-const TYPES: [label: string, typed: string, shown: string, brings: string][] = [
-	['Nombre', 'Ana', 'Ana', 'text'],
-	['Correo', 'ana@ejemplo.com', 'ana@ejemplo.com', 'email'],
-	['Sitio web', 'https://ejemplo.com', 'https://ejemplo.com', 'url'],
-	['Teléfono', '55 1234 5678', '55 1234 5678', 'tel'],
-	['Personas', '12x500', '12,500', 'text numeric'],
-	['Monto', '1250.5', '1,250.50', 'text decimal $'],
-	['Descuento', '15', '15', 'text numeric %'],
-	['Contraseña', 'mural-2026', 'mural-2026', 'password Mostrar'],
-	['Buscar', 'mural', 'mural', 'search icon Borrar']
+const TYPES: [type: string, label: string, typed: string, shown: string, brings: string][] = [
+	['Texto', 'Dirección', 'Ana', 'Ana', 'text'],
+	['Correo', 'Correo', 'ana@ejemplo.com', 'ana@ejemplo.com', 'email'],
+	['Sitio web', 'Sitio web', 'https://ejemplo.com', 'https://ejemplo.com', 'url'],
+	['Teléfono', 'Teléfono', '55 1234 5678', '55 1234 5678', 'tel'],
+	['Número', 'Superficie', '12x500', '12,500', 'text numeric'],
+	['Monto', 'Presupuesto', '1250.5', '1,250.50', 'text decimal $'],
+	['Porcentaje', 'Avance', '15', '15', 'text numeric %'],
+	['Contraseña', 'Contraseña nueva', 'mural-2026', 'mural-2026', 'password Mostrar'],
+	['Búsqueda', 'Buscar', 'mural', 'mural', 'search icon Borrar']
 ];
 
 describe('the page of Field in the manual', () => {
 	it('lets a person try the field with each type', async () => {
 		const page = await openManual('components/field', { width: 390, height: 844, touch: true });
 		try {
-			const demo = page.raw.locator('[data-demo="types"]');
-			await demo.locator('.t-field').first().waitFor();
-			expect((await demo.locator('.t-label').allTextContents()).map((one) => one.trim())).toEqual(TYPES.map(([label]) => label));
-			for (const [label, typed, shown, brings] of TYPES) {
-				const field = demo.getByLabel(label, { exact: true });
+			const demo = page.raw.locator('[data-demo="try-field"]');
+			const stage = demo.locator('[data-stage]');
+			const pick = demo.getByRole('combobox', { name: 'Tipo' });
+			expect(await pick.locator('option').allTextContents()).toEqual(TYPES.map(([type]) => type));
+			// Nothing under it moves from one type to another
+			const heights = new Set<number>();
+			for (const [type, label, typed, shown, brings] of TYPES) {
+				await pick.selectOption({ label: type });
+				const field = stage.getByLabel(label, { exact: true });
+				await field.waitFor();
+				heights.add(await stage.evaluate((one) => Math.round(one.getBoundingClientRect().height)));
 				const has = await field.evaluate((input: HTMLInputElement) => {
 					const around = input.parentElement!;
 					const text = (selector: string) => around.querySelector(selector)?.textContent;
@@ -37,6 +43,7 @@ describe('the page of Field in the manual', () => {
 				await field.blur();
 				expect(await field.inputValue(), label).toBe(shown);
 			}
+			expect(heights.size).toBe(1);
 		} finally {
 			await page.close();
 		}

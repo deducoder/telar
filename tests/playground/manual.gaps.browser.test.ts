@@ -26,3 +26,25 @@ describe('the text that explains an example', () => {
 		}
 	}, 90000);
 });
+
+describe('the rules after an example', () => {
+	// Rules after an example, after one with several states and after a table of states
+	it.each([
+		['components/buttons', 1440],
+		['components/buttons', 390],
+		['components/steps', 1440],
+		['components/lists', 1440],
+		['components/lists', 390]
+	])('sit 24 under it in %s at %i wide', async (path, width) => {
+		const page = await openManual(path, { width, height: 900 });
+		try {
+			const gaps = await page.raw.locator('[data-section] > :is([data-demo], [data-state-table]) + [data-rules]').evaluateAll((all) =>
+				all.map((rules) => Math.round(rules.getBoundingClientRect().top - rules.previousElementSibling!.getBoundingClientRect().bottom))
+			);
+			expect(gaps.length).toBeGreaterThan(0);
+			expect(new Set(gaps)).toEqual(new Set([24]));
+		} finally {
+			await page.close();
+		}
+	}, 90000);
+});

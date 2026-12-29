@@ -19,10 +19,46 @@ export const movedPages: Record<string, string> = { 'components/detail-sheet': '
  * to the one it has now, in the same page (`#section`) or in another (`page#section`).
  */
 export const renamedSections: Record<string, Record<string, string>> = {
+	'components/autocomplete': { '#autocomplete': '#try-it', '#demo-autocomplete': '#try-it', '#answers': '#states', '#demo-answers': '#states', '#autocomplete-props': '#props' },
 	'components/buttons': {
 		'#how-many': 'foundations/screens-and-order#how-many-buttons',
-		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header'
+		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header',
+		// What each of these drew is now an option of an example to try, or the table of states
+		'#variants': '#try-it',
+		'#demo-variants': '#try-it',
+		'#demo-states': '#states',
+		'#demo-sizes': '#sizes',
+		'#demo-bottom-action-states': '#bottom-action',
+		'#demo-bottom-action': '#bottom-action',
+		'#bottom-action-quiet': '#bottom-action',
+		'#demo-bottom-action-quiet': '#bottom-action',
+		'#bottom-action-busy': '#bottom-action',
+		'#demo-bottom-action-busy': '#bottom-action',
+		'#bottom-action-disabled': '#bottom-action',
+		'#demo-bottom-action-disabled': '#bottom-action'
 	},
+	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste', '#copy-button-props': '#props' },
+	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types', '#field-props': '#props' },
+	'components/inputs': {
+		'#text-area': '#try-it',
+		'#demo-text-area': '#try-it',
+		'#number-range-and-upload': '#stepper',
+		'#demo-number-range-and-upload': '#stepper',
+		'#demo-editable-list-states': '#demo-try-editable-list',
+		'#editable-list-states': '#demo-try-editable-list',
+		'#demo-editable-list': '#demo-try-editable-list',
+		'#demo-editable-list-error': '#demo-try-editable-list',
+		'#editable-list-error': '#demo-try-editable-list',
+		'#demo-editable-list-empty': '#demo-try-editable-list',
+		'#editable-list-empty': '#demo-try-editable-list',
+		'#demo-upload-crop': '#demo-try-crop-frame',
+		'#demo-code-field': '#demo-try-code-input'
+	},
+	'components/checkbox': { '#checkbox': '#try-it', '#demo-checkbox': '#try-it', '#checkbox-props': '#props' },
+	'components/switch': { '#switch': '#try-it', '#demo-switch': '#try-it', '#switch-props': '#props' },
+	'components/choice': { '#one': '#try-it', '#demo-one': '#try-it', '#choice-props': '#props' },
+	'components/selection': { '#demo-days-of-the-week': '#days-of-the-week' },
+	'components/date-picker': { '#date-picker': '#try-it', '#demo-date-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#date-picker-props': '#props' },
 	'components/locked-row': {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
@@ -36,6 +72,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#summary-bar-3': '#demo-summary-bar-states',
 		'#summary-bar-4': '#demo-summary-bar-desktop'
 	},
+	'components/range-field': { '#range-field': '#try-it', '#demo-range-field': '#try-it', '#range-field-props': '#props' },
 	'components/sheets': {
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
 		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',
@@ -48,6 +85,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#3-section': '#section',
 		'#demo-3-section': '#demo-section'
 	},
+	'components/time-picker': { '#time-picker': '#try-it', '#demo-time-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#time-picker-props': '#props' },
 	'foundations/detail-sheet': {
 		'#1-medium': '#states',
 		'#2-long': '#states',

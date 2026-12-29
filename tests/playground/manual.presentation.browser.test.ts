@@ -18,7 +18,7 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/selection', DESKTOP);
 		try {
 			expect(await lines(page)).toEqual(
-				[['pill-and-segmented', 'OptionGroup'], ['days-of-the-week', 'Days']].map(([section, name]) => ({
+				[['try-it', 'OptionGroup'], ['days-of-the-week', 'Days']].map(([section, name]) => ({
 					section,
 					says: importOf(name),
 					github: `https://github.com/deducoder/telar/tree/v${version}/components/${name}`
@@ -32,10 +32,10 @@ describe('how the manual says the way to import a component', () => {
 	}, 60000);
 
 	it('says once the one of a component with several examples, and one line for each of two that share a section', async () => {
-		const page = await openManual('components/range-field', DESKTOP);
+		const page = await openManual('components/steps', DESKTOP);
 		try {
 			expect(await page.raw.locator('[data-demo]').count()).toBeGreaterThan(3);
-			expect((await lines(page)).map(({ section, says }) => [section, says])).toEqual([['range-field', importOf('RangeField')]]);
+			expect((await lines(page)).map(({ section, says }) => [section, says])).toEqual([['vertical', importOf('Steps')]]);
 		} finally {
 			await page.close();
 		}
@@ -61,7 +61,7 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/inputs', PHONE);
 		try {
 			await page.raw.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text: string) => void Reflect.set(window, '__copied', text) } }));
-			const line = page.raw.locator('[data-section="upload-form"] [data-import]');
+			const line = page.raw.locator('[data-section="upload"] [data-import]');
 			await line.getByRole('button', { name: 'Copiar' }).tap();
 			await expect.poll(() => page.raw.evaluate(() => Reflect.get(window, '__copied'))).toBe(importOf('Upload'));
 			// Only the line that was pressed answers
@@ -94,12 +94,12 @@ const tablesOf = (page: FixturePage, name: string) =>
 
 describe('the props of a component in the manual', () => {
 	it('are at the end of its section, all in sight, and say what its README says', async () => {
-		const page = await openManual('components/range-field', DESKTOP);
+		const page = await openManual('components/steps', DESKTOP);
 		try {
-			expect(await tablesOf(page, 'RangeField')).toEqual({ Props: written('RangeField', 'Props') });
+			expect(await tablesOf(page, 'Steps')).toEqual({ Props: written('Steps', 'Props') });
 			const api = page.raw.locator('[data-api]');
 			expect(await api.count()).toBe(1);
-			expect(await api.evaluate((one) => [one.previousElementSibling, one.nextElementSibling].map((next) => (next as HTMLElement).dataset.section))).toEqual(['range-field', 'numbers']);
+			expect(await api.evaluate((one) => [one.previousElementSibling, one.nextElementSibling].map((next) => (next as HTMLElement).dataset.section))).toEqual(['vertical', 'when-it-stops']);
 			expect(await api.locator('button, details, [hidden]').count()).toBe(0);
 			expect(await api.locator('tr').evaluateAll((rows) => rows.every((row) => row.checkVisibility() && row.getBoundingClientRect().height > 0))).toBe(true);
 		} finally {
@@ -133,7 +133,7 @@ describe('the props of a component in the manual', () => {
 	}, 60000);
 
 	it('look like the other tables of the manual, and their titles are not sections of the page', async () => {
-		const page = await openManual('components/range-field', DESKTOP);
+		const page = await openManual('components/steps', DESKTOP);
 		try {
 			const look = (selector: string) =>
 				page.raw.locator(selector).first().evaluate((table) => {
@@ -142,11 +142,11 @@ describe('the props of a component in the manual', () => {
 				});
 			expect(await look('[data-api] table')).toEqual(await look('[data-which] table'));
 			expect(await page.raw.locator('.t-toc a, nav a').evaluateAll((all) => all.filter((one) => /^(Props|Snippets|Events)$/.test(one.textContent!.trim())).length)).toBe(0);
-			const title = page.raw.locator('#range-field-props');
+			const title = page.raw.locator('#steps-props');
 			expect(await title.getAttribute('aria-level')).toBe('3');
 			// Its address stops under the bars of the manual, as the one of a section
 			await title.locator('a').click();
-			await expect.poll(() => title.evaluate((one) => location.hash === '#range-field-props' && one.getBoundingClientRect().top)).toBeGreaterThan(100);
+			await expect.poll(() => title.evaluate((one) => location.hash === '#steps-props' && one.getBoundingClientRect().top)).toBeGreaterThan(100);
 			await page.raw.reload();
 			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 			expect(await title.evaluate((one) => one.getBoundingClientRect().top)).toBeGreaterThan(140);
@@ -156,13 +156,13 @@ describe('the props of a component in the manual', () => {
 	}, 60000);
 
 	it('slide sideways inside their own box on a phone of 390, and the page never does', async () => {
-		for (const path of ['components/range-field', 'components/desktop', 'components/line-items']) {
+		for (const path of ['components/steps', 'components/desktop', 'components/line-items']) {
 			const page = await openManual(path, PHONE);
 			try {
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
 				const boxes = await page.raw.locator('[data-api] .scroll').evaluateAll((all) => all.map((one) => ({ right: one.getBoundingClientRect().right, slides: getComputedStyle(one).overflowX, wide: one.scrollWidth > one.clientWidth })));
 				expect(boxes.every(({ right, slides }) => right <= 390 && slides === 'auto'), path).toBe(true);
-				if (path !== 'components/range-field') continue;
+				if (path !== 'components/steps') continue;
 				expect(boxes[0].wide).toBe(true);
 				expect(await page.raw.locator('[data-api] td:nth-child(4)').first().evaluate((cell) => cell.getBoundingClientRect().width)).toBeGreaterThanOrEqual(240);
 			} finally {

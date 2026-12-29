@@ -4,7 +4,7 @@
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import Select from '../../../../components/Select/Select.svelte';
 	import Switch from '../../../../components/Switch/Switch.svelte';
-	import { fresh, propsOf, settled } from '../attempt';
+	import { fresh, propsOf, settled, steady, type Props } from '../attempt';
 	import { codeOf } from '../attempt-code';
 	import type { LoadedAttempt } from '../documents';
 	import { ownMode } from '../own-mode.svelte';
@@ -24,6 +24,17 @@
 	let turn = $state(0);
 	const now = $derived(settled(attempt, chosen));
 	const props = $derived(propsOf(attempt, chosen));
+	// The piece is given again only the props that say something else: what a person wrote in it stays when they change another control
+	let given = untrack(() => propsOf(loaded.attempt, chosen));
+	let live = $state<Props>({ ...untrack(() => given) });
+	$effect.pre(() => {
+		const next = steady(given, props);
+		untrack(() => {
+			for (const name of Object.keys(given)) if (!(name in next)) delete live[name];
+			for (const name of Object.keys(next)) if (!(name in given) || next[name] !== given[name]) live[name] = next[name];
+		});
+		given = next;
+	});
 	const form = $derived(`${turn} ${attempt.shape ? now.pick[attempt.shape] : ''}`);
 
 	const mode = ownMode();
@@ -41,6 +52,7 @@
 	const text = () => example?.svelte ?? load().then((ready) => write(ready).svelte);
 
 	function reset() {
+		given = {};
 		chosen = fresh(attempt);
 		mode.reset();
 		turn++;
@@ -48,21 +60,24 @@
 </script>
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
-	<div class={['top', controls && 'beside']}>
-		<Inset theme={mode.now} tall={attempt.tall}>{#key form}<Drawn {...props} />{/key}</Inset>
+	<div class={['top', controls && !attempt.wide && 'beside']}>
+		<Inset theme={mode.now} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...live} />{/key}</Inset>
 		{#if controls}
 			<div class="panel" role="group" aria-label="Opciones de {piece}">
 				{#each attempt.picks as { name, prop, options, off, only }, at (name)}
 					{@const why = off?.(chosen)}
 					{@const there = only?.(chosen)}
-					<div class="t-line" class:is-off={why}>
-						<span>{name}<small id="{uid}-{at}">{why || prop}</small></span>
+					<div class="t-line pick" class:is-off={why}>
+						<span>{name}<small><span id="{uid}-{at}">{why || prop}</span>{#if why}<span class="under" aria-hidden="true">{prop}</span>{/if}</small></span>
 						<Select compact align="end" label={name} disabled={!!why} aria-describedby="{uid}-{at}" options={options.filter(([one]) => there?.includes(one) ?? true).map(([one]) => ({ value: one, label: one }))} bind:value={() => now.pick[name], (next) => (chosen.pick[name] = next!)} />
+						<div class="room" aria-hidden="true">{#each options as [one] (one)}<span>{one}</span>{/each}</div>
 					</div>
 				{/each}
 				{#each attempt.toggles as { name, prop, says, off } (name)}
 					{@const why = off?.(chosen)}
-					<Switch label={name} data-says={says && ''} detail={why || (says ? `${prop}\n${says(props)}` : prop)} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
+					<div class="toggle" class:held={why} style:--room="'{prop}'">
+						<Switch label={name} data-says={says && ''} detail={why || (says ? `${prop}\n${says(props)}` : prop)} disabled={!!why} bind:checked={() => now.on[name], (next) => (chosen.on[name] = next)} />
+					</div>
 				{/each}
 			</div>
 		{/if}
@@ -89,15 +104,70 @@
 		padding: 0 20px 12px;
 	}
 	/* Every control is a line of the same height: its name, and its value at the right */
-	.panel > :global(.t-line) {
+	.panel :global(.t-line) {
 		box-sizing: border-box;
 		min-height: 56px;
 		padding: 6px 0;
 		font-size: 15px;
 		line-height: 22px;
 	}
-	.panel > :global(.t-line + .t-line) {
+	.panel > :global(:not(:first-child).t-line),
+	.panel > .toggle:not(:first-child) > :global(.t-line) {
 		border-top: 1px solid var(--line);
+	}
+	/* The value keeps the room of its longest option, so the line is as tall with any of them */
+	.pick {
+		display: grid;
+		grid-template-columns: minmax(40%, 1fr) minmax(0, max-content);
+	}
+	.pick > :global(.t-select--compact),
+	.room {
+		grid-area: 1 / 2;
+		justify-self: end;
+		max-width: 100%;
+	}
+	/* Not even while its width moves from one option to another */
+	.pick > :global(.t-select--compact) {
+		margin-left: -24px;
+	}
+	.room {
+		height: 0;
+		visibility: hidden;
+		font: 500 15px/22px var(--font-text);
+	}
+	/* And the one of its prop, when it says why it does not apply */
+	.pick small {
+		display: grid;
+	}
+	.pick small > span {
+		grid-area: 1 / 1;
+	}
+	.under {
+		visibility: hidden;
+	}
+	/* The same for a switch, which is a piece of its own: beside its text and as wide as nothing, so only its height counts */
+	.toggle {
+		display: contents;
+	}
+	.held :global(small) {
+		display: flow-root;
+	}
+	.held :global(small::before) {
+		content: var(--room) / '';
+		float: left;
+		width: 100%;
+		margin-right: -100%;
+		visibility: hidden;
+	}
+	.room > span {
+		display: block;
+		padding: 0 38px 0 17px;
+		white-space: nowrap;
+	}
+	@supports (-webkit-touch-callout: none) {
+		.room {
+			font-size: 16px;
+		}
 	}
 	.panel :global(small) {
 		font-size: 13px;
@@ -106,7 +176,7 @@
 		white-space: pre-line;
 	}
 	/* The room of its two lines, so nothing under it moves when it says something shorter */
-	.panel > :global(.t-line:has([data-says]) small) {
+	.panel :global(.t-line:has([data-says]) small) {
 		min-height: 54px;
 	}
 	/* A form with its own width, in the middle of its box: only here, so the code that is copied says nothing of it */

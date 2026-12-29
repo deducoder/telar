@@ -86,14 +86,14 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Field its own page, with its parts and the rules of what is typed in one line, and takes them out of Inputs', () => {
-		expect(titles(field)).toEqual(['Field', 'Types', 'Start and end', 'Numbers', 'Answers', 'Password and search']);
+		expect(titles(field)).toEqual(['Try it', 'Examples', 'In a form', 'Answers', 'Password and search', 'States', 'Types', 'Start and end', 'Numbers']);
 		expect(titles(inputs).filter((title) => title.startsWith('Field'))).toEqual([]);
 		for (const rule of ['Toda entrada tiene etiqueta visible', 'El error aparece al salir del campo', 'Izquierda ilustra', 'Derecha actúa']) {
 			expect((field.rules ?? []).join(' ')).toContain(rule);
 			expect((inputs.rules ?? []).join(' ')).not.toContain(rule);
 		}
 		// What is not a field of one line stays in Inputs
-		expect(titles(inputs)).toEqual(expect.arrayContaining(['Text area', 'Code field']));
+		expect(inputs.sections.flatMap((section) => section.components ?? [])).toEqual(['TextArea', 'Stepper', 'EditableList', 'Upload', 'CropFrame', 'CodeInput']);
 	});
 
 	it('gives Select its own page, which says when to use it and each piece next to it, and those send there', () => {
@@ -104,29 +104,29 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Autocomplete its own page, and the pages next to it send there what is found among many options', () => {
-		expect(titles(autocomplete)).toEqual(['Autocomplete', 'No results', 'From the server', 'Answers']);
+		expect(titles(autocomplete)).toEqual(['Try it', 'Examples', 'In a form', 'From and to', 'No results', 'States', 'The list', 'From the server']);
 		for (const page of [field, choice, selection]) expect(page.which?.rows).toContainEqual(['Encontrar una opción entre decenas o cientos', 'Autocomplete']);
 	});
 
 	it('gives TimePicker its own page, and the pages next to it send a single time there', () => {
-		expect(titles(timePicker)).toEqual(['TimePicker', 'Typed and 12 hours', 'Step and limits', 'Error and optional']);
+		expect(titles(timePicker)).toEqual(['Try it', 'Examples', 'In a form', 'With a switch', 'With days', 'States', 'The panel', 'Typed and 12 hours', 'Step and limits']);
 		for (const page of [field, datePicker]) expect(page.which?.rows).toContainEqual(['Elegir una hora', 'TimePicker']);
-		const range = rangeField.sections.find((one) => one.title === 'RangeField')!;
+		const range = rangeField.sections.find((one) => one.id === 'the-boxes')!;
 		expect(range.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('una sola hora con <code>TimePicker</code>');
 	});
 
 	it('gives DatePicker its own page, and the pages next to it send a single day there', () => {
-		expect(titles(datePicker)).toEqual(['DatePicker', 'Another year', 'Limits', 'Error and optional']);
+		expect(titles(datePicker)).toEqual(['Try it', 'Examples', 'In a form', 'With a time', 'With a switch', 'States', 'The calendar', 'Another year', 'Limits']);
 		expect(datePicker.which?.rows).toContainEqual(['Pedir un inicio y un fin', 'RangeField']);
 		expect(field.which?.rows).toContainEqual(['Elegir un día', 'DatePicker']);
-		const range = rangeField.sections.find((section) => section.title === 'RangeField')!;
+		const range = rangeField.sections.find((section) => section.id === 'the-boxes')!;
 		expect(range.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('Un solo día se pide con <code>DatePicker</code>');
 	});
 
 	it('gives Choice, Checkbox and Switch a page each, which tell one from the others, and Selection sends to them', () => {
-		expect(titles(choice)).toEqual(['One option', 'Several options', 'Fields of an option', 'More than six', 'Error']);
-		expect(titles(checkbox)).toEqual(['Checkbox', 'With links', 'Error']);
-		expect(titles(switchPage)).toEqual(['Switch', 'Error']);
+		expect(titles(choice)).toEqual(['Try it', 'Examples', 'With a total', 'Several options', 'More than six', 'Error', 'States', 'Fields of an option']);
+		expect(titles(checkbox)).toEqual(['Try it', 'Examples', 'In a form', 'With links', 'Error', 'Disabled with its reason', 'States']);
+		expect(titles(switchPage)).toEqual(['Try it', 'Examples', 'In a group', 'In a detail', 'Disabled with its reason', 'States', 'Error']);
 		for (const docs of [choice, checkbox, switchPage]) expect(docs.which!.rows.map(([, use]) => use)).toEqual(expect.arrayContaining(['Checkbox', 'Switch', 'Choice con multiple']));
 		expect(selection.which!.rows.flat().join(' ')).not.toMatch(/MultiChoice|OneChoice/);
 		expect(selection.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : []))).join(' ')).not.toMatch(/el único tamaño|kind="rows"/);

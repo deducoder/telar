@@ -186,3 +186,84 @@ describe('the address the states of the sheet had with a number', () => {
 		}
 	}, 60000);
 });
+
+describe('the addresses of what the page of Buttons drew apart', () => {
+	it('lead to the section where each one is now, in the page and from a screen of its own', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			const moved = Object.entries(renamedSections['components/buttons']).filter(([, now]) => now.startsWith('#'));
+			expect(moved.length).toBe(12);
+			const screens = { variants: '#try-it', states: '#states', sizes: '#sizes', 'bottom-action': '#bottom-action', 'bottom-action-quiet': '#bottom-action', 'bottom-action-busy': '#bottom-action', 'bottom-action-disabled': '#bottom-action' };
+			for (const [old, now] of [...moved.map(([hash, now]) => [`?doc=components/buttons${hash}`, now]), ...Object.entries(screens).map(([id, now]) => [`?screen=components/buttons/${id}`, now])]) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(old, home).href);
+				await page.raw.waitForFunction((now) => {
+					const box = document.querySelector(now)?.getBoundingClientRect();
+					return location.search === '?doc=components/buttons' && location.hash === now && box && box.top >= 0 && box.bottom <= innerHeight;
+				}, now, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${now}`); });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 120000);
+});
+
+/** What each page of an input or a small button had before its example to try: where the address of each section and of each example leads now. */
+const HAD: Record<string, { sections: Record<string, string>; demos: Record<string, string> }> = {
+	'components/copy-button': {
+		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy', 'copy-button-props': '#props' },
+		demos: { 'copy-button': '#copy-and-paste', 'icon-only': '#demo-icon-only', 'when-it-cannot-copy': '#demo-when-it-cannot-copy' }
+	},
+	'components/field': {
+		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search', 'field-props': '#props' },
+		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }
+	},
+	'components/inputs': {
+		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', 'upload-menu': '#upload-menu', 'upload-form': '#upload-form', 'upload-crop': '#upload-crop', 'code-field': '#code-field' },
+		demos: {
+			'text-area': '#try-it',
+			'number-range-and-upload': '#stepper',
+			'editable-list-states': '#demo-try-editable-list',
+			'editable-list': '#demo-try-editable-list',
+			'editable-list-error': '#demo-try-editable-list',
+			'editable-list-empty': '#demo-try-editable-list',
+			'editable-list-second-language': '#demo-editable-list-second-language',
+			'upload-menu': '#demo-upload-menu',
+			'upload-form': '#demo-upload-form',
+			'upload-form-photo': '#demo-upload-form-photo',
+			'upload-form-disabled': '#demo-upload-form-disabled',
+			'upload-crop': '#demo-try-crop-frame',
+			'code-field': '#demo-try-code-input'
+		}
+	}
+};
+
+describe('the addresses a page had before its example to try', () => {
+	it.each(Object.entries(HAD))('lead to the same topic in %s, in the page and from a screen of its own', async (path, { sections, demos }) => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			for (const [old, now] of [...Object.entries(sections).map(([id, now]) => [`?doc=${path}#${id}`, now]), ...Object.entries(demos).map(([id, now]) => [`?doc=${path}#demo-${id}`, now])]) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(old, home).href);
+				await page.raw.waitForFunction(({ path, now }) => {
+					const box = document.querySelector(now)?.getBoundingClientRect();
+					return location.search === `?doc=${path}` && location.hash === now && box && box.top >= 0 && box.top < innerHeight;
+				}, { path, now }, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${now}`); });
+			}
+			// Alone, an example is still drawn, or its address leads to its section
+			for (const id of Object.keys(demos)) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(`?screen=${path}/${id}`, home).href);
+				await page.raw.waitForFunction(({ path, id }) => {
+					if (location.search.startsWith('?screen=')) return location.search.includes(`/${id}`) && document.querySelector('.telar')?.textContent?.trim() && !document.querySelector('.telar')!.textContent!.includes('No hay un ejemplo');
+					const box = location.hash && document.querySelector(location.hash)?.getBoundingClientRect();
+					return location.search === `?doc=${path}` && box && box.top >= 0 && box.top < innerHeight;
+				}, { path, id }, { timeout: 10000 }).catch(() => { throw new Error(`?screen=${path}/${id} leads nowhere`); });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 120000);
+});

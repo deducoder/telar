@@ -1,4 +1,4 @@
-<div style="display:flex;flex-direction:column;gap:16px;width:328px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:328px">
 	<div class="t-pills--fill" role="group">
 		<button class="t-pill" aria-pressed="true">2x1</button>
 		<button class="t-pill" aria-pressed="false">3x2</button>

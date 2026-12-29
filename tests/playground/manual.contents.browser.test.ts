@@ -41,7 +41,7 @@ for (const theme of behaviorThemes) {
 		it('marks the section on screen as the page goes down, in the accent of the mode', async () => {
 			const page = await openManual('components/selection', { width: 1440, height: 900, theme });
 			try {
-				expect(await marked(page)).toEqual(['Pill and segmented']);
+				expect(await marked(page)).toEqual(['Try it']);
 				const second = (await own(page))[3];
 				await scrollTo(page, await yOf(page, second.id, 80));
 				await page.raw.waitForFunction((title) => document.querySelector('aside.toc a[aria-current]')?.textContent === title, second.title);
