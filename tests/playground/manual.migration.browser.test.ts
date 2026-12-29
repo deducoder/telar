@@ -91,4 +91,20 @@ describe('the page Migration of the manual', () => {
 			await page.close();
 		}
 	}, 90000);
+
+	it('says how to move from Upload to FileUpload, with each prop of Upload that has another name or place, and where to see it', async () => {
+		const page = await openManual('foundations/migration', { width: 390, height: 844, touch: true });
+		try {
+			const section = page.raw.locator('[data-upload]');
+			const [before, after] = await section.locator('pre').allInnerTexts();
+			expect(before).toMatch(/^<Upload\s+round/);
+			expect(after).toMatch(/<FileUpload[^]*photo\s+shape="round"[^]*bind:files/);
+			const said = await section.innerText();
+			for (const one of ['round', 'image', 'progress', 'error', 'onselect', 'crop', 'href']) expect(said).toContain(one);
+			await section.getByRole('link', { name: 'File upload' }).click();
+			await page.raw.waitForFunction(() => document.querySelector('h1')?.textContent === 'File upload');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

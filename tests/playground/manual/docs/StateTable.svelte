@@ -18,14 +18,14 @@
 
 <div class="box" class:small={states.small} data-state-table>
 	<Inset theme={mode.now} wide>
-		<table class:columns={states.columns} class:words={states.words} style:--forms={states.forms.length}>
-			<thead><tr><th scope="col"><span class="t-vh">Estado</span></th>{#each states.forms as { name } (name)}<th scope="col">{name}</th>{/each}</tr></thead>
+		<table class:columns={states.columns} class:words={states.words} class:sized={states.forms.some(({ width }) => width)} style:--forms={states.forms.length}>
+			<thead><tr><th scope="col"><span class="t-vh">Estado</span></th>{#each states.forms as { name, width } (name)}<th scope="col" style:width={width && `${width}px`}>{name}</th>{/each}</tr></thead>
 			<tbody>
 				{#each states.rows as { name, held: state, props } (name)}
 					<tr>
 						<th scope="row">{name}</th>
 						{#each states.forms as form (form.name)}
-							<td><div inert {@attach held(state)}><Drawn {...form.props} {...props} /></div></td>
+							<td class:own={form.width} style:min-width={form.width && `${form.width}px`}><div inert {@attach held(state)}><Drawn {...form.props} {...props} /></div></td>
 						{/each}
 					</tr>
 				{/each}
@@ -75,6 +75,10 @@
 		grid-template-columns: repeat(auto-fill, 44px);
 		justify-content: start;
 		column-gap: 16px;
+	}
+	/* The outline of what is dragged goes around the piece: its room, so it does not cross the one next to it */
+	td :global(.t-file.is-drop:not(.t-file--compact)) {
+		margin: 12px;
 	}
 	/* The text of a tooltip, held open: over its control and at its distance, in the cell and not over the page */
 	td > div:has(> :global(.t-tipped > .is-on)) {
@@ -150,6 +154,16 @@
 		.columns tbody th {
 			position: absolute;
 			clip-path: inset(50%);
+		}
+		/* What has its own width is not alone in a line */
+		table.sized tbody tr {
+			display: grid;
+			grid-template-columns: max-content minmax(0, 1fr);
+			gap: 0 24px;
+			align-items: start;
+		}
+		table.sized :is(tbody th, td:not(.own)) {
+			grid-column: 1 / -1;
 		}
 		.small table:not(.columns, .words) tbody tr {
 			display: grid;

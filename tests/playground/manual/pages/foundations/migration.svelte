@@ -35,9 +35,43 @@ await edit.closed();
 const tabs = tabBar(page, 'Secciones');
 expect(await tabs.current()).toBe('Inicio');`;
 
+	const upload = `<Upload
+  round
+  {image}
+  {progress}
+  {error}
+  accept="image/*"
+  maxBytes={5_000_000}
+  hint="JPG o PNG, hasta 5 MB."
+  emptyLabel="Agregar"
+  editLabel="Cambiar"
+  editAriaLabel="Cambiar foto"
+  chooseAnotherLabel="Elegir otra"
+  removeLabel="Quitar"
+  progressLabel="Subiendo foto"
+  rejectedText="Ese archivo no se acepta."
+  onselect={(file) => send(file)}
+  onremove={remove}
+/>`;
+
+	const fileUpload = `<script>
+  let files = $state([{ name: 'foto.jpg', image: '/foto.jpg' }]);
+</`+`script>
+
+<FileUpload
+  label="Foto de perfil"
+  photo
+  shape="round"
+  maxBytes={5_000_000}
+  hint="JPG o PNG, hasta 5 MB."
+  bind:files
+  onselect={([item]) => send(item)}
+  onremove={remove}
+/>`;
+
 	// What a test reads of a piece and the helper that says it; the test of this page fails when a helper of `@deducoder/telar/testing` has no row
 	const moves = [
-		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, el check de la que abren Choice y Upload, y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
+		['sheet', 'La hoja: que se abrió y dejó de moverse, su botón de cerrar, el check de la que abren Choice y FileUpload, y que ya se fue.', 'sheet(page, title).opened(), close(), done(), closed()'],
 		['toast', 'El toast: que se ve, su texto, su acción y que se fue.', 'toast(page).shown(), text(), action(), gone()'],
 		['menu', 'El menú: abrirlo, tocar una opción y que cerró.', 'menu(page, trigger).open(), choose(label), closed()'],
 		['tabBar', 'La barra de pestañas: cuál es la actual e ir a otra.', 'tabBar(page, label).current(), go(label)']
@@ -92,6 +126,23 @@ expect(await tabs.current()).toBe('Inicio');`;
 				<li>si tu marcado o tu CSS usa una clase interna, cámbiala por una clase tuya o pide que Telar la publique. Cuáles son internas está en <a class="t-link" href="?doc=foundations/public-api">Public API</a>.</li>
 			</ul>
 		</div>
+	</section>
+
+	<section data-upload>
+		<h2>From Upload to FileUpload</h2>
+		<p><code>Upload</code> todavía funciona igual; hasta cuándo, lo dice <a class="t-link" href="?doc=changes">Changes</a>. Lo que hace una foto en su cuadro lo hace <code>FileUpload</code> con <code>photo</code>, que además lleva documentos y varios archivos. Cómo se ve está en <a class="t-link" href="?doc=components/file-upload">File upload</a>.</p>
+		<p>Antes, el producto guarda la foto, su avance y su error por separado, y da cada texto:</p>
+		<pre><code>{upload}</code></pre>
+		<p>Después, todo va en la lista de archivos, y Telar trae los textos:</p>
+		<pre><code>{fileUpload}</code></pre>
+		<ul>
+			<li><code>round</code> es <code>shape="round"</code>, y <code>large</code> se llama igual;</li>
+			<li><code>image</code>, <code>progress</code> y <code>error</code> van en el archivo de <code>files</code>;</li>
+			<li><code>onselect</code> recibe una lista, aunque sea de una sola foto;</li>
+			<li><code>crop</code> ya no lleva textos: se cambian en <code>texts.crop</code>;</li>
+			<li>con <code>name</code>, la foto también se puede quitar;</li>
+			<li><code>href</code> no pasó: si cambiar la foto pide una página propia, pon ahí el <code>FileUpload</code> y un enlace en lugar de la carga.</li>
+		</ul>
 	</section>
 </FoundationPage>
 

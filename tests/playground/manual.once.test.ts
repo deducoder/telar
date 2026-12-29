@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
 import { docs as qrCode } from './manual/docs/qr-code';
+import { docs as avatar } from './manual/docs/avatar';
 import { docs as badges } from './manual/docs/badges';
 import { docs as datePicker } from './manual/docs/date-picker';
 import { docs as autocomplete } from './manual/docs/autocomplete';
@@ -12,6 +13,7 @@ import { docs as rangeField } from './manual/docs/range-field';
 import { docs as field } from './manual/docs/field';
 import { docs as figures } from './manual/docs/figures';
 import { docs as inputs } from './manual/docs/inputs';
+import { docs as fileUpload } from './manual/docs/file-upload';
 import { docs as feedback } from './manual/docs/feedback';
 import { docs as cards } from './manual/docs/surfaces';
 import { docs as dialog } from './manual/docs/dialog';
@@ -93,7 +95,15 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 			expect((inputs.rules ?? []).join(' ')).not.toContain(rule);
 		}
 		// What is not a field of one line stays in Inputs
-		expect(inputs.sections.flatMap((section) => section.components ?? [])).toEqual(['TextArea', 'Stepper', 'EditableList', 'Upload', 'CropFrame', 'CodeInput']);
+		expect(inputs.sections.flatMap((section) => section.components ?? [])).toEqual(['TextArea', 'Stepper', 'EditableList', 'CodeInput']);
+	});
+
+	it('gives File upload its own page, with the framing of a photo, takes Upload out of Inputs, and those next to it send there', () => {
+		expect(titles(fileUpload)).toEqual(['Try it', 'Examples', 'In a form', 'Photos in a grid', 'Profile photo', 'In a row', 'In a message', 'States', 'Framing a round photo']);
+		expect(fileUpload.sections.flatMap((section) => section.components ?? [])).toEqual(['FileUpload', 'CropFrame']);
+		for (const page of [inputs, avatar]) expect(page.which!.rows.map(([, use]) => use)).toContain('FileUpload');
+		// What is leaving is presented nowhere
+		for (const docs of Object.values(import.meta.glob('./manual/docs/*.ts', { eager: true, import: 'docs' }))) expect(JSON.stringify(docs) ?? '').not.toMatch(/\bUpload\b(?! )/);
 	});
 
 	it('gives Select its own page, which says when to use it and each piece next to it, and those send there', () => {
@@ -185,7 +195,7 @@ const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
-	['Acciones y entrada', [['buttons', 'Buttons'], ['icon-button', 'Icon button'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['select', 'Select'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['autocomplete', 'Autocomplete'], ['chip', 'Chip'], ['inputs', 'Inputs']]],
+	['Acciones y entrada', [['buttons', 'Buttons'], ['icon-button', 'Icon button'], ['copy-button', 'Copy button'], ['selection', 'Selection'], ['choice', 'Choice'], ['select', 'Select'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['autocomplete', 'Autocomplete'], ['chip', 'Chip'], ['file-upload', 'File upload'], ['inputs', 'Inputs']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['page-dots', 'Page dots'], ['images', 'Images'], ['avatar', 'Avatar'], ['badges', 'Badges'], ['time-left', 'Time left'], ['qr-code', 'QR code'], ['figures', 'Figures'], ['meter', 'Meter']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress'], ['skeleton', 'Skeleton'], ['tooltip', 'Tooltip']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['popover', 'Popover'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
@@ -219,7 +229,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(49);
+		expect(leads.length).toBe(50);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);

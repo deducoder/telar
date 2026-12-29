@@ -133,7 +133,7 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		const code = (id: string) => examples.find((one) => one.id === id)!.code;
 		for (const id of ['save-photo', 'save-photo-busy', 'save-photo-rejected']) {
 			expect(code(id), id).toMatch(/action="[^"]+" method="post" enctype="multipart\/form-data"/);
-			expect(code(id), id).toMatch(/<Upload[\s\S]*name="foto"/);
+			expect(code(id), id).toMatch(/<FileUpload[^>]*name="foto"/);
 		}
 		expect(code('save-photo')).toMatch(/new FormData\(event\.currentTarget/);
 		expect(code('save-photo-busy')).toMatch(/\sbusy\s/);

@@ -23,7 +23,7 @@ test('edita un elemento', async ({ page }) => {
 
 	// Each helper `@deducoder/telar/testing` exports; the test of this page fails when one is missing here
 	const helpers = [
-		['sheet', 'sheet(page, title?)', 'La hoja: espera a que esté quieta, la cierra, toca el check de la que abren Choice y Upload, y espera a que se vaya.'],
+		['sheet', 'sheet(page, title?)', 'La hoja: espera a que esté quieta, la cierra, toca el check de la que abren Choice y FileUpload, y espera a que se vaya.'],
 		['toast', 'toast(page)', 'El toast: espera a que se vea, lee su texto, toca su acción y espera a que se vaya.'],
 		['menu', 'menu(page, trigger)', 'El menú: lo abre, elige una opción por su texto y espera a que cierre.'],
 		['tabBar', 'tabBar(page, label)', 'La barra de pestañas: dice cuál es la actual y va a otra por su nombre.']

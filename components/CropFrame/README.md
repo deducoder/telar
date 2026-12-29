@@ -18,7 +18,7 @@ Textos del producto: `label`, `zoomInLabel` y `zoomOutLabel`.
 
 Es un cuadro de hasta 328 con el círculo a 24 de su borde y el velo (`--veil`) sobre lo que queda fuera. Cuando el marco cambia de tamaño la imagen conserva su lugar en él.
 
-`Upload` con `round` y `crop` lo abre en una hoja por su cuenta; se usa suelto solo cuando el producto arma su propio paso.
+`FileUpload` con `photo`, `shape="round"` y `crop` lo abre en una hoja por su cuenta; se usa suelto solo cuando el producto arma su propio paso.
 
 ### Move and zoom
 

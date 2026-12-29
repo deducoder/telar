@@ -45,6 +45,6 @@ export const docs: Docs = {
 		"<b>Los botones suben un nivel.</b> Un botón sobre una foto sube al nivel 2 (float) para leerse sobre cualquier imagen.",
 		"<b>También en palabras.</b> Una imagen nunca es la única forma de entender algo: el título dice lo mismo en palabras.",
 		"<b>Los tintes son de ejemplo.</b> El relleno de ejemplo de Telar son los tintes de marca; un producto muestra sus propias fotos.",
-		"<b>Subir es otra pieza.</b> Para subir una imagen se usa Upload, en 03 Inputs."
+		"<b>Subir es otra pieza.</b> Para subir una imagen se usa FileUpload."
 	]
 };

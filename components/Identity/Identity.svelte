@@ -12,7 +12,7 @@
 		name: string;
 		/** The line that describes the business; without it nothing is drawn. */
 		line?: string;
-		/** Where the owner changes the photo: the round Upload goes here, in place of the picture. */
+		/** Where the owner changes the photo: the round FileUpload goes here, in place of the picture. */
 		upload?: Snippet;
 	}
 

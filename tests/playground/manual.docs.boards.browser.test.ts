@@ -30,8 +30,8 @@ describe.each(names)('the page of the board %s is written from its board and dra
 			const unknown = [...code.matchAll(/class="([^"]*)"/g)].flatMap((one) => one[1].split(/\s+/)).filter((one) => one && !one.startsWith('is-') && !known.has(one) && !own.has(one));
 			expect(unknown, `${name}/${id}`).toEqual([]);
 			expect(code, `${name}/${id}`).not.toMatch(/viewbox=/);
-			// What the canvas wrote of its props, `{ name: … }`, is not left in an example. The people of AvatarGroup are its own data
-			expect(code.replace(/const people = \[[^\]]*\];/, ''), `${name}/${id}`).not.toMatch(/<script[^>]*>[\s\S]*\{ name:/);
+			// What the canvas wrote of its props, `{ name: … }`, is not left in an example. The people of AvatarGroup and the files of FileUpload are its own data
+			expect(code.replace(/const people = \[[^\]]*\];|\bfiles(?: = \$state<FileItem\[\]>\(|: )\[[^\]]*\]/g, ''), `${name}/${id}`).not.toMatch(/<script[^>]*>[\s\S]*\{ name:/);
 		}
 	});
 

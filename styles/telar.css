@@ -2335,7 +2335,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 /* File upload: a button that chooses and, under it, what was chosen. Its field of the browser is there, only not seen: the button is its label, so it chooses with no script too */
 .t-file{position:relative}
 .t-file>.t-file-add{align-self:flex-start}
-.t-file>input:focus-visible~.t-file-add,.t-file>input:focus-visible~* .t-file-add{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file>input:focus-visible~.t-file-add,.t-file>input:focus-visible~* .t-file-add,.t-file-add.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-file>[role=status]:not(:has(*)){position:absolute}
 .t-file-rows{list-style:none;margin:4px 0 0;padding:4px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
 @media (forced-colors:active){.t-file-rows{outline:1px solid CanvasText;outline-offset:-1px}}

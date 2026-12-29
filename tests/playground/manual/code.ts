@@ -21,7 +21,7 @@ function dedent(text: string): string {
 }
 
 /** The statements of the script of a piece that goes with its markup (not the one of its module), each with what it declares. */
-function statements(script: string): { text: string; declares: string[]; import?: { name: string; from: string } }[] {
+function statements(script: string): { text: string; declares: string[]; import?: { name: string; types?: string; from: string } }[] {
 	const body = script.split('\n').map((line) => line.replace(/^\t/, ''));
 	const found: string[][] = [];
 	for (const line of body) {
@@ -30,8 +30,8 @@ function statements(script: string): { text: string; declares: string[]; import?
 	}
 	return found.map((lines) => {
 		const text = lines.join('\n').replace(/\s+$/, '');
-		const imported = /^import\s+(\w+)\s+from\s+'([^']+)'/.exec(text);
-		if (imported) return { text, declares: [imported[1]], import: { name: imported[1], from: imported[2] } };
+		const imported = /^import\s+(\w+)(?:, \{ ((?:type \w+(?:, )?)+) \})?\s+from\s+'([^']+)'/.exec(text);
+		if (imported) return { text, declares: [imported[1]], import: { name: imported[1], types: imported[2], from: imported[3] } };
 		const named = /^(?:const|let|var|function|async function|type|interface)\s+(\w+)/.exec(text);
 		return { text, declares: named ? [named[1]] : [] };
 	});
@@ -76,7 +76,9 @@ function build(source: string, body: string, file: string): Example {
 		}
 	}
 	const kept = all.filter((one) => used.has(one.text));
-	const imports = kept.filter((one) => one.import).map((one) => `import ${one.import!.name} from '@deducoder/telar/components/${/([A-Za-z]+\.svelte)$/.exec(one.import!.from)![1]}';`);
+	/** The types of a component that the example names, in its same line. */
+	const typesOf = (types = '') => types.split(', ').filter((one) => reach.has(one.replace('type ', ''))).join(', ');
+	const imports = kept.filter((one) => one.import).map((one) => `import ${[one.import!.name, typesOf(one.import!.types)].filter(Boolean).join(', ').replace(/, (.*)/, ', { $1 }')} from '@deducoder/telar/components/${/([A-Za-z]+\.svelte)$/.exec(one.import!.from)![1]}';`);
 	const code = kept.filter((one) => !one.import).map((one) => dedent(one.text));
 	const lines = [...imports, ...(imports.length && code.length ? [''] : []), ...code.flatMap((text) => text.split('\n'))];
 	const typed = /\$state<|\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null|File|\w*Event)\b/.test(code.join('\n'));
