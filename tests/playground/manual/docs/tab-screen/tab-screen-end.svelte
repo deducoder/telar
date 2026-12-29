@@ -1,15 +1,15 @@
 <script lang="ts">
+	import AppBar from '../../../../../components/AppBar/AppBar.svelte';
 	import { atEnd } from '../../scroll';
+
+	const actions = [{ label: 'Crear elemento', icon: 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z' }];
 </script>
 
 <div class="box">
 	<div class="scroll" {@attach atEnd}>
 		<div class="t-screen">
 			<div class="t-screen-body">
-				<header class="t-pagehead t-pagehead--tab">
-					<h1>Elementos</h1>
-					<button class="t-iconbtn" aria-label="Crear elemento"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
-				</header>
+				<AppBar title="Elementos" {actions} />
 				<div class="pills">
 					<button class="t-pill" aria-pressed="true">Todos</button>
 					<button class="t-pill" aria-pressed="false">Activos</button>

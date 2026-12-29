@@ -250,6 +250,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Botón', piece: 'Button', moments: ['Toque'] },
 			{ name: 'Botón de ícono', piece: 'IconButton', moments: ['Toque'] },
 			{ name: 'Botón que copia', piece: 'CopyButton', moments: ['Toque'], note: 'Su ícono sigue el patrón Entrada y salida de una acción, y su texto solo se desvanece.' },
+			{ name: 'Parte de arriba de una pantalla', piece: 'AppBar', moments: ['Toque'], note: 'Con `sticky`, al desplazar sus botones cambian de fondo y el título se desvanece hacia el centro. Si le hace falta lugar, la pastilla se junta en el menú.' },
 			{ name: 'Campo', piece: 'Field', moments: ['Toque'], note: 'Su botón de borrar y su ojo siguen el patrón Entrada y salida de una acción; su ayuda y su error cambian sin animación.' },
 			{ name: 'Calendario', piece: 'Calendar', moments: ['Toque'], note: 'Al ir a los años o a los meses cambia como las secciones de una hoja; a otro mes, solo se desplazan los días.' },
 			{ name: 'Deslizador', piece: 'Slider', moments: ['Toque', 'Arrastre'], note: 'El círculo, el color de la barra y las marcas llegan juntos a cada salto. Al presionarlo, el círculo crece un poco.' },

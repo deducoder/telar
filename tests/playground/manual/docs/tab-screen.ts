@@ -9,10 +9,10 @@ export const docs: Docs = {
 			title: "Tab screen",
 			components: ["TabScreen"],
 			blocks: [
-				{ type: 'text', text: "El marco de cada pestaña (<code>TabScreen</code>, o las clases <code>t-screen</code>, <code>t-screen-body</code> y <code>t-tabbar-wrap</code>): la cabecera de pestaña arriba, el contenido en una columna y la barra de pestañas fija abajo." },
+				{ type: 'text', text: "El marco de cada pestaña (<code>TabScreen</code>, o las clases <code>t-screen</code>, <code>t-screen-body</code> y <code>t-tabbar-wrap</code>): la cabecera (<code>AppBar</code>) arriba, el contenido en una columna y la barra de pestañas fija abajo." },
 				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Columna del contenido", "Hasta 480, centrada"], ["Barra de pestañas", "A 24 del fondo y a 16 de los lados"], ["En un iPhone con rayita de inicio", "La barra baja hasta justo arriba de ella, sin sumar los 24"], ["En Safari del iPhone", "Unos 24 arriba de la barra de Safari"]] },
 				{ type: 'rules', items: [
-					"<b>Lo que abre sigue en su pestaña.</b> Una página que se abre desde una pestaña, como las secciones de un negocio, sigue siendo pantalla de pestaña: con <code>back</code> lleva la flecha atrás arriba, el título y sus acciones debajo, y la barra con su pestaña marcada.",
+					"<b>Lo que abre sigue en su pestaña.</b> Una página que se abre desde una pestaña, como las secciones de un negocio, sigue siendo pantalla de pestaña: con <code>back</code> lleva arriba la flecha atrás y sus acciones, el título debajo, y la barra con su pestaña marcada.",
 					"<b>En escritorio, junto al título.</b> Dentro del marco de escritorio (<code>DesktopShell</code> con <code>back</code>), la flecha va a la izquierda del título.",
 					"<b>La flecha es un enlace.</b> Lleva a la página de la que se abrió."
 				] },
@@ -37,7 +37,7 @@ export const docs: Docs = {
 					"<b>Un marco para todas.</b> Toda pantalla de pestaña usa este marco; nunca una envoltura propia para la barra ni un espacio de abajo escrito a mano.",
 					"<b>Una pantalla, escrita una vez.</b> Una pantalla que va en teléfono y en escritorio usa AppShell; nunca elige su marco con JavaScript ni escribe su contenido dos veces.",
 					"<b>Crear vive en la cabecera.</b> En la mitad izquierda de la pastilla (<code>t-headpill</code>): la pantalla de pestaña no lleva botón flotante.",
-					"<b>Se desplaza la página.</b> La cabecera se va con el contenido y las barras se quedan.",
+					"<b>Se desplaza la página.</b> La cabecera se va con el contenido y las barras se quedan. Con <code>sticky</code> se quedan también sus botones.",
 					"<b>Nada pasa nítido debajo.</b> Todo lo que flota fijo abajo sobre contenido que se desplaza lleva el desvanecido detrás: nunca pasa nítido bajo una barra."
 				] },
 			]

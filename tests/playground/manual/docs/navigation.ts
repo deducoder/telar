@@ -8,35 +8,8 @@ export const docs: Docs = {
 			level: 2,
 			title: "Header",
 			blocks: [
-				{ type: 'text', text: "Una pantalla que no es destino de la barra de pestañas abre con regresar y su título. El título grande es del contenido; la barra fija solo aparece al desplazar." },
+				{ type: 'text', text: "La parte de arriba de una pantalla es <code>AppBar</code>. Estas dos son para otros lugares: la que flota sobre una imagen o una lista larga, y la barra de una computadora con el nombre del producto y sus destinos." },
 				{ type: 'demo', id: "header", piece: "PageHead" },
-			]
-		},
-		{
-			id: "header-actions",
-			level: 3,
-			title: "Header actions",
-			components: ["HeadPill"],
-			blocks: [
-				{ type: 'text', text: "Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (<code>t-headpill</code>), sin línea en medio." },
-				{ type: 'rules', items: [
-					"<b>De más valor, a la izquierda.</b> Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página.",
-					"<b>Cada mitad responde sola.</b> Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola.",
-					"<b>No la armes a mano.</b> El componente <code>HeadPill</code> la dibuja: recibe el nombre del grupo (<code>label</code>) y, como contenido, tus botones, en el orden en que se ven.",
-					"<b>El producto decide los botones.</b> Tú decides qué botones lleva y qué abre cada uno; uno que lleva a otra página es un enlace y funciona sin JavaScript."
-				] },
-				{ type: 'demo', id: "header-pill", piece: "PageHead", caption: "Leer código y ⋮; crear y buscar." },
-				{ type: 'text', text: "Si no hay alternativa, la acción va sola, sin pastilla." },
-				{ type: 'demo', id: "header-one", piece: "PageHead" },
-				{ type: 'text', text: "En el teléfono, la ⋮ abre desde abajo una <code>Sheet</code> con las acciones, a la mano del pulgar; en una pantalla ancha, un <code>Menu</code> bajo ella. El producto elige cuál monta, y en los dos casos la ⋮ es un botón de icono (<code>t-iconbtn t-iconbtn--plain</code>)." },
-				{ type: 'demo', id: "header-open", piece: "PageHead", caption: "Toca ⋮." },
-				{ type: 'text', text: "En un teléfono angosto, de 320 de ancho, un título largo se corta con «…» antes de que la pastilla se mueva o se encoja." },
-				{ type: 'demo', id: "header-long", piece: "PageHead" },
-				{ type: 'rules', items: [
-					"<b>Juntos, en una pastilla.</b> Nunca dos botones de ícono sueltos junto al título: pesan como dos acciones.",
-					"<b>El más valioso, con ⋮.</b> Nunca la acción de más valor separada de ⋮: la alternativa se ve siempre menor.",
-					"<b>Los ajustes, con lo suyo.</b> Dónde van los ajustes se decide al diseñar la página, no según cuántas cosas haya: si la cosa puede ser varias, como proyectos o sucursales, sus ajustes van en cada una desde la primera. La cabecera es para lo de la página. Así nada cambia de lugar cuando llega la segunda."
-				] },
 			]
 		},
 		{

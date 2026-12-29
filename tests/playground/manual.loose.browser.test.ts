@@ -77,9 +77,9 @@ for (const theme of behaviorThemes) {
 		}, 90000);
 
 		it('puts the focus in the first action of the options of a page on a phone', async () => {
-			const page = await openManual('components/navigation', { width: 390, height: 844, touch: true, theme });
+			const page = await openManual('components/app-bar', { width: 390, height: 844, touch: true, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="header-open"]');
+				const demo = page.raw.locator('[data-demo="your-own-buttons"]');
 				await demo.scrollIntoViewIfNeeded();
 				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 				await demo.locator('.t-sheet').waitFor({ state: 'visible' });

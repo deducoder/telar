@@ -1,5 +1,9 @@
+<script lang="ts">
+	import AppBar from '../../../../../components/AppBar/AppBar.svelte';
+</script>
+
 <article class="t-read">
-	<header class="t-pagehead"><h1>Términos</h1></header>
+	<AppBar title="Términos" />
 	<p class="t-legal-date">Vigentes desde el 17 de noviembre de 2026</p>
 	<div class="t-legal">
 		<section>

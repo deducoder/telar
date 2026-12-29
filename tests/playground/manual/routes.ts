@@ -84,6 +84,16 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	},
 	// The Summary bar drew each of its states in an example of its own; without `demo-`, the address of one on a screen of its own
 	'components/navigation': {
+		// The head of a screen has a page of its own
+		'#header-actions': 'components/app-bar#your-own-buttons',
+		'#demo-header-pill': 'components/app-bar#try-it',
+		'#header-pill': 'components/app-bar#try-it',
+		'#demo-header-one': 'components/app-bar#try-it',
+		'#header-one': 'components/app-bar#try-it',
+		'#demo-header-open': 'components/app-bar#demo-your-own-buttons',
+		'#header-open': 'components/app-bar#demo-your-own-buttons',
+		'#demo-header-long': 'components/app-bar#with-a-long-title',
+		'#header-long': 'components/app-bar#with-a-long-title',
 		'#demo-summary-bar-2': '#demo-summary-bar',
 		'#demo-summary-bar-3': '#demo-summary-bar-states',
 		'#demo-summary-bar-4': '#demo-summary-bar-desktop',

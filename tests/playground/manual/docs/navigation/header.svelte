@@ -1,24 +1,5 @@
 <div style="display:flex;flex-direction:column;gap:24px">
 	<div style="display:flex;flex-direction:column;gap:8px">
-		<div class="t-pagehead">
-			<button class="t-iconbtn" aria-label="Regresar">
-				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-					<path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" />
-				</svg>
-			</button>
-			<h1>Título de pantalla</h1>
-		</div>
-		<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-			<div class="t-row">
-				<span>Elemento uno<small>Detalle breve</small></span>
-			</div>
-			<div class="t-row">
-				<span>Elemento dos<small>Detalle breve</small></span>
-			</div>
-		</div>
-		<span class="t-help">Page head · nivel 1. Regresar arriba y el título como encabezado del contenido, en voz. Se va con la página.</span>
-	</div>
-	<div style="display:flex;flex-direction:column;gap:8px">
 		<div class="t-header t-header--float" style="padding-left:8px">
 			<div style="display:flex;align-items:center;gap:8px;min-width:0">
 				<button class="t-iconbtn" aria-label="Regresar">

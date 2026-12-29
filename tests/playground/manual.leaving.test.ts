@@ -18,10 +18,10 @@ describe('the manual after v0.16.0 removed what it announced', () => {
 	});
 
 	it('puts, in the examples of the actions of a page head, the buttons of the product in HeadPill', () => {
-		const sources = import.meta.glob<string>('./manual/docs/navigation/header-{pill,open,long}.svelte', { eager: true, query: '?raw', import: 'default' });
-		expect(Object.keys(sources)).toHaveLength(3);
+		const sources = import.meta.glob<string>('./manual/docs/{app-bar/your-own-buttons,icon-button/in-a-header}.svelte', { eager: true, query: '?raw', import: 'default' });
+		expect(Object.keys(sources)).toHaveLength(2);
 		for (const [file, source] of Object.entries(sources)) {
-			expect(source, file).toMatch(/<HeadPill label="[^"]+">\s*<button/);
+			expect(source, file).toMatch(/<HeadPill label="[^"]+">\s*<(button|IconButton)/);
 			expect(source, file).not.toContain('t-headpill');
 		}
 	});
