@@ -195,7 +195,7 @@ const titleOf = (path: string) => pageFile(path).match(/title: '([^']*)'/)![1];
 
 // Components is read in six families, as the Artifact «Orden de los componentes» decided: from the most used to the least used in each
 const TREE: [string, [string, string][]][] = [
-	['Acciones y entrada', [['buttons', 'Buttons'], ['icon-button', 'Icon button'], ['copy-button', 'Copy button'], ['link', 'Link'], ['selection', 'Selection'], ['choice', 'Choice'], ['select', 'Select'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['slider', 'Slider'], ['autocomplete', 'Autocomplete'], ['chip', 'Chip'], ['file-upload', 'File upload'], ['inputs', 'Inputs']]],
+	['Acciones y entrada', [['buttons', 'Buttons'], ['icon-button', 'Icon button'], ['copy-button', 'Copy button'], ['action-bar', 'Action bar'], ['link', 'Link'], ['selection', 'Selection'], ['choice', 'Choice'], ['select', 'Select'], ['checkbox', 'Checkbox'], ['switch', 'Switch'], ['field', 'Field'], ['date-picker', 'DatePicker'], ['time-picker', 'TimePicker'], ['range-field', 'RangeField'], ['slider', 'Slider'], ['autocomplete', 'Autocomplete'], ['chip', 'Chip'], ['file-upload', 'File upload'], ['inputs', 'Inputs']]],
 	['Contenido', [['lists', 'Lists'], ['line-items', 'Line items'], ['locked-row', 'Locked row'], ['page-dots', 'Page dots'], ['images', 'Images'], ['avatar', 'Avatar'], ['badges', 'Badges'], ['time-left', 'Time left'], ['qr-code', 'QR code'], ['figures', 'Figures'], ['meter', 'Meter']]],
 	['Avisos', [['toast', 'Toast'], ['feedback', 'Feedback'], ['progress', 'Progress'], ['skeleton', 'Skeleton'], ['tooltip', 'Tooltip']]],
 	['Superficies', [['surfaces', 'Cards'], ['menus-and-dialogs', 'Menus'], ['popover', 'Popover'], ['dialog', 'Dialog'], ['sheets', 'Sheets'], ['side-panel', 'Side panel'], ['disclosure', 'Disclosure'], ['command-palette', 'Command palette']]],
@@ -229,7 +229,7 @@ describe('the lead sentence of each page of Components', () => {
 	const leads = readdirSync(root).map((file) => ({ file, lead: readFileSync(`${root}${file}`, 'utf8').match(/description: '([^']*)'/)![1] }));
 
 	it('names no board of the canvas, with its number, nor its cover', () => {
-		expect(leads.length).toBe(52);
+		expect(leads.length).toBe(53);
 		for (const { file, lead } of leads) {
 			expect(lead, file).not.toMatch(/\b\d{2}[a-d]?\s+[A-Z]/);
 			expect(lead, file).not.toMatch(/portada/i);
