@@ -46,13 +46,15 @@ describe('the page of AppBar in the manual', () => {
 		}
 	}, 60000);
 
-	it('has the form of a computer in its example to try, with the main action written', async () => {
+	it('has the form of a computer in its example to try, with its actions written and its state', async () => {
 		const page = await open(1280);
 		try {
 			await turn(page, 'Para regresar');
-			await expect.poll(() => seen(page, TRY)).toEqual(['Regresar a Inicio', 'Más opciones', 'Crear pedido']);
-			const [back, title] = await box(page, TRY).locator('.t-appbar').evaluate((head) => ['.t-appbar-back a', 'h1'].map((one) => head.querySelector(one)!.getBoundingClientRect()).map(({ top, height }) => top + height / 2));
+			await expect.poll(() => seen(page, TRY)).toEqual(['Regresar a Inicio', 'Buscar', 'Crear pedido', 'Más opciones']);
+			const [back, title] = await box(page, TRY).locator('.t-appbar').evaluate((head) => [head.querySelector('.t-appbar-from')!.getBoundingClientRect().bottom, head.querySelector('h1')!.getBoundingClientRect().top]);
 			expect(back).toBe(title);
+			await turn(page, 'Con su estado');
+			await expect.poll(() => box(page, TRY).locator('.t-appbar-title .t-badge').innerText()).toBe('En curso');
 		} finally {
 			await page.close();
 		}
@@ -78,8 +80,20 @@ describe('the page of AppBar in the manual', () => {
 		}
 	}, 60000);
 
-	it('shows in its table of states how its buttons change as the page scrolls', async () => {
+	it('leaves a line on a computer with the place, the title, its state and the actions of a detail', async () => {
 		const page = await open(1280);
+		try {
+			await go(page, 'with-its-state', 200);
+			await expect.poll(() => name(page, 'with-its-state')).toEqual({ seen: true, cut: false });
+			const line = box(page, 'with-its-state').locator('.t-appbar-row');
+			expect((await line.innerText()).split(/\s*\n\s*/).filter((one) => one && one !== 'En curso')).toEqual(['Pedidos', 'Pedido 1042', 'Compartir', 'Marcar entregado']);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('shows in its table of states how its buttons change as the page scrolls', async () => {
+		const page = await open(390);
 		try {
 			const looks = await page.raw.locator('[data-section="states"] .t-appbar').evaluateAll((heads) => heads.map((head) => getComputedStyle(head.querySelector('.t-appbar-back a')!).boxShadow));
 			expect(looks).toHaveLength(5);

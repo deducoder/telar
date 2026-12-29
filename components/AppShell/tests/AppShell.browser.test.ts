@@ -129,7 +129,7 @@ describe('AppShell', () => {
 						head: box(head),
 						title: [box(`${head} h1`)![0], box(`${head} h1`)![1], title.fontSize, title.lineHeight],
 						action: box(`${head} .t-btn`),
-						arrow: box(`${head} a.t-iconbtn`),
+						arrow: box(`${head} .t-appbar-from`),
 						panel: box('.t-sidepanel'),
 						scroll: document.documentElement.scrollWidth
 					};
@@ -142,7 +142,7 @@ describe('AppShell', () => {
 	};
 
 	for (const props of [{}, { back: '1' }, { panel: '1' }] as Record<string, string>[]) {
-		it(`draws from 1024 the frame of DesktopShell${props.back ? ', with the back arrow at the left of the title' : props.panel ? ', with its side panel' : ''}`, async () => {
+		it(`draws from 1024 the frame of DesktopShell${props.back ? ', with the way back over the title' : props.panel ? ', with its side panel' : ''}`, async () => {
 			const app = await deskFrame('AppShellFixture', props, '.t-app > .t-screen-body', '.t-app .t-screen-body > header');
 			const shell = await deskFrame('DesktopShellFixture', props, '.t-desk-main', '.t-desk-main > header');
 			// Each fixture has its own links and its own button text: the frame is where the navigation and the main block start, and where the action ends
@@ -160,6 +160,23 @@ describe('AppShell', () => {
 			await page.settled();
 			expect(await page.rect('.t-appbar-back a')).toEqual(before);
 			expect(await page.style('.t-appbar-name', ['visibility'])).toEqual({ visibility: 'visible' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('scrolls its main block from 1024 under the line of its head when it is asked, with the state and the actions as a list', async () => {
+		const page = await openFixture('AppShellFixture', { theme, width: 1280, height: 800, reducedMotion: true, props: { back: 'yes', lines: '40', sticky: 'yes', action: 'list', status: 'Nuevo' } });
+		try {
+			const places = async () => [await page.rect('.t-sidenav'), await page.rect('.t-appbar-acts'), await page.rect('.t-appbar-from')];
+			const before = await places();
+			expect(await page.style('.t-app > .t-screen-body', ['overflowY'])).toEqual({ overflowY: 'auto' });
+			expect(await page.raw.locator('.t-appbar-acts > .t-btn').allInnerTexts()).toEqual(['Buscar', 'Crear']);
+			await page.evaluate(() => document.querySelector('.t-app > .t-screen-body')!.scrollTo(0, 600));
+			await page.settled();
+			expect(await places()).toEqual(before);
+			expect(await page.raw.locator('.t-appbar-name').innerText()).toBe('Elementos');
+			expect(await page.raw.locator('.t-appbar-now .t-badge > .t-ico').isVisible()).toBe(true);
 		} finally {
 			await page.close();
 		}

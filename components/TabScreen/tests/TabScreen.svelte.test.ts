@@ -52,8 +52,8 @@ describe('TabScreen', () => {
 	it('puts the back arrow and the actions over the title when it was opened from another page, and keeps its tab marked', () => {
 		setup({ back: { href: '/negocio', label: 'Regresar' }, actions: html('<button class="t-iconbtn" aria-label="Crear"></button>') });
 		const head = screen().querySelector('.t-screen-body > header.t-appbar')!;
-		// Heard in that order: the way back, what can be done and the title
-		expect([...head.querySelectorAll('a,button,h1')].map((one) => one.tagName)).toEqual(['A', 'BUTTON', 'H1']);
+		// In that order: the way back, in its two forms, of which only one is drawn, what can be done and the title
+		expect([...head.querySelectorAll('a,button,h1')].map((one) => one.tagName)).toEqual(['A', 'A', 'BUTTON', 'H1']);
 		const arrow = head.querySelector<HTMLAnchorElement>('a.t-iconbtn')!;
 		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
 		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');

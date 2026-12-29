@@ -61,7 +61,8 @@ Si solo una de las dos páginas tiene acciones, sus acciones se desvanecen o apa
 |---|---|---|---|
 | `title` | `string` | obligatorio | el nombre de la pantalla, el `h1` de su cabecera |
 | `subtitle` | `string` | | una frase debajo del título |
-| `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra, sobre el título; la barra, si la hay, sigue con su pestaña marcada |
+| `back` | `{ href: string; label: string; name?: string }` | | la flecha atrás de una página abierta desde otra, sobre el título; la barra, si la hay, sigue con su pestaña marcada |
+| `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | las acciones de la cabecera, como en `AppBar`: una lista, con la principal primero, o tus propios botones en un snippet, uno solo o la pastilla `t-headpill` |
 | `sticky` | `boolean` | `false` | al desplazar, los botones de la cabecera se quedan arriba y el título los acompaña |
 | `tabs` | `Tab[]` | | las pestañas de la barra, con la misma forma que en `TabBar`; sin ellas, o con la lista vacía, no hay barra |
 | `current` | `number` | | obligatorio con `tabs`: la pestaña donde está la persona |
@@ -71,7 +72,7 @@ Si solo una de las dos páginas tiene acciones, sus acciones se desvanecen o apa
 
 | Snippet | Description |
 |---|---|
-| `actions` | opcional; las acciones a la derecha del título: una sola o la pastilla `t-headpill` |
+| `status` | opcional; el estado de lo que muestra la pantalla, un `Badge` debajo del título |
 | `children` | obligatorio; el contenido de la pantalla, debajo de la cabecera |
 | `summary` | opcional; recibe la barra de resumen (`SummaryBar`), que se coloca sola 16 arriba de las pestañas, sin `withTabBar` |
 

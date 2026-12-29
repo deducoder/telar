@@ -61,7 +61,7 @@ async function turn(page: FixturePage, top: number, names: string[]) {
 	await expect.poll(() => seen(page)).toEqual(names);
 	await expect.poll(() => turning(page)).toBe(1);
 }
-const seen = (page: FixturePage) => page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts .t-iconbtn')].map((one) => one.getAttribute('aria-label')));
+const seen = (page: FixturePage) => page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts .t-iconbtn')].filter((one) => one.checkVisibility()).map((one) => one.getAttribute('aria-label')));
 const calls = (page: FixturePage) => page.evaluate<Call[]>('window.calls');
 /** Every movement of the buttons at the same moment. */
 const at = (page: FixturePage, ms: number) =>
@@ -92,7 +92,7 @@ const drawn = (page: FixturePage): Promise<Drawn> =>
 		const layer = document.querySelector('.t-appbar-turn')!;
 		const fill = layer.querySelector('i')!;
 		const edge = cut(fill);
-		const icons = [...acts.querySelectorAll<SVGElement>('.t-iconbtn>.t-ico,.t-appbar-turn>.t-ico')].map((one) => {
+		const icons = [...acts.querySelectorAll<SVGElement>('.t-iconbtn>.t-ico,.t-appbar-turn>.t-ico')].filter((one) => one.checkVisibility()).map((one) => {
 			const box = one.getBoundingClientRect();
 			const css = getComputedStyle(one);
 			let left = box.left;
@@ -223,7 +223,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 						for (const one of icons.filter((one) => !one.leaving)) expect(one.out, `${one.name} at ${ms}`).toBeLessThanOrEqual(0.5);
 					}
 					// The pill draws no surface of its own meanwhile
-					const own = await page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts :is(.t-headpill,.t-iconbtn)')].map((one) => [getComputedStyle(one).backgroundColor, getComputedStyle(one).boxShadow]));
+					const own = await page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts :is(.t-headpill,.t-iconbtn)')].filter((one) => one.checkVisibility()).map((one) => [getComputedStyle(one).backgroundColor, getComputedStyle(one).boxShadow]));
 					for (const one of own) expect(one).toEqual(['rgba(0, 0, 0, 0)', 'none']);
 					await end(page);
 				}
@@ -318,7 +318,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				await page.raw.mouse.click((box.left + box.right) / 2, (box.top + box.bottom) / 2);
 				await page.settled();
 				const whole = await page.raw.evaluate(() => {
-					const panel = document.querySelector('.t-menu')!;
+					const panel = document.querySelector('.t-appbar-acts .t-menu')!;
 					const { left, right, top, bottom } = panel.getBoundingClientRect();
 					let cut = false;
 					for (let up: Element | null = panel; up; up = up.parentElement) cut ||= getComputedStyle(up).clipPath !== 'none';

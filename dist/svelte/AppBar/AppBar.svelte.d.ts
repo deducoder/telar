@@ -13,12 +13,15 @@ interface Props {
     title: string;
     /** One sentence under the title. */
     subtitle?: string;
-    /** A screen opened from another one: the arrow back to `href`, a link read as `label`, which says where it leads. */
+    /** The state of what the screen shows, under its title, and beside it on a computer: a `Badge`. It is drawn twice, so it carries no `id`. */
+    status?: Snippet;
+    /** A screen opened from another one: the arrow back to `href`, a link read as `label`, which says where it leads. `name` is the place alone, as a computer writes it: it is part of `label`. */
     back?: {
         href: string;
         label: string;
+        name?: string;
     };
-    /** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. Or the buttons of the product, drawn as given at the end of the line. */
+    /** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
     actions?: Action[] | Snippet;
     /** While the page scrolls, the buttons stay at the top and the title goes with them. */
     sticky?: boolean;

@@ -20,6 +20,8 @@ const styles = new Set(
 
 /** What is drawn out of the nine, each with its reason: the selector as it is written, one of the list of its rule, and all its rule gives. */
 type Apart = [selector: string, value: string, reason: string];
+/** The head of a screen in the form of a computer. */
+const WIDE_HEAD = '.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))';
 const APART: Apart[] = [
 	['.t-sidenav-id b', 'title 400 20px/26px', 'the brand'],
 	['.t-topbar-brand', 'title 400 24px/32px', 'the brand'],
@@ -32,7 +34,13 @@ const APART: Apart[] = [
 	['.t-times-rows>*', 'text 400 16px/44px', 'the line only centers a time in its row'],
 	['.t-cal-week>span', 'text 400 13px/32px', 'the line only centers a day in its room'],
 	['.t-select>select.t-input', '/50px', 'the line only centers the value in its field'],
-	['.t-select--compact>select', '/42px', 'the line only centers the value in its field']
+	['.t-select--compact>select', '/42px', 'the line only centers the value in its field'],
+	[`${WIDE_HEAD} h1`, 'title 400 24px/32px', 'the head of a computer, the first one in its smaller size'],
+	[`${WIDE_HEAD}>.t-appbar-title>.t-appbar-head+p`, 'text 400 14px/20px', 'the head of a computer, the first one in its smaller size'],
+	[`${WIDE_HEAD} .t-appbar-acts .t-btn:where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *))`, 'text 400 14px/20px', 'the head of a computer, the first one in its smaller size'],
+	[`${WIDE_HEAD} .t-appbar-from`, 'text 400 14px/20px', 'the head of a computer, the first one in its smaller size'],
+	[`${WIDE_HEAD}.t-appbar--back .t-appbar-now::before`, 'text 400 14px/20px', 'the head of a computer, the first one in its smaller size'],
+	[`${WIDE_HEAD} .t-appbar-name`, 'text 500 14px/20px', 'the head of a computer, the first one in its smaller size']
 ]
 /** What the manual draws out of the nine and of the two scales of a page that is read, each with its reason. */
 const APART_MANUAL: Apart[] = [

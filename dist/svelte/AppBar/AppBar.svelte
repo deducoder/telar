@@ -25,9 +25,11 @@
 		title: string;
 		/** One sentence under the title. */
 		subtitle?: string;
-		/** A screen opened from another one: the arrow back to `href`, a link read as `label`, which says where it leads. */
-		back?: { href: string; label: string };
-		/** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. Or the buttons of the product, drawn as given at the end of the line. */
+		/** The state of what the screen shows, under its title, and beside it on a computer: a `Badge`. It is drawn twice, so it carries no `id`. */
+		status?: Snippet;
+		/** A screen opened from another one: the arrow back to `href`, a link read as `label`, which says where it leads. `name` is the place alone, as a computer writes it: it is part of `label`. */
+		back?: { href: string; label: string; name?: string };
+		/** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
 		actions?: Action[] | Snippet;
 		/** While the page scrolls, the buttons stay at the top and the title goes with them. */
 		sticky?: boolean;
@@ -39,8 +41,9 @@
 		actionsLabel?: string;
 	}
 
-	let { title, subtitle, back, actions, sticky = false, scroller, moreLabel = 'Más opciones', actionsLabel = 'Acciones de la página' }: Props = $props();
+	let { title, subtitle, status, back, actions, sticky = false, scroller, moreLabel = 'Más opciones', actionsLabel = 'Acciones de la página' }: Props = $props();
 
+	const items = (some: Action[]) => some.map(({ label, icon, href }, at) => ({ value: String(at), label, icon, href }));
 	const list = $derived(Array.isArray(actions) ? actions : []);
 	const own = $derived(Array.isArray(actions) ? undefined : actions);
 	/** Every action is in the menu, because the title needs the room of the buttons. */
@@ -51,13 +54,18 @@
 	// What goes in the menu: two actions are both in view, and more leave there all but the first one
 	const rest = $derived(gathered ? list : list.length > 2 ? list.slice(1) : []);
 
+	/** On a computer the first two are written, and the others are in a menu after them. */
+	const beside = $derived(list.slice(2));
+	let besideOpen = $state(false);
+
 	let head = $state<HTMLElement>();
 	let row = $state<HTMLElement>();
 	let heading = $state<HTMLElement>();
 	let acts = $state<HTMLElement>();
 	let name = $state<HTMLElement>();
+	let mark = $state<HTMLElement>();
 	/** Where a sticky head rests and how much of it leaves, for the stylesheet: it cannot measure them. */
-	let place = $state<{ boxed: boolean; rest: number; pad: number; height: number; left: number; right: number }>();
+	let place = $state<{ boxed: boolean; rest: number; pad: number; height: number; left: number; right: number; away: number }>();
 	/** How much room the wider of the two sides leaves out at each side of the name. */
 	let side = $state(0);
 	// The page has moved under the buttons, and the title has gone behind them
@@ -80,12 +88,16 @@
 		// Where it is with nothing scrolled, wherever the page is now
 		head!.style.position = 'static';
 		const { top, left, right } = head!.getBoundingClientRect();
-		const height = heading!.parentElement!.getBoundingClientRect().bottom - top;
+		const height = heading!.closest('.t-appbar-title')!.getBoundingClientRect().bottom - top;
+		const gone = heading!.getBoundingClientRect().bottom - top - row!.offsetHeight + FEW;
 		head!.style.position = '';
 		const pad = box ? parseFloat(getComputedStyle(box).paddingTop) : 0;
 		const start = box ? box.getBoundingClientRect().top + box.clientTop - box.scrollTop + pad : -window.scrollY;
-		const page = head!.parentElement!.getBoundingClientRect();
-		place = { boxed: !!box, rest: top - start, pad, height: Math.max(height, row!.offsetHeight), left: left - page.left, right: page.right - right };
+		const around = head!.parentElement!;
+		const page = around.getBoundingClientRect();
+		// The line goes from side to side of what the box shows: its border and its scroll bar are out
+		const [first, last] = around === box ? [page.left + box.clientLeft, page.left + box.clientLeft + box.clientWidth] : [page.left, page.right];
+		place = { boxed: !!box, rest: top - start, pad, height: Math.max(height, row!.offsetHeight), left: left - first, right: last - right, away: Math.max(FEW, gone) };
 		// The title is where these measures put it, not where it was
 		tick().then(() => place && look());
 	}
@@ -94,14 +106,14 @@
 		const [bar, line, title] = [head!, row!, heading!].map((one) => one.getBoundingClientRect());
 		over = line.top - bar.top > FEW;
 		away = over && title.bottom < line.bottom - FEW;
-		const beside = back ? ONE : 0;
+		const arrow = back ? ONE : 0;
 		if (said()) settle();
-		needed = away && list.length > 1 && !said() && written() > line.width - 2 * (Math.max(beside, TWO) + FEW);
-		const widest = Math.max(beside, needed && !open ? ONE : (acts?.offsetWidth ?? 0));
+		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, TWO) + FEW);
+		const widest = Math.max(arrow, needed && !open ? ONE : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
 
-	/** On a computer the main action is written, and never leaves. */
+	/** On a computer the actions are written, and never leave. */
 	const said = () => !!acts?.querySelector<HTMLElement>(':scope>.t-btn')?.offsetWidth;
 
 	/** How wide the name is when nothing cuts it. */
@@ -132,7 +144,7 @@
 	/** The icons as they are drawn now, those that are leaving among them. */
 	function icons(): Icon[] {
 		const end = acts!.getBoundingClientRect().right;
-		const shown = [...acts!.querySelectorAll<SVGElement>('.t-iconbtn>.t-ico')].map((node) => ({ node, name: node.parentElement!.getAttribute('aria-label')! }));
+		const shown = [...acts!.querySelectorAll<SVGElement>(':scope>:not(.t-appbar-more) .t-iconbtn>.t-ico,:scope>.t-iconbtn>.t-ico')].map((node) => ({ node, name: node.parentElement!.getAttribute('aria-label')! }));
 		return [...shown, ...(turning?.leaving ?? [])].map(({ node, name }) => {
 			const box = node.getBoundingClientRect();
 			return { node, name, x: end - (box.left + box.right) / 2, opacity: Number(getComputedStyle(node).opacity), scale: box.width / ICON };
@@ -272,7 +284,14 @@
 {#snippet button(action: Action, variant?: 'text')}<IconButton label={action.label} {variant} href={action.href} onclick={action.onclick}>{@render icon(action.icon)}</IconButton>{/snippet}
 {#snippet more()}{@render icon(MORE)}{/snippet}
 {#snippet menu(triggerClass: string)}
-	<Menu label={moreLabel} {triggerClass} trigger={more} items={rest.map(({ label, icon, href }, at) => ({ value: String(at), label, icon, href }))} bind:open onselect={(at) => rest[Number(at)].onclick?.()} />
+	<Menu label={moreLabel} {triggerClass} trigger={more} items={items(rest)} bind:open onselect={(at) => rest[Number(at)].onclick?.()} />
+{/snippet}
+{#snippet text(action: Action, variant: 'primary' | 'secondary')}
+	{#if action.href !== undefined}
+		<a class="t-btn t-btn--{variant} t-btn--small" href={action.href} onclick={action.onclick}>{action.label}</a>
+	{:else}
+		<Button small {variant} onclick={action.onclick}>{action.label}</Button>
+	{/if}
 {/snippet}
 
 <header
@@ -283,13 +302,19 @@
 	style:--t-appbar-h={place && `${place.height}px`}
 	style:--t-appbar-l={place && `${place.left}px`}
 	style:--t-appbar-r={place && `${place.right}px`}
+	style:--t-appbar-away={place && `${place.away}px`}
 	style:--t-appbar-side={place && `${side}px`}
 >
 	{#if back || own || list.length || sticky}
 		<div bind:this={row} class="t-appbar-row">
-			{#if back}<div class="t-appbar-back"><IconButton label={back.label} href={back.href}>{@render icon(ARROW)}</IconButton></div>{/if}
+			{#if back}<div class="t-appbar-back"><IconButton label={back.label} href={back.href}>{@render icon(ARROW)}</IconButton><a class="t-appbar-from" href={back.href} aria-label={back.label}>{@render icon(ARROW)}<span>{back.name ?? back.label}</span></a></div>{/if}
 			<!-- The same title, for the eyes: what is heard is the one under the buttons -->
-			{#if sticky}<span bind:this={name} class="t-appbar-name" aria-hidden="true">{title}</span>{/if}
+			{#if sticky}
+				<div class="t-appbar-now">
+					{#if status}<span bind:this={mark} class="t-appbar-mark" aria-hidden="true">{@render status()}</span>{/if}
+					<span bind:this={name} class="t-appbar-name" aria-hidden="true">{title}</span>
+				</div>
+			{/if}
 			{#if own}
 				<div bind:this={acts} class="t-appbar-acts">{@render own()}</div>
 			{:else if list.length}
@@ -308,18 +333,19 @@
 							{/if}
 						</HeadPill>
 					{/if}
-					<!-- The same main action, written, for a computer: only one of the two is ever drawn, and heard -->
-					{#if list[0].href !== undefined}
-						<a class="t-btn t-btn--primary t-btn--small" href={list[0].href} onclick={list[0].onclick}>{list[0].label}</a>
-					{:else}
-						<Button small onclick={list[0].onclick}>{list[0].label}</Button>
-					{/if}
+					<!-- The same first two, written, for a computer: only one of the two forms is ever drawn, and heard -->
+					{#if list[1]}{@render text(list[1], 'secondary')}{/if}
+					{@render text(list[0], 'primary')}
+					{#if beside.length}<span class="t-appbar-more"><Menu label={moreLabel} triggerClass="t-iconbtn t-iconbtn--plain" trigger={more} items={items(beside)} bind:open={besideOpen} onselect={(at) => beside[Number(at)].onclick?.()} /></span>{/if}
 				</div>
 			{/if}
 		</div>
 	{/if}
 	<div class="t-appbar-title">
-		<h1 bind:this={heading}>{title}</h1>
+		<div class="t-appbar-head">
+			<h1 bind:this={heading}>{title}</h1>
+			{#if status}<span class="t-appbar-mark">{@render status()}</span>{/if}
+		</div>
 		{#if subtitle}<p>{subtitle}</p>{/if}
 	</div>
 </header>

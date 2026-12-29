@@ -122,7 +122,7 @@ describe('a sticky AppBar', () => {
 				expect(await page.style(NAME, ['visibility'])).toEqual({ visibility: 'hidden' });
 				await scroll(page, 400);
 				expect(await page.style(NAME, ['visibility'])).toEqual({ visibility: 'visible' });
-				const { top, height } = await page.rect(NAME);
+				const { top, height } = await page.rect('.t-appbar-now');
 				expect([top, height]).toEqual([20, 44]);
 			} finally {
 				await page.close();
@@ -196,7 +196,8 @@ describe('a sticky AppBar', () => {
 		}
 		const page = await open();
 		try {
-			expect(await times(page)).toEqual([0.15, 0.15, 0.15, 0.15]);
+			// The surface follows the scroll and has no time of its own
+			expect(await times(page)).toEqual([0.15, 0, 0.15, 0.15]);
 		} finally {
 			await page.close();
 		}

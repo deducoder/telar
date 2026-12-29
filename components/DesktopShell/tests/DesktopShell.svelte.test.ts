@@ -58,12 +58,13 @@ describe('DesktopShell', () => {
 		expect(Array.from(document.querySelector('.t-desk')!.children).map((c) => c.className)).toEqual(['t-sidenav', 't-desk-main', 't-sidepanel']);
 	});
 
-	it('puts the back arrow at the left of the title when the page was opened from another one', () => {
+	it('puts the way back before the title, in the form of each width, when the page was opened from another one', () => {
 		setup({ back: { href: '/negocio', label: 'Regresar' } });
 		const head = document.querySelector('.t-appbar')!;
-		expect(Array.from(head.querySelectorAll('a,h1,button')).map((child) => child.tagName.toLowerCase())).toEqual(['a', 'button', 'h1']);
+		expect(Array.from(head.querySelectorAll('a,h1,button')).map((child) => child.tagName.toLowerCase())).toEqual(['a', 'a', 'button', 'h1']);
 		const arrow = head.querySelector<HTMLAnchorElement>('a.t-iconbtn')!;
 		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
+		expect(head.querySelector('a.t-appbar-from')!.getAttribute('aria-label')).toBe('Regresar');
 		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
 	});
 

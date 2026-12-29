@@ -141,17 +141,17 @@ describe('a long title of a sticky AppBar while the page scrolls', () => {
 		}
 	});
 
-	it('gathers nothing on a computer, where the main action is written', async () => {
+	it('gathers nothing on a computer, where the first two are written', async () => {
 		const page = await open(LONG, '3', 1024, { touch: false });
 		try {
 			await scroll(page, 500);
 			await page.settled();
-			expect(await seen(page)).toEqual(['Más opciones', 'Crear elemento']);
+			expect(await seen(page)).toEqual(['Buscar', 'Crear elemento', 'Más opciones']);
 			await page.raw.setViewportSize({ width: 390, height: 844 });
 			await scroll(page, 500);
 			await expect.poll(() => seen(page)).toEqual(['Más opciones']);
 			await page.raw.setViewportSize({ width: 1024, height: 844 });
-			await expect.poll(() => seen(page)).toEqual(['Más opciones', 'Crear elemento']);
+			await expect.poll(() => seen(page)).toEqual(['Buscar', 'Crear elemento', 'Más opciones']);
 		} finally {
 			await page.close();
 		}

@@ -9,11 +9,11 @@ const ICONS = {
 };
 const act = (label: string, icon: string) => ({ label, icon, onclick: written(`() => console.log('${label}')`, () => {}) });
 const ACTIONS = [act('Crear pedido', ICONS.ADD), act('Buscar', ICONS.SEARCH), act('Compartir', ICONS.SHARE), act('Exportar', ICONS.FILE), act('Vaciar', ICONS.TRASH)];
-const BACK = { href: '#inicio', label: 'Regresar a Inicio' };
+const BACK = { href: '#inicio', label: 'Regresar a Inicio', name: 'Inicio' };
 
 export const attempt: Attempt = {
 	names: ICONS,
-	parts: ['list'],
+	parts: ['list', 'mark'],
 	// Across the whole box, so on a computer it has the width of a screen
 	wide: true,
 	screen: 360,
@@ -34,11 +34,12 @@ export const attempt: Attempt = {
 	toggles: [
 		{ name: 'Para regresar', prop: 'back', props: { back: BACK } },
 		{ name: 'Con una frase', prop: 'subtitle', props: { subtitle: 'Los de hoy, del más nuevo al más viejo.' } },
+		{ name: 'Con su estado', prop: 'status', props: { mark: true } },
 		{ name: 'Acompaña al desplazar', prop: 'sticky', props: { sticky: true } }
 	],
 	states: {
 		// The head for the look it takes as the page scrolls, and only its main button for what a pointer or the keyboard does: they are never on two at once
-		control: '.t-appbar,.t-appbar-acts>.t-btn,.t-appbar-acts>.t-headpill>:first-child .t-iconbtn',
+		control: '.t-appbar,.t-appbar-acts>.t-btn--primary,.t-appbar-acts>.t-headpill>:first-child .t-iconbtn',
 		forms: [{ name: 'Con regreso y dos acciones', props: { list: false, title: 'Pedidos', back: BACK, actions: ACTIONS.slice(0, 2) } }],
 		rows: [
 			{ name: 'Reposo' },

@@ -55,8 +55,8 @@ describe('AppBar before JavaScript', () => {
 
 	it('is drawn on a computer as it is once the page runs, with the main action written once', async () => {
 		const { before, after } = await both(1280, { back: 'yes', acts: '3' });
-		expect(before.map(([name]) => name)).toEqual(['Regresar a Inicio', 'Más opciones', 'Crear elemento', 'Elementos']);
-		expect(before.at(-1)!.slice(1, 3)).toEqual([72, 22]);
+		expect(before.map(([name]) => name)).toEqual(['Regresar a Inicio', 'Buscar', 'Crear elemento', 'Más opciones', 'Elementos']);
+		expect(before.at(-1)!.slice(1, 3)).toEqual([16, 52]);
 		expect(before).toEqual(after);
 	});
 

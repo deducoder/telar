@@ -7,14 +7,22 @@ interface Props {
     title: string;
     /** One sentence under the title. */
     subtitle?: string;
-    /** A page opened from another one: the arrow back to `href`, read as `label`. Over the title on a phone, at its left on a desktop. */
+    /** The state of what the screen shows, beside its title: a `Badge`. */
+    status?: Snippet;
+    /** A page opened from another one: the arrow back to `href`, read as `label`. Over the title; on a desktop it is written, with `name` when there is one. */
     back?: {
         href: string;
         label: string;
+        name?: string;
     };
-    /** The buttons at the end of the header. */
-    actions?: Snippet;
-    /** While the page scrolls, the buttons of the header stay at the top and the title goes with them. */
+    /** The buttons at the end of the header. A list, the main one first, or your own. */
+    actions?: {
+        label: string;
+        icon: string;
+        onclick?: () => void;
+        href?: string;
+    }[] | Snippet;
+    /** While the page scrolls, the buttons of the header stay at the top and the title goes with them. From 1024 the main block is what scrolls. */
     sticky?: boolean;
     /** The content, written once: under the header on a phone, in the main block on a desktop. */
     children: Snippet;

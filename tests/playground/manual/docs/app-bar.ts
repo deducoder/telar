@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Try it",
 			components: ["AppBar"],
 			blocks: [
-				{ type: 'text', text: "Activa «Acompaña al desplazar» y mueve la lista. En un teléfono el título va debajo de los botones; en una computadora todo va en un renglón y la acción principal lleva su texto." },
+				{ type: 'text', text: "Activa «Acompaña al desplazar» y mueve la lista. En un teléfono el título va debajo de los botones; en una computadora regresar va escrito arriba, las dos primeras acciones llevan su texto y las demás van en ⋮ al final." },
 				{ type: 'try', id: "try-app-bar", piece: "AppBar" },
 			]
 		},
@@ -47,11 +47,20 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "with-its-state",
+			level: 3,
+			title: "With its state",
+			blocks: [
+				{ type: 'text', text: "Un detalle, con <code>status</code>: en un teléfono va debajo del título, y en una computadora a su lado. Míralo en una computadora: al desplazar queda una línea con el lugar, el símbolo de su estado, el título y las acciones." },
+				{ type: 'demo', id: "with-its-state", piece: "AppBar", flush: true },
+			]
+		},
+		{
 			id: "states",
 			level: 2,
 			title: "States",
 			blocks: [
-				{ type: 'text', text: "Al desplazar, los botones toman el fondo y la línea de la barra de pestañas." },
+				{ type: 'text', text: "Al desplazar un teléfono, los botones toman el fondo y la línea de la barra de pestañas. En una computadora no cambian: el fondo es de toda la línea." },
 				{ type: 'state-table', id: "try-app-bar", piece: "AppBar" }
 			]
 		},

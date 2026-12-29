@@ -5,16 +5,17 @@
 	import '../shared/hold.js';
 
 	type Bar = ComponentProps<typeof TabBar>;
-
 	interface Props {
 		/** The name of the tab, the title of its header. */
 		title: string;
 		/** One sentence under the title. */
 		subtitle?: string;
+		/** The state of what the screen shows, beside its title: a `Badge`. */
+		status?: Snippet;
 		/** A page opened from another one, as the sections of a business from its tab: the arrow back in the line over the title, to `href`, read as `label`. The tab bar, when there is one, stays with its tab marked. */
-		back?: { href: string; label: string };
+		back?: { href: string; label: string; name?: string };
 		/** The right of the header, in the line of the arrow when there is one: create alone, or as the left half of the pill (`t-headpill`) with the alternative at its right. A tab screen has no floating button. */
-		actions?: Snippet;
+		actions?: { label: string; icon: string; onclick?: () => void; href?: string }[] | Snippet;
 		/** While the page scrolls, the buttons of the header stay at the top and the title goes with them. */
 		sticky?: boolean;
 		/** The content, under the header: 16 from the sides and 24 between blocks. */
@@ -32,12 +33,12 @@
 	}
 
 	// The three of the tab bar go together: tabs ask for the one the person is on and for its name
-	let { title, subtitle, back, actions, sticky = false, children, summary, tabs, current, label, onselect, onreselect }: Props & ({ tabs: Bar['tabs']; current: number; label: string } | { tabs?: undefined }) = $props();
+	let { title, subtitle, status, back, actions, sticky = false, children, summary, tabs, current, label, onselect, onreselect }: Props & ({ tabs: Bar['tabs']; current: number; label: string } | { tabs?: undefined }) = $props();
 </script>
 
 <div class="t-screen">
 	<div class="t-screen-body">
-		<AppBar {title} {subtitle} {back} {actions} {sticky} />
+		<AppBar {title} {subtitle} {status} {back} {actions} {sticky} />
 		{@render children()}
 	</div>
 	{#if summary}{@render summary()}{/if}

@@ -41,8 +41,9 @@ Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
 |---|---|---|---|
 | `title` | `string` | obligatorio | el título de la pantalla, el `h1` de su cabecera |
 | `subtitle` | `string` | | una frase debajo del título |
-| `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra: sobre el título en teléfono, a su izquierda en escritorio |
-| `sticky` | `boolean` | `false` | al desplazar la página de un teléfono, los botones de la cabecera se quedan arriba y el título los acompaña |
+| `back` | `{ href: string; label: string; name?: string }` | | regresar, en una página abierta desde otra: la flecha sobre el título en teléfono, escrito en escritorio, con `name` si lo hay |
+| `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | los botones de la cabecera, como en `AppBar`: una lista, con la principal primero, o tus propios botones en un snippet |
+| `sticky` | `boolean` | `false` | al desplazar, los botones de la cabecera se quedan arriba y el título los acompaña; desde 1024 el contenido se desplaza dentro del bloque principal |
 | `tabs` | `Tab[]` | obligatorio | las pestañas de la barra de abajo, con la misma forma que en `TabBar` |
 | `current` | `number` | obligatorio | el índice de la pestaña donde está la persona |
 | `label` | `string` | obligatorio | el nombre de la barra de pestañas para un lector de pantalla |
@@ -52,7 +53,7 @@ Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
 | Snippet | Description |
 |---|---|
 | `nav` | obligatorio; la navegación lateral (`SideNav`), el primer bloque desde 1024; con menos ancho no se dibuja |
-| `actions` | opcional; los botones al final de la cabecera, a la derecha del título |
+| `status` | opcional; el estado de lo que muestra la pantalla, un `Badge` debajo del título, o a su lado en escritorio |
 | `panel` | opcional; el panel lateral (`SidePanel`), el tercer bloque desde 1024; con menos ancho no se dibuja |
 | `summary` | opcional; la barra de resumen de una selección (`SummaryBar`) |
 | `children` | obligatorio; el contenido de la pantalla, que se escribe una sola vez para los dos marcos |
