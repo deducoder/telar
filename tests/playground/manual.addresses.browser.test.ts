@@ -208,3 +208,40 @@ describe('the addresses of what the page of Buttons drew apart', () => {
 		}
 	}, 120000);
 });
+
+/** What each page of an input or a small button had before its example to try: where the address of each section and of each example leads now. */
+const HAD: Record<string, { sections: Record<string, string>; demos: Record<string, string> }> = {
+	'components/copy-button': {
+		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy' },
+		demos: { 'copy-button': '#copy-and-paste', 'icon-only': '#demo-icon-only', 'when-it-cannot-copy': '#demo-when-it-cannot-copy' }
+	}
+};
+
+describe('the addresses a page had before its example to try', () => {
+	it.each(Object.entries(HAD))('lead to the same topic in %s, in the page and from a screen of its own', async (path, { sections, demos }) => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			for (const [old, now] of [...Object.entries(sections).map(([id, now]) => [`?doc=${path}#${id}`, now]), ...Object.entries(demos).map(([id, now]) => [`?doc=${path}#demo-${id}`, now])]) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(old, home).href);
+				await page.raw.waitForFunction(({ path, now }) => {
+					const box = document.querySelector(now)?.getBoundingClientRect();
+					return location.search === `?doc=${path}` && location.hash === now && box && box.top >= 0 && box.top < innerHeight;
+				}, { path, now }, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${now}`); });
+			}
+			// Alone, an example is still drawn, or its address leads to its section
+			for (const id of Object.keys(demos)) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(`?screen=${path}/${id}`, home).href);
+				await page.raw.waitForFunction(({ path, id }) => {
+					if (location.search.startsWith('?screen=')) return location.search.includes(`/${id}`) && document.querySelector('.telar')?.textContent?.trim();
+					const box = location.hash && document.querySelector(location.hash)?.getBoundingClientRect();
+					return location.search === `?doc=${path}` && box && box.top >= 0 && box.top < innerHeight;
+				}, { path, id }, { timeout: 10000 }).catch(() => { throw new Error(`?screen=${path}/${id} leads nowhere`); });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 120000);
+});

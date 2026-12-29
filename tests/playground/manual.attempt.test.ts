@@ -39,10 +39,10 @@ const html = (one: Component<any>, props = {}) => render(one, { props }).body.re
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'copy-button'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
