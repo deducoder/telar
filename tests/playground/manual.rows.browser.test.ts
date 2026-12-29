@@ -13,8 +13,8 @@ interface Room {
 }
 
 /** For every group of link rows an example draws: the room its first and last rows leave to its edges. */
-const ROOMS = `[...document.querySelectorAll('[data-stage] .t-group')].filter((group) => group.querySelector(':scope > .t-dl > a.t-dl-row') && group.getBoundingClientRect().width).map((group) => {
-	const rows = group.querySelectorAll(':scope > .t-dl > a.t-dl-row');
+const ROOMS = `[...document.querySelectorAll('[data-stage] .t-group')].filter((group) => group.querySelector(':scope > li > a.t-dl-row') && group.getBoundingClientRect().width).map((group) => {
+	const rows = group.querySelectorAll(':scope > li > a.t-dl-row');
 	const o = group.getBoundingClientRect(), first = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect();
 	return { text: rows[0].textContent.trim(), top: Math.round(first.top - o.top), bottom: Math.round(o.bottom - last.bottom), left: Math.round(first.left - o.left), right: Math.round(o.right - first.right) };
 })`;

@@ -1,4 +1,5 @@
 import '../shared/hold.js';
+import type { Snippet } from 'svelte';
 interface Props {
     /** The name of the row. */
     label: string;
@@ -12,6 +13,10 @@ interface Props {
     onclick?: (event: MouseEvent) => void;
     /** It is seen and cannot be touched. Only for a row that opens something. */
     disabled?: boolean;
+    /** Before the name, what helps to know the row: a symbol or an `Avatar`. */
+    start?: Snippet;
+    /** At its end, how it is: a `Badge`. In a row that opens nothing, also a loose `Select` or a button. */
+    end?: Snippet;
 }
 declare const ListItem: import("svelte").Component<Props, {}, "">;
 type ListItem = ReturnType<typeof ListItem>;

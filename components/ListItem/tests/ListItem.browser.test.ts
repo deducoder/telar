@@ -123,10 +123,25 @@ describe('the line between two rows', () => {
 });
 
 describe('a ListItem that is off', () => {
+	it.each(['light', 'dark'])('looks as a Switch that is off, with its line whole, in %s', async (theme) => {
+		const [page, other] = await Promise.all([start({ kind: 'off', theme }), start({ kind: 'switch', theme })]);
+		try {
+			const looks = (from: FixturePage, name: string) => from.raw.locator('li>*', { hasText: name }).evaluate((one) => [getComputedStyle(one.querySelector('span')!).color, getComputedStyle(one).opacity, getComputedStyle(one).backgroundImage]);
+			const off = await looks(other, 'Sonido');
+			for (const name of ['Idioma', 'Avisos']) expect(await looks(page, name)).toEqual(off);
+			// Its arrow says less than the one of a row that opens
+			const arrows = await page.raw.locator('li>*>.t-ico').evaluateAll((all) => all.map((one) => getComputedStyle(one).color));
+			expect(arrows[1]).toBe(arrows[2]);
+			expect(arrows[1]).not.toBe(arrows[0]);
+		} finally {
+			await Promise.all([page.close(), other.close()]);
+		}
+	});
+
 	it('looks off and is not touched, nor with the keyboard', async () => {
 		const page = await start({ kind: 'off' });
 		try {
-			expect([(await look(page, 0)).opacity, (await look(page, 1)).opacity, (await look(page, 2)).opacity]).toEqual(['1', '0.5', '0.5']);
+			for (const at of [1, 2]) expect((await look(page, at, ['color'])).color).not.toBe((await look(page, 0, ['color'])).color);
 			for (const role of ['link', 'button'] as const) expect(await page.raw.getByRole(role, { disabled: true }).count()).toBe(1);
 			for (const at of [1, 2]) {
 				const box = (await row(page, at).boundingBox())!;

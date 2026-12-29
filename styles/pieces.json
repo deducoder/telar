@@ -229,6 +229,7 @@
 	"t-list": "internal",
 	"t-list-rows": "internal",
 	"t-list-rows--plain": "internal",
+	"t-list-start": "internal",
 	"t-list-text": "internal",
 	"t-list-title": "internal",
 	"t-list-value": "internal",

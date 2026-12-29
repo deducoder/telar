@@ -25,6 +25,18 @@ Con `href` toda la fila es un enlace y con `onclick`, un botón que abre algo, c
 
 Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se toca, tampoco con el teclado.
 
+### What goes in it
+
+`start` lleva lo que ayuda a reconocer la fila: un símbolo o un `Avatar` con `decorative`, porque su nombre ya está escrito. Con `detail`, el `Avatar` mide 48; sin él, 32 (`size="small"`). Todas las filas de una lista empiezan igual: o todas llevan símbolo, o ninguna.
+
+`end` dice cómo está, con un `Badge`. En una fila que no abre nada también puede llevar un `Select` suelto (`compact`) o un botón, como el que la quita. Una fila tiene una sola acción: si abre algo, no lleva otro control.
+
+```svelte
+<ListItem label="Resumen" detail="Llega a tu correo">
+	{#snippet end()}<Select compact label="Resumen" options={options} bind:value={often} />{/snippet}
+</ListItem>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -34,6 +46,13 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 | `value` | `string` | | el dato, al final |
 | `href` | `string` | | a dónde lleva; toda la fila es un enlace, con su flecha |
 | `disabled` | `boolean` | `false` | se ve apagada y no se toca; solo en una fila que abre algo |
+
+## Snippets
+
+| Snippet | Description |
+|---|---|
+| `start` | al inicio: un símbolo o un `Avatar` |
+| `end` | al final: un `Badge` o, si la fila no abre nada, un `Select` suelto o un botón |
 
 ## Events
 
@@ -50,4 +69,5 @@ Una fila que no se puede abrir todavía lleva `disabled`: se ve apagada y no se 
 
 | File | Description |
 |---|---|
+| `tests/ListItem.parts.browser.test.ts` | un símbolo o un `Avatar` al inicio; un `Badge`, un botón o un `Select` suelto al final, que no hacen más alta la fila; que el valor del `Select` termine donde termina un interruptor; y un nombre largo junto a ellos |
 | `tests/ListItem.browser.test.ts` | cuánto mide; que la que abre algo se toca completa, también con el teclado, y lleva su flecha; que la que solo informa no cambia; la línea entre dos, también en colores forzados; la desactivada; y un texto largo sin espacios |
