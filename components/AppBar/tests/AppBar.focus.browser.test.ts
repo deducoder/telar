@@ -72,4 +72,20 @@ describe('the focus in a sticky AppBar, which is in view wherever the page is', 
 		await expect.poll(() => page.raw.locator('.t-appbar-turn').count()).toBe(0);
 		await page.close();
 	});
+
+	it('keeps in sight the option that takes the focus in a menu that scrolls in its box', async () => {
+		const page = await openFixture('AppBarFixture', { width: 640, height: 230, props: { sticky: 'yes', back: 'yes', lines: '40', acts: '5' } });
+		await more(page).click();
+		await page.raw.getByRole('menu').waitFor();
+		await page.settled();
+		expect(await page.raw.locator('.t-appbar .t-menu:has(:focus)').getAttribute('class')).toContain('is-tall');
+		await page.raw.keyboard.press('End');
+		for (let at = 0; at < 3; at++) {
+			await page.raw.keyboard.press('ArrowUp');
+			await page.settled();
+			const [option, box] = await page.raw.evaluate(() => [document.activeElement!, document.activeElement!.closest('.t-menu')!].map((one) => one.getBoundingClientRect().top));
+			expect(option).toBeGreaterThanOrEqual(box);
+		}
+		await page.close();
+	});
 });

@@ -1124,7 +1124,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* What the browser brings into sight stops under the line */
 html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
 /* Its own buttons are already in view there: they take that room off, so the focus that reaches them leaves the page where it is */
-.t-appbar--sticky:not(.t-appbar--boxed) :is(a,button){scroll-margin-block:calc(-76px - env(safe-area-inset-top,0px)) calc(76px + env(safe-area-inset-top,0px))}
+.t-appbar--sticky:not(.t-appbar--boxed) :is(a,button):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){scroll-margin-block:calc(-76px - env(safe-area-inset-top,0px)) calc(76px + env(safe-area-inset-top,0px))}
+/* Its menu opens a little closer to the line than that room: its options take off the difference, which a menu that scrolls gives back in its box */
+.t-appbar--sticky .t-menu>:is(a,button){scroll-margin-top:-12px}
+.t-appbar--sticky .t-menu.is-tall{scroll-padding-top:12px}
 /* The content fades to the page before it reaches the buttons. It is as wide as what holds the head, and no wider */
 .t-appbar--sticky>.t-appbar-row::before{content:"";position:absolute;z-index:-1;inset:calc(-1*(var(--t-appbar-pin) + var(--t-appbar-pad))) calc(-1*var(--t-appbar-r)) -36px calc(-1*var(--t-appbar-l));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-appbar.is-over>.t-appbar-row::before{opacity:1}
