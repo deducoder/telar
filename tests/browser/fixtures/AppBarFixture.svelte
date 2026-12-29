@@ -2,7 +2,7 @@
 	import AppBar from '../../../components/AppBar/AppBar.svelte';
 	import Badge from '../../../components/Badge/Badge.svelte';
 
-	/** `acts` is how many actions it has; `own` puts a button of the product in their place; `named` gives the way back the name of its place; `status` says the state of what the screen shows, and with `tone` it has no symbol; `long` is a title that takes more than one line; `lines` is how many rows
+	/** `acts` is how many actions it has; `own` puts a button of the product in their place, and `tall` one of 48; `named` gives the way back the name of its place; `status` says the state of what the screen shows, and with `tone` it has no symbol; `long` is a title that takes more than one line; `lines` is how many rows
 	 *  follow it, each one a link; `box` puts all of it in a box that scrolls, instead of the page; `screen` draws only the head in a tab screen written with its classes. */
 	let { theme = 'light', title = 'Elementos', long = '', subtitle = '', back = '', acts = '0', own = '', named = '', status = '', tone = '', sticky = '', lines = '0', box = '', screen = '' }: { theme?: string; title?: string; long?: string; subtitle?: string; back?: string; acts?: string; own?: string; named?: string; status?: string; tone?: string; sticky?: string; lines?: string; box?: string; screen?: string } = $props();
 	const LONG = 'Elementos por entregar en el centro';
@@ -17,8 +17,9 @@
 	$effect(() => void Object.assign(window, { change: (next: { title?: string; acts?: string; sticky?: string }) => (({ title, acts, sticky } = { title, acts, sticky, ...next }), undefined) }));
 </script>
 
-{#snippet head()}<AppBar title={long ? LONG : title} subtitle={subtitle || undefined} back={back ? { href: '#origen', label: 'Regresar a Inicio', name: named || undefined } : undefined} status={status ? state : undefined} actions={own ? button : list} sticky={!!sticky} scroller={box ? scroller : undefined} />{/snippet}
+{#snippet head()}<AppBar title={long ? LONG : title} subtitle={subtitle || undefined} back={back ? { href: '#origen', label: 'Regresar a Inicio', name: named || undefined } : undefined} status={status ? state : undefined} actions={own === 'tall' ? tall : own ? button : list} sticky={!!sticky} scroller={box ? scroller : undefined} />{/snippet}
 {#snippet state()}<Badge label={status} status={tone ? undefined : 'running'} />{/snippet}
+{#snippet tall()}<button type="button" id="own" class="t-btn">Crear</button>{/snippet}
 {#snippet button()}<button type="button" id="own" class="t-iconbtn" aria-label="Crear">+</button>{/snippet}
 
 <div class="telar" data-theme={theme} data-done={done} style="background:var(--surface);color:var(--text);min-height:100vh">

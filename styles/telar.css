@@ -1111,10 +1111,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 }
 @media (min-width:1024px) and (pointer:coarse){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:44px}}
 /* Sticky: the buttons stay where they are and only the title leaves. The head goes up with the page until nothing but an empty tail as tall as
-   the line is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
+   the line, or as the buttons of the product when they are taller, is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
    have any gap. The tail takes no room. --t-appbar-pin is how far from the top the line stays: where it rests, 24 at the most, and never
    under the clock. Until its script has measured it (`is-set`) it goes with the page */
-.t-appbar--sticky{--t-appbar-rest:0px;--t-appbar-pad:0px;--t-appbar-h:0px;--t-appbar-l:0px;--t-appbar-r:0px;--t-appbar-side:0px;--t-appbar-away:0px;--t-appbar-pin:0px;--t-appbar-safe:env(safe-area-inset-top,0px);--t-appbar-least:var(--t-appbar-safe);grid-template-rows:minmax(var(--t-appbar-line),auto) auto var(--t-appbar-line);margin-bottom:calc(-1*var(--t-appbar-line));pointer-events:none}
+.t-appbar--sticky{--t-appbar-rest:0px;--t-appbar-pad:0px;--t-appbar-h:0px;--t-appbar-l:0px;--t-appbar-r:0px;--t-appbar-side:0px;--t-appbar-away:0px;--t-appbar-pin:0px;--t-appbar-tail:var(--t-appbar-line);--t-appbar-safe:env(safe-area-inset-top,0px);--t-appbar-least:var(--t-appbar-safe);grid-template-rows:minmax(var(--t-appbar-tail),auto) auto var(--t-appbar-tail);margin-bottom:calc(-1*var(--t-appbar-tail));pointer-events:none}
 .t-appbar--boxed{--t-appbar-least:-9999px}
 .t-appbar--sticky.is-set{--t-appbar-pin:max(var(--t-appbar-least),min(var(--t-appbar-rest),calc(24px + var(--t-appbar-safe) - var(--t-appbar-pad))));position:sticky;top:calc(var(--t-appbar-pin) - var(--t-appbar-h));z-index:var(--z-bar)}
 .t-appbar--sticky:has(.t-menu-wrap:not(.is-closed)){z-index:4}

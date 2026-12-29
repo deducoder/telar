@@ -71,7 +71,7 @@
 	let name = $state<HTMLElement>();
 	let mark = $state<HTMLElement>();
 	/** Where a sticky head rests and how much of it leaves, for the stylesheet: it cannot measure them. */
-	let place = $state<{ boxed: boolean; rest: number; pad: number; height: number; left: number; right: number; away: number }>();
+	let place = $state<{ boxed: boolean; rest: number; pad: number; line: number; height: number; left: number; right: number; away: number }>();
 	/** How much room the wider of the two sides leaves out at each side of the name. */
 	let side = $state(0);
 	// The page has moved under the buttons, and the title has gone behind them
@@ -103,7 +103,7 @@
 		const page = around.getBoundingClientRect();
 		// The line goes from side to side of what the box shows: its border and its scroll bar are out
 		const [first, last] = around === box ? [page.left + box.clientLeft, page.left + box.clientLeft + box.clientWidth] : [page.left, page.right];
-		place = { boxed: !!box, rest: top - start, pad, height: Math.max(height, row!.offsetHeight), left: left - first, right: last - right, away: Math.max(FEW, gone) };
+		place = { boxed: !!box, rest: top - start, pad, line: row!.offsetHeight, height: Math.max(height, row!.offsetHeight), left: left - first, right: last - right, away: Math.max(FEW, gone) };
 		// The title is where these measures put it, not where it was
 		tick().then(() => place && look());
 	}
@@ -316,6 +316,7 @@
 	class={['t-appbar', back && 't-appbar--back', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
 	style:--t-appbar-rest={place && `${place.rest}px`}
 	style:--t-appbar-pad={place && `${place.pad}px`}
+	style:--t-appbar-tail={place && `max(var(--t-appbar-line),${place.line}px)`}
 	style:--t-appbar-h={place && `${place.height}px`}
 	style:--t-appbar-l={place && `${place.left}px`}
 	style:--t-appbar-r={place && `${place.right}px`}

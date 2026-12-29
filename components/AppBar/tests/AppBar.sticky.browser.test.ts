@@ -218,4 +218,17 @@ describe('a sticky AppBar', () => {
 			await page.close();
 		}
 	});
+
+	for (const back of ['yes', ''])
+		it(`keeps where it is a button of the product that is taller than the line, ${back ? 'with' : 'without'} a way back`, async () => {
+			const page = await open({ own: 'tall', back });
+			try {
+				const before = await page.rect('#own');
+				expect(before.height).toBe(48);
+				await scroll(page, 400);
+				expect(await page.rect('#own')).toEqual(before);
+			} finally {
+				await page.close();
+			}
+		});
 });
