@@ -1,9 +1,10 @@
 export declare function floor(from: number, end?: number): number;
 /**
- * How far the page can go up before `piece` is `gap` under the bars at the top of the window, or under its edge: also the ones that only get
- * there as the page moves. Less than 0 when it is already nearer.
+ * How far the page can go up before `piece` is `gap` under the bars at the top of the window, or under its edge. A bar is what stays at that
+ * edge, or stacks from it, over the column of the piece: also the ones that only get there as the page moves, unless the page is `still`. A
+ * notice, a bubble or a bar at the bottom is none. Less than 0 when it is already nearer.
  */
-export declare function rise(piece: Element, gap: number): number;
+export declare function rise(piece: Element, gap: number, still?: boolean): number;
 /** What cuts a panel that lives in the content: the box its nearest ancestor scrolls in, or the window, and how far each one is scrolled. */
 export declare function around(piece: Element): {
     top: number;

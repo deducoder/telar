@@ -36,7 +36,7 @@ function stays(piece) {
             return true;
     return false;
 }
-/** With less room than this under what opens it, where the page ends, a panel that scrolls inside goes over it: two options and a half. */
+/** With less room than this under what opens it, where the page ends, a panel that scrolls inside goes over it, and it is never made shorter while the window has room: two options and a half. */
 const FEW = 120;
 /** How long a page takes, at most, to go where it is taken. */
 const TRIP = 1000;
@@ -329,12 +329,14 @@ export function anchored(piece) {
         const most = rise(piece.trigger, gap);
         // A bar that stays in the window does not go up with the page
         let by = stays(piece.wrap) ? 0 : Math.max(0, Math.min(trigger.bottom + gap + height - end, most, left));
-        const [below, above] = [end - trigger.bottom - gap + by, most - EDGE];
+        const [below, above] = [end - trigger.bottom - gap + by, rise(piece.trigger, gap, true) - EDGE];
         up = below < FEW && above > below;
         if (up)
             by = 0;
-        if (height > (up ? above : below) + 0.5)
-            shorten(up ? above : below);
+        const room = up ? above : below;
+        // With so little room it takes what the bars and the margins leave out, up to the edge of the window: less than that is no menu to use
+        if (height > room + 0.5)
+            shorten(Math.max(room, Math.min(FEW, up ? trigger.top - gap : window.innerHeight - trigger.bottom - gap + by)));
         if (by < 1)
             return;
         const top = window.scrollY + by;

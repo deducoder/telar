@@ -31,6 +31,13 @@ const bar = (at: number) => `
 	lead.style.height = '${at}px';
 	app.firstElementChild.style.height = '${200 - at}px';
 	app.prepend(lead, bar)`;
+/** Two bars 56 tall that stick at the top, the second one under the first. */
+const STACKED = `for (const top of [56, 0]) {
+	const bar = document.createElement('div');
+	bar.className = 'bar';
+	bar.style.cssText = 'position:sticky;top:' + top + 'px;height:56px;margin-bottom:-56px;z-index:9;background:gray';
+	document.querySelector('.telar').prepend(bar);
+}`;
 /** Leaves `after` px of page under the zone of the button. */
 const short = (after: number) => `document.querySelector('.telar').style.minHeight='0';const zone=document.querySelector('#zone');zone.style.height='auto';zone.nextElementSibling.style.height='${after}px'`;
 
@@ -41,6 +48,7 @@ async function rests(page: FixturePage, at: number): Promise<void> {
 	await frames(page);
 	expect(await scrolled(page, null)).toBe(at);
 }
+const press = (page: FixturePage) => page.raw.evaluate((opener) => document.querySelector<HTMLElement>(opener)!.click(), opener);
 /** As long as the whole way takes, and more. */
 const longer = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => { let left = 60; requestAnimationFrame(function next() { if (left--) requestAnimationFrame(next); else done(null); }); }));
 const seen = async (page: FixturePage) => {
@@ -147,6 +155,52 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await wheel(page, 3000, await middle(page, MENU));
 			await expect.poll(() => page.raw.$eval(MENU, (one) => one.scrollHeight - one.clientHeight - one.scrollTop)).toBeLessThan(1);
 			expect([await isOpen(page), await scrolled(page, null)]).toEqual([true, at.top - top]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([
+		{ name: 'a bar at the bottom, as t-actionbar', css: 'left:0;right:0;bottom:24px;height:48px', at: { width: 1024, height: 500, count: 14, top: 440 } },
+		{ name: 'a notice near the top', css: 'left:16px;right:16px;top:16px;height:48px', at: { ...LANDSCAPE, count: 14, top: 230 } },
+		{ name: 'a notice over its button', css: 'left:16px;right:16px;bottom:100px;height:52px', at: { ...PORTRAIT, count: 14, top: 580 } },
+		{ name: 'a bubble in its column', css: 'right:16px;top:240px;width:56px;height:56px', at: { ...PORTRAIT, count: 14 } }
+	])('takes no more care of $name than if it was not there: only what is at the top edge is a bar of the top', async ({ css, at }) => {
+		const page = await start(at, `const one = document.createElement('div'); one.style.cssText = 'position:fixed;${css}'; document.querySelector('.telar').append(one)`);
+		try {
+			// Pressed by a script: what is over it takes no press from it
+			await press(page);
+			await rests(page, at.top - 8);
+			const { button, menu } = await seen(page);
+			expect([button.top, menu.top]).toEqual([8, 60]);
+			expect(menu.bottom).toBeGreaterThan(at.height - 16 - 44);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('leaves its button 8 under two bars, one that stacks from the other', async () => {
+		const at = { ...LANDSCAPE, height: 600, count: 10, top: 300 };
+		const page = await start(at, STACKED);
+		try {
+			await open(page, one);
+			await rests(page, at.top - 120);
+			expect((await page.rect(opener)).top).toBe(120);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is never too short to be used, however little room its button leaves', async () => {
+		const page = await start({ ...LANDSCAPE, height: 220, count: 8, top: 88 }, `document.querySelector('#zone').style.cssText = 'position:fixed;top:88px;left:0;right:0;height:44px'`);
+		try {
+			await open(page, one);
+			await longer(page);
+			const { menu, tall } = await seen(page);
+			// The middle of the second option
+			expect([tall, menu.bottom - menu.top]).toEqual([true, 75]);
+			expect(menu.top).toBeGreaterThanOrEqual(0);
+			expect(menu.bottom).toBeLessThanOrEqual(220);
 		} finally {
 			await page.close();
 		}
