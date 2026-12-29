@@ -1,5 +1,4 @@
-import { asWritten } from '../../as-written';
-import type { Attempt, Chosen, Props } from '../../attempt';
+import { written, type Attempt, type Chosen, type Props } from '../../attempt';
 
 type Step = 'month' | 'year' | 'years';
 
@@ -24,7 +23,7 @@ interface Kind {
 }
 const from = { startLabel: 'Desde', endLabel: 'Hasta' };
 const fromEn = { startLabel: 'From', endLabel: 'To' };
-const says = (text: string) => asWritten(() => text, `() => '${text}'`);
+const says = (text: string) => written(`() => '${text}'`, () => text);
 
 const kinds: Record<string, Kind> = {
 	date: {
@@ -65,8 +64,8 @@ const english: Record<string, Props> = {
 		locale: 'en-US',
 		placeholder: 'Choose a day',
 		yearsLabel: 'Choose year',
-		prevLabel: asWritten((step: Step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step], "(step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step]"),
-		nextLabel: asWritten((step: Step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step], "(step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step]"),
+		prevLabel: written("(step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step]", (step: Step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step]),
+		nextLabel: written("(step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step]", (step: Step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step]),
 		refusedText: 'Check this date.'
 	},
 	time: { placeholder: 'Choose a time', hourLabel: 'Hour', minuteLabel: 'Minute' }

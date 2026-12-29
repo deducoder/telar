@@ -1,6 +1,5 @@
-import { asWritten } from '../../as-written';
 import { drawnInThePage } from '../../drawn-in-the-page';
-import type { Attempt, Chosen } from '../../attempt';
+import { written, type Attempt, type Chosen } from '../../attempt';
 
 type Step = 'month' | 'year' | 'years';
 
@@ -14,7 +13,7 @@ const words = {
 		birthdayHelp: 'Solo tú lo ves.',
 		off: 'Este dato no se puede cambiar.',
 		error: 'Elige otro día.',
-		invalidText: asWritten((why: 'min' | 'max') => (why === 'min' ? 'Elige del 10 de marzo en adelante.' : 'Elige hasta el 20 de marzo.'), "(why) => (why === 'min' ? 'Elige del 10 de marzo en adelante.' : 'Elige hasta el 20 de marzo.')")
+		invalidText: written("(why) => (why === 'min' ? 'Elige del 10 de marzo en adelante.' : 'Elige hasta el 20 de marzo.')", (why: 'min' | 'max') => (why === 'min' ? 'Elige del 10 de marzo en adelante.' : 'Elige hasta el 20 de marzo.'))
 	},
 	en: {
 		first: 'First day',
@@ -24,7 +23,7 @@ const words = {
 		birthdayHelp: 'Only you can see it.',
 		off: 'This cannot be changed.',
 		error: 'Choose another day.',
-		invalidText: asWritten((why: 'min' | 'max') => (why === 'min' ? 'Choose March 10 or later.' : 'Choose March 20 or earlier.'), "(why) => (why === 'min' ? 'Choose March 10 or later.' : 'Choose March 20 or earlier.')")
+		invalidText: written("(why) => (why === 'min' ? 'Choose March 10 or later.' : 'Choose March 20 or earlier.')", (why: 'min' | 'max') => (why === 'min' ? 'Choose March 10 or later.' : 'Choose March 20 or earlier.'))
 	}
 };
 const english = {
@@ -32,8 +31,8 @@ const english = {
 	placeholder: 'Choose a day',
 	clearLabel: 'Clear',
 	yearsLabel: 'Choose year',
-	prevLabel: asWritten((step: Step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step], "(step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step]"),
-	nextLabel: asWritten((step: Step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step], "(step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step]"),
+	prevLabel: written("(step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step]", (step: Step) => ({ month: 'Previous month', year: 'Previous year', years: '20 years back' })[step]),
+	nextLabel: written("(step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step]", (step: Step) => ({ month: 'Next month', year: 'Next year', years: '20 years ahead' })[step]),
 	refusedText: 'Check this date.'
 };
 

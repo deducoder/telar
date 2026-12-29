@@ -1,11 +1,10 @@
-import { asWritten } from '../../as-written';
 import { drawnInThePage } from '../../drawn-in-the-page';
-import type { Attempt, Chosen } from '../../attempt';
+import { written, type Attempt, type Chosen } from '../../attempt';
 
 /** What the example says in each language. */
 const words = {
-	es: { label: 'Hora de inicio', optional: 'opcional', help: 'La hora en que empiezas.', off: 'Este dato no se puede cambiar.', error: 'Elige otra hora.', invalidText: asWritten((_why: string) => 'A esa hora no abrimos.', "() => 'A esa hora no abrimos.'") },
-	en: { label: 'Start time', optional: 'optional', help: 'The time you start.', off: 'This cannot be changed.', error: 'Choose another time.', invalidText: asWritten((_why: string) => 'We are closed at that time.', "() => 'We are closed at that time.'") }
+	es: { label: 'Hora de inicio', optional: 'opcional', help: 'La hora en que empiezas.', off: 'Este dato no se puede cambiar.', error: 'Elige otra hora.', invalidText: written("() => 'A esa hora no abrimos.'", (_why: string) => 'A esa hora no abrimos.') },
+	en: { label: 'Start time', optional: 'optional', help: 'The time you start.', off: 'This cannot be changed.', error: 'Choose another time.', invalidText: written("() => 'We are closed at that time.'", (_why: string) => 'We are closed at that time.') }
 };
 const english = { placeholder: 'Choose a time', clearLabel: 'Clear', hourLabel: 'Hour', minuteLabel: 'Minute' };
 

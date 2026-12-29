@@ -1,5 +1,4 @@
-import { asWritten } from '../../as-written';
-import type { Attempt, Chosen } from '../../attempt';
+import { written, type Attempt, type Chosen } from '../../attempt';
 
 const city = {
 	label: 'Ciudad',
@@ -17,8 +16,8 @@ const city = {
 		{ value: 'tijuana', label: 'Tijuana' },
 		{ value: 'zacatecas', label: 'Zacatecas' }
 	],
-	emptyLabel: asWritten((text: string) => `No hay ciudades con «${text}». Revisa cómo está escrita.`, '(text) => `No hay ciudades con «${text}». Revisa cómo está escrita.`'),
-	countLabel: asWritten((count: number) => (count === 1 ? '1 ciudad' : `${count} ciudades`), "(count) => (count === 1 ? '1 ciudad' : `${count} ciudades`)"),
+	emptyLabel: written('(text) => `No hay ciudades con «${text}». Revisa cómo está escrita.`', (text: string) => `No hay ciudades con «${text}». Revisa cómo está escrita.`),
+	countLabel: written("(count) => (count === 1 ? '1 ciudad' : `${count} ciudades`)", (count: number) => (count === 1 ? '1 ciudad' : `${count} ciudades`)),
 	clearLabel: 'Quitar la ciudad'
 };
 const language = {
@@ -35,8 +34,8 @@ const language = {
 		{ value: 'nah', label: 'Náhuatl' },
 		{ value: 'pt', label: 'Portugués' }
 	],
-	emptyLabel: asWritten((text: string) => `No hay idiomas con «${text}». Revisa cómo está escrito.`, '(text) => `No hay idiomas con «${text}». Revisa cómo está escrito.`'),
-	countLabel: asWritten((count: number) => (count === 1 ? '1 idioma' : `${count} idiomas`), "(count) => (count === 1 ? '1 idioma' : `${count} idiomas`)"),
+	emptyLabel: written('(text) => `No hay idiomas con «${text}». Revisa cómo está escrito.`', (text: string) => `No hay idiomas con «${text}». Revisa cómo está escrito.`),
+	countLabel: written("(count) => (count === 1 ? '1 idioma' : `${count} idiomas`)", (count: number) => (count === 1 ? '1 idioma' : `${count} idiomas`)),
 	clearLabel: 'Quitar el idioma'
 };
 
