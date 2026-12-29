@@ -128,18 +128,18 @@ for (const theme of behaviorThemes) {
 
 for (const theme of behaviorThemes) {
 	describe(`the code of an example in the manual, at the size of its text on the phone (${theme})`, () => {
-		it('shows the code of Variants of Buttons no bigger than the text of the page: the size of the code of the manual, which the phone never enlarges', async () => {
+		it('shows the code of Hierarchies of Buttons no bigger than the text of the page: the size of the code of the manual, which the phone never enlarges', async () => {
 			const page = await openManual('components/buttons', { theme, width: 390, height: 844, touch: true });
 			try {
-				const variants = demo(page, 'variants');
-				await variants.getByRole('button', { name: 'Ver código' }).tap();
+				const hierarchies = demo(page, 'hierarchies');
+				await hierarchies.getByRole('button', { name: 'Ver código' }).tap();
 				const size = (selector: string) => page.raw.locator(selector).first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
-				const code = await size('[data-demo="variants"] .t-codeblock .ln');
+				const code = await size('[data-demo="hierarchies"] .t-codeblock .ln');
 				expect(code).toBeLessThanOrEqual(await size('[data-description]'));
 				expect(code).toBe(await size('[data-import] code'));
 				// Its lines are wider than the screen, the case in which Safari of the iPhone enlarges small text
-				expect(await variants.locator('pre').evaluate((pre) => pre.scrollWidth > pre.clientWidth)).toBe(true);
-				expect(await page.textSizeAdjust('[data-demo="variants"] pre', '.t-codeblock')).toEqual({ '-webkit-text-size-adjust': '100%', 'text-size-adjust': '100%' });
+				expect(await hierarchies.locator('pre').evaluate((pre) => pre.scrollWidth > pre.clientWidth)).toBe(true);
+				expect(await page.textSizeAdjust('[data-demo="hierarchies"] pre', '.t-codeblock')).toEqual({ '-webkit-text-size-adjust': '100%', 'text-size-adjust': '100%' });
 			} finally {
 				await page.close();
 			}
@@ -177,27 +177,27 @@ for (const theme of behaviorThemes) {
 	for (const [name, size] of [['a phone', { width: 390, height: 844, touch: true }], ['a desktop', { width: 1440, height: 900 }]] as const) {
 		const phone = name === 'a phone';
 		describe(`the code toggle of an example in the manual, on ${name} (${theme})`, () => {
-			it('keeps the button and its bar where they were and as they looked when it opens the code of Sizes of Buttons, and when it closes it', async () => {
+			it('keeps the button and its bar where they were and as they looked when it opens the code of Link of Buttons, and when it closes it', async () => {
 				const page = await openManual('components/buttons', { theme, ...size });
 				try {
-					const sizes = demo(page, 'sizes');
+					const link = demo(page, 'link');
 					const rest = async () => {
 						// Not pressed: on a desktop the mouse leaves it; on the phone the finger already left
 						if (!phone) await page.raw.mouse.move(0, 0);
-						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="sizes"] [data-bar] button[aria-expanded]:active'), undefined, { timeout: 3000 });
-						return toggleOf(page, 'sizes');
+						await page.raw.waitForFunction(() => !document.querySelector('[data-demo="link"] [data-bar] button[aria-expanded]:active'), undefined, { timeout: 3000 });
+						return toggleOf(page, 'link');
 					};
-					await sizes.getByRole('button', { name: 'Ver código' }).scrollIntoViewIfNeeded();
+					await link.getByRole('button', { name: 'Ver código' }).scrollIntoViewIfNeeded();
 					const closed = await rest();
 					expect(closed.look.background).toBe('rgba(0, 0, 0, 0)');
-					const button = sizes.getByRole('button', { name: 'Ver código' });
+					const button = link.getByRole('button', { name: 'Ver código' });
 					await (phone ? button.tap() : button.click());
-					await sizes.locator('.t-codeblock').waitFor();
-					expect(await sizes.getByRole('button', { name: 'Ocultar código' }).getAttribute('aria-expanded')).toBe('true');
+					await link.locator('.t-codeblock').waitFor();
+					expect(await link.getByRole('button', { name: 'Ocultar código' }).getAttribute('aria-expanded')).toBe('true');
 					expect(await rest()).toEqual(closed);
-					const again = sizes.getByRole('button', { name: 'Ocultar código' });
+					const again = link.getByRole('button', { name: 'Ocultar código' });
 					await (phone ? again.tap() : again.click());
-					expect(await sizes.locator('.t-codeblock').count()).toBe(0);
+					expect(await link.locator('.t-codeblock').count()).toBe(0);
 					expect(await rest()).toEqual(closed);
 				} finally {
 					await page.close();
@@ -208,15 +208,15 @@ for (const theme of behaviorThemes) {
 				it('still lights the toggle under the mouse and still rings it for the keyboard, open as closed', async () => {
 					const page = await openManual('components/buttons', { theme, ...size });
 					try {
-						const sizes = demo(page, 'sizes');
-						const button = sizes.locator('[data-bar] button[aria-expanded]');
+						const link = demo(page, 'link');
+						const button = link.locator('[data-bar] button[aria-expanded]');
 						await button.scrollIntoViewIfNeeded();
 						await button.hover();
-						const hovered = await toggleOf(page, 'sizes');
+						const hovered = await toggleOf(page, 'link');
 						expect(hovered.look.background).not.toBe('rgba(0, 0, 0, 0)');
 						await button.click();
 						expect(await button.getAttribute('aria-expanded')).toBe('true');
-						expect((await toggleOf(page, 'sizes')).look).toEqual(hovered.look);
+						expect((await toggleOf(page, 'link')).look).toEqual(hovered.look);
 						await page.raw.mouse.move(0, 0);
 						await button.focus();
 						await page.raw.keyboard.press('Enter');
@@ -224,7 +224,7 @@ for (const theme of behaviorThemes) {
 						await page.raw.keyboard.press('Enter');
 						expect(await button.getAttribute('aria-expanded')).toBe('true');
 						expect(await button.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
-						expect((await toggleOf(page, 'sizes')).look.outline).toBe('solid');
+						expect((await toggleOf(page, 'link')).look.outline).toBe('solid');
 					} finally {
 						await page.close();
 					}

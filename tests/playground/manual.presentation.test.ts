@@ -104,7 +104,6 @@ describe('the examples of the pages of components', () => {
 		const blocks = pages.flatMap(({ name, docs }) => docs.sections.flatMap((section) => section.blocks.map((block) => ({ name, block }))));
 		const gathered = blocks.flatMap(({ name, block }) => (block.type === 'states' ? [[`${name}/${block.id}`, block.states.map((one) => one.name)]] : []));
 		expect(Object.fromEntries(gathered)).toEqual({
-			'buttons/bottom-action-states': ['Normal', 'Quieta', 'Esperando', 'Deshabilitada'],
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
 			'inputs/editable-list-states': ['Con filas', 'Con error', 'Sin filas'],
 			'navigation/summary-bar-states': ['Normal', 'Deshabilitada', 'Cifras grandes', 'En computadora'],

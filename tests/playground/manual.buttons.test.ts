@@ -6,6 +6,8 @@ import { examplesOf } from './drawn';
 import { docs } from './manual/docs/buttons';
 import { docs as feedback } from './manual/docs/feedback';
 import { docs as navigation } from './manual/docs/navigation';
+import { attempt as bottomAction } from './manual/docs/buttons/try-bottom-action';
+import { attempt as button } from './manual/docs/buttons/try-button';
 import { said } from './written';
 
 const file = (id: string) => fileURLToPath(new URL(`./manual/docs/buttons/${id}.svelte`, import.meta.url));
@@ -19,9 +21,9 @@ describe('the Buttons page of the manual says when a button is 48 and when 40', 
 		expect(text).toContain('40 (<code>t-btn--small</code>) | Dentro de una tarjeta o de una sección');
 		expect(text).toContain('en el pie de una tarjeta ya mide 40 sin escribir nada');
 		expect(text).toContain('se toca en 44');
-		const demo = readFileSync(file('sizes'), 'utf8');
-		expect(demo).toContain('48 de alto · la acción principal de una vista');
-		expect(demo).toContain('40 de alto · dentro de una tarjeta o de una sección');
+		expect(text).toContain('Todo el ancho, hasta 432 (<code>t-btn--block</code>) | La acción que cierra un paso');
+		// Both are tried at the start of the page
+		expect(button.picks.find(({ prop }) => prop === 'small')!.options.map(([name]) => name)).toEqual(['48', '40']);
 	});
 });
 
@@ -45,24 +47,19 @@ describe('the Buttons page of the manual shows the add button', () => {
 });
 
 describe('the Buttons page of the manual shows the bottom action', () => {
-	const states = ['bottom-action', 'bottom-action-quiet', 'bottom-action-busy', 'bottom-action-disabled'];
-
-	it('draws it normal, quiet, waiting and disabled over a list, in a section of its own after the text button', () => {
+	it('is tried normal, quiet, waiting and disabled over a list, in a section of its own after the text button', () => {
 		const ids = docs.sections.filter((one) => one.level === 2).map((one) => one.id);
 		expect(ids[ids.indexOf('text-button-placement') + 1]).toBe('bottom-action');
-		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action' });
-		const demos = section('bottom-action')!.blocks.flatMap((block) => (block.type === 'states' ? block.states.map((one) => ({ id: one.id, screen: block.screen })) : []));
-		// After its four states, the list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
-		expect(demos.map((one) => one.id)).toEqual([...states, 'bottom-action-scroll', 'bottom-action-end']);
-		for (const demo of demos.filter((one) => states.includes(one.id))) {
-			expect(demo.screen).toBeGreaterThan(0);
-			const code = readFileSync(file(demo.id), 'utf8');
-			expect(code).toContain('<BottomAction');
-			expect(code).toContain('class="t-row"');
-		}
-		expect(readFileSync(file('bottom-action-quiet'), 'utf8')).toContain(' quiet');
-		expect(readFileSync(file('bottom-action-busy'), 'utf8')).toContain(' busy');
-		expect(readFileSync(file('bottom-action-disabled'), 'utf8')).toContain(' disabled');
+		expect(section('bottom-action')).toMatchObject({ level: 2, title: 'Bottom action', components: ['BottomAction'] });
+		expect(section('bottom-action')!.blocks).toContainEqual({ type: 'try', id: 'try-bottom-action', piece: 'BottomAction' });
+		expect(bottomAction.screen).toBeGreaterThan(0);
+		expect(bottomAction.toggles.flatMap(({ prop }) => prop.split(', '))).toEqual(expect.arrayContaining(['href', 'quiet', 'busy', 'disabled']));
+		expect(readFileSync(file('try-bottom-action'), 'utf8')).toContain('class="t-row"');
+		// And what each state does, in words
+		const text = said(section('bottom-action')!.blocks).join('\n');
+		for (const row of ['Normal | Lleva a su destino', 'Quieta | A la mitad y sin sombra, pero responde', 'Esperando | No acepta otro toque', 'Deshabilitada | A la mitad, sin sombra, y no responde']) expect(text).toContain(row);
+		// The list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
+		expect(section('bottom-action')!.blocks.flatMap(examplesOf)).toEqual(['bottom-action-scroll', 'bottom-action-end']);
 	});
 
 	it('says that it is the one primary of the screen, never 16 from the bottom and never on a band to the edge', () => {
@@ -179,14 +176,14 @@ describe('the Buttons page of the manual says a button lines up its pressed area
 
 
 describe('the Buttons page of the manual shows a button that cannot be used and why', () => {
-	it('in its states, with the prop that says it, and that a pair does not carry one', () => {
-		const states = docs.sections.find((one) => one.id === 'states')!.blocks;
-		expect(states.flatMap(examplesOf)).toContain('disabled-with-its-reason');
-		const text = said(states).join('\n');
+	it('in an example of its own, with the prop that says it, and that a pair does not carry one', () => {
+		const blocks = section('disabled-with-its-reason')!.blocks;
+		expect(blocks.flatMap(examplesOf)).toEqual(['disabled-with-its-reason']);
+		const text = said(blocks).join('\n');
 		expect(text).toMatch(/<code>disabledReason<\/code>/);
 		expect(text).toMatch(/un lector de pantalla/);
 		expect(text).toMatch(/par de decisiones[^.]*no/);
-		expect(readFileSync(file('disabled-with-its-reason'), 'utf8')).toMatch(/<Button block disabled disabledReason="/);
+		expect(readFileSync(file('disabled-with-its-reason'), 'utf8')).toMatch(/<Button block disabled=\{[^}]+\} disabledReason="/);
 	});
 });
 
@@ -207,8 +204,25 @@ describe('the manual says how a button waits and what turns', () => {
 
 describe('the examples of the Buttons manual say the piece they show', () => {
 	it('is BottomAction in «Bottom action» and AddButton in «Add button», which are components of their own, and not Button', () => {
-		const pieces = (id: string) => [...new Set(section(id)!.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' ? [block.piece] : [])))];
+		const pieces = (id: string) => [...new Set(section(id)!.blocks.flatMap((block) => (block.type === 'demo' || block.type === 'states' || block.type === 'try' ? [block.piece] : [])))];
 		expect(pieces('bottom-action')).toEqual(['BottomAction']);
 		expect(pieces('add-button')).toEqual(['AddButton']);
+	});
+});
+
+describe('the uses of a button that the page of Buttons drew only by its variant', () => {
+	it('are each in an example or a rule: with an icon, over content and the two red ones', () => {
+		expect(readFileSync(file('in-a-row'), 'utf8')).toMatch(/t-btn--icon[^>]*><svg/);
+		expect(said(section('in-a-row')!.blocks).join(' ')).toContain('el ícono va antes del texto');
+		expect(readFileSync(file('over-content'), 'utf8')).toContain('t-btn--float');
+		expect(said(section('over-content')!.blocks).join(' ')).toContain('en nivel 2');
+		expect(said(section('hierarchies')!.blocks).join(' ')).toMatch(/abre la confirmación; la destructiva, dentro de ella, confirma la pérdida/);
+	});
+
+	it('leaves in Try it the reason of a disabled button only where it is shown, and says why elsewhere', () => {
+		const reason = button.toggles.find(({ prop }) => prop === 'disabledReason')!;
+		const on = (...names: string[]) => ({ pick: { Jerarquía: 'Primaria' }, on: Object.fromEntries(names.map((name) => [name, true])) });
+		expect(reason.off!(on('Desactivado'))).toBe('Solo desactivado y a todo el ancho');
+		expect(reason.off!(on('Desactivado', 'A todo el ancho'))).toBe(false);
 	});
 });

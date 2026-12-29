@@ -49,7 +49,7 @@
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
 	<div class={['top', controls && 'beside']}>
-		<Inset theme={mode.now} tall={attempt.tall}>{#key form}<Drawn {...props} />{/key}</Inset>
+		<Inset theme={mode.now} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...props} />{/key}</Inset>
 		{#if controls}
 			<div class="panel" role="group" aria-label="Opciones de {piece}">
 				{#each attempt.picks as { name, prop, options, off, only }, at (name)}

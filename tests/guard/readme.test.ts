@@ -472,7 +472,6 @@ describe('The README of tests/playground says each component page of the manual 
 		expect(text).toContain('Cada ejemplo es el componente suelto e interactivo, sin maqueta de teléfono ni de ningún dispositivo');
 		expect(text).toContain('el toast se repite en ciclo y se pausa con un botón');
 		expect(text).toContain('Un ejemplo más ancho que su caja se desliza de lado dentro de ella hasta su último elemento, y la página nunca se desliza de lado');
-		expect(text).toContain('En los estados de Buttons es cada fila la que se desliza por su cuenta, hasta Disabled, con el nombre de su variante fijo encima');
 		expect(text).not.toContain('"Abrir a pantalla completa"');
 		expect(text).not.toContain('"Abrir en el playground"');
 		expect(text).toContain('la línea de importación con su botón Copiar y el ícono de GitHub');

@@ -182,7 +182,8 @@ describe('the bar of every example', () => {
 	it('has Ver código on the left and, on the right, Copiar código and Reiniciar ejemplo, each with its name, and no link to GitHub', async () => {
 		const page = await openManual('components/buttons', DESKTOP);
 		try {
-			const demos = page.raw.locator('[data-demo]');
+			// The ones to try have one more, their mode: `manual.try` checks theirs
+			const demos = page.raw.locator('[data-demo]:not([data-try])');
 			const count = await demos.count();
 			expect(count).toBeGreaterThan(10);
 			for (let index = 0; index < count; index++) {
@@ -203,7 +204,8 @@ describe('the bar of an example on a phone of 390', () => {
 	it('fits its three controls inside the box of the example, with Ver código in words, closed and open', async () => {
 		const page = await openManual('components/buttons', { width: 390, height: 844, touch: true });
 		try {
-			const demos = page.raw.locator('[data-demo]');
+			// The ones to try have one more, their mode: `manual.try` checks theirs
+			const demos = page.raw.locator('[data-demo]:not([data-try])');
 			for (let index = 0; index < (await demos.count()); index++) {
 				const demo = demos.nth(index);
 				for (const open of [false, true]) {

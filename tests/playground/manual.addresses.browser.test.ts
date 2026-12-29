@@ -186,3 +186,25 @@ describe('the address the states of the sheet had with a number', () => {
 		}
 	}, 60000);
 });
+
+describe('the addresses of what the page of Buttons drew apart', () => {
+	it('lead to the section where each one is now, in the page and from a screen of its own', async () => {
+		const page = await openManual('start', { width: 1440, height: 900, reducedMotion: true });
+		const home = page.raw.url();
+		try {
+			const moved = Object.entries(renamedSections['components/buttons']).filter(([, now]) => now.startsWith('#'));
+			expect(moved.length).toBe(12);
+			const screens = { variants: '#try-it', states: '#states', sizes: '#sizes', 'bottom-action': '#bottom-action', 'bottom-action-quiet': '#bottom-action', 'bottom-action-busy': '#bottom-action', 'bottom-action-disabled': '#bottom-action' };
+			for (const [old, now] of [...moved.map(([hash, now]) => [`?doc=components/buttons${hash}`, now]), ...Object.entries(screens).map(([id, now]) => [`?screen=components/buttons/${id}`, now])]) {
+				await page.raw.goto('about:blank');
+				await page.raw.goto(new URL(old, home).href);
+				await page.raw.waitForFunction((now) => {
+					const box = document.querySelector(now)?.getBoundingClientRect();
+					return location.search === '?doc=components/buttons' && location.hash === now && box && box.top >= 0 && box.bottom <= innerHeight;
+				}, now, { timeout: 10000 }).catch(() => { throw new Error(`${old} does not lead to ${now}`); });
+			}
+		} finally {
+			await page.close();
+		}
+	}, 120000);
+});

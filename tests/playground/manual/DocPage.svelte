@@ -165,7 +165,7 @@
 	.text:has(+ :global([data-demo])) {
 		margin-bottom: 12px;
 	}
-	section > :global([data-demo] + .text) {
+	section > :global(:is([data-demo], [data-state-table]) + .text) {
 		margin-top: 24px;
 	}
 	.scroll {

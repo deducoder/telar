@@ -21,7 +21,20 @@ export const movedPages: Record<string, string> = { 'components/detail-sheet': '
 export const renamedSections: Record<string, Record<string, string>> = {
 	'components/buttons': {
 		'#how-many': 'foundations/screens-and-order#how-many-buttons',
-		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header'
+		'#create-in-the-header': 'foundations/screens-and-order#create-in-the-header',
+		// What each of these drew is now an option of an example to try, or the table of states
+		'#variants': '#try-it',
+		'#demo-variants': '#try-it',
+		'#demo-states': '#states',
+		'#demo-sizes': '#sizes',
+		'#demo-bottom-action-states': '#bottom-action',
+		'#demo-bottom-action': '#bottom-action',
+		'#bottom-action-quiet': '#bottom-action',
+		'#demo-bottom-action-quiet': '#bottom-action',
+		'#bottom-action-busy': '#bottom-action',
+		'#demo-bottom-action-busy': '#bottom-action',
+		'#bottom-action-disabled': '#bottom-action',
+		'#demo-bottom-action-disabled': '#bottom-action'
 	},
 	'components/locked-row': {
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',

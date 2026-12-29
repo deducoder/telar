@@ -41,6 +41,8 @@ export interface States {
 	columns?: boolean;
 	/** The piece is as small as what is in it: on a phone the forms of a state go three in a line, not one under the other. */
 	small?: boolean;
+	/** Its forms are as wide as their words, as buttons side by side: they take more or fewer lines with the room of their box, not of the window. */
+	words?: boolean;
 	forms: { name: string; props: Props }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
 	rows: { name: string; held?: string; props?: Props }[];
@@ -56,6 +58,8 @@ export interface Attempt {
 	parts?: string[];
 	/** The height of the tallest thing it draws: its box keeps the room for it, so nothing under it moves with what is chosen. */
 	tall?: number;
+	/** The height of the screen it draws, for a piece that is fixed to its screen: the box is that screen, from edge to edge. */
+	screen?: number;
 	picks: Pick[];
 	toggles: Toggle[];
 	/** The props of the piece from the ones the controls give. */

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import BottomAction from '../../../../../components/BottomAction/BottomAction.svelte';
+
+	let { ...props }: { [prop: string]: any } = $props();
 </script>
 
 <div class="t-screen">
@@ -12,5 +14,5 @@
 			<a class="t-row" href="#">Elemento cuatro</a>
 		</div>
 	</div>
-	<BottomAction label="Enviar" disabled />
+	<BottomAction {...props} />
 </div>

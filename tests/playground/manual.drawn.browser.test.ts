@@ -206,23 +206,23 @@ describe('an example that only opened a piece draws it open', () => {
 });
 
 describe('an example with the states of one screen', () => {
-	const id = 'bottom-action-states';
+	const id = 'summary-bar-states';
 
 	it('has a pill of Telar for each state and, in sight, the sentence of the chosen one; each shows its state and its code', async () => {
 		const page = await openExamples(desk);
 		try {
 			const one = box(page.raw, id);
 			const pills = one.locator('[data-states] .t-pill');
-			expect(await pills.allTextContents()).toEqual(['Normal', 'Quieta', 'Esperando', 'Deshabilitada']);
-			expect(await one.locator('[data-states] p').textContent()).toBe('Lleva a su destino, también sin JavaScript.');
+			expect(await pills.allTextContents()).toEqual(['Normal', 'Deshabilitada', 'Cifras grandes', 'En computadora']);
+			expect(await one.locator('[data-states] p').textContent()).toBe('Cuenta arriba, total abajo.');
 			await one.getByRole('button', { name: 'Ver código' }).click();
-			await expect.poll(() => one.locator('[data-code] code').first().textContent()).toContain('Ver selección · 3 elementos');
+			await expect.poll(() => one.locator('[data-code] code').first().textContent()).toContain('2 elementos');
 			await pills.nth(3).click();
 			expect(await pills.evaluateAll((all) => all.map((pill) => pill.getAttribute('aria-pressed')))).toEqual(['false', 'false', 'false', 'true']);
-			expect(await one.locator('[data-states] p').textContent()).toBe('A la mitad, sin sombra, y no responde.');
-			expect(await one.locator('[data-stage] .t-actionbar').getByText('Enviar').count()).toBe(1);
-			await expect.poll(() => one.locator('[data-code] code').first().textContent()).toContain('<BottomAction label="Enviar" disabled />');
-			expect(await one.locator('[data-code]').getByText('BottomActionDisabled.svelte').count()).toBeGreaterThan(0);
+			expect(await one.locator('[data-states] p').textContent()).toBe('Centrada, sobre el borde inferior.');
+			expect(await one.locator('[data-stage] .t-sumbar--wide').getByText('Continuar').count()).toBe(1);
+			await expect.poll(() => one.locator('[data-code] code').first().textContent()).toContain('t-sumbar--wide');
+			expect(await one.locator('[data-code]').getByText('SummaryBarDesktop.svelte').count()).toBeGreaterThan(0);
 		} finally {
 			await page.close();
 		}
@@ -247,7 +247,7 @@ describe('an example with the states of one screen', () => {
 		const page = await openExamples({ ...phone, width: 320 });
 		try {
 			const row = (await box(page.raw, id).boundingBox())!;
-			const last = box(page.raw, id).getByRole('button', { name: 'Deshabilitada' });
+			const last = box(page.raw, id).getByRole('button', { name: 'En computadora' });
 			expect((await last.boundingBox())!.x + 1).toBeGreaterThan(row.x + row.width);
 			await last.evaluate((one: HTMLElement) => one.click());
 			await expect.poll(async () => { const pill = (await last.boundingBox())!; return pill.x + pill.width; }).toBeLessThanOrEqual(row.x + row.width - 15);
