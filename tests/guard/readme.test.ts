@@ -596,14 +596,14 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 	});
 
 	it('names the pieces of the table that also have a component, which exists, and counts them', () => {
-		const sentence = 'Algunas también tienen componente: Button (`Button`), Icon button (`IconButton`), Add button (`AddButton`), Bottom action (`BottomAction`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Divider (`Divider`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Position dots (`PageDots`). Las demás no tienen; de esas veintiuna, aquí van sus clases.';
+		const sentence = 'Algunas también tienen componente: Button (`Button`), Icon button (`IconButton`), Add button (`AddButton`), Bottom action (`BottomAction`), Link (`Link`), Field and input (`Field`), Badge (`Badge`), Meter (`Meter`), Card (`Card`), Card with actions (`Card`), Figures (`Figures`), Notice (`Notice`), Steps (`Steps`), Breadcrumbs (`Breadcrumbs`), Page head (`HeadPill`), Tab screen (`TabScreen`), Divider (`Divider`), Switch, check, radio (`Switch`), Check with its text (`Checkbox`) y Position dots (`PageDots`). Las demás no tienen; de esas veinte, aquí van sus clases.';
 		expect(pieces).toContain(sentence);
 		const named = [...sentence.matchAll(/\(`(\w+)`\)/g)].map((found) => found[1]);
-		expect(named.length).toBe(19);
+		expect(named.length).toBe(20);
 		expect(componentSources(root).map(({ name }) => name)).toEqual(expect.arrayContaining(named.map((name) => `${name}.svelte`)));
 		const rows = pieces.split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|')[1].trim());
 		// The two first rows are its head
-		expect(rows.length - 2 - named.length).toBe(21);
+		expect(rows.length - 2 - named.length).toBe(20);
 		for (const piece of sentence.split(': ').slice(1).join(': ').split(' (`').slice(0, -1).map((part) => part.replace(/^.*`\)(, | y )/, ''))) expect(rows, piece).toContain(piece);
 	});
 
