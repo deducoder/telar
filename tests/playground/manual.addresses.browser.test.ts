@@ -212,11 +212,11 @@ describe('the addresses of what the page of Buttons drew apart', () => {
 /** What each page of an input or a small button had before its example to try: where the address of each section and of each example leads now. */
 const HAD: Record<string, { sections: Record<string, string>; demos: Record<string, string> }> = {
 	'components/copy-button': {
-		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy' },
+		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy', 'copy-button-props': '#props' },
 		demos: { 'copy-button': '#copy-and-paste', 'icon-only': '#demo-icon-only', 'when-it-cannot-copy': '#demo-when-it-cannot-copy' }
 	},
 	'components/field': {
-		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search' },
+		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search', 'field-props': '#props' },
 		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }
 	},
 	'components/inputs': {
@@ -257,7 +257,7 @@ describe('the addresses a page had before its example to try', () => {
 				await page.raw.goto('about:blank');
 				await page.raw.goto(new URL(`?screen=${path}/${id}`, home).href);
 				await page.raw.waitForFunction(({ path, id }) => {
-					if (location.search.startsWith('?screen=')) return location.search.includes(`/${id}`) && document.querySelector('.telar')?.textContent?.trim();
+					if (location.search.startsWith('?screen=')) return location.search.includes(`/${id}`) && document.querySelector('.telar')?.textContent?.trim() && !document.querySelector('.telar')!.textContent!.includes('No hay un ejemplo');
 					const box = location.hash && document.querySelector(location.hash)?.getBoundingClientRect();
 					return location.search === `?doc=${path}` && box && box.top >= 0 && box.top < innerHeight;
 				}, { path, id }, { timeout: 10000 }).catch(() => { throw new Error(`?screen=${path}/${id} leads nowhere`); });

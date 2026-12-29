@@ -37,14 +37,15 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#bottom-action-disabled': '#bottom-action',
 		'#demo-bottom-action-disabled': '#bottom-action'
 	},
-	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste' },
-	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types' },
+	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste', '#copy-button-props': '#props' },
+	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types', '#field-props': '#props' },
 	'components/inputs': {
 		'#text-area': '#try-it',
 		'#demo-text-area': '#try-it',
 		'#number-range-and-upload': '#stepper',
 		'#demo-number-range-and-upload': '#stepper',
 		'#demo-editable-list-states': '#demo-try-editable-list',
+		'#editable-list-states': '#demo-try-editable-list',
 		'#demo-editable-list': '#demo-try-editable-list',
 		'#demo-editable-list-error': '#demo-try-editable-list',
 		'#editable-list-error': '#demo-try-editable-list',
