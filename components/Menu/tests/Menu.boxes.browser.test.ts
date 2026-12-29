@@ -25,8 +25,9 @@ const whole = (page: FixturePage) =>
 		};
 		return reached(panel, 6) && [...panel.querySelectorAll('[role="menuitem"]')].every((one) => reached(one, 6));
 	}, MENU);
+/** Both are measured at once: the page may still be moving to show the menu. */
 const between = async (page: FixturePage) => {
-	const [button, menu] = [await page.rect(TRIGGER), await page.rect(MENU)];
+	const [button, menu] = await page.raw.evaluate((all) => all.map((one) => document.querySelector(one)!.getBoundingClientRect().toJSON() as DOMRect), [TRIGGER, MENU]);
 	return { under: menu.top - button.bottom, over: button.top - menu.bottom, right: menu.right - button.right, button, menu };
 };
 
