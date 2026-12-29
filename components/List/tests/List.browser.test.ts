@@ -30,12 +30,12 @@ describe.each(['light', 'dark'] as const)('List in %s', (theme) => {
 		}
 	});
 
-	it('has no background of its own with plain, and its rows are the same', async () => {
+	it('has no background of its own with plain, and its rows are as tall', async () => {
 		const [box, plain] = [await start({}, { theme }), await start({ plain: '1' }, { theme })];
 		try {
 			expect(await plain.style('ul', ['backgroundColor', 'boxShadow', 'paddingTop'])).toEqual({ backgroundColor: NONE, boxShadow: 'none', paddingTop: '0px' });
-			const rows = (page: FixturePage) => page.raw.locator('.t-dl-row').evaluateAll((all) => all.map((one) => { const { left, width, height } = one.getBoundingClientRect(); return [left, width, height]; }));
-			expect(await rows(plain)).toEqual(await rows(box));
+			const heights = (page: FixturePage) => page.raw.locator('.t-dl-row').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
+			expect(await heights(plain)).toEqual(await heights(box));
 		} finally {
 			await box.close();
 			await plain.close();
@@ -44,6 +44,19 @@ describe.each(['light', 'dark'] as const)('List in %s', (theme) => {
 });
 
 describe('List', () => {
+	it.each([320, 390])('with plain, writes its rows where its title is written, and only their shape goes past it, at %i', async (width) => {
+		const page = await start({ title: 'Mi espacio', plain: '1' }, { width });
+		try {
+			const [title, row] = [await page.rect('h3'), await page.rect('.t-dl-row')];
+			expect([row.left, row.right]).toEqual([title.left - 8, title.right + 8]);
+			const written = await page.raw.locator('.t-dl-row').evaluateAll((all) => all.map((one) => [one.firstElementChild!.getBoundingClientRect().left, one.lastElementChild!.getBoundingClientRect().right]));
+			for (const ends of written) expect(ends).toEqual([title.left, title.right]);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each([[{ title: 'Mi espacio' }, 'Mi espacio'], [{}, 'Cuenta']])('is a list with its name for a screen reader, with %o', async (props, name) => {
 		const page = await start(props as Record<string, string>);
 		try {

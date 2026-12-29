@@ -27,7 +27,7 @@ Con `title`, el nombre se ve arriba y empieza donde empieza la caja. Si la panta
 
 ### Without its box
 
-Dentro de una hoja o de una tarjeta, que ya son una caja, va con `plain`: las mismas filas, sin fondo.
+Dentro de una hoja o de una tarjeta, que ya son una caja, va con `plain`: las mismas filas, sin fondo y con sus textos en la línea del título. La forma de la fila que se toca sale 8 a cada lado: deja al menos ese margen alrededor.
 
 ## Props
 

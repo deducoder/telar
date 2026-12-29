@@ -83,6 +83,17 @@ describe('the page of List in the manual', () => {
 		}
 	}, 60000);
 
+	it.each([390, 1280])('writes the rows of a list in a card where the title of the card is, at %i', async (width) => {
+		const page = await open(width);
+		try {
+			const lefts = await demoOf(page, 'in-a-card').locator('.t-card').evaluate((card) => [...card.querySelectorAll('h3,h4,.t-list-text')].map((one) => { const range = document.createRange(); range.selectNodeContents(one); return Math.round(range.getBoundingClientRect().left); }));
+			expect(lefts).toHaveLength(4);
+			expect(new Set(lefts).size).toBe(1);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('keeps the address its states had', async () => {
 		await leads('lists', [['?doc=components/lists#link-row-states', '#states'], ['?doc=components/lists#demo-link-row-states', '#states'], ['?doc=components/lists#row', '#row'], ['?doc=components/lists#sortable', '#sortable']]);
 	}, 60000);
