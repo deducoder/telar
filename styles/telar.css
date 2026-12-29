@@ -1394,6 +1394,27 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .t-actionbar>.t-btn.is-quiet,.t-actionbar>:where(.t-tipped)>.t-btn.is-quiet{opacity:.5}
 .t-screen:has(>.t-actionbar){--t-clear:72px}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-actionbar{bottom:max(8px,env(safe-area-inset-bottom,0px))}}}
+/* ActionBar: what can be done with what is chosen, over the foot of the window on the line of the tab bar, up to 432 in its middle. Nothing
+   of it reaches the edge, which tints the bar of Safari. Its surface is a layer of its own, the color of its outline with the fill 1 px
+   inside, so it can change its size with a clip; its shadow follows it (drop-shadow) */
+.t-chosenbar{position:fixed;left:0;right:var(--t-page-bar,0px);bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar);display:grid;justify-items:center;padding:0 16px;color:var(--text);pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
+.t-chosenbar.is-open{opacity:1;visibility:inherit;transition:opacity var(--motion-base) var(--ease-out),visibility 0s}
+.t-chosenbar-body{position:relative;display:flex;box-sizing:border-box;width:min(100%,432px);height:64px;padding:5px;pointer-events:auto;translate:0 8px;transition:translate var(--motion-fast) var(--ease-out)}
+.is-open>.t-chosenbar-body{translate:none;transition-duration:var(--motion-base)}
+.t-chosenbar-shape{position:absolute;inset:0;pointer-events:none;filter:var(--elevation-filter)}
+.t-chosenbar-shape::before,.t-chosenbar-shape::after{content:"";position:absolute;inset:0;background:var(--line);clip-path:inset(0 round 32px)}
+.t-chosenbar-shape::after{background:var(--surface-raised);clip-path:inset(1px round 32px)}
+.t-chosenbar-act{position:relative;flex:1 1 0;min-width:0;display:grid;place-content:center;justify-items:center;padding:0 4px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);cursor:pointer}
+.is-own>.t-chosenbar-act{flex-basis:auto}
+.t-chosenbar-face{display:grid;grid-template-columns:minmax(0,max-content);justify-content:center;justify-items:center;gap:2px;min-width:0;max-width:100%}
+.t-chosenbar-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/18px var(--font-text)}
+.t-chosenbar-act.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-chosenbar-act:not(:disabled):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-chosenbar-act:not(:disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-chosenbar-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-3px}
+.t-chosenbar-act:disabled{opacity:.4;cursor:default}
+@media (forced-colors:active){.t-chosenbar-shape::before{background:CanvasText}.t-chosenbar-shape::after{background:Canvas}.t-chosenbar-act:disabled{opacity:1;color:GrayText}}
+@media (prefers-reduced-motion:reduce){.t-chosenbar,.t-chosenbar.is-open,.t-chosenbar-body,.is-open>.t-chosenbar-body{transition:none}.t-chosenbar-body{translate:none}}
+@supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-chosenbar{bottom:max(8px,env(safe-area-inset-bottom,0px))}}}
 /* The fade under the bars fixed at the bottom: what passes under the tab bar, the summary bar (over the tabs or alone) or the bottom action blurs and
    fades to the page before it reaches the bar, so the bar is never mistaken for the content. It rises 56 above the highest bar (--t-fade) and
    reaches the edge solid in the color of the page. It hangs from the highest bar, as the sheet hangs its foot: Safari of the iPhone draws the
