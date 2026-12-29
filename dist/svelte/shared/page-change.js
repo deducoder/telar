@@ -17,10 +17,10 @@ function pillInView() {
     const pill = document.querySelector(PILL)?.getBoundingClientRect();
     return !!pill && pill.bottom > 0 && pill.top < innerHeight;
 }
-/** A name of its own for each icon of the pill, the same on both pages for the same drawing, so an icon on both slides to its place. */
+/** A name of its own for each icon in view in the pill, and not for those of its closed menu, the same on both pages for the same drawing, so an icon on both slides to its place. */
 function nameIcons() {
     const taken = new Set();
-    return [...document.querySelectorAll(`${PILL} svg`)].map((icon) => {
+    return [...(document.querySelector(PILL)?.querySelectorAll('svg') ?? [])].filter((icon) => !icon.closest('.t-menu-wrap')).map((icon) => {
         const drawing = icon.querySelector('path')?.getAttribute('d') ?? '';
         let hash = 0;
         for (let at = 0; at < drawing.length; at++)

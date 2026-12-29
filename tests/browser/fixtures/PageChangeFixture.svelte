@@ -6,9 +6,10 @@
 
 	/**
 	 * `start` is the tab it opens on; `novt` takes view transitions away from the browser, as one that has none; `wait` is how long a page
-	 * takes to load, in milliseconds; `fail` makes every navigation stop before it completes; `long` makes the page taller than the screen.
+	 * takes to load, in milliseconds; `fail` makes every navigation stop before it completes; `long` makes the page taller than the screen;
+	 * `list` gives the actions as a list, and Elementos three, so one that Inicio has in view is in its menu.
 	 */
-	let { theme = 'light', start = 'Inicio', novt = '', wait = '0', fail = '', long = '' }: { theme?: string; start?: string; novt?: string; wait?: string; fail?: string; long?: string } = $props();
+	let { theme = 'light', start = 'Inicio', novt = '', wait = '0', fail = '', long = '', list = '' }: { theme?: string; start?: string; novt?: string; wait?: string; fail?: string; long?: string; list?: string } = $props();
 	history.replaceState(null, '', `#${start}`);
 	if (novt) Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true });
 
@@ -21,6 +22,7 @@
 		{ label: 'Elementos', actions: [{ label: 'Escanear', icon: SCAN }] },
 		{ label: 'Cuenta', actions: [] }
 	];
+	const lists = [places[0].actions, [places[0].actions[0], { label: 'Compartir', icon: BOX }, places[0].actions[1]], []];
 	const tabs = places.map(({ label }) => ({ href: `#${label}`, label, icon: BOX }));
 	const at = () => Math.max(0, places.findIndex(({ label }) => `#${label}` === decodeURIComponent(location.hash)));
 	let current = $state(at());
@@ -50,7 +52,7 @@
 {/snippet}
 
 <div class="telar" data-theme={theme}>
-	<TabScreen title={places[current].label} actions={pill} {tabs} {current} label="Principal">
+	<TabScreen title={places[current].label} actions={list ? lists[current] : pill} {tabs} {current} label="Principal">
 		<p id="here">Estás en {places[current].label}.</p>
 		<a id="link" class="t-link" href="#Cuenta">Ir a tu cuenta</a>
 		{#if long}<div style="height:3000px"></div>{/if}
