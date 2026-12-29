@@ -995,8 +995,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-dialog{position:fixed;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:432px;margin:0 auto;padding:32px 24px 16px;border-radius:var(--radius-block);background:var(--surface);text-align:center;display:flex;flex-direction:column;gap:8px}
 @media (forced-colors:active){.t-dialog{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-dialog:where(:not(.t-dialog--zones)) h4{margin:0;font:400 22px/28px var(--font-title)}
-.t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 15px/22px var(--font-text);color:var(--text-muted)}
+/* The title of a section keeps its own style in it, and in the content of a view only the text under the title is 15/22 */
+.t-dialog:where(:not(.t-dialog--zones)) h4:where(:not(.t-sechead *,.t-section>*)){margin:0;font:400 22px/28px var(--font-title)}
+.t-dialog:where(:not(.t-dialog--zones)) p{margin:0 0 16px;font:400 16px/24px var(--font-text);color:var(--text-muted)}
+.t-dialog:where(:not(.t-dialog--zones,.t-dialog--view)) p,.t-dialog--view :where(h1,h2,h3,h4):where(.t-dialog--view>*,.t-sidepanel-head>*,.t-sidepanel-head>div>*)+p{font-size:15px;line-height:22px}
 .t-dialog>.t-btn{align-self:center}
 .t-dialog>.t-decide{padding-top:0}
 /* A dialog with zones: its head and its foot stay in sight and only its content scrolls, to the sides of the dialog, and to its top or its
@@ -1179,7 +1181,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-toast.is-held{background-image:linear-gradient(color-mix(in srgb,var(--state-to) 12%,transparent),color-mix(in srgb,var(--state-to) 12%,transparent))}
 .t-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;text-align:center}
 .t-empty>.t-ico{width:32px;height:32px;color:var(--text-muted);margin-bottom:8px}
-.t-empty h4{margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
+.t-empty h4:where(:not(.t-sechead *,.t-section>*)){margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
 .t-empty p{margin:0;max-width:280px;font:400 15px/22px var(--font-text);color:var(--text-muted)}
 .t-empty .t-btn{margin-top:8px}
 .t-screen-body>.t-empty:last-child{margin-block:auto}

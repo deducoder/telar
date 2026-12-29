@@ -197,6 +197,18 @@ for (const theme of behaviorThemes) {
 			});
 		});
 
+		it('leaves at 16/24 the paragraphs of a view dialog written by hand, and at 15/22 the text under its title', async () => {
+			const found = await written(theme, '<div class="t-dialog t-dialog--view" style="position:static"><div class="t-sidepanel-head"><div><h2>Pedido</h2><p id="under-head">Mesa 4</p></div></div><p id="after-head">Contenido.</p><div><p id="inside">Contenido.</p><h4>Parte</h4><p id="after-part">Contenido.</p></div></div><div class="t-dialog t-dialog--view" style="position:static"><h4>Pedido</h4><p id="under-title">Mesa 4</p><p id="content">Contenido.</p></div>');
+			expect(found).toEqual({ ...all(['under-head', 'under-title'], 'text 400 15px/22px'), ...all(['after-head', 'inside', 'after-part', 'content'], 'text 400 16px/24px') });
+		});
+
+		it('titles a section in sans 18/26 inside a dialog and an empty screen too, whatever its level', async () => {
+			const parts = (at: string) => ['h2', 'h3', 'h4'].map((level) => `<div class="t-sechead"><${level} id="${at}-${level}">Parte</${level}></div>`).join('') + `<section class="t-section"><h4 id="${at}-section">Sección</h4></section>`;
+			const found = await written(theme, `<div class="t-dialog" style="position:static">${parts('dialog')}</div><div class="t-dialog t-dialog--view" style="position:static">${parts('view')}</div><div class="t-empty">${parts('empty')}</div>`);
+			expect(Object.keys(found)).toHaveLength(12);
+			expect(found).toEqual(all(Object.keys(found), 'text 500 18px/26px'));
+		});
+
 		it('keeps the group-title of the type scale as the title of a section is set', async () => {
 			const style = scale.find((one) => one.name === 'group-title')!;
 			const voice = `${style.family.replace('font-', '')} ${style.fontWeight} ${style.fontSize}/${style.lineHeight}`;
