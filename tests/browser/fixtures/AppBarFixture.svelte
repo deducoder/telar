@@ -12,6 +12,8 @@
 	const list = $derived(
 		['Crear elemento', 'Buscar', 'Compartir', 'Ayuda', 'Ajustes'].slice(0, Number(acts)).map((label) => ({ label, icon: ICON, ...(label === 'Ayuda' ? { href: '#ayuda' } : { onclick: () => void (done += `${label}.`) }) }))
 	);
+	// What a product changes while the page is open
+	$effect(() => void Object.assign(window, { change: (next: { title?: string; acts?: string; sticky?: string }) => (({ title, acts, sticky } = { title, acts, sticky, ...next }), undefined) }));
 </script>
 
 {#snippet button()}<button type="button" id="own" class="t-iconbtn" aria-label="Crear">+</button>{/snippet}

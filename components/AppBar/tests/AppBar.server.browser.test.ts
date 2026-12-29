@@ -59,4 +59,10 @@ describe('AppBar before JavaScript', () => {
 		expect(before.at(-1)!.slice(1, 3)).toEqual([72, 22]);
 		expect(before).toEqual(after);
 	});
+
+	it('is at its place when it is sticky, and leaves with the page as one that is not', async () => {
+		const { before, after } = await both(390, { back: 'yes', acts: '2', sticky: 'yes' });
+		expect(before.map(([name]) => name)).toEqual(['Regresar a Inicio', 'Crear elemento', 'Buscar', 'Elementos']);
+		expect(before).toEqual(after);
+	});
 });

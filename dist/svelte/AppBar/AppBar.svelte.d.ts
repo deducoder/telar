@@ -1,4 +1,4 @@
-import type { Snippet } from 'svelte';
+import { type Snippet } from 'svelte';
 interface Action {
     /** What it does: the name of its button, and its text in the menu. */
     label: string;

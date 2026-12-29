@@ -1,9 +1,10 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import Button from '../Button/Button.svelte';
 	import HeadPill from '../HeadPill/HeadPill.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
+	import { milliseconds, token } from '../shared/motion';
 
 	const ARROW = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const MORE =
@@ -42,12 +43,19 @@
 
 	const list = $derived(Array.isArray(actions) ? actions : []);
 	const own = $derived(Array.isArray(actions) ? undefined : actions);
+	/** Every action is in the menu, because the title needs the room of the buttons. */
+	let gathered = $state(false);
+	/** What the title needs now: what is drawn follows it once the menu is closed. */
+	let needed = $state(false);
+	let open = $state(false);
 	// What goes in the menu: two actions are both in view, and more leave there all but the first one
-	const rest = $derived(list.length > 2 ? list.slice(1) : []);
+	const rest = $derived(gathered ? list : list.length > 2 ? list.slice(1) : []);
 
 	let head = $state<HTMLElement>();
 	let row = $state<HTMLElement>();
 	let heading = $state<HTMLElement>();
+	let acts = $state<HTMLElement>();
+	let name = $state<HTMLElement>();
 	/** Where a sticky head rests and how much of it leaves, for the stylesheet: it cannot measure them. */
 	let place = $state<{ boxed: boolean; rest: number; pad: number; height: number; left: number; right: number }>();
 	/** How much room the wider of the two sides leaves out at each side of the name. */
@@ -58,6 +66,9 @@
 
 	/** How far the page goes under the buttons before they change. */
 	const FEW = 8;
+	/** One round button, and the pill of two. */
+	const ONE = 44;
+	const TWO = 96;
 
 	/** The box that scrolls what is in it, or nothing when it is the page. */
 	function boxOf(one: HTMLElement): HTMLElement | undefined {
@@ -75,15 +86,70 @@
 		const start = box ? box.getBoundingClientRect().top + box.clientTop - box.scrollTop + pad : -window.scrollY;
 		const page = head!.parentElement!.getBoundingClientRect();
 		place = { boxed: !!box, rest: top - start, pad, height: Math.max(height, row!.offsetHeight), left: left - page.left, right: page.right - right };
-		look();
+		// The title is where these measures put it, not where it was
+		tick().then(() => place && look());
 	}
 
 	function look() {
 		const [bar, line, title] = [head!, row!, heading!].map((one) => one.getBoundingClientRect());
 		over = line.top - bar.top > FEW;
 		away = over && title.bottom < line.bottom - FEW;
-		side = Math.max(...[...row!.querySelectorAll<HTMLElement>(':scope>:is(.t-appbar-back,.t-appbar-acts)')].map((one) => one.offsetWidth + FEW), 0);
+		const beside = back ? ONE : 0;
+		needed = away && list.length > 1 && !matchMedia('(min-width:1024px)').matches && written() > line.width - 2 * (Math.max(beside, TWO) + FEW);
+		const widest = Math.max(beside, needed && !open ? ONE : (acts?.offsetWidth ?? 0));
+		side = widest && widest + FEW;
 	}
+
+	/** How wide the name is when nothing cuts it. */
+	function written() {
+		const range = document.createRange();
+		range.selectNodeContents(name!);
+		return range.getBoundingClientRect().width;
+	}
+
+	// The pill closes over its last button before it leaves, and opens from it as it comes back
+	const WHOLE = 'inset(-1px round 23px)';
+	const LAST = 'inset(-1px -1px -1px 52px round 22px)';
+	let motion: Animation | undefined;
+
+	function clip(closes: boolean, duration: string) {
+		const [from, to] = closes ? [WHOLE, LAST] : [LAST, WHOLE];
+		motion = acts!.animate([{ clipPath: from }, { clipPath: to }], { duration: milliseconds(token(acts!, duration)), easing: token(acts!, '--ease-out') });
+		return motion.finished.catch(() => undefined);
+	}
+
+	async function regroup(to: boolean, wanted: () => boolean) {
+		const moves = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+		// A menu that has just closed is let go first
+		await Promise.all((acts!.querySelector('.t-menu-wrap')?.getAnimations() ?? []).map((one) => one.finished.catch(() => undefined)));
+		if (to && moves && wanted()) await clip(true, '--motion-fast');
+		if (!wanted()) return;
+		const held = acts!.contains(document.activeElement);
+		gathered = to;
+		await tick();
+		if (!acts) return;
+		if (held) acts.querySelector<HTMLElement>('.t-headpill>:last-child .t-iconbtn,.t-iconbtn[aria-haspopup]')?.focus({ preventScroll: true });
+		if (!to && moves) clip(false, '--motion-base');
+	}
+
+	$effect(() => {
+		// A menu that opens is never cut, nor changes under the finger
+		if (open) motion?.cancel();
+		if (open || !acts || needed === gathered) return;
+		const to = needed;
+		let wanted = true;
+		untrack(() => regroup(to, () => wanted));
+		return () => {
+			if (untrack(() => gathered) === to) return;
+			wanted = false;
+			motion?.cancel();
+		};
+	});
+
+	$effect(() => {
+		void [title, list.length, gathered, open];
+		untrack(() => place && look());
+	});
 
 	$effect(() => {
 		if (!sticky || !head || !row) return;
@@ -95,7 +161,7 @@
 			sizes.disconnect();
 			window.removeEventListener('scroll', look, { capture: true });
 			place = undefined;
-			over = away = false;
+			over = away = needed = false;
 		};
 	});
 </script>
@@ -103,6 +169,9 @@
 {#snippet icon(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
 {#snippet button(action: Action, variant?: 'text')}<IconButton label={action.label} {variant} href={action.href} onclick={action.onclick}>{@render icon(action.icon)}</IconButton>{/snippet}
 {#snippet more()}{@render icon(MORE)}{/snippet}
+{#snippet menu(triggerClass: string)}
+	<Menu label={moreLabel} {triggerClass} trigger={more} items={rest.map(({ label, icon, href }, at) => ({ value: String(at), label, icon, href }))} bind:open onselect={(at) => rest[Number(at)].onclick?.()} />
+{/snippet}
 
 <header
 	bind:this={head}
@@ -118,18 +187,20 @@
 		<div bind:this={row} class="t-appbar-row">
 			{#if back}<div class="t-appbar-back"><IconButton label={back.label} href={back.href}>{@render icon(ARROW)}</IconButton></div>{/if}
 			<!-- The same title, for the eyes: what is heard is the one under the buttons -->
-			{#if sticky}<span class="t-appbar-name" aria-hidden="true">{title}</span>{/if}
+			{#if sticky}<span bind:this={name} class="t-appbar-name" aria-hidden="true">{title}</span>{/if}
 			{#if own}
-				<div class="t-appbar-acts">{@render own()}</div>
+				<div bind:this={acts} class="t-appbar-acts">{@render own()}</div>
 			{:else if list.length}
-				<div class="t-appbar-acts t-appbar-acts--list">
-					{#if list.length === 1}
+				<div bind:this={acts} class="t-appbar-acts t-appbar-acts--list">
+					{#if gathered}
+						{@render menu('t-iconbtn')}
+					{:else if list.length === 1}
 						{@render button(list[0])}
 					{:else}
 						<HeadPill label={actionsLabel}>
 							{@render button(list[0], 'text')}
 							{#if rest.length}
-								<Menu label={moreLabel} triggerClass="t-iconbtn t-iconbtn--plain" trigger={more} items={rest.map(({ label, icon, href }, at) => ({ value: String(at), label, icon, href }))} onselect={(at) => rest[Number(at)].onclick?.()} />
+								{@render menu('t-iconbtn t-iconbtn--plain')}
 							{:else}
 								{@render button(list[1], 'text')}
 							{/if}

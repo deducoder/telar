@@ -48,6 +48,8 @@ Desde 1024 todo va en un renglón: regresar al lado del título, que mide 32, y 
 
 Con `sticky`, al desplazar la página los botones se quedan arriba, toman el fondo de la barra de pestañas y el título los acompaña al centro. El contenido se desvanece antes de llegar a ellos. En iPhone no pasa por debajo de la hora: respeta el área segura.
 
+Si el título no cabe entre los botones, dos o más acciones se juntan en el menú y, si aún no cabe, se corta con «…». Arriba de la página siempre se lee completo.
+
 Si el contenido se desplaza dentro de una caja y no con la página, Telar la encuentra; también puedes pasarla en `scroller`. Para que se queden arriba toda la pantalla, `AppBar` va directo en lo que contiene a todo el contenido.
 
 ## Props
@@ -69,6 +71,7 @@ Si el contenido se desplaza dentro de una caja y no con la página, Telar la enc
 - `HeadPill`: los dos botones juntos
 - `IconButton`: la flecha para regresar y cada acción a la vista
 - `Menu`: las acciones que no están a la vista
+- `shared/motion`: la duración con que la píldora se junta en el menú
 
 ## Tests
 
@@ -76,6 +79,7 @@ Si el contenido se desplaza dentro de una caja y no con la página, Telar la enc
 |---|---|
 | `tests/AppBar.actions.browser.test.ts` | con 1, 2, 3 y 5 acciones, cuáles se ven y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
 | `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón, y que regresar es un enlace que dice a dónde lleva |
+| `tests/AppBar.gather.browser.test.ts` | un título largo a 320 y 390: primero las acciones se juntan en el menú y luego se corta; el foco, el menú abierto, la computadora y menos movimiento |
 | `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript, en teléfono y en computadora |
 | `tests/AppBar.sticky.browser.test.ts` | al desplazar, los botones quietos con el fondo de la barra de pestañas y el título centrado, y arriba todo como al inicio, en la página y en una caja; que nada se ve detrás, los toques, el foco, menos movimiento y el área segura |
 | `tests/AppBar.wide.browser.test.ts` | en computadora, regresar al lado del título de 32; la acción principal con su texto al final y antes la segunda o el menú, sin oírse dos veces; un título largo, y el cambio de forma en 1024 |
