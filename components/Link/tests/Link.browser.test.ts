@@ -32,6 +32,8 @@ async function tabTo(page: FixturePage, selector: string): Promise<void> {
 }
 
 const themes = ['light', 'dark'] as const;
+/** Pressed goes further than pointed at, by the rule of the buttons. */
+const PRESSED = 'color-mix(in srgb,var(--accent) 55%,var(--state-to))';
 
 describe.each(themes)('Link alone in %s', (theme) => {
 	it('has no line until it is pointed at, looks as the class and is touched in 44', async () => {
@@ -54,7 +56,7 @@ describe.each(themes)('Link alone in %s', (theme) => {
 		const page = await openFixture('LinkFixture', { theme });
 		try {
 			const accent = await paint(page, 'var(--accent)');
-			const each = async (state: (one: string) => Promise<unknown>, after: () => Promise<unknown> = async () => {}) => {
+			const each = async (state: (one: string) => Promise<unknown>, after: () => Promise<unknown> = async () => {}, color = accent) => {
 				const [mine, its] = [[], []] as Awaited<ReturnType<typeof look>>[][];
 				for (const [one, into] of [['#alone', mine], ['#class', its]] as const) {
 					await state(one);
@@ -63,11 +65,11 @@ describe.each(themes)('Link alone in %s', (theme) => {
 					await after();
 				}
 				expect(mine).toEqual(its);
-				expect(mine[0]).toMatchObject({ color: accent, textDecorationColor: accent });
+				expect(mine[0]).toMatchObject({ color, textDecorationColor: color });
 				return mine[0];
 			};
 			await each((one) => page.raw.hover(one));
-			await each(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()), () => page.raw.mouse.up());
+			await each(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()), () => page.raw.mouse.up(), await paint(page, PRESSED));
 			const focused = await each((one) => tabTo(page, one));
 			expect(focused.behind).toMatchObject({ content: '""', backgroundColor: await paint(page, 'var(--accent-tint)'), height: '30px' });
 		} finally {
@@ -112,7 +114,7 @@ describe.each(themes)('Link inside a paragraph in %s', (theme) => {
 		const page = await openFixture('LinkFixture', { theme });
 		try {
 			const accent = await paint(page, 'var(--accent)');
-			const same = async (state: (one: string) => Promise<unknown>) => {
+			const same = async (state: (one: string) => Promise<unknown>, color = accent) => {
 				const all = [];
 				for (const one of ['#inline', '#class-inline']) {
 					await state(one);
@@ -121,10 +123,10 @@ describe.each(themes)('Link inside a paragraph in %s', (theme) => {
 					await page.raw.mouse.up();
 				}
 				expect(all[0]).toEqual(all[1]);
-				expect(all[0]).toMatchObject({ color: accent, textDecorationColor: accent });
+				expect(all[0]).toMatchObject({ color, textDecorationColor: color });
 			};
 			await same((one) => page.raw.hover(one));
-			await same(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()));
+			await same(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()), await paint(page, PRESSED));
 			await same((one) => tabTo(page, one));
 		} finally {
 			await page.close();

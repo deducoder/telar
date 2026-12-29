@@ -451,9 +451,11 @@ in bands; `--t-shift` its icon */
 /* The one of `Link` takes the color of the text it is in, a gray one too; the class alone is always `--text` */
 .t-link--text{color:inherit}
 /* Optical compensation: dark text already weighs a lot, so the underline goes at 40 % of the text color and gets full color on hover. */
-.t-link.is-hover,.t-link:is(:active,.is-active){color:var(--accent);text-decoration-color:currentColor}@media (hover:hover){.t-link:hover{color:var(--accent);text-decoration-color:currentColor}}
+.t-link.is-hover{color:var(--accent);text-decoration-color:currentColor}@media (hover:hover){.t-link:hover{color:var(--accent);text-decoration-color:currentColor}}
 .t-link:focus-visible,.t-link.is-focus{position:relative;isolation:isolate;color:var(--accent);text-decoration-color:var(--accent);outline:0}
 .t-link:focus-visible::before,.t-link.is-focus::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;background:var(--accent-tint)}
+/* Pressed goes further than pointed at, as in the buttons */
+.t-link:is(:active,.is-active){color:color-mix(in srgb,var(--accent) 55%,var(--state-to));text-decoration-color:currentColor}
 @media (forced-colors:active){.t-link:focus-visible,.t-link.is-focus{outline:2px solid Highlight;outline-offset:2px}}
 
 /* Badge */
