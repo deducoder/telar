@@ -29,6 +29,12 @@ afterEach(() => {
 });
 
 describe('DesktopShell', () => {
+	it('says in the language of the product the names of its menu and of its buttons', () => {
+		setup({ actions: ['Create', 'Search', 'Share'].map((label) => ({ label, icon: 'M0 0Z' })), moreLabel: 'More options', actionsLabel: 'Page actions' });
+		expect(document.querySelector('.t-headpill')!.getAttribute('aria-label')).toBe('Page actions');
+		expect(document.querySelector('.t-headpill [aria-haspopup]')!.getAttribute('aria-label')).toBe('More options');
+	});
+
 	it('renders t-desk with the navigation and t-desk-main as its blocks, in that order', () => {
 		setup();
 		const desk = document.querySelector('.t-desk')!;

@@ -22,6 +22,10 @@ interface Props {
         onclick?: () => void;
         href?: string;
     }[] | Snippet;
+    /** The name of the button that opens the menu, when `actions` is a list. */
+    moreLabel?: string;
+    /** The name of the buttons of that list as a group, when there are two. */
+    actionsLabel?: string;
     /** The side panel (`SidePanel`), when there is one: the third block, in the page flow. */
     panel?: Snippet;
     /** While the content scrolls, the head leaves a line at the top with the title and its buttons: the main block is what scrolls. */

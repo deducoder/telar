@@ -24,6 +24,12 @@ afterEach(() => {
 });
 
 describe('TabScreen', () => {
+	it('says in the language of the product the names of its menu and of its buttons', () => {
+		setup({ actions: ['Create', 'Search', 'Share'].map((label) => ({ label, icon: 'M0 0Z' })), moreLabel: 'More options', actionsLabel: 'Page actions' });
+		expect(document.querySelector('.t-headpill')!.getAttribute('aria-label')).toBe('Page actions');
+		expect(document.querySelector('.t-headpill [aria-haspopup]')!.getAttribute('aria-label')).toBe('More options');
+	});
+
 	it('is a t-screen with its body (the tab header and the content) and the tab bar in its fixed wrap, in that order', () => {
 		setup();
 		expect(Array.from(screen().children).map((child) => child.className)).toEqual(['t-screen-body', 't-tabbar-wrap']);

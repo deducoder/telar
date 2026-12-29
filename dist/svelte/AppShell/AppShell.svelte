@@ -16,6 +16,10 @@
 		back?: { href: string; label: string; name?: string };
 		/** The buttons at the end of the header. A list, the main one first, or your own. */
 		actions?: { label: string; icon: string; onclick?: () => void; href?: string }[] | Snippet;
+		/** The name of the button that opens the menu, when `actions` is a list. */
+		moreLabel?: string;
+		/** The name of the buttons of that list as a group, when there are two. */
+		actionsLabel?: string;
 		/** While the page scrolls, the buttons of the header stay at the top and the title goes with them. From 1024 the main block is what scrolls. */
 		sticky?: boolean;
 		/** The content, written once: under the header on a phone, in the main block on a desktop. */
@@ -35,14 +39,14 @@
 		onreselect?: Bar['onreselect'];
 	}
 
-	let { title, subtitle, status, back, actions, sticky = false, children, nav, panel, summary, tabs, current, label, onselect, onreselect }: Props = $props();
+	let { title, subtitle, status, back, actions, moreLabel, actionsLabel, sticky = false, children, nav, panel, summary, tabs, current, label, onselect, onreselect }: Props = $props();
 </script>
 
 <!-- One markup for both frames: the CSS draws the tab screen under 1024 and the desktop from 1024, from the first paint and without JavaScript. -->
 <div class="t-screen t-app">
 	<div class="t-app-nav">{@render nav()}</div>
 	<div class="t-screen-body">
-		<AppBar {title} {subtitle} {status} {back} {actions} {sticky} />
+		<AppBar {title} {subtitle} {status} {back} {actions} {moreLabel} {actionsLabel} {sticky} />
 		{@render children()}
 	</div>
 	{#if panel}<div class="t-app-panel">{@render panel()}</div>{/if}

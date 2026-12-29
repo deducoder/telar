@@ -16,6 +16,10 @@
 		nav: Snippet;
 		/** The buttons at the end of the header. A list, the main one first, or your own. */
 		actions?: { label: string; icon: string; onclick?: () => void; href?: string }[] | Snippet;
+		/** The name of the button that opens the menu, when `actions` is a list. */
+		moreLabel?: string;
+		/** The name of the buttons of that list as a group, when there are two. */
+		actionsLabel?: string;
 		/** The side panel (`SidePanel`), when there is one: the third block, in the page flow. */
 		panel?: Snippet;
 		/** While the content scrolls, the head leaves a line at the top with the title and its buttons: the main block is what scrolls. */
@@ -23,13 +27,13 @@
 		children: Snippet;
 	}
 
-	let { title, subtitle, status, back, nav, actions, sticky = false, panel, children }: Props = $props();
+	let { title, subtitle, status, back, nav, actions, moreLabel, actionsLabel, sticky = false, panel, children }: Props = $props();
 </script>
 
 <div class="t-desk">
 	{@render nav()}
 	<div class="t-desk-main">
-		<AppBar {title} {subtitle} {status} {back} {actions} {sticky} />
+		<AppBar {title} {subtitle} {status} {back} {actions} {moreLabel} {actionsLabel} {sticky} />
 		{@render children()}
 	</div>
 	{#if panel}{@render panel()}{/if}

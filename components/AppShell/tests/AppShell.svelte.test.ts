@@ -24,6 +24,12 @@ afterEach(() => {
 });
 
 describe('AppShell', () => {
+	it('says in the language of the product the names of its menu and of its buttons', () => {
+		setup({ actions: ['Create', 'Search', 'Share'].map((label) => ({ label, icon: 'M0 0Z' })), moreLabel: 'More options', actionsLabel: 'Page actions' });
+		expect(document.querySelector('.t-headpill')!.getAttribute('aria-label')).toBe('Page actions');
+		expect(document.querySelector('.t-headpill [aria-haspopup]')!.getAttribute('aria-label')).toBe('More options');
+	});
+
 	it('writes one frame with the navigation, the body, the panel, the summary and the tab bar, in that order', () => {
 		setup({ panel: part('aside', 'Detalle', 't-sidepanel'), summary: part('div', 'Resumen', 't-sumbar-wrap') });
 		const app = document.querySelector('.t-app')!;

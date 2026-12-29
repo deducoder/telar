@@ -32,6 +32,8 @@ El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres blo
 | `subtitle` | `string` | | una frase debajo del título |
 | `back` | `{ href: string; label: string; name?: string }` | | regresar, en una página abierta desde otra: va escrito arriba del título, con `name` si lo hay |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | los botones del encabezado, como en `AppBar`: una lista, con la principal primero, o tus propios botones en un snippet |
+| `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú, cuando `actions` es una lista |
+| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos de esa lista |
 | `sticky` | `boolean` | `false` | el contenido se desplaza dentro del bloque principal y el encabezado deja arriba una línea con el título y sus botones |
 
 ## Snippets

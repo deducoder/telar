@@ -16,6 +16,10 @@
 		back?: { href: string; label: string; name?: string };
 		/** The right of the header, in the line of the arrow when there is one: create alone, or as the left half of the pill (`t-headpill`) with the alternative at its right. A tab screen has no floating button. */
 		actions?: { label: string; icon: string; onclick?: () => void; href?: string }[] | Snippet;
+		/** The name of the button that opens the menu, when `actions` is a list. */
+		moreLabel?: string;
+		/** The name of the buttons of that list as a group, when there are two. */
+		actionsLabel?: string;
 		/** While the page scrolls, the buttons of the header stay at the top and the title goes with them. */
 		sticky?: boolean;
 		/** The content, under the header: 16 from the sides and 24 between blocks. */
@@ -33,12 +37,12 @@
 	}
 
 	// The three of the tab bar go together: tabs ask for the one the person is on and for its name
-	let { title, subtitle, status, back, actions, sticky = false, children, summary, tabs, current, label, onselect, onreselect }: Props & ({ tabs: Bar['tabs']; current: number; label: string } | { tabs?: undefined }) = $props();
+	let { title, subtitle, status, back, actions, moreLabel, actionsLabel, sticky = false, children, summary, tabs, current, label, onselect, onreselect }: Props & ({ tabs: Bar['tabs']; current: number; label: string } | { tabs?: undefined }) = $props();
 </script>
 
 <div class="t-screen">
 	<div class="t-screen-body">
-		<AppBar {title} {subtitle} {status} {back} {actions} {sticky} />
+		<AppBar {title} {subtitle} {status} {back} {actions} {moreLabel} {actionsLabel} {sticky} />
 		{@render children()}
 	</div>
 	{#if summary}{@render summary()}{/if}
