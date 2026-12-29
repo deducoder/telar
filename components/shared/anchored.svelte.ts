@@ -298,6 +298,13 @@ interface Piece {
 	open: boolean;
 }
 
+/** Where `trigger` starts and ends without its press, which makes it smaller from its middle for a moment. `by` is the zoom of the app. */
+function atRest(trigger: HTMLElement, by: number): { top: number; bottom: number } {
+	const { top, bottom } = trigger.getBoundingClientRect();
+	const [middle, half] = [(top + bottom) / 2, (trigger.offsetHeight * by) / 2];
+	return { top: middle - half, bottom: middle + half };
+}
+
 /** The height of the window where a finger or a mouse is pressing `trigger`. A key, or a click of a script, has none. */
 function pressOn(trigger: HTMLElement | undefined): number | undefined {
 	const press = window.event;
@@ -457,7 +464,7 @@ export function anchored(piece: Piece) {
 		if (box.scrolls || !wholeIn(natural(), box) || piece.wrap!.closest('[aria-modal="true"],dialog')) return;
 		const gap = GAP * scale();
 		const fits = () => {
-			const { top, bottom } = piece.trigger!.getBoundingClientRect();
+			const { top, bottom } = atRest(piece.trigger!, scale());
 			return { under: height <= Math.min(floor(bottom), box.bottom) - bottom - gap, over: height <= top - gap - Math.max(0, box.top) };
 		};
 		const { under, over } = fits();
@@ -467,7 +474,7 @@ export function anchored(piece: Piece) {
 		}
 		brought = true;
 		const left = toEnd();
-		const trigger = piece.trigger!.getBoundingClientRect();
+		const trigger = atRest(piece.trigger!, scale());
 		const end = floor(trigger.bottom) - EDGE;
 		const most = rise(piece.trigger!, gap);
 		// A bar that stays in the window does not go up with the page, and a page that nobody can scroll would stay where it is taken
@@ -482,7 +489,8 @@ export function anchored(piece: Piece) {
 		if (height > room + 0.5) shorten(Math.max(room, Math.min(FEW, up ? trigger.top - gap : window.innerHeight - trigger.bottom - gap + by)));
 		if (by < 1) return;
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		mine = travel(window.scrollY + by, calm ? 0 : milliseconds(token(piece.panel!, '--motion-slide')), easing(token(piece.panel!, '--ease-slide')));
+		// Safari leaves out the part of a px
+		mine = travel(Math.round(window.scrollY + by), calm ? 0 : milliseconds(token(piece.panel!, '--motion-slide')), easing(token(piece.panel!, '--ease-slide')));
 	}
 
 	/**

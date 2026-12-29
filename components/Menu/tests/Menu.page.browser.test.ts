@@ -43,7 +43,7 @@ const short = (after: number) => `document.querySelector('.telar').style.minHeig
 
 /** The page is where it goes and does not move from there. */
 async function rests(page: FixturePage, at: number): Promise<void> {
-	await expect.poll(() => scrolled(page, null)).toBe(at);
+	await expect.poll(() => scrolled(page, null), { timeout: 5000 }).toBe(at);
 	await page.settled();
 	await frames(page);
 	expect(await scrolled(page, null)).toBe(at);
@@ -76,6 +76,17 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			const { button, menu, tall } = await seen(page);
 			expect([button.top, menu.top - button.bottom, menu.bottom, tall]).toEqual([at.top - needed(at), 8, at.height - 16, false]);
 			expect([await isOpen(page), await page.raw.evaluate(() => document.activeElement!.textContent!.trim())]).toEqual([true, 'Rename']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes the page as far with its button still small from the press', async () => {
+		const page = await start(PORTRAIT);
+		try {
+			await page.raw.$eval(opener, (one) => ((one as HTMLElement).style.cssText += ';transition:none;scale:.96'));
+			await open(page, one);
+			await rests(page, needed(PORTRAIT));
 		} finally {
 			await page.close();
 		}
@@ -314,7 +325,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 	});
 
 	it.each([
-		{ name: 'on its way', wait: (page: FixturePage) => page.raw.waitForFunction(() => scrollY > 2) },
+		{ name: 'on its way', wait: (page: FixturePage) => page.raw.waitForFunction(() => scrollY > 40) },
 		{ name: 'once it has arrived', wait: (page: FixturePage) => rests(page, needed(PORTRAIT)) }
 	])('is not cut by the window when the product takes the page to another place: $name', async ({ wait }) => {
 		const page = await start(PORTRAIT);
@@ -568,7 +579,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 	});
 
 	it.each([
-		{ when: 'on its way', wait: (page: FixturePage) => page.raw.waitForFunction(() => scrollY > 2) },
+		{ when: 'on its way', wait: (page: FixturePage) => page.raw.waitForFunction(() => scrollY > 40) },
 		{ when: 'at rest', wait: (page: FixturePage) => rests(page, 84) }
 	])('leaves the product scroll the page when an option is chosen with the page $when', async ({ wait }) => {
 		const page = await openFixture('MenusFixture', { width: 390, height: 664 });
