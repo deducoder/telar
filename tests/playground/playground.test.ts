@@ -336,7 +336,7 @@ describe('the pieces of the playground, with every state named', () => {
 			'Switch', 'CheckRadio', 'Checkbox', 'Choice', 'ChoiceRow', 'Button', 'CopyButton', 'IconButton', 'Pill', 'Chip', 'ChipGroup', 'Field',
 			'Icon', 'Link', 'Badge', 'Skeleton', 'Meter', 'Progress', 'Steps', 'Breadcrumbs', 'Pagination', 'Empty', 'Notice',
 			'Card', 'CardAct', 'Row', 'GroupLine', 'DescriptionList', 'LineItems', 'SectionHead', 'PageHead', 'Footer', 'Place', 'PageDots',
-			'TextArea', 'Stepper', 'NumberPair', 'DatePicker', 'TimePicker', 'Autocomplete', 'Select', 'RangeField', 'CodeInput', 'QrCode', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
+			'TextArea', 'Stepper', 'NumberPair', 'DatePicker', 'TimePicker', 'Autocomplete', 'Select', 'RangeField', 'Slider', 'CodeInput', 'QrCode', 'OptionGroup', 'Days', 'Upload', 'Disclosure',
 			'Identity', 'Avatar', 'AvatarGroup', 'LazyImage', 'TimeLeft', 'ScrollBack', 'TabBar', 'Tabs', 'LinkSelector', 'SummaryBar', 'WeekView',
 			'Tooltip', 'Toast', 'Dialog', 'Menu', 'Sheet',
 			'Sortable', 'SortableLinks', 'EditableList', 'SwipeRemove', 'OptionalList', 'FlowScreen', 'SidePanel', 'OnThisPage', 'CommandPalette'

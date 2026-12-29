@@ -134,7 +134,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Pedir un inicio y un fin", "RangeField"], ["Elegir un día", "DatePicker"], ["Elegir una hora", "TimePicker"], ["Escribir un solo número", "Field"], ["Ajustar una cantidad chica de uno en uno", "Stepper"]] },
+	which: { head: ["Need", "Use"], rows: [["Pedir un inicio y un fin", "RangeField"], ["Elegir un día", "DatePicker"], ["Elegir una hora", "TimePicker"], ["Elegir un rango por sentido, sin importar el número exacto", "Slider con range"], ["Escribir un solo número", "Field"], ["Ajustar una cantidad chica de uno en uno", "Stepper"]] },
 	rules: [
 		"<b>Etiqueta concreta.</b> El nombre dice de qué es el periodo: «Vigencia», no «Fechas».",
 		"<b>El error habla del dato.</b> El error dice qué corregir con las palabras del dato: «El mínimo no puede pasar del máximo.»"
