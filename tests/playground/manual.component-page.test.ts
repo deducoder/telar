@@ -53,7 +53,7 @@ describe('a component that is new', () => {
 	const before = [
 		'autocomplete', 'badges', 'breadcrumbs', 'choice', 'command-palette', 'date-picker', 'desktop', 'dialog', 'disclosure', 'feedback', 'figures', 'footer', 'images', 'line-items', 'lists', 'locked-row', 'menus-and-dialogs', 'meter',
 		'navigation', 'on-this-page', 'page-dots', 'pagination', 'progress', 'qr-code', 'range-field', 'selection', 'sheets', 'side-panel', 'steps',
-		'surfaces', 'switch', 'tab-screen', 'tabs', 'time-left', 'time-picker', 'toast'
+		'surfaces', 'tab-screen', 'tabs', 'time-left', 'time-picker', 'toast'
 	];
 
 	it('is presented with its example to try, which has the rest of its page', () => {
