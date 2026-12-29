@@ -1573,7 +1573,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
    it, so they never come apart: it moves them with a clip and a translation along the bar (100cqw), never with a new layout. Over the drawing goes the control of the browser, not seen: its circle is 44 and goes along with the drawn one */
 @property --t-slider-0{syntax:'<number>';inherits:true;initial-value:0}
 @property --t-slider-1{syntax:'<number>';inherits:true;initial-value:0}
-.t-slider{--t-slider-r:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.t-slider{--t-slider-r:12px;--t-slider-grow:1.167;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.t-slider--small{--t-slider-r:8px;--t-slider-grow:1.25}
 .t-slider--steps{transition:--t-slider-0 var(--motion-fast) var(--ease-out),--t-slider-1 var(--motion-fast) var(--ease-out)}
 .t-slider-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .t-slider-head>*{min-width:0;overflow-wrap:anywhere}
@@ -1615,7 +1616,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider--sides>:is(.t-slider-names,.t-slider-ends){margin-inline:56px}
 .t-slider-thumb{position:absolute;top:calc(22px - var(--t-slider-r));left:0;width:calc(2*var(--t-slider-r));height:calc(2*var(--t-slider-r));border-radius:var(--radius-pill);background:var(--accent);translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-0));pointer-events:none;transition:transform var(--motion-fast) var(--ease-out)}
 .t-slider input+.t-slider-thumb~.t-slider-thumb{translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-1))}
-.t-slider input:is(:active,.is-active):not(:disabled)+.t-slider-thumb,.t-slider-thumb.is-active{transform:scale(1.167)}
+.t-slider input:is(:active,.is-active):not(:disabled)+.t-slider-thumb,.t-slider-thumb.is-active{transform:scale(var(--t-slider-grow))}
 .t-slider input:is(:focus-visible,.is-focus)+.t-slider-thumb{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-slider input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;top:0;left:calc(var(--t-slider-r) - 22px);width:calc(100% + 44px - 2*var(--t-slider-r));height:44px;margin:0;background:none;outline:none;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .t-slider input::-webkit-slider-runnable-track{height:44px;background:none}
@@ -1626,11 +1627,21 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* A range: the bar takes the finger and moves the nearest circle. Until it does, the ones of the browser move */
 .t-slider--range .t-slider-bar{cursor:pointer;user-select:none;-webkit-user-select:none}
 .t-slider--range input[type=range]{pointer-events:none}
+.t-slider--range .t-slider-bar::before{content:"";position:absolute;inset:0 calc(var(--t-slider-r) - 22px)}
 .t-slider--range:not(.is-live) input::-webkit-slider-thumb{pointer-events:auto}
 .t-slider--range:not(.is-live) input::-moz-range-thumb{pointer-events:auto}
 .t-slider:has(input:disabled)>:not(.t-field-foot){opacity:.5}
 .t-slider input:disabled,.t-slider-bar:has(input:disabled){cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.t-slider,.t-slider-thumb{transition:none}}
+.t-slider--small :is(.t-slider-track,.t-slider-fill){top:20px;height:4px}
+.t-slider--small .t-slider-mark{top:21px;width:2px;height:2px;margin-left:1px}
+.t-slider--small .t-slider-over>.t-slider-value{margin-bottom:-12px;font:500 15px/22px var(--font-text)}
+/* Its buttons look 32 and answer in 44, as in the small Stepper; 20 keeps apart that area and the one of the bar */
+.t-slider--small .t-slider-row{gap:20px}
+.t-slider--small .t-slider-go{position:relative;width:32px;height:32px;margin-bottom:6px}
+.t-slider--small .t-slider-go::before{content:"";position:absolute;inset:-6px}
+.t-slider--small .t-slider-go>.t-ico{width:20px;height:20px}
+.t-slider--small.t-slider--sides>:is(.t-slider-names,.t-slider-ends){margin-inline:52px}
 @media (forced-colors:active){.t-slider-go{border:1px solid}.t-slider-track{outline:1px solid CanvasText}.t-slider-fill,.t-slider-thumb{forced-color-adjust:none;background:Highlight}.t-slider-mark{forced-color-adjust:none;background:CanvasText}.t-slider-on>.t-slider-mark{background:HighlightText}.t-slider:has(input:disabled) :is(.t-slider-fill,.t-slider-thumb){background:GrayText}}
 /* Usage in a group (canvas v134, 07 Feedback) */
 .t-group:has(>.t-meters){padding:4px 8px 8px}

@@ -50,6 +50,8 @@
 		buttons?: boolean;
 		decreaseLabel?: string;
 		increaseLabel?: string;
+		/** A circle of 16 and a bar of 4, for a tight place. A finger still has 44. */
+		size?: 'small' | 'default';
 		help?: string;
 		/** What is wrong, in the words of the product. It shows at once. */
 		error?: string;
@@ -63,7 +65,7 @@
 	type One = Omit<Props, OfRange | 'onchange'> & { [name in OfRange]?: undefined } & { onchange?: (value: V) => void };
 	type Range = Omit<Props, 'range' | 'value' | 'origin' | 'valuePlace' | 'buttons' | 'decreaseLabel' | 'increaseLabel' | 'startLabel' | 'endLabel' | 'onchange'> & { range: true; value?: undefined; origin?: undefined; valuePlace?: 'label'; buttons?: false; decreaseLabel?: undefined; increaseLabel?: undefined; startLabel: string; endLabel: string; onchange?: (start: V, end: V) => void };
 
-	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, marks = false, origin, startText, endText, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', help, error, disabled = false, onchange }: One | Range = $props();
+	let { label, value = $bindable(), range = false, start = $bindable(), end = $bindable(), minGap = 0, startLabel, endLabel, separator = 'a', min = 0, max = 100, step = 1, values, marks = false, origin, startText, endText, type = 'number', decimals, currency = 'MXN', valueText, valuePlace = 'label', buttons = false, decreaseLabel = 'Menos', increaseLabel = 'Más', size = 'default', help, error, disabled = false, onchange }: One | Range = $props();
 
 	const uid = $props.id();
 	const MINUS = 'M200-440v-80h560v80H200Z';
@@ -314,7 +316,7 @@
 {/snippet}
 
 <div
-	class={['t-slider', !free && 't-slider--steps', range && 't-slider--range', from !== undefined && 't-slider--from', sided && 't-slider--sides', live && 'is-live']}
+	class={['t-slider', size === 'small' && 't-slider--small', !free && 't-slider--steps', range && 't-slider--range', from !== undefined && 't-slider--from', sided && 't-slider--sides', live && 'is-live']}
 	style:--t-slider-0={along(spots[0])}
 	style:--t-slider-1={range ? along(spots[1]) : undefined}
 	style:--t-slider-from={from}

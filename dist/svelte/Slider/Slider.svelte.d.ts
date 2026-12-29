@@ -51,6 +51,8 @@ declare function $$render<V extends number | string = number>(): {
         buttons?: boolean;
         decreaseLabel?: string;
         increaseLabel?: string;
+        /** A circle of 16 and a bar of 4, for a tight place. A finger still has 44. */
+        size?: "small" | "default";
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;
@@ -119,6 +121,8 @@ declare function $$render<V extends number | string = number>(): {
         buttons?: boolean;
         decreaseLabel?: string;
         increaseLabel?: string;
+        /** A circle of 16 and a bar of 4, for a tight place. A finger still has 44. */
+        size?: "small" | "default";
         help?: string;
         /** What is wrong, in the words of the product. It shows at once. */
         error?: string;

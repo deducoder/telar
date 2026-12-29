@@ -325,6 +325,7 @@
 	"t-slider--from": "internal",
 	"t-slider--range": "internal",
 	"t-slider--sides": "internal",
+	"t-slider--small": "internal",
 	"t-slider--steps": "internal",
 	"t-slider-bar": "internal",
 	"t-slider-draw": "internal",
