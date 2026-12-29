@@ -121,7 +121,7 @@ describe('the types of Chip', () => {
 
 describe('the types of Link', () => {
 	it('ask for where it leads and what it says, and take what a link takes but its class', () => {
-		const written = [`{ href: '', children: text }`, `{ href: '', children: text, target: '_blank', rel: 'noopener', download: true, id: '', onclick: call }`];
+		const written = [`{ href: '', children: text }`, `{ href: '', children: text, target: '_blank', rel: 'noopener', download: true, inline: true, id: '', onclick: call }`];
 		const refused = [`{ children: text }`, `{ href: '' }`, `{ href: '', children: text, class: 't-link' }`, `{ href: '', children: text, disabled: true }`];
 		const errors = typeErrors('Link', [...written, ...refused]);
 		expect(written.filter((_, at) => errors[at].length)).toEqual([]);

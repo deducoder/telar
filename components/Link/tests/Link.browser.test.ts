@@ -89,6 +89,49 @@ describe.each(themes)('Link alone in %s', (theme) => {
 	});
 });
 
+describe.each(themes)('Link inside a paragraph in %s', (theme) => {
+	it('takes the letter and the color of the text, with its line, and adds no height to it', async () => {
+		const page = await openFixture('LinkFixture', { theme });
+		try {
+			const [text, soft] = [await paint(page, 'var(--text)'), await paint(page, 'color-mix(in srgb,var(--text) 40%,transparent)')];
+			expect(await look(page, '#inline')).toMatchObject({ color: text, textDecorationLine: 'underline', textDecorationColor: soft });
+			expect(await look(page, '#inline')).toEqual(await look(page, '#class-inline'));
+			for (const one of ['#inline', '#inline-small', '#inline-muted']) {
+				const letter = ['color', 'fontFamily', 'fontSize', 'lineHeight', 'fontWeight'];
+				expect(await page.style(one, letter), one).toEqual(await page.style(`p:has(${one})`, letter));
+			}
+			expect([(await page.rect('p:has(#inline)')).height, (await page.rect('p:has(#inline-small)')).height]).toEqual([24, 18]);
+			// The space before it and after it are the ones of the text
+			expect(await page.raw.locator('p:has(#inline)').innerText()).toBe('Lee los términos de uso antes de seguir.');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('answers to the pointer, the press and the focus as the class', async () => {
+		const page = await openFixture('LinkFixture', { theme });
+		try {
+			const accent = await paint(page, 'var(--accent)');
+			const same = async (state: (one: string) => Promise<unknown>) => {
+				const all = [];
+				for (const one of ['#inline', '#class-inline']) {
+					await state(one);
+					await page.settled();
+					all.push(await look(page, one));
+					await page.raw.mouse.up();
+				}
+				expect(all[0]).toEqual(all[1]);
+				expect(all[0]).toMatchObject({ color: accent, textDecorationColor: accent });
+			};
+			await same((one) => page.raw.hover(one));
+			await same(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()));
+			await same((one) => tabTo(page, one));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('Link', () => {
 	it('goes where it says, also with the keyboard, and keeps every other attribute of a link', async () => {
 		const page = await openFixture('LinkFixture');

@@ -6,11 +6,13 @@
 	interface Props extends Omit<HTMLAnchorAttributes, 'class' | 'href' | 'children'> {
 		/** Where it leads. What changes something is a button. */
 		href: string;
+		/** It goes inside a paragraph: it takes the letter and the color of the text. */
+		inline?: boolean;
 		/** What it says: the place it leads to. */
 		children: Snippet;
 	}
 
-	let { href, children, ...rest }: Props = $props();
+	let { href, inline = false, children, ...rest }: Props = $props();
 </script>
 
-<a {...rest} {href} class="t-link">{@render children()}</a>
+<a {...rest} {href} class={['t-link', inline && 't-link--inline t-link--text']}>{@render children()}</a>

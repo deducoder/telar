@@ -18,6 +18,14 @@ El texto dice a dónde lleva. Suelto, en su propia línea, en una fila o en un p
 
 Es un `<a>` con la clase `t-link` y acepta los atributos de `<a>`, como `target`, `rel` o `aria-label`, menos `class`.
 
+### Inside a paragraph
+
+Con `inline` va dentro de un texto: toma su letra, va en su color, también en un texto gris, y su línea, siempre a la vista, dice que es un enlace. Al señalarlo toma el acento. Un enlace a media frase siempre lo lleva: ahí el color solo no basta para distinguirlo.
+
+```svelte
+<p>Lee los <Link inline href="/terminos">términos de uso</Link> antes de seguir.</p>
+```
+
 ### When it is held
 
 Al mantenerlo con el dedo no abre el menú del navegador. `data-hold="menu"` lo conserva. Lo que sale de la app abre el de Telar, con `HoldMenu`.
@@ -27,6 +35,7 @@ Al mantenerlo con el dedo no abre el menú del navegador. `data-hold="menu"` lo 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `href` | `string` | obligatorio | a dónde lleva |
+| `inline` | `boolean` | `false` | va dentro de un párrafo, con la letra y el color del texto |
 
 ## Snippets
 
@@ -42,4 +51,4 @@ Al mantenerlo con el dedo no abre el menú del navegador. `data-hold="menu"` lo 
 
 | File | Description |
 |---|---|
-| `tests/Link.browser.test.ts` | que suelto no lleva línea hasta señalarlo y se toca en 44; que se señala, se presiona y se enfoca como `t-link`; su foco en colores forzados; que lleva a donde dice, también con el teclado, y los atributos que pasa |
+| `tests/Link.browser.test.ts` | que suelto no lleva línea hasta señalarlo y se toca en 44; que se señala, se presiona y se enfoca como `t-link`; su foco en colores forzados; que dentro de un párrafo toma su letra y su color, con su línea, y no lo hace más alto; que lleva a donde dice, también con el teclado, y los atributos que pasa |
