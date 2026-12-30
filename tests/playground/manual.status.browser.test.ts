@@ -112,8 +112,7 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 			expect(await button.count()).toBe(1);
 			expect(await page.raw.locator('[data-demo="notice"] a.t-notice--action').count()).toBe(1);
 			await button.click();
-			const waiting = await button.evaluate((one) => ({ disabled: one.getAttribute('aria-disabled'), busy: one.getAttribute('aria-busy') }));
-			expect(waiting).toEqual({ disabled: 'true', busy: 'true' });
+			await expect.poll(() => button.evaluate((one) => ({ disabled: one.getAttribute('aria-disabled'), busy: one.getAttribute('aria-busy') }))).toEqual({ disabled: 'true', busy: 'true' });
 		} finally {
 			await page.close();
 		}

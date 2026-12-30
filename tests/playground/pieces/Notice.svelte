@@ -22,7 +22,7 @@
 			'With action, hover': 'a.t-notice--action.is-hover',
 			'With action, pressed': 'a.t-notice--action.is-active',
 			'With action in the page': 'button.t-notice--action:not([aria-busy]) .chev',
-			'With action in the page, busy': 'button.t-notice--action[aria-disabled="true"][aria-busy="true"]'
+			'With action in the page, busy': 'button.t-notice--action.is-busy[aria-disabled="true"][aria-busy="true"] > .t-ico--running'
 		}
 	};
 </script>
@@ -30,6 +30,7 @@
 <script lang="ts">
 	import State from '../State.svelte';
 	import Notice from '../../../components/Notice/Notice.svelte';
+	import { STATUS_SYMBOLS, symbolMarkup } from '../../../components/shared/status';
 </script>
 
 <State name="Info"><div class="t-notice t-notice--info" role="status"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" /></svg><div><b>Solicitud en revisión</b>Te avisamos cuando esté lista.</div></div></State>
@@ -40,4 +41,4 @@
 <State name="With action, hover"><a href="#actualizar" class="t-notice t-notice--info t-notice--action is-hover"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" /></svg><span><b>Hay una versión nueva</b>Toca para actualizar.</span><span class="chev"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></span></a></State>
 <State name="With action, pressed"><a href="#actualizar" class="t-notice t-notice--info t-notice--action is-active"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" /></svg><span><b>Hay una versión nueva</b>Toca para actualizar.</span><span class="chev"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></span></a></State>
 <State name="With action in the page"><Notice tone="info" title="Activa las notificaciones" text="Toca para recibir avisos." onactivate={() => {}} /></State>
-<State name="With action in the page, busy"><Notice tone="info" title="Activa las notificaciones" text="Toca para recibir avisos." onactivate={() => {}} busy /></State>
+<State name="With action in the page, busy"><button type="button" class="t-notice t-notice--info t-notice--action is-busy" aria-disabled="true" aria-busy="true"><svg class="t-ico t-ico--running" viewBox={STATUS_SYMBOLS.running.viewBox} aria-hidden="true">{@html symbolMarkup('running')}</svg><span><b>Activa las notificaciones</b>Activando…</span><span class="chev"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></span></button></State>
