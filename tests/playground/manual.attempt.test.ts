@@ -71,7 +71,13 @@ describe('the code of an example that a person tries', () => {
 	});
 
 	it.each(all)('has a control for every prop of the README of its component, but for the ones named here, in $file', ({ file, attempt }) => {
-		const name = sourceOf(file).match(/<(\w+) [^\n]*\{\.\.\.props\}/)![1];
+		const name = sourceOf(file).match(/<(\w+) [^\n]*\{\.\.\.props\}/)?.[1];
+		if (!name) {
+			// A piece that is only classes has no props: its controls choose which of its parts are there, all of them
+			const given = [...attempt.picks.flatMap(({ options }) => options.map(([, props]) => props)), ...attempt.toggles.map(({ props }) => props)].flatMap(Object.keys);
+			expect([...new Set(given)].sort()).toEqual([...attempt.parts!].sort());
+			return;
+		}
 		const says = [...attempt.picks, ...attempt.toggles].flatMap(({ prop }) => prop.split(', '));
 		expect(controlProblems(sourceOf(`../../components/${name}/${name}.svelte`), sourceOf(`../../components/${name}/README.md`), says, UNCONTROLLED[name])).toEqual([]);
 	});
@@ -204,6 +210,22 @@ describe('the code of a piece that opens over the page', () => {
   {/snippet}
   <Field label="Nombre" bind:value={name} />
 </Sheet>`);
+	});
+});
+
+describe('the code of a piece that is only classes', () => {
+	const attempt = attempts['./manual/docs/locked-row/try-locked-row.ts'];
+	const code = (props: Record<string, unknown>) => codeOf(sourceOf('./manual/docs/locked-row/try-locked-row.svelte'), props, {}, 'LockedRow.svelte', attempt.parts);
+
+	it('is its markup alone, with only the parts that are there', () => {
+		const { svelte, kind } = code({ begins: 'lock' });
+		expect(kind).toBe('Solo clases');
+		expect(svelte.replace(/ d="[^"]+"/g, '')).toBe(`<a class="t-row t-row--locked" href="#plan">
+  <i class="t-lock"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path /></svg></i>
+  <span>Solicitudes con Plus</span>
+  <svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path /></svg>
+</a>`);
+		expect(code({ begins: 'icon', detail: true }).svelte).toMatch(/t-icircle[^]*Tu tarjeta<small>Muéstrala/);
 	});
 });
 
