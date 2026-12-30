@@ -162,6 +162,44 @@ describe('the page of the states', () => {
 		}, 60000);
 	}
 
+	it.each(['light', 'dark'] as const)('draws and tells how four pieces answer in their own way (%s)', async (theme) => {
+		const page = await openManual('foundations/states', { ...desk, theme });
+		try {
+			const css = (value: string) =>
+				page.raw.evaluate((value) => {
+					const probe = document.querySelector('main')!.appendChild(document.createElement('i'));
+					probe.style.color = value;
+					const { color } = getComputedStyle(probe);
+					probe.remove();
+					return color;
+				}, value);
+			const [accent, danger, muted, half] = [await css('var(--accent)'), await css('var(--danger)'), await css('var(--text-muted)'), await css('color-mix(in srgb,var(--danger) 50%,transparent)')];
+			const seen = async (key: string, state: string, part: string) => {
+				const section = await choose(page.raw, key);
+				const look = await section.locator(`[data-state="${state}"] ${part}`).first().evaluate((node) => {
+					const { outlineStyle, outlineColor, boxShadow, backgroundColor, color } = getComputedStyle(node);
+					return { ring: outlineStyle === 'none' ? '' : outlineColor, boxShadow, backgroundColor, color };
+				});
+				return { ...look, told: (await section.locator('[data-differs] p').allTextContents()).join(' ') };
+			};
+			const code = await seen('code-input', 'Foco', '.is-on');
+			expect([code.ring, code.boxShadow]).toEqual(['', `${accent} 0px 0px 0px 1px inset`]);
+			expect(code.told).toContain('el de la casilla que sigue en un código, se pone azul en vez de llevar anillo');
+			const arrow = await seen('disclosure', 'Foco', '.t-disc-i');
+			expect([arrow.ring, (await seen('disclosure', 'Foco', '.t-disc')).ring]).toEqual([accent, '']);
+			expect(arrow.told).toContain('Rodea solo el círculo de su flecha');
+			const fill = await seen('slider', 'Error', '.t-slider-fill');
+			expect([fill.backgroundColor, (await seen('slider', 'Error', '.t-slider-thumb')).backgroundColor]).toEqual([danger, danger]);
+			expect(fill.told).toContain('su barra y su círculo se ponen rojos');
+			expect(fill.told).not.toContain('lo dicen su símbolo y su texto');
+			const off = await seen('menu-removes', 'Apagado', '[data-one]');
+			expect([off.color, (await seen('menu-removes', 'Apagado', '[data-one] small')).color]).toEqual([half, muted]);
+			expect(off.told).toContain('siguen en rojo, a la mitad; la razón va en gris');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('tells together everything that is different, and what is made of each piece', async () => {
 		const page = await openManual('foundations/states', { ...desk, theme: 'light' });
 		try {
