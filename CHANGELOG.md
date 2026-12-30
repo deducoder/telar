@@ -54,6 +54,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: unas lo llevaban azul y otras gris, y las opciones de un `Menu`, `t-pill` y la fila de `OnThisPage`, el del navegador.
   - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila. Una casilla de `CodeInput` lo lleva igual.
   - Revisa: si pintaste el foco de una pieza tuya con `--line-strong`, cámbialo a `--accent`.
+- El anillo del teclado es rojo en todo lo que destruye y en todo lo que tiene un error.
+  - Antes: solo los botones de peligro lo llevaban rojo. Un campo con error se veía igual con el foco y sin él, y una casilla marcada con error seguía azul.
+  - Después: la opción que elimina de un `Menu`, el campo, el grupo de opciones, el interruptor, el archivo y sus botones lo llevan rojo mientras dure el error, y la casilla marcada se pinta de rojo. El fondo y el texto de un campo no cambian.
+  - Revisa: para cambiar el color del anillo de una pieza tuya, escribe `--t-ring` en ella.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

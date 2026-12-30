@@ -48,7 +48,7 @@ for (const theme of behaviorThemes) {
 	});
 
 	describe(`what is wrong in a check and in a group of options (${theme})`, () => {
-		it('draws the border of a check that is missing in the tone of an error, and not once it is marked', async () => {
+		it('draws the border of a check that is missing in the tone of an error, and the whole box once it is marked', async () => {
 			const page = await openFixture('CheckStatesFixture', { theme });
 			try {
 				const color = await colors(page);
@@ -56,7 +56,7 @@ for (const theme of behaviorThemes) {
 				await page.raw.hover('#wrong');
 				await page.settled();
 				expect((await mark(page, 'wrong')).border).toBe(color.danger);
-				expect((await mark(page, 'wrong-on')).border).toBe(color.accent);
+				expect(await mark(page, 'wrong-on')).toMatchObject({ border: color.danger, background: color.danger });
 			} finally {
 				await page.close();
 			}

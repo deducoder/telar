@@ -7,8 +7,8 @@ type Page = Awaited<ReturnType<typeof openFixture>>;
 type OpenOptions = NonNullable<Parameters<typeof openFixture>[1]>;
 
 /** A page with one of every piece, whose colors change at once: these tests read where a state ends, never how it gets there. */
-async function open(options: OpenOptions = {}): Promise<Page> {
-	const page = await openFixture('StatesFixture', { width: 720, height: 900, ...options });
+async function open(options: OpenOptions = {}, fixture = 'StatesFixture'): Promise<Page> {
+	const page = await openFixture(fixture, { width: 720, height: 900, ...options });
 	await page.raw.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' });
 	return page;
 }
@@ -192,6 +192,104 @@ describe('the ring of the keyboard', () => {
 			expect(found).toEqual(expected);
 		} finally {
 			await page.close();
+		}
+	});
+});
+
+/** What takes the focus in every piece that answers, and what draws the ring of each one; `row`, inside, as it goes from edge to edge. */
+const ANSWERS: [string, string?, 'row'?][] = [
+	['field input'],
+	['search input'],
+	['search button'],
+	['area textarea'],
+	['select select'],
+	['autocomplete input'],
+	['code input', 'code .is-on'],
+	['amount input', 'amount .t-stepper'],
+	['amount button'],
+	['stepper button']
+];
+const WRONG: typeof ANSWERS = [
+	...ANSWERS,
+	['compact select'],
+	['date button'],
+	['time input:not(.t-picker-native)'],
+	['check input'],
+	['check on input'],
+	['switch input'],
+	['choice input', 'choice .t-line', 'row'],
+	['slider input[type=range]', 'slider .t-slider-thumb'],
+	['file input', 'file .t-file-add'],
+	['photo input', 'photo .t-file-add'],
+	['files .t-file-again']
+];
+/** `field input` is the box of the piece called `field`. */
+const inside = (at: string) => {
+	const name = at.startsWith('check on ') ? 'check on' : at.split(' ')[0];
+	return `${named(name)} ${at.slice(name.length + 1)}`;
+};
+
+/** A page with every piece that answers, once a person has been in each one: what is wrong shows when they leave it. */
+async function answered(props: Record<string, string>) {
+	const page = await open({ props }, 'StatesAnswersFixture');
+	await page.raw.keyboard.press('Shift');
+	await page.raw.evaluate(() => {
+		for (const one of document.querySelectorAll<HTMLElement>('input,select,textarea,button')) one.focus();
+		(document.activeElement as HTMLElement).blur();
+	});
+	await page.settled();
+	return page;
+}
+
+/** The rings of the pieces of the page, and the ones they should have. */
+async function rings(page: Page, pieces: typeof ANSWERS, color: string) {
+	const found: Record<string, string[]> = {};
+	const expected: Record<string, string[]> = {};
+	for (const [focused, on = focused, row] of pieces) {
+		found[focused] = await ring(page, inside(focused), inside(on));
+		expected[focused] = [color, row ? '0px 0px 0px 1.5px inset' : 'outside at 2px'];
+	}
+	return { found, expected };
+}
+
+/** What a field has behind what is written in it, and the color of that text. */
+const paper = async (page: Page) => {
+	const all: Record<string, string[]> = {};
+	for (const one of ['field input', 'area textarea', 'select select', 'autocomplete input', 'code .t-code-input>span', 'amount .t-stepper', 'stepper .t-stepper']) {
+		const look = await page.style(inside(one), ['backgroundColor', 'color']);
+		all[one] = [parts(look.backgroundColor), parts(look.color)];
+	}
+	return all;
+};
+
+describe('the red ring', () => {
+	it('is the one of everything that destroys', async () => {
+		const page = await open();
+		try {
+			const red = await written(page, 'var(--danger)');
+			for (const name of ['destructive', 'text danger', 'icon danger']) expect(await ring(page, named(name)), name).toEqual([red, 'outside at 2px']);
+			expect(await ring(page, named('option danger'))).toEqual([red, 'inside']);
+			// Over its own red it would not be seen
+			expect(await ring(page, named('swipe'))).toEqual([await written(page, 'var(--on-accent)'), 'inside']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each(['light', 'dark'])('is the one of everything with an error, and its ground and its text stay (%s)', async (theme) => {
+		const [page, plain] = await Promise.all([answered({ theme, error: 'Revisa este dato' }), answered({ theme })]);
+		try {
+			const red = await written(page, 'var(--danger)');
+			const { found, expected } = await rings(page, WRONG, red);
+			expect(found).toEqual(expected);
+			expect(await ring(page, named('notice'))).toEqual([red, 'outside at 2px']);
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			expect(await paper(page)).toEqual(await paper(plain));
+			// A box that is marked is red whole
+			const look = await page.style(inside('check on input'), ['backgroundColor', 'borderTopColor']);
+			expect([parts(look.backgroundColor), parts(look.borderTopColor)]).toEqual([red, red]);
+		} finally {
+			await Promise.all([page.close(), plain.close()]);
 		}
 	});
 });

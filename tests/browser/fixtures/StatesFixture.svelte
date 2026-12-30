@@ -29,7 +29,7 @@
 	<div class="t-field" style="width:100%"><span class="t-label" id="date">Día</span><button type="button" data-name="date" class="t-input t-date" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="date"><span>12 de enero</span></button></div>
 	<div data-of="select" style="width:100%"><Select label="Sucursal" options={PLACES} value="centro" /></div>
 	<div data-of="compact"><Select label="Sucursal" options={PLACES} value="centro" compact /></div>
-	<div data-of="slider" style="width:100%"><Slider label="Volumen" min={0} max={10} value={5} buttons lessLabel="Menos" moreLabel="Más" /></div>
+	<div data-of="slider" style="width:100%"><Slider label="Volumen" min={0} max={10} value={5} buttons decreaseLabel="Menos" increaseLabel="Más" /></div>
 	<button type="button" data-name="search" class="t-search"><span>Buscar</span></button>
 	<button type="button" data-name="upload" class="t-upload" aria-label="Agregar foto">+</button>
 	<label data-name="file zone" class="t-file-zone" for="file"><span>Agregar archivo</span></label>

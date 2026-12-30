@@ -38,7 +38,7 @@ const RING_APART: Record<string, string> = {
 describe('the ring of the focus', () => {
 	it('has only the colors of the list of states in the whole stylesheet', () => {
 		const wrong = rules(css)
-			.filter(({ selector, body, forced }) => !forced && /focus/.test(selector) && !RING_APART[selector] && /(outline(-color)?|box-shadow|border-color):[^;]*var\(--(?!accent\)|danger\)|success\))/.test(body))
+			.filter(({ selector, body, forced }) => !forced && /focus/.test(selector) && !RING_APART[selector] && /(outline(-color)?|box-shadow|border-color):[^;]*var\(--(?!accent\)|danger\)|success\)|t-ring\)|t-ring,var\(--accent\)\))/.test(body))
 			.map(({ line, selector, body }) => `${line}: ${selector}{${body}}`);
 		expect(wrong).toEqual([]);
 	});
