@@ -54,6 +54,14 @@ const scroll = async (page: FixturePage, top: number) => {
 	await page.raw.evaluate((top) => document.scrollingElement!.scrollTo(0, top), top);
 	await page.settled();
 };
+/** The bar as the head of a tab screen, which takes the measure of its line from the size of a button, and as narrow as a phone in any window. */
+const inTabScreen = (page: FixturePage) =>
+	page.raw.evaluate(() => {
+		const body = document.querySelector('.t-appbar')!.parentElement!;
+		body.style.width = '390px';
+		body.classList.add('t-screen-body');
+		body.parentElement!.classList.add('t-screen');
+	});
 const turning = (page: FixturePage) => page.raw.evaluate(() => document.querySelectorAll('.t-appbar-turn').length);
 /** Starts the change by moving the page, and waits until it is drawn. */
 async function turn(page: FixturePage, top: number, names: string[]) {
@@ -133,6 +141,28 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 			}
 		} finally {
 			await page.close();
+		}
+	});
+
+	it('is as tall as the pill, and its icons are at the middle of it, also in a tab screen on a computer, where a button is 40', async () => {
+		for (const [size, tall] of [[{}, 44], [{ width: 1280, touch: false }, 40]] as const) {
+			const page = await open('2', size);
+			try {
+				await inTabScreen(page);
+				await turn(page, 500, ['Más opciones']);
+				await at(page, 0);
+				const found = await page.raw.evaluate(() => {
+					const layer = document.querySelector('.t-appbar-turn')!;
+					const [box, pill] = [layer, document.querySelector('.t-appbar-acts .t-iconbtn')!].map((one) => one.getBoundingClientRect());
+					const middle = (box.top + box.bottom) / 2;
+					const icons = [...layer.querySelectorAll('.t-ico')].map((one) => { const ico = one.getBoundingClientRect(); return (ico.top + ico.bottom) / 2 - middle; });
+					return { pill: pill.height, box: box.height, off: middle - (pill.top + pill.bottom) / 2, icons, round: /round (\S+)px/.exec(getComputedStyle(layer).clipPath)?.[1] };
+				});
+				expect(found).toEqual({ pill: tall, box: tall + 2, off: 0, icons: found.icons.map(() => 0), round: String(tall / 2 + 1) });
+				expect(found.icons.length).toBeGreaterThan(0);
+			} finally {
+				await page.close();
+			}
 		}
 	});
 

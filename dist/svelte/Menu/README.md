@@ -54,7 +54,7 @@ Escape con el menú abierto, con el foco en su botón o dentro de él, cierra so
 
 Mientras está abierto, su botón lleva `aria-expanded="true"` y se ve presionado (`.t-btn--primary`, `--secondary`, `--destructive`, `--text`, `.t-iconbtn` y sus variantes); al cerrarse vuelve a su estado normal.
 
-En la cabeza de una tarjeta (`t-card-head`), después del título, el botón con `triggerClass="t-iconbtn"` es el chico, de 40, o 32 en una computadora, y se desplaza como un `t-iconbtn` de la cabeza (`margin:-6px -10px 0 0`), y el título es solo el primer `div`.
+En la cabeza de una tarjeta (`t-card-head`), después del título, el botón con `triggerClass="t-iconbtn"` es el chico, de 40, o 32 en una computadora, y se desplaza como un `t-iconbtn` de la cabeza (la mitad de lo que le sobra a 28 de alto y a 20 de ancho: `margin:-6px -10px 0 0` cuando mide 40 y `-2px -6px 0 0` cuando mide 32), y el título es solo el primer `div`.
 
 ### Position
 

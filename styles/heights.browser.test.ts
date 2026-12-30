@@ -1,5 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/browser/harness';
+import { closeHarness, openFixture, openPiece } from '../tests/browser/harness';
+import { piece as palettes } from '../tests/playground/pieces/CommandPalette.svelte';
+import { piece as dialogs } from '../tests/playground/pieces/Dialog.svelte';
+import { piece as popovers } from '../tests/playground/pieces/Popover.svelte';
+import { piece as sheets } from '../tests/playground/pieces/Sheet.svelte';
 
 afterAll(closeHarness);
 
@@ -206,6 +210,15 @@ describe('on a wide screen that is touched', () => {
 		}
 	});
 
+	it('and what is small, 40', async () => {
+		const page = await open(WIDE_TOUCH, true);
+		try {
+			for (const name of ['button', 'icon']) expect((await page.rect(`[data-name="${name}"]`)).height, name).toBe(40);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('also in a window under 1024 with a mouse', async () => {
 		const page = await open({ width: 1023, height: 800 });
 		try {
@@ -265,31 +278,46 @@ describe('what shares a row with a field on a computer', () => {
 	});
 });
 
-/** In each piece that holds fields or buttons, what goes out of it, is cut or goes over another. */
-const wrong = (page: Opened) =>
-	page.raw.locator('[data-holder]').evaluateAll((holders) =>
+/** What a person writes in, of Telar or of the product. */
+const WRITTEN = 'input:not([type="file"], [type="checkbox"], [type="radio"], [type="range"])';
+
+/** In each piece that holds fields or buttons, what goes out of it, is cut or goes over another. What a box scrolls counts only where that box shows it. */
+const wrong = (page: Opened, holders = 'data-holder') =>
+	page.raw.locator(`[${holders}]`).evaluateAll((holders, { named, WRITTEN }) =>
 		holders.flatMap((holder) => {
-			const own = holder.getAttribute('data-holder')!;
+			const own = holder.getAttribute(named)!;
 			const box = holder.getBoundingClientRect();
-			const seen = [...holder.querySelectorAll<HTMLElement>('button, .t-input, .t-stepper, .t-select, .t-label, .t-help, h2, h3')].filter((one) => one.getBoundingClientRect().width > 1 && one.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !one.matches('[inert]') && !one.closest('.t-menu-wrap'));
+			const shown = (one: Element) => {
+				let { left, top, right, bottom } = one.getBoundingClientRect();
+				for (let up = one.parentElement; up && up !== holder; up = up.parentElement) {
+					if (!/auto|scroll/.test(getComputedStyle(up).overflow)) continue;
+					const frame = up.getBoundingClientRect();
+					[left, top, right, bottom] = [Math.max(left, frame.left), Math.max(top, frame.top), Math.min(right, frame.right), Math.min(bottom, frame.bottom)];
+				}
+				return { left, top, right, bottom };
+			};
+			const layer = (one: Element) => { const own = one.closest('.t-menu-wrap'); return !!own && own !== holder && holder.contains(own); };
+			const seen = [...holder.querySelectorAll<HTMLElement>(`button, .t-input, ${WRITTEN}, .t-stepper, .t-select, .t-label, .t-help, h2, h3`)].filter((one) => one.getBoundingClientRect().width > 1 && one.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !one.matches('[inert]') && !layer(one)).filter((one) => { const a = shown(one); return a.right > a.left && a.bottom > a.top; });
 			const name = (one: Element) => `${one.className} ${one.getAttribute('aria-label') ?? ''}`.trim();
 			const found = seen.flatMap((one, at) => {
-				const a = one.getBoundingClientRect();
+				const a = shown(one);
+				const whole = one.getBoundingClientRect();
 				const out = a.left < box.left - 0.5 || a.right > box.right + 0.5 || a.top < box.top - 0.5 || a.bottom > box.bottom + 0.5;
 				// Its text, and not its scroll, which counts the room where it is touched
 				const text = document.createRange();
 				text.selectNodeContents(one);
 				const written = text.getBoundingClientRect();
-				const cut = one.matches('.t-btn') && (written.left < a.left || written.right > a.right || written.top < a.top || written.bottom > a.bottom);
+				const style = getComputedStyle(one);
+				const cut = one.matches(WRITTEN) ? one.clientHeight > 1 && Math.min(parseFloat(style.lineHeight) || 0, parseFloat(style.fontSize) * 1.3) > one.clientHeight : one.matches('.t-btn') && (written.left < whole.left || written.right > whole.right || written.top < whole.top || written.bottom > whole.bottom);
 				const over = seen.slice(at + 1).filter((other) => {
 					if (one.contains(other) || other.contains(one) || (one.closest('.t-affix, .t-select, .t-stepper') ?? one) === other.closest('.t-affix, .t-select, .t-stepper')) return false;
-					const b = other.getBoundingClientRect();
+					const b = shown(other);
 					return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
 				});
 				return [out && `${own}: ${name(one)} goes out`, cut && `${own}: ${name(one)} is cut`, ...over.map((other) => `${own}: ${name(one)} over ${name(other)}`)];
 			});
 			return found.filter(Boolean);
-		})
+		}), { named: holders, WRITTEN }
 	);
 
 describe('the pieces that hold fields and buttons', () => {
@@ -309,6 +337,169 @@ describe('the pieces that hold fields and buttons', () => {
 			// It does see what is wrong
 			await page.raw.addStyleTag({ content: '.t-stepper--field{margin-top:-40px}' });
 			expect((await wrong(page)).length).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	/** The pieces themselves, as the gallery draws them. */
+	const PIECES = ['ActionBar', 'AppBar', 'Card', 'CardAct', 'ChipGroup', 'CodeBlock', 'DescriptionList', 'EditableList', 'Empty', 'FileUpload', 'FlowScreen', 'LineItems', 'List', 'Notice', 'NumberPair', 'PageHead', 'Place', 'RemovedPlace', 'ScrollBack', 'SectionHead', 'SummaryBar', 'Toast', 'Upload', 'WeekView'];
+
+	/** What goes out of its piece on purpose: a row of chips that slides up to the edge, a handle in the margin and the room of a button around the line of its title. The two buttons of a file that failed meet only in a grid as narrow as a phone. */
+	const KNOWN = [/^ChipGroup, One line( small)?: t-pill t-chip.* goes out$/, /^EditableList, .*: t-grip Mover goes out$/, /^SectionHead, .*: t-(link|iconbtn t-iconbtn--plain .*) goes out$/];
+
+	it.each([
+		['390', PHONE],
+		['1280 with a mouse', COMPUTER]
+	] as const)('nor does any of the pieces in its gallery at %s', async (_, screen) => {
+		const found: string[] = [];
+		for (const piece of PIECES) {
+			const page = await openPiece(piece, screen);
+			try {
+				expect(await page.raw.locator('[data-state] :is(button, input, .t-btn)').count(), piece).toBeGreaterThan(0);
+				found.push(...(await wrong(page, 'data-state')).map((one) => `${piece}, ${one}`));
+			} finally {
+				await page.close();
+			}
+		}
+		expect(found.filter((one) => ![...KNOWN, ...(screen === PHONE ? [/^FileUpload, Grid: t-iconbtn t-file-off .* over t-iconbtn t-file-retry /] : [])].some((known) => known.test(one)))).toEqual([]);
+	}, 90000);
+
+	/** Those that open: what each state of the gallery opens, and the box to look at. */
+	const OPENED = { Sheet: ['.t-sheet', sheets.opens], Dialog: ['.t-dialog', dialogs.opens], Popover: ['.t-popover', popovers.opens], CommandPalette: ['.t-palette', palettes.opens] } as const;
+
+	it.each(Object.keys(OPENED).flatMap((piece) => ([['390', PHONE], ['1280 with a mouse', COMPUTER]] as const).map(([at, screen]) => [piece as keyof typeof OPENED, at, screen] as const)))('nor does %s once it is open, in any of its states, at %s', async (piece, _, screen) => {
+		const [box, opens] = OPENED[piece];
+		const found: string[] = [];
+		let looked = 0;
+		for (const [state, opener] of Object.entries(opens)) {
+			const page = await openPiece(piece, screen);
+			try {
+				await page.raw.locator(`[data-state="${state}"] ${opener}`).first().click();
+				const open = page.raw.locator(`${box}:visible`).last();
+				await open.waitFor();
+				await page.settled();
+				await open.evaluate((one) => one.setAttribute('data-holder', 'open'));
+				const inside = await page.raw.locator('[data-holder="open"] :is(button, input)').count();
+				found.push(...(await wrong(page)).map((one) => `${state}, ${one}`));
+				// It does look inside: what is moved out of it is seen
+				await page.raw.addStyleTag({ content: '[data-holder="open"] :is(button,input){translate:-200vw!important}' });
+				if (inside && (await wrong(page)).length) looked++;
+			} finally {
+				await page.close();
+			}
+		}
+		expect(found).toEqual([]);
+		expect(looked).toBeGreaterThan(0);
+	}, 60000);
+
+	it('nor does SidePanel, with a field and its two answers', async () => {
+		const page = await openFixture('SidePanelZonesFixture', { ...COMPUTER, props: { field: '1', head: '1', foot: 'decide' } });
+		try {
+			await page.raw.locator('.t-sidepanel').evaluate((one) => one.setAttribute('data-holder', 'side panel'));
+			expect(await page.raw.locator('.t-sidepanel :is(button, input)').count()).toBeGreaterThanOrEqual(3);
+			expect(await wrong(page)).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+/** The middle of what the first one of `selector` draws. */
+const middle = (page: Opened, selector: string) =>
+	page.raw.locator(selector).first().evaluate((one) => {
+		const box = one.getBoundingClientRect();
+		return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+	});
+
+describe('what was drawn for a button of 44 follows its size', () => {
+	it('keeps the options of a card in the same place of its title on a phone and on a computer', async () => {
+		const off: Record<string, number[]> = {};
+		for (const [name, screen] of [['phone', PHONE], ['computer', COMPUTER]] as const) {
+			const page = await openFixture('CardOptionsFixture', screen);
+			try {
+				for (const id of ['wrapped', 'deep']) {
+					const icon = await middle(page, `#${id} .t-iconbtn`);
+					const [title, card] = [await middle(page, `#${id} .t-card-head h4, #${id} .t-card-head h3`), await page.rect(`#${id} .t-card`)];
+					(off[name] ??= []).push(icon.y - title.y, card.left + card.width - icon.x);
+				}
+			} finally {
+				await page.close();
+			}
+		}
+		expect(off.computer).toEqual(off.phone);
+	});
+
+	it('keeps the icon that folds SideNav over the ones of its links', async () => {
+		for (const collapsed of ['0', '1']) {
+			const page = await openFixture('SideNavFixture', { ...COMPUTER, props: { collapsed } });
+			try {
+				expect((await middle(page, '.t-sidenav-id .t-iconbtn .t-ico')).x, collapsed).toBe((await middle(page, '.t-sidenav a .t-ico')).x);
+			} finally {
+				await page.close();
+			}
+		}
+	});
+
+	it('keeps the button of a compact FileUpload as its box while its file goes up', async () => {
+		const page = await openPiece('FileUpload', COMPUTER);
+		try {
+			const boxes = await page.raw.locator('.t-file--compact').evaluateAll((all) => all.flatMap((box) => [...box.querySelectorAll('.t-file-off')].map((one) => [box, one].map((each) => { const { left, top, width, height } = each.getBoundingClientRect(); return [left, top, width, height]; }))));
+			expect(boxes.length).toBeGreaterThan(0);
+			for (const [box, off] of boxes) expect(off).toEqual(box);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a small field on a computer changes only its size', () => {
+	const written = (page: Opened, selector: string) => page.style(selector, ['fontFamily', 'fontWeight']);
+
+	it('draws the dots of a password with the letter of the system, and its numbers as any other range', async () => {
+		const [normal, small] = [await open(COMPUTER), await open(COMPUTER, true)];
+		const ranges = await Promise.all(['false', 'true'].map((small) => openFixture('HeightsHoldersFixture', { ...COMPUTER, props: { small } })));
+		try {
+			for (const [one, other, selector] of [[normal, small, '[data-field="password"] input'], [ranges[0], ranges[1], '[data-holder="range of amounts"] input']] as const) expect(await written(other, selector), selector).toEqual(await written(one, selector));
+		} finally {
+			for (const page of [normal, small, ...ranges]) await page.close();
+		}
+	});
+
+	it('opens from a small range the calendar of any other one', async () => {
+		const seen: unknown[] = [];
+		for (const small of ['false', 'true']) {
+			const page = await openFixture('HeightsHoldersFixture', { ...COMPUTER, props: { small } });
+			try {
+				await page.raw.locator('[data-holder="range of dates"] .t-affix').first().click();
+				const calendar = page.raw.locator('[data-holder="range of dates"] .t-menu-wrap').first();
+				await expect.poll(() => calendar.locator('button').first().isVisible()).toBe(true);
+				await page.settled();
+				seen.push(await calendar.locator('button').evaluateAll((all) => all.map((one) => [one.getBoundingClientRect().height, one.querySelector('.t-ico')?.getBoundingClientRect().height ?? 0])));
+			} finally {
+				await page.close();
+			}
+		}
+		expect(seen[1]).toEqual(seen[0]);
+	});
+});
+
+describe('the button inside a field', () => {
+	it.each([['a phone', PHONE], ['a wide screen that is touched', WIDE_TOUCH]] as const)('is touched in 44 on %s, and what is written beside it is still touched', async (_, screen) => {
+		const page = await open(screen);
+		try {
+			for (const field of ['password', 'action']) {
+				await page.raw.locator(`[data-field="${field}"]`).evaluate((one) => one.scrollIntoView({ block: 'center' }));
+				const found = await page.raw.locator(`[data-field="${field}"]`).evaluate((one) => {
+					const button = one.querySelector('.t-fieldbtn');
+					if (!button) return 'no button';
+					const box = button.getBoundingClientRect();
+					const what = (x: number, y: number) => { const hit = document.elementFromPoint(x, y); return hit?.closest('.t-fieldbtn') === button ? 'button' : hit?.closest('.t-affix') ? 'field' : 'other'; };
+					const y = (box.top + box.bottom) / 2;
+					return [what(box.left - 1.5, y), what((box.left + box.right) / 2, box.top - 1.5), what(box.left - 4, y)];
+				});
+				expect(found, field).toEqual(['button', 'button', 'field']);
+			}
 		} finally {
 			await page.close();
 		}

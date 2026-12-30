@@ -32,8 +32,8 @@
 	<div data-field="select"><Select label="Sucursal" options={PLACES} value="centro" {small} /></div>
 	<div data-field="select with an icon"><Select label="Lugar" icon={PLUS} options={PLACES} value="centro" {small} /></div>
 	<div data-field="autocomplete"><Autocomplete label="Ciudad" options={PLACES} value="centro" emptyLabel={() => 'Nada'} countLabel={String} clearLabel="Quitar" {small} /></div>
-	<div data-field="date"><DatePicker label="Día" value="2027-01-12" clearLabel="Quitar" {small} /></div>
-	<div data-field="time"><TimePicker label="Hora" value="10:00" clearLabel="Quitar" {small} /></div>
+	<div data-field="date"><DatePicker label="Día" value="2027-01-12" optional clearLabel="Quitar" {small} /></div>
+	<div data-field="time"><TimePicker label="Hora" value="10:00" optional clearLabel="Quitar" {small} /></div>
 	<div data-field="amount"><Stepper label="Personas" variant="field" value={2} decreaseLabel="Menos" increaseLabel="Más" {small} /></div>
 	<div data-field="range of dates"><RangeField {...range} type="date" start="2027-01-12" end="2027-01-14" {small} /></div>
 	<div data-field="range of times"><RangeField {...range} type="time" start="10:00" end="12:00" {small} /></div>

@@ -648,7 +648,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper--field input{flex:1;min-width:0;height:calc(var(--size-control) - 8px);padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper--field input{font:500 15px/22px var(--font-text)}}
 /* The small field, only on a computer with a mouse: 32, for a tool bar or the filters of a table. It goes on the box of the field, or on both of a range, and what is inside takes its height from it. On a screen that is touched it is a field like any other */
-@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-field--small{--size-control:var(--size-control-small);--size-control-bar:var(--size-control-small);--t-field-pad:12px}:is(.t-affix,.t-select,.t-range).t-field--small .t-input,.t-stepper--field.t-field--small,.t-range.t-field--small .t-stepper--field{border-radius:calc(var(--radius-card) - 4px)}:is(.t-affix,.t-select,.t-range).t-field--small .t-input,.t-field--small>:is(.pre,.suf),.t-range.t-field--small .t-affix>:is(.pre,.suf){font:400 14px/20px var(--font-text)}.t-field--small>:is(.pre,.suf),.t-range.t-field--small .t-affix>:is(.pre,.suf){top:calc((var(--size-control) - 20px)/2)}.t-stepper--field.t-field--small input,.t-range.t-field--small .t-stepper--field input{font:500 14px/20px var(--font-text)}.t-select--compact.t-field--small>select{padding:0 32px 0 12px;font:500 14px/20px var(--font-text)}.t-select--compact.t-field--small.has-icon>select{padding-left:38px}.t-select--compact.t-field--small>.t-select-down{right:8px}.t-select--compact.t-field--small>.t-select-sign{left:10px}:is(.t-affix,.t-stepper--field,.t-range).t-field--small button .t-ico{width:20px;height:20px}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){:is(.t-affix,.t-select,.t-stepper--field).t-field--small,.t-range.t-field--small :is(.t-affix,.t-stepper--field){--size-control:var(--size-control-small);--size-control-bar:var(--size-control-small);--t-field-pad:12px}:is(.t-affix,.t-select,.t-range).t-field--small .t-input,.t-stepper--field.t-field--small,.t-range.t-field--small .t-stepper--field{border-radius:calc(var(--radius-card) - 4px)}:is(.t-affix,.t-select,.t-range).t-field--small .t-input{font-size:14px;line-height:20px}.t-field--small>:is(.pre,.suf),.t-range.t-field--small .t-affix>:is(.pre,.suf){font:400 14px/20px var(--font-text)}.t-field--small>:is(.pre,.suf),.t-range.t-field--small .t-affix>:is(.pre,.suf){top:calc((var(--size-control) - 20px)/2)}.t-stepper--field.t-field--small input,.t-range.t-field--small .t-stepper--field input{font-size:14px;line-height:20px}.t-select--compact.t-field--small>select{padding:0 32px 0 12px;font:500 14px/20px var(--font-text)}.t-select--compact.t-field--small.has-icon>select{padding-left:38px}.t-select--compact.t-field--small>.t-select-down{right:8px}.t-select--compact.t-field--small>.t-select-sign{left:10px}:is(.t-affix,.t-stepper--field).t-field--small button .t-ico,.t-range.t-field--small :is(.t-affix,.t-stepper--field) button .t-ico{width:20px;height:20px}}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-stepper.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -909,7 +909,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
 .t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:var(--size-control-small);height:var(--size-control-small);flex:none}
 .t-card-head>.t-iconbtn{margin:0}
-.t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
+.t-card-head>div:not(:first-child){flex:none;margin:calc((28px - var(--size-control-small))/2) calc((20px - var(--size-control-small))/2) 0 0}
 .t-card-head>.t-badge{margin-top:2px}
 /* Figures share the width of their place in equal columns; one that does not fit next to the others goes whole to the next line, never cut or smaller. */
 .t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}
@@ -1185,9 +1185,9 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 /* While two buttons turn into one, or one into two, the surface of the pill is this layer: the color of its line, with the fill 1 inside, both cut to the
    width of the pill by the component. It has 6 more at the left for the spring, and the icons that leave are in it, so they are never seen out of it */
 .t-appbar-acts--list{position:relative}
-.t-appbar-turn{position:absolute;top:-1px;right:-1px;width:104px;height:46px;overflow:hidden;color:var(--text);pointer-events:none;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-appbar-turn{position:absolute;top:-1px;right:-1px;width:104px;height:calc(var(--t-appbar-line) + 2px);overflow:hidden;color:var(--text);pointer-events:none;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-appbar-turn>i{position:absolute;inset:0;background:color-mix(in srgb,var(--text) var(--state-rest),transparent);transition:background-color var(--motion-fast) var(--ease-out)}
-.t-appbar-turn>.t-ico{position:absolute;top:11px}
+.t-appbar-turn>.t-ico{position:absolute;top:calc((var(--t-appbar-line) - 24px)/2 + 1px)}
 .is-over .t-appbar-turn{background:var(--line)}
 .is-over .t-appbar-turn>i{background:var(--surface-raised)}
 .t-appbar-turn~*{position:relative}
@@ -2415,7 +2415,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 @media (forced-colors:active){.t-sidenav{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-sidenav.is-collapsed{width:72px}
 .t-sidenav-id{display:flex;align-items:center;gap:8px;height:56px;margin-bottom:4px}
-.t-sidenav-id>.t-iconbtn,.t-sidenav-id>.t-tipwrap:where(:has(>.t-iconbtn)),.t-sidenav-id>:where(.t-tipped)>.t-iconbtn{flex:none;margin-left:2px}
+.t-sidenav-id>.t-iconbtn,.t-sidenav-id>.t-tipwrap:where(:has(>.t-iconbtn)),.t-sidenav-id>:where(.t-tipped)>.t-iconbtn{flex:none;margin-left:calc((48px - var(--size-control-bar))/2)}
 .t-sidenav-id>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){display:flex;flex-direction:column;min-width:0}
 .t-sidenav-id b{font:400 20px/26px var(--font-title);overflow:hidden;text-overflow:ellipsis}
 .t-sidenav-id small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
@@ -2768,7 +2768,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-one>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media (hover:hover){.t-file-one:hover:where(:not(.is-disabled))>img{filter:brightness(.92)}}
 .t-file-one.is-bad{color:var(--danger)}
-.t-file--compact .t-file-off{position:relative}
+.t-file--compact .t-file-off{position:relative;width:44px;height:44px}
 .t-file--compact .t-file-off>.t-ico{width:18px;height:18px}
 @media (forced-colors:active){.t-file-one{outline:1px solid ButtonText;outline-offset:-1px}}
 /* In a narrow square, at its foot, so the X of its corner does not touch it */

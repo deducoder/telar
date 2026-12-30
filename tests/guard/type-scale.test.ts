@@ -38,12 +38,10 @@ const APART: Apart[] = [
 	['.t-select--compact.t-field--small>select', '/calc(var(--size-control-bar) - 2px)', 'the line only centers the value in its field'],
 	['.t-select--compact>select', '/calc(var(--size-control-bar) - 2px)', 'the line only centers the value in its field'],
 	...['.t-btn--small', '.t-card-foot>.t-btn', '.t-card-foot>:where(.t-tipped)>.t-btn'].map((small): Apart => [small, 'text 400 14px/20px', 'what is small on a computer, 32 high']),
+	...[':is(.t-affix,.t-select,.t-range).t-field--small .t-input', '.t-stepper--field.t-field--small input', '.t-range.t-field--small .t-stepper--field input'].map((small): Apart => [small, '14px/20px', 'what is small on a computer, 32 high: the family and the weight are the ones it has in the normal size']),
 	...([
-		[':is(.t-affix,.t-select,.t-range).t-field--small .t-input', 400],
 		['.t-field--small>:is(.pre,.suf)', 400],
 		['.t-range.t-field--small .t-affix>:is(.pre,.suf)', 400],
-		['.t-stepper--field.t-field--small input', 500],
-		['.t-range.t-field--small .t-stepper--field input', 500],
 		['.t-select--compact.t-field--small>select', 500]
 	] as const).map(([small, weight]): Apart => [small, `text ${weight} 14px/20px`, 'what is small on a computer, 32 high']),
 	[`${WIDE_HEAD} h1`, 'title 400 24px/32px', 'the head of a computer, the first one in its smaller size'],

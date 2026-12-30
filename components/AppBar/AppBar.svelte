@@ -279,7 +279,7 @@
 		}
 		const whole = { opacity: 1, transform: 'none' };
 		const small = { opacity: 0, transform: 'scale(.6)' };
-		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${23 - line}px)`;
+		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${one() / 2 + LINE - line}px)`;
 
 		const surface = cut(layer, shape(from, 0), shape(to, 0), { ...spring, fill: 'both' });
 		cut(fill, shape(from, LINE), shape(to, LINE), { ...spring, fill: 'both' });

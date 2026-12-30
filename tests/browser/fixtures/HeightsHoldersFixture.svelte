@@ -23,7 +23,7 @@
 	<Field label="Nombre" value="Ana" icon={PLUS} clearLabel="Borrar" {small} />
 	<Select label="Sucursal" options={PLACES} value="centro" {small} />
 	<Autocomplete label="Ciudad" options={PLACES} value="centro" emptyLabel={() => 'Nada'} countLabel={String} clearLabel="Quitar" {small} />
-	<DatePicker label="Día" value="2027-01-12" clearLabel="Quitar" {small} />
+	<DatePicker label="Día" value="2027-01-12" optional clearLabel="Quitar" {small} />
 	<Stepper label="Personas" variant="field" value={2} decreaseLabel="Menos" increaseLabel="Más" {small} />
 {/snippet}
 {#snippet pair()}
