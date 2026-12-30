@@ -148,3 +148,52 @@ describe('an action that comes in and out of its place', () => {
 		}
 	});
 });
+
+/** Where each word of a help starts and in which line, and where its icon is, from the left of the page and the top of the help: a help may be as wide as its text. */
+const read = (page: FixturePage, name: string, link: boolean) =>
+	page.raw.locator(`[data-link="${link}"] [data-help="${name}"]`).evaluate((help) => {
+		const [box, room] = [help.getBoundingClientRect(), help.closest('.telar')!.getBoundingClientRect().left + 16];
+		const words: [string, number, number][] = [];
+		const walker = document.createTreeWalker(help, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode())
+			for (const word of node.textContent!.matchAll(/[\wáéíóú]+/g)) {
+				const range = document.createRange();
+				range.setStart(node, word.index);
+				range.setEnd(node, word.index + word[0].length);
+				const { left, top } = range.getBoundingClientRect();
+				words.push([word[0], left - room, top - box.top]);
+			}
+		const icon = help.querySelector('.t-ico')?.getBoundingClientRect();
+		return { height: box.height, icon: icon && [icon.left - room, icon.top - box.top, icon.width, icon.height], words };
+	});
+
+describe('a help with a link inside', () => {
+	const HELPS = ['text', 'wrapped', 'icon', 'icon wrapped', 'icon short', 'center', 'center icon', 'field running', 'reason', 'reason icon', 'reason icon short', 'list', 'section', 'fieldset'];
+	it.each(HELPS)('reads as the same words without the link, line by line, with its icon in its place: %s', async (name) => {
+		const page = await openFixture('HelpFixture', { height: 2400 });
+		try {
+			const [found, expected] = [await read(page, name, true), await read(page, name, false)];
+			expect(found.words.map(([word]) => word)).toEqual(expected.words.map(([word]) => word));
+			// The letters at both sides of a link are spaced a hair apart from the ones of a single text
+			const far = found.words.filter(([, left, top], i) => Math.abs(left - expected.words[i][1]) > 1 || Math.abs(top - expected.words[i][2]) > 0.5);
+			expect(far).toEqual([]);
+			expect(found.height).toBe(expected.height);
+			expect(found.icon === undefined).toBe(!/icon|running|list/.test(name));
+			for (const [i, at] of (expected.icon ?? []).entries()) expect(found.icon![i]).toBeCloseTo(at, 0);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps its text after its icon, in every line, and not under it', async () => {
+		const page = await openFixture('HelpFixture', { height: 2400 });
+		try {
+			const { icon, words } = await read(page, 'icon', true);
+			expect(icon).toEqual([0, 1, 16, 16]);
+			expect(new Set(words.map(([, , top]) => Math.round(top))).size).toBeGreaterThan(1);
+			expect(Math.min(...words.map(([, left]) => left))).toBeCloseTo(22, 0);
+		} finally {
+			await page.close();
+		}
+	});
+});

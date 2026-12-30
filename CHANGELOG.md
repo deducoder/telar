@@ -162,6 +162,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 14/20.
   - Después: 15/22, en todos los campos. Cada campo crece 2 de alto.
   - Revisa: una etiqueta larga en un teléfono angosto, que puede pasar a otro renglón, y lo que alineaste con un campo contando el alto de su etiqueta.
+- Una ayuda (`t-help`) con un enlace adentro se lee como un solo texto.
+  - Antes: el texto, el enlace y lo que seguía salían en columnas.
+  - Después: corre y baja de renglón como cualquier texto. Con un ícono al inicio, el texto va a su lado en todos sus renglones, y sin enlace se ve igual que antes.
+  - Revisa: una ayuda sin ícono ya no es `flex`. Si le ponías `gap` o `justify-content`, ponle también `display: flex`. Dentro de algo con el texto centrado, una ayuda corta ahora también se centra.
 - `HeadPill` y `t-headpill`: sus botones son círculos, como cualquier `IconButton`.
   - Antes: cada botón medía 48 × 44, con su ícono corrido 2 hacia adentro.
   - Después: mide 44 × 44, con 8 entre los dos. La pastilla de dos botones sigue en 96 × 44 y sus íconos quedan a 52 uno del otro.
