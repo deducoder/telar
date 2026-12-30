@@ -26,7 +26,7 @@ describe('the page of AppBar in the manual', () => {
 	it('is tried with its controls, and its code says what is chosen', async () => {
 		const page = await open(390);
 		try {
-			expect(await seen(page, TRY)).toEqual(['Crear pedido', 'Más opciones']);
+			expect(await seen(page, TRY)).toEqual(['Crear pedido', 'Buscar', 'Compartir']);
 			await turn(page, 'Para regresar');
 			await turn(page, 'Con una frase');
 			await pick(page, 'Acciones', 'Dos');
@@ -43,6 +43,23 @@ describe('the page of AppBar in the manual', () => {
 			expect(said).not.toMatch(/\{#if|\blist\b/);
 		} finally {
 			await page.close();
+		}
+	}, 60000);
+
+	it('is tried with one to five actions, on a phone and on a computer', async () => {
+		for (const [width, wanted] of [
+			[390, { Una: ['Crear pedido'], Dos: ['Crear pedido', 'Buscar'], Tres: ['Crear pedido', 'Buscar', 'Compartir'], Cuatro: ['Crear pedido', 'Buscar', 'Más opciones'], Cinco: ['Crear pedido', 'Buscar', 'Más opciones'] }],
+			[1280, { Una: ['Crear pedido'], Dos: ['Buscar', 'Crear pedido'], Tres: ['Buscar', 'Crear pedido', 'Más opciones'], Cuatro: ['Buscar', 'Crear pedido', 'Más opciones'], Cinco: ['Buscar', 'Crear pedido', 'Más opciones'] }]
+		] as const) {
+			const page = await open(width);
+			try {
+				for (const [some, buttons] of Object.entries(wanted)) {
+					await pick(page, 'Acciones', some);
+					await expect.poll(() => seen(page, TRY), `${some} at ${width}`).toEqual(buttons);
+				}
+			} finally {
+				await page.close();
+			}
 		}
 	}, 60000);
 
@@ -68,8 +85,8 @@ describe('the page of AppBar in the manual', () => {
 			await go(page, 'in-a-long-list', 300);
 			await expect.poll(() => name(page, 'in-a-long-list')).toEqual({ seen: true, cut: false });
 			expect(await top('in-a-long-list')).toBe(at);
-			// In the box of the narrowest one not even a short title fits beside two buttons
-			await expect.poll(() => seen(page, 'in-a-long-list')).toEqual(width === 320 ? ['Regresar a Inicio', 'Más opciones'] : ['Regresar a Inicio', 'Crear receta', 'Más opciones']);
+			// On a phone not even a short title fits at the middle beside three buttons
+			await expect.poll(() => seen(page, 'in-a-long-list')).toEqual(width < 720 ? ['Regresar a Inicio', 'Más opciones'] : ['Regresar a Inicio', 'Crear receta', 'Buscar', 'Compartir']);
 			expect(await seen(page, 'with-a-long-title')).toEqual(['Regresar a Inicio', 'Buscar', 'Compartir']);
 			await go(page, 'with-a-long-title', 300);
 			await expect.poll(() => seen(page, 'with-a-long-title')).toEqual(['Regresar a Inicio', 'Más opciones']);

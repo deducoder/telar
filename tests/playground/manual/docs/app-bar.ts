@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Try it",
 			components: ["AppBar"],
 			blocks: [
-				{ type: 'text', text: "Activa «Acompaña al desplazar» y mueve la lista. En un teléfono el título va debajo de los botones; en una computadora regresar va escrito arriba, las dos primeras acciones llevan su texto y las demás van en ⋮ al final." },
+				{ type: 'text', text: "Activa «Acompaña al desplazar» y mueve la lista. En un teléfono se ven hasta tres acciones y, desde cuatro, dos y ⋮; en una computadora regresar va escrito arriba, las dos primeras acciones llevan su texto y las demás van en ⋮ al final." },
 				{ type: 'try', id: "try-app-bar", piece: "AppBar" },
 			]
 		},
@@ -24,7 +24,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "In a long list",
 			blocks: [
-				{ type: 'text', text: "Con <code>sticky</code> los botones se quedan arriba y el título va al centro. Es para listas en las que hace falta regresar o crear sin volver al inicio." },
+				{ type: 'text', text: "Con <code>sticky</code> los botones se quedan arriba y el título va al centro; en un teléfono los tres se juntan en ⋮ para dejarle lugar. Es para listas en las que hace falta regresar o crear sin volver al inicio." },
 				{ type: 'demo', id: "in-a-long-list", piece: "AppBar", flush: true },
 			]
 		},
@@ -86,7 +86,7 @@ export const docs: Docs = {
 	rules: [
 		"<b>Regresar, solo si se abrió desde otra.</b> Un lugar principal de la barra de pestañas no lo lleva.",
 		"<b>Una por pantalla.</b> Lleva el título que dice dónde estás.",
-		"<b>Dos botones a la vista, como máximo.</b> La primera acción es la que más se usa: es la última en irse al menú.",
+		"<b>Tres botones a la vista, como máximo.</b> Primero va la acción que más se usa. De cuatro en adelante, ⋮ ocupa el lugar del tercero.",
 		"<b>Regresar dice a dónde.</b> Es un enlace a la pantalla anterior, no al historial del navegador.",
 		"<b>El título manda.</b> Al desplazar va al centro, y los botones se juntan en ⋮ si le hace falta lugar."
 	]
