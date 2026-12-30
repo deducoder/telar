@@ -149,8 +149,8 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Figures its own page, which says to show up to four, to write a short value and to tell a change in words', () => {
-		expect(titles(figures)).toEqual(['Figures', 'Long values', 'Change']);
-		const rules = figures.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []))).join(' ');
+		expect(titles(figures)).toEqual(['Try it', 'Examples', 'Over a list', 'In a card', 'With a meter', 'States']);
+		const rules = figures.rules!.join(' ');
 		for (const rule of ['Pon hasta cuatro. Con más, ninguna destaca y se lee mejor una lista', 'El valor es corto', 'Dilo con palabras']) expect(rules).toContain(rule);
 	});
 });
