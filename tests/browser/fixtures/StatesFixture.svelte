@@ -45,6 +45,15 @@
 	<div class="t-chosenbar-body" style="width:200px"><button type="button" data-name="action" class="t-chosenbar-act">Mover</button></div>
 	<nav class="t-sidenav" aria-label="Lugares"><a href="#row" data-name="place">Pedidos</a></nav>
 	<header class="t-header"><nav aria-label="Sitio"><a href="#row" data-name="header">Menú</a></nav></header>
+	<!-- What is only turned on, and the boxes the keyboard goes through -->
+	<input type="checkbox" class="t-switch" data-name="switch" role="switch" aria-label="Avisos" />
+	<input type="checkbox" class="t-switch" data-name="switch on" role="switch" aria-label="Correos" checked />
+	<input type="checkbox" class="t-check" data-name="check" aria-label="Todos" />
+	<input type="checkbox" class="t-check" data-name="check on" aria-label="Algunos" checked />
+	<input type="radio" class="t-radio" data-name="radio" name="one" aria-label="Uno" />
+	<div class="t-dl t-group" style="width:100%"><label class="t-line" data-name="line"><span>Todos los días</span><input type="checkbox" class="t-check" /></label></div>
+	<button type="button" data-name="disclosure" class="t-disc" aria-expanded="false"><span>Detalles</span><span class="t-disc-i"></span></button>
+	<nav class="t-toc" aria-label="Secciones"><a href="#row" data-name="section">Uso</a></nav>
 	<!-- The same, chosen -->
 	<button type="button" data-name="chosen pill" class="t-pill" aria-pressed="true">Hoy</button>
 	<button type="button" data-name="chosen chip" class="t-pill t-chip" aria-pressed="true"><span class="t-chip-label">Abiertos</span></button>

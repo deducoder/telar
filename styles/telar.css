@@ -25,6 +25,9 @@
 :where(.telar) :where(b,strong,h1,h2,h3,h4,h5,h6,th,optgroup){font-weight:500}
 
 /* ---- Components (layer 2 tokens only) ---- */
+/* The ring of the keyboard, the same in every piece: blue, and red in what destroys or has an error. With no weight, so a piece that goes from edge to edge
+   draws it inside, and the field where one writes says it with its line */
+:where(.telar) :where([class^="t-"],[class*=" t-"]):where(:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-ico{width:24px;height:24px;flex:none;fill:currentColor}
 .t-ico--20{width:20px;height:20px}
 /* Forced colors (high contrast of Windows): the browser takes the backgrounds, the gradients and the shadows away and paints with the few colors of the
@@ -42,7 +45,6 @@
 .t-btn--tonal{background:color-mix(in srgb,var(--text) var(--state-rest),transparent);border-color:transparent}
 .t-btn--tonal.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-btn--tonal:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-btn--tonal:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--tonal.is-active:where(:not(:disabled,.is-disabled)),.t-btn--tonal[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
-.t-btn--tonal:focus-visible,.t-btn--tonal.is-focus{outline-color:var(--line-strong)}
 .t-btn--secondary{border-color:var(--line-strong)}
 .t-btn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-btn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-btn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
@@ -52,7 +54,6 @@
 .t-btn--text{border-color:transparent}
 .t-btn--text.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-btn--text:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-btn--text:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-btn--secondary:focus-visible,.t-btn--secondary.is-focus,.t-btn--text:focus-visible,.t-btn--text.is-focus{outline-color:var(--line-strong)}
 .t-btn--destructive:focus-visible,.t-btn--destructive.is-focus{outline-color:var(--danger)}
 .t-btn:disabled,.t-btn.is-disabled{cursor:not-allowed;transform:none}
 /* A disabled button is the same button at half; the floating ones keep their own look */
@@ -60,7 +61,7 @@
 .t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-iconbtn.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
-.t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-iconbtn:disabled,.t-iconbtn.is-disabled{cursor:not-allowed}
 .t-iconbtn--float:is(:disabled,.is-disabled){background:none;color:var(--line)}
 /* A blocked one stays as it is: each variant guards its pointer and pressed rules with `:where()`, which adds them no weight, as they
@@ -205,7 +206,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 @media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 @media (forced-colors:active){.t-pagination-row>a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-.t-pagination-row>a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-pagination-row>a:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-pagination-row>.t-pagination-count{display:none}
 /* Seven places and the two ends take 578, and some more in a wider letter: in a place narrower than 600, as a phone or a panel, only the arrows and the count are drawn */
 @container (max-width:599.98px){.t-pagination-row{flex-wrap:nowrap;justify-content:space-between;gap:16px}
@@ -234,7 +235,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 /* One real input (autocomplete="one-time-code", maxlength = --n) lies transparent over the boxes; the boxes only draw it (aria-hidden), and .is-on marks the next box while it has focus */
 .t-code-input>input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;caret-color:transparent;background:none;cursor:text}
 .t-code-input>span{height:64px;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);display:grid;place-items:center;font:500 28px/36px var(--font-mono);color:var(--text)}
-.t-code-input>span.is-on{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-code-input>span.is-on{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-code-input>span.is-on>i{width:2px;height:28px;border-radius:1px;background:var(--accent)}
 .t-code-input.is-error>span{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-code-input.is-ok>span{box-shadow:inset 0 0 0 1px var(--success)}
@@ -289,7 +290,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
 @media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
-.t-disc:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:var(--radius-card)}
+.t-disc:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px;border-radius:var(--radius-card)}
 .t-disc-s{display:flex;flex-direction:column;gap:16px}
 .t-disc-body{display:flex;flex-direction:column;gap:8px}
 /* Locked row: what another plan unlocks */
@@ -386,8 +387,7 @@ in bands; `--t-shift` its icon */
 .t-switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:var(--surface);transform-origin:left center;transition:transform var(--motion-slide) var(--spring),background-color var(--motion-fast) var(--ease-out)}
 .t-switch:checked{background:var(--accent)}
 .t-switch:checked::after{transform:translateX(20px);background:var(--on-accent)}
-.t-switch:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-switch:checked:focus-visible{outline-color:var(--accent)}
+.t-switch:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 
 /* Check, radio and choice row: one option (radio) or several (check) */
 .telar{--ico-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E")}
@@ -401,8 +401,7 @@ in bands; `--t-shift` its icon */
 .t-check:disabled,.t-radio:disabled{border-color:var(--line);background:var(--surface-alt);cursor:not-allowed}
 .t-check:checked:disabled{background:var(--line);border-color:var(--line)}
 .t-radio:checked:disabled{border-color:var(--line);background:var(--surface)}
-.t-check:focus-visible,.t-check.is-focus,.t-radio:focus-visible,.t-radio.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-check:is(:checked,:indeterminate):is(:focus-visible,.is-focus),.t-radio:checked:is(:focus-visible,.is-focus){outline-color:var(--accent)}
+.t-check:focus-visible,.t-check.is-focus,.t-radio:focus-visible,.t-radio.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 /* Half marked: some of the options it stands for are on and others are not. Only a script can set it (`indeterminate`) */
 .t-check:indeterminate{border-color:var(--accent);background:var(--accent)}
 .t-check:indeterminate::before{content:"";width:10px;height:2px;border-radius:2px;background:var(--on-accent);-webkit-mask:none;mask:none}
@@ -513,7 +512,6 @@ in bands; `--t-shift` its icon */
 .t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}}
 .t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent);color:var(--danger)}
 .t-iconbtn--large{width:48px;height:48px}
-.t-iconbtn--primary:focus-visible,.t-iconbtn--primary.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}}
 /* Segmented control and swatch */
@@ -567,8 +565,7 @@ in bands; `--t-shift` its icon */
 .t-switch:disabled{background:var(--line);cursor:not-allowed}
 .t-switch:checked:disabled{background:color-mix(in srgb,var(--accent) 30%,var(--surface))}
 .t-switch:checked:disabled::after{background:var(--surface)}
-.t-switch.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-switch:checked.is-focus{outline-color:var(--accent)}
+.t-switch.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 @media (forced-colors:active){.t-switch{border:1px solid ButtonText}.t-switch::after{margin:-1px;background:ButtonText}.t-switch:checked{border-color:Highlight;background:Highlight!important}.t-switch:checked::after{background:HighlightText}
 .t-switch:disabled{border-color:GrayText}.t-switch:disabled::after{background:GrayText}.t-switch:checked:disabled{background:GrayText!important}.t-switch:checked:disabled::after{background:Canvas}}
 .t-choice.is-off{cursor:default;opacity:.5}
@@ -781,7 +778,7 @@ a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){
 div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){background-color:transparent;cursor:default}
 .t-dl-row.is-hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off).is-hover{background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-dl-row:hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover{background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-dl-row:active,.t-dl-row.is-active,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){.t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)){outline:2px solid Highlight;outline-offset:-2px}}
 /* The separator hides next to a touched row, so its shape reads whole. :hover counts only where a pointer hovers: iOS leaves it on the row after the finger lifts */
 .t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus),.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active),.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active)+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)),.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus))+.t-line,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active):not(:has(>input:checked))+.t-line-fields+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)):not(:has(>input:checked))+.t-line-fields+.t-line{background-image:none}@media (hover:hover){.t-dl-row:hover,.t-dl-row:hover+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover+.t-line,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover:not(:has(>input:checked))+.t-line-fields+.t-line{background-image:none}}
@@ -807,7 +804,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)){border-radius:var(--radius-photo)}
 .t-dl>.t-srow:has(>.t-dl-row.is-hover){background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover){border-radius:var(--radius-photo);background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-dl>.t-srow:has(>.t-dl-row:is(:active,.is-active)){background-color:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-dl>.t-srow:has(>.t-dl-row:is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-dl>.t-srow:has(>.t-dl-row:is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .t-srow>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus){background-color:transparent;box-shadow:none}@media (hover:hover){.t-srow>.t-dl-row:hover{background-color:transparent;box-shadow:none}}
 /* A row that sorts draws the line, so it is the one that hides it next to its touched link */
 .t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)),.t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus))+.t-srow{background-image:none}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover),.t-dl>.t-srow:has(>.t-dl-row:hover)+.t-srow{background-image:none}}
@@ -874,7 +871,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-card--open>.t-card-head>:not(:first-child):is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn),.t-card--open>.t-card-head>:not(:first-child) :is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(:is(.t-menu-wrap,[role$="dialog"],label) *){position:relative;z-index:1}
 .t-card--open.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-card--open:has(>.t-card-head h4>a:hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-card--open:has(>.t-card-head h4>a:active),.t-card--open.is-active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-card-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
 .t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:40px;height:40px;flex:none}
@@ -919,6 +916,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-menu :is(button,a) .t-ico{color:var(--text-muted)}
 .t-menu :is(button,a).danger,.t-menu :is(button,a).danger .t-ico{color:var(--danger)}
 .t-menu :is(button,a).danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}@media (hover:hover){.t-menu :is(button,a).danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}}
+.t-menu :is(button,a):is(:focus-visible:not([data-quiet]),.is-focus){outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .t-menu :is(button,a):not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-menu :is(button,a).danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent)}
 /* Divider, and the same line for an hr written by hand in a menu, which keeps its own space around it */
@@ -952,7 +950,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sheet>.t-sheet-body::before{margin-bottom:0}
 .t-sheet>.t-sheet-body::after{margin-top:0}
 /* It goes from side to side of the sheet, so its ring goes inside, in the room it keeps */
-.t-sheet-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-sheet-body:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
 /* The foot takes the end of the sheet, and the body before it only keeps 4 for the focus outline of its last piece. A medium sheet of a
    phone goes on below the screen: the foot rises as much as the sheet sits lower, at the same pace, so it stays at the edge of the
    screen; it rises no more than that, so it leaves with a sheet that is pulled down. With `translate`, because `transform` is what a
@@ -1026,7 +1024,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dialog-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
 .t-dialog-body:only-child{border-radius:var(--radius-block)}
 /* It goes from side to side of the dialog, so its ring goes inside, in the room it keeps */
-.t-dialog-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-dialog-body:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
 .t-dialog-foot>.t-decide{padding-top:0}
 /* The head and the foot of the dialogs that Telar arranges: the title with the close at its right, which adds no height to it, and one button at the end */
 .t-dialog-title{display:flex;align-items:flex-start;gap:8px}
@@ -1111,7 +1109,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-more{display:flex;flex:none}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{display:inline-flex;align-items:center;gap:6px;min-width:0;height:var(--t-appbar-line);border-radius:6px;color:var(--text-muted);font:400 14px/20px var(--font-text);text-decoration:none;white-space:nowrap;transition:color var(--motion-fast) var(--ease-out)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from>.t-ico{width:18px;height:18px}
-.t-appbar-from:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-appbar-from:is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:2px}
 }
 .t-appbar-from:is(:active,.is-hover,.is-active){color:var(--text)}@media (hover:hover){.t-appbar-from:hover{color:var(--text)}}
 @media (min-width:1024px) and (pointer:coarse){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:44px}}
@@ -1202,7 +1200,7 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-tabbar-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--tabs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 @media (forced-colors:active){.t-tabbar-ind{background:Highlight}.t-tabbar a[aria-current]{forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 @media (hover:hover){.t-tabbar a:not([aria-current]):hover,.t-header nav a:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
-.t-tabbar a:focus-visible,.t-header nav a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-tabbar a:focus-visible,.t-header nav a:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 
 /* Feedback: badge tones, notice as action, toast tones, empty state, skeleton */
 /* Status badges carry the icon of their notice (16), not a dot: the shape says the state without color */
@@ -1545,7 +1543,7 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .t-chosenbar-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/18px var(--font-text)}
 .t-chosenbar-act.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-chosenbar-act:not(:disabled):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-chosenbar-act:not(:disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-chosenbar-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-3px}
+.t-chosenbar-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-3px}
 .t-chosenbar-act:disabled{opacity:.4;cursor:default}
 @media (forced-colors:active){.t-chosenbar-shape::before{background:CanvasText}.t-chosenbar-shape::after{background:Canvas}.t-chosenbar-act:disabled{opacity:1;color:GrayText}}
 @media (prefers-reduced-motion:reduce){.t-chosenbar,.t-chosenbar.is-open,:is(.t-chosenbar-shape,.t-chosenbar-body),.is-open>:is(.t-chosenbar-shape,.t-chosenbar-body),.t-chosenbar-shape::before,.t-chosenbar-shape::after,.t-chosenbar-face>.t-ico{transition:none}:is(.t-chosenbar-shape,.t-chosenbar-body){translate:none}}
@@ -1606,7 +1604,7 @@ a.t-upload{text-decoration:none}}
 .t-upload-cam>.t-ico{width:20px;height:20px}
 .t-upload-wrap:has(.t-upload--round)>.t-upload-cam{--at:84.4px}
 .t-upload-wrap:has(>.t-upload-cam){margin-bottom:calc(var(--radius-card) * -.2929 + 18.5px)}
-input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--line-strong);outline-offset:2px}
+input.t-vh:focus-visible+.t-field .t-upload{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-upload-wrap:has(.t-upload--round):has(>.t-upload-cam){margin-bottom:1px}
 .t-upload-wrap--center>.t-menu{left:50%;transform:translateX(-50%)}
 .t-tabbar-badge{position:absolute;top:6px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--accent);color:var(--on-accent);font:500 13px/18px var(--font-text);text-align:center;font-variant-numeric:tabular-nums}
@@ -1631,7 +1629,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn--float:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
-:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* Row that opens its item (05b Sheets, 04 Lists): the whole row is the area of the name button; the options button on its end is above it */
 .t-row--open{position:relative;transition:background-color var(--motion-fast) var(--ease-out)}
@@ -1647,10 +1645,10 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row--open>:is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(.t-row-open),.t-row--open>:has(>[aria-haspopup])>[aria-haspopup],.t-row--open>:where(.t-tipwrap,.t-tipped)>:not(.t-tip){position:relative;z-index:1}
 .t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-row--open:has(>.t-row-open:focus-visible:not([data-quiet])),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-row--open:has(>.t-row-open:focus-visible:not([data-quiet])),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){.t-row--open:has(>.t-row-open:is(:focus-visible:not([data-quiet]),.is-focus)){outline:2px solid Highlight;outline-offset:-2px}}
 /* The ring of an icon or neutral piece, for the ones with no fill of their own to color it. :where keeps it lighter than the data-quiet of a layer */
-:where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
+:where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled),.t-stepper button:is(:active,.is-active):not(:disabled),.t-foot .social a:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent);color:var(--text)}
 .t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-seg>label:not(:has(>input:is(:checked,:disabled))):is(:active,.is-active),.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
@@ -1670,7 +1668,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-days>button:not([aria-pressed="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-days>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-days>button{border:1px solid}.t-days>button[aria-pressed="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-.t-days>button:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-days>button:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 /* Common choices (canvas v134, 02 Selection) */
 .t-pills--fill{display:flex;gap:8px}
 .t-pills--fill>.t-pill{flex:1;min-width:0;justify-content:center;padding:0 12px}
@@ -1720,7 +1718,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip-start:has(>.t-avatar)>.t-chip-mark{width:32px;height:32px}.t-chip-start:has(>.t-avatar)>.t-chip-mark>.t-ico{width:20px;height:20px}
 .t-pill>.t-chip-start>*{transition:opacity calc(var(--motion-fast)/2) linear,scale calc(var(--motion-fast)/2) linear;transition-delay:calc(var(--motion-fast)/2)}
 .t-chip[aria-pressed="true"]>.t-chip-start>:not(.t-chip-mark),.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-start>.t-chip-mark{opacity:0;scale:.6;transition-delay:0s}
-.t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-chip.t-pill:disabled:disabled{background:none}
 .t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
 /* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
@@ -1733,7 +1731,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip-x>.t-chip-mark{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text);transition:background-color var(--motion-fast) linear,color var(--motion-fast) linear}
 .t-chip-x.is-hover>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}@media (hover:hover){.t-chip-x:hover:not(:disabled)>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}}
 .t-chip-x:is(:active,.is-active):not(:disabled)>.t-chip-mark{background:var(--text);color:var(--surface)}
-.t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong)}
+.t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:0}
 .t-chip--removable.is-off{color:var(--text-muted)}
 .t-chip-x:disabled{opacity:.5;cursor:not-allowed}
 /* Several of them. Small ones go 12 from one line to the next, so what is touched of each, 44, never goes over another. The row that slides
@@ -1766,7 +1764,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-go.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent);color:var(--text)}@media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent);color:var(--text)}}
 .t-slider-go:is(:active,.is-active):not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent);color:var(--text)}
 .t-slider-go:disabled{color:var(--line);cursor:not-allowed}
-.t-slider-go:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-slider-go:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-slider-over{flex:1;min-width:0;container-type:inline-size}
 .t-slider-bar{position:relative;height:44px;touch-action:pan-y}
 /* The value over its circle: it stops at the ends of the bar, and one longer than the bar takes more lines */
@@ -1831,7 +1829,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider .t-slider-bar>select{display:block}
 .t-slider .t-slider-ends{margin-inline:0}
 .t-slider input[type=range]{-webkit-appearance:auto;appearance:auto;position:static;width:100%;accent-color:var(--accent);pointer-events:auto;touch-action:auto}
-.t-slider input:focus-visible{outline:1.5px solid var(--line-strong)}
+.t-slider input:focus-visible{outline:1.5px solid var(--accent)}
 .t-slider input::-webkit-slider-runnable-track{all:revert}
 .t-slider input::-webkit-slider-thumb{all:revert}
 .t-slider input::-moz-range-track{all:revert}
@@ -2094,13 +2092,13 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* Lifted over its box it would be over a layer that opened later too */
 .t-popover-wrap[data-under]{opacity:0;pointer-events:none}
 .t-popover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-width:min(220px,calc(100vw - 32px));max-width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised) padding-box;color:var(--text);font:400 15px/22px var(--font-text);text-align:start;white-space:normal;overflow-wrap:break-word;outline:none}
-.t-popover:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-popover:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-popover-head,.t-popover-foot{flex:none}
 .t-popover-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 0}
 .t-popover-head:has(button){min-height:44px;padding:8px 8px 0 16px}
 .t-popover-head>:where(h1,h2,h3,h4){min-width:0;margin:0;font:500 16px/24px var(--font-text);overflow-wrap:anywhere}
 .t-popover-body{flex:0 1 auto;min-height:0;box-sizing:border-box;padding:16px;overflow:auto;overscroll-behavior:contain;border-radius:calc(var(--radius-card) - 1px);outline:none}
-.t-popover-body:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-popover-body:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
 .t-popover.is-tall>.t-popover-body{touch-action:pan-y}
 .t-popover-head+.t-popover-body{padding-top:8px}
 .t-popover-head:has(button)+.t-popover-body{padding-top:4px}
@@ -2134,7 +2132,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 @media (forced-colors:active){.t-popover-row>.t-row{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-popover-row>.t-row.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-popover-row>.t-row:hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-popover-row>.t-row:is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-popover-row>.t-row:is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.t-popover-row>.t-row:is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){.t-popover-row>.t-row:is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* The arrow of what speaks of its button: a corner of the box, of its same line and surface, over the edge. `--t-arrow` is its size */
 .t-arrow{position:absolute;left:50%;top:calc(var(--t-arrow,12px) / -2);box-sizing:border-box;width:var(--t-arrow,12px);height:var(--t-arrow,12px);margin-left:calc(var(--t-arrow,12px) / -2);border:1px solid var(--line);border-width:1px 0 0 1px;border-top-left-radius:3px;background:var(--surface-raised);rotate:45deg}
@@ -2210,7 +2208,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 @media (hover:hover){.t-select--compact>select:hover:enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-select--compact>select:is(:active,:open,.is-active):enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-select--compact>select:where([data-pressed]){outline:none}
-.t-select--compact>select:is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-select--compact>select:is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-select--compact>select:disabled,.t-select--compact:has(>select:disabled)>.t-select-sign{color:var(--text-muted)}
 @media (forced-colors:active){.t-select--compact>select.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-select>.t-ico{color:ButtonText}.t-select>select:disabled{color:GrayText;border-color:GrayText}.t-select:has(>select:disabled)>.t-ico{color:GrayText}}
 /* The list of Telar over the same select, on a computer and on a phone, where the browser can draw it. In the others it is its own, with the names */
@@ -2247,7 +2245,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-select>select option>.t-ico{flex:none;width:20px;height:20px;color:var(--text-muted)}
 .t-select>select option:has(small){align-items:flex-start}.t-select>select option:has(small)>.t-ico{margin-top:1px}
 .t-select>select option:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
-.t-select>select option:focus-visible{outline:1.5px solid var(--line-strong)}
+.t-select>select option:focus-visible{outline:1.5px solid var(--accent)}
 .t-select>select option:active:enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-select>select option:disabled{color:var(--text-muted);cursor:not-allowed}
 .t-select>select option:checked{font-weight:500}
@@ -2402,7 +2400,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
    clips what comes out of it. `a:where()` stays under `[data-quiet]`, which hides it */
 :is(.t-sidenav,.t-contents) a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
 :is(.t-sidenav,.t-contents) a:not([aria-current="page"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
+a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .t-sidenav-end{margin-top:auto}
 .t-sidenav.is-collapsed :is(.t-sidenav-id>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)),a>span:not(.t-badge,.t-avatar,.t-avatars)){display:none}
 .t-sidenav.is-collapsed .t-sidenav-group{color:transparent}
@@ -2430,7 +2428,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-sidepanel--zones>.t-sidepanel-body:last-child{margin-bottom:-24px;padding-bottom:24px;border-radius:0 0 var(--radius-block) var(--radius-block)}
 .t-sidepanel--zones>.t-sidepanel-body:only-child{border-radius:var(--radius-block)}
 /* It goes from side to side of the panel, so its ring goes inside, in the room it keeps */
-:is(.t-sidepanel--zones,.t-sidepanel--zones>.t-sidepanel-body):focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+:is(.t-sidepanel--zones,.t-sidepanel--zones>.t-sidepanel-body):focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
 .t-sidepanel-foot>.t-decide{padding-top:0}
 /* In a low window a head and a foot that stay would leave no room to read: the panel scrolls whole, as a dialog does up to the same height */
 @media (max-height:440px){
@@ -2467,7 +2465,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 /* A wide row mixes toward its state as every row of an opaque color; the chosen one over its tint, keeping its edge, and with no mark under a pointer */
 .t-wrow.is-hover:not([aria-current="true"]){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-wrow:not([aria-current="true"]):hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-wrow:not([aria-current="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
+a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:2px}
 /* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
    calendar, which is filled, as a button in the accent */
 :is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}@media (hover:hover){:is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}}
@@ -2580,7 +2578,7 @@ div.t-contents-head{cursor:auto;padding:0;gap:0}
 @media (hover:hover){:is(button.t-contents-head,.t-contents-fold):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 :is(button.t-contents-head,.t-contents-fold).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
 :is(button.t-contents-head,.t-contents-fold):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-:is(.t-contents-head,.t-contents-fold):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
+:is(.t-contents-head,.t-contents-fold):is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .t-contents-level{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px 12px;padding-left:8px;border-left:1px solid var(--line)}
 /* The route of a page: its levels in one line, on a wide screen only, since a phone has the arrow of its header. What does not fit is
    clipped at the edge with 4 of room at each side for the ring of the keyboard, and the page never scrolls sideways */
@@ -2589,7 +2587,7 @@ div.t-contents-head{cursor:auto;padding:0;gap:0}
 .t-crumbs li{display:flex;align-items:center;flex:none;min-height:44px;white-space:nowrap}
 .t-crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;text-underline-offset:4px}
 .t-crumbs a:is(:active,.is-active,.is-hover){color:var(--text);text-decoration-line:underline}@media (hover:hover){.t-crumbs a:hover{color:var(--text);text-decoration-line:underline}}
-a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:2px}
+a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px;border-radius:2px}
 .t-crumbs-sep{margin:0 8px;color:var(--text-muted)}
 /* Only the page itself is cut, down to 48 or to its whole name when it is shorter: its hidden copy, with no height, keeps that room */
 .t-crumbs li:last-child{flex:0 1 auto;flex-direction:column;align-items:stretch;justify-content:center}
@@ -2616,7 +2614,7 @@ a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus
 .t-toc a:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-toc a[aria-current]:is(:active,.is-hover,.is-active){border-left-color:transparent;border-radius:var(--radius-photo)}@media (hover:hover){.t-toc a[aria-current]:hover{border-left-color:transparent;border-radius:var(--radius-photo)}}
 @media (forced-colors:active){.t-toc a{border-left:4px solid Canvas}.t-toc a[aria-current]:is(*,:active){border-left-color:Highlight}}
-a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
+a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-tocrow.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-tocrow:hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-tocrow:is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
@@ -2631,7 +2629,7 @@ a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-st
 button.t-tocbar-name{cursor:pointer}
 @media (hover:hover){button.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
+.t-tocbar-name:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
 .t-tocbar-name>:is(span,div){min-width:0;display:flex;flex-direction:column}
 /* The bar is 56 with a name of one line and grows with one of two, which keeps 4 over it and under its position */
 .t-tocbar-line .t-tocbar-name{box-sizing:border-box;padding-block:4px}
@@ -2658,7 +2656,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 /* File upload: a button that chooses and, under it, what was chosen. Its field of the browser is there, only not seen: the button is its label, so it chooses with no script too */
 .t-file{position:relative}
 .t-file>.t-file-add{align-self:flex-start}
-.t-file>input:focus-visible~.t-file-add,.t-file>input:focus-visible~* .t-file-add,.t-file-add.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file>input:focus-visible~.t-file-add,.t-file>input:focus-visible~* .t-file-add,.t-file-add.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-file>[role=status]:not(:has(*)){position:absolute}
 .t-file-rows{list-style:none;margin:4px 0 0;padding:4px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
 @media (forced-colors:active){.t-file-rows{outline:1px solid CanvasText;outline-offset:-1px}}
@@ -2679,7 +2677,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 @media (forced-colors:active){.t-file-bar{outline:1px solid CanvasText}.t-file-bar>i{background:Highlight}}
 .t-file-again{position:relative;flex:none;padding:0;border:0;border-radius:4px;background:none;color:var(--text);font:500 13px/18px var(--font-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .t-file-again::before{content:"";position:absolute;inset:-13px -8px}
-.t-file-again:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file-again:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-file-again:active{color:var(--text-muted)}
 /* Files over it, before they are dropped: it takes them all over its place, the button too */
 .t-file::before{content:"";position:absolute;inset:-10px;border:2px solid var(--accent);border-radius:calc(var(--radius-card) + 4px);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
@@ -2735,7 +2733,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-one--square{border-radius:var(--radius-photo)}
 .t-file-one.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-file-one:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-file-one:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
-.t-file-one:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
+.t-file-one:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-file-one>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media (hover:hover){.t-file-one:hover:where(:not(.is-disabled))>img{filter:brightness(.92)}}
 .t-file-one.is-bad{color:var(--danger)}

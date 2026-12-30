@@ -150,6 +150,52 @@ for (const theme of ['light', 'dark'] as const) {
 	});
 }
 
+/** What draws the ring of a piece when it is not itself, and the ones that draw it inside: they go from edge to edge of what holds them. */
+const RINGS: Record<string, { on?: string; inside?: 'shadow' | 'outline' }> = {
+	[named('row')]: { inside: 'shadow' },
+	[named('card row')]: { inside: 'shadow' },
+	[`${named('line')} input`]: { on: named('line'), inside: 'shadow' },
+	[`${named('option card')} input`]: { on: named('option card') },
+	[`${named('chosen option')} input`]: { on: named('chosen option') },
+	[named('option')]: { inside: 'outline' },
+	[named('grip')]: { inside: 'outline' },
+	[named('action')]: { inside: 'outline' },
+	[named('place')]: { inside: 'outline' },
+	[named('chosen place')]: { inside: 'outline' },
+	[named('section')]: { inside: 'outline' },
+	[named('chosen date')]: { on: `${named('chosen date')}>span` },
+	'[data-of="slider"] input': { on: '[data-of="slider"] .t-slider-thumb' }
+};
+const ALONE = ['primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'disclosure', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
+
+/** The ring a piece draws with the focus of the keyboard: its line, its color and where it goes. */
+async function ring(page: Page, focused: string, on = focused) {
+	await page.raw.keyboard.press('Shift');
+	await page.raw.locator(focused).first().focus();
+	const look = await page.style(on, ['outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset', 'boxShadow']);
+	const line = look.outlineStyle === 'solid' && look.outlineWidth !== '0px';
+	const [, color = '', at = ''] = /^(.*\)) (.*)$/.exec(look.boxShadow) ?? [];
+	return line ? [parts(look.outlineColor), Number.parseFloat(look.outlineOffset) < 0 ? 'inside' : `outside at ${look.outlineOffset}`] : look.boxShadow === 'none' ? ['no ring', look.outlineStyle] : [parts(color), at];
+}
+
+describe('the ring of the keyboard', () => {
+	it('is blue in every piece, outside, or inside in the ones that go from edge to edge', async () => {
+		const page = await open();
+		try {
+			const blue = await written(page, 'var(--accent)');
+			const found: Record<string, string[]> = {};
+			const expected: Record<string, string[]> = {};
+			for (const [focused, { on, inside }] of [...ALONE.map((name) => [named(name), {}] as [string, { on?: string; inside?: string }]), ...Object.entries(RINGS)]) {
+				found[focused] = await ring(page, focused, on);
+				expected[focused] = [blue, inside === 'shadow' ? '0px 0px 0px 1.5px inset' : inside ? 'inside' : 'outside at 2px'];
+			}
+			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();

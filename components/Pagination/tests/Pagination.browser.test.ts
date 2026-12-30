@@ -341,7 +341,7 @@ describe('Pagination', () => {
 			// The ring as this browser computes it: each one rounds its 1.5 to the dots of its screen
 			const ring = await page.raw.evaluate(() => {
 				const probe = document.createElement('i');
-				probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+				probe.style.cssText = 'outline:1.5px solid var(--accent);outline-offset:2px';
 				document.querySelector('.telar')!.append(probe);
 				const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(probe);
 				probe.remove();

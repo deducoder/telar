@@ -50,6 +50,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un `Chip` encendido, la pestaña o el lugar actual y el día elegido no cambiaban, o solo al presionarlos. En `t-header`, el azul del lugar actual era más claro que en los demás.
   - Después: suman lo mismo que las demás piezas, sobre su azul, y se siguen viendo elegidos. Todos usan el mismo azul.
   - Revisa: si escribiste el señalado de algo elegido, bórralo.
+- El anillo del teclado es azul en todas las piezas.
+  - Antes: unas lo llevaban azul y otras gris, y las opciones de un `Menu`, `t-pill` y la fila de `OnThisPage`, el del navegador.
+  - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila. Una casilla de `CodeInput` lo lleva igual.
+  - Revisa: si pintaste el foco de una pieza tuya con `--line-strong`, cámbialo a `--accent`.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

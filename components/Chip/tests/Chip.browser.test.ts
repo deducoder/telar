@@ -110,7 +110,7 @@ describe('Chip that filters', () => {
 			await page.settled();
 			const ring = await page.raw.evaluate(() => {
 				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-				probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+				probe.style.cssText = 'outline:1.5px solid var(--accent);outline-offset:2px';
 				const { outline, outlineOffset } = getComputedStyle(probe);
 				probe.remove();
 				return { outline, outlineOffset };
@@ -407,7 +407,7 @@ describe('Chip that is removed', () => {
 			await page.raw.keyboard.press('Tab');
 			const ring = await page.raw.evaluate(() => {
 				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-				probe.style.cssText = 'outline:1.5px solid var(--line-strong)';
+				probe.style.cssText = 'outline:1.5px solid var(--accent)';
 				const { outline, outlineOffset } = getComputedStyle(probe);
 				probe.remove();
 				return { outline, outlineOffset };
