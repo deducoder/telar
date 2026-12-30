@@ -82,9 +82,9 @@
 
 	/** How far the page goes under the buttons before they change. */
 	const FEW = 8;
-	/** One round button, as tall as the line, and the pill of two. */
+	/** One round button, as tall as the line, and the pill of some. */
 	const one = () => parseFloat(token(head!, '--t-appbar-line')) || 44;
-	const two = () => 2 * one() + FEW;
+	const pillWith = (some: number) => some * one() + (some - 1) * FEW;
 
 	/** The box that scrolls what is in it, or nothing when it is the page. */
 	function boxOf(one: HTMLElement): HTMLElement | undefined {
@@ -143,7 +143,7 @@
 		away = over && title.bottom < line.bottom - FEW;
 		const arrow = back ? one() : 0;
 		if (said()) settle();
-		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, two()) + FEW);
+		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, pillWith(2)) + FEW);
 		const widest = Math.max(arrow, needed && !open ? one() : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
@@ -187,8 +187,8 @@
 		return range.getBoundingClientRect().width;
 	}
 
-	/** The surface while it changes is a layer of its own: as wide as `.t-appbar-turn`, and out of the buttons by the width of its line. */
-	const LAYER = 104;
+	/** The surface while it changes is a layer of its own, out of the buttons by the width of its line, with room for the spring, which goes a little further. */
+	const FURTHER = 1.2;
 	const LINE = 1;
 	const ICON = 24;
 
@@ -255,6 +255,8 @@
 		const layer = document.createElement('span');
 		layer.className = 't-appbar-turn';
 		layer.setAttribute('aria-hidden', 'true');
+		const reach = Math.ceil(Math.max(from, to) * FURTHER);
+		layer.style.width = `${reach}px`;
 		const fill = layer.appendChild(document.createElement('i'));
 		acts!.prepend(layer);
 		const moving = new Map<HTMLElement | SVGElement, Animation>();
@@ -279,7 +281,7 @@
 		}
 		const whole = { opacity: 1, transform: 'none' };
 		const small = { opacity: 0, transform: 'scale(.6)' };
-		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${one() / 2 + LINE - line}px)`;
+		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${reach - 2 * LINE - width + line}px round ${one() / 2 + LINE - line}px)`;
 
 		const surface = cut(layer, shape(from, 0), shape(to, 0), { ...spring, fill: 'both' });
 		cut(fill, shape(from, LINE), shape(to, LINE), { ...spring, fill: 'both' });
@@ -296,8 +298,13 @@
 			leaving.push({ node: copy, name });
 			draw(copy, { opacity, transform: `scale(${scale})` }, small, { duration: 120, easing: token(acts!, '--ease-in'), fill: 'both' });
 		}
-		// The first button waits outside until the surface reaches it. The last one is never cut: the menu opens from it
-		if (to > from && pill.childElementCount > 1) cut(pill.firstElementChild as HTMLElement, `inset(0 0 0 ${to - from}px)`, 'inset(0 0 0 0px)', spring);
+		// Each button waits outside until the surface reaches it. The last one is never cut: the menu opens from it
+		if (to > from) {
+			for (const button of [...pill.children].slice(0, -1) as HTMLElement[]) {
+				const at = button.getBoundingClientRect().left - pill.getBoundingClientRect().left;
+				cut(button, `inset(0 0 0 ${to - from - at}px)`, `inset(0 0 0 ${-at}px)`, spring);
+			}
+		}
 
 		turning = { layer, pill, moving, leaving, width: () => from + (to - from) * (surface.effect!.getComputedTiming().progress ?? 1) };
 		surface.finished.then(() => turning?.layer === layer && settle(), () => {});
