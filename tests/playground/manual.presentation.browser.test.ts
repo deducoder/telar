@@ -35,7 +35,7 @@ describe('how the manual says the way to import a component', () => {
 		const page = await openManual('components/steps', DESKTOP);
 		try {
 			expect(await page.raw.locator('[data-demo]').count()).toBeGreaterThan(3);
-			expect((await lines(page)).map(({ section, says }) => [section, says])).toEqual([['vertical', importOf('Steps')]]);
+			expect((await lines(page)).map(({ section, says }) => [section, says])).toEqual([['try-it', importOf('Steps')]]);
 		} finally {
 			await page.close();
 		}
@@ -93,13 +93,15 @@ const tablesOf = (page: FixturePage, name: string) =>
 	);
 
 describe('the props of a component in the manual', () => {
-	it('are at the end of its section, all in sight, and say what its README says', async () => {
+	it('are at the end of a page with an example to try, all in sight, and say what its README says', async () => {
 		const page = await openManual('components/steps', DESKTOP);
 		try {
-			expect(await tablesOf(page, 'Steps')).toEqual({ Props: written('Steps', 'Props') });
+			// The title of its section is the one of the table, which has none of its own
+			const rows = await page.raw.locator('[data-api="Steps"] tr').evaluateAll((all) => all.map((row) => [...(row as HTMLTableRowElement).cells].map((cell) => cell.textContent!.trim())));
+			expect(rows).toEqual(written('Steps', 'Props'));
 			const api = page.raw.locator('[data-api]');
 			expect(await api.count()).toBe(1);
-			expect(await api.evaluate((one) => [one.previousElementSibling, one.nextElementSibling].map((next) => (next as HTMLElement).dataset.section))).toEqual(['vertical', 'when-it-stops']);
+			expect(await api.evaluate((one) => [one.closest('section')!.previousElementSibling, one.closest('section')!.nextElementSibling].map((next) => (next as HTMLElement).dataset.section))).toEqual(['when-it-stops', 'which-one']);
 			expect(await api.locator('button, details, [hidden]').count()).toBe(0);
 			expect(await api.locator('tr').evaluateAll((rows) => rows.every((row) => row.checkVisibility() && row.getBoundingClientRect().height > 0))).toBe(true);
 		} finally {
@@ -133,7 +135,7 @@ describe('the props of a component in the manual', () => {
 	}, 60000);
 
 	it('look like the other tables of the manual, and their titles are not sections of the page', async () => {
-		const page = await openManual('components/steps', DESKTOP);
+		const page = await openManual('components/buttons', DESKTOP);
 		try {
 			const look = (selector: string) =>
 				page.raw.locator(selector).first().evaluate((table) => {
@@ -141,12 +143,12 @@ describe('the props of a component in the manual', () => {
 					return [of(table.querySelector('th')!), of(table.querySelector('td')!)];
 				});
 			expect(await look('[data-api] table')).toEqual(await look('[data-which] table'));
-			expect(await page.raw.locator('.t-toc a, nav a').evaluateAll((all) => all.filter((one) => /^(Props|Snippets|Events)$/.test(one.textContent!.trim())).length)).toBe(0);
-			const title = page.raw.locator('#steps-props');
+			expect(await page.raw.locator('.t-toc a, nav a').evaluateAll((all) => all.filter((one) => /^(\w+ (props|snippets|events)|Snippets|Events)$/.test(one.textContent!.trim())).length)).toBe(0);
+			const title = page.raw.locator('#button-props');
 			expect(await title.getAttribute('aria-level')).toBe('3');
 			// Its address stops under the bars of the manual, as the one of a section
 			await title.locator('a').click();
-			await expect.poll(() => title.evaluate((one) => location.hash === '#steps-props' && one.getBoundingClientRect().top)).toBeGreaterThan(100);
+			await expect.poll(() => title.evaluate((one) => location.hash === '#button-props' && one.getBoundingClientRect().top)).toBeGreaterThan(100);
 			await page.raw.reload();
 			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 			expect(await title.evaluate((one) => one.getBoundingClientRect().top)).toBeGreaterThan(140);

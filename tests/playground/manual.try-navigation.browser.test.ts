@@ -56,4 +56,20 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('gives Steps how they are drawn and where the process is, on the piece and in its code', async () => {
+		const page = await open('steps');
+		try {
+			const stage = box(page, 'try-steps').locator('[data-stage]');
+			await stage.locator('.t-step').first().waitFor();
+			await pick(page, 'try-steps', 'Paso actual', 'Con error');
+			await expect.poll(() => stage.locator('.t-step--danger').count()).toBe(1);
+			await pick(page, 'try-steps', 'Forma', 'Compacta');
+			await stage.locator('.t-steps-box').waitFor();
+			await expect.poll(() => code(page, 'try-steps')).toContain('layout="compact"');
+			expect(await code(page, 'try-steps')).toContain("status: 'failed'");
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

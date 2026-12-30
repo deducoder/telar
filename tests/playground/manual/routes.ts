@@ -46,6 +46,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/breadcrumbs': { '#breadcrumbs-props': '#props' },
 	'components/pagination': { '#pagination': '#try-it', '#demo-pagination': '#demo-under-a-list', '#pagination-props': '#props' },
 	'components/tabs': { '#tabs': '#try-it', '#demo-tabs': '#demo-in-a-detail', '#tabs-props': '#props' },
+	'components/steps': { '#steps-props': '#props' },
 	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types', '#field-props': '#props' },
 	'components/inputs': {
 		'#text-area': '#try-it',

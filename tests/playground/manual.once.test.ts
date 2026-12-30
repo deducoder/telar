@@ -64,7 +64,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	it('gives Steps its own page, with an example of each drawing and its rules, and takes it out of Navigation and of Feedback', () => {
 		expect(titles(feedback)).not.toContain('Steps');
 		expect(titles(navigation)).not.toContain('Steps');
-		expect(titles(stepsPage)).toEqual(['Vertical', 'When it stops', 'Horizontal', 'Compact', 'One step']);
+		expect(titles(stepsPage)).toEqual(['Try it', 'Examples', 'On its process screen', 'With little height', 'Away from its process', 'One step', 'States', 'When it stops']);
 		expect(stepsPage.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['vertical', 'horizontal', 'compact', 'one-step']);
 		expect((stepsPage.rules ?? []).join(' ')).toContain('procesos de 3 a 5 pasos');
 	});
