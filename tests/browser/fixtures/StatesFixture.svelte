@@ -1,0 +1,49 @@
+<script lang="ts">
+	import Select from '../../../components/Select/Select.svelte';
+	import Slider from '../../../components/Slider/Slider.svelte';
+
+	let { theme = 'light' }: { theme?: string } = $props();
+	const PLACES = [
+		{ value: 'centro', label: 'Centro' },
+		{ value: 'norte', label: 'Norte' }
+	];
+</script>
+
+<!-- One of every piece that is touched, each under the name the test calls it by -->
+<div class="telar" data-theme={theme} style="padding:24px;display:grid;gap:16px;justify-items:start;width:min(100%,480px)">
+	<button type="button" data-name="primary" class="t-btn t-btn--primary">Guardar</button>
+	<button type="button" data-name="destructive" class="t-btn t-btn--destructive">Eliminar</button>
+	<button type="button" data-name="tonal" class="t-btn t-btn--tonal">Agregar</button>
+	<button type="button" data-name="secondary" class="t-btn t-btn--secondary">Volver</button>
+	<button type="button" data-name="text" class="t-btn t-btn--text">Ahora no</button>
+	<button type="button" data-name="text danger" class="t-btn t-btn--text t-btn--danger">Quitar</button>
+	<button type="button" data-name="icon" class="t-iconbtn" aria-label="Más">+</button>
+	<button type="button" data-name="icon plain" class="t-iconbtn t-iconbtn--plain" aria-label="Más">+</button>
+	<button type="button" data-name="icon primary" class="t-iconbtn t-iconbtn--primary" aria-label="Más">+</button>
+	<button type="button" data-name="icon danger" class="t-iconbtn t-iconbtn--plain t-iconbtn--danger" aria-label="Quitar">+</button>
+	<button type="button" data-name="icon float" class="t-iconbtn t-iconbtn--float" aria-label="Subir">+</button>
+	<button type="button" data-name="pill" class="t-pill" aria-pressed="false">Hoy</button>
+	<div class="t-stepper"><button type="button" data-name="stepper" aria-label="Agregar uno">+</button></div>
+	<div class="t-seg" role="tablist"><button type="button" role="tab" aria-selected="true">Día</button><button type="button" role="tab" data-name="tab" aria-selected="false">Semana</button></div>
+	<div class="t-days" role="group" aria-label="Días"><button type="button" data-name="day" aria-pressed="false">L</button></div>
+	<div class="t-field" style="width:100%"><span class="t-label" id="date">Día</span><button type="button" data-name="date" class="t-input t-date" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="date"><span>12 de enero</span></button></div>
+	<div data-of="select" style="width:100%"><Select label="Sucursal" options={PLACES} value="centro" /></div>
+	<div data-of="compact"><Select label="Sucursal" options={PLACES} value="centro" compact /></div>
+	<div data-of="slider" style="width:100%"><Slider label="Volumen" min={0} max={10} value={5} buttons lessLabel="Menos" moreLabel="Más" /></div>
+	<button type="button" data-name="search" class="t-search"><span>Buscar</span></button>
+	<button type="button" data-name="upload" class="t-upload" aria-label="Agregar foto">+</button>
+	<label data-name="file zone" class="t-file-zone" for="file"><span>Agregar archivo</span></label>
+	<label data-name="file dash" class="t-file-add t-file-dash" for="file"><span class="in">Agregar otro</span></label>
+	<input id="file" type="file" class="t-vh" />
+	<div class="t-codeblock-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">HTML</button><button type="button" role="tab" data-name="code tab" aria-selected="false">CSS</button></div>
+	<div class="t-dl t-group" style="width:100%"><button type="button" data-name="row" class="t-dl-row">Horario</button><div class="t-srow"><span class="t-dl-row">Lunes</span><button type="button" data-name="grip" class="t-grip" aria-label="Mover">=</button></div></div>
+	<button type="button" data-name="contents row" class="t-tocrow"><span>En esta página</span></button>
+	<a href="#row" data-name="card row" class="t-row">Pedido</a>
+	<label data-name="option card" class="t-choice" style="width:100%"><input type="checkbox" class="t-check" /><span>Entrega</span></label>
+	<div class="t-menu" role="menu" style="position:static"><button type="button" role="menuitem" data-name="option">Editar</button><button type="button" role="menuitem" data-name="option danger" class="danger">Eliminar</button></div>
+	<div class="t-swipe" style="position:relative;width:200px;height:48px"><button type="button" data-name="swipe" class="t-swipe-act" style="clip-path:none">Quitar</button></div>
+	<div class="t-chosenbar-body" style="width:200px"><button type="button" data-name="action" class="t-chosenbar-act">Mover</button></div>
+	<nav class="t-sidenav" aria-label="Lugares"><a href="#row" data-name="place">Pedidos</a></nav>
+	<header class="t-header"><nav aria-label="Sitio"><a href="#row" data-name="header">Menú</a></nav></header>
+	<div role="listbox" aria-label="Resultados" style="width:100%"><button type="button" role="option" class="t-palette-item" data-name="result" aria-selected="false">Pedidos</button></div>
+</div>

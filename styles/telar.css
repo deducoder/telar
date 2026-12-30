@@ -269,6 +269,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-swipe-in .t-ico{width:24px;height:24px}
 .t-swipe-card.is-held,.t-swipe-act.is-held,.t-swipe-in.is-held{transition:none}
 @media (prefers-reduced-motion:reduce){.t-swipe-card,.t-swipe-act,.t-swipe-in{transition:none}}
+.t-swipe-act.is-hover:not(.is-gone){background-color:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--danger))}@media (hover:hover){.t-swipe-act:hover:not(.is-gone){background-color:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--danger))}}
+.t-swipe-act:is(:active,.is-active):not(.is-gone){background-color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--danger))}
 /* Its ring goes inside: the card that slides is cut at the edge of the list, and so would a ring outside */
 .t-swipe-act:focus-visible{outline:1.5px solid var(--on-accent);outline-offset:-4px}
 /* When the line has left, the action that fills it loses its color where it is and keeps its line, dashed: the removed place starts there */
@@ -791,7 +793,9 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-dl-row--2 b{font:400 16px/24px var(--font-text)}
 .t-dl-row--2 small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* Grip: the same handle wherever rows are reordered; 44 x 44 target */
-.t-grip{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:grab}
+.t-grip{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:grab;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-grip.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-grip:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-grip:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-grip:focus-visible{outline:1.5px solid var(--accent);outline-offset:-2px}
 /* Rows that sort and open: grip at left, the link row takes the rest */
 .t-dl>.t-srow{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-height:0;padding:0;border-top:0}
@@ -1626,8 +1630,8 @@ a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;tran
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 :is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
-.t-iconbtn--float:is(:active,.is-active):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
+.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-iconbtn--float:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 @media (forced-colors:active){:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* Row that opens its item (05b Sheets, 04 Lists): the whole row is the area of the name button; the options button on its end is above it */
@@ -1760,8 +1764,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-head>.t-slider-value{min-width:auto;max-width:70%;overflow-wrap:break-word;text-align:right}
 .t-slider-row{display:flex;align-items:flex-end;gap:12px}
 .t-slider-go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);cursor:pointer}
-@media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}}
-.t-slider-go:active:not(:disabled){background:color-mix(in srgb,var(--text) 15%,transparent);color:var(--text)}
+.t-slider-go.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent);color:var(--text)}@media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent);color:var(--text)}}
+.t-slider-go:is(:active,.is-active):not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent);color:var(--text)}
 .t-slider-go:disabled{color:var(--line);cursor:not-allowed}
 .t-slider-go:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-slider-over{flex:1;min-width:0;container-type:inline-size}
@@ -2192,9 +2196,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select-says{position:absolute;top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .t-select-down{right:16px}.t-select-sign{left:16px}
 .t-select>select:disabled{cursor:not-allowed;opacity:1}
-.t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}
-@media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}}
-.t-select>.t-input:is(:active,.is-active):enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-select>.t-input:is(:active,.is-active,:open):enabled{background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 /* The loose form: a text button (`t-btn--text`) that holds a value. Its box is what lines up with the edge of what holds it, not its arrow */
 .t-select--compact{flex:0 1 auto;width:fit-content;max-width:min(100%,280px)}
 .t-line>.t-select--compact{max-width:60%}
@@ -2280,7 +2283,9 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 @media (scripting:none) and (forced-colors:active){.t-affix:has(>.t-autocomplete-native)::after{background:ButtonText}}
 
 /* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */
-.t-date{cursor:pointer;text-align:left}
+.t-date{cursor:pointer;text-align:left;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-date.is-hover:enabled{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-date:hover:enabled{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-date:is(:active,.is-active,[aria-expanded="true"]):enabled{background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 /* A day longer than its field ends in «…» where the text of an input is cut, inside its padding: nobody typed it, so a letter cut in half reads as an error */
 .t-date>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-date.is-empty{color:var(--text-muted)}
@@ -2499,7 +2504,9 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--text)}
 .t-topbar-brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:400 24px/32px var(--font-title);color:inherit;text-decoration:none}
 .t-topbar .t-iconbtn{flex:none}
-.t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer}
+.t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-search.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-search:hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-search:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 @media (forced-colors:active){.t-search{border:1px solid}}
 .t-search>span:where(:not(.t-avatar,.t-avatars)){flex:1}
 .t-search kbd{font:500 13px/18px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
@@ -2510,7 +2517,9 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-codeblock-head{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line)}
 .t-codeblock-head:not(:has(button)){min-height:44px}
 .t-codeblock-tabs{display:flex;gap:4px}
-.t-codeblock-tabs button{position:relative;height:32px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font:500 13px/18px var(--font-text);cursor:pointer}
+.t-codeblock-tabs button{position:relative;height:32px;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font:500 13px/18px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-codeblock-tabs button.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-codeblock-tabs button:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-codeblock-tabs button:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-codeblock-tabs button::after{content:"";position:absolute;inset:-6px -2px}
 .t-codeblock-tabs button[aria-selected="true"]{background:var(--accent-tint);color:var(--accent)}
 @media (forced-colors:active){.t-codeblock-tabs button[aria-selected="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -2601,7 +2610,9 @@ a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus
 .t-toc a[aria-current]:is(:active,.is-hover,.is-active){border-left-color:transparent;border-radius:var(--radius-photo)}@media (hover:hover){.t-toc a[aria-current]:hover{border-left-color:transparent;border-radius:var(--radius-photo)}}
 @media (forced-colors:active){.t-toc a{border-left:4px solid Canvas}.t-toc a[aria-current]:is(*,:active){border-left-color:Highlight}}
 a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
-.t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer}
+.t-tocrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:var(--surface-alt);color:var(--text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-tocrow.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-tocrow:hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-tocrow:is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 @media (forced-colors:active){.t-tocrow{border:1px solid}}
 .t-tocrow>span{flex:1;display:flex;flex-direction:column;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-tocrow b{font:500 15px/22px var(--font-text);color:var(--text)}
@@ -2669,8 +2680,8 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:112px;padding:16px;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);border-radius:var(--radius-card);color:var(--text);font:400 15px/22px var(--font-text);text-align:center;cursor:pointer}
 .t-file-zone.is-disabled,.t-file-one.is-disabled{opacity:.5;cursor:not-allowed}
 .t-file-zone>.t-ico{color:var(--text-muted)}
-.t-file-zone.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}@media (hover:hover){.t-file-zone:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}}
-.t-file-zone:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}
+.t-file-zone.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-file-zone:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-file-zone:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 /* Three in a line, and fewer where a square would have no room for its X and what tries again */
 .t-file-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(84px,(100% - 25px)/3),1fr));gap:12px}
 .t-file-grid>li{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;aspect-ratio:1;margin:0;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text-muted)}
@@ -2701,7 +2712,8 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file--photo .t-upload-wrap:has(.t-upload--round){margin-bottom:1px}
 .t-file--photo .t-upload.is-bad>.img{opacity:.5}
 .t-file-dash:not(.is-error){background:none;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);box-sizing:border-box}
-@media (hover:hover){.t-file-dash:not(.is-error,.is-disabled):hover{background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}}
+.t-file-dash:not(.is-error,.is-disabled).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-file-dash:not(.is-error,.is-disabled):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-file-dash:not(.is-error,.is-disabled):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-file--photo .t-upload>:is(.img,.t-ico){pointer-events:none}
 /* Its symbol adds no height to the line it goes in */
 .t-file--photo .t-help>.t-ico{vertical-align:top;margin-top:1px}
@@ -2748,6 +2760,8 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-palette-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px}
 .t-palette-group{padding:12px 10px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-palette-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);text-align:left;text-decoration:none;cursor:pointer;scroll-margin:36px 0 8px}
+.t-palette-item.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-palette-item:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-palette-item:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-palette-tile{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 9%,transparent)}
 .t-palette-tile>.t-ico{width:18px;height:18px}
 .t-palette-text{flex:1;min-width:0;display:flex;flex-direction:column}
