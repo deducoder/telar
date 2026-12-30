@@ -64,7 +64,7 @@ describe('the page of a component with an example to try', () => {
 describe('a component that is new', () => {
 	/** The pages from before this presentation. TELAR-647, 648 and 649 take them out of here one by one: none is added. */
 	const before = [
-		'command-palette', 'desktop', 'dialog', 'footer', 'menus-and-dialogs', 'navigation', 'on-this-page', 'side-panel', 'tab-screen',
+		'command-palette', 'desktop', 'dialog', 'footer', 'menus-and-dialogs', 'navigation', 'side-panel', 'tab-screen',
 	];
 
 	it('is presented with its example to try, which has the rest of its page', () => {

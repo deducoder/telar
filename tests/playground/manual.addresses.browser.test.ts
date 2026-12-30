@@ -251,6 +251,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { vertical: '#vertical', 'when-it-stops': '#when-it-stops', horizontal: '#horizontal', compact: '#compact', 'one-step': '#one-step', 'steps-props': '#props' },
 		demos: { vertical: '#demo-vertical', horizontal: '#demo-horizontal', compact: '#demo-compact', 'one-step': '#demo-one-step' }
 	},
+	'components/on-this-page': {
+		sections: { 'progress-bar': '#progress-bar', pills: '#pills', contents: '#contents', 'rail-and-row': '#rail-and-row', 'on-this-page-props': '#on-this-page-props', 'contents-props': '#contents-props' },
+		demos: { bar: '#demo-bar', pills: '#demo-pills', contents: '#demo-contents' }
+	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },
 		demos: {

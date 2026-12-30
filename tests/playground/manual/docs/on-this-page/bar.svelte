@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import OnThisPage from '../../../../../components/OnThisPage/OnThisPage.svelte';
 
 	const sections = [
@@ -8,7 +8,7 @@
 		{ id: 'ejemplo-reglas', title: 'Reglas' },
 		{ id: 'ejemplo-preguntas', title: 'Preguntas frecuentes antes de publicar' }
 	];
-	const position = (n, total) => `${n} de ${total}`;
+	const position = (n: number, total: number) => `${n} de ${total}`;
 </script>
 
 <div class="panel">

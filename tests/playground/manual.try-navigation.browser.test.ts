@@ -72,4 +72,26 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('draws On this page in the form that is chosen and Contents with its open page, and their code says it', async () => {
+		const page = await open('on-this-page');
+		try {
+			const stage = box(page, 'try-on-this-page').locator('[data-stage]');
+			await expect.poll(() => stage.locator('.t-tocbar small').textContent()).toBe('1 de 5');
+			await pick(page, 'try-on-this-page', 'Posición', 'Con diagonal');
+			await expect.poll(() => stage.locator('.t-tocbar small').textContent()).toBe('1/5');
+			await expect.poll(() => code(page, 'try-on-this-page')).toContain('progress');
+			await pick(page, 'try-on-this-page', 'Forma', 'Riel');
+			await expect.poll(() => stage.locator('.t-toc a').count()).toBe(5);
+			await pick(page, 'try-on-this-page', 'Forma', 'Pastillas');
+			await expect.poll(() => stage.locator('a.t-pill').count()).toBe(5);
+			const contents = box(page, 'try-contents').locator('[data-stage] [aria-current="page"]');
+			await contents.waitFor();
+			await pick(page, 'try-contents', 'Abierta', 'Inicio');
+			await expect.poll(() => contents.textContent()).toContain('Inicio');
+			await expect.poll(() => code(page, 'try-contents')).toContain('current="#ensayo-inicio"');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import OnThisPage from '../../../../../components/OnThisPage/OnThisPage.svelte';
 
 	const sections = [

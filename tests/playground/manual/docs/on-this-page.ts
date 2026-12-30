@@ -4,10 +4,61 @@ import type { Docs } from './types';
 export const docs: Docs = {
 	sections: [
 		{
+			id: "try-it",
+			level: 2,
+			title: "Try it",
+			components: ["OnThisPage"],
+			blocks: [
+				{ type: 'text', text: "Las secciones de la página, con la que está en pantalla marcada: como riel, como fila que abre la lista, como barra con avance o como pastillas. Desplaza el recuadro o toca una sección." },
+				{ type: 'try', id: "try-on-this-page", piece: "OnThisPage" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "La lista de secciones junto a lo demás de una página." }]
+		},
+		{
+			id: "row-on-a-phone",
+			level: 3,
+			title: "Under the head of a page",
+			blocks: [
+				{ type: 'text', text: "En un teléfono, la fila queda bajo la cabecera y abre la lista." },
+				{ type: 'demo', id: "row-on-a-phone", piece: "OnThisPage" },
+			]
+		},
+		{
+			id: "beside-a-page",
+			level: 3,
+			title: "Beside a page",
+			blocks: [
+				{ type: 'text', text: "En una pantalla ancha, el riel va a un lado y marca por dónde vas." },
+				{ type: 'demo', id: "beside-a-page", piece: "OnThisPage" },
+			]
+		},
+		{
+			id: "with-contents",
+			level: 3,
+			title: "With the list of the site",
+			blocks: [
+				{ type: 'text', text: "La lista de contenido lleva a las páginas del sitio y las pastillas, a las secciones de la que está abierta." },
+				{ type: 'demo', id: "with-contents", piece: "OnThisPage" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Los enlaces del riel en reposo, señalados, presionados y con foco. Las pastillas responden como cualquier otra." },
+				{ type: 'state-table', id: "try-on-this-page", piece: "OnThisPage" }
+			]
+		},
+		{
 			id: "progress-bar",
 			level: 2,
 			title: "Bar with progress",
-			components: ["OnThisPage"],
 			blocks: [
 				{ type: 'text', text: "La sección en pantalla, su posición entre el total y el avance, pegada bajo la barra de arriba." },
 				{ type: 'rules', items: [
@@ -40,6 +91,7 @@ export const docs: Docs = {
 			components: ["Contents"],
 			blocks: [
 				{ type: 'text', text: "La lista de contenido de un sitio de documentación, ayuda o legales largos, junto a la página: <code>Contents</code> con la pieza <code>t-contents</code>." },
+				{ type: 'try', id: "try-contents", piece: "Contents" },
 				{ type: 'rules', items: [
 					"<b>No compite con la lectura.</b> No lleva caja, para no competir con lo que se lee.",
 					"<b>Todos los grupos de un vistazo.</b> El nombre de una sección queda fijo y cada uno de sus grupos es una fila que se abre y se cierra. Una sección cuyos grupos no tienen nombre se pliega ella misma.",
@@ -47,7 +99,6 @@ export const docs: Docs = {
 					"<b>El nombre lleva, la flecha pliega.</b> Una sección con su propia página lleva a ella con su nombre y se pliega con su flecha.",
 					"<b>No es para una app.</b> No es la navegación de una app: para eso está la navegación lateral de Desktop."
 				] },
-				{ type: 'demo', id: "contents", piece: "Contents", caption: "Abre un grupo de Guías, pliega Referencia o abre Instalar con su flecha." },
 			]
 		},
 		{
