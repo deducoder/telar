@@ -1,9 +1,12 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import { atRest, closeHarness, openManual } from '../browser/harness';
 import { apart } from './manual/states/apart';
-import { families, pieces } from './manual/states/pieces';
+import { families, pieces, still, within } from './manual/states/pieces';
 import { stateNames, states } from './manual/states/states';
+import { departs } from './states-follow';
 
 afterAll(closeHarness);
 
@@ -31,6 +34,9 @@ const looks = (page: Page, selector: string) =>
 			})
 			.join('\n')
 	);
+
+/** The ten states as a page says them, written here apart from what puts the link. */
+const SAID = /(?<!mantener |manteniendo )(señalad|al señalar|presionad|al presionar|elegid[oa]|(?<!\p{L})foco(?!\p{L})|esperando|mientras espera|apagad|desactivad|deshabilitad|revisando|comprobad[oa]|(?<!\p{L})error(es)?(?!\p{L}))/iu;
 
 describe('the page of the states', () => {
 	it('tells the ten states in order, each drawn, with what it means and what it changes', async () => {
@@ -60,6 +66,7 @@ describe('the page of the states', () => {
 				if (wins) await expect.poll(async () => (await seen(3)) === (await seen(pair.startsWith(wins) ? 1 : 2)), { message: pair }).toBe(true);
 				await page.raw.waitForFunction(atRest);
 				expect(await seen(wins && !pair.startsWith(wins) ? 1 : 2), pair).not.toBe(await seen(3));
+				expect(await pairs.nth(at).locator('> p b').textContent(), pair).toBe(wins ? `Gana ${wins.toLowerCase()}.` : 'Se suman.');
 				if (!wins) expect(await seen(1), pair).not.toBe(await seen(3));
 			}
 			expect(await page.raw.locator('[data-order] b').allTextContents()).toEqual(['Apagado > Esperando > Presionado > Señalado', 'Error > Revisando > Comprobado']);
@@ -68,22 +75,63 @@ describe('the page of the states', () => {
 		}
 	});
 
-	it('is one step away from every page that draws states, from Accessibility and from Statuses', async () => {
+	it('is one step away from every page that names a state', async () => {
 		const page = await openManual('foundations/states', desk);
 		try {
-			const paths = [...new Set(Object.values(pieces).flatMap(({ file, path }) => (file ? [path] : []))), 'components/action-bar', 'components/app-bar', 'foundations/accessibility', 'foundations/statuses'];
+			const root = fileURLToPath(new URL('./manual/pages/', import.meta.url));
+			const paths = ['components', 'foundations'].flatMap((group) => readdirSync(`${root}${group}`).map((file) => `${group}/${file.replace('.svelte', '')}`)).filter((path) => path !== 'foundations/states');
+			const without: string[] = [];
+			let named = 0;
 			for (const path of paths) {
 				await page.raw.goto(page.raw.url().replace(/doc=[^&#]*.*$/, `doc=${path}`));
-				const link = page.raw.locator('main .see a[href*="doc=foundations/states"]');
-				await link.first().waitFor({ timeout: 10000 });
-				expect(await link.count(), path).toBeGreaterThan(0);
+				// A page of components arrives with its files
+				await page.raw.locator('main :is([data-section], section)').first().waitFor({ timeout: 10000 });
+				const main = page.raw.locator('main').first();
+				// What the page tells, without what its examples say: a badge of what is `apagado` is not a state of a piece
+				const tells = await main.evaluate((node) => {
+					const text = node.cloneNode(true) as HTMLElement;
+					for (const example of text.querySelectorAll('[data-demo], [data-try], [data-state-table], style')) example.remove();
+					return [...text.querySelectorAll('p, li, td, b, h2, h3')].map((one) => one.textContent).join(' ');
+				});
+				if (!SAID.test(tells) && !(await main.locator('[data-state-table]').count())) continue;
+				named++;
+				if (!(await main.locator('.see a[href*="doc=foundations/states"]').count())) without.push(path);
 			}
+			expect(without).toEqual([]);
+			expect(named).toBeGreaterThan(30);
+			await page.raw.goto(page.raw.url().replace(/doc=[^&#]*.*$/, 'doc=foundations/accessibility'));
 			await page.raw.locator('main .see a[href*="doc=foundations/states"]').first().click();
 			await page.raw.locator('main h1', { hasText: 'States' }).waitFor();
 		} finally {
 			await page.close();
 		}
-	}, 90000);
+	}, 180000);
+
+	it('draws the option of a Select as the browser draws the one of its open list', async () => {
+		const page = await openManual('components/select', { ...desk, theme: 'light' });
+		const look = (node: Element) => {
+			const { backgroundColor, color, fontSize, fontWeight, minHeight, borderRadius, paddingLeft, outlineColor, outlineStyle } = getComputedStyle(node);
+			return { backgroundColor, color, fontSize, fontWeight, minHeight, borderRadius, paddingLeft, ...(outlineStyle === 'none' ? {} : { outlineColor }) };
+		};
+		try {
+			const field = page.raw.locator('main .t-select > select').first();
+			await field.click();
+			await page.raw.keyboard.press('ArrowDown');
+			await page.raw.keyboard.press('Enter');
+			await field.focus();
+			await page.raw.keyboard.press('Enter');
+			await page.raw.keyboard.press('ArrowDown');
+			const real = { chosen: await field.locator('option:checked').evaluate(look), focus: await field.locator('option:focus-visible').evaluate(look), mark: await field.locator('option:checked').evaluate((node) => getComputedStyle(node, '::checkmark').backgroundColor) };
+			await page.raw.goto(page.raw.url().replace(/doc=[^&#]*.*$/, 'doc=foundations/states'));
+			const section = await choose(page.raw, 'option');
+			const drawn = (state: string) => section.locator(`[data-state="${state}"] [data-one]`);
+			await expect.poll(() => drawn('Foco').evaluate(look)).toEqual(real.focus);
+			expect(await drawn('Elegido').evaluate(look)).toEqual(real.chosen);
+			expect(await drawn('Elegido').locator('svg').evaluate((node) => getComputedStyle(node).color)).toBe(real.mark);
+		} finally {
+			await page.close();
+		}
+	});
 
 	for (const family of families) {
 		it(`shows each piece of ${family.name} in the states it has, and says which do not apply`, async () => {
@@ -103,6 +151,7 @@ describe('the page of the states', () => {
 						}
 						if ((await looks(page.raw, `[data-piece] [data-state="${name}"] .place`)) === rest) wrong.push(`${key}: ${name} looks as at rest`);
 					}
+					for (const state of await page.raw.evaluate(departs)) if (!apart.some((one) => one.pieces.includes(key) && one.states.includes(state as (typeof stateNames)[number]))) wrong.push(`${key}: ${state} is not as the list says, and the page does not tell it`);
 					expect(await section.locator('.choose a').getAttribute('href'), key).toContain(piece.path);
 					expect(await section.locator('[data-differs] p').allTextContents(), key).toEqual(apart.filter((one) => one.pieces.includes(key)).map((one) => `${one.what} ${one.why}`));
 				}
@@ -111,5 +160,46 @@ describe('the page of the states', () => {
 				await page.close();
 			}
 		}, 60000);
+	}
+
+	it('tells together everything that is different, and what is made of each piece', async () => {
+		const page = await openManual('foundations/states', { ...desk, theme: 'light' });
+		try {
+			const told = await page.raw.locator('[data-apart]').evaluateAll((all) => all.map((one) => [...one.children].map((part) => part.textContent)));
+			expect(told).toEqual(apart.map((one) => [one.title, one.pieces.map((key) => pieces[key].name).join(', '), one.what, one.why]));
+			const made = await page.raw.locator('[data-made] span').allTextContents();
+			expect([...new Set(made.flatMap((names) => names.split(', ')))].sort()).toEqual(Object.keys(within).sort());
+			expect(await page.raw.locator('[data-section="pieces"]').innerText()).toContain(still.join(', '));
+		} finally {
+			await page.close();
+		}
+	});
+
+	for (const width of [320, 390, 1280]) {
+		for (const theme of ['light', 'dark'] as const) {
+			it(`is read at ${width} in ${theme} without scrolling sideways, with any piece`, async () => {
+				const page = await openManual('foundations/states', { width, height: 844, theme, touch: width < 1024 });
+				try {
+					const wide = () => page.raw.evaluate((width) => {
+						const out = [...document.querySelectorAll('main [data-held]')].filter((held) => {
+							const place = held.parentElement!.getBoundingClientRect();
+							return [...held.querySelectorAll('*')].some((node) => {
+								const one = node.getBoundingClientRect();
+								return one.width > 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(node).clipPath === 'none' && /* where a finger takes a slider, wider than what is drawn */ !node.matches('[type=range]') && (one.left < place.left - 1 || one.right > place.right + 1);
+							});
+						});
+						return [document.documentElement.scrollWidth > width ? 'the page' : '', ...out.map((one) => one.closest('[data-state],[data-pair]')!.getAttribute('data-state') ?? 'a pair')].filter(Boolean);
+					}, width);
+					const wrong = [...(await wide())];
+					for (const key of Object.keys(pieces)) {
+						await choose(page.raw, key);
+						wrong.push(...(await wide()).map((one) => `${key}: ${one}`));
+					}
+					expect(wrong).toEqual([]);
+				} finally {
+					await page.close();
+				}
+			}, 90000);
+		}
 	}
 });
