@@ -36,8 +36,7 @@
 	let { tone, title, text, children, href, target, onactivate, busy, busyLabel, disabled = false }: Props = $props();
 
 	const button = $derived(href === undefined && onactivate !== undefined);
-	const waiting = $derived(button && !!busy && !disabled);
-	const wait = createWait(() => waiting);
+	const wait = createWait(() => button && busy && !disabled);
 	// One that can wait has the places of its wait from the start, so what the product put in it is never made again
 	const waits = $derived(button && (busy !== undefined || !!busyLabel || wait.began));
 	const action = $derived(href !== undefined || onactivate !== undefined);
@@ -61,7 +60,7 @@
 {#if href !== undefined}
 	<a class={classes} {href} {target} rel={target === '_blank' ? 'noopener noreferrer' : undefined} onclick={() => onactivate?.()}>{@render body()}</a>
 {:else if onactivate}
-	<button type="button" class={classes} {disabled} aria-disabled={waiting || undefined} aria-busy={wait.shown || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
+	<button {@attach wait.follow} type="button" class={classes} {disabled} aria-disabled={wait.waiting || undefined} aria-busy={wait.shown || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
 {:else}
 	<div class={classes} role={tone === 'danger' ? 'alert' : 'status'}>{@render body()}</div>
 {/if}

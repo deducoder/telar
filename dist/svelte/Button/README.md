@@ -22,7 +22,7 @@ Pinta el mismo marcado que el uso solo con clases: `t-btn` más `t-btn--primary`
 
 ### Waiting
 
-Si la espera de `busy` pasa de 300 ms, y solo entonces, lleva `is-busy` y `aria-busy`: su etiqueta sale y luego entra la espera, el `t-spin` con `busyLabel` (sin él, con la misma etiqueta: nunca el anillo solo). Una espera más corta nunca la muestra. Apagado gana: un botón con `disabled` que además espera se ve y se oye solo apagado, y muestra la espera cuando deja de estarlo.
+Si la espera de `busy` pasa de 300 ms, y solo entonces, lleva `is-busy` y `aria-busy`: su etiqueta sale y luego entra la espera, el `t-spin` con `busyLabel` (sin él, con la misma etiqueta: nunca el anillo solo). Una espera más corta nunca la muestra. Apagado gana: un botón con `disabled`, o en un grupo (`fieldset`) apagado, que además espera se ve y se oye solo apagado, y muestra la espera cuando deja de estarlo.
 
 El `t-spin` es el anillo de los símbolos de estado: su camino completo tenue y un tramo que gira. Toma la caja del ícono del botón: 24, y 20 en uno chico.
 

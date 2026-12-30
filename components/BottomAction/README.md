@@ -29,7 +29,7 @@ Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra d
 | `icon` | `string` | | la ruta de un ícono, que va antes de la etiqueta |
 | `quiet` | `boolean` | `false` | se ve a la mitad y sin sombra, pero responde: un lugar cerrado que aún deja ver lo elegido |
 | `disabled` | `boolean` | `false` | la deja a la mitad, sin sombra y sin responder, también con `href` |
-| `busy` | `boolean` | `false` | no acepta otro toque y, si la espera pasa de 300 ms, muestra el anillo (sin girar con movimiento reducido) y `busyLabel`, sin cambiar de ancho, como `Button`. Apagado gana: con `disabled` se ve y se oye solo apagada, y muestra la espera cuando deja de estarlo |
+| `busy` | `boolean` | `false` | no acepta otro toque y, si la espera pasa de 300 ms, muestra el anillo (sin girar con movimiento reducido) y `busyLabel`, sin cambiar de ancho, como `Button`. Apagado gana: con `disabled`, o en un grupo (`fieldset`) apagado, se ve y se oye solo apagada, y muestra la espera cuando deja de estarlo |
 | `busyLabel` | `string` | | lo que dice el botón durante la espera, como "Enviando"; sin él sigue la etiqueta. Va siempre, no solo mientras espera |
 
 ## Events

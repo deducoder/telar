@@ -49,7 +49,7 @@ Con solo las clases, el que espera lleva `is-busy`, `aria-busy="true"` y `aria-d
 | `target` | `string` | | dónde se abre el enlace; con `_blank` la otra página se abre en otra pestaña, sin acceso a esta ni a su dirección |
 | `busy` | `boolean` | `false` | mientras la acción del botón espera: un toque no hace nada y conserva el foco, con `aria-disabled` en lugar de `disabled`; pasados 300 ms se ve, con `is-busy` y `aria-busy` |
 | `busyLabel` | `string` | | qué espera ("Activando…"), en lugar del texto; va siempre, para que el aviso le guarde su lugar |
-| `disabled` | `boolean` | `false` | la acción del botón no se puede usar ahora: se ve a la mitad y un toque no hace nada; gana a `busy` |
+| `disabled` | `boolean` | `false` | la acción del botón no se puede usar ahora: se ve a la mitad y un toque no hace nada; gana a `busy`, también cuando lo que se apaga es su grupo (`fieldset`) |
 
 ## Snippets
 

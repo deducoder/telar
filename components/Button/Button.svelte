@@ -48,13 +48,14 @@
 
 {#snippet button()}
 	<button
+		{@attach wait.follow}
 		{...rest}
 		{type}
 		{disabled}
 		class={['t-btn', `t-btn--${variant}`, variant === 'text' && danger && 't-btn--danger', block && 't-btn--block', small && 't-btn--small', wait.shown && 'is-busy']}
 		aria-describedby={reason ? [described, `${uid}-why`].filter(Boolean).join(' ') : described}
 		aria-busy={wait.shown ? 'true' : undefined}
-		aria-disabled={busy && !disabled ? 'true' : undefined}
+		aria-disabled={wait.waiting ? 'true' : undefined}
 		onclick={(event) => {
 			// A button that sends its form does not send it again
 			if (busy) return event.preventDefault();

@@ -59,7 +59,7 @@
 		class: ['t-iconbtn', LOOK[variant], danger && 't-iconbtn--danger', small ? 't-iconbtn--small' : large && 't-iconbtn--large', wait.shown && 'is-busy'],
 		'aria-label': label,
 		'aria-busy': wait.shown ? ('true' as const) : undefined,
-		'aria-disabled': busy && !disabled ? ('true' as const) : rest['aria-disabled'],
+		'aria-disabled': wait.waiting ? ('true' as const) : rest['aria-disabled'],
 		onclick: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => {
 			// It does not go to its address nor send its form while it waits
 			if (busy) return event.preventDefault();
@@ -76,7 +76,7 @@
 	{#if href !== undefined && !disabled}
 		<a bind:this={button} {...common as unknown as HTMLAnchorAttributes} {href} {target} {rel} {download}>{@render face()}</a>
 	{:else}
-		<button bind:this={button} {...common} {type} {disabled}>{@render face()}</button>
+		<button bind:this={button} {@attach wait.follow} {...common} {type} {disabled}>{@render face()}</button>
 	{/if}
 {/snippet}
 

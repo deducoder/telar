@@ -44,6 +44,6 @@
 	{#if href && !disabled}
 		<a class={look} {href} aria-busy={wait.shown ? 'true' : undefined} aria-disabled={busy ? 'true' : undefined} onclick={tap}>{@render faces(face, wait, waits, busyLabel)}</a>
 	{:else}
-		<button type="button" class={look} {disabled} aria-busy={wait.shown ? 'true' : undefined} aria-disabled={busy && !disabled ? 'true' : undefined} onclick={tap}>{@render faces(face, wait, waits, busyLabel)}</button>
+		<button {@attach wait.follow} type="button" class={look} {disabled} aria-busy={wait.shown ? 'true' : undefined} aria-disabled={wait.waiting ? 'true' : undefined} onclick={tap}>{@render faces(face, wait, waits, busyLabel)}</button>
 	{/if}
 </div>
