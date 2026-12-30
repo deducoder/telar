@@ -53,7 +53,7 @@ export const docs: Docs = {
 			blocks: [
 				{ type: 'text', text: "La fila de en medio, en cada estado. El estado es una forma propia dentro del grupo, igual que una opción de menú." },
 				{ type: 'state-table', id: "try-list", piece: "List" },
-				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Margen", "8"], ["Esquina", "8"], ["Hover", "<code>text</code> al 6 %"], ["Presionado", "<code>text</code> al 12 %"], ["Foco", "Anillo interno de 1.5 en <code>line-strong</code>"]] },
+				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Margen", "8"], ["Esquina", "8"], ["Hover", "<code>text</code> al 6 %"], ["Presionado", "<code>text</code> al 12 %"], ["Foco", "Anillo interno de 1.5 en <code>accent</code>"]] },
 				{ type: 'rules', items: [
 					"<b>Sin línea junto al estado.</b> La fila que se señala, se presiona o tiene el foco oculta sus dos líneas, la de arriba y la de abajo.",
 					"<b>Lo que se lee, sin estados.</b> La lista de datos no se toca y no tiene estados."
