@@ -7,7 +7,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const css = readFileSync(join(here, 'telar.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** Top-level rules of the stylesheet, each with the media query that wraps it, if any. */
-function rules() {
+function rules(css: string) {
 	const found: { media: string; selector: string }[] = [];
 	let i = 0;
 	while (i < css.length) {
@@ -22,7 +22,10 @@ function rules() {
 			j++;
 		}
 		const body = css.slice(open + 1, j - 1);
-		if (head.startsWith('@media')) {
+		if (head.startsWith('@supports')) {
+			// Its rules go on being read as if they were at the top level
+			found.push(...rules(body));
+		} else if (head.startsWith('@media')) {
 			for (const inner of innerRules(body)) found.push({ media: head, selector: inner });
 		} else if (!head.startsWith('@')) {
 			found.push({ media: '', selector: head });
@@ -69,7 +72,7 @@ function split(list: string) {
 }
 
 describe('hover only where there is a pointer', () => {
-	const all = rules();
+	const all = rules(css);
 
 	it('keeps every :hover selector inside @media (hover:hover)', () => {
 		const loose = all
@@ -96,7 +99,7 @@ describe('hover only where there is a pointer', () => {
 		const wrapped = all
 			.filter((rule) => rule.media === '@media (hover:hover)')
 			.flatMap((rule) => split(rule.selector));
-		for (const selector of ['.t-btn--primary:hover:where(:not(:disabled,.is-disabled))', '.t-choice:hover', '.t-menu :is(button,a):hover', '.t-switch:checked:hover:not(:disabled)', '.t-tipwrap:hover>.t-tip', '.t-days>button:not([aria-pressed="true"]):hover']) {
+		for (const selector of ['.t-btn--primary:hover:where(:not(:disabled,.is-disabled,.is-busy))', '.t-choice:hover:not(.is-off)', '.t-menu :is(button,a):hover', '.t-switch:checked:hover:not(:disabled)', '.t-tipwrap:hover>.t-tip', '.t-days>button:not([aria-pressed="true"]):hover:where(:not(:disabled))']) {
 			expect(wrapped, selector).toContain(selector);
 		}
 	});

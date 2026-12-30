@@ -94,7 +94,7 @@ for (const theme of behaviorThemes) {
 				// What the engine makes of a line of 1.5, which it rounds to the pixels of its screen
 				const ring = await page.evaluate(() => {
 					const box = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-					box.style.outline = '1.5px solid var(--line-strong)';
+					box.style.outline = '1.5px solid var(--accent)';
 					const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(box);
 					box.remove();
 					return { outlineStyle, outlineWidth, outlineColor };

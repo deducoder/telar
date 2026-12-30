@@ -28,8 +28,8 @@
 		'surface-inset': 'Relleno dentro de algo elevado: botón de icono, pastilla, campo. Un paso hacia el fondo. Nunca el mismo tono que su contenedor.',
 		text: 'Texto principal y títulos.',
 		'text-muted': 'Texto secundario, notas, ayuda, iconos de apoyo. No se aclara más.',
-		line: 'Filetes y bordes suaves; también el relleno de lo deshabilitado. Nunca marca un control ni lleva texto.',
-		'line-strong': 'Borde de control: botón secundario, checkbox, radio, switch apagado; anillo de foco de secundario, texto e icono.',
+		line: 'Filetes y bordes suaves. Nunca marca un control ni lleva texto.',
+		'line-strong': 'Borde de control: botón secundario, checkbox, radio, switch apagado.',
 		accent: 'Botón principal, selección, switch encendido, enlace, foco. Lo cambian el producto y el cliente con data-accent.',
 		'on-accent': 'Texto e icono sobre accent y danger. En oscuro el botón principal se invierte.',
 		'code-keyword': 'Palabras clave del código de un ejemplo, sobre el bloque de código (surface-alt). Signos, comentarios y números de línea usan text-muted.',
@@ -40,7 +40,7 @@
 		'elevation-filter': 'La sombra de elevation como filtro, para lo que cambia de forma.',
 		'shadow-float': 'Nivel 4: la etiqueta de un botón de icono.',
 		veil: 'Velo detrás de hojas y diálogos. Nivel 3.',
-		'state-to': 'Hacia dónde se mezclan hover y presionado. No se pinta: solo lo usa la regla de Interaction states.'
+		'state-to': 'Hacia dónde se mezcla lo que tiene un fondo propio al señalarlo o presionarlo. No se pinta solo.'
 	};
 </script>
 

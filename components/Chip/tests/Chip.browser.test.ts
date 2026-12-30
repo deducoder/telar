@@ -5,6 +5,15 @@ afterAll(closeHarness);
 
 const open = (given: object, options: OpenOptions = {}) => openFixture('ChipFixture', { ...options, props: { given: JSON.stringify(given), ...options.props } });
 const chip = (page: FixturePage) => page.raw.locator('.t-chip');
+/** What the browser computes for a color written with the tokens. */
+const painted = (page: FixturePage, property: 'color' | 'backgroundColor', value: string) =>
+	page.raw.evaluate(([property, value]) => {
+		const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+		probe.style[property as 'color'] = value;
+		const found = getComputedStyle(probe)[property as 'color'];
+		probe.remove();
+		return found;
+	}, [property, value]);
 const widths = [['a phone', 390], ['a computer', 1280]] as const;
 
 /** Where the text of the chip starts, as it is drawn, and what surrounds it. */
@@ -110,7 +119,7 @@ describe('Chip that filters', () => {
 			await page.settled();
 			const ring = await page.raw.evaluate(() => {
 				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-				probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+				probe.style.cssText = 'outline:1.5px solid var(--accent);outline-offset:2px';
 				const { outline, outlineOffset } = getComputedStyle(probe);
 				probe.remove();
 				return { outline, outlineOffset };
@@ -309,15 +318,6 @@ describe('Chip in its two sizes', () => {
 describe('Chip that is removed', () => {
 	const removable = (given: object = {}, options: OpenOptions = {}) => open(given, { ...options, props: { takes: 'yes', ...options.props } });
 	/** The color of a value of Telar as the page writes it. */
-	const painted = (page: FixturePage, property: 'color' | 'backgroundColor', value: string) =>
-		page.raw.evaluate(([property, value]) => {
-			const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-			probe.style[property as 'color'] = value;
-			const found = getComputedStyle(probe)[property as 'color'];
-			probe.remove();
-			return found;
-		}, [property, value]);
-
 	it.each([
 		['default', 40, 32, 4, 16, 18],
 		['small', 32, 28, 2, 12, 16]
@@ -407,7 +407,7 @@ describe('Chip that is removed', () => {
 			await page.raw.keyboard.press('Tab');
 			const ring = await page.raw.evaluate(() => {
 				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-				probe.style.cssText = 'outline:1.5px solid var(--line-strong)';
+				probe.style.cssText = 'outline:1.5px solid var(--accent)';
 				const { outline, outlineOffset } = getComputedStyle(probe);
 				probe.remove();
 				return { outline, outlineOffset };
@@ -436,8 +436,9 @@ describe('Chip that is removed', () => {
 		try {
 			const x = page.raw.locator('.t-chip-x');
 			const rest = await page.style('.t-chip-mark', ['backgroundColor', 'color']);
-			expect((await page.style('.t-chip', ['color'])).color).toBe(await painted(page, 'color', 'var(--text-muted)'));
-			expect(await page.style('.t-chip-x', ['opacity', 'cursor'])).toEqual({ opacity: '0.5', cursor: 'not-allowed' });
+			// Whole at half, and its X with it, not twice
+			expect(await page.style('.t-chip', ['color', 'opacity'])).toEqual({ color: await painted(page, 'color', 'var(--text)'), opacity: '0.5' });
+			expect(await page.style('.t-chip-x', ['opacity', 'cursor'])).toEqual({ opacity: '1', cursor: 'not-allowed' });
 			await x.hover({ force: true });
 			await page.raw.mouse.down();
 			await page.settled();
@@ -556,17 +557,12 @@ describe('Chip that is off', () => {
 	it.each([[false], [true]])('looks turned off and does not answer, pressed or not: %s', async (pressed) => {
 		const page = await open({ disabled: true, pressed });
 		try {
-			const look = () => page.style('.t-chip', ['backgroundColor', 'color', 'cursor']);
-			const muted = await page.raw.evaluate(() => {
-				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-				probe.style.color = 'var(--text-muted)';
-				const { color } = getComputedStyle(probe);
-				probe.remove();
-				return color;
-			});
-			const rest = { backgroundColor: 'rgba(0, 0, 0, 0)', color: muted, cursor: 'not-allowed' };
+			const look = () => page.style('.t-chip', ['backgroundColor', 'color', 'cursor', 'opacity']);
+			// The same chip at half, on or not
+			const [ground, letter] = pressed ? ['color-mix(in srgb,var(--accent) 12%,transparent)', 'var(--accent)'] : ['color-mix(in srgb,var(--text) 5%,transparent)', 'var(--text)'];
+			const rest = { backgroundColor: await painted(page, 'backgroundColor', ground), color: await painted(page, 'color', letter), cursor: 'not-allowed', opacity: '0.5' };
 			expect(await look()).toEqual(rest);
-			if (pressed) expect((await page.style('.t-chip-mark', ['backgroundColor'])).backgroundColor).toBe(muted);
+			if (pressed) expect((await page.style('.t-chip-mark', ['backgroundColor'])).backgroundColor).toBe(await painted(page, 'backgroundColor', 'var(--accent)'));
 			await chip(page).hover({ force: true });
 			await page.raw.mouse.down();
 			await page.settled();

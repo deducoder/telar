@@ -72,7 +72,7 @@ export const docs: Docs = {
 			title: "States",
 			blocks: [
 				{ type: 'text', text: "Todos los estados fijos, para compararlos." },
-				{ type: 'text', text: "Hover y pressed salen de la regla de Interaction states, y el foco es un anillo de 1.5 que sigue la forma." },
+				{ type: 'text', text: "Señalado y presionado suman tinta sobre lo que el botón tenga en reposo, y el foco es un anillo azul de 1.5 que sigue la forma, rojo si destruye." },
 				{ type: 'state-table', id: "try-button", piece: "Button" },
 				{ type: 'text', text: "Un botón cuya acción espera al servidor lleva <code>busy</code> y <code>busyLabel</code>. Su texto sale y luego entra el anillo con la palabra de la espera, como «Guardando»." },
 				{ type: 'rules', items: [

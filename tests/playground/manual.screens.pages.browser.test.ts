@@ -20,7 +20,7 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 	accessibility: {
 		title: 'Accessibility',
 		rules: {
-			focus: ['Solo con teclado', 'Entra y vuelve', 'Orden visual', 'Color del control', 'El enlace, sin anillo'],
+			focus: ['Solo con teclado', 'Entra y vuelve', 'Orden visual', 'Un solo color', 'El enlace'],
 			labels: ['Si hay texto, no hay etiqueta', 'Un nombre por acción', 'Al tocar, actúa', 'Cumple WCAG 1.4.13'],
 			rules: ['Elementos reales', 'Nombre en cada icono', 'Nunca solo por color', 'Deshabilitado sin opacidad', 'El error, junto al campo', 'Idiomas y texto completo', '320 y 200 %']
 		}

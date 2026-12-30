@@ -40,7 +40,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Con el dedo, el toast se detiene o se quita antes de tiempo." },
 				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Lo que cuenta al soltarlo o al regresar", "Lo que le quedaba, con mínimo 2 s"], ["Movimiento para empezar a deslizar", "8"], ["Cuánto sube", "La mitad de lo que sube el dedo"], ["Cuánto cede hacia abajo", "Un tercio, máximo 12"], ["Cuánto se aclara", "50 % cuando el dedo ha subido 96"], ["Cuándo se quita", "Si el dedo sube 32 o si se suelta a más de 0.5 px/ms hacia arriba"], ["Al quitarse", "Se desvanece mientras sube 8 más, acelerando (--motion-base, ease-in)"], ["Al regresar", "Su lugar, con --spring (12 Motion); su color, sin rebote (--motion-fast, ease-out)"]] },
 				{ type: 'rules', items: [
-					"<b>Mantener presionado lo detiene.</b> Toma el presionado de 05 Interaction states, para que se note; al soltarlo vuelve a contar.",
+					"<b>Mantener presionado lo detiene.</b> Toma el mismo presionado que las demás piezas, para que se note; al soltarlo vuelve a contar.",
 					"<b>Deslizar hacia arriba lo quita.</b> Empieza después de un poco de movimiento, para que un toque con temblor solo lo detenga, y sube menos que el dedo, para que al soltarlo siga en la pantalla y se vea irse.",
 					"<b>Nunca se encoge.</b> Mientras sube no se encoge, ni su texto: solo se aclara.",
 					"<b>Se va donde lo sueltas.</b> Se desvanece cerca de donde se soltó.",

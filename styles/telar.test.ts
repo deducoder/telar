@@ -130,7 +130,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('puts the two actions of a page in one pill, each half answering on its own over its veil, and cuts a long title before it', () => {
 		expect(css).toContain('.t-pagehead--tab>h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
-		expect(css).toContain('.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}');
+		expect(css).toContain('.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}');
 	});
 
 	it('sets the name of a photo card that a product writes in the sans of the text', () => {
@@ -167,8 +167,9 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('dims a line item that ran out with its stepper', () => {
-		expect(css).toContain('.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}');
-		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}');
+		expect(css).toContain('.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:var(--state-disabled)}');
+		// Its buttons do not go down twice
+		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{opacity:1}');
 	});
 
 	it('puts an action of a field on the line of its label with its letters at the edge of the field', () => {

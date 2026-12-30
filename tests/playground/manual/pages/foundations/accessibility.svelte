@@ -69,8 +69,8 @@
 			<li><b>Solo con teclado</b><span>El foco solo se ve con teclado (<code>:focus-visible</code>) y nunca se quita sin reemplazo.</span></li>
 			<li><b>Entra y vuelve</b><span>Al abrir una hoja o un diálogo el foco entra en ella; al cerrarla vuelve al control que la abrió.</span></li>
 			<li><b>Orden visual</b><span>El orden de tabulación sigue el orden visual.</span></li>
-			<li><b>Color del control</b><span>El anillo toma el color del control en su estado: <code>line-strong</code> si está apagado o es secundario, acento si está encendido o es principal, <code>danger</code> si destruye. Switch, checkbox y radio apagados llevan anillo gris; encendidos, de acento.</span></li>
-			<li><b>El enlace, sin anillo</b><span>El enlace no lleva anillo: con foco, el texto y el subrayado pasan a acento sobre el tinte de acento, del alto de la línea y con esquinas de 8. Funciona igual suelto y dentro de un párrafo.</span></li>
+			<li><b>Un solo color</b><span>El anillo es del color de acento en todos los controles, encendidos o apagados; <code>danger</code> si destruye o tiene un error, y <code>success</code> en un campo comprobado.</span></li>
+			<li><b>El enlace</b><span>Un enlace suelto, del pie o de la ruta de páginas lleva el anillo en lugar de su línea: de 30 de alto, 6 a cada lado del texto y esquinas de 8. Dentro de un párrafo el anillo rodea cada renglón del enlace, también en lugar de su línea.</span></li>
 		</ol>
 	</section>
 

@@ -33,14 +33,22 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('keeps its color under the pointer, and is filled with the line color when it is off', async () => {
+		it('darkens its color under the pointer, as a filled button, and is the same at half when it is off', async () => {
 			const page = await openFixture('CheckStatesFixture', { theme });
 			try {
 				const color = await colors(page);
 				await page.raw.hover('#half');
 				await page.settled();
-				expect((await mark(page, 'half')).border).toBe(color.accent);
-				expect(await mark(page, 'half-off')).toMatchObject({ border: color.line, background: color.line, dash: { width: '10px', height: '2px' } });
+				const over = await page.raw.evaluate(() => {
+					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+					probe.style.backgroundColor = 'color-mix(in srgb,var(--state-to) 25%,var(--accent))';
+					const { backgroundColor } = getComputedStyle(probe);
+					probe.remove();
+					return backgroundColor;
+				});
+				expect(await mark(page, 'half')).toMatchObject({ border: over, background: over });
+				expect(await mark(page, 'half-off')).toMatchObject({ border: color.accent, background: color.accent, dash: { width: '10px', height: '2px' } });
+				expect(await page.style('#half-off', ['opacity'])).toEqual({ opacity: '0.5' });
 			} finally {
 				await page.close();
 			}
@@ -48,7 +56,7 @@ for (const theme of behaviorThemes) {
 	});
 
 	describe(`what is wrong in a check and in a group of options (${theme})`, () => {
-		it('draws the border of a check that is missing in the tone of an error, and not once it is marked', async () => {
+		it('draws the border of a check that is missing in the tone of an error, and the whole box once it is marked', async () => {
 			const page = await openFixture('CheckStatesFixture', { theme });
 			try {
 				const color = await colors(page);
@@ -56,7 +64,7 @@ for (const theme of behaviorThemes) {
 				await page.raw.hover('#wrong');
 				await page.settled();
 				expect((await mark(page, 'wrong')).border).toBe(color.danger);
-				expect((await mark(page, 'wrong-on')).border).toBe(color.accent);
+				expect(await mark(page, 'wrong-on')).toMatchObject({ border: color.danger, background: color.danger });
 			} finally {
 				await page.close();
 			}

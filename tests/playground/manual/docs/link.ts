@@ -51,10 +51,10 @@ export const docs: Docs = {
 			level: 2,
 			title: "States",
 			blocks: [
-				{ type: 'text', text: "Todos los estados fijos, para compararlos. Señalado, presionado y con el foco sale su línea completa. Al presionarlo se oscurece, o se aclara en oscuro, y el foco pinta un fondo detrás." },
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. Señalado y presionado sale su línea completa. Al presionarlo se oscurece, o se aclara en oscuro, y con el foco un anillo toma el lugar de la línea." },
 				{ type: 'state-table', id: "try-link", piece: "Link" },
 				{ type: 'rules', items: [
-					"<b>Suelto, sin línea.</b> En su propia línea, en una fila o en un pie va en acento, porque su posición ya dice que es un enlace; la línea sale al señalarlo, al presionarlo y con el foco.",
+					"<b>Suelto, sin línea.</b> En su propia línea, en una fila o en un pie va en acento, porque su posición ya dice que es un enlace; la línea sale al señalarlo y al presionarlo, y con el teclado el anillo toma su lugar.",
 					"<b>En un párrafo, con línea.</b> Con <code>inline</code> va en el color del texto con la línea al 40 % y toma el acento al señalarlo. Con las clases es <code>t-link t-link--inline</code>."
 				] },
 			]

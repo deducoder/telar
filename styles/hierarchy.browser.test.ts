@@ -74,11 +74,12 @@ for (const theme of ['light', 'dark'] as const) {
 			}
 		});
 
-		it('leaves the floating ones as they are today', () => {
+		it('keeps the ground of the floating ones and lightens only their text or their icon', () => {
 			const { looks, colors } = drawn[theme]!;
-			expect(looks['float-text-off']).toMatchObject({ opacity: '1', fill: colors.raised, content: looks['float-text-rest'].content });
+			expect(looks['float-text-off']).toMatchObject({ opacity: '1', fill: colors.raised });
+			expect(looks['float-text-off'].content).not.toBe(looks['float-text-rest'].content);
 			expect(looks['float-icon-rest']).toMatchObject({ opacity: '1', fill: colors.raised });
-			expect(looks['float-icon-off']).toMatchObject({ opacity: '1', fill: 'rgba(0, 0, 0, 0)', content: colors.line });
+			expect(looks['float-icon-off']).toMatchObject({ opacity: '1', fill: colors.raised, content: colors.line });
 		});
 	});
 }

@@ -60,6 +60,6 @@
 	p{ margin:0}
 	.row{ display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:0;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:inherit;text-align:start}
 	.row .t-ico{ color:var(--text-muted)}
-	.row:active{ background:color-mix(in srgb,var(--text) 12%,transparent)}
-	.row:focus-visible{ outline:1.5px solid var(--line-strong);outline-offset:-2px}
+	.row:active{ background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+	.row:focus-visible{ outline:1.5px solid var(--accent);outline-offset:-2px}
 </style>

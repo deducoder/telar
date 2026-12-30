@@ -25,6 +25,15 @@ describe.each([['the field', false], ['the loose form', true]])('Select with the
 			await expect.poll(() => at(page)).toBe('cash');
 			await page.raw.keyboard.press('ArrowDown');
 			await expect.poll(() => at(page)).toBe('card');
+			// The current one is marked with the gray of what is pointed at, never in blue
+			const colors = await page.raw.evaluate(() => {
+				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+				probe.style.backgroundColor = 'color-mix(in srgb,var(--text) 6%,transparent)';
+				const both = [document.activeElement!, probe].map((one) => getComputedStyle(one).backgroundColor);
+				probe.remove();
+				return both;
+			});
+			expect(colors[0]).toBe(colors[1]);
 			expect(await value(page)).toBe('"cash"');
 			await page.raw.keyboard.press('Enter');
 			await expect.poll(() => value(page)).toBe('"card"');

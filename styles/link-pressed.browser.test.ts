@@ -92,12 +92,12 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 		}
 	});
 
-	it('shows a softer mark under a pointer in the side navigation, and none on the page that is open', async () => {
+	it('shows a softer mark under a pointer in the side navigation, over its blue on the page that is open', async () => {
 		const page = await open(theme);
 		try {
 			expect(await background(page, '#side')).toBe(CLEAR);
 			expect(await over(page, '#side')).toBe(await paint(page, mark(6)));
-			expect(await over(page, '#side-current')).toBe(await paint(page, 'var(--accent-tint)'));
+			expect(await over(page, '#side-current')).toBe(await paint(page, 'color-mix(in srgb, var(--text) 6%, var(--accent-tint))'));
 		} finally {
 			await page.close();
 		}
@@ -173,11 +173,11 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 		}
 	});
 
-	it('shows a softer mark under a pointer on a wide row, and none on the chosen row', async () => {
+	it('shows a softer mark under a pointer on a wide row, over its blue on the chosen row', async () => {
 		const page = await open(theme);
 		try {
 			expect(await over(page, '#wide')).toBe(await paint(page, toward('var(--surface-alt)', 94)));
-			expect(await over(page, '#wide-current')).toBe(await paint(page, 'var(--accent-tint)'));
+			expect(await over(page, '#wide-current')).toBe(await paint(page, 'color-mix(in srgb, var(--text) 6%, var(--accent-tint))'));
 		} finally {
 			await page.close();
 		}

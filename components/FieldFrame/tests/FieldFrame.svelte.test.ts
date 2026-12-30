@@ -42,4 +42,23 @@ describe('FieldFrame', () => {
 		expect(framed().labelledby).toBeUndefined();
 		expect(document.querySelector('.t-help')!.textContent).toBe('Hasta diez.');
 	});
+
+	const NOTES = { error: 'Revisa el correo.', checking: 'Comprobando…', success: 'Está disponible.' };
+	it.each([
+		[['error', 'checking', 'success'], 'error', 't-help--error'],
+		[['error', 'checking'], 'error', 't-help--error'],
+		[['error', 'success'], 'error', 't-help--error'],
+		[['checking', 'success'], 'checking', 't-help--info'],
+		[['error'], 'error', 't-help--error'],
+		[['checking'], 'checking', 't-help--info'],
+		[['success'], 'success', 't-help--success'],
+		[[], undefined, undefined]
+	] as const)('with %j it answers %s, and says only that in the place of the help', (given, answer, tone) => {
+		draw({ label: 'Correo', help: 'El de siempre.', ...Object.fromEntries(given.map((one) => [one, NOTES[one]])) });
+		expect(framed().answer).toBe(answer);
+		const says = document.querySelectorAll('.t-help');
+		expect(says).toHaveLength(1);
+		expect(says[0].textContent).toBe(answer ? NOTES[answer] : 'El de siempre.');
+		expect(says[0].classList.contains(tone ?? 't-help')).toBe(true);
+	});
 });

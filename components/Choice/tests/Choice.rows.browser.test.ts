@@ -213,7 +213,7 @@ describe('the rows of a Choice', () => {
 				const check = document.activeElement as HTMLElement;
 				const row = check.closest('label')!;
 				const probe = document.createElement('i');
-				probe.style.boxShadow = 'inset 0 0 0 1.5px var(--line-strong)';
+				probe.style.boxShadow = 'inset 0 0 0 1.5px var(--accent)';
 				row.append(probe);
 				const ring = getComputedStyle(probe).boxShadow;
 				probe.remove();

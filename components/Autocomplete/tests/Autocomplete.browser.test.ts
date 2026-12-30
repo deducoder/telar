@@ -140,6 +140,23 @@ describe('the option of an Autocomplete that Enter would choose', () => {
 			return { name: one.textContent, whole: top >= list.top - 0.5 && bottom <= list.bottom + 0.5, at: Math.round((top - list.top) / 44) };
 		});
 
+	it('is marked with the gray of what is pointed at, never in blue', async () => {
+		const page = await openFixture('AutocompleteFixture', { width: 1280, height: 420 });
+		try {
+			await page.raw.click(field);
+			await shown(page);
+			await page.raw.keyboard.press('ArrowDown');
+			const colors = await page.raw.evaluate(() => {
+				const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+				probe.style.backgroundColor = 'color-mix(in srgb,var(--text) 6%,transparent)';
+				return [document.querySelector('[role="option"][aria-selected="true"]')!, probe].map((one) => getComputedStyle(one).backgroundColor);
+			});
+			expect(colors[0]).toBe(colors[1]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('comes whole into the list with the arrows, and the page stays where it is', async () => {
 		const page = await openFixture('AutocompleteFixture', { width: 1280, height: 420 });
 		try {

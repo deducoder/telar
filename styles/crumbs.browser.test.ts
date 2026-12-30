@@ -38,13 +38,15 @@ for (const theme of behaviorThemes) {
 			try {
 				const [text, muted] = [await colorOf(page, '--text'), await colorOf(page, '--text-muted')];
 				const link = await page.style('.t-crumbs a', ['fontSize', 'lineHeight', 'fontWeight', 'color', 'textDecorationLine']);
-				expect(link).toEqual({ fontSize: '15px', lineHeight: '22px', fontWeight: '400', color: muted, textDecorationLine: 'none' });
+				expect(link).toEqual({ fontSize: '15px', lineHeight: '22px', fontWeight: '400', color: muted, textDecorationLine: 'underline' });
+				expect((await page.style('.t-crumbs a', ['textDecorationColor'])).textDecorationColor).toBe('rgba(0, 0, 0, 0)');
 				expect(await page.style('.t-crumbs [aria-current]', ['fontWeight', 'color'])).toEqual({ fontWeight: '400', color: text });
 				expect(await page.style('.t-crumbs-sep', ['color', 'marginLeft', 'marginRight'])).toEqual({ color: muted, marginLeft: '8px', marginRight: '8px' });
 				expect((await page.rect('.t-crumbs a')).height).toBe(44);
 				expect((await page.rect('.t-crumbs a')).left).toBe((await page.rect('#room')).left);
 				await page.raw.hover('.t-crumbs a');
-				expect(await page.style('.t-crumbs a', ['color', 'textDecorationLine', 'textUnderlineOffset'])).toEqual({ color: text, textDecorationLine: 'underline', textUnderlineOffset: '4px' });
+				await page.settled();
+				expect(await page.style('.t-crumbs a', ['color', 'textDecorationColor', 'textUnderlineOffset'])).toEqual({ color: muted, textDecorationColor: muted, textUnderlineOffset: '4px' });
 			} finally {
 				await page.close();
 			}
@@ -89,11 +91,12 @@ for (const theme of behaviorThemes) {
 				await page.raw.keyboard.press('Tab');
 				const ring = await page.raw.evaluate(() => {
 					const one = document.activeElement!;
-					const style = getComputedStyle(one);
+					const style = getComputedStyle(one, '::after');
 					const clip = one.closest('ol')!;
-					return { text: one.textContent, line: style.outlineStyle, room: one.getBoundingClientRect().left - clip.getBoundingClientRect().left - parseFloat(style.outlineOffset) - parseFloat(style.outlineWidth) };
+					return { text: one.textContent, line: style.boxShadow, room: one.getBoundingClientRect().left - clip.getBoundingClientRect().left + parseFloat(style.left) };
 				});
-				expect([ring.text, ring.line]).toEqual(['Inicio', 'solid']);
+				expect(ring.text).toBe('Inicio');
+				expect(ring.line).toContain('1.5px inset');
 				expect(ring.room).toBeGreaterThanOrEqual(0);
 			} finally {
 				await page.close();

@@ -107,8 +107,8 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 				for (const id of ['pill-on', 'nav-on']) expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.65);
 			});
 
-			it('keeps the highlight of a switch and of a pill under the pointer', async () => {
-				for (const id of ['switch-on', 'pill-on']) {
+			it('keeps the highlight of what is chosen under the pointer', async () => {
+				for (const id of ['switch-on', 'pill-on', 'day-on', 'seg-button-on', 'nav-on', 'cal-on', 'tab-on', 'page-on', 'code-tab-on', 'header-on']) {
 					await page.raw.locator(`#${id}`).hover();
 					await page.settled();
 					expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.4);
@@ -146,6 +146,20 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 					await page.settled();
 					expect(apart(rest, await seen(page, id, 4)), id).toBeGreaterThan(80);
 				}
+			});
+
+			it('shows the focus of a field with an answer with the highlight of the system, as in the rest', async () => {
+				const mark = await system(page, 'Highlight');
+				await page.raw.keyboard.press('Shift');
+				for (const [id, target] of [['input', 'input'], ['input-wrong', 'input-wrong'], ['input-one-is-ok', 'input-one-is-ok'], ['stepper-field-wrong', 'stepper-field-wrong input']]) {
+					await page.raw.locator(`#${target}`).focus();
+					const { outlineColor, outlineWidth } = await page.style(`#${id}`, ['outlineColor', 'outlineWidth']);
+					expect([outlineColor, outlineWidth], id).toEqual([mark, '2px']);
+				}
+			});
+
+			it('fills a marked box that has an error with the highlight of the system', async () => {
+				expect((await seen(page, 'check-on-wrong')).share(highlight)).toBeGreaterThan(0.35);
 			});
 
 			it('parts the lines of a list', async () => {

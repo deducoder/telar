@@ -40,10 +40,11 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('is at half and does not respond when it cannot be chosen, and its end text says why', async () => {
+		it('can be read whole, with its box at half, and does not respond when it cannot be chosen, and its end text says why', async () => {
 			const page = await open();
 			try {
-				expect((await page.style('#off', ['opacity', 'cursor']))).toEqual({ opacity: '0.5', cursor: 'default' });
+				expect((await page.style('#off', ['opacity', 'cursor']))).toEqual({ opacity: '1', cursor: 'default' });
+				expect(await page.style('#off input', ['opacity'])).toEqual({ opacity: '0.5' });
 				expect(await page.raw.textContent('#off > .x')).toBe('Cerrado hoy');
 				await page.raw.click('#off', { force: true });
 				expect(await page.raw.isChecked('#off input')).toBe(false);

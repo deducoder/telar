@@ -6,6 +6,7 @@ type Tokens = {
 	spacing: Token[];
 	radius: Token[];
 	size: Record<string, string>;
+	states: { amounts?: Token[] };
 	motion: { product: Token[]; editorial: Token[] };
 	type: { families: Record<string, unknown>; roles: Record<string, string>; pairs: { dataType: string | null; title: string; text: string; fontSynthesis?: string }[] };
 };
@@ -27,6 +28,15 @@ function lightValues(tokens: Token[]): Variable[] {
 	}));
 }
 
+/** The amounts of the states. A piece with the ground of rest adds hover or press to it: those two are the sum, never written in tokens.json. */
+function stateValues(amounts?: Token[]): Variable[] {
+	// The guard of the API also reads the tokens of the last version, which kept no amounts before v0.16.0
+	if (!amounts) return [];
+	const percent = (name: string) => Number.parseFloat(String(amounts.find((one) => one.name === name)!.value));
+	const sum = (state: string) => ({ name: `state-rest-${state}`, value: `${percent('rest') + percent(state)}%` });
+	return [...lightValues(amounts).map(({ name, value }) => ({ name: `state-${name}`, value })), sum('hover'), sum('press')];
+}
+
 function defaults(tokens: Tokens, aliases: Record<string, string>): Variable[] {
 	const product = tokens.motion.product.flatMap((token) =>
 		token.name === 'toast'
@@ -41,6 +51,7 @@ function defaults(tokens: Tokens, aliases: Record<string, string>): Variable[] {
 		...lightValues(tokens.spacing),
 		...lightValues(tokens.radius),
 		...Object.entries(tokens.size).map(([key, value]) => ({ name: `size-${kebab(key)}`, value })),
+		...stateValues(tokens.states.amounts),
 		...product,
 		...lightValues(tokens.motion.editorial),
 		...['serif', 'sans', 'mono'].map((family) => ({ name: `font-${family}`, value: String(tokens.type.families[family]) })),

@@ -28,6 +28,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Slider`: un valor que se elige deslizando un círculo por una barra. Se lee siempre, junto al nombre, y se detiene en cada salto o, con `step="any"`, donde se suelte. Con `values` recorre solo los de una lista, como 5, 15 o 30, o con nombre. Con `range` lleva dos círculos que nunca se cruzan, para un inicio y un fin. Con `valuePlace="thumb"` el valor va sobre el círculo, y con `buttons` lleva un botón de menos y otro de más a los lados. Puede llevar marcas (`marks`), otro origen para el color (`origin`) y un texto en cada extremo (`startText`, `endText`). Mide 24 o 16 de círculo (`size`) y siempre se toca en 44. Viaja en un formulario, también sin JavaScript. El número se escribe como en `Field` o con tus palabras (`valueText`), y un lector de pantalla oye lo mismo.
 - `TabScreen`, `AppShell` y `DesktopShell`: `subtitle`, una frase debajo del título; `status`, el estado de lo que muestra la pantalla; `moreLabel` y `actionsLabel`, los nombres del menú y de los botones cuando `actions` es una lista, y `sticky`, para que los botones de la cabecera se queden arriba al desplazar.
 - `Tooltip` con `text`: un texto emergente para cualquier control que pongas adentro, sin dibujar ningún botón. Un lector de pantalla lo oye como la descripción de ese control.
+- Las variables `--state-*`: lo que suma cada estado de una pieza, para que lo que dibujes en tu producto responda igual. `--state-hover` y `--state-press`, al señalar y al presionar; `--state-strong-hover` y `--state-strong-press`, si va relleno de acento o de peligro; `--state-danger-hover` y `--state-danger-press`, en lo destructivo sin relleno; `--state-selected`, el azul de lo elegido; `--state-disabled`, lo apagado. `--state-rest` es el gris en reposo, y `--state-rest-hover` y `--state-rest-press`, ese gris ya señalado y presionado.
 - `telar-check` encuentra un `Select` con forma de campo dentro de un grupo (`t-group`), como los demás campos. Uno suelto (`compact`) sí va ahí.
 - `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.
 
@@ -41,6 +42,54 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un `b`, un `strong`, un título (`h1` a `h6`), un `th` o un `optgroup` sin estilo propio se dibujaba en 700.
   - Después: se dibuja en 500. Cualquier regla tuya que le dé otro peso gana.
   - Revisa: las negritas en los textos de tu producto, que se ven más ligeras. La letra ya no necesita un peso mayor que 500.
+- Todo lo que se toca responde igual al señalarlo y al presionarlo.
+  - Antes: cada pieza sumaba lo suyo. `Select`, los botones de `Slider` y `FileUpload` cambiaban menos que un botón, y no respondían el campo de `DatePicker`, el asa de `Sortable`, las pestañas de `CodeBlock`, la fila de `OnThisPage`, `t-search`, la acción de quitar de `SwipeRemove`, el botón flotante con texto, las horas de `TimePicker` ni una casilla, que solo oscurecía su orilla vacía.
+  - Después: señalado suma 6 % de tinta sobre lo que tenga en reposo, y presionado, o mientras lo que abrió sigue abierto, 12 %. Lo que va relleno de acento o de peligro suma 25 y 45 %, también una casilla marcada. Dentro de un menú, un `Popover`, una cabecera flotante o la barra de pestañas suma lo mismo sobre el fondo que ahí tenga.
+  - Revisa: si escribiste el señalado o el presionado de una de estas piezas, bórralo.
+- Lo que está elegido también responde al señalarlo y al presionarlo.
+  - Antes: un `Chip` encendido, la pestaña o el lugar actual y el día elegido no cambiaban, o solo al presionarlos. En `t-header`, el azul del lugar actual era más claro que en los demás.
+  - Después: suman lo mismo que las demás piezas, sobre su azul, y se siguen viendo elegidos. Todos usan el mismo azul.
+  - Revisa: si escribiste el señalado de algo elegido, bórralo.
+- El anillo del teclado es azul en todas las piezas.
+  - Antes: unas lo llevaban azul y otras gris, y las opciones de un `Menu`, `t-pill` y la fila de `OnThisPage`, el del navegador.
+  - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila. Una casilla de `CodeInput` lo lleva igual.
+  - Revisa: si pintaste el foco de una pieza tuya con `--line-strong`, cámbialo a `--accent`.
+- El anillo del teclado es rojo en todo lo que destruye y en todo lo que tiene un error.
+  - Antes: solo los botones de peligro lo llevaban rojo. Un campo con error se veía igual con el foco y sin él, y una casilla marcada con error seguía azul.
+  - Después: la opción que elimina de un `Menu`, el campo, el grupo de opciones, el interruptor, el archivo y sus botones lo llevan rojo mientras dure el error, y la casilla marcada se pinta de rojo. El fondo y el texto de un campo no cambian.
+  - Revisa: para cambiar el color del anillo de una pieza tuya, escribe `--t-ring` en ella.
+- El anillo de un campo comprobado es verde.
+  - Antes: un campo con `success` se veía igual con el foco y sin él, y sus botones y las casillas de `CodeInput` llevaban el anillo azul.
+  - Después: `Field`, `TextArea`, `Select`, `Autocomplete`, `CodeInput` y `Stepper` llevan el anillo y la orilla en verde hasta que cambia lo escrito.
+  - Revisa: nada, si no pintaste el foco de un campo tú.
+- Los enlaces sueltos se señalan, se presionan y se enfocan igual, también los del pie, la ruta de páginas y el regreso de una pantalla.
+  - Antes: con el teclado, `Link` llevaba un fondo azul, la ruta un anillo pegado al texto y el pie el del navegador. El pie no cambiaba al presionarlo, y la ruta presionada se veía igual que señalada.
+  - Después: al señalarlos sale su línea, al presionarlos además se oscurece su texto y con el teclado llevan un anillo de 30 de alto en lugar de la línea.
+  - Revisa: si usas `.t-link` con tu propio `::after`, el anillo ahora lo ocupa.
+- Dentro de un párrafo, un enlace con el teclado lleva el anillo en lugar de su línea.
+  - Antes: llevaba un fondo azul con su línea encima, y en dos renglones el fondo salía cortado.
+  - Después: el anillo rodea cada renglón, sin mover el texto. También en lo que vuelve a intentar un archivo de `FileUpload`, que al señalarlo toma el acento.
+  - Revisa: nada.
+- Lo que está apagado se ve como la misma pieza a la mitad y no responde al puntero ni al dedo.
+  - Antes: `Chip`, la casilla, el interruptor y los botones de una cantidad cambiaban a otros grises, las horas y las acciones de `ActionBar` bajaban a 40 %, y las muestras y los cuadros de `OptionGroup` se veían igual que los encendidos.
+  - Después: todos bajan al mismo valor, `--state-disabled`, y conservan su forma y su color, también lo que está elegido.
+  - Revisa: si pusiste tu propia opacidad a una pieza apagada, quítala para que no baje dos veces.
+- Lo que está apagado y hay que leer conserva su texto legible, con la razón de por qué no se puede.
+  - Antes: la tarjeta de una opción de `Choice` bajaba entera a la mitad, y el ícono de una fila apagada casi no se veía.
+  - Después: el texto de un campo, una fila, una opción de `Menu` y una tarjeta de opción pasa al gris de la ayuda, y solo la casilla baja a la mitad.
+  - Revisa: nada, si usas los componentes; con las clases, `t-choice is-off` ya no baja la opacidad.
+- La opción actual de una lista se marca en gris también en la paleta de comandos.
+  - Antes: `CommandPalette` la pintaba de azul con el texto claro, como si ya estuviera elegida.
+  - Después: lleva el mismo gris que la opción señalada de `Autocomplete` y de `Select`, y su texto se lee igual que el de las demás.
+  - Revisa: nada, si usas el componente.
+- Un botón que espera ya no se ve señalado, presionado ni abierto.
+  - Antes: al esperar con el puntero encima, con la barra espaciadora o con su menú abierto, conservaba el fondo de ese estado.
+  - Después: apagado gana a esperando, esperando a presionado y presionado a señalado.
+  - Revisa: nada, si usas los componentes.
+- El anillo del foco llega a todo lo que se toca y ya no se corta en una fila de pastillas.
+  - Antes: los botones y los enlaces de un control segmentado, y los de tu producto sin clase de Telar, llevaban el anillo del navegador; en `t-pills--scroll` y `t-toolbar-pills` el anillo salía cortado arriba y abajo.
+  - Después: todos llevan el anillo de Telar, sin peso, así que cualquier regla tuya gana, y esas filas le dejan lugar sin medir más.
+  - Revisa: si tu producto dibuja su propio foco, nada; si contaba con el del navegador, ahora es azul.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

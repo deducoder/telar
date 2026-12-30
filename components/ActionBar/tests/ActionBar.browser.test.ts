@@ -96,7 +96,7 @@ describe('the actions of ActionBar', () => {
 				expect((await acts(other)).map(({ left, width }) => [left, width])).toEqual(places);
 				const off = bar(other).getByRole('button', { name: 'Archivar' });
 				expect(await off.isDisabled()).toBe(true);
-				expect(await off.evaluate((one) => getComputedStyle(one).opacity)).toBe('0.4');
+				expect(await off.evaluate((one) => getComputedStyle(one).opacity)).toBe('0.5');
 				await off.click({ force: true });
 				expect(await heard(other)).toBe('');
 			});

@@ -185,7 +185,7 @@ describe('Pagination', () => {
 			const rest = await places();
 			for (const [selector, at, pressed, over] of [
 				[number(3), CLEAR, mark(12), mark(6)],
-				[number(4), ACCENT, mark(12, ACCENT), ACCENT],
+				[number(4), ACCENT, mark(12, ACCENT), mark(6, ACCENT)],
 				['nav a[rel="next"]', CLEAR, mark(12), mark(6)]
 			] as const) {
 				expect(await background(page, selector), `${selector} at rest`).toBe(await paint(page, at));
@@ -341,7 +341,7 @@ describe('Pagination', () => {
 			// The ring as this browser computes it: each one rounds its 1.5 to the dots of its screen
 			const ring = await page.raw.evaluate(() => {
 				const probe = document.createElement('i');
-				probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+				probe.style.cssText = 'outline:1.5px solid var(--accent);outline-offset:2px';
 				document.querySelector('.telar')!.append(probe);
 				const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(probe);
 				probe.remove();

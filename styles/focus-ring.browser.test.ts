@@ -24,7 +24,7 @@ for (const theme of behaviorThemes) {
 			try {
 				const expected = await page.raw.evaluate(() => {
 					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
-					probe.style.cssText = 'outline:1.5px solid var(--line-strong);outline-offset:2px';
+					probe.style.cssText = 'outline:1.5px solid var(--accent);outline-offset:2px';
 					const style = getComputedStyle(probe);
 					const ring = [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor].join(' ');
 					probe.remove();
