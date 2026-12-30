@@ -8,6 +8,7 @@
 	import TryButton from '../../docs/buttons/try-button.svelte';
 	import TryChip from '../../docs/chip/try-chip.svelte';
 	import TryField from '../../docs/field/try-field.svelte';
+	import EachPiece from '../../states/EachPiece.svelte';
 	import HeldPiece from '../../states/HeldPiece.svelte';
 	import { stateNames, states, type StateName } from '../../states/states';
 	import { orders, together } from '../../states/together';
@@ -59,6 +60,12 @@
 				</li>
 			{/each}
 		</ul>
+	</section>
+
+	<section data-section="pieces">
+		<h2>Each piece</h2>
+		<p>Elige una para verla en los estados que tiene. Avatar, Skeleton y Tooltip no salen porque no responden; ActionBar, AppBar y Popover, porque lo que responde en ellos son sus botones.</p>
+		<EachPiece />
 	</section>
 </FoundationPage>
 

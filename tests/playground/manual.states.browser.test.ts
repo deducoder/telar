@@ -1,11 +1,22 @@
 import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import { atRest, closeHarness, openManual } from '../browser/harness';
+import { families } from './manual/states/pieces';
 import { stateNames, states } from './manual/states/states';
 
 afterAll(closeHarness);
 
 const desk = { width: 1280, height: 900 };
+
+/** Goes to a piece with the `Select` of the page. */
+async function choose(page: Page, key: string) {
+	const section = page.locator('[data-section="pieces"]');
+	await section.locator('.choose select').selectOption(key);
+	await section.locator(`[data-piece="${key}"]`).waitFor();
+	// The class of a state is put as the piece is drawn, and its change is a transition
+	await page.waitForFunction(atRest);
+	return section;
+}
 
 /** How everything inside a box looks: what it changes from one state to another. */
 const looks = (page: Page, selector: string) =>
@@ -55,4 +66,31 @@ describe('the page of the states', () => {
 			await page.close();
 		}
 	});
+
+	for (const family of families) {
+		it(`shows each piece of ${family.name} in the states it has, and says which do not apply`, async () => {
+			const page = await openManual('foundations/states', { ...desk, theme: 'light' });
+			try {
+				const wrong: string[] = [];
+				for (const [key, piece] of Object.entries(family.pieces)) {
+					const section = await choose(page.raw, key);
+					const boxes = section.locator('[data-piece] > li');
+					expect(await boxes.locator('> b').allTextContents(), key).toEqual([...stateNames]);
+					const rest = await looks(page.raw, '[data-piece] [data-state="Reposo"] .place');
+					for (const name of stateNames.slice(1)) {
+						const box = section.locator(`[data-state="${name}"]`);
+						if (!(await box.locator('[data-held]').count())) {
+							expect(await box.locator('.place').textContent(), `${key} ${name}`).toBe('No aplica');
+							continue;
+						}
+						if ((await looks(page.raw, `[data-piece] [data-state="${name}"] .place`)) === rest) wrong.push(`${key}: ${name} looks as at rest`);
+					}
+					expect(await section.locator('.choose a').getAttribute('href'), key).toContain(piece.path);
+				}
+				expect(wrong).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		}, 60000);
+	}
 });
