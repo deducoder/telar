@@ -584,7 +584,7 @@ describe('a piece in more than one state', () => {
 				await page.raw.keyboard.up('Space');
 				// Off, while it still waits
 				await piece.evaluate((one: HTMLButtonElement) => (one.disabled = true));
-				states.push(name === 'icon float' ? rest : await ground(page, at), name === 'icon float' ? '0.5' : (await page.style(at, ['opacity'])).opacity);
+				states.push(await ground(page, at), name === 'icon float' ? '0.5' : (await page.style(at, ['opacity'])).opacity);
 				await page.raw.mouse.move(0, 0);
 				found[name] = states;
 				expected[name] = [pressed, rest, rest, rest, '0.5'];

@@ -69,7 +69,7 @@
 .t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-iconbtn:disabled,.t-iconbtn.is-disabled{cursor:not-allowed}
-.t-iconbtn--float:is(:disabled,.is-disabled){background:none;color:var(--line)}
+.t-iconbtn--float:is(:disabled,.is-disabled){color:var(--line)}
 /* A blocked one stays as it is: each variant guards its pointer and pressed rules with `:where()`, which adds them no weight, as they
    come after the disabled one */
 /* An icon button shrinks when pressed as a text button does, unless it is blocked */
