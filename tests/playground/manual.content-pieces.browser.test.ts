@@ -107,3 +107,24 @@ describe('the page of Page dots in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of QR code in the manual', () => {
+	it('tries QrCode: what it carries, its correction and its size', async () => {
+		const page = await open('qr-code');
+		try {
+			const stage = box(page, 'try-qr-code').locator('[data-stage]');
+			const squares = () => stage.locator('.t-qr').getAttribute('viewBox');
+			await stage.locator('.t-qrtile').waitFor();
+			const before = await squares();
+			await pick(page, 'try-qr-code', 'Corrección', 'H, la mayor');
+			await expect.poll(squares).not.toBe(before);
+			await pick(page, 'try-qr-code', 'Tamaño', 'Chico, 160');
+			await expect.poll(async () => (await stage.locator('.t-qrtile').boundingBox())!.width).toBe(160);
+			await expect.poll(() => code(page, 'try-qr-code')).toMatch(/correction="H"\s+\d*\s*size="small"/);
+			await pick(page, 'try-qr-code', 'Lo que lleva', 'Nada');
+			await expect.poll(() => stage.locator('.t-qrtile').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

@@ -43,7 +43,7 @@
 		align-items: center;
 	}
 	/* A piece as wide as what it says, alone in its example, goes in the middle of its box */
-	.inset > div:has(> :global(:is(.t-select--compact, .t-tipwrap, .t-tipped, .t-avatar, .t-avatars, .t-badge, .t-chip, .t-chips, .t-btn, .t-link, .t-file--compact):only-child)),
+	.inset > div:has(> :global(:is(.t-select--compact, .t-tipwrap, .t-tipped, .t-avatar, .t-avatars, .t-badge, .t-chip, .t-chips, .t-qrtile, .t-btn, .t-link, .t-file--compact):only-child)),
 	.inset > div:has(> :global(p:only-child > .t-link)),
 	.inset > div:has(> :global(:is(.t-btn, .t-iconbtn):first-child + [role="status"]:last-child)),
 	.inset > div:has(> :global(.t-stepper)),
