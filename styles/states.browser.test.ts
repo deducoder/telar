@@ -101,7 +101,6 @@ const TOUCHED: Record<string, keyof typeof GROUNDS> = {
 	[named('action')]: 'clear',
 	[named('place')]: 'clear',
 	[named('header')]: 'clear',
-	[named('result')]: 'clear',
 	...Object.fromEntries(
 		['t-menu', 't-popover', 't-header--float', 't-tabbar'].flatMap((raised) =>
 			['tonal inside', 'icon inside', 'date inside', 'select inside'].map((name) => [`[data-in="${raised}"] ${named(name)}${name === 'select inside' ? ' select' : ''}`, 'inset'] as const)

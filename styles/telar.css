@@ -2767,7 +2767,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-palette-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px}
 .t-palette-group{padding:12px 10px 4px;font:500 13px/18px var(--font-text);color:var(--text-muted)}
 .t-palette-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:var(--radius-card);background:none;color:var(--text);text-align:left;text-decoration:none;cursor:pointer;scroll-margin:36px 0 8px}
-.t-palette-item.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-palette-item:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+/* The pointer moves the mark of the current one, so pointing at a row adds nothing of its own: two rows would look the current one */
 .t-palette-item:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-palette-tile{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 9%,transparent)}
 .t-palette-tile>.t-ico{width:18px;height:18px}

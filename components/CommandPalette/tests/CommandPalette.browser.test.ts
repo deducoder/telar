@@ -47,6 +47,23 @@ describe('the current option of CommandPalette', () => {
 			await current.hover();
 			await page.raw.mouse.down();
 			expect(await ground()).toBe(await written(12));
+			await page.raw.mouse.up();
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is the only one marked when the arrows leave the one under the pointer', async () => {
+		const page = await openFixture('CommandPaletteFixture', { theme: 'light' });
+		try {
+			await opened(page);
+			await page.raw.locator('.t-palette input').fill('resultado');
+			await page.raw.locator('.t-palette-item').nth(1).hover();
+			expect(await page.raw.locator('.t-palette-item').nth(1).getAttribute('aria-selected')).toBe('true');
+			await page.raw.keyboard.press('ArrowDown');
+			await page.settled();
+			const marked = await page.raw.locator('.t-palette-item').evaluateAll((all) => all.map((one, i) => (getComputedStyle(one).backgroundColor === 'rgba(0, 0, 0, 0)' ? -1 : i)).filter((i) => i >= 0));
+			expect(marked).toEqual([2]);
 		} finally {
 			await page.close();
 		}
