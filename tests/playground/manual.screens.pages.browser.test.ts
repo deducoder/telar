@@ -122,7 +122,7 @@ describe('the minimums and the labels of Accessibility (TELAR-281)', () => {
 			expect(parts.map((one) => one.title)).toEqual(['Text', 'Look', 'Position', 'Timing', 'Dismiss']);
 			for (const one of parts) expect(one.text.length, one.title).toBeGreaterThan(40);
 			const text = await textOf(page);
-			expect(text).toContain(`Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; el botón principal mide ${plain(tokens.size.control)}.`);
+			expect(text).toContain(`Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; el botón principal mide ${plain(tokens.size.control.touch)}.`);
 			expect(text).toContain(`Las pantallas funcionan a ${colors.accessibility.minWidth} de ancho y con el texto al ${colors.accessibility.textZoom}.`);
 		} finally {
 			await page.close();

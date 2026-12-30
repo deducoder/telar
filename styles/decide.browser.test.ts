@@ -65,7 +65,7 @@ for (const width of [320, 1024]) {
 				const { other, next } = drawn[width][name];
 				near(other!.width, next.width);
 				near(other!.height, next.height);
-				expect(next.height, name).toBe(48);
+				expect(next.height, name).toBe(width < 1024 ? 48 : 40);
 			}
 			near(drawn[width]['text-short'].other!.top, drawn[width]['text-short'].next.top);
 		});
@@ -79,10 +79,11 @@ for (const width of [320, 1024]) {
 			}
 		});
 
-		it('keeps a pair of small answers at 40, both of the same width', () => {
+		it('keeps a pair of small answers small, both of the same width', () => {
 			const { other, next } = drawn[width]['small-short'];
-			expect(next.height).toBe(40);
-			expect(other!.height).toBe(40);
+			const small = width < 1024 ? 40 : 32;
+			expect(next.height).toBe(small);
+			expect(other!.height).toBe(small);
 			near(other!.width, next.width);
 		});
 	});

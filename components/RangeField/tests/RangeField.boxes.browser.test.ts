@@ -75,7 +75,8 @@ describe('what each box of a day or a time brings', () => {
 					return [mine.width, mine.height, mine.left - box.left, mine.top - box.top, getComputedStyle(icon).visibility];
 				})
 			);
-			expect(icons).toEqual([[20, 20, 16, 14, 'visible'], [20, 20, 16, 14, 'visible']]);
+			const top = place === 'computer' ? 10 : 14;
+			expect(icons).toEqual([[20, 20, 16, top, 'visible'], [20, 20, 16, top, 'visible']]);
 		});
 	});
 

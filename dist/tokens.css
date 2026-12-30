@@ -104,6 +104,13 @@
   --size-button-primary:var(--size-control);
   --size-field:var(--size-control);
 }
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+.telar{
+  --size-control:40px;
+  --size-control-small:32px;
+  --size-control-bar:40px;
+}
+}
 .telar[data-type="fraunces"]{
   --font-title:"Fraunces", Georgia, serif;
   --font-text:"Inter", system-ui, sans-serif;

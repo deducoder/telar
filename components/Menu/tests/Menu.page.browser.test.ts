@@ -217,7 +217,8 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await press(page);
 			await rests(page, at.top - 8);
 			const { button, menu } = await seen(page);
-			expect([button.top, menu.top]).toEqual([8, 60]);
+			// 8 over the button and 8 under it
+			expect([button.top, menu.top]).toEqual([8, 16 + (at.width < 1024 ? 44 : 40)]);
 			expect(menu.bottom).toBeGreaterThan(at.height - 16 - 44);
 		} finally {
 			await page.close();

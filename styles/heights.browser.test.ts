@@ -114,3 +114,55 @@ describe('what goes inside a field', () => {
 		}
 	});
 });
+
+describe('on a computer with a mouse', () => {
+	it('every field and the button, with text or with an icon, are 40, with the letter of 15', async () => {
+		const page = await open(COMPUTER);
+		try {
+			expect(await boxes(page)).toEqual(same(40));
+			expect(await letters(page)).toEqual(same('15px'));
+			for (const name of ['button', 'tonal']) {
+				expect(await size(page, name), name).toBe(40);
+				expect(await page.style(`[data-name="${name}"]`, ['fontSize', 'lineHeight', 'paddingLeft']), name).toEqual({ fontSize: '15px', lineHeight: '22px', paddingLeft: '18px' });
+			}
+			for (const name of ['icon', 'large icon']) expect(await size(page, name), name).toEqual([40, 40]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('the small button is 32, with the letter of 14', async () => {
+		const page = await open(COMPUTER, true);
+		try {
+			for (const name of ['button', 'tonal']) {
+				expect(await size(page, name), name).toBe(32);
+				expect(await page.style(`[data-name="${name}"]`, ['fontSize', 'lineHeight', 'paddingLeft']), name).toEqual({ fontSize: '14px', lineHeight: '20px', paddingLeft: '14px' });
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('on a wide screen that is touched', () => {
+	it('all of them keep the sizes of a phone', async () => {
+		const [wide, phone] = [await open(WIDE_TOUCH), await open(PHONE)];
+		try {
+			expect(await boxes(wide)).toEqual(same(48));
+			expect(await letters(wide)).toEqual(same('16px'));
+			for (const name of ['button', 'icon', 'large icon']) expect(await size(wide, name), name).toEqual(await size(phone, name));
+		} finally {
+			await wide.close();
+			await phone.close();
+		}
+	});
+
+	it('also in a window under 1024 with a mouse', async () => {
+		const page = await open({ width: 1023, height: 800 });
+		try {
+			expect(await boxes(page)).toEqual(same(48));
+		} finally {
+			await page.close();
+		}
+	});
+});

@@ -100,10 +100,10 @@ for (const theme of behaviorThemes) {
 					})
 				}));
 				expect(read).toEqual({
-					size: [96, 44],
+					size: [88, 40],
 					halves: [
-						[44, '0px', '0px'],
-						[44, '0px', '0px']
+						[40, '0px', '0px'],
+						[40, '0px', '0px']
 					]
 				});
 			} finally {

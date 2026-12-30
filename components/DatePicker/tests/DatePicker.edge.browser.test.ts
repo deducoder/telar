@@ -67,10 +67,10 @@ describe('the calendar of a DatePicker with room at neither side', () => {
 		}
 	});
 
-	// Under its field there are 470 px less than the window; over it, 422, where it fits
+	// Under its field there are 462 px less than the window; over it, 422, where it fits
 	it.each([
-		['under it with 398 px there', 868, 'under'],
-		['over it with 390 px under it', 860, 'over']
+		['under it with 398 px there', 860, 'under'],
+		['over it with 390 px under it', 852, 'over']
 	])('opens beside its field, %s: it fits with 8 to the field and 8 to the edge', async (_, height, side) => {
 		const page = await openFixture('DatePickerFixture', { width: 1280, height, props: { top: '376' } });
 		try {

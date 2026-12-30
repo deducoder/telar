@@ -1,11 +1,13 @@
 type Paired = { light: string; dark: string };
+/** A size that changes with how the screen is used. */
+type Sized = { touch: string; mouse: string };
 type Token = { name: string; value: string | number | Paired };
 type Tokens = {
 	color: { brand: Token[]; primitives: Token[]; roles: Token[]; accents: { name: string; light: string; dark: string }[] };
 	elevation: Token[];
 	spacing: Token[];
 	radius: Token[];
-	size: Record<string, string>;
+	size: Record<string, string | Sized>;
 	states: { amounts?: Token[] };
 	motion: { product: Token[]; editorial: Token[] };
 	type: { families: Record<string, unknown>; roles: Record<string, string>; pairs: { dataType: string | null; title: string; text: string; fontSynthesis?: string }[] };
@@ -27,6 +29,10 @@ function lightValues(tokens: Token[]): Variable[] {
 		value: references(typeof value === 'object' ? value.light : String(value)),
 	}));
 }
+
+/** A window of 1024 or more that is used with a mouse. Whoever needs it elsewhere writes it again: a variable cannot be read in a condition. */
+const WITH_MOUSE = '(min-width:1024px) and (hover:hover) and (pointer:fine)';
+const mouseValues = (tokens: Tokens): Variable[] => Object.entries(tokens.size).flatMap(([key, value]) => (typeof value === 'string' ? [] : [{ name: `size-${kebab(key)}`, value: value.mouse }]));
 
 /** The amounts of the states. A piece with the ground of rest adds hover or press to it: those two are the sum, never written in tokens.json. */
 function stateValues(amounts?: Token[]): Variable[] {
@@ -50,7 +56,7 @@ function defaults(tokens: Tokens, aliases: Record<string, string>): Variable[] {
 		...lightValues(tokens.elevation),
 		...lightValues(tokens.spacing),
 		...lightValues(tokens.radius),
-		...Object.entries(tokens.size).map(([key, value]) => ({ name: `size-${kebab(key)}`, value })),
+		...Object.entries(tokens.size).map(([key, value]) => ({ name: `size-${kebab(key)}`, value: typeof value === 'string' ? value : value.touch })),
 		...stateValues(tokens.states.amounts),
 		...product,
 		...lightValues(tokens.motion.editorial),
@@ -119,5 +125,5 @@ const pairRules = (tokens: Tokens) =>
 /** The text of dist/tokens.css: one variable per token of tokens.json, the dark values of the color tokens apart, and one per deprecated token (`aliases`: the old name and the one that replaces it, with their `--`). */
 export function buildTokensCss(tokens: Tokens, aliases: Record<string, string> = {}): string {
 	const dark = darkValues(tokens);
-	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens, aliases))}${pairRules(tokens)}${block(OWN_DARK, dark)}${block(INHERITS_DARK, dark)}@media (prefers-color-scheme:dark){\n${block(FOLLOWS_SYSTEM_DARK, dark)}}\n${block(INHERITS_LIGHT_INSIDE_DARK, lightPairedValues(tokens))}${accentRules(tokens)}`;
+	return `/* Generated from tokens/tokens.json by tokens/build.ts. Do not edit by hand. */\n${block('.telar', defaults(tokens, aliases))}@media ${WITH_MOUSE}{\n${block('.telar', mouseValues(tokens))}}\n${pairRules(tokens)}${block(OWN_DARK, dark)}${block(INHERITS_DARK, dark)}@media (prefers-color-scheme:dark){\n${block(FOLLOWS_SYSTEM_DARK, dark)}}\n${block(INHERITS_LIGHT_INSIDE_DARK, lightPairedValues(tokens))}${accentRules(tokens)}`;
 }

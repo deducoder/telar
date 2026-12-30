@@ -42,6 +42,8 @@
 
 /* Button */
 .t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--size-control);padding:0 24px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+/* On a computer that is used with a mouse the sizes of `tokens.css` are smaller, and so is the letter: this same condition goes after each piece that has one */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn{padding:0 18px;font:400 15px/22px var(--font-text)}}
 .t-btn:active{transform:scale(.97)}
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -84,6 +86,7 @@
 .t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}
 .t-field:has(>.t-label-row>:where(.t-tipped)>.t-btn),.t-field:has(>.t-label-row>.t-btn){gap:12px}
 .t-input{width:100%;height:var(--size-control);padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-input{font:400 15px/22px var(--font-text)}}
 .t-input::placeholder{color:var(--text-muted)}
 /* The dots that hide a password are drawn only from the font of the field, with no fallback on an iPhone: the text type of a product may lack them and show empty boxes, so they come from the font of the system while the field holds hidden text */
 .t-input[type=password]:not(:placeholder-shown){font-family:system-ui,sans-serif}
@@ -500,8 +503,8 @@ in bands; `--t-shift` its icon */
    half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. A label
    goes to a second line only when the whole row is not enough: `fit-content` is its width in one line, up to the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
-.t-decide>.t-btn,.t-decide>:where(.t-tipped)>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:fit-content;min-height:var(--size-control);margin:0;padding:11px 16px;white-space:normal;overflow-wrap:anywhere;text-align:center}
-.t-decide>.t-btn--small,.t-decide>:where(.t-tipped)>.t-btn--small{min-height:var(--size-control-small);padding-block:8px}
+.t-decide>.t-btn,.t-decide>:where(.t-tipped)>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:fit-content;min-height:var(--size-control);margin:0;padding:calc((var(--size-control) - 26px)/2) 16px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.t-decide>.t-btn--small,.t-decide>:where(.t-tipped)>.t-btn--small{min-height:var(--size-control-small);padding-block:calc((var(--size-control-small) - 24px)/2)}
 /* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
    tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
 .t-place{display:flex;flex-direction:column;gap:12px}
@@ -510,16 +513,19 @@ in bands; `--t-shift` its icon */
 .t-place>.t-decide{padding-top:0}
 .t-place .t-btn>.t-ico,.t-place .t-btn-faces>*>.t-ico{width:20px;height:20px}
 .t-btn--icon{padding:0 24px 0 20px}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn--icon{padding:0 18px 0 14px}}
 /* The small button, and the one in the foot of a card without asking for it: 40 to the eye and 44 to the finger, which its ::before
    reaches 3 above and below the box inside its border */
 .t-btn--small,.t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{position:relative;min-height:var(--size-control-small);padding:0 16px;font:400 15px/22px var(--font-text)}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn--small,.t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{padding:0 14px;font:400 14px/20px var(--font-text)}}
 .t-btn--small::before,.t-card-foot>.t-btn::before,.t-card-foot>:where(.t-tipped)>.t-btn::before{content:"";position:absolute;inset:-3px 0}
 .t-btn--small>.t-ico,.t-btn--small>.t-btn-faces>*>.t-ico{width:20px;height:20px}
 .t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn--flush{padding-inline:14px}}
 .t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}
 /* The add button: «Agregar…» as a small tertiary with its «+», centered under what grows; a long label breaks into centered lines and the «+» stays on the first, right before its first word */
 .t-add{display:flex;justify-content:center}
-.t-add>.t-btn,.t-add>:where(.t-tipped)>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:8px}
+.t-add>.t-btn,.t-add>:where(.t-tipped)>.t-btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;padding-block:calc((var(--size-control-small) - 24px)/2)}
 .t-add>.t-btn>.t-ico,.t-add>:where(.t-tipped)>.t-btn>.t-ico{vertical-align:top;margin-right:8px}
 /* Icon button variants */
 .t-iconbtn--plain{background:none;color:var(--text)}
@@ -606,6 +612,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-range .t-affix:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
 /* Unit after a number (canvas v130, 03 Inputs) */
 .t-affix>.suf{position:absolute;right:16px;top:calc((var(--size-control) - 24px)/2);color:var(--text-muted);font:400 16px/24px var(--font-text);pointer-events:none}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){:is(.t-affix>.pre,.t-affix>.suf){top:calc((var(--size-control) - 22px)/2);font:400 15px/22px var(--font-text)}}
 .t-affix:has(>.suf) .t-input{padding-right:44px;font-variant-numeric:tabular-nums}
 .t-affix:has(>.suf):not(:has(>.pre,>.t-ico)) .t-input{padding-left:16px}
 /* The room of a prefix or a unit wider than a sign, as +52 or USD: Field gives its width in --pre and --suf, and 12 stay between it and what is typed */
@@ -637,6 +644,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* What looks smaller than a finger is touched in 44: it takes what it lacks around it, in height and in width */
 :is(.t-fieldbtn,.t-stepper--field button)::before{content:"";position:absolute;inset:min(0px,calc((100% - var(--size-touch-min))/2))}
 .t-stepper--field input{flex:1;min-width:0;height:calc(var(--size-control) - 8px);padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper--field input{font:500 15px/22px var(--font-text)}}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-stepper.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -1050,7 +1058,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* The head and the foot of the dialogs that Telar arranges: the title with the close at its right, which adds no height to it, and one button at the end */
 .t-dialog-title{display:flex;align-items:flex-start;gap:8px}
 .t-dialog-title>:nth-child(1 of :not(:where(.t-avatar,.t-avatars))){flex:1;min-width:0}
-.t-dialog-title>.t-iconbtn,.t-dialog-title>.t-tipwrap:where(:has(>.t-iconbtn)),.t-dialog-title>:where(.t-tipped)>.t-iconbtn{margin-block:-8px}
+.t-dialog-title>.t-iconbtn,.t-dialog-title>.t-tipwrap:where(:has(>.t-iconbtn)),.t-dialog-title>:where(.t-tipped)>.t-iconbtn{margin-block:calc((28px - var(--size-control-bar))/2)}
 .t-dialog-end{display:flex;justify-content:flex-end}
 /* A confirmation that opens without JavaScript: a popover with the box of the dialog, over the veil */
 .t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}
@@ -1095,7 +1103,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 @media (forced-colors:active){.t-headpill{outline:1px solid CanvasText;outline-offset:-1px}}
 /* App bar: the way back and the actions of a screen in one line, and under it the title, which goes up to the line when there is no way back.
    The line and the title are two boxes of one grid with its columns shared, so a title at the side of the buttons always knows their width */
-.t-appbar{--t-appbar-line:44px;--t-appbar-on:var(--surface-raised);--t-appbar-ring:var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:start;min-width:0}
+.t-appbar{--t-appbar-line:var(--size-control-bar);--t-appbar-on:var(--surface-raised);--t-appbar-ring:var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:start;min-width:0}
 .t-appbar-row{grid-area:1/1/2/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:var(--t-appbar-line)}
 .t-appbar-back,.t-appbar-acts{display:flex;align-items:center;min-width:0}
 .t-appbar-back{grid-column:1}
@@ -1114,7 +1122,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* On a computer, but in a tab screen, which is a phone at any width: smaller, with the way back written over the title, the first two actions written at the end of
    that line, the menu with the others after them, and the state beside the title. A wide screen that is touched keeps the height of a finger */
 @media (min-width:1024px){
-.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:32px;--t-appbar-on:color-mix(in srgb,var(--text) var(--state-rest),var(--surface));--t-appbar-ring:transparent}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:var(--size-control-small);--t-appbar-on:color-mix(in srgb,var(--text) var(--state-rest),var(--surface));--t-appbar-ring:transparent}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) h1{font:400 24px/32px var(--font-title)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-row+.t-appbar-title{padding-top:0;min-height:var(--t-appbar-line)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-title>.t-appbar-head+p{margin-top:2px;font:400 14px/20px var(--font-text)}
@@ -1133,7 +1141,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 }
 .t-appbar .t-appbar-from.is-hover{text-decoration-color:currentColor}@media (hover:hover){.t-appbar .t-appbar-from:hover:where(:not(:focus-visible)){text-decoration-color:currentColor}}
 .t-appbar .t-appbar-from:is(:active,.is-active){color:var(--text);text-decoration-color:currentColor}
-@media (min-width:1024px) and (pointer:coarse){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:44px}}
+@media (min-width:1024px) and (pointer:coarse){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:var(--size-control-bar)}}
 /* Sticky: the buttons stay where they are and only the title leaves. The head goes up with the page until nothing but an empty tail as tall as
    the line, or as the buttons of the product when they are taller, is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
    have any gap. The tail takes no room. --t-appbar-pin is how far from the top the line stays: where it rests, 24 at the most, and never
@@ -1157,7 +1165,7 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar--sticky>.t-appbar-row::before{content:"";position:absolute;z-index:-1;inset:calc(-1*(var(--t-appbar-pin) + var(--t-appbar-pad))) calc(-1*var(--t-appbar-r)) -36px calc(-1*var(--t-appbar-l));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-appbar.is-over>.t-appbar-row::before{opacity:1}
 @media (forced-colors:active){.t-appbar--sticky>.t-appbar-row::before{background:Canvas;bottom:-4px}}
-.t-appbar-now{position:absolute;inset:0 var(--t-appbar-side) auto;display:flex;align-items:center;justify-content:center;gap:8px;height:44px}
+.t-appbar-now{position:absolute;inset:0 var(--t-appbar-side) auto;display:flex;align-items:center;justify-content:center;gap:8px;height:var(--t-appbar-line)}
 .t-appbar-name{min-width:0;font:500 16px/24px var(--font-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-appbar-now>*{opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 /* The state in the line is only its symbol, before the name: its words are with the title */

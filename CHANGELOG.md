@@ -95,6 +95,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 52 de alto, junto a un botón de 48. El botón que lleva adentro medía 44.
   - Después: 48, también `Select`, `Autocomplete`, `DatePicker`, `TimePicker`, `RangeField` y el `Stepper` con `variant="field"`. El botón de adentro mide 40 y se sigue tocando en 44.
   - Revisa: un formulario queda 4 más corto por campo. Si pusiste a mano un alto de 52 junto a un campo, cámbialo a `var(--size-control)`.
+- En una computadora que se usa con ratón, los campos y los botones son más chicos.
+  - Antes: medían lo mismo que en un teléfono en cualquier ancho.
+  - Después: en una ventana de 1024 o más con ratón, un campo o un botón mide 40, con letra de 15, y un botón chico, también el del pie de una tarjeta, 32, con letra de 14. Un botón de ícono mide 40, también con `large`. Una pantalla ancha que se usa con el dedo conserva las medidas del teléfono.
+  - Revisa: tus pantallas en una computadora, donde ahora cabe más. Si pusiste a mano el alto de algo que va junto a un campo o a un botón, usa `--size-control`, `--size-control-small` o `--size-control-bar`, que ya cambian solas.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

@@ -57,7 +57,8 @@ for (const theme of behaviorThemes) {
 							};
 						});
 					const byhand = await read('#byhand');
-					expect(byhand).toEqual({ pill: [width - 16, 96, 44], buttons: [[0, 0, 44, 44, '0px', '0px'], [52, 0, 44, 44, '0px', '0px']] });
+					const one = width < 1024 ? 44 : 40;
+					expect(byhand).toEqual({ pill: [width - 16, 2 * one + 8, one], buttons: [[0, 0, one, one, '0px', '0px'], [one + 8, 0, one, one, '0px', '0px']] });
 					for (const id of ['#own', '#own-menu', '#own-menu-first', '#own-tip', '#own-tip-first']) expect(await read(id), id).toEqual(byhand);
 				} finally {
 					await page.close();

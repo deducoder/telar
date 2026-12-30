@@ -133,7 +133,7 @@ describe('the distances and the scale of Space (TELAR-280)', () => {
 		} finally {
 			await layout.close();
 		}
-		await says('accessibility', `Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; el botón principal mide ${plain(tokens.size.control)}.`);
+		await says('accessibility', `Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; el botón principal mide ${plain(tokens.size.control.touch)}.`);
 	}, 120000);
 });
 

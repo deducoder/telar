@@ -13,8 +13,8 @@ describe('tokens.json from the canvas', () => {
 		expect(tokens.version).toBe('0.1.0');
 	});
 
-	it('keeps the height of what is touched or written in: 48, 40 the small one and 44 in a bar', () => {
-		expect(tokens.size).toMatchObject({ control: '48px', controlSmall: '40px', controlBar: '44px' });
+	it('keeps the height of what is touched or written in, to be touched and with a mouse: the normal one, the small one and the one in a bar', () => {
+		expect(tokens.size).toMatchObject({ control: { touch: '48px', mouse: '40px' }, controlSmall: { touch: '40px', mouse: '32px' }, controlBar: { touch: '44px', mouse: '40px' } });
 	});
 
 	it('has a light and a dark theme', () => {

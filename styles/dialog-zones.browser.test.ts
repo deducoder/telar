@@ -50,7 +50,7 @@ describe('the box of a dialog with zones', () => {
 		expect([first.left, first.top]).toEqual([24, title!.top + 28 + 16]);
 		// Neither a gap between what the content holds nor a place for the button: those are of the product
 		expect(last.top - first.top).toBe(3 * first.height);
-		expect([button!.left, button!.bottom, last.bottom - (button!.bottom + 48)]).toEqual([24, 24, 16]);
+		expect([button!.left, button!.bottom, last.bottom - (button!.bottom + 40)]).toEqual([24, 24, 16]);
 	});
 
 	it('gives a title of the head the voice of a title, and any style of the product wins over it', async () => {
@@ -80,7 +80,7 @@ describe('the box of a dialog with zones', () => {
 	it('gives a decision pair the whole width of the foot', async () => {
 		const { dialog, last, button } = await read(1280, 800, { foot: 'decide' });
 		expect([button!.width, button!.right, button!.bottom]).toEqual([(dialog.width - 56) / 2, 24, 24]);
-		expect(last.bottom - (button!.bottom + 48)).toBe(16);
+		expect(last.bottom - (button!.bottom + 40)).toBe(16);
 	});
 
 	it('leaves no room for a head it does not have', async () => {
@@ -100,7 +100,7 @@ describe('the box of a dialog with zones', () => {
 			await page.raw.evaluate(() => (document.querySelector('.t-dialog-body')!.scrollTop = 1e6));
 			const after = await page.evaluate(places);
 			expect([after.dialog, after.title, after.button]).toEqual([before.dialog, before.title, before.button]);
-			expect(after.last.bottom).toBe(after.button!.bottom + 48 + 16);
+			expect(after.last.bottom).toBe(after.button!.bottom + (width < 1024 ? 48 : 40) + 16);
 			expect(after.first.top).toBeLessThan(0);
 		} finally {
 			await page.close();
