@@ -100,7 +100,12 @@
 @media (forced-colors:active){.t-input.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-input.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-input.is-focus,.t-input:focus,.t-input:is(.is-error,.is-ok):is(:focus-visible:not([data-pressed]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* A search that brings its own button to clear it, as Field does, does not draw the one of the browser */
 .t-affix--end>.t-input[type=search]::-webkit-search-cancel-button{display:none}
-.t-help{display:flex;gap:6px;align-items:flex-start;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-help{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+/* With an icon its text goes after it, and not under it */
+.t-help:where(:has(>.t-ico)){display:flex;gap:6px;align-items:flex-start}
+/* A link in that text would be a column of its own, so there the text runs as any other and the icon goes in the 22 at its left */
+.t-help:where(:not(.t-help--center):has(>.t-ico:first-child):has(>:not(.t-ico,span))){display:block;padding-left:22px}
+.t-help:where(:not(.t-help--center):has(>:not(.t-ico,span)))>.t-ico:first-child{float:left;margin-left:-22px}
 .t-help--error{color:var(--danger)}
 .t-help--info{color:var(--info)}
 .t-help--success{color:var(--success)}
@@ -997,6 +1002,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-sheet>.t-sheet-body:has(+.t-sheet-foot)::after{margin-top:0}
 /* The reason of a button that cannot be used, centered under it */
 .t-btn-reason>.t-help{text-align:center;justify-content:center}
+.t-btn-reason>.t-help:has(>.t-ico:first-child):has(>:not(.t-ico,span)){width:fit-content;margin-inline:auto}
 /* A sheet is dragged by its head, also with a mouse: the drag selects no text, or the next one would carry that text instead of
    the sheet. What is typed in the head of the product is selected as always. */
 .t-sheet-head,.t-sheet-header{-webkit-user-select:none;user-select:none}
