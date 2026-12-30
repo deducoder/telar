@@ -4,7 +4,7 @@ import { closeHarness, openManual, openPiece } from '../browser/harness';
 afterAll(closeHarness);
 
 describe('the page of Tabs in the manual', () => {
-	it.each(['tabs', 'in-a-card'])('lets a person try the example %s: tap a tab, go on with the keyboard and see the content of each', async (id) => {
+	it.each(['try-tabs', 'in-a-detail', 'in-a-card'])('lets a person try the example %s: tap a tab, go on with the keyboard and see the content of each', async (id) => {
 		const page = await openManual('components/tabs', { width: 390, height: 844, touch: true });
 		try {
 			const demo = page.raw.locator(`[data-demo="${id}"]`);
@@ -43,7 +43,7 @@ describe('the page of Tabs in the manual', () => {
 	it.each([
 		['the manual', () => openManual('components/tabs', { width: 390, height: 844 }), '[data-demo]'],
 		['its gallery', () => openPiece('Tabs', { width: 390, height: 844 }), '[data-state]']
-	] as const)('writes every content of the examples of %s in the fonts of Telar', async (_, open, box) => {
+	] as const)('writes every content of the examples of %s in the fonts of Telar', async (name, open, box) => {
 		const page = await open();
 		try {
 			await page.raw.locator(`${box} [role="tab"]`).first().waitFor();
@@ -61,7 +61,7 @@ describe('the page of Tabs in the manual', () => {
 					return { texts: own.length, other: own.filter((one) => !fonts.includes(getComputedStyle(one).fontFamily)).map((one) => one.textContent) };
 				});
 			}, box);
-			expect(found.length).toBe(6);
+			expect(found.length).toBe(name === 'the manual' ? 11 : 6);
 			expect(found.filter((panel) => panel.texts === 0)).toEqual([]);
 			expect(found.flatMap((panel) => panel.other)).toEqual([]);
 		} finally {

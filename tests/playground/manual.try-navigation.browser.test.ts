@@ -40,4 +40,20 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('gives Tabs how many there are and which one is open, on the piece and in its code', async () => {
+		const page = await open('tabs');
+		try {
+			const tabs = box(page, 'try-tabs').locator('[data-stage] [role="tab"]');
+			await tabs.first().waitFor();
+			await pick(page, 'try-tabs', 'Cuántas', 'Seis');
+			await expect.poll(() => tabs.count()).toBe(6);
+			await pick(page, 'try-tabs', 'Abierta', 'La segunda');
+			await expect.poll(() => tabs.nth(1).getAttribute('aria-selected')).toBe('true');
+			await expect.poll(() => code(page, 'try-tabs')).toContain('let current = $state<number>(1);');
+			expect(await code(page, 'try-tabs')).toContain("'Historial'");
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

@@ -98,11 +98,11 @@ describe('what the page of the states tells', () => {
 	});
 
 	it('has every piece whose page draws its states, but the bar of a screen, which answers as the buttons in it, and the ones it draws by hand', () => {
-		const byHand = ['breadcrumbs', 'pagination'];
+		const byHand = ['breadcrumbs', 'pagination', 'tabs'];
 		const answers = attempts.filter(({ attempt }) => attempt.states?.rows.some(({ name }) => name !== 'Reposo' && stateNames.includes(name as (typeof stateNames)[number])));
 		const drawn = Object.values(pieces).flatMap(({ file }) => (file ? [file.replace(/^.*try-/, '')] : []));
 		expect(answers.map(({ name }) => name).filter((name) => !drawn.includes(name))).toEqual(['app-bar', ...byHand]);
-		// By hand, this page draws what a table cannot: the route on a phone, where it is hidden, and one link of the pages, apart from the chosen one
+		// By hand, this page draws what a table cannot: the route on a phone, where it is hidden, and one link of the pages or one tab, apart from the chosen one
 		for (const name of byHand) expect(Object.keys(pieces[name].also!), name).toEqual(expect.arrayContaining(['Señalado', 'Presionado', 'Foco']));
 	});
 
