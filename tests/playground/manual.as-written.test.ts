@@ -11,6 +11,7 @@ const GIVEN: Record<string, unknown[]> = {
 	announce: [[{ name: 'Sol' }, 2, 4]],
 	beforeclose: [[]],
 	label: [[12]],
+	onactivate: [[]],
 	emptyLabel: ['', 'xyz'],
 	countLabel: [0, 1, 4],
 	invalidText: ['format', 'decimals', 'min', 'max', 'step'],

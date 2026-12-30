@@ -99,7 +99,7 @@ export const families: { name: string; pieces: Record<string, StatedPiece> }[] =
 			'option-found': { of: 'Autocomplete', name: 'Opción de Autocomplete', path: 'components/autocomplete', wide: true, also: { Señalado: { props: { chosen: true } }, Presionado: { held: 'is-active' } } },
 			disclosure: { of: 'Disclosure', name: 'Disclosure', path: 'components/disclosure', wide: true, also: touched },
 			'swipe-remove': { of: 'SwipeRemove', name: 'SwipeRemove', path: 'components/line-items', wide: true, also: touched },
-			notice: { of: 'Notice', name: 'Notice que hace algo', path: 'components/feedback', wide: true, also: { ...touched, ...off, Esperando: { props: { busy: true } } } }
+			notice: { of: 'Notice', name: 'Notice que hace algo', path: 'components/feedback', file: 'feedback/try-notice', form: 'Con acción', wide: true, also: { Esperando: { props: { busy: true } } } }
 		}
 	},
 	{
