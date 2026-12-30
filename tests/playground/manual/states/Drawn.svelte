@@ -25,7 +25,7 @@
 {:else if piece === 'day'}
 	<div class="t-cal-body"><button type="button" data-one class:is-on={chosen} aria-disabled={off || undefined}><span>14</span></button></div>
 {:else if piece === 'days'}
-	<div class="middle" {@attach answers('button:last-of-type')}><Days label="Días" days={[{ name: 'Lunes', short: 'L' }, { name: 'Martes', short: 'M' }]} value={chosen ? [1] : []} words={{ none: '', all: '', range: () => '', join: () => '' }} /></div>
+	<div class="whole" {@attach answers('button:last-of-type')}><Days label="Días" days={[{ name: 'Lunes', short: 'L' }, { name: 'Martes', short: 'M' }]} value={chosen ? [1] : []} words={{ none: '', all: '', range: () => '', join: () => '' }} /></div>
 {:else if piece === 'card'}
 	<div class="whole" {@attach answers('.t-card')}><Card title="Mural del centro" detail="Hoy" href="#mural" /></div>
 {:else if piece === 'wide-rows'}
@@ -64,7 +64,7 @@
 	}
 	/* The names of the columns and the days in words are not what answers */
 	.whole :global(.t-wrows-head),
-	.middle > :global(.t-field > .t-days + .t-help) {
+	.whole > :global(.t-field > .t-days + .t-help) {
 		display: none;
 	}
 	/* Each one alone, without the box, the edge or the width of what holds it in a screen */

@@ -203,6 +203,45 @@ describe('the page of the states', () => {
 		}
 	});
 
+	it.each([390, 1280])('draws every piece as wide as it is with room around it at %i', async (width) => {
+		const page = await openManual('foundations/states', { width, height: 844, theme: 'light', touch: width < 1024 });
+		try {
+			const ROUND: Record<string, [string, string]> = { days: ['.t-days > button', '40 x 40'], day: ['.t-cal-body button > span', '40 x 40'], swatches: ['.t-swatch', '44 x 44'] };
+			const narrow: string[] = [];
+			for (const [key, piece] of Object.entries(pieces)) {
+				const section = await choose(page.raw, key);
+				// What the page itself gives a width to measures what it does in a product
+				if (key in ROUND) {
+					const [part, size] = ROUND[key];
+					const sizes = await section.locator(`[data-held] ${part}`).evaluateAll((all) => all.map((one) => `${(one as HTMLElement).offsetWidth} x ${(one as HTMLElement).offsetHeight}`));
+					if (!sizes.length) narrow.push(`${key}: no ${part}`);
+					narrow.push(...new Set(sizes.filter((one) => one !== size).map((one) => `${key}: ${part} of ${one}`)));
+				}
+				const found = await page.raw.evaluate((wide) =>
+					[...document.querySelectorAll('[data-piece] [data-held]')].flatMap((held) => {
+						const room = document.querySelector('[data-piece]')!.parentElement!.appendChild(document.createElement('div'));
+						// A field or a row takes the width it is given; anything else has all the room it wants
+						room.style.width = wide ? `${held.getBoundingClientRect().width}px` : '320px';
+						const real = room.appendChild(held.cloneNode(true) as HTMLElement);
+						real.style.display = 'block';
+						// One that is centered would be as narrow as before
+						for (const one of real.querySelectorAll<HTMLElement>('*')) one.style.justifySelf = 'stretch';
+						const sizes = (box: Element) => [...box.querySelectorAll<HTMLElement>(':is([data-one], button, a, input, select, textarea, label:not(:has(> [type=checkbox].t-check)))')].map((one) => one.offsetWidth);
+						const [drawn, free] = [sizes(held), sizes(real)];
+						room.remove();
+						if (!drawn.some((one) => one > 0)) return [`${held.closest('[data-state]')!.getAttribute('data-state')}: nothing to measure`];
+						return drawn.some((one, i) => one < free[i] - 1) ? [`${held.closest('[data-state]')!.getAttribute('data-state')}: ${drawn} of ${free}`] : [];
+					}),
+					!!piece.wide
+				);
+				narrow.push(...found.map((one) => `${key} ${one}`));
+			}
+			expect(narrow).toEqual([]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('tells together everything that is different, and what is made of each piece', async () => {
 		const page = await openManual('foundations/states', { ...desk, theme: 'light' });
 		try {
