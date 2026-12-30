@@ -8,13 +8,17 @@
 	import TryButton from '../../docs/buttons/try-button.svelte';
 	import TryChip from '../../docs/chip/try-chip.svelte';
 	import TryField from '../../docs/field/try-field.svelte';
+	import { apart } from '../../states/apart';
 	import EachPiece from '../../states/EachPiece.svelte';
 	import HeldPiece from '../../states/HeldPiece.svelte';
+	import { pieces, still, within } from '../../states/pieces';
 	import { stateNames, states, type StateName } from '../../states/states';
 	import { orders, together } from '../../states/together';
 
 	const button = { component: TryButton, control: '.t-btn', props: { variant: 'tonal' } };
 	const field = { component: TryField, control: '.t-input', props: { label: 'Código', value: 'MURAL' } };
+	/** What each piece is part of. */
+	const made = Object.keys(pieces).map((key) => ({ key, names: Object.keys(within).filter((name) => within[name].includes(key)) })).filter(({ names }) => names.length);
 	/** Each state on a piece that has it. */
 	const drawn: Record<StateName, { component: any; control: string; props: Record<string, unknown>; held?: string }> = {
 		Reposo: button,
@@ -64,14 +68,31 @@
 
 	<section data-section="pieces">
 		<h2>Each piece</h2>
-		<p>Elige una para verla en los estados que tiene. Avatar, Skeleton y Tooltip no salen porque no responden; ActionBar, AppBar y Popover, porque lo que responde en ellos son sus botones.</p>
+		<p>Elige una para verla en los estados que tiene.</p>
 		<EachPiece />
+		<h3>Made of these</h3>
+		<p>Lo que responde en estos componentes es una de las piezas de arriba.</p>
+		<ul class="made">
+			{#each made as { key, names } (key)}<li data-made={key}><b>{pieces[key].name}</b><span>{names.join(', ')}</span></li>{/each}
+		</ul>
+		<p>Solo se miran, así que no tienen estados: {still.join(', ')}.</p>
+	</section>
+
+	<section data-section="apart">
+		<h2>What is different</h2>
+		<p>Todo lo que una pieza hace distinto de la lista, con su razón.</p>
+		<ul class="apart">
+			{#each apart as one (one.title)}
+				<li data-apart><b>{one.title}</b><span class="note">{one.pieces.map((key) => pieces[key].name).join(', ')}</span><p>{one.what}</p><p class="note">{one.why}</p></li>
+			{/each}
+		</ul>
 	</section>
 </FoundationPage>
 
 <style>
 	.states,
 	.orders,
+	.made,
 	.pairs,
 	.apart {
 		list-style: none;
@@ -125,6 +146,22 @@
 	}
 	b {
 		font-weight: 500;
+	}
+	.made li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 12px;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--line);
+		font: 400 15px/22px var(--font-text);
+	}
+	.made b {
+		flex: 0 0 200px;
+	}
+	.made span {
+		flex: 1 1 240px;
+		min-width: 0;
+		color: var(--text-muted);
 	}
 	.pairs li {
 		padding: 16px 0;

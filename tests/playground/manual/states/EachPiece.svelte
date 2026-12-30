@@ -3,6 +3,7 @@
 	import { useTheme } from '../../theme.svelte';
 	import { attemptOf, type LoadedAttempt } from '../documents';
 	import { address } from '../routes';
+	import { apart } from './apart';
 	import Drawn from './Drawn.svelte';
 	import HeldPiece from './HeldPiece.svelte';
 	import { families, pieces, statesOf } from './pieces';
@@ -25,6 +26,7 @@
 	});
 	const piece = $derived(shown && pieces[shown.key]);
 	const drawn = $derived(shown && statesOf(pieces[shown.key], shown.loaded?.attempt.states));
+	const differs = $derived(shown ? apart.filter((one) => one.pieces.includes(shown!.key)) : []);
 </script>
 
 <div class="choose">
@@ -47,6 +49,12 @@
 			{/each}
 		</ul>
 	{/key}
+	{#if differs.length}
+		<div class="differs" data-differs>
+			<b>Qué cambia y por qué</b>
+			{#each differs as one (one.title)}<p>{one.what} <span>{one.why}</span></p>{/each}
+		</div>
+	{/if}
 {/if}
 
 <style>
@@ -111,5 +119,21 @@
 			flex: none;
 			min-height: 0;
 		}
+	}
+	.differs {
+		margin-top: 12px;
+		padding: 16px;
+		border-radius: var(--radius-block);
+		background: var(--surface-alt);
+		font: 400 15px/22px var(--font-text);
+	}
+	.differs b {
+		font-weight: 500;
+	}
+	.differs p {
+		margin: 4px 0 0;
+	}
+	.differs span {
+		color: var(--text-muted);
 	}
 </style>

@@ -1,6 +1,7 @@
 import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import { atRest, closeHarness, openManual } from '../browser/harness';
+import { apart } from './manual/states/apart';
 import { families } from './manual/states/pieces';
 import { stateNames, states } from './manual/states/states';
 
@@ -86,6 +87,7 @@ describe('the page of the states', () => {
 						if ((await looks(page.raw, `[data-piece] [data-state="${name}"] .place`)) === rest) wrong.push(`${key}: ${name} looks as at rest`);
 					}
 					expect(await section.locator('.choose a').getAttribute('href'), key).toContain(piece.path);
+					expect(await section.locator('[data-differs] p').allTextContents(), key).toEqual(apart.filter((one) => one.pieces.includes(key)).map((one) => `${one.what} ${one.why}`));
 				}
 				expect(wrong).toEqual([]);
 			} finally {
