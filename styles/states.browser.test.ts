@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -184,9 +184,10 @@ const RINGS: Record<string, { on?: string; inside?: 'shadow' | 'outline' }> = {
 	[named('chosen place')]: { inside: 'outline' },
 	[named('section')]: { inside: 'outline' },
 	[named('chosen date')]: { on: `${named('chosen date')}>span` },
-	'[data-of="slider"] input': { on: '[data-of="slider"] .t-slider-thumb' }
+	'[data-of="slider"] input': { on: '[data-of="slider"] .t-slider-thumb' },
+	[named('disclosure')]: { on: `${named('disclosure')} .t-disc-i` }
 };
-const ALONE = ['filter', 'seg link', 'bare', 'sliding pill', 'sliding chip', 'toolbar pill', 'primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'disclosure', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
+const ALONE = ['filter', 'seg link', 'bare', 'sliding pill', 'sliding chip', 'toolbar pill', 'primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
 
 /** The ring a piece draws with the focus of the keyboard: its line, its color and where it goes. */
 async function ring(page: Page, focused: string, on = focused) {
@@ -210,6 +211,21 @@ describe('the ring of the keyboard', () => {
 				expected[focused] = [blue, inside === 'shadow' ? '0px 0px 0px 1.5px inset' : inside ? 'inside' : 'outside at 2px'];
 			}
 			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the ring of what folds', () => {
+	it.each(['light', 'dark'])('goes around its arrow and not around the whole row (%s)', async (theme) => {
+		const page = await open({ props: { theme } });
+		try {
+			expect(await ring(page, named('disclosure'), `${named('disclosure')} .t-disc-i`)).toEqual([await written(page, 'var(--accent)'), 'outside at 2px']);
+			expect((await page.style(named('disclosure'), ['outlineStyle'])).outlineStyle).toBe('none');
+			const [row, arrow] = [await page.rect(named('disclosure')), await page.rect(`${named('disclosure')} .t-disc-i`)];
+			expect([arrow.width, arrow.height]).toEqual([44, 44]);
+			expect(row.width).toBeGreaterThan(arrow.width * 2);
 		} finally {
 			await page.close();
 		}
@@ -330,6 +346,58 @@ describe('the red ring', () => {
 			expect([parts(look.backgroundColor), parts(look.borderTopColor)]).toEqual([red, red]);
 		} finally {
 			await Promise.all([page.close(), plain.close()]);
+		}
+	});
+});
+
+describe('a box of a code where the next character goes', () => {
+	it.each(['light', 'dark'])('turns its line blue, with no ring, as a field does (%s)', async (theme) => {
+		const page = await answered({ theme });
+		try {
+			await page.raw.keyboard.press('Shift');
+			await page.raw.locator(inside('code input')).focus();
+			const look = await page.style(inside('code .is-on'), ['outlineStyle', 'boxShadow']);
+			expect([look.outlineStyle, parts(look.boxShadow.slice(0, look.boxShadow.indexOf(')') + 1)), look.boxShadow.slice(look.boxShadow.indexOf(')') + 2)]).toEqual(['none', await written(page, 'var(--accent)'), '0px 0px 0px 1px inset']);
+			expect((await page.style(inside('code .t-code-input>span:not(.is-on)'), ['boxShadow'])).boxShadow).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a code that was answered, with the focus', () => {
+	it.each([
+		['light', 'error', 'var(--danger)'],
+		['light', 'success', 'var(--success)'],
+		['dark', 'error', 'var(--danger)'],
+		['dark', 'success', 'var(--success)']
+	])('keeps the edge of its answer and its ring outside, as a field does (%s, %s)', async (theme, answer, css) => {
+		const page = await answered({ theme, [answer]: 'La respuesta' });
+		try {
+			const color = await written(page, css);
+			expect(await ring(page, inside('code input'), inside('code .is-on'))).toEqual([color, 'outside at 2px']);
+			const { boxShadow } = await page.style(inside('code .is-on'), ['boxShadow']);
+			expect([parts(boxShadow.slice(0, boxShadow.indexOf(')') + 1)), boxShadow.slice(boxShadow.indexOf(')') + 2)]).toEqual([color, '0px 0px 0px 1px inset']);
+			expect(await ring(page, inside('field input'))).toEqual([color, 'outside at 2px']);
+			expect(parts((await page.style(inside('field input'), ['borderTopColor'])).borderTopColor)).toBe(color);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a slider with an error', () => {
+	it.each(['light', 'dark'])('has its bar and its circle in red, and blue without it (%s)', async (theme) => {
+		const page = await answered({ theme, error: 'Revisa este dato' });
+		try {
+			const look = async () => [(await page.style(inside('slider .t-slider-fill'), ['backgroundColor'])).backgroundColor, (await page.style(inside('slider .t-slider-thumb'), ['backgroundColor'])).backgroundColor].map(parts);
+			const [red, blue] = [await written(page, 'var(--danger)'), await written(page, 'var(--accent)')];
+			expect(await look()).toEqual([red, red]);
+			await page.raw.evaluate(() => dispatchEvent(new Event('solved')));
+			expect(await page.raw.locator(inside('slider input[type=range]')).getAttribute('aria-invalid')).toBeNull();
+			await expect.poll(look).toEqual([blue, blue]);
+		} finally {
+			await page.close();
 		}
 	});
 });
@@ -556,8 +624,19 @@ describe('what is off and has to be read', () => {
 						boxes: all.filter((one) => one.matches('.t-check,.t-radio')).map(seen)
 					};
 				});
+			// What deletes keeps its red in its name and its symbol: only its reason is read as the rest
+			const half = await written(page, mix('--danger', '50%', 'transparent'));
 			for (const name of ['field off', 'select off', 'row off', 'line off', 'check line off', 'card off', 'option off', 'delete option off']) {
 				const { texts, signs, boxes } = await read(name);
+				if (name === 'delete option off') {
+					const [label, ...reason] = texts;
+					expect(parts(label[1]), name).toBe(half);
+					expect(signs.length, name).toBe(1);
+					for (const [color] of signs) expect(parts(color), `the sign of ${name}`).toBe(half);
+					expect(reason.length, name).toBeGreaterThan(0);
+					texts.splice(0, 1);
+					signs.splice(0);
+				}
 				expect(texts.length, name).toBeGreaterThan(0);
 				for (const [text, color, seen, contrast] of texts) {
 					expect([text, parts(color), seen], name).toEqual([text, muted, 1]);
@@ -726,6 +805,31 @@ describe('a finger', () => {
 			}
 		} finally {
 			await page.close();
+		}
+	});
+});
+
+// WebKit has no forced colors to emulate
+describe.skipIf(currentEngine() === 'webkit')('with the colors of a person', () => {
+	const forced = async (page: Page) => {
+		await page.raw.emulateMedia({ forcedColors: 'active' });
+		return page;
+	};
+
+	it('tells the box that comes next, what folds and what cannot be deleted', async () => {
+		const [page, answers] = await Promise.all([open().then(forced), answered({ error: 'Revisa este dato' }).then(forced)]);
+		try {
+			await answers.raw.locator(inside('code input')).focus();
+			const next = await answers.style(inside('code .is-on'), ['outlineStyle', 'outlineColor']);
+			expect([next.outlineStyle, parts(next.outlineColor)]).toEqual(['solid', await written(answers, 'Highlight')]);
+			const rest = await answers.style(inside('code .t-code-input>span:not(.is-on)'), ['outlineColor']);
+			expect(parts(rest.outlineColor)).not.toBe(await written(answers, 'Highlight'));
+			await page.raw.keyboard.press('Shift');
+			await page.raw.locator(named('disclosure')).focus();
+			expect((await page.style(`${named('disclosure')} .t-disc-i`, ['outlineStyle'])).outlineStyle).toBe('solid');
+			expect(parts((await page.style(named('delete option off'), ['color'])).color)).toBe(await written(page, 'GrayText'));
+		} finally {
+			await Promise.all([page.close(), answers.close()]);
 		}
 	});
 });

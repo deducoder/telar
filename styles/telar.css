@@ -251,11 +251,12 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 /* One real input (autocomplete="one-time-code", maxlength = --n) lies transparent over the boxes; the boxes only draw it (aria-hidden), and .is-on marks the next box while it has focus */
 .t-code-input>input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;caret-color:transparent;background:none;cursor:text}
 .t-code-input>span{height:64px;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);display:grid;place-items:center;font:500 28px/36px var(--font-mono);color:var(--text)}
-.t-code-input>span.is-on{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-code-input>span.is-on{box-shadow:inset 0 0 0 1px var(--accent)}
+.t-code-input:is(.is-error,.is-ok)>span.is-on{outline:1.5px solid var(--t-ring);outline-offset:2px}
 .t-code-input>span.is-on>i{width:2px;height:28px;border-radius:1px;background:var(--accent)}
 .t-code-input.is-error>span{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-code-input.is-ok>span{box-shadow:inset 0 0 0 1px var(--success)}
-@media (forced-colors:active){.t-code-input>span{outline:1px solid CanvasText;outline-offset:-1px}.t-code-input.is-error>span{outline:2px solid CanvasText;outline-offset:-2px}.t-code-input.is-ok>span{outline:3px double CanvasText;outline-offset:-3px}.t-code-input>span.is-on{outline:2px solid Highlight;outline-offset:-2px}.t-code-input>span.is-on>i{background:CanvasText}}
+@media (forced-colors:active){.t-code-input>span{outline:1px solid CanvasText;outline-offset:-1px}.t-code-input.is-error>span{outline:2px solid CanvasText;outline-offset:-2px}.t-code-input.is-ok>span{outline:3px double CanvasText;outline-offset:-3px}.t-code-input>span.is-on,.t-code-input:is(.is-error,.is-ok)>span.is-on{outline:2px solid Highlight;outline-offset:-2px}.t-code-input>span.is-on>i{background:CanvasText}}
 /* Line items */
 .t-li{display:flex;align-items:flex-start;gap:16px;padding:14px 0;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-group>.t-li{padding:14px 8px}
@@ -305,7 +306,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
 @media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
-.t-disc:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px;border-radius:var(--radius-card)}
+.t-disc:is(:focus-visible,.is-focus) .t-disc-i{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-disc-s{display:flex;flex-direction:column;gap:16px}
 .t-disc-body{display:flex;flex-direction:column;gap:8px}
 /* Locked row: what another plan unlocks */
@@ -1029,7 +1030,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-menu{max-width:296px}
 .t-menu button.is-off{cursor:default;color:var(--text-muted);align-items:flex-start;padding-block:10px;white-space:normal}
 .t-menu button.is-off .t-ico{color:var(--text-muted);margin-top:1px}
-@media (forced-colors:active){.t-menu>button.is-off{color:GrayText}}
+/* The one that deletes keeps its red at half; its reason is read in gray */
+.t-menu button.danger.is-off,.t-menu button.danger.is-off .t-ico{color:color-mix(in srgb,var(--danger) calc(var(--state-disabled)*100%),transparent)}
+.t-menu button.is-off small{color:var(--text-muted)}
+@media (forced-colors:active){.t-menu>button.is-off,.t-menu button.danger.is-off{color:GrayText}}
 @media (hover:hover){.t-menu button.is-off:hover{background:none}}
 .t-menu-two{display:flex;flex-direction:column}
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
@@ -1803,7 +1807,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-over>.t-slider-value{--t-slider-half:0px;display:block;width:max-content;max-width:100%;margin-bottom:-8px;overflow-wrap:anywhere;text-align:center;translate:calc(clamp(var(--t-slider-half),var(--t-slider-r) + (100cqw - 2*var(--t-slider-r))*var(--t-slider-0),100cqw - var(--t-slider-half)) - 50%);pointer-events:none}
 .t-slider-track,.t-slider-fill{position:absolute;top:18px;height:8px;border-radius:var(--radius-pill)}
 .t-slider-track{left:0;right:0;background:color-mix(in srgb,var(--text) 15%,transparent)}
-.t-slider-fill{left:0;right:0;background:var(--accent)}
+.t-slider-fill{left:0;right:0;background:var(--t-slider-ink,var(--accent))}
+.t-slider:has(input[aria-invalid=true]){--t-slider-ink:var(--danger)}
 /* The color goes from the start to the circle, from the origin to it, or between the two of a range. The marks under it are drawn twice, and the ones of the
    color of its text are seen through the same clip */
 .t-slider-on{position:absolute;inset:0}
@@ -1825,7 +1830,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-ends>span{min-width:0;overflow-wrap:anywhere}
 .t-slider-ends>:last-child{text-align:right}
 .t-slider--sides>:is(.t-slider-names,.t-slider-ends){margin-inline:56px}
-.t-slider-thumb{position:absolute;top:calc(22px - var(--t-slider-r));left:0;width:calc(2*var(--t-slider-r));height:calc(2*var(--t-slider-r));border-radius:var(--radius-pill);background:var(--accent);translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-0));pointer-events:none;transition:transform var(--motion-fast) var(--ease-out)}
+.t-slider-thumb{position:absolute;top:calc(22px - var(--t-slider-r));left:0;width:calc(2*var(--t-slider-r));height:calc(2*var(--t-slider-r));border-radius:var(--radius-pill);background:var(--t-slider-ink,var(--accent));translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-0));pointer-events:none;transition:transform var(--motion-fast) var(--ease-out)}
 .t-slider input+.t-slider-thumb~.t-slider-thumb{translate:calc((100cqw - 2*var(--t-slider-r))*var(--t-slider-1))}
 .t-slider input:is(:active,.is-active):not(:disabled)+.t-slider-thumb,.t-slider-thumb.is-active{transform:scale(var(--t-slider-grow))}
 .t-slider input:is(:focus-visible,.is-focus)+.t-slider-thumb{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
@@ -1860,7 +1865,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider .t-slider-bar::before{content:none}
 .t-slider .t-slider-bar>select{display:block}
 .t-slider .t-slider-ends{margin-inline:0}
-.t-slider input[type=range]{-webkit-appearance:auto;appearance:auto;position:static;width:100%;accent-color:var(--accent);pointer-events:auto;touch-action:auto}
+.t-slider input[type=range]{-webkit-appearance:auto;appearance:auto;position:static;width:100%;accent-color:var(--t-slider-ink,var(--accent));pointer-events:auto;touch-action:auto}
 .t-slider input:focus-visible{outline:1.5px solid var(--t-ring,var(--accent))}
 .t-slider input::-webkit-slider-runnable-track{all:revert}
 .t-slider input::-webkit-slider-thumb{all:revert}

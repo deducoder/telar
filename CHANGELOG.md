@@ -55,7 +55,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: si escribiste el señalado de algo elegido, bórralo.
 - El anillo del teclado es azul en todas las piezas.
   - Antes: unas lo llevaban azul y otras gris, y las opciones de un `Menu`, `t-pill` y la fila de `OnThisPage`, el del navegador.
-  - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila. Una casilla de `CodeInput` lo lleva igual.
+  - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila.
   - Revisa: si pintaste el foco de una pieza tuya con `--line-strong`, cámbialo a `--accent`.
 - El anillo del teclado es rojo en todo lo que destruye y en todo lo que tiene un error.
   - Antes: solo los botones de peligro lo llevaban rojo. Un campo con error se veía igual con el foco y sin él, y una casilla marcada con error seguía azul.
@@ -137,6 +137,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 12/16.
   - Después: 13/18.
   - Revisa: un dato largo en un teléfono, que puede pasar a otro renglón.
+- La casilla que sigue en un `CodeInput` pone su borde en azul, sin anillo.
+  - Antes: llevaba un anillo por fuera, distinto de cómo se ve un `Field` con el foco.
+  - Después: se ve como un `Field`. Con un error o ya comprobado, el borde es rojo o verde y el anillo sale por fuera, del mismo color.
+  - Revisa: nada, si usas el componente o `t-code-input`.
 - `CommandPalette`: lo que se escribe y el mejor resultado miden 16/24, y las teclas, 13/18.
   - Antes: el campo medía 18/24, el mejor resultado 17/22 y las teclas 12/16. Las letras que coinciden iban en peso 600.
   - Después: esos tamaños, y las letras que coinciden en peso 500 y en el color de acento.
@@ -145,6 +149,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 16/24.
   - Después: 15/22 en el mensaje de una pregunta (`role="alertdialog"`, o una `t-dialog` escrita a mano) y en el `p` o el `span` que va justo después del título en `header`. El contenido de una tarea sigue en 16/24.
   - Revisa: una pregunta con más que un mensaje adentro, porque todo su texto toma ese tamaño. El estilo que tú le pongas sigue ganando.
+- El anillo del teclado de `Disclosure` rodea solo el círculo de su flecha.
+  - Antes: rodeaba toda la fila.
+  - Después: rodea `t-disc-i`. La fila completa se sigue tocando igual.
+  - Revisa: si escribes `t-disc` con las clases, que lleve su `t-disc-i`, o no se verá el foco.
 - `Field` y la clase `t-label`: la etiqueta de un campo mide 15/22.
   - Antes: 14/20.
   - Después: 15/22, en todos los campos. Cada campo crece 2 de alto.
@@ -169,6 +177,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: abría cortado por la orilla de la ventana, y había que desplazar la página para llegar a sus últimas opciones.
   - Después: la página sube lo justo, con el botón siempre a la vista, y al cerrar se queda donde está. Si ni así cabe, el menú se desplaza por dentro. Uno que sí cabe, o que está dentro de una hoja, un panel o un diálogo, abre como antes.
   - Revisa: las pruebas de tu producto que midan dónde queda la página al abrir un menú largo.
+- La opción que borra de un `Menu` conserva su rojo cuando está apagada.
+  - Antes: su nombre y su símbolo pasaban a gris, como los de cualquier otra.
+  - Después: van en rojo a la mitad, y la razón sigue en gris.
+  - Revisa: nada.
 - `Meter` y `Progress`: su texto mide 15/22.
   - Antes: 14/20.
   - Después: 15/22, como ya iba dentro de `t-meters`. Crece 2 de alto.
@@ -213,6 +225,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 24/32, o 20/28 en un panel angosto.
   - Después: 22/28 en cualquier ancho.
   - Revisa: un título largo en un panel angosto, que ahora mide 2 más. Si le pones tu propio tamaño, el tuyo sigue ganando.
+- Un `Slider` con error lleva su barra y su círculo en rojo.
+  - Antes: seguían en azul y solo el texto decía el error.
+  - Después: se ponen en rojo mientras dure el error.
+  - Revisa: nada.
 - `Steps` en una fila: los nombres miden 13/18.
   - Antes: 12/16.
   - Después: 13/18, con 4 más de ancho para cada nombre.

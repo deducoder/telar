@@ -20,6 +20,13 @@
 		{ value: 'norte', label: 'Norte' }
 	];
 	const says = $derived({ error, checking, success });
+	/** What was wrong is right now: the product takes the error away. */
+	let solved = $state(false);
+	$effect(() => {
+		const solve = () => (solved = true);
+		addEventListener('solved', solve);
+		return () => removeEventListener('solved', solve);
+	});
 </script>
 
 <!-- One of every piece that answers what a person wrote or chose, all with the same answer -->
@@ -40,7 +47,7 @@
 		<div data-name="check on"><Checkbox label="Recibir avisos" checked {error} /></div>
 		<div data-name="switch"><Switch label="Abierto" checked {error} /></div>
 		<div data-name="choice"><Choice label="Entrega" options={PLACES} value="centro" {error} /></div>
-		<div data-name="slider"><Slider label="Volumen" min={0} max={10} value={5} {error} /></div>
+		<div data-name="slider"><Slider label="Volumen" min={0} max={10} value={5} error={solved ? undefined : error} /></div>
 		<div data-name="file"><FileUpload label="Recibo" {error} /></div>
 		<div data-name="photo"><FileUpload label="Foto" photo {error} /></div>
 		<div data-name="files"><FileUpload label="Papeles" max={3} files={[{ name: 'acta.pdf', error }]} onretry={() => {}} /></div>

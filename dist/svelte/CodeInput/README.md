@@ -26,7 +26,7 @@ Aquí la respuesta sale de inmediato, porque el código se revisa sin salir del 
 
 Un solo input real sobre las cajas. Las cajas miden 56 × 64 con 8 entre ellas y solo se angostan cuando el código no cabe en el ancho de la pantalla con sus márgenes (seis cajas a 390, o a 320).
 
-El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su contorno de foco.
+El cursor marca dónde cae el siguiente carácter: con el código completo ninguna caja lo muestra y la última conserva su borde de foco.
 
 ## Props
 
