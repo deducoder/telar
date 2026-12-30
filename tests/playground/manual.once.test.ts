@@ -71,7 +71,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 
 	it('gives Progress and Meter a page each, which tell one from the other, and leaves in Feedback only what a wait looks like', () => {
 		expect(titles(progress)).toEqual(['Progress', 'Without a value']);
-		expect(titles(meter)).toEqual(['Meter', 'Several together']);
+		expect(titles(meter)).toEqual(['Try it', 'Examples', 'With buttons', 'Several together', 'In a card', 'States']);
 		expect((progress.rules ?? []).join(' ')).toContain('Siempre es una barra');
 		expect((meter.rules ?? []).join(' ')).toContain('Lleno es un límite');
 		for (const docs of [progress, meter]) expect(docs.which!.rows.map(([, use]) => use)).toEqual(expect.arrayContaining(['Progress', 'Meter']));

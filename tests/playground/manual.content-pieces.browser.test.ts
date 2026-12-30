@@ -69,3 +69,20 @@ describe('the page of Line items in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Meter in the manual', () => {
+	it('tries Meter: how much there is, of how much, and what it says when full', async () => {
+		const page = await open('meter');
+		try {
+			const meter = box(page, 'try-meter').getByRole('meter');
+			await pick(page, 'try-meter', 'Cuánto hay', 'Todo');
+			await expect.poll(() => meter.getAttribute('aria-valuetext')).toBe('50 de 50 · lleno');
+			await pick(page, 'try-meter', 'De cuánto', 'De 200');
+			await turn(page, 'try-meter', 'Dice que está lleno');
+			await expect.poll(() => meter.getAttribute('aria-valuetext')).toBe('200 de 200');
+			await expect.poll(() => code(page, 'try-meter')).toMatch(/value=\{200\}\s+\d*\s*max=\{200\}\s+\d*\s*valueLabel="200 de 200"/);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

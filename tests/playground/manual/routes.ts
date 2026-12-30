@@ -78,6 +78,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/figures': { '#figures': '#try-it', '#demo-figures': '#try-it', '#long-values': '#in-a-card', '#demo-long-values': '#demo-in-a-card', '#change': '#over-a-list', '#demo-change': '#demo-over-a-list' },
 	'components/images': { '#demo-ratios': '#ratios' },
 	'components/line-items': { '#line-items': '#try-it', '#line-items-rules': '#rules' },
+	'components/meter': { '#meter': '#try-it' },
 	'components/switch': { '#switch': '#try-it', '#demo-switch': '#try-it', '#switch-props': '#props' },
 	'components/choice': { '#one': '#try-it', '#demo-one': '#try-it', '#choice-props': '#props' },
 	'components/selection': { '#demo-days-of-the-week': '#days-of-the-week' },
