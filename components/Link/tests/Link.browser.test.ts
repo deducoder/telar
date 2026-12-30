@@ -117,7 +117,7 @@ describe.each(themes)('Link inside a paragraph in %s', (theme) => {
 		const page = await openFixture('LinkFixture', { theme });
 		try {
 			const accent = await paint(page, 'var(--accent)');
-			const same = async (state: (one: string) => Promise<unknown>, color = accent) => {
+			const same = async (state: (one: string) => Promise<unknown>, color = accent, line = color) => {
 				const all = [];
 				for (const one of ['#inline', '#class-inline']) {
 					await state(one);
@@ -126,11 +126,12 @@ describe.each(themes)('Link inside a paragraph in %s', (theme) => {
 					await page.raw.mouse.up();
 				}
 				expect(all[0]).toEqual(all[1]);
-				expect(all[0]).toMatchObject({ color, textDecorationColor: color });
+				expect(all[0]).toMatchObject({ color, textDecorationColor: line });
 			};
 			await same((one) => page.raw.hover(one));
 			await same(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()), await paint(page, PRESSED));
-			await same((one) => tabTo(page, one));
+			// The ring takes the place of its line
+			await same((one) => tabTo(page, one), accent, await paint(page, 'transparent'));
 		} finally {
 			await page.close();
 		}

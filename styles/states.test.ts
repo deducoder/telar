@@ -32,7 +32,8 @@ function rules(code: string): Rule[] {
 
 /** A focus ring that is not the blue of the accent, the red of what destroys or is wrong, nor the green of what was checked, each with its reason. */
 const RING_APART: Record<string, string> = {
-	'.t-swipe-act:focus-visible': 'a red ring is not seen inside its red ground'
+	'.t-swipe-act:focus-visible': 'a red ring is not seen inside its red ground',
+	':is(.t-link--inline,.t-file-again):is(:focus-visible:not([data-quiet]),.is-focus)': 'its first shadow is the ground of the page, between the text and the ring'
 };
 
 describe('the ring of the focus', () => {

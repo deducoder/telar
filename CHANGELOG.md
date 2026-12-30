@@ -66,6 +66,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: con el teclado, `Link` llevaba un fondo azul, la ruta un anillo pegado al texto y el pie el del navegador. El pie no cambiaba al presionarlo, y la ruta presionada se veía igual que señalada.
   - Después: al señalarlos sale su línea, al presionarlos además se oscurece su texto y con el teclado llevan un anillo de 30 de alto en lugar de la línea.
   - Revisa: si usas `.t-link` con tu propio `::after`, el anillo ahora lo ocupa.
+- Dentro de un párrafo, un enlace con el teclado lleva el anillo en lugar de su línea.
+  - Antes: llevaba un fondo azul con su línea encima, y en dos renglones el fondo salía cortado.
+  - Después: el anillo rodea cada renglón, sin mover el texto. También en lo que vuelve a intentar un archivo de `FileUpload`, que al señalarlo toma el acento.
+  - Revisa: nada.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

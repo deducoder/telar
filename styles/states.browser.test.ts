@@ -24,6 +24,12 @@ const parts = (color: string) => {
 	return alpha === 0 ? 'clear' : [r, g, b, alpha].map((one) => one.toFixed(2)).join(' ');
 };
 
+/** How far two colors are, as `parts` writes them: 0 is the same one. */
+const distance = (one: string, other: string) => {
+	const [a, b] = [one, other].map((color) => color.split(' ').map(Number));
+	return Math.max(...[0, 1, 2].map((i) => Math.abs(a[i] - b[i])));
+};
+
 /** What the browser computes for a color written with the tokens. */
 const written = async (page: Page, css: string) =>
 	parts(
@@ -174,7 +180,7 @@ async function ring(page: Page, focused: string, on = focused) {
 	await page.raw.locator(focused).first().focus();
 	const look = await page.style(on, ['outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset', 'boxShadow']);
 	const line = look.outlineStyle === 'solid' && look.outlineWidth !== '0px';
-	const [, color = '', at = ''] = /^(.*\)) (.*)$/.exec(look.boxShadow) ?? [];
+	const [, color = '', at = ''] = /^(.*\)) (.*)$/.exec(look.boxShadow.split(/, (?=rgb|color)/).at(-1)!) ?? [];
 	return line ? [parts(look.outlineColor), Number.parseFloat(look.outlineOffset) < 0 ? 'inside' : `outside at ${look.outlineOffset}`] : look.boxShadow === 'none' ? ['no ring', look.outlineStyle] : [parts(color), at];
 }
 
@@ -196,8 +202,8 @@ describe('the ring of the keyboard', () => {
 	});
 });
 
-/** What takes the focus in every piece that answers, and what draws the ring of each one; `row`, inside, as it goes from edge to edge. */
-const ANSWERS: [string, string?, 'row'?][] = [
+/** What takes the focus in every piece that answers, and what draws the ring of each one; `row`, inside, as it goes from edge to edge, and `line`, around its text. */
+const ANSWERS: [string, string?, ('row' | 'line')?][] = [
 	['field input'],
 	['search input'],
 	['search button'],
@@ -221,7 +227,7 @@ const WRONG: typeof ANSWERS = [
 	['slider input[type=range]', 'slider .t-slider-thumb'],
 	['file input', 'file .t-file-add'],
 	['photo input', 'photo .t-file-add'],
-	['files .t-file-again']
+	['files .t-file-again', undefined, 'line']
 ];
 /** `field input` is the box of the piece called `field`. */
 const inside = (at: string) => {
@@ -247,7 +253,7 @@ async function rings(page: Page, pieces: typeof ANSWERS, color: string) {
 	const expected: Record<string, string[]> = {};
 	for (const [focused, on = focused, row] of pieces) {
 		found[focused] = await ring(page, inside(focused), inside(on));
-		expected[focused] = [color, row ? '0px 0px 0px 1.5px inset' : 'outside at 2px'];
+		expected[focused] = [color, row === 'line' ? '0px 0px 0px 3.5px' : row ? '0px 0px 0px 1.5px inset' : 'outside at 2px'];
 	}
 	return { found, expected };
 }
@@ -357,6 +363,54 @@ describe('a link that is alone', () => {
 				expected[name] = [[rest, 'clear'], [rest, rest], [deep, deep], { drawn: true, height: '30px', width: 12, radius: '8px', outline: 'none' }, accent, '0px 0px 0px 1.5px inset', 'clear'];
 			}
 			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a link inside a paragraph', () => {
+	it.each(['light', 'dark'])('draws its ring in the place of its line, whole in each of its lines, and moves no text (%s)', async (theme) => {
+		const page = await open({ props: { theme } });
+		try {
+			const at = named('inline link');
+			const places = () => page.raw.locator(at).evaluate((one) => [...one.getClientRects()].map((line) => [line.left, line.top, line.width, line.height]));
+			await page.raw.locator(at).scrollIntoViewIfNeeded();
+			const rest = await places();
+			expect(rest).toHaveLength(2);
+			await page.raw.keyboard.press('Shift');
+			await page.raw.locator(at).focus();
+			const look = await page.style(at, ['textDecorationColor', 'boxShadow', 'boxDecorationBreak', 'backgroundColor', 'outlineStyle']);
+			const shadows = [...look.boxShadow.matchAll(/((?:rgba?|color)\([^)]*\)) ([^,]+)/g)].map(([, color, size]) => [parts(color), size]);
+			expect(shadows).toEqual([
+				[await written(page, 'var(--surface)'), '0px 0px 0px 2px'],
+				[await written(page, 'var(--accent)'), '0px 0px 0px 3.5px']
+			]);
+			expect([parts(look.textDecorationColor), look.boxDecorationBreak, parts(look.backgroundColor), look.outlineStyle]).toEqual(['clear', 'clone', 'clear', 'none']);
+			expect(await page.raw.locator(at).evaluate((one) => getComputedStyle(one, '::before').content)).toBe('none');
+			expect(await places()).toEqual(rest);
+			// It is drawn around every line, not only written
+			const accent = await written(page, 'var(--accent)');
+			const shot = await page.raw.screenshot();
+			const drawn = await page.raw.evaluate(
+				async ([data, lines]) => {
+					const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+					const paper = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+					paper.drawImage(image, 0, 0);
+					const scale = image.width / innerWidth;
+					return (lines as number[][]).map(([x, y, w, h]) =>
+						[
+							[x - 2.75, y + h / 2],
+							[x + w + 2.75, y + h / 2],
+							[x + w / 2, y - 2.75],
+							[x + w / 2, y + h + 2.75]
+						].map(([left, top]) => `rgb(${[...paper.getImageData(Math.floor(left * scale), Math.floor(top * scale), 1, 1).data].slice(0, 3).join(', ')})`)
+					);
+				},
+				[shot.toString('base64'), rest] as const
+			);
+			// Between two lines there is one side, the top of the lower one
+			for (const [i, line] of drawn.entries()) for (const side of i < drawn.length - 1 ? line.slice(0, 3) : line) expect(distance(parts(side), accent)).toBeLessThan(0.35);
 		} finally {
 			await page.close();
 		}

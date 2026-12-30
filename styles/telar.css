@@ -460,15 +460,16 @@ in bands; `--t-shift` its icon */
 .t-link--text{color:inherit}
 /* Optical compensation: dark text already weighs a lot, so the underline goes at 40 % of the text color and gets full color on hover. */
 .t-link.is-hover{color:var(--accent);text-decoration-color:currentColor}@media (hover:hover){.t-link:hover{color:var(--accent);text-decoration-color:currentColor}}
-.t-link--inline:is(:focus-visible,.is-focus){position:relative;isolation:isolate;color:var(--accent);text-decoration-color:var(--accent);outline:0}
-.t-link--inline:is(:focus-visible,.is-focus)::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;background:var(--accent-tint)}
+/* Inside a paragraph the ring takes the place of the line and goes around each line of the text; it is a shadow, so it moves nothing, and between the two is the ground of the page */
+:is(.t-link--inline,.t-file-again):is(:focus-visible:not([data-quiet]),.is-focus){outline:0;text-decoration-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:3px;box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--t-ring,var(--accent))}
+.t-link--inline:is(:focus-visible:not([data-quiet]),.is-focus){color:var(--accent)}
 /* Pressed goes further than pointed at, as in the buttons */
 .t-link:is(:active,.is-active){color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent));text-decoration-color:currentColor}
 /* A link that is alone, wherever it is: its line under the pointer, its text darker pressed, and a ring of 30 with 6 at each side of its text with the keyboard.
    The ring is its own piece, since the link is touched in 44; it takes the place of the line */
 :is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus){position:relative;outline:0;text-decoration-color:transparent}
 :is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus)::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent));pointer-events:none}
-@media (forced-colors:active){.t-link--inline:is(:focus-visible,.is-focus),:is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:2px}}
+@media (forced-colors:active){:is(.t-link--inline,.t-file-again):is(:focus-visible:not([data-quiet]),.is-focus),:is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:2px}}
 
 /* Badge */
 .t-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 13px/18px var(--font-text);white-space:nowrap}
@@ -2687,10 +2688,10 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-bar>i{display:block;height:100%;background:var(--accent);clip-path:inset(0 calc(100% - var(--v)) 0 0 round 999px);transition:clip-path var(--motion-base) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.t-file-bar>i{transition:none}}
 @media (forced-colors:active){.t-file-bar{outline:1px solid CanvasText}.t-file-bar>i{background:Highlight}}
-.t-file-again{position:relative;flex:none;padding:0;border:0;border-radius:4px;background:none;color:var(--text);font:500 13px/18px var(--font-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.t-file-again{position:relative;flex:none;padding:0;border:0;border-radius:4px;background:none;color:var(--text);font:500 13px/18px var(--font-text);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:3px;cursor:pointer}
 .t-file-again::before{content:"";position:absolute;inset:-13px -8px}
-.t-file-again:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
-.t-file-again:active{color:var(--text-muted)}
+.t-file-again.is-hover{color:var(--accent);text-decoration-color:currentColor}@media (hover:hover){.t-file-again:hover:where(:not(:focus-visible)){color:var(--accent);text-decoration-color:currentColor}}
+.t-file-again:is(:active,.is-active){color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent));text-decoration-color:currentColor}
 /* Files over it, before they are dropped: it takes them all over its place, the button too */
 .t-file::before{content:"";position:absolute;inset:-10px;border:2px solid var(--accent);border-radius:calc(var(--radius-card) + 4px);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-file.is-drop::before{opacity:1}
