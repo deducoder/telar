@@ -24,7 +24,7 @@ interface Props {
     }[] | Snippet;
     /** The name of the button that opens the menu, when `actions` is a list. */
     moreLabel?: string;
-    /** The name of the buttons of that list as a group, when there are two. */
+    /** The name of the buttons of that list as a group, when there are two or more. */
     actionsLabel?: string;
     /** While the page scrolls, the buttons of the header stay at the top and the title goes with them. From 1024 the main block is what scrolls. */
     sticky?: boolean;

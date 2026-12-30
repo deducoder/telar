@@ -18,7 +18,7 @@
 		actions?: { label: string; icon: string; onclick?: () => void; href?: string }[] | Snippet;
 		/** The name of the button that opens the menu, when `actions` is a list. */
 		moreLabel?: string;
-		/** The name of the buttons of that list as a group, when there are two. */
+		/** The name of the buttons of that list as a group, when there are two or more. */
 		actionsLabel?: string;
 		/** The side panel (`SidePanel`), when there is one: the third block, in the page flow. */
 		panel?: Snippet;

@@ -24,6 +24,7 @@ export const attempt: Attempt = {
 			prop: 'actions',
 			options: [
 				['Tres', { actions: ACTIONS.slice(0, 3) }],
+				['Cuatro', { actions: ACTIONS.slice(0, 4) }],
 				['Cinco', { actions: ACTIONS }],
 				['Dos', { actions: ACTIONS.slice(0, 2) }],
 				['Una', { actions: ACTIONS.slice(0, 1) }],

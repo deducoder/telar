@@ -30,7 +30,7 @@
 		status?: Snippet;
 		/** A screen opened from another one: the arrow back to `href`, a link read as `label`, which says where it leads. `name` is the place alone, as a computer writes it: it is part of `label`. */
 		back?: { href: string; label: string; name?: string };
-		/** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
+		/** What can be done in the screen, the main one first: up to three are in view and, from four on, the first two and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
 		actions?: Action[] | Snippet;
 		/** While the page scrolls, the buttons stay at the top and the title goes with them. */
 		sticky?: boolean;
@@ -38,7 +38,7 @@
 		scroller?: HTMLElement;
 		/** The name of the button that opens the menu. */
 		moreLabel?: string;
-		/** The name of the buttons as a group, when there are two. */
+		/** The name of the buttons as a group, when there are two or more. */
 		actionsLabel?: string;
 	}
 
@@ -52,8 +52,10 @@
 	/** What the title needs now: what is drawn follows it once the menu is closed. */
 	let needed = $state(false);
 	let open = $state(false);
-	// What goes in the menu: two actions are both in view, and more leave there all but the first one
-	const rest = $derived(gathered ? list : list.length > 2 ? list.slice(1) : []);
+	/** How many buttons a phone shows: the menu is one of them. */
+	const MOST = 3;
+	// What goes in the menu: three actions are all in view, and more leave there all but the first two
+	const rest = $derived(gathered ? list : list.length > MOST ? list.slice(MOST - 1) : []);
 
 	/** On a computer the first two are written while they fit, and the others are in a menu after them. */
 	let texts = $state(2);
@@ -71,6 +73,8 @@
 	let heading = $state<HTMLElement>();
 	let acts = $state<HTMLElement>();
 	let name = $state<HTMLElement>();
+	/** The title, its state and its line. */
+	let below = $state<HTMLElement>();
 	let mark = $state<HTMLElement>();
 	/** Where a sticky head rests and how much of it leaves, for the stylesheet: it cannot measure them. */
 	let place = $state<{ boxed: boolean; rest: number; pad: number; clear: number; line: number; height: number; left: number; right: number; away: number }>();
@@ -82,9 +86,9 @@
 
 	/** How far the page goes under the buttons before they change. */
 	const FEW = 8;
-	/** One round button, as tall as the line, and the pill of two. */
+	/** One round button, as tall as the line, and the pill of some. */
 	const one = () => parseFloat(token(head!, '--t-appbar-line')) || 44;
-	const two = () => 2 * one() + FEW;
+	const pillWith = (some: number) => some * one() + (some - 1) * FEW;
 
 	/** The box that scrolls what is in it, or nothing when it is the page. */
 	function boxOf(one: HTMLElement): HTMLElement | undefined {
@@ -143,7 +147,9 @@
 		away = over && title.bottom < line.bottom - FEW;
 		const arrow = back ? one() : 0;
 		if (said()) settle();
-		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, two()) + FEW);
+		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, pillWith(Math.min(list.length, MOST))) + FEW);
+		// The name that leaves keeps the room it had: the buttons that come back do not cut it on its way out
+		if (!away && side) return;
 		const widest = Math.max(arrow, needed && !open ? one() : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
@@ -179,6 +185,23 @@
 		if (held && !(document.activeElement as HTMLElement).offsetWidth) acts?.querySelector<HTMLElement>('.t-appbar-more button')?.focus({ preventScroll: true });
 	}
 
+	/** With no way back the title is in the line of the buttons, and goes under them when one of its words, its state or a word of its line does not fit there: nothing is broken nor covered. */
+	let under = $state(false);
+	function lay() {
+		if (back || !acts || !row || !below) return void (under = false);
+		// All the buttons count, also while they are one in the menu: the title does not move as the page scrolls
+		const buttons = own ? acts.getBoundingClientRect().width : pillWith(Math.min(list.length, MOST));
+		const words = [...below.querySelectorAll<HTMLElement>(':scope>p,h1,.t-appbar-mark')].map((one) => {
+			const { width, maxWidth, overflowWrap } = one.style;
+			Object.assign(one.style, { width: 'min-content', maxWidth: 'none', overflowWrap: 'normal' });
+			const least = one.getBoundingClientRect().width;
+			Object.assign(one.style, { width, maxWidth, overflowWrap });
+			return least;
+		});
+		// With their fractions: a word that misses by less than a pixel is broken too
+		under = Math.max(...words) > row.getBoundingClientRect().width - buttons - GAP;
+	}
+
 	/** How wide the name is when nothing cuts it. */
 	const written = () => wide(name!);
 	function wide(one: HTMLElement) {
@@ -187,8 +210,8 @@
 		return range.getBoundingClientRect().width;
 	}
 
-	/** The surface while it changes is a layer of its own: as wide as `.t-appbar-turn`, and out of the buttons by the width of its line. */
-	const LAYER = 104;
+	/** The surface while it changes is a layer of its own, out of the buttons by the width of its line, with room for the spring, which goes a little further. */
+	const FURTHER = 1.2;
 	const LINE = 1;
 	const ICON = 24;
 
@@ -255,6 +278,8 @@
 		const layer = document.createElement('span');
 		layer.className = 't-appbar-turn';
 		layer.setAttribute('aria-hidden', 'true');
+		const reach = Math.ceil(Math.max(from, to) * FURTHER);
+		layer.style.width = `${reach}px`;
 		const fill = layer.appendChild(document.createElement('i'));
 		acts!.prepend(layer);
 		const moving = new Map<HTMLElement | SVGElement, Animation>();
@@ -279,7 +304,7 @@
 		}
 		const whole = { opacity: 1, transform: 'none' };
 		const small = { opacity: 0, transform: 'scale(.6)' };
-		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${one() / 2 + LINE - line}px)`;
+		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${reach - 2 * LINE - width + line}px round ${one() / 2 + LINE - line}px)`;
 
 		const surface = cut(layer, shape(from, 0), shape(to, 0), { ...spring, fill: 'both' });
 		cut(fill, shape(from, LINE), shape(to, LINE), { ...spring, fill: 'both' });
@@ -296,23 +321,34 @@
 			leaving.push({ node: copy, name });
 			draw(copy, { opacity, transform: `scale(${scale})` }, small, { duration: 120, easing: token(acts!, '--ease-in'), fill: 'both' });
 		}
-		// The first button waits outside until the surface reaches it. The last one is never cut: the menu opens from it
-		if (to > from && pill.childElementCount > 1) cut(pill.firstElementChild as HTMLElement, `inset(0 0 0 ${to - from}px)`, 'inset(0 0 0 0px)', spring);
+		// Each button waits outside until the surface reaches it. The last one is never cut: the menu opens from it
+		if (to > from) {
+			for (const button of [...pill.children].slice(0, -1) as HTMLElement[]) {
+				const at = button.getBoundingClientRect().left - pill.getBoundingClientRect().left;
+				cut(button, `inset(0 0 0 ${to - from - at}px)`, `inset(0 0 0 ${-at}px)`, spring);
+			}
+		}
 
 		turning = { layer, pill, moving, leaving, width: () => from + (to - from) * (surface.effect!.getComputedTiming().progress ?? 1) };
 		surface.finished.then(() => turning?.layer === layer && settle(), () => {});
 	}
 
+	/** The action that had the focus when the buttons were gathered: it has it again when they come back. */
+	let last: string | null = null;
 	async function regroup(to: boolean, wanted: () => boolean) {
 		// A menu that has just closed is let go first
 		await Promise.all((acts!.querySelector('.t-menu-wrap')?.getAnimations() ?? []).map((one) => one.finished.catch(() => undefined)));
 		if (!wanted()) return;
 		const held = acts!.contains(document.activeElement);
 		const seen = !matchMedia('(prefers-reduced-motion:reduce)').matches && !said() ? { width: turning?.width() ?? pillOf()!.offsetWidth, icons: icons() } : undefined;
+		if (to) last = held ? document.activeElement!.getAttribute('aria-label') : null;
 		gathered = to;
 		await tick();
 		if (!acts) return;
-		if (held) acts.querySelector<HTMLElement>('.t-headpill>:last-child .t-iconbtn,.t-iconbtn[aria-haspopup]')?.focus({ preventScroll: true });
+		if (held) {
+			const same = to ? undefined : [...acts.querySelectorAll<HTMLElement>('.t-headpill .t-iconbtn')].find((one) => one.getAttribute('aria-label') === last);
+			(same ?? acts.querySelector<HTMLElement>('.t-headpill>:last-child .t-iconbtn,.t-iconbtn[aria-haspopup]'))?.focus({ preventScroll: true });
+		}
 		if (seen) turn(seen.width, seen.icons);
 		else settle();
 	}
@@ -346,6 +382,20 @@
 		const sizes = new ResizeObserver(fit);
 		for (const one of [row, acts]) sizes.observe(one);
 		return () => sizes.disconnect();
+	});
+
+	$effect(() => {
+		void [title, subtitle, status, back, own, list.length];
+		if (!acts || !row || !below || typeof ResizeObserver === 'undefined') return void (under = false);
+		untrack(lay);
+		const sizes = new ResizeObserver(lay);
+		for (const one of [row, acts, ...below.querySelectorAll('.t-appbar-mark')]) sizes.observe(one);
+		// The letters of the title may arrive later, and are as wide as they are
+		document.fonts?.addEventListener('loadingdone', lay);
+		return () => {
+			sizes.disconnect();
+			document.fonts?.removeEventListener('loadingdone', lay);
+		};
 	});
 
 	$effect(() => {
@@ -386,7 +436,7 @@
 
 <header
 	bind:this={head}
-	class={['t-appbar', back && 't-appbar--back', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
+	class={['t-appbar', back && 't-appbar--back', under && 't-appbar--under', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
 	style:--t-appbar-rest={place && `${place.rest}px`}
 	style:--t-appbar-pad={place && `${place.pad}px`}
 	style:--t-appbar-clear={place?.boxed ? `${place.clear}px` : undefined}
@@ -417,12 +467,8 @@
 						{@render button(list[0])}
 					{:else}
 						<HeadPill label={actionsLabel}>
-							{@render button(list[0], 'text')}
-							{#if rest.length}
-								{@render menu('t-iconbtn t-iconbtn--plain')}
-							{:else}
-								{@render button(list[1], 'text')}
-							{/if}
+							{#each list.slice(0, list.length - rest.length) as action}{@render button(action, 'text')}{/each}
+							{#if rest.length}{@render menu('t-iconbtn t-iconbtn--plain')}{/if}
 						</HeadPill>
 					{/if}
 					<!-- The same first two, written, for a computer: only one of the two forms is ever drawn, and heard -->
@@ -433,7 +479,7 @@
 			{/if}
 		</div>
 	{/if}
-	<div class="t-appbar-title">
+	<div bind:this={below} class="t-appbar-title">
 		<div class="t-appbar-head">
 			<h1 bind:this={heading}>{title}</h1>
 			{#if status}<span class="t-appbar-mark">{@render status()}</span>{/if}

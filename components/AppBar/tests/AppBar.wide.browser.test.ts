@@ -112,8 +112,19 @@ describe('AppBar on a computer', () => {
 			expect(title.top).toBeGreaterThanOrEqual(acts.bottom);
 			await page.raw.setViewportSize({ width: 1023, height: 800 });
 			expect(await page.style(TITLE, ['fontSize'])).toEqual({ fontSize: '28px' });
-			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Más opciones', false]]);
+			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Buscar', false], ['Compartir', false]]);
 			expect((await page.rect(TITLE)).top - (await page.rect(ARROW)).bottom).toBe(12);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the title in the line of the buttons when a word does not fit beside them', async () => {
+		const page = await open({ acts: '3', title: 'Reprogramaciones' });
+		try {
+			await page.raw.evaluate(() => void (document.querySelector<HTMLElement>('#page')!.style.width = '330px'));
+			await expect.poll(() => page.raw.locator('.t-appbar--under').count()).toBe(1);
+			expect((await page.rect(TITLE)).top).toBeLessThan((await page.rect('.t-appbar-acts')).bottom);
 		} finally {
 			await page.close();
 		}
@@ -124,8 +135,8 @@ describe('AppBar on a computer', () => {
 		try {
 			expect(await page.style(TITLE, ['fontSize'])).toEqual({ fontSize: '28px' });
 			expect((await page.rect(TITLE)).top - (await page.rect(ARROW)).bottom).toBe(12);
-			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Más opciones', false]]);
-			expect((await page.rect('.t-headpill')).width).toBe(88);
+			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Buscar', false], ['Compartir', false]]);
+			expect((await page.rect('.t-headpill')).width).toBe(136);
 		} finally {
 			await page.close();
 		}

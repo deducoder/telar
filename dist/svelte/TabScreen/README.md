@@ -64,7 +64,7 @@ Si solo una de las dos páginas tiene acciones, sus acciones se desvanecen o apa
 | `back` | `{ href: string; label: string; name?: string }` | | la flecha atrás de una página abierta desde otra, sobre el título; la barra, si la hay, sigue con su pestaña marcada |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | las acciones de la cabecera, como en `AppBar`: una lista, con la principal primero, o tus propios botones en un snippet, uno solo o la pastilla `t-headpill` |
 | `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú, cuando `actions` es una lista |
-| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos de esa lista |
+| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los botones juntos de esa lista |
 | `sticky` | `boolean` | `false` | al desplazar, los botones de la cabecera se quedan arriba y el título los acompaña |
 | `tabs` | `Tab[]` | | las pestañas de la barra, con la misma forma que en `TabBar`; sin ellas, o con la lista vacía, no hay barra |
 | `current` | `number` | | obligatorio con `tabs`: la pestaña donde está la persona |

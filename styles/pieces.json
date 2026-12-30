@@ -11,6 +11,7 @@
 	"t-appbar--back": "internal",
 	"t-appbar--boxed": "internal",
 	"t-appbar--sticky": "internal",
+	"t-appbar--under": "internal",
 	"t-appbar-acts": "internal",
 	"t-appbar-acts--list": "internal",
 	"t-appbar-acts--none": "internal",

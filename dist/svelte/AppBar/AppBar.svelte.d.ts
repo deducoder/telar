@@ -22,7 +22,7 @@ interface Props {
         label: string;
         name?: string;
     };
-    /** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
+    /** What can be done in the screen, the main one first: up to three are in view and, from four on, the first two and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
     actions?: Action[] | Snippet;
     /** While the page scrolls, the buttons stay at the top and the title goes with them. */
     sticky?: boolean;
@@ -30,7 +30,7 @@ interface Props {
     scroller?: HTMLElement;
     /** The name of the button that opens the menu. */
     moreLabel?: string;
-    /** The name of the buttons as a group, when there are two. */
+    /** The name of the buttons as a group, when there are two or more. */
     actionsLabel?: string;
 }
 declare const AppBar: import("svelte").Component<Props, {}, "">;

@@ -44,13 +44,13 @@ En una computadora se escribe. Con `name`, el lugar solo, se lee «Pedidos» y s
 />
 ```
 
-La primera es la principal, la que más se usa. Con una o dos, todas están a la vista; de tres en adelante queda la primera y las demás van en un menú. Una con `href` es un enlace. `icon` es el trazo de un ícono de 960, como en `t-ico`.
+La primera es la principal, la que más se usa. En un teléfono, hasta tres están a la vista; de cuatro en adelante quedan las dos primeras y las demás van en un menú. Una con `href` es un enlace. `icon` es el trazo de un ícono de 960, como en `t-ico`.
 
 También puedes pasar tus propios botones, con un snippet: Telar los dibuja tal cual y nunca los junta en el menú. Dos o más botones de ícono van en `HeadPill`.
 
 ### On a phone
 
-Los botones van en una línea de 44, o 40 en una pantalla de pestaña vista en una computadora, y el título debajo, a 12. Sin regresar, el título sube a esa línea. Uno largo baja de renglón: nunca empuja a los botones ni queda debajo de ellos.
+Los botones van en una línea de 44, o 40 en una pantalla de pestaña vista en una computadora, y el título debajo, a 12. Sin regresar, el título sube a esa línea; si una de sus palabras, su estado o una palabra de su línea no cabe junto a los botones, baja a su propio renglón: nada se parte ni se encima. Uno largo ocupa más renglones: nunca empuja a los botones ni queda detrás de ellos.
 
 ### On a computer
 
@@ -79,7 +79,7 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 | `sticky` | `boolean` | `false` | al desplazar, los botones se quedan arriba y el título los acompaña |
 | `scroller` | `HTMLElement` | | con `sticky`, la caja que se desplaza; sin ella, la más cercana o la página |
 | `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú |
-| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos |
+| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los botones juntos |
 
 ## Snippets
 
@@ -90,7 +90,7 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 ## Internal pieces
 
 - `Button`: las dos primeras acciones, en una computadora
-- `HeadPill`: los dos botones juntos
+- `HeadPill`: los botones juntos, dos o tres
 - `IconButton`: la flecha para regresar y cada acción a la vista
 - `Menu`: las acciones que no están a la vista
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
@@ -100,12 +100,12 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 
 | File | Description |
 |---|---|
-| `tests/AppBar.actions.browser.test.ts` | con 1, 2, 3 y 5 acciones, cuáles se ven y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
-| `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón, y que regresar es un enlace que dice a dónde lleva |
-| `tests/AppBar.focus.browser.test.ts` | que el foco llega a los botones de la barra sin mover la página, con el teclado y al cerrar el menú con Escape |
+| `tests/AppBar.actions.browser.test.ts` | con una a cinco acciones, cuáles se ven, cuánto miden y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
+| `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón y va bajo los botones si una palabra o el estado no cabe, sin moverse al desplazar; y que regresar es un enlace que dice a dónde lleva |
+| `tests/AppBar.focus.browser.test.ts` | que el foco llega a los botones de la barra sin mover la página, con el teclado y al cerrar el menú con Escape, y que regresa a la acción que lo tenía cuando las acciones vuelven |
 | `tests/AppBar.gather.browser.test.ts` | un título largo a 320 y 390: primero las acciones se juntan en el menú y luego se corta; el foco, el menú abierto y la computadora |
 | `tests/AppBar.line.browser.test.ts` | la línea que queda al desplazar una computadora: el lugar, el símbolo del estado, el nombre y las acciones, en la página y en una caja; el fondo y su línea, un nombre largo, un solo menú, que no se mueve ni pierde el foco, y menos movimiento |
 | `tests/AppBar.server.browser.test.ts` | que el servidor ya la dibuja como queda con JavaScript, en teléfono y en computadora |
 | `tests/AppBar.sticky.browser.test.ts` | al desplazar, los botones quietos con el fondo de la barra de pestañas y el título centrado, y arriba todo como al inicio, en la página y en una caja; que nada se ve detrás, los toques, el foco, menos movimiento y el área segura |
-| `tests/AppBar.turn.browser.test.ts` | el movimiento con que dos botones se vuelven uno y al revés: el ancho, los íconos que se van, llegan o se quedan, que nada se sale de la píldora, el regreso a medio camino, el menú que se abre entonces, menos movimiento y colores forzados |
+| `tests/AppBar.turn.browser.test.ts` | el movimiento con que los botones se vuelven uno y al revés: el ancho, los íconos que se van, llegan o se quedan, que nada se sale de la píldora, el regreso a medio camino, el menú que se abre entonces, menos movimiento y colores forzados |
 | `tests/AppBar.wide.browser.test.ts` | en computadora, regresar escrito arriba del título de 24; las dos primeras acciones con su texto al final y las demás en el menú, al final, sin oírse dos veces; los botones del producto y una pantalla ancha que se toca; un título largo, el cambio de forma en 1024 y el estado junto al título |
