@@ -34,12 +34,12 @@ function drawn(code: string): string {
 	const body = js.code.replace(/^import .*$/gm, '').replace('export default function', 'return function');
 	return html(new Function('$', ...names, body)(internal, ...names.map((name) => published[name])));
 }
-const html = (one: Component<any>, props = {}) => render(one, { props }).body.replace(/<!--[\s\S]*?-->/g, '');
+const html = (one: Component<any>, props = {}) => render(one, { props }).body.replace(/<!--[\s\S]*?-->/g, '').trim();
 
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { ActionBar: ['label', 'scroller'], AppBar: ['scroller', 'moreLabel', 'actionsLabel'], List: ['label'], Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { ActionBar: ['label', 'scroller'], AppBar: ['scroller', 'moreLabel', 'actionsLabel'], List: ['label'], Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], Sheet: ['open'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'] };
 
 describe('the code of an example that a person tries', () => {
 	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'file-upload', 'copy-button', 'action-bar', 'link', 'field', 'slider', 'app-bar'])('is there for the page of %s', (page) => {
@@ -186,6 +186,24 @@ describe('the code of a piece whose content is chosen', () => {
 		const both = code({ inside: 'field', label: 'Cambiar nombre', head: true, foot: true });
 		expect(both).toMatch(/<Popover label="Cambiar nombre" bind:open>\n {2}\{#snippet header\(\)\}\n {4}<h3>Cambiar nombre<\/h3>\n[^]*\{#snippet footer\(\)\}[^]*>Guardar<\/button>/);
 		expect(both).not.toMatch(/#if|:else|undefined|Switch|stock|inside/);
+	});
+});
+
+describe('the code of a piece that opens over the page', () => {
+	const file = './manual/docs/sheets/try-sheet.svelte';
+	const { attempt } = { attempt: attempts['./manual/docs/sheets/try-sheet.ts'] };
+	const code = (props: Record<string, unknown>) => codeOf(sourceOf(file), props, {}, 'Sheet.svelte', attempt.parts);
+
+	it('is the one of that piece, and leaves no empty line for what is not there', () => {
+		const { svelte, kind } = code(propsOf(attempt, fresh(attempt)));
+		expect(kind).toBe('Componente Sheet');
+		expect(svelte.split('</script>\n\n')[1]).toBe(`<Button variant="secondary" onclick={() => (open = true)}>Editar elemento</Button>
+<Sheet title="Editar elemento" closeLabel="Cerrar" bind:open>
+  {#snippet footer()}
+    <Button block onclick={() => (open = false)}>Guardar</Button>
+  {/snippet}
+  <Field label="Nombre" bind:value={name} />
+</Sheet>`);
 	});
 });
 

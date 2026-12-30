@@ -18,7 +18,7 @@ export async function exampleBox(page: Page, id: string): Promise<Locator> {
 /** The window an example draws its piece in, once the piece is open and takes the hand of a person. */
 export async function openPieceOf(page: Page, id: string): Promise<{ demo: Locator; frame: Frame }> {
 	const demo = await exampleBox(page, id);
-	const iframe = demo.locator('[data-stage] > iframe');
+	const iframe = demo.locator('[data-stage] iframe');
 	const inSight = () => iframe.evaluate((node) => node.scrollIntoView({ block: 'center' }));
 	await inSight();
 	const frame = (await (await iframe.elementHandle())!.contentFrame())!;

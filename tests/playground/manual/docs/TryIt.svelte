@@ -4,10 +4,12 @@
 	import CodeBlock from '../../../../components/CodeBlock/CodeBlock.svelte';
 	import Select from '../../../../components/Select/Select.svelte';
 	import Switch from '../../../../components/Switch/Switch.svelte';
-	import { fresh, propsOf, settled, steady, type Props } from '../attempt';
+	import { fresh, hand, propsOf, settled, steady, type Props } from '../attempt';
 	import { codeOf } from '../attempt-code';
 	import type { LoadedAttempt } from '../documents';
 	import { ownMode } from '../own-mode.svelte';
+	import { useTheme } from '../../theme.svelte';
+	import DrawnFrame from './DrawnFrame.svelte';
 	import ExampleBar from './ExampleBar.svelte';
 	import Inset from './Inset.svelte';
 
@@ -27,16 +29,16 @@
 	// The piece is given again only the props that say something else: what a person wrote in it stays when they change another control
 	let given = untrack(() => propsOf(loaded.attempt, chosen));
 	let live = $state<Props>({ ...untrack(() => given) });
+	// The window of a piece that is drawn open is given them whole: it changes there what is not the same
+	let sent = $state.raw(untrack(() => given));
 	$effect.pre(() => {
 		const next = steady(given, props);
-		untrack(() => {
-			for (const name of Object.keys(given)) if (!(name in next)) delete live[name];
-			for (const name of Object.keys(next)) if (!(name in given) || next[name] !== given[name]) live[name] = next[name];
-		});
-		given = next;
+		untrack(() => hand(live, given, next));
+		given = sent = next;
 	});
 	const form = $derived(`${turn} ${attempt.shape ? now.pick[attempt.shape] : ''}`);
 
+	const theme = useTheme();
 	const mode = ownMode();
 
 	const narrow = new MediaQuery('max-width: 719px');
@@ -60,8 +62,12 @@
 </script>
 
 <div class="demo" id="demo-{id}" data-demo={id} data-try>
-	<div class={['top', controls && !attempt.wide && 'beside']}>
-		<Inset theme={mode.now} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...live} />{/key}</Inset>
+	<div class={['top', controls && !attempt.wide && !attempt.drawn && 'beside']}>
+		{#if attempt.drawn}
+			<Inset theme={mode.now} drawn><DrawnFrame file={loaded.file} turn={form} mode={mode.now ?? theme.mode} title={piece} drawn={attempt.drawn} given={sent} /></Inset>
+		{:else}
+			<Inset theme={mode.now} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...live} />{/key}</Inset>
+		{/if}
 		{#if controls}
 			<div class="panel" role="group" aria-label="Opciones de {piece}">
 				{#each attempt.picks as { name, prop, options, off, only }, at (name)}
