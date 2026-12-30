@@ -131,7 +131,7 @@ Cuando se juntan, apagado gana a esperando, esperando a presionado y presionado 
 Excepciones:
 
 - El anillo va por dentro en una fila que llega al borde y en una opción de un menú, porque afuera se corta.
-- Al presionarlos, el interruptor estira su círculo y `Slider` agranda el suyo.
+- El interruptor suma lo de un botón lleno al señalarlo, porque su fondo es sólido y 6 % no se notaría. Al presionarlos, estira su círculo y `Slider` agranda el suyo.
 - Una muestra de color no cambia su color: se encoge al presionarla.
 - Un botón flotante apagado pierde el color de su ícono en vez de bajar a la mitad, porque se vería lo que tiene debajo.
 - La X de un `Chip` parte de un círculo más oscuro.

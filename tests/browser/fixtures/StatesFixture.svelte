@@ -32,6 +32,7 @@
 	<div data-of="slider" style="width:100%"><Slider label="Volumen" min={0} max={10} value={5} buttons decreaseLabel="Menos" increaseLabel="Más" /></div>
 	<button type="button" data-name="search" class="t-search"><span>Buscar</span></button>
 	<button type="button" data-name="upload" class="t-upload" aria-label="Agregar foto">+</button>
+	<button type="button" data-name="file one" class="t-file-one" aria-label="Agregar archivo">+</button>
 	<label data-name="file zone" class="t-file-zone" for="file"><span>Agregar archivo</span></label>
 	<label data-name="file dash" class="t-upload t-file-add t-file-dash" for="file"><span class="in">Agregar otro</span></label>
 	<input id="file" type="file" class="t-vh" />
@@ -45,6 +46,16 @@
 	<div class="t-chosenbar-body" style="width:200px"><button type="button" data-name="action" class="t-chosenbar-act">Mover</button></div>
 	<nav class="t-sidenav" aria-label="Lugares"><a href="#row" data-name="place">Pedidos</a></nav>
 	<header class="t-header"><nav aria-label="Sitio"><a href="#row" data-name="header">Menú</a></nav></header>
+	<!-- Inside what is raised, where what is tonal has the ground of the page -->
+	{#each ['t-menu', 't-popover', 't-header t-header--float', 't-tabbar'] as raised (raised)}
+		<div class={raised} data-in={raised.split(' ').at(-1)} style="position:static;height:auto;width:100%;gap:8px">
+			<button type="button" data-name="tonal inside" class="t-btn t-btn--tonal">Agregar</button>
+			<button type="button" data-name="icon inside" class="t-iconbtn" aria-label="Más">+</button>
+			<button type="button" data-name="date inside" class="t-input t-date" aria-haspopup="dialog" aria-expanded="false"><span>12 de enero</span></button>
+			<div data-name="select inside" style="width:100%"><Select label="Sucursal" options={PLACES} value="centro" /></div>
+			{#if raised === 't-tabbar'}<button type="button" data-name="pill inside" class="t-pill" aria-pressed="false">Hoy</button>{/if}
+		</div>
+	{/each}
 	<!-- What is only turned on, and the boxes the keyboard goes through -->
 	<input type="checkbox" class="t-switch" data-name="switch" role="switch" aria-label="Avisos" />
 	<input type="checkbox" class="t-switch" data-name="switch on" role="switch" aria-label="Correos" checked />

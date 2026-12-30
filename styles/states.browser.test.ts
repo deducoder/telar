@@ -54,6 +54,7 @@ const GROUNDS = {
 	rest: [mix('--text', '5%', 'transparent'), mix('--text', '11%', 'transparent'), mix('--text', '17%', 'transparent')],
 	card: ['var(--surface-alt)', mix('--text', '6%', 'var(--surface-alt)'), mix('--text', '12%', 'var(--surface-alt)')],
 	raised: ['var(--surface-raised)', mix('--text', '6%', 'var(--surface-raised)'), mix('--text', '12%', 'var(--surface-raised)')],
+	inset: ['var(--surface-inset)', mix('--text', '6%', 'var(--surface-inset)'), mix('--text', '12%', 'var(--surface-inset)')],
 	accent: ['var(--accent)', mix('--text', '25%', 'var(--accent)'), mix('--text', '45%', 'var(--accent)')],
 	danger: ['var(--danger)', mix('--text', '25%', 'var(--danger)'), mix('--text', '45%', 'var(--danger)')],
 	chosen: [BLUE, mix('--text', '6%', BLUE), mix('--text', '12%', BLUE)],
@@ -85,6 +86,7 @@ const TOUCHED: Record<string, keyof typeof GROUNDS> = {
 	'[data-of="slider"] .t-slider-go': 'rest',
 	[named('search')]: 'rest',
 	[named('upload')]: 'rest',
+	[named('file one')]: 'rest',
 	[named('file zone')]: 'clear',
 	[named('file dash')]: 'clear',
 	[named('code tab')]: 'clear',
@@ -99,7 +101,13 @@ const TOUCHED: Record<string, keyof typeof GROUNDS> = {
 	[named('action')]: 'clear',
 	[named('place')]: 'clear',
 	[named('header')]: 'clear',
-	[named('result')]: 'clear'
+	[named('result')]: 'clear',
+	...Object.fromEntries(
+		['t-menu', 't-popover', 't-header--float', 't-tabbar'].flatMap((raised) =>
+			['tonal inside', 'icon inside', 'date inside', 'select inside'].map((name) => [`[data-in="${raised}"] ${named(name)}${name === 'select inside' ? ' select' : ''}`, 'inset'] as const)
+		)
+	),
+	[named('pill inside')]: 'inset'
 };
 
 /** The ones that are chosen: what they add goes over their blue, which is theirs or, where it slides from one to another, of the shape behind. */
@@ -332,6 +340,11 @@ describe('a field that was checked', () => {
 				expect(parts((await page.style(inside(one), ['borderTopColor'])).borderTopColor), one).toBe(green);
 			}
 			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			// The boxes of a code and an amount draw their line with a shadow
+			for (const one of ['code .t-code-input>span', 'amount .t-stepper']) {
+				const line = (await page.style(inside(one), ['boxShadow'])).boxShadow;
+				expect([parts(line.slice(0, line.indexOf(')') + 1)), line.slice(line.indexOf(')') + 2)], one).toEqual([green, '0px 0px 0px 1px inset']);
+			}
 			expect(await paper(page)).toEqual(await paper(plain));
 		} finally {
 			await Promise.all([page.close(), plain.close()]);
@@ -614,13 +627,13 @@ describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();
 		try {
-			const OPENERS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float', 'pill', 'date', 'action'];
+			const OPENERS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float', 'pill', 'date', 'action', 'upload', 'file one', 'tonal inside', 'icon inside', 'date inside', 'pill inside'];
 			const found: Record<string, string> = {};
 			const expected: Record<string, string> = {};
 			for (const name of OPENERS) {
-				await page.raw.locator(named(name)).evaluate((one) => one.setAttribute('aria-expanded', 'true'));
+				await page.raw.locator(named(name)).first().evaluate((one) => one.setAttribute('aria-expanded', 'true'));
 				found[name] = await ground(page, named(name));
-				expected[name] = await written(page, GROUNDS[TOUCHED[named(name)]][2]);
+				expected[name] = await written(page, GROUNDS[TOUCHED[named(name)] ?? 'inset'][2]);
 			}
 			expect(found).toEqual(expected);
 		} finally {

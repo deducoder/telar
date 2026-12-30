@@ -1366,12 +1366,14 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 
 :is(.t-menu,.t-popover,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
 /* The tonal ones keep answering there: the veil of the pointer and of the press goes over the inset fill */
-:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),var(--surface-inset))}}
-:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-press),var(--surface-inset))}
+:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-date,.t-select>.t-input,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-hover),var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-date,.t-select>.t-input,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-hover),var(--surface-inset))}}
+:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-date,.t-select>.t-input,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):is(:active,.is-active,:open,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-press),var(--surface-inset))}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}.t-skel{animation:none}}
 
 /* Fill inside an elevated surface: one step toward the background */
 :is(.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-input,.t-pill:not([aria-pressed="true"],.is-on)){background:var(--surface-inset)}
+.t-tabbar .t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),var(--surface-inset))}@media (hover:hover){.t-tabbar .t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):hover{background:color-mix(in srgb,var(--text) var(--state-hover),var(--surface-inset))}}
+.t-tabbar .t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) var(--state-press),var(--surface-inset))}
 
 /* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
 @media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}
@@ -1632,7 +1634,7 @@ a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;tran
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover:where(:not(:disabled,:has(>input:disabled))){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 :is(a.t-row,a.t-card--photo,.t-choice:not(.is-off),.t-tile:not(:disabled,:has(>input:disabled))):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-upload:is(:active,.is-active,[aria-expanded="true"]):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn--float:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent))}
 @media (forced-colors:active){:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
@@ -2193,8 +2195,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select-says{position:absolute;top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .t-select-down{right:16px}.t-select-sign{left:16px}
 .t-select>select:disabled{cursor:not-allowed;opacity:1}
-.t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
-.t-select>.t-input:is(:active,.is-active,:open):enabled{background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-select>.t-input.is-hover:where(:enabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-select>.t-input:hover:where(:enabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-select>.t-input:is(:active,.is-active,:open):where(:enabled){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 /* The loose form: a text button (`t-btn--text`) that holds a value. Its box is what lines up with the edge of what holds it, not its arrow */
 .t-select--compact{flex:0 1 auto;width:fit-content;max-width:min(100%,280px)}
 .t-line>.t-select--compact{max-width:60%}
@@ -2244,7 +2246,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-select>select option small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-select>select option>.t-ico{flex:none;width:20px;height:20px;color:var(--text-muted)}
 .t-select>select option:has(small){align-items:flex-start}.t-select>select option:has(small)>.t-ico{margin-top:1px}
-.t-select>select option:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
+.t-select>select option:focus-visible:enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-select>select option:hover:enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-select>select option:focus-visible{outline:1.5px solid var(--t-ring,var(--accent))}
 .t-select>select option:active:enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-select>select option:disabled{color:var(--text-muted);cursor:not-allowed}
@@ -2729,10 +2731,10 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file--compact{display:inline-grid;vertical-align:top;flex:none;width:44px;height:44px}
 .t-file--compact::before{inset:-4px;border-radius:24px}
 .t-file--compact:has(.t-file-one--square)::before{border-radius:calc(var(--radius-photo) + 4px)}
-.t-file-one{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text);cursor:pointer}
+.t-file-one{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);cursor:pointer}
 .t-file-one--square{border-radius:var(--radius-photo)}
 .t-file-one.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-file-one:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
-.t-file-one:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-file-one:is(:active,.is-active,[aria-expanded="true"]):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-file-one:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-file-one>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media (hover:hover){.t-file-one:hover:where(:not(.is-disabled))>img{filter:brightness(.92)}}
