@@ -264,3 +264,53 @@ describe('what shares a row with a field on a computer', () => {
 		}
 	});
 });
+
+/** In each piece that holds fields or buttons, what goes out of it, is cut or goes over another. */
+const wrong = (page: Opened) =>
+	page.raw.locator('[data-holder]').evaluateAll((holders) =>
+		holders.flatMap((holder) => {
+			const own = holder.getAttribute('data-holder')!;
+			const box = holder.getBoundingClientRect();
+			const seen = [...holder.querySelectorAll<HTMLElement>('button, .t-input, .t-stepper, .t-select, .t-label, .t-help, h2, h3')].filter((one) => one.getBoundingClientRect().width > 1 && one.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !one.matches('[inert]') && !one.closest('.t-menu-wrap'));
+			const name = (one: Element) => `${one.className} ${one.getAttribute('aria-label') ?? ''}`.trim();
+			const found = seen.flatMap((one, at) => {
+				const a = one.getBoundingClientRect();
+				const out = a.left < box.left - 0.5 || a.right > box.right + 0.5 || a.top < box.top - 0.5 || a.bottom > box.bottom + 0.5;
+				// Its text, and not its scroll, which counts the room where it is touched
+				const text = document.createRange();
+				text.selectNodeContents(one);
+				const written = text.getBoundingClientRect();
+				const cut = one.matches('.t-btn') && (written.left < a.left || written.right > a.right || written.top < a.top || written.bottom > a.bottom);
+				const over = seen.slice(at + 1).filter((other) => {
+					if (one.contains(other) || other.contains(one) || (one.closest('.t-affix, .t-select, .t-stepper') ?? one) === other.closest('.t-affix, .t-select, .t-stepper')) return false;
+					const b = other.getBoundingClientRect();
+					return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+				});
+				return [out && `${own}: ${name(one)} goes out`, cut && `${own}: ${name(one)} is cut`, ...over.map((other) => `${own}: ${name(one)} over ${name(other)}`)];
+			});
+			return found.filter(Boolean);
+		})
+	);
+
+describe('the pieces that hold fields and buttons', () => {
+	it.each([
+		['320', { width: 320, height: 700, touch: true }, false],
+		['390', PHONE, false],
+		['390, asked for in small', PHONE, true],
+		['1280 with a finger', WIDE_TOUCH, false],
+		['1280 with a mouse', COMPUTER, false],
+		['1280 with a mouse, in small', COMPUTER, true]
+	] as const)('cut nothing and put nothing over another at %s', async (_, screen, small) => {
+		const page = await openFixture('HeightsHoldersFixture', { ...screen, props: { small: String(small) } });
+		try {
+			expect(await page.raw.locator('[data-holder] :is(button, .t-input)').count()).toBeGreaterThan(40);
+			expect(await wrong(page)).toEqual([]);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+			// It does see what is wrong
+			await page.raw.addStyleTag({ content: '.t-stepper--field{margin-top:-40px}' });
+			expect((await wrong(page)).length).toBeGreaterThan(0);
+		} finally {
+			await page.close();
+		}
+	});
+});
