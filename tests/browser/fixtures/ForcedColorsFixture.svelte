@@ -17,6 +17,7 @@
 	<input type="checkbox" class="t-check" id="check-on" aria-label="Acepto" checked />
 	<input type="checkbox" class="t-check" id="check-some" aria-label="Acepto" use:some />
 	<input type="checkbox" class="t-check" id="check-wrong" aria-label="Acepto" aria-invalid="true" />
+	<input type="checkbox" class="t-check" id="check-on-wrong" aria-label="Acepto" checked aria-invalid="true" />
 	<input type="checkbox" class="t-check" id="check-on-disabled" aria-label="Acepto" checked disabled />
 	<input type="radio" class="t-radio" id="radio-on" aria-label="Uno" name="a" checked />
 	<input type="radio" class="t-radio" id="radio-on-disabled" aria-label="Uno" name="b" checked disabled />
@@ -48,6 +49,7 @@
 	<div class="t-stepper" id="stepper"><button type="button" aria-label="Menos">{@render icon()}</button><output>2</output></div>
 	<div class="t-stepper is-error" id="stepper-wrong"><button type="button" aria-label="Menos">{@render icon()}</button><output>2</output></div>
 	<div class="t-stepper t-stepper--field" id="stepper-field" style="width:280px;flex:none"><input aria-label="Monto" value="30" /></div>
+	<div class="t-stepper t-stepper--field is-error" id="stepper-field-wrong" style="width:280px;flex:none"><input aria-label="Monto" value="30" /></div>
 	<div class="t-code-input" style="width:280px"><span id="code">1</span><span class="is-on" id="code-on"><i></i></span></div>
 	<a class="t-link" id="link" href="#uno" onclick={(event) => event.preventDefault()}>Ver todo</a>
 

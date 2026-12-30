@@ -148,6 +148,20 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 				}
 			});
 
+			it('shows the focus of a field with an answer with the highlight of the system, as in the rest', async () => {
+				const mark = await system(page, 'Highlight');
+				await page.raw.keyboard.press('Shift');
+				for (const [id, target] of [['input', 'input'], ['input-wrong', 'input-wrong'], ['input-one-is-ok', 'input-one-is-ok'], ['stepper-field-wrong', 'stepper-field-wrong input']]) {
+					await page.raw.locator(`#${target}`).focus();
+					const { outlineColor, outlineWidth } = await page.style(`#${id}`, ['outlineColor', 'outlineWidth']);
+					expect([outlineColor, outlineWidth], id).toEqual([mark, '2px']);
+				}
+			});
+
+			it('fills a marked box that has an error with the highlight of the system', async () => {
+				expect((await seen(page, 'check-on-wrong')).share(highlight)).toBeGreaterThan(0.35);
+			});
+
 			it('parts the lines of a list', async () => {
 				for (const id of ['line', 'dl-row', 'srow', 'dl-pair', 'meters']) {
 					const { image, at } = await seen(page, id);

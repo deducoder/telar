@@ -92,7 +92,7 @@
 .t-input.is-ok{border-color:var(--success)}
 /* The field where one writes says its focus with its line. With an answer that line already has its color, so the ring says it, outside */
 .t-input:is(.is-error,.is-ok):is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--t-ring);outline-offset:2px}
-@media (forced-colors:active){.t-input.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-input.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-input.is-focus,.t-input:focus{outline:2px solid Highlight;outline-offset:-2px}}
+@media (forced-colors:active){.t-input.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-input.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-input.is-focus,.t-input:focus,.t-input:is(.is-error,.is-ok):is(:focus-visible:not([data-pressed]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* A search that brings its own button to clear it, as Field does, does not draw the one of the browser */
 .t-affix--end>.t-input[type=search]::-webkit-search-cancel-button{display:none}
 .t-help{display:flex;gap:6px;align-items:flex-start;font:400 13px/18px var(--font-text);color:var(--text-muted)}
@@ -413,8 +413,8 @@ in bands; `--t-shift` its icon */
 /* A check that has to be marked and is not */
 .t-check[aria-invalid=true]{border-color:var(--danger)}
 .t-check[aria-invalid=true]:is(:checked,:indeterminate){background:var(--danger)}
-@media (forced-colors:active){.t-check:is(:checked,:indeterminate){border-color:Highlight;background:Highlight}.t-check:is(:checked,:indeterminate)::before{background:HighlightText}.t-radio:checked{border-color:Highlight}.t-check[aria-invalid=true]:not(:checked){border-width:3px}
-.t-check:disabled,.t-radio:disabled,.t-check:is(:checked,:indeterminate):disabled,.t-radio:checked:disabled{border-color:GrayText}.t-check:is(:checked,:indeterminate):disabled{background:GrayText}.t-check:is(:checked,:indeterminate):disabled::before{background:Canvas}}
+@media (forced-colors:active){.t-check:is(:checked,:indeterminate),.t-check[aria-invalid=true]:is(:checked,:indeterminate){border-color:Highlight;background:Highlight}.t-check:is(:checked,:indeterminate)::before{background:HighlightText}.t-radio:checked{border-color:Highlight}.t-check[aria-invalid=true]:not(:checked){border-width:3px}
+.t-check:disabled,.t-radio:disabled,.t-check:is(:checked,:indeterminate):disabled,.t-radio:checked:disabled{border-color:GrayText}.t-check:is(:checked,:indeterminate):disabled,.t-check[aria-invalid=true]:is(:checked,:indeterminate):disabled{border-color:GrayText;background:GrayText}.t-check:is(:checked,:indeterminate):disabled::before{background:Canvas}}
 .t-choice{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-choice.is-hover:not(.is-off){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-choice:hover:not(.is-off){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-choice:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -626,7 +626,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-stepper.is-ok{box-shadow:inset 0 0 0 1px var(--success)}
 .t-stepper--field:is(.is-error,.is-ok):is(:has(>input:focus-visible),.is-focus){outline:1.5px solid var(--t-ring);outline-offset:2px}
-@media (forced-colors:active){.t-stepper{outline:1px solid CanvasText;outline-offset:-1px}.t-stepper.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-stepper.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-stepper--field:is(:focus-within,.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
+@media (forced-colors:active){.t-stepper{outline:1px solid CanvasText;outline-offset:-1px}.t-stepper.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-stepper.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-stepper--field:is(:focus-within,.is-focus),.t-stepper--field:is(.is-error,.is-ok):is(:has(>input:focus-visible),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 .t-field>.t-stepper[aria-labelledby]:has(+.t-field-foot){align-self:flex-start}
 .t-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .t-range>div{position:relative;min-width:0}
