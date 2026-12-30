@@ -19,6 +19,24 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
+		it('does not shrink when the keyboard presses it', async () => {
+			const page = await openFixture('BusyFixture', { theme });
+			try {
+				await page.raw.addStyleTag({ content: '*{transition:none!important}' });
+				const pressed = async (id: string) => {
+					await page.raw.locator(id).focus();
+					await page.raw.keyboard.down('Space');
+					const { transform } = await page.style(id, ['transform']);
+					await page.raw.keyboard.up('Space');
+					return transform;
+				};
+				expect(await pressed('#rest')).toBe('matrix(0.97, 0, 0, 0.97, 0, 0)');
+				expect(await pressed('#busy')).toBe('none');
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('draws the ring of the symbols of status: its whole path faint and a stretch with round ends, in the color of the text, one turn in 800 ms', async () => {
 			const page = await openFixture('BusyFixture', { theme });
 			try {

@@ -62,6 +62,8 @@
 .t-btn--text.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-btn--text:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-btn--text:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.is-active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text[aria-expanded="true"]:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-btn:disabled,.t-btn.is-disabled{cursor:not-allowed;transform:none}
+/* The keyboard still reaches one that waits */
+.t-btn.is-busy:is(:active,.is-active){transform:none}
 /* What is off is the same piece at half, and answers neither the pointer nor a press. The floating buttons keep their own look: at half, what is under them would show */
 :is(.t-btn:where(:not(.t-btn--float)),.t-iconbtn:where(:not(.t-iconbtn--float)),.t-pill,.t-upload,.t-file-zone,.t-file-one):is(:disabled,.is-disabled),:is(.t-check,.t-radio,.t-switch,.t-stepper button,.t-slider-go,.t-chip-x,.t-chosenbar-act,.t-tile,.t-swatch,.t-days>button,.t-seg>button):disabled,:is(.t-tile,.t-swatch,.t-seg>label):has(>input:disabled){opacity:var(--state-disabled);cursor:not-allowed}
 /* With the colors of the system, the gray of what is off says it whole */
