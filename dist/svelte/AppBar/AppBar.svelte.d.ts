@@ -1,4 +1,5 @@
 import { type Snippet } from 'svelte';
+import '../shared/hold.js';
 interface Action {
     /** What it does: the name of its button, and its text in the menu. */
     label: string;

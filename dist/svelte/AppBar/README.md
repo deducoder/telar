@@ -93,6 +93,7 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 - `HeadPill`: los dos botones juntos
 - `IconButton`: la flecha para regresar y cada acción a la vista
 - `Menu`: las acciones que no están a la vista
+- `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: las duraciones y curvas con que la píldora cambia de ancho
 
 ## Tests

@@ -4,6 +4,7 @@
 	import HeadPill from '../HeadPill/HeadPill.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
+	import '../shared/hold.js';
 	import { milliseconds, token } from '../shared/motion';
 
 	const ARROW = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
