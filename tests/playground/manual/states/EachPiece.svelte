@@ -70,8 +70,6 @@
 	}
 	.choose .t-link {
 		min-height: 48px;
-		display: inline-flex;
-		align-items: center;
 	}
 	.states {
 		list-style: none;
