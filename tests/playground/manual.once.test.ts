@@ -177,7 +177,7 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('tells the side panel on a page of its own and no longer in the one of the desktop', () => {
 		expect(pageFile('components/side-panel')).toContain("title: 'Side panel'");
 		expect(titles(sidePanel)).toEqual(['Side panel']);
-		expect(titles(desktop)).toEqual(['Side navigation', 'View dialog', 'Toolbar and wide rows', 'Week view']);
+		expect(titles(desktop)).toEqual(['Try it', 'Examples', 'Open and collapsed', 'A list with its tools', 'A week with appointments', 'States', 'Side navigation', 'Toolbar and wide rows', 'Week view', 'View dialog']);
 	});
 
 	it('tells the dialog on a page of its own, with its rule', () => {

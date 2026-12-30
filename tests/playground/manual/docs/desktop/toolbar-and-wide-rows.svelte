@@ -1,4 +1,4 @@
-<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:16px;padding:16px;min-width:560px;box-sizing:border-box">
 	<div class="t-toolbar">
 		<label class="t-affix">
 			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">

@@ -98,7 +98,7 @@ describe('what the page of the states tells', () => {
 	});
 
 	it('has every piece whose page draws its states, but the bar of a screen and the list of sections, which answer as pieces in it, and the ones it draws by hand', () => {
-		const byHand = ['breadcrumbs', 'pagination', 'tabs', 'tab-bar'];
+		const byHand = ['breadcrumbs', 'pagination', 'tabs', 'tab-bar', 'side-nav'];
 		const answers = attempts.filter(({ attempt }) => attempt.states?.rows.some(({ name }) => name !== 'Reposo' && stateNames.includes(name as (typeof stateNames)[number])));
 		const drawn = Object.values(pieces).flatMap(({ file }) => (file ? [file.replace(/^.*try-/, '')] : []));
 		expect(within.OnThisPage).toEqual(['side-nav']);

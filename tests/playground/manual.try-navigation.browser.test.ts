@@ -133,4 +133,24 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('gives SideNav, Toolbar, WideRows and WeekView what is chosen', async () => {
+		const page = await open('desktop');
+		try {
+			const nav = box(page, 'try-side-nav').locator('[data-stage] .t-sidenav');
+			await nav.waitFor();
+			await pick(page, 'try-side-nav', 'Menú', 'Recogido');
+			await expect.poll(() => nav.getAttribute('class')).toContain('is-collapsed');
+			await expect.poll(() => code(page, 'try-side-nav')).toContain('collapsed');
+			await box(page, 'try-toolbar').getByRole('switch', { name: 'Con píldoras' }).click();
+			await expect.poll(() => box(page, 'try-toolbar').locator('[data-stage] .t-pill').count()).toBe(3);
+			await expect.poll(() => code(page, 'try-toolbar')).toContain('t-pill');
+			await pick(page, 'try-wide-rows', 'Columnas', 'Dos');
+			await expect.poll(() => box(page, 'try-wide-rows').locator('[data-stage] .t-wrows-head > span').allInnerTexts()).not.toContain('Sección');
+			await pick(page, 'try-week-view', 'Citas', 'Ninguna');
+			await expect.poll(() => box(page, 'try-week-view').locator('[data-stage] .t-week-ev').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
