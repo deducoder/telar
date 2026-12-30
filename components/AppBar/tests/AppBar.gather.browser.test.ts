@@ -57,6 +57,36 @@ describe('a long title of a sticky AppBar while the page scrolls', () => {
 		});
 	}
 
+	for (const [width, title, acts, gathers, cut] of [
+		[390, 'Hoy', '3', false, false],
+		[390, 'Elementos', '3', true, false],
+		[390, 'Elementos', '5', true, false],
+		[320, 'Hoy', '3', true, false],
+		[320, LONG, '3', true, true],
+		[320, LONG, '5', true, true]
+	] as const) {
+		it(`${gathers ? 'gathers' : 'keeps in view'} ${acts} actions next to «${title}» at ${width}, and shows them again at the top`, async () => {
+			const page = await open(title, acts, width);
+			const top = [...ALL, acts === '3' ? 'Compartir' : 'Más opciones'];
+			const out = () => page.raw.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+			try {
+				expect(await seen(page)).toEqual(top);
+				expect(await out()).toBe(0);
+				await scroll(page, 500);
+				await expect.poll(() => seen(page)).toEqual(gathers ? ['Más opciones'] : top);
+				await page.settled();
+				const now = await name(page);
+				expect(now.cut).toBe(cut);
+				expect(Math.min(now.left, now.right)).toBeGreaterThanOrEqual(8);
+				expect(await out()).toBe(0);
+				await scroll(page, 0);
+				await expect.poll(() => seen(page)).toEqual(top);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
 	it('gathers every action in the menu, in order, and each one does the same', async () => {
 		const page = await open(MEDIUM, '3');
 		try {

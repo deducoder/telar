@@ -72,8 +72,8 @@ async function turn(page: FixturePage, top: number, names: string[]) {
 const seen = (page: FixturePage) => page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts .t-iconbtn')].filter((one) => one.checkVisibility()).map((one) => one.getAttribute('aria-label')));
 const calls = (page: FixturePage) => page.evaluate<Call[]>('window.calls');
 /** The buttons at the top of the page, by how many actions there are. */
-const TOP: Record<string, string[]> = { 2: ['Crear elemento', 'Buscar'], 5: ['Crear elemento', 'Buscar', 'Más opciones'] };
-const WIDE: Record<string, number> = { 2: TWO, 5: THREE };
+const TOP: Record<string, string[]> = { 2: ['Crear elemento', 'Buscar'], 3: ['Crear elemento', 'Buscar', 'Compartir'], 5: ['Crear elemento', 'Buscar', 'Más opciones'] };
+const WIDE: Record<string, number> = { 2: TWO, 3: THREE, 5: THREE };
 /** Every movement of the buttons at the same moment. */
 const at = (page: FixturePage, ms: number) =>
 	page.raw.evaluate((ms) => {
@@ -114,13 +114,14 @@ const drawn = (page: FixturePage): Promise<Drawn> =>
 	});
 
 describe('the buttons of a sticky AppBar that turn into one', () => {
-	it('take the surface from its width to the new one with the spring, held at the right, and back', async () => {
-		const page = await open('2');
+	it.each(['2', '3'])('take the surface from its width to the new one with the spring, held at the right, and back, with %s actions', async (acts) => {
+		const page = await open(acts);
+		const all = WIDE[acts];
 		try {
 			const spring = await page.raw.evaluate(() => getComputedStyle(document.querySelector('.t-appbar')!).getPropertyValue('--spring').trim());
 			for (const [top, names, from, to] of [
-				[500, ['Más opciones'], TWO, ONE],
-				[0, ['Crear elemento', 'Buscar'], ONE, TWO]
+				[500, ['Más opciones'], all, ONE],
+				[0, TOP[acts], ONE, all]
 			] as const) {
 				await page.raw.evaluate('window.calls = []; window.still = true');
 				await turn(page, top, [...names]);
@@ -129,7 +130,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				await at(page, 100);
 				const middle = (await drawn(page)).width;
 				expect(middle).toBeGreaterThan(ONE + 4);
-				expect(middle).toBeLessThan(TWO - 4);
+				expect(middle).toBeLessThan(all - 4);
 				// The spring goes a little further than its place
 				await at(page, 200);
 				const past = (await drawn(page)).width;
@@ -190,16 +191,13 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
-	it('shrinks the icons that leave and grows the one that arrives', async () => {
-		const page = await open('2');
+	it.each(['2', '3'])('shrinks the icons that leave and grows the one that arrives, with %s actions', async (acts) => {
+		const page = await open(acts);
 		try {
 			await turn(page, 500, ['Más opciones']);
 			await at(page, 0);
 			const start = (await drawn(page)).icons;
-			expect(start.filter((one) => one.leaving).map(({ x, opacity, scale }) => [Math.round(x), opacity, scale])).toEqual([
-				[74, 1, 1],
-				[22, 1, 1]
-			]);
+			expect(start.filter((one) => one.leaving).map(({ x, opacity, scale }) => [Math.round(x), opacity, scale])).toEqual([126, 74, 22].slice(3 - Number(acts)).map((x) => [x, 1, 1]));
 			const more = start.find((one) => !one.leaving)!;
 			expect(more).toMatchObject({ name: 'Más opciones', opacity: 0 });
 			expect(more.scale).toBeCloseTo(0.6);
@@ -213,6 +211,26 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 			const css = await page.raw.evaluate(() => ['--ease-in', '--ease-out'].map((name) => getComputedStyle(document.querySelector('.t-appbar')!).getPropertyValue(name).trim()));
 			const icons = (await calls(page)).filter((one) => one.what === 'icon');
 			expect(icons.map(({ duration, delay, easing }) => [duration, delay, easing])).toEqual(expect.arrayContaining([[120, 0, css[0]], [200, 80, css[1]]]));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('uncovers each button that comes back as the surface reaches it', async () => {
+		const page = await open('3');
+		try {
+			await turn(page, 500, ['Más opciones']);
+			await end(page);
+			await page.raw.evaluate('window.still = true');
+			await turn(page, 0, TOP[3]);
+			for (const ms of [0, 40, 100, 160]) {
+				await at(page, ms);
+				const [edge, ...cuts] = await page.raw.evaluate(() => {
+					const left = (one: Element) => one.getBoundingClientRect().left + (parseFloat(/^inset\(\S+ \S+ \S+ (\S+?)(?:px)?[ )]/.exec(getComputedStyle(one).clipPath)?.[1] ?? '0'));
+					return [document.querySelector('.t-appbar-turn>i')!, ...[...document.querySelector('.t-headpill')!.children].slice(0, 2)].map(left);
+				});
+				for (const cut of cuts) expect(Math.abs(cut - edge), `${ms}`).toBeLessThan(1.5);
+			}
 		} finally {
 			await page.close();
 		}
@@ -239,7 +257,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
-	for (const acts of ['2', '5']) {
+	for (const acts of ['2', '3', '5']) {
 		it(`draws nothing out of the surface with ${acts} actions`, async () => {
 			const page = await open(acts);
 			try {
@@ -312,7 +330,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
-	for (const acts of ['2', '5']) {
+	for (const acts of ['2', '3', '5']) {
 		it(`starts from what is seen when it turns back halfway with ${acts} actions`, async () => {
 			const page = await open(acts);
 			try {
@@ -367,12 +385,12 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		});
 	}
 
-	it('changes at once with less motion', async () => {
-		const page = await open('2', { reducedMotion: true });
+	it.each(['2', '3', '5'])('changes at once with less motion, with %s actions', async (acts) => {
+		const page = await open(acts, { reducedMotion: true });
 		try {
 			for (const [top, names] of [
 				[500, ['Más opciones']],
-				[0, ['Crear elemento', 'Buscar']]
+				[0, TOP[acts]]
 			] as const) {
 				await scroll(page, top);
 				await expect.poll(() => seen(page)).toEqual(names);
