@@ -76,6 +76,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/checkbox': { '#checkbox': '#try-it', '#demo-checkbox': '#try-it', '#checkbox-props': '#props' },
 	'components/badges': { '#badge': '#try-it', '#demo-badge': '#try-it' },
 	'components/figures': { '#figures': '#try-it', '#demo-figures': '#try-it', '#long-values': '#in-a-card', '#demo-long-values': '#demo-in-a-card', '#change': '#over-a-list', '#demo-change': '#demo-over-a-list' },
+	'components/images': { '#demo-ratios': '#ratios' },
 	'components/switch': { '#switch': '#try-it', '#demo-switch': '#try-it', '#switch-props': '#props' },
 	'components/choice': { '#one': '#try-it', '#demo-one': '#try-it', '#choice-props': '#props' },
 	'components/selection': { '#demo-days-of-the-week': '#days-of-the-week' },
