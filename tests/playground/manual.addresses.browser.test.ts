@@ -258,6 +258,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/line-items': {
 		sections: { 'line-items': '#try-it', read: '#read', edit: '#edit', 'not-available': '#not-available', 'slide-to-remove': '#slide-to-remove', 'line-items-rules': '#rules', 'swipe-remove-props': '#props' },
 		demos: { read: '#demo-read', edit: '#demo-edit', 'not-available': '#demo-not-available', 'slide-to-remove': '#demo-slide-to-remove', 'removed-line': '#demo-removed-line' }
+	},
+	'components/meter': {
+		sections: { meter: '#try-it', 'several-together': '#several-together', 'meter-props': '#props' },
+		demos: { meter: '#demo-meter', 'several-together': '#demo-several-together' }
 	}
 };
 
