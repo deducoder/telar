@@ -294,6 +294,25 @@ describe('the red ring', () => {
 	});
 });
 
+describe('a field that was checked', () => {
+	it.each(['light', 'dark'])('has its line and its ring in green, and its ground and its text stay (%s)', async (theme) => {
+		const [page, plain] = await Promise.all([answered({ theme, success: 'Está disponible' }), answered({ theme })]);
+		try {
+			const green = await written(page, 'var(--success)');
+			const { found, expected } = await rings(page, ANSWERS, green);
+			expect(found).toEqual(expected);
+			for (const one of ['field input', 'area textarea', 'select select', 'autocomplete input']) {
+				await page.raw.locator(inside(one)).first().focus();
+				expect(parts((await page.style(inside(one), ['borderTopColor'])).borderTopColor), one).toBe(green);
+			}
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
+			expect(await paper(page)).toEqual(await paper(plain));
+		} finally {
+			await Promise.all([page.close(), plain.close()]);
+		}
+	});
+});
+
 describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();

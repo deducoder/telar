@@ -32,6 +32,7 @@
 .t-btn--destructive,.t-btn--danger,.t-iconbtn--danger,.t-menu .danger,.t-notice--danger.t-notice--action{--t-ring:var(--danger)}
 :is(.t-input,.t-select--compact>select,.t-code-input,.t-stepper,.t-group,.t-upload,.t-file .t-file-add,.t-file li).is-error,.t-file li:has(.is-error),.t-input.is-error~.t-fieldbtn,:is(.t-upload,.t-file-one).is-bad{--t-ring:var(--danger)}
 :is(.t-check,.t-switch)[aria-invalid=true],:is(.t-line,.t-choice):has(>:is(.t-check,.t-switch)[aria-invalid=true]),.t-slider:has(input[aria-invalid=true]),.t-file:has(>input[aria-invalid=true]){--t-ring:var(--danger)}
+:is(.t-input,.t-code-input,.t-stepper).is-ok,.t-input.is-ok~.t-fieldbtn{--t-ring:var(--success)}
 .t-ico{width:24px;height:24px;flex:none;fill:currentColor}
 .t-ico--20{width:20px;height:20px}
 /* Forced colors (high contrast of Windows): the browser takes the backgrounds, the gradients and the shadows away and paints with the few colors of the
@@ -88,7 +89,7 @@
 .t-input.is-error{border-color:var(--danger)}
 .t-input.is-ok{border-color:var(--success)}
 /* The field where one writes says its focus with its line. With an answer that line already has its color, so the ring says it, outside */
-.t-input.is-error:is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--t-ring);outline-offset:2px}
+.t-input:is(.is-error,.is-ok):is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--t-ring);outline-offset:2px}
 @media (forced-colors:active){.t-input.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-input.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-input.is-focus,.t-input:focus{outline:2px solid Highlight;outline-offset:-2px}}
 /* A search that brings its own button to clear it, as Field does, does not draw the one of the browser */
 .t-affix--end>.t-input[type=search]::-webkit-search-cancel-button{display:none}
@@ -624,7 +625,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-stepper.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-stepper.is-ok{box-shadow:inset 0 0 0 1px var(--success)}
-.t-stepper--field.is-error:is(:has(>input:focus-visible),.is-focus){outline:1.5px solid var(--t-ring);outline-offset:2px}
+.t-stepper--field:is(.is-error,.is-ok):is(:has(>input:focus-visible),.is-focus){outline:1.5px solid var(--t-ring);outline-offset:2px}
 @media (forced-colors:active){.t-stepper{outline:1px solid CanvasText;outline-offset:-1px}.t-stepper.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-stepper.is-ok{outline:3px double CanvasText;outline-offset:-3px}.t-stepper--field:is(:focus-within,.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 .t-field>.t-stepper[aria-labelledby]:has(+.t-field-foot){align-self:flex-start}
 .t-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
