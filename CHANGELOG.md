@@ -55,7 +55,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: si escribiste el señalado de algo elegido, bórralo.
 - El anillo del teclado es azul en todas las piezas.
   - Antes: unas lo llevaban azul y otras gris, y las opciones de un `Menu`, `t-pill` y la fila de `OnThisPage`, el del navegador.
-  - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila. Una casilla de `CodeInput` lo lleva igual.
+  - Después: es una línea de 1.5 en el color de acento, a 2 de la pieza, o por dentro en lo que va de orilla a orilla, como una fila.
   - Revisa: si pintaste el foco de una pieza tuya con `--line-strong`, cámbialo a `--accent`.
 - El anillo del teclado es rojo en todo lo que destruye y en todo lo que tiene un error.
   - Antes: solo los botones de peligro lo llevaban rojo. Un campo con error se veía igual con el foco y sin él, y una casilla marcada con error seguía azul.
@@ -137,6 +137,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 12/16.
   - Después: 13/18.
   - Revisa: un dato largo en un teléfono, que puede pasar a otro renglón.
+- La casilla que sigue en un `CodeInput` pone su borde en azul, sin anillo.
+  - Antes: llevaba un anillo por fuera, distinto de cómo se ve un `Field` con el foco.
+  - Después: se ve como un `Field`. Con un error o ya comprobado, el borde es rojo o verde y el anillo sale por fuera, del mismo color.
+  - Revisa: nada, si usas el componente o `t-code-input`.
 - `CommandPalette`: lo que se escribe y el mejor resultado miden 16/24, y las teclas, 13/18.
   - Antes: el campo medía 18/24, el mejor resultado 17/22 y las teclas 12/16. Las letras que coinciden iban en peso 600.
   - Después: esos tamaños, y las letras que coinciden en peso 500 y en el color de acento.

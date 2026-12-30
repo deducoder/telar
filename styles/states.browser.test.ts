@@ -334,6 +334,21 @@ describe('the red ring', () => {
 	});
 });
 
+describe('a box of a code where the next character goes', () => {
+	it.each(['light', 'dark'])('turns its line blue, with no ring, as a field does (%s)', async (theme) => {
+		const page = await answered({ theme });
+		try {
+			await page.raw.keyboard.press('Shift');
+			await page.raw.locator(inside('code input')).focus();
+			const look = await page.style(inside('code .is-on'), ['outlineStyle', 'boxShadow']);
+			expect([look.outlineStyle, parts(look.boxShadow.slice(0, look.boxShadow.indexOf(')') + 1)), look.boxShadow.slice(look.boxShadow.indexOf(')') + 2)]).toEqual(['none', await written(page, 'var(--accent)'), '0px 0px 0px 1px inset']);
+			expect((await page.style(inside('code .t-code-input>span:not(.is-on)'), ['boxShadow'])).boxShadow).toBe('none');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a field that was checked', () => {
 	it.each(['light', 'dark'])('has its line and its ring in green, and its ground and its text stay (%s)', async (theme) => {
 		const [page, plain] = await Promise.all([answered({ theme, success: 'Está disponible' }), answered({ theme })]);

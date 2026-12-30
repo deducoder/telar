@@ -251,11 +251,12 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 /* One real input (autocomplete="one-time-code", maxlength = --n) lies transparent over the boxes; the boxes only draw it (aria-hidden), and .is-on marks the next box while it has focus */
 .t-code-input>input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;caret-color:transparent;background:none;cursor:text}
 .t-code-input>span{height:64px;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);display:grid;place-items:center;font:500 28px/36px var(--font-mono);color:var(--text)}
-.t-code-input>span.is-on{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-code-input>span.is-on{box-shadow:inset 0 0 0 1px var(--accent)}
+.t-code-input:is(.is-error,.is-ok)>span.is-on{outline:1.5px solid var(--t-ring);outline-offset:2px}
 .t-code-input>span.is-on>i{width:2px;height:28px;border-radius:1px;background:var(--accent)}
 .t-code-input.is-error>span{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-code-input.is-ok>span{box-shadow:inset 0 0 0 1px var(--success)}
-@media (forced-colors:active){.t-code-input>span{outline:1px solid CanvasText;outline-offset:-1px}.t-code-input.is-error>span{outline:2px solid CanvasText;outline-offset:-2px}.t-code-input.is-ok>span{outline:3px double CanvasText;outline-offset:-3px}.t-code-input>span.is-on{outline:2px solid Highlight;outline-offset:-2px}.t-code-input>span.is-on>i{background:CanvasText}}
+@media (forced-colors:active){.t-code-input>span{outline:1px solid CanvasText;outline-offset:-1px}.t-code-input.is-error>span{outline:2px solid CanvasText;outline-offset:-2px}.t-code-input.is-ok>span{outline:3px double CanvasText;outline-offset:-3px}.t-code-input>span.is-on,.t-code-input:is(.is-error,.is-ok)>span.is-on{outline:2px solid Highlight;outline-offset:-2px}.t-code-input>span.is-on>i{background:CanvasText}}
 /* Line items */
 .t-li{display:flex;align-items:flex-start;gap:16px;padding:14px 0;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-group>.t-li{padding:14px 8px}
