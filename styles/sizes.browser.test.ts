@@ -127,7 +127,7 @@ const heights = (page: Opened, kind: 'one' | 'more') =>
 	page.raw.locator(`.t-row[data-${kind}]`).evaluateAll((rows, kind) => Object.fromEntries(rows.map((row) => [row.getAttribute(`data-${kind}`), row.getBoundingClientRect().height])), kind);
 
 describe('a loose row', () => {
-	it('of one line is 52, as a field or an option, also with a control, a lock or in the place of what was removed', async () => {
+	it('of one line is 52, as an option, also with a control, a lock or in the place of what was removed', async () => {
 		const page = await open('rows');
 		try {
 			const names = ['text', 'chevron', 'badge', 'icon button', 'menu', 'switch', 'small button', 'locked', 'opens', 'removed'];
@@ -260,14 +260,14 @@ describe('the plain card', () => {
 	});
 });
 
-/** A field stepper has the shape of a field: 52 high with the corners of one, and its less and its more inside, each of 44. */
+/** A field stepper has the shape of a field: 48 high with the corners of one, and its less and its more inside, each of 40. */
 async function shapedAsField(page: Opened, box: string, radius: string) {
-	expect((await page.rect(box)).height, box).toBe(52);
+	expect((await page.rect(box)).height, box).toBe(48);
 	expect((await page.style(box, ['borderTopLeftRadius'])).borderTopLeftRadius, box).toBe(radius);
 	const outer = await page.rect(box);
 	for (const button of [`${box} > button:first-of-type`, `${box} > button:last-of-type`]) {
 		const inner = await page.rect(button);
-		expect([inner.width, inner.height], button).toEqual([44, 44]);
+		expect([inner.width, inner.height], button).toEqual([40, 40]);
 		expect(inner.left >= outer.left && inner.right <= outer.right && inner.top >= outer.top && inner.bottom <= outer.bottom, button).toBe(true);
 	}
 }

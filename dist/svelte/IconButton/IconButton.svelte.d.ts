@@ -8,8 +8,10 @@ interface Props extends Omit<HTMLButtonAttributes, 'class' | 'disabled' | 'child
     variant?: 'primary' | 'tonal' | 'secondary' | 'text' | 'float';
     /** It removes something: in the color of danger. */
     danger?: boolean;
-    /** 48 instead of 44. */
+    /** 48 instead of 44, as a field or a button with text beside it; 40 on a computer. */
     large?: boolean;
+    /** 40 instead of 44, and 32 on a computer. It wins over `large`. */
+    small?: boolean;
     /** The action is waiting on the server: taps are ignored at once and, past 300 ms, the button shows it. */
     busy?: boolean;
     /** It cannot be used: it does not answer, also when it has `href`, and the keyboard goes past it. */

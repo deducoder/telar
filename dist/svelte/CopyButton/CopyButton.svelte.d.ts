@@ -13,7 +13,7 @@ interface Props extends Omit<HTMLButtonAttributes, 'class' | 'disabled' | 'child
     iconOnly?: boolean;
     /** `tonal` with its text and `text` with only its icon, when it is not said. */
     variant?: 'primary' | 'tonal' | 'secondary' | 'text';
-    /** Of the button with its text. */
+    /** 40, also with only its icon; 32 on a computer. */
     small?: boolean;
     oncopy?: (value: string) => void;
     oncopyerror?: (value: string) => void;

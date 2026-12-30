@@ -16,7 +16,7 @@ import Field from "@deducoder/telar/components/Field.svelte";
 
 Trae su nombre, su ayuda y su respuesta: el producto no escribe `t-field` ni `t-label` alrededor. Lo que abre un panel o dibuja su propio control es otra pieza: `TextArea`, `CodeInput`, `Stepper`, `RangeField`.
 
-El espacio del ícono o del prefijo se ajusta a su ancho, y el botón de `action` mide 44.
+El espacio del ícono o del prefijo se ajusta a su ancho, y el botón de `action` mide 40 y se toca en 44.
 
 ### Text
 
@@ -87,6 +87,7 @@ El botón que borra una búsqueda sale solo cuando tiene texto, y el ojo de una 
 | `type` | `'text' \| 'email' \| 'url' \| 'tel' \| 'number' \| 'money' \| 'percent' \| 'password' \| 'search'` | `'text'` | trae el teclado, el formato y lo que va dentro |
 | `value` | `number \| null` en `number`, `money` y `percent`; `string \| null` en los demás | | enlazable; al vaciarse es `null`, y puede empezar en `undefined` |
 | `label` | `string` | obligatorio | el nombre, siempre |
+| `small` | `boolean` | `false` | mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `count` | `(written: number, max: number \| undefined) => string` | | cuántos caracteres van, a partir de los escritos y de `maxlength` |
@@ -122,4 +123,4 @@ El botón que borra una búsqueda sale solo cuando tiene texto, y el ojo de una 
 |---|---|
 | `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador, lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, también cuando el producto vacía el campo, los botones de borrar y del ojo, y que llame también el `oninputcapture` del producto (jsdom) |
 | `tests/Field.sent.browser.test.ts` | dentro de un formulario, un número viaja una sola vez, también en un `RangeField`: sin JavaScript como se escribió, y con él sin su formato |
-| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo; y cuándo su formulario no sale y a qué campo va el foco |
+| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 40 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo; y cuándo su formulario no sale y a qué campo va el foco |

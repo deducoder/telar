@@ -14,9 +14,9 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Bottom action | `t-actionbar` |
 | Decision pair | `t-decide` |
 | Place | `t-place`, `t-place-text` |
-| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
+| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large`, `t-iconbtn--small` |
 | Link | `t-link`, `t-link--inline` |
-| Field and input | `t-field`, `t-input`, `t-label-row` |
+| Field and input | `t-field`, `t-field--small`, `t-input`, `t-label-row` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line`, `t-skel--pill`, `t-skel--circle` |
@@ -57,11 +57,11 @@ Las marcas de WhatsApp, Instagram y Facebook están en `icons.brand` de los toke
 
 ### Button
 
-Un botón de texto que actúa sobre el bloque de arriba (`t-btn--flush`, 01 Buttons, "Text button placement") se alinea con su texto: `t-btn t-btn--text t-btn--flush` empieza su caja, la que pinta al presionarlo, donde empieza el texto del bloque, con su letra o su ícono adentro, y mide lo que cualquier botón: 48 de alto, o, con `t-btn--small`, 40 a la vista y 44 al toque. Va así, por ejemplo, «Quitar» bajo el campo que quita o «Ver ubicación» bajo una dirección. Un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado (`t-btn--center`), en un bloque o en una columna: por ejemplo, «Preguntar» al final del detalle de un elemento.
+Un botón de texto que actúa sobre el bloque de arriba (`t-btn--flush`, 01 Buttons, "Text button placement") se alinea con su texto: `t-btn t-btn--text t-btn--flush` empieza su caja, la que pinta al presionarlo, donde empieza el texto del bloque, con su letra o su ícono adentro, y mide lo que cualquier botón, también con `t-btn--small`. Va así, por ejemplo, «Quitar» bajo el campo que quita o «Ver ubicación» bajo una dirección. Un botón de texto que va solo al final del contenido y actúa sobre toda la pantalla va centrado (`t-btn--center`), en un bloque o en una columna: por ejemplo, «Preguntar» al final del detalle de un elemento.
 
 ### Decision pair
 
-El par de decisiones (`t-decide`, 01 Buttons, "Decision pair") cierra una hoja o una pantalla de flujo con dos respuestas que pesan lo mismo: un `div.t-decide` con sus botones `t-btn`, primero la otra respuesta, como secundaria (`t-btn--secondary`), y al final el siguiente paso, como primaria, o destructiva si quita algo. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria. Van lado a lado en columnas iguales, a 8, mientras cada etiqueta con 16 de cada lado cabe en media fila; si alguna no cabe, se apilan a todo el ancho con el siguiente paso arriba. Lo decide lo que dice cada botón, no el ancho de la pantalla. Una sola respuesta ocupa toda la fila. Las dos miden lo mismo sea cual sea su jerarquía, también su fondo al pasar o tocar: 48 de alto, o 40 si las dos son `t-btn--small`. Lleva 8 de aire arriba.
+El par de decisiones (`t-decide`, 01 Buttons, "Decision pair") cierra una hoja o una pantalla de flujo con dos respuestas que pesan lo mismo: un `div.t-decide` con sus botones `t-btn`, primero la otra respuesta, como secundaria (`t-btn--secondary`), y al final el siguiente paso, como primaria, o destructiva si quita algo. Posponer o saltar no es una respuesta del par: va como botón de texto centrado (`t-btn--center`) debajo de una sola primaria. Van lado a lado en columnas iguales, a 8, mientras cada etiqueta con 16 de cada lado cabe en media fila; si alguna no cabe, se apilan a todo el ancho con el siguiente paso arriba. Lo decide lo que dice cada botón, no el ancho de la pantalla. Una sola respuesta ocupa toda la fila. Las dos miden lo mismo sea cual sea su jerarquía, también su fondo al pasar o tocar: lo de cualquier botón, o lo del chico si las dos son `t-btn--small`. Lleva 8 de aire arriba.
 
 ### Lower zone of a sheet
 
@@ -77,7 +77,7 @@ Una acción de un campo, o de un par de campos como un rango, va en la línea de
 
 ### Docs top bar
 
-La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la del playground: la marca con su versión a la izquierda (`t-topbar-brand`, con un `t-badge`), y a la derecha la búsqueda (`t-search`, un botón de 280 con su texto y, cuando el producto lo conecta, el atajo en un `kbd`) y botones de icono de 44 (`t-iconbtn`) para el tema y el repositorio. Mide 64 con 24 a los lados; `t-topbar--compact` mide 56 con 8 a los lados, la búsqueda pasa a un botón de icono y los botones van sin fondo (`t-iconbtn--plain`). El ancho en que se compacta (720 en el playground) lo decide quien la usa: no es un punto de corte del sistema. No es la cabecera de una app (esa es 06 Navigation y 09 Desktop).
+La barra superior de un sitio de documentación (`t-topbar`, 10 Docs), como la del playground: la marca con su versión a la izquierda (`t-topbar-brand`, con un `t-badge`), y a la derecha la búsqueda (`t-search`, un botón de 280 con su texto y, cuando el producto lo conecta, el atajo en un `kbd`) y botones de icono (`t-iconbtn`) para el tema y el repositorio. Mide 64 con 24 a los lados; `t-topbar--compact` mide 56 con 8 a los lados, la búsqueda pasa a un botón de icono y los botones van sin fondo (`t-iconbtn--plain`). El ancho en que se compacta (720 en el playground) lo decide quien la usa: no es un punto de corte del sistema. No es la cabecera de una app (esa es 06 Navigation y 09 Desktop).
 
 ### Row that opens its item
 
@@ -89,7 +89,7 @@ Una línea de un pedido que ya no se puede pedir (`t-li t-li--edit is-off`) se v
 
 ### Page head
 
-Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (`t-headpill`, 06 Navigation, "Header actions"): un `div.t-headpill` con `role="group"` y sus dos `button.t-iconbtn.t-iconbtn--plain`, sin línea en medio: la pastilla pone el fondo y cada botón, sin fondo propio, es un círculo de 44 como cualquier botón de ícono, uno en cada orilla y con 8 entre ellos. A la izquierda va lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página (en el teléfono abre desde abajo una `Sheet` con las acciones y en una pantalla ancha, un `Menu`: el producto elige cuál monta), buscar o los ajustes de la página. Cada mitad responde sola al pasar y al tocar, como un botón de ícono suelto. El componente `HeadPill` dibuja la pastilla con el nombre del grupo, y tú pones los botones como su contenido; un `Menu` o un `Tooltip` entre ellos mide lo mismo. Con una sola acción, el botón va solo, sin pastilla. Dónde van los ajustes se decide al diseñar la página: si la cosa puede ser varias, sus ajustes van en cada una desde la primera, y la cabecera es para lo de la página. Un título largo se corta con «…» antes de que la pastilla se mueva o se encoja.
+Las dos acciones de una página van en una sola pastilla a la derecha de su cabecera (`t-headpill`, 06 Navigation, "Header actions"): un `div.t-headpill` con `role="group"` y sus dos `button.t-iconbtn.t-iconbtn--plain`, sin línea en medio: la pastilla pone el fondo y cada botón, sin fondo propio, es un círculo como cualquier botón de ícono, uno en cada orilla y con 8 entre ellos. A la izquierda va lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página (en el teléfono abre desde abajo una `Sheet` con las acciones y en una pantalla ancha, un `Menu`: el producto elige cuál monta), buscar o los ajustes de la página. Cada mitad responde sola al pasar y al tocar, como un botón de ícono suelto. El componente `HeadPill` dibuja la pastilla con el nombre del grupo, y tú pones los botones como su contenido; un `Menu` o un `Tooltip` entre ellos mide lo mismo. Con una sola acción, el botón va solo, sin pastilla. Dónde van los ajustes se decide al diseñar la página: si la cosa puede ser varias, sus ajustes van en cada una desde la primera, y la cabecera es para lo de la página. Un título largo se corta con «…» antes de que la pastilla se mueva o se encoja.
 
 ### Tab screen
 
@@ -108,6 +108,17 @@ Una hoja de detalle (`t-sheet--detail`, 09b Detail sheet) enmarca su contenido c
 ### Dialog without JavaScript
 
 Una confirmación que tiene que abrir sin JavaScript es un popover con la caja del diálogo: un `div` con `popover`, `class="t-dialog"` y `role="alertdialog"`, abierto por un botón con `popovertarget` y con sus respuestas en `t-decide` (Cancelar como secundaria, con `popovertargetaction="hide"`). Mide y se coloca como el diálogo, sobre el velo (`::backdrop`), y Escape o tocar fuera lo cierran. Con JavaScript, el producto usa `Dialog`.
+
+## Heights
+
+Un campo y un botón miden lo mismo, así que un renglón con varios se ve parejo. Cada alto está una sola vez, en `tokens`, y cambia solo en una computadora con ratón (una ventana de 1024 o más). Una pantalla ancha que se usa con el dedo conserva los del teléfono. Si dibujas algo que va en el mismo renglón, usa la variable en lugar del número.
+
+| Qué | Variable | Teléfono | Computadora |
+|---|---|---|---|
+| Campo y botón con texto, y el de ícono con `t-iconbtn--large` | `--size-control` | 48 | 40 |
+| Botón de ícono | `--size-control-bar` | 44 | 40 |
+| Botón chico: `t-btn--small` y `t-iconbtn--small` | `--size-control-small` | 40 | 32 |
+| Campo chico: `t-field--small` | `--size-control-small`, solo en computadora | 48 | 32 |
 
 ## States
 

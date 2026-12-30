@@ -125,7 +125,7 @@ describe('AppBar on a computer', () => {
 			expect(await page.style(TITLE, ['fontSize'])).toEqual({ fontSize: '28px' });
 			expect((await page.rect(TITLE)).top - (await page.rect(ARROW)).bottom).toBe(12);
 			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Más opciones', false]]);
-			expect((await page.rect('.t-headpill')).width).toBe(96);
+			expect((await page.rect('.t-headpill')).width).toBe(88);
 		} finally {
 			await page.close();
 		}

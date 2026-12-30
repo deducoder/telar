@@ -23,17 +23,17 @@ const resolved = (page: FixturePage, name: string) =>
 
 for (const theme of behaviorThemes) {
 	describe(`the code block (${theme})`, () => {
-		it('draws its head at 56 plus its 1px line with the Svelte and HTML tabs, the file, the kind and the copy button at the end, over --surface-alt', async () => {
+		it('draws its head at 56, its 1px line in it, with the Svelte and HTML tabs, the file, the kind and the copy button at the end, over --surface-alt', async () => {
 			const page = await openFixture('CodeBlockFixture', { theme, width: 1440, height: 800 });
 			try {
 				const block = await page.rect('#block');
 				const head = await page.rect('#head');
-				expect(Math.round(head.height)).toBe(57);
+				expect(Math.round(head.height)).toBe(56);
 				expect(Math.round(block.width)).toBe(820);
 				const [svelte, html, file, kind, copy] = await Promise.all(['#svelte', '#html', '#file', '#kind', '#copy'].map((selector) => page.rect(selector)));
 				expect([svelte.left < html.left, html.right < file.left, file.right <= kind.left, kind.right < copy.left]).toEqual([true, true, true, true]);
 				expect(Math.round(block.right - copy.right)).toBe(8);
-				expect(Math.round(copy.width)).toBe(44);
+				expect(Math.round(copy.width)).toBe(40);
 				expect((await page.style('#block', ['backgroundColor', 'overflow'])).backgroundColor).toBe(await resolved(page, 'surface-alt'));
 				expect(await page.style('#head', ['borderBottomColor', 'borderBottomWidth'])).toEqual({ borderBottomColor: await resolved(page, 'line'), borderBottomWidth: '1px' });
 				expect(await page.style('#file', ['fontSize', 'lineHeight', 'fontFamily'])).toMatchObject({ fontSize: '13px', lineHeight: '18px' });

@@ -30,7 +30,7 @@ describe('range field of dates', () => {
 		const page = await openFixture('RangeFieldFixture', { width: 390, height: 900, touch: true });
 		try {
 			const time = await page.style(box('plain', 1), look);
-			expect(time).toMatchObject({ height: '52px', paddingLeft: '44px', textAlign: 'left', maxWidth: '100%' });
+			expect(time).toMatchObject({ height: '48px', paddingLeft: '44px', textAlign: 'left', maxWidth: '100%' });
 			for (const at of [1, 2]) expect(await page.style(box('dates', at), look), `${at}`).toEqual(time);
 			const single = await page.style('#single input', look);
 			expect({ ...single, maxWidth: time.maxWidth }).toEqual(time);
@@ -72,7 +72,7 @@ describe('range field of numbers', () => {
 		['money', 'number:150', 'number:12500', ['150.00', '12,500.00']],
 		['percent', 'number:10', 'number:25', ['10', '25']],
 		['number', 'number:1000', 'number:12500', ['1,000', '12,500']]
-	])('fits the whole %s with its sign on a 320 px phone, in two boxes of 52 with the same width', async (type, start, end, seen) => {
+	])('fits the whole %s with its sign on a 320 px phone, in two boxes of 48 with the same width', async (type, start, end, seen) => {
 		const page = await openFixture('RangeTypesFixture', { width: 320, height: 600, touch: true, props: { type, start, end } });
 		try {
 			const boxes = await page.raw.locator('.t-range .t-input').evaluateAll((all) =>
@@ -82,7 +82,7 @@ describe('range field of numbers', () => {
 					return { value: input.value, width, height, cut: input.scrollWidth - input.clientWidth };
 				})
 			);
-			expect(boxes.map((one) => [one.value, one.height, one.cut])).toEqual(seen.map((value) => [value, 52, 0]));
+			expect(boxes.map((one) => [one.value, one.height, one.cut])).toEqual(seen.map((value) => [value, 48, 0]));
 			expect(boxes[0].width).toBeCloseTo(boxes[1].width, 1);
 			const said = page.raw.locator('.t-help');
 			expect(await said.count()).toBe(1);
@@ -107,7 +107,7 @@ describe('range field of numbers', () => {
 });
 
 describe('range field of quantities', () => {
-	it.each([390, 320])('draws each box as a field of 52 with less and more inside, at %i', async (width) => {
+	it.each([390, 320])('draws each box as a field of 48 with less and more inside, at %i', async (width) => {
 		const page = await openFixture('RangeTypesFixture', { width, height: 600, touch: true, props: { type: 'quantity', start: 'number:2', end: 'number:8', min: 'number:1', max: 'number:200' } });
 		try {
 			const boxes = await page.raw.locator('.t-stepper--field').evaluateAll((all) =>
@@ -126,7 +126,7 @@ describe('range field of quantities', () => {
 					};
 				})
 			);
-			const box = { height: 52, radius: '16px', weight: '400', buttons: [[44, 44], [44, 44]], within: true, cut: 0 };
+			const box = { height: 48, radius: '16px', weight: '400', buttons: [[40, 40], [40, 40]], within: true, cut: 0 };
 			expect(boxes).toEqual([box, box]);
 		} finally {
 			await page.close();

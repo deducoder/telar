@@ -42,6 +42,8 @@
 		emptyLabel?: string;
 		/** The drawing of an icon at the start, while the option chosen brings none. */
 		icon?: string;
+		/** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+		small?: boolean;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -56,7 +58,7 @@
 		onchange?: (value: string | null) => void;
 	}
 
-	let { options, value = $bindable(), label, compact, align, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, compact, align, placeholder = 'Elige una', emptyLabel = 'No hay opciones', icon, small = false, help, optional, error, checking, success, submitted = false, onchange, ...rest }: Props = $props();
 
 	const DOWN = 'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z';
 	const uid = $props.id();
@@ -394,7 +396,7 @@
 {/snippet}
 
 {#snippet piece(now?: Answer, describedby?: string)}
-	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon']} bind:this={whole}>
+	<div class={['t-select', compact && 't-select--compact', compact && align && `t-select--${align}`, !chosen && 'is-empty', sign && 'has-icon', small && 't-field--small']} bind:this={whole}>
 		<select
 			{...rest}
 			{id}

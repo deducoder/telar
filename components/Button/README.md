@@ -55,7 +55,7 @@ Un enlace con forma de botón o de botón de ícono (`a.t-btn`, `a.t-iconbtn`) s
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'destructive' \| 'text'` | `'primary'` | su jerarquía: `primary` con relleno de acento, `tonal` con un fondo tenue, `secondary` con contorno, `text` sin relleno ni contorno, y `destructive` con relleno de peligro, para lo que elimina |
 | `danger` | `boolean` | `false` | el texto en el color de peligro (`t-btn--danger`), como Eliminar al final de una hoja; solo con `variant="text"`: el relleno es `destructive` |
 | `block` | `boolean` | `false` | a todo el ancho, hasta 432 y centrado; lo necesita `disabledReason` |
-| `small` | `boolean` | `false` | mide 40 de alto en vez de 48, con la letra más chica |
+| `small` | `boolean` | `false` | mide 40 de alto en vez de 48, con la letra más chica; en una computadora con ratón, 32 en vez de 40 |
 | `busy` | `boolean` | `false` | con `busy` la acción espera al servidor: desde ese instante ignora los toques, no envía su formulario y lleva `aria-disabled`, sin usar `disabled` para que siga enfocable |
 | `busyLabel` | `string` | | el verbo en gerundio ("Guardando"); va siempre, para que el botón le guarde su lugar |
 | `disabled` | `boolean` | `false` | el botón queda a la mitad y no responde; mientras espera al servidor va `busy`, que conserva el foco |

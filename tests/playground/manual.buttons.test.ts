@@ -23,7 +23,9 @@ describe('the Buttons page of the manual says when a button is 48 and when 40', 
 		expect(text).toContain('se toca en 44');
 		expect(text).toContain('Todo el ancho, hasta 432 (<code>t-btn--block</code>) | La acción que cierra un paso');
 		// Both are tried at the start of the page
-		expect(button.picks.find(({ prop }) => prop === 'small')!.options.map(([name]) => name)).toEqual(['48', '40']);
+		expect(button.picks.find(({ prop }) => prop === 'small')!.options.map(([name]) => name)).toEqual(['Normal', 'Chico']);
+		// And they are smaller with a mouse
+		expect(text).toContain('miden 40 y 32');
 	});
 });
 

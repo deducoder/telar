@@ -87,7 +87,7 @@ export const docs: Docs = {
 			title: "Hierarchies",
 			blocks: [
 				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma." },
-				{ type: 'table', head: ["Botón", "Normal", "Con su otra clase"], rows: [["Con texto", "48", "40, con <code>t-btn--small</code>"], ["De ícono", "44", "48, con <code>t-iconbtn--large</code>"]] },
+				{ type: 'table', head: ["Botón", "Teléfono", "Computadora con ratón"], rows: [["Con texto", "48", "40"], ["Con texto, chico (<code>t-btn--small</code>)", "40", "32"], ["De ícono", "44", "40"], ["De ícono junto a un campo o a un botón (<code>t-iconbtn--large</code>)", "48", "40"], ["De ícono, chico (<code>t-iconbtn--small</code>)", "40", "32"]] },
 				{ type: 'rules', items: [
 					"<b>Desactivado, pesa la mitad.</b> Es el mismo botón a la mitad.",
 					"<b>Dos rojas, dos pasos.</b> La terciaria roja (<code>danger</code>) abre la confirmación; la destructiva, dentro de ella, confirma la pérdida."
@@ -103,7 +103,8 @@ export const docs: Docs = {
 				{ type: 'text', text: "Dos alturas y un ancho completo." },
 				{ type: 'table', head: ["Medida", "Dónde va"], rows: [["48", "La acción principal de una vista"], ["40 (<code>t-btn--small</code>)", "Dentro de una tarjeta o de una sección; en el pie de una tarjeta ya mide 40 sin escribir nada"], ["Todo el ancho, hasta 432 (<code>t-btn--block</code>)", "La acción que cierra un paso"]] },
 				{ type: 'rules', items: [
-					"<b>El toque nunca baja de 44.</b> Es el mínimo en cualquier caso: el de 40 también se toca en 44."
+					"<b>El toque nunca baja de 44.</b> Es el mínimo en cualquier caso: el de 40 también se toca en 44.",
+					"<b>Más chicos en una computadora.</b> Con ratón, en una ventana de 1024 o más, miden 40 y 32. Una pantalla ancha que se usa con el dedo conserva los del teléfono."
 				] },
 			]
 		},
@@ -115,7 +116,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Un botón de texto va donde dice sobre qué actúa." },
 				{ type: 'rules', items: [
 					"<b>Alineado, con el fondo adentro.</b> Con <code>t-btn--flush</code>, su caja, la que pinta al presionarlo, empieza donde empieza el texto; su letra o su ícono quedan adentro, nunca su fondo afuera.",
-					"<b>Mide lo que cualquier botón.</b> 48, o 40 con <code>t-btn--small</code>, que se toca en 44.",
+					"<b>Mide lo que cualquier botón.</b> También chico, con <code>t-btn--small</code>, que se toca en 44.",
 					"<b>Centrado, con su clase.</b> Con <code>t-btn--center</code>, en un bloque o en una columna."
 				] },
 				{ type: 'text', text: "Alineado: actúa sobre la dirección de arriba." },

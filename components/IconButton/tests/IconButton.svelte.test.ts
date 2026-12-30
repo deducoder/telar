@@ -54,7 +54,9 @@ describe('IconButton', () => {
 		[{ variant: 'float' }, 't-iconbtn t-iconbtn--float'],
 		[{ danger: true }, 't-iconbtn t-iconbtn--danger'],
 		[{ variant: 'text', danger: true }, 't-iconbtn t-iconbtn--plain t-iconbtn--danger'],
-		[{ variant: 'primary', large: true }, 't-iconbtn t-iconbtn--primary t-iconbtn--large']
+		[{ variant: 'primary', large: true }, 't-iconbtn t-iconbtn--primary t-iconbtn--large'],
+		[{ variant: 'text', small: true }, 't-iconbtn t-iconbtn--plain t-iconbtn--small'],
+		[{ large: true, small: true }, 't-iconbtn t-iconbtn--small']
 	])('takes the classes of its form and size: %o', (props, classes) => {
 		setup(props);
 		expect(button().className).toBe(classes);

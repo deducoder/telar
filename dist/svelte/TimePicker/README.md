@@ -62,6 +62,7 @@ La flecha hacia abajo abre el panel desde el campo. Dentro, las flechas de arrib
 |---|---|---|---|
 | `value` | `string \| null` | | `HH:MM`, de 00:00 a 23:59; enlazable, y al vaciarse es `null`. También lee `HH:MM:SS` sin sus segundos, y `value` no cambia hasta que la persona elige otra; otro texto deja el campo vacío y avisa en desarrollo |
 | `label` | `string` | obligatorio | el nombre, siempre |
+| `small` | `boolean` | `false` | mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |

@@ -98,8 +98,9 @@ describe('tokens with a single value', () => {
 	const single: Record<string, string> = {
 		...Object.fromEntries([...tokens.spacing, ...tokens.radius].map((token: { name: string; value: string }) => [token.name, token.value])),
 		'size-touch-min': tokens.size.touchMin,
-		'size-button-primary': tokens.size.buttonPrimary,
-		'size-field': tokens.size.field,
+		'size-control': tokens.size.control.touch,
+		'size-control-small': tokens.size.controlSmall.touch,
+		'size-control-bar': tokens.size.controlBar.touch,
 		...Object.fromEntries(
 			[...tokens.motion.product, ...tokens.motion.editorial]
 				.filter((token: { value: unknown }) => typeof token.value !== 'object')
@@ -116,6 +117,15 @@ describe('tokens with a single value', () => {
 			expect(light[name], name).toBe(value);
 			expect(dark[name], name).toBeUndefined();
 		}
+	});
+});
+
+describe('the sizes with a mouse', () => {
+	it('are written once, for a window of 1024 or more that is used with one', () => {
+		const css = generated();
+		const [, body] = /@media \(min-width:1024px\) and \(hover:hover\) and \(pointer:fine\)\{\n\.telar\{\n([^}]*)\}\n\}/.exec(css) ?? [];
+		expect(body?.trim().split(/\s+/)).toEqual(['--size-control:40px;', '--size-control-small:32px;', '--size-control-bar:40px;']);
+		expect(css.match(/--size-control:/g)).toHaveLength(2);
 	});
 });
 

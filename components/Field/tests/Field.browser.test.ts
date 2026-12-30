@@ -18,12 +18,12 @@ describe('Field in a real browser', () => {
 		}
 	});
 
-	it('ends in one button of 44 inside the field', async () => {
+	it('ends in one button of 40 inside the field', async () => {
 		const page = await openFixture('FieldFixture');
 		try {
 			const button = await page.rect('#code .t-fieldbtn');
 			const field = await page.rect('#code .t-input');
-			expect([button.width, button.height, field.right - button.right, button.top - field.top]).toEqual([44, 44, 4, 4]);
+			expect([button.width, button.height, field.right - button.right, button.top - field.top]).toEqual([40, 40, 4, 4]);
 			await page.raw.click('#code .t-fieldbtn');
 			expect(await page.raw.inputValue('#code input')).toBe('MURAL-28');
 			// The ones Field brings measure the same
@@ -31,7 +31,7 @@ describe('Field in a real browser', () => {
 			await page.raw.waitForFunction(() => document.querySelector('#search .t-fieldbtn')!.getAnimations().length === 0);
 			for (const id of ['#search', '#password']) {
 				const own = await page.rect(`${id} .t-fieldbtn`);
-				expect([own.width, own.height], id).toEqual([44, 44]);
+				expect([own.width, own.height], id).toEqual([40, 40]);
 			}
 		} finally {
 			await page.close();

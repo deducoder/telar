@@ -82,9 +82,9 @@
 
 	/** How far the page goes under the buttons before they change. */
 	const FEW = 8;
-	/** One round button, and the pill of two. */
-	const ONE = 44;
-	const TWO = 96;
+	/** One round button, as tall as the line, and the pill of two. */
+	const one = () => parseFloat(token(head!, '--t-appbar-line')) || 44;
+	const two = () => 2 * one() + FEW;
 
 	/** The box that scrolls what is in it, or nothing when it is the page. */
 	function boxOf(one: HTMLElement): HTMLElement | undefined {
@@ -141,10 +141,10 @@
 		const [bar, line, title] = [head!, row!, heading!].map((one) => one.getBoundingClientRect());
 		over = line.top - bar.top > FEW;
 		away = over && title.bottom < line.bottom - FEW;
-		const arrow = back ? ONE : 0;
+		const arrow = back ? one() : 0;
 		if (said()) settle();
-		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, TWO) + FEW);
-		const widest = Math.max(arrow, needed && !open ? ONE : (acts?.offsetWidth ?? 0));
+		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, two()) + FEW);
+		const widest = Math.max(arrow, needed && !open ? one() : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
 
@@ -279,7 +279,7 @@
 		}
 		const whole = { opacity: 1, transform: 'none' };
 		const small = { opacity: 0, transform: 'scale(.6)' };
-		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${23 - line}px)`;
+		const shape = (width: number, line: number) => `inset(${line}px ${line}px ${line}px ${LAYER - 2 * LINE - width + line}px round ${one() / 2 + LINE - line}px)`;
 
 		const surface = cut(layer, shape(from, 0), shape(to, 0), { ...spring, fill: 'both' });
 		cut(fill, shape(from, LINE), shape(to, LINE), { ...spring, fill: 'both' });

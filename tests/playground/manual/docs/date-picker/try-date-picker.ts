@@ -48,6 +48,7 @@ export const attempt: Attempt = {
 		{ name: 'Idioma', prop: 'locale, placeholder, clearLabel, yearsLabel, prevLabel, nextLabel, refusedText', options: [['Español', {}], ['Inglés', english]] }
 	],
 	toggles: [
+		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
 		{ name: 'Ayuda', prop: 'help', props: { help: true }, on: true },
 		{ name: 'Opcional', prop: 'optional', props: { optional: true } },
 		{ name: 'Error', prop: 'error', props: { error: true } },

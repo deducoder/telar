@@ -63,10 +63,10 @@ describe('the height of a button', () => {
 	});
 });
 
-describe('a sheet of a desktop that ends in a small button', () => {
+describe('a sheet of a wide screen that is touched and ends in a small button', () => {
 	for (const [end, name] of [['add', 'the add button'], ['place', 'the pair of a place']]) {
 		it(`does not scroll when its content fits and ends in ${name}, which is still touched under its edge`, async () => {
-			const page = await openFixture('ButtonSizeFixture', { width: 1280, height: 800, props: { part: 'sheet-end', end } });
+			const page = await openFixture('ButtonSizeFixture', { width: 1280, height: 800, touch: true, props: { part: 'sheet-end', end } });
 			try {
 				const body = await page.raw.locator('#body').evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
 				expect(body.scroll).toBe(body.client);
@@ -80,10 +80,10 @@ describe('a sheet of a desktop that ends in a small button', () => {
 });
 
 describe('what stays as it is around the buttons', () => {
-	it('keeps a field, an option and a checked option at 52', async () => {
+	it('keeps an option and a checked option at 52', async () => {
 		const page = await openFixture('ButtonSizeFixture', phone);
 		try {
-			for (const id of ['#field', '#choice', '#checked', '#radio']) expect((await page.rect(id)).height, id).toBe(52);
+			for (const id of ['#choice', '#checked', '#radio']) expect((await page.rect(id)).height, id).toBe(52);
 		} finally {
 			await page.close();
 		}
@@ -111,7 +111,7 @@ describe('what stays as it is around the buttons', () => {
 		try {
 			expect(await sheet.style('#sheet', ['paddingTop', 'paddingRight', 'paddingBottom', 'rowGap'])).toEqual({ paddingTop: '16px', paddingRight: '16px', paddingBottom: '20px', rowGap: '16px' });
 			expect((await sheet.rect('#sheet-head')).height).toBe(28);
-			expect((await sheet.rect('#sheet-field')).height).toBe(52);
+			expect((await sheet.rect('#sheet-field')).height).toBe(48);
 		} finally {
 			await sheet.close();
 		}

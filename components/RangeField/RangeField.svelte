@@ -28,6 +28,8 @@
 		label?: string;
 		/** The id of the name, when the product draws it, as in a line with an action. */
 		labelledby?: string;
+		/** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+		small?: boolean;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -90,6 +92,7 @@
 		end = $bindable(),
 		label,
 		labelledby,
+		small = false,
 		help,
 		optional,
 		startLabel,
@@ -193,7 +196,7 @@
 
 <FieldFrame {label} {optional} {help} error={message}>
 	{#snippet children({ labelledby: named, describedby })}
-		<div bind:this={group} class="t-range" role="group" aria-labelledby={named ?? labelledby}>
+		<div bind:this={group} class={['t-range', small && 't-field--small']} role="group" aria-labelledby={named ?? labelledby}>
 			{#each [0, 1] as at (at)}
 				{@const name = at ? endName : startName}
 				{@const boxLabel = at ? endLabel : startLabel}

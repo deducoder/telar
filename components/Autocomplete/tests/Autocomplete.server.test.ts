@@ -62,7 +62,7 @@ describe('Autocomplete drawn by the server', () => {
 			const drawn = await page.locator('select').evaluate((field) => {
 				const [box, icon] = [field.parentElement!, field.parentElement!.querySelector(':scope > svg')!];
 				const arrow = getComputedStyle(box, '::after');
-				return { border: getComputedStyle(field).borderColor, wanted: getComputedStyle(document.querySelector('#error')!).borderColor, arrow: [arrow.backgroundColor, arrow.right, arrow.top], icon: [getComputedStyle(icon).color, '16px', '16px'] };
+				return { border: getComputedStyle(field).borderColor, wanted: getComputedStyle(document.querySelector('#error')!).borderColor, arrow: [arrow.backgroundColor, arrow.right, arrow.top], icon: [getComputedStyle(icon).color, '16px', '14px'] };
 			});
 			expect([drawn.border, drawn.arrow]).toEqual([drawn.wanted, drawn.icon]);
 			await page.selectOption('select', { label: 'Comitán' });

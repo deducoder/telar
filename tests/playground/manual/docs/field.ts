@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Try it",
 			components: ["Field"],
 			blocks: [
-				{ type: 'text', text: "Etiqueta arriba, campo de 52 en surface-alt y ayuda abajo, en una sola pieza." },
+				{ type: 'text', text: "Etiqueta arriba, campo del mismo alto que un botón y ayuda abajo, en una sola pieza." },
 				{ type: 'try', id: "try-field", piece: "Field" },
 				{ type: 'rules', items: [
 					"<b>Dice si es opcional.</b> Si se puede dejar vacío, lo dice junto a su nombre (<code>optional</code>).",
@@ -78,7 +78,7 @@ export const docs: Docs = {
 			title: "Start and end",
 			blocks: [
 				{ type: 'text', text: "Lo que la caja lleva a los lados de lo que se escribe." },
-				{ type: 'table', head: ["Lugar", "Qué lleva"], rows: [["Al inicio", "Un icono que ilustra el dato (<code>icon</code>) o un prefijo (<code>prefix</code>)"], ["Al final", "Una unidad (<code>suffix</code>) o un solo botón de 44 que hace algo (<code>action</code>)"]] },
+				{ type: 'table', head: ["Lugar", "Qué lleva"], rows: [["Al inicio", "Un icono que ilustra el dato (<code>icon</code>) o un prefijo (<code>prefix</code>)"], ["Al final", "Una unidad (<code>suffix</code>) o un solo botón que hace algo y se toca en 44 (<code>action</code>)"]] },
 				{ type: 'rules', items: [
 					"<b>Lo escrito no se encima.</b> El espacio del inicio se ajusta al ancho de su icono o su prefijo."
 				] },
@@ -113,6 +113,7 @@ export const docs: Docs = {
 		"<b>Derecha actúa.</b> Botón de icono con área de 44 y <code>aria-label</code> (mostrar contraseña, borrar, escanear). Una unidad de texto al final (min, kg) es la única excepción.",
 		"<b>Uno por lado.</b> Un elemento por lado como máximo, y nunca cambian de lado.",
 		"<b>Llenar bien no es éxito.</b> El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve. Un campo bien llenado no se pone verde.",
-		"<b>Un panel es otra pieza.</b> Lo que abre un panel, como una fecha, no es un Field: es su propia pieza."
+		"<b>Un panel es otra pieza.</b> Lo que abre un panel, como una fecha, no es un Field: es su propia pieza.",
+		"<b>Mide lo mismo que un botón.</b> 48 en un teléfono y 40 en una computadora con ratón. Para una barra de herramientas o los filtros de una tabla, <code>small</code> lo deja en 32 (<code>t-field--small</code>), solo en computadora: con el dedo sigue en 48."
 	]
 };

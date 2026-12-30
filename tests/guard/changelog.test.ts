@@ -77,6 +77,20 @@ describe('the removal of the floating button in v0.15.0', () => {
 	});
 });
 
+describe('the heights of v0.16.0', () => {
+	const release = sections.find((one) => one.title === 'v0.16.0') ?? sections.find((one) => one.title === 'Unreleased')!;
+	const told = (start: string) => release.lists.find((list) => list.title === 'Changed')!.items.find((one) => one.text.startsWith(start))?.details ?? [];
+
+	it.each([
+		['Un campo mide lo mismo que un botón', ['52', '48'], ['48', '40'], ['4 más corto', '--size-control']],
+		['En una computadora que se usa con ratón, los campos y los botones son más chicos', ['teléfono'], ['1024', '40', '32', 'su cabeza', 'con el dedo'], ['cabe más', '--size-control-small', '--size-control-bar']],
+		['Un botón que se ve de menos de 44 se toca en 44', ['alto'], ['::before', '8'], ['::after']]
+	])('are told: %s', (start, before, after, check) => {
+		const details = told(start);
+		for (const [at, words] of [before, after, check].entries()) for (const word of words) expect(details[at], word).toContain(word);
+	});
+});
+
 describe('what v0.16.0 removes', () => {
 	// At the release `## Unreleased` takes the number of the version
 	const release = sections.find((one) => one.title === 'v0.16.0') ?? sections.find((one) => one.title === 'Unreleased')!;

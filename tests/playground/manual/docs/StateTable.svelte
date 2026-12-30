@@ -122,6 +122,15 @@
 		transform: none !important;
 		translate: none !important;
 	}
+	/* On a computer with a mouse the button of each one is narrower, and so is its middle nearer */
+	@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+		td :global(.t-tipped > .is-on > .t-arrow) {
+			left: 47px;
+		}
+		td :global(.t-popover-wrap.is-on > .t-arrow) {
+			left: 40px;
+		}
+	}
 	/* On a phone each state is its name with its forms under it */
 	@media (max-width: 719px) {
 		table:not(.columns, .words),

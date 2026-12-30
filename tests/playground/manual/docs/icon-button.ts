@@ -69,7 +69,7 @@ export const docs: Docs = {
 	rules: [
 		"<b>Siempre con nombre.</b> <code>label</code> es obligatorio: sin él, el tipo marca el error al compilar.",
 		"<b>El nombre dice qué hace.</b> Un verbo y una línea: «Compartir», «Quitar Portada». No nombra el ícono.",
-		"<b>Se toca en 44.</b> Es el mínimo en todos los casos; con <code>large</code> mide 48.",
+		"<b>Se toca en 44.</b> También cuando se ve más chico, con <code>small</code>. Junto a un campo o a un botón con texto, <code>large</code> le da su mismo alto.",
 		"<b>Tonal si no hay razón para otra.</b> Primaria para la acción principal, secundaria para su alternativa, sin fondo dentro de filas y barras, y flotante solo sobre contenido.",
 		"<b>El rojo solo quita.</b> <code>danger</code> va en lo que quita o elimina, y no en la primaria.",
 		"<b>Si navega, es un enlace.</b> Con <code>href</code> se ve igual y funciona sin JavaScript.",

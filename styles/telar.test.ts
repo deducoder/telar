@@ -232,7 +232,7 @@ describe('telar.css pieces from the canvas', () => {
 		for (const name of ['t-topbar', 't-topbar-brand', 't-topbar--compact', 't-search']) expect(expected).toContain(name);
 		expect(css).toContain('.t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;');
 		expect(css).toContain('.t-topbar--compact{height:56px;gap:4px;padding:0 8px}');
-		expect(css).toMatch(/\.t-search\{display:flex;align-items:center;gap:8px;width:280px;height:44px;[^}]*border-radius:var\(--radius-pill\)/);
+		expect(css).toMatch(/\.t-search\{display:flex;align-items:center;gap:8px;width:280px;height:var\(--size-control-bar\);[^}]*border-radius:var\(--radius-pill\)/);
 	});
 
 	it('has what the canvas added in v111: one transparent input over the code boxes', () => {

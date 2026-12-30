@@ -30,6 +30,8 @@
 		/** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Emptied, it is `null`; it can start as `undefined`. */
 		value?: (T extends Numeric ? number : string) | null;
 		label: string;
+		/** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+		small?: boolean;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -68,7 +70,7 @@
 		hideLabel?: string;
 	}
 
-	let { type = 'text' as T, value = $bindable(), label, help, optional, count, error, checking, success, submitted = false, decimals, min, max, invalidText, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, clearLabel = 'Borrar', showLabel = 'Mostrar', hideLabel = 'Ocultar', ...rest }: Props = $props();
+	let { type = 'text' as T, value = $bindable(), label, small = false, help, optional, count, error, checking, success, submitted = false, decimals, min, max, invalidText, currency = 'MXN', showCurrency = false, icon, prefix, suffix, action, clearLabel = 'Borrar', showLabel = 'Mostrar', hideLabel = 'Ocultar', ...rest }: Props = $props();
 
 	const uid = $props.id();
 	const id = $derived(rest.id ?? uid);
@@ -300,7 +302,7 @@
 
 <FieldFrame bind:this={frame} {label} for={id} {optional} {help} count={count?.(numeric ? lengthOf(shown, currency) : shown.length, rest.maxlength ?? undefined)} error={wrong} {checking} {success}>
 	{#snippet children({ answer, describedby })}
-		<div class={['t-affix t-affix--fit', button && 't-affix--end']} style:--pre={room(start, startWidth)} style:--suf={room(unit, endWidth)}>
+		<div class={['t-affix t-affix--fit', button && 't-affix--end', small && 't-field--small']} style:--pre={room(start, startWidth)} style:--suf={room(unit, endWidth)}>
 			{#if start}<span class="pre" use:measure={(width) => (startWidth = width)}>{start}</span>{:else if drawing}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={drawing} /></svg>{/if}
 			<!-- The keyboards of numbers of the iPhone have no minus sign: a number that can be under zero takes the whole one -->
 			<input

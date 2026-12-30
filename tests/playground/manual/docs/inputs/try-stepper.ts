@@ -18,6 +18,7 @@ export const attempt: Attempt = {
 		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Ya no hay tantos lugares.' }], ['Espera', { checking: 'Revisando lugares…' }], ['Correcto', { success: 'Sí hay lugares.' }]] }
 	],
 	toggles: [
+		{ name: 'Chico en computadora', prop: 'small', props: { small: true }, off: (chosen) => !field(chosen) && 'Solo el de campo' },
 		{ name: 'Nombre', prop: 'label', props: { label: 'Personas' }, on: true },
 		{ name: 'Ayuda', prop: 'help', props: { help: 'Cuenta también a los niños.' }, on: true, off: (chosen) => small(chosen) && 'El chico vive en su línea' },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' }, off: (chosen) => (small(chosen) ? 'El chico vive en su línea' : !chosen.on.Nombre && 'Va junto a su nombre') },

@@ -14,8 +14,10 @@
 		variant?: 'primary' | 'tonal' | 'secondary' | 'text' | 'float';
 		/** It removes something: in the color of danger. */
 		danger?: boolean;
-		/** 48 instead of 44. */
+		/** 48 instead of 44, as a field or a button with text beside it; 40 on a computer. */
 		large?: boolean;
+		/** 40 instead of 44, and 32 on a computer. It wins over `large`. */
+		small?: boolean;
 		/** The action is waiting on the server: taps are ignored at once and, past 300 ms, the button shows it. */
 		busy?: boolean;
 		/** It cannot be used: it does not answer, also when it has `href`, and the keyboard goes past it. */
@@ -26,7 +28,7 @@
 		children: Snippet;
 	}
 
-	let { label, variant = 'tonal', danger = false, large = false, busy, disabled = false, href, target, rel, download, type = 'button', onclick, children, ...rest }: Props = $props();
+	let { label, variant = 'tonal', danger = false, large = false, small = false, busy, disabled = false, href, target, rel, download, type = 'button', onclick, children, ...rest }: Props = $props();
 
 	const LOOK = { primary: 't-iconbtn--primary', tonal: undefined, secondary: 't-iconbtn--secondary', text: 't-iconbtn--plain', float: 't-iconbtn--float' };
 
@@ -53,7 +55,7 @@
 
 	const common = $derived({
 		...rest,
-		class: ['t-iconbtn', LOOK[variant], danger && 't-iconbtn--danger', large && 't-iconbtn--large', wait.shown && 'is-busy'],
+		class: ['t-iconbtn', LOOK[variant], danger && 't-iconbtn--danger', small ? 't-iconbtn--small' : large && 't-iconbtn--large', wait.shown && 'is-busy'],
 		'aria-label': label,
 		'aria-busy': wait.shown ? ('true' as const) : undefined,
 		'aria-disabled': busy ? ('true' as const) : rest['aria-disabled'],

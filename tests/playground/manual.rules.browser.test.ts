@@ -31,7 +31,8 @@ describe('the iconography of the manual, in light and in dark', () => {
 					// One color, the one of the text: never the colors of the brand
 					expect(one.viewBox).toBe('0 0 24 24');
 					expect(one.fill).toBe(one.text);
-					expect(one.box).toBeGreaterThanOrEqual(44);
+					// An icon button, which is 40 in this window with a mouse
+					expect(one.box).toBe(width < 1024 ? 44 : 40);
 				}
 				// Each theme paints its frame in its own surface: the other one is read in a second opening
 				const painted = (of: typeof page, shown: Mode) => of.raw.$eval(`[data-pane="${shown}"] [data-example="brand"]`, (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
@@ -77,9 +78,9 @@ describe('the accessibility of the manual, in light and in dark', () => {
 				expect(focus.find((one) => one.kind === 'link')!.style).toBe('none');
 				// A field takes the accent on its border
 				expect(focus.find((one) => one.kind === 'name')!.border, pane).not.toBe('rgba(0, 0, 0, 0)');
-				// Touch targets: real boxes of 44, 56 and 52
+				// Touch targets: the real boxes of a phone or, in a wide window with a mouse, the ones of a computer
 				const boxes = await page.raw.$$eval(`[data-pane="${pane}"] [data-example="targets"] [data-target]`, (nodes) => nodes.map((node) => [(node as HTMLElement).dataset.target, Math.round(node.getBoundingClientRect().height)] as const));
-				expect(boxes, pane).toEqual([['minimum', 44], ['primary', 48], ['field', 52]]);
+				expect(boxes, pane).toEqual(width < 1024 ? [['minimum', 44], ['primary', 48], ['field', 48]] : [['minimum', 40], ['primary', 40], ['field', 40]]);
 				// Icon button labels: the name is the aria-label and the tooltip repeats it
 				const label = await page.raw.$eval(`[data-pane="${pane}"] [data-example="labels"] .t-tipwrap`, (wrap) => [wrap.querySelector('button')!.getAttribute('aria-label'), wrap.querySelector('.t-tip')!.textContent!.trim()]);
 				expect(label[1], pane).toBe(label[0]);

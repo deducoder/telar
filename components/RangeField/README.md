@@ -65,6 +65,7 @@ Con `invalid`, las dos cajas quedan en rojo con ese mensaje debajo, y vuelven a 
 | `end` | `number \| string \| null` | | enlazable, como `start` |
 | `label` | `string` | | el nombre del periodo, sobre sus cajas |
 | `labelledby` | `string` | | el `id` del nombre, si lo dibuja el producto, como en una línea con «Quitar» |
+| `small` | `boolean` | `false` | mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `help` | `string` | | la ayuda, una sola vez debajo de las dos cajas; el error toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `startLabel` | `string` | obligatorio | el nombre de la primera caja, que oye un lector de pantalla |

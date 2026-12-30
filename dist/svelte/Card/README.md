@@ -28,7 +28,7 @@ En la cabecera van el título (`title`), una línea de detalle (`detail`) con el
 
 Debajo va el contenido, lo que el producto quiera (`t-card-body`, en 16).
 
-Al final van las acciones (`actions`): los botones miden 40 y no llevan envoltorio; uno ocupa todo el ancho y dos se reparten en columnas iguales.
+Al final van las acciones (`actions`): los botones son los chicos, de 40, o 32 en una computadora con ratón, y no llevan envoltorio; uno ocupa todo el ancho y dos se reparten en columnas iguales.
 
 ### Opening its detail
 

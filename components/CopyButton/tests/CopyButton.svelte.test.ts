@@ -255,6 +255,9 @@ describe('CopyButton', () => {
 			setup({ iconOnly: true, variant });
 			expect(button().className, variant).toBe(classes);
 		}
+		unmount(mounted!);
+		setup({ iconOnly: true, small: true });
+		expect(button().className).toBe('t-iconbtn t-iconbtn--plain t-iconbtn--small');
 	});
 
 	it('shows the cross for 2 s when it has only its icon and could not copy, and a screen reader hears it', async () => {

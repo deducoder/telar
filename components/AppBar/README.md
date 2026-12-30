@@ -50,7 +50,7 @@ También puedes pasar tus propios botones, con un snippet: Telar los dibuja tal 
 
 ### On a phone
 
-Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el título sube a esa línea. Uno largo baja de renglón: nunca empuja a los botones ni queda debajo de ellos.
+Los botones van en una línea de 44, o 40 en una pantalla de pestaña vista en una computadora, y el título debajo, a 12. Sin regresar, el título sube a esa línea. Uno largo baja de renglón: nunca empuja a los botones ni queda debajo de ellos.
 
 ### On a computer
 

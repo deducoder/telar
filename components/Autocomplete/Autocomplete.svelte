@@ -33,6 +33,8 @@
 		searching?: string;
 		/** The name of what is chosen, when it is not among the `options`. */
 		valueLabel?: string;
+		/** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+		small?: boolean;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -46,7 +48,7 @@
 		submitted?: boolean;
 	}
 
-	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, onsearch, searching, valueLabel, help, optional, error, checking, success, submitted = false, ...rest }: Props = $props();
+	let { options, value = $bindable(), label, emptyLabel, countLabel, clearLabel, onsearch, searching, valueLabel, small = false, help, optional, error, checking, success, submitted = false, ...rest }: Props = $props();
 
 	const SEARCH =
 		'M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z';
@@ -422,7 +424,7 @@
 	{#snippet children({ answer: said, labelledby, describedby })}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div bind:this={wrap} class="t-autocomplete" onkeydown={place.onescape} onfocusout={away}>
-			<div class="t-affix t-affix--end">
+			<div class={['t-affix t-affix--end', small && 't-field--small']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
 				<!-- Without JavaScript its form sends the one of the browser, which only then is seen; with it, a field that no one sees. Never both -->
 				{#if !live}

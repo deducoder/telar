@@ -132,10 +132,10 @@ describe('the sheet under the calendar of a DatePicker', () => {
 			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
 			expect(await page.raw.textContent('#closed')).toBe('false');
 			await open(page);
-			await page.raw.mouse.click(20, 60);
+			await page.raw.mouse.click(1260, 60);
 			await page.raw.waitForFunction(() => !document.querySelector('.t-cal'));
 			expect(await page.raw.textContent('#closed')).toBe('false');
-			await page.raw.mouse.click(20, 60);
+			await page.raw.mouse.click(1260, 60);
 			await page.raw.waitForSelector('.t-sheet', { state: 'detached' });
 			expect([await page.raw.textContent('#closed'), await page.raw.locator('.t-cal').count()]).toEqual(['true', 0]);
 		} finally {
@@ -224,7 +224,7 @@ describe('the calendar of a DatePicker in another box', () => {
 
 	// 378 of the calendar and 16 around it fit neither under the field nor over it
 	it.each([
-		['panel', '.t-sidepanel', '.t-sidepanel-body', 650, '5'],
+		['panel', '.t-sidepanel', '.t-sidepanel-body', 646, '5'],
 		['wide', '.t-dialog', '.t-dialog-body', 650, '0'],
 		['dialog', '.t-dialog', '.t-dialog-body', 800, '0']
 	])('moves nothing of the %s either where it does not fit beside its field, and is whole', async (box, selector, scrolls, height, lines) => {

@@ -13,9 +13,8 @@ describe('tokens.json from the canvas', () => {
 		expect(tokens.version).toBe('0.1.0');
 	});
 
-	it('sets the height of the primary button at 48, under the 52 of a field', () => {
-		expect(tokens.size.buttonPrimary).toBe('48px');
-		expect(tokens.size.field).toBe('52px');
+	it('keeps the height of what is touched or written in, to be touched and with a mouse: the normal one, the small one and the one in a bar', () => {
+		expect(tokens.size).toMatchObject({ control: { touch: '48px', mouse: '40px' }, controlSmall: { touch: '40px', mouse: '32px' }, controlBar: { touch: '44px', mouse: '40px' } });
 	});
 
 	it('has a light and a dark theme', () => {

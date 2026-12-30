@@ -4,7 +4,7 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harn
 afterAll(closeHarness);
 
 // Safari on iPhone itself cannot be driven from here; these checks hold the rules that make its fields be drawn like any
-// other input, and that a field measures the same as a text input (52) in the engine the tests do have.
+// other input, and that a field measures the same as a text input (48) in the engine the tests do have.
 for (const theme of behaviorThemes) {
 	describe(`date and time fields (${theme})`, () => {
 		it('measures the same as a text input and draws its value at the left of the line', async () => {
@@ -17,7 +17,7 @@ for (const theme of behaviorThemes) {
 					const style = await page.style(selector, ['display', 'alignItems', 'textAlign', 'maxWidth']);
 					expect(style, selector).toMatchObject({ display: 'flex', alignItems: 'center', textAlign: 'left' });
 				}
-				expect(Math.round(text.height)).toBe(52);
+				expect(Math.round(text.height)).toBe(48);
 				expect((await page.style('#from', ['maxWidth'])).maxWidth).toBe('100%');
 			} finally {
 				await page.close();

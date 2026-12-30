@@ -55,6 +55,7 @@ export const attempt: Attempt = {
 		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: true }], ['Revisando', { checking: true }], ['Correcto', { success: true }]] }
 	],
 	toggles: [
+		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
 		{ name: 'Ayuda', prop: 'help', props: { help: true }, on: true },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Buscando', prop: 'searching', props: { searching: true }, off: ({ pick }: Chosen) => pick['Al abrir'] !== 'Sin elegir' && 'Solo sin elegir' },

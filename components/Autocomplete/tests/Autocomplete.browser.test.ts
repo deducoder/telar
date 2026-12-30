@@ -324,12 +324,12 @@ describe('the name, the help and the answer of an Autocomplete', () => {
 });
 
 describe('the button that empties an Autocomplete', () => {
-	it('measures 44, keeps the focus in the field with a tap and shows the whole list', async () => {
+	it('measures 40, keeps the focus in the field with a tap and shows the whole list', async () => {
 		const page = await openFixture('AutocompleteFixture', { width: 320, height: 568, touch: true, props: { value: 'San Cristóbal de las Casas' } });
 		try {
 			await page.raw.waitForSelector(field);
 			const [box, button] = [await page.rect(field), await page.rect('.t-fieldbtn')];
-			expect([button.width, button.height, button.right <= box.right]).toEqual([44, 44, true]);
+			expect([button.width, button.height, button.right <= box.right]).toEqual([40, 40, true]);
 			await page.raw.tap('.t-fieldbtn');
 			await shown(page);
 			expect([await page.raw.inputValue(field), await page.raw.textContent('#value')]).toEqual(['', '']);

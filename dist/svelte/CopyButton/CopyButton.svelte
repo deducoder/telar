@@ -17,7 +17,7 @@
 		iconOnly?: boolean;
 		/** `tonal` with its text and `text` with only its icon, when it is not said. */
 		variant?: 'primary' | 'tonal' | 'secondary' | 'text';
-		/** Of the button with its text. */
+		/** 40, also with only its icon; 32 on a computer. */
 		small?: boolean;
 		oncopy?: (value: string) => void;
 		oncopyerror?: (value: string) => void;
@@ -79,7 +79,7 @@
 {/snippet}
 
 {#if iconOnly}
-	<button type="button" {...rest} class={['t-iconbtn', ICON_BUTTON[variant ?? 'text']]} aria-label={label} onclick={copy}>{@render icon()}</button>
+	<button type="button" {...rest} class={['t-iconbtn', ICON_BUTTON[variant ?? 'text'], small && 't-iconbtn--small']} aria-label={label} onclick={copy}>{@render icon()}</button>
 {:else}
 	<Button {...rest} variant={variant ?? 'tonal'} {small} aria-label={label} onclick={copy}>
 		{@render icon('t-ico--20')}
