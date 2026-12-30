@@ -185,7 +185,7 @@ describe('Pagination', () => {
 			const rest = await places();
 			for (const [selector, at, pressed, over] of [
 				[number(3), CLEAR, mark(12), mark(6)],
-				[number(4), ACCENT, mark(12, ACCENT), ACCENT],
+				[number(4), ACCENT, mark(12, ACCENT), mark(6, ACCENT)],
 				['nav a[rel="next"]', CLEAR, mark(12), mark(6)]
 			] as const) {
 				expect(await background(page, selector), `${selector} at rest`).toBe(await paint(page, at));

@@ -8,7 +8,7 @@ type OpenOptions = NonNullable<Parameters<typeof openFixture>[1]>;
 
 /** A page with one of every piece, whose colors change at once: these tests read where a state ends, never how it gets there. */
 async function open(options: OpenOptions = {}): Promise<Page> {
-	const page = await openFixture('StatesFixture', { width: 520, height: 900, ...options });
+	const page = await openFixture('StatesFixture', { width: 720, height: 900, ...options });
 	await page.raw.addStyleTag({ content: '*,*::before,*::after{transition:none!important}' });
 	return page;
 }
@@ -40,6 +40,8 @@ const ground = async (page: Page, selector: string) => parts((await page.style(s
 
 const mix = (ink: string, amount: string, over: string) => `color-mix(in srgb,var(${ink}) ${amount},${over})`;
 
+const BLUE = mix('--accent', '12%', 'transparent');
+
 /** What a piece has at rest, pointed at and pressed, by what is behind it: the amounts of the list of states, written here on their own. */
 const GROUNDS = {
 	clear: ['transparent', mix('--text', '6%', 'transparent'), mix('--text', '12%', 'transparent')],
@@ -48,6 +50,8 @@ const GROUNDS = {
 	raised: ['var(--surface-raised)', mix('--text', '6%', 'var(--surface-raised)'), mix('--text', '12%', 'var(--surface-raised)')],
 	accent: ['var(--accent)', mix('--text', '25%', 'var(--accent)'), mix('--text', '45%', 'var(--accent)')],
 	danger: ['var(--danger)', mix('--text', '25%', 'var(--danger)'), mix('--text', '45%', 'var(--danger)')],
+	chosen: [BLUE, mix('--text', '6%', BLUE), mix('--text', '12%', BLUE)],
+	'chosen solid': ['var(--accent-tint)', mix('--text', '6%', 'var(--accent-tint)'), mix('--text', '12%', 'var(--accent-tint)')],
 	'danger clear': ['transparent', mix('--danger', '8%', 'transparent'), mix('--danger', '16%', 'transparent')]
 } as const;
 
@@ -67,6 +71,7 @@ const TOUCHED: Record<string, keyof typeof GROUNDS> = {
 	[named('pill')]: 'rest',
 	[named('stepper')]: 'clear',
 	[named('tab')]: 'clear',
+	[named('group option')]: 'clear',
 	[named('day')]: 'rest',
 	[named('date')]: 'rest',
 	'[data-of="select"] select': 'rest',
@@ -91,11 +96,27 @@ const TOUCHED: Record<string, keyof typeof GROUNDS> = {
 	[named('result')]: 'clear'
 };
 
+/** The ones that are chosen: what they add goes over their blue, which is theirs or, where it slides from one to another, of the shape behind. */
+const CHOSEN: Record<string, keyof typeof GROUNDS> = {
+	[named('chosen pill')]: 'chosen',
+	[named('chosen chip')]: 'chosen',
+	[named('chosen day')]: 'chosen',
+	[named('chosen tab')]: 'chosen',
+	[named('chosen option')]: 'clear',
+	[named('chosen place')]: 'chosen solid',
+	[named('chosen header')]: 'chosen',
+	[named('chosen bar')]: 'clear',
+	[named('chosen page')]: 'chosen',
+	[named('chosen code tab')]: 'chosen solid',
+	[named('chosen row')]: 'chosen solid',
+	[`${named('chosen date')}>span`]: 'accent'
+};
+
 /** The ground of a piece at rest, with the pointer over it and held down. It leaves before it is let go, so nothing is activated. */
 async function answers(page: Page, selector: string) {
 	await page.raw.mouse.move(1, 1);
 	const rest = await ground(page, selector);
-	await page.raw.locator(selector).first().hover();
+	await page.raw.locator(selector).first().hover({ timeout: 3000 });
 	const hover = await ground(page, selector);
 	await page.raw.mouse.down();
 	const press = await ground(page, selector);
@@ -106,7 +127,10 @@ async function answers(page: Page, selector: string) {
 
 for (const theme of ['light', 'dark'] as const) {
 	describe(`the states of every piece (${theme})`, () => {
-		it('adds the same to a piece pointed at, and the double pressed, by what is behind it', async () => {
+		it.each([
+			['a piece', TOUCHED],
+			['what is chosen, over its blue,', CHOSEN]
+		])('adds the same to %s pointed at, and the double pressed', async (_, pieces) => {
 			const page = await open({ theme });
 			try {
 				const found: Record<string, string[]> = {};
@@ -114,7 +138,7 @@ for (const theme of ['light', 'dark'] as const) {
 				const grounds = Object.fromEntries(
 					await Promise.all(Object.entries(GROUNDS).map(async ([name, colors]) => [name, await Promise.all(colors.map((one) => written(page, one)))] as const))
 				);
-				for (const [selector, behind] of Object.entries(TOUCHED)) {
+				for (const [selector, behind] of Object.entries(pieces)) {
 					found[selector] = await answers(page, selector);
 					expected[selector] = grounds[behind];
 				}
@@ -166,10 +190,10 @@ describe('a finger', () => {
 	it('leaves every piece as it is at rest until it presses', async () => {
 		const page = await open({ touch: true });
 		try {
-			for (const selector of Object.keys(TOUCHED)) {
+			for (const selector of Object.keys({ ...TOUCHED, ...CHOSEN })) {
 				await page.raw.mouse.move(1, 1);
 				const rest = await ground(page, selector);
-				await page.raw.locator(selector).first().hover();
+				await page.raw.locator(selector).first().hover({ timeout: 3000 });
 				expect(await ground(page, selector), selector).toBe(rest);
 			}
 		} finally {

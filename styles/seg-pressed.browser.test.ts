@@ -61,10 +61,10 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('leaves the chosen segment, a disabled one and the hover as they were', async () => {
+		it('presses the chosen segment over its blue, and leaves a disabled one and the hover as they were', async () => {
 			const page = await open();
 			try {
-				const tint = await paint(page, 'color-mix(in srgb, var(--accent) 12%, transparent)');
+				const tint = await paint(page, 'color-mix(in srgb, var(--text) 12%, color-mix(in srgb, var(--accent) 12%, transparent))');
 				const hover = await paint(page, mark(6));
 				const chosen = page.raw.locator('#buttons [aria-pressed="true"]');
 				await chosen.evaluate((el) => el.classList.add('is-active'));

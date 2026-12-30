@@ -46,6 +46,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: cada pieza sumaba lo suyo. `Select`, los botones de `Slider` y `FileUpload` cambiaban menos que un botón, y no respondían el campo de `DatePicker`, el asa de `Sortable`, las pestañas de `CodeBlock`, la fila de `OnThisPage`, `t-search` y la acción de quitar de `SwipeRemove`.
   - Después: señalado suma 6 % de tinta sobre lo que tenga en reposo, y presionado, o mientras lo que abrió sigue abierto, 12 %. Lo que va relleno de acento o de peligro suma 25 y 45 %.
   - Revisa: si escribiste el señalado o el presionado de una de estas piezas, bórralo.
+- Lo que está elegido también responde al señalarlo y al presionarlo.
+  - Antes: un `Chip` encendido, la pestaña o el lugar actual y el día elegido no cambiaban, o solo al presionarlos. En `t-header`, el azul del lugar actual era más claro que en los demás.
+  - Después: suman lo mismo que las demás piezas, sobre su azul, y se siguen viendo elegidos. Todos usan el mismo azul.
+  - Revisa: si escribiste el señalado de algo elegido, bórralo.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

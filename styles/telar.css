@@ -204,7 +204,6 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-pagination-step[aria-disabled]{opacity:.5;cursor:not-allowed}
 @media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-pagination-row>a[aria-current]:active{background:color-mix(in srgb,var(--text) var(--state-press),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}
 @media (forced-colors:active){.t-pagination-row>a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 .t-pagination-row>a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-pagination-row>.t-pagination-count{display:none}
@@ -522,7 +521,7 @@ in bands; `--t-shift` its icon */
 .t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
 @media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
-@media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
+@media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight!important}}
 /* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
 .t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:-2px 0}
 /* Sliding indicator (12 Motion, motion-slide): segments share the width, so --segs and --shown place it like the tab bar */
@@ -1194,7 +1193,7 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 }
 .t-header nav{display:flex;align-items:center;gap:4px}
 .t-header nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);text-decoration:none}
-.t-header nav a[aria-current]{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:500}
+.t-header nav a[aria-current]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-header nav a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 .t-tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 13px/18px var(--font-text);text-decoration:none;position:relative;isolation:isolate}
 /* Five places in a screen under 360: a name as «Productos» has no room for more */
@@ -1654,7 +1653,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 :where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled),.t-stepper button:is(:active,.is-active):not(:disabled),.t-foot .social a:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent);color:var(--text)}
 .t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-seg>label:not(:has(>input:is(:checked,:disabled))):is(:active,.is-active),.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-notice--action:is(:active,.is-active):where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) var(--state-press),transparent)}
 .t-upload.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}
 .t-disc.is-hover .t-disc-i,.t-fieldbtn.is-hover,.t-foot .social a.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}
@@ -2354,7 +2353,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 /* Today is a ring and the chosen one is filled; the chosen one that is also today is only filled */
 .t-cal-body button[aria-current]>span{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .t-cal-body button.is-on>span{background:var(--accent);color:var(--on-accent);font-weight:500;box-shadow:none}
-@media (forced-colors:active){.t-cal-body button[aria-current]>span{border:1px solid}.t-cal-body button.is-on>span{border:0;background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
+@media (forced-colors:active){.t-cal-body button[aria-current]>span{border:1px solid}.t-cal-body button.is-on>span{border:0;background:Highlight!important;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 .t-cal-body button:focus-visible{outline:none}
 .t-cal-body button:is(:focus-visible,.is-focus)>span{outline:1.5px solid var(--accent);outline-offset:2px}
 
@@ -2403,7 +2402,6 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
    clips what comes out of it. `a:where()` stays under `[data-quiet]`, which hides it */
 :is(.t-sidenav,.t-contents) a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
 :is(.t-sidenav,.t-contents) a:not([aria-current="page"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-:is(.t-sidenav,.t-contents) a[aria-current="page"]:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}
 a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-sidenav-end{margin-top:auto}
 .t-sidenav.is-collapsed :is(.t-sidenav-id>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)),a>span:not(.t-badge,.t-avatar,.t-avatars)){display:none}
@@ -2469,8 +2467,17 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 /* A wide row mixes toward its state as every row of an opaque color; the chosen one over its tint, keeping its edge, and with no mark under a pointer */
 .t-wrow.is-hover:not([aria-current="true"]){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-wrow:not([aria-current="true"]):hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-wrow:not([aria-current="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-wrow[aria-current="true"]:is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--accent-tint))}
 a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
+/* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
+   calendar, which is filled, as a button in the accent */
+:is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}@media (hover:hover){:is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}}
+:is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]):is(:active,.is-active):where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-press),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}
+:is(.t-tabbar a[aria-current],.t-seg>label:has(>input:checked),.t-seg:has(>.t-seg-ind)>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"])).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){:is(.t-tabbar a[aria-current],.t-seg>label:has(>input:checked),.t-seg:has(>.t-seg-ind)>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"])):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+:is(.t-tabbar a[aria-current],.t-seg>label:has(>input:checked),.t-seg:has(>.t-seg-ind)>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"])):is(:active,.is-active):where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+:is(.t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"],.t-codeblock-tabs button[aria-selected="true"],.t-wrow[aria-current="true"]).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),var(--accent-tint))}@media (hover:hover){:is(.t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"],.t-codeblock-tabs button[aria-selected="true"],.t-wrow[aria-current="true"]):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),var(--accent-tint))}}
+:is(.t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"],.t-codeblock-tabs button[aria-selected="true"],.t-wrow[aria-current="true"]):is(:active,.is-active):where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}
+.t-cal-body button.is-on.is-hover>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}@media (hover:hover){.t-cal-body button.is-on:hover>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}}
+.t-cal-body button.is-on:is(:active,.is-active)>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent))}
 .t-num{text-align:right;font-variant-numeric:tabular-nums}
 .t-week{display:flex;flex-direction:column;gap:8px}
 .t-toolbar>div:has(>.t-seg){width:300px}

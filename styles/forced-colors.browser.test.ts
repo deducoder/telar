@@ -107,8 +107,8 @@ describe.skipIf(currentEngine() === 'webkit')('with forced colors', () => {
 				for (const id of ['pill-on', 'nav-on']) expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.65);
 			});
 
-			it('keeps the highlight of a switch and of a pill under the pointer', async () => {
-				for (const id of ['switch-on', 'pill-on']) {
+			it('keeps the highlight of what is chosen under the pointer', async () => {
+				for (const id of ['switch-on', 'pill-on', 'day-on', 'seg-button-on', 'nav-on', 'cal-on', 'tab-on', 'page-on', 'code-tab-on', 'header-on']) {
 					await page.raw.locator(`#${id}`).hover();
 					await page.settled();
 					expect((await seen(page, id)).share(highlight), id).toBeGreaterThan(0.4);

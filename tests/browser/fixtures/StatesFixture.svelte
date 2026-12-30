@@ -45,5 +45,18 @@
 	<div class="t-chosenbar-body" style="width:200px"><button type="button" data-name="action" class="t-chosenbar-act">Mover</button></div>
 	<nav class="t-sidenav" aria-label="Lugares"><a href="#row" data-name="place">Pedidos</a></nav>
 	<header class="t-header"><nav aria-label="Sitio"><a href="#row" data-name="header">Menú</a></nav></header>
+	<!-- The same, chosen -->
+	<button type="button" data-name="chosen pill" class="t-pill" aria-pressed="true">Hoy</button>
+	<button type="button" data-name="chosen chip" class="t-pill t-chip" aria-pressed="true"><span class="t-chip-label">Abiertos</span></button>
+	<div class="t-days" role="group" aria-label="Días elegidos"><button type="button" data-name="chosen day" aria-pressed="true">M</button></div>
+	<div class="t-seg" role="tablist"><button type="button" role="tab" data-name="chosen tab" aria-selected="true">Día</button><button type="button" role="tab" aria-selected="false">Semana</button></div>
+	<div class="t-seg" role="radiogroup" aria-label="Vista" style="--segs:2"><i class="t-seg-ind"></i><label data-name="chosen option"><input type="radio" name="view" class="t-vh" checked />Día</label><label data-name="group option"><input type="radio" name="view" class="t-vh" />Semana</label></div>
+	<nav class="t-sidenav" aria-label="Lugar actual"><a href="#row" data-name="chosen place" aria-current="page">Pedidos</a></nav>
+	<header class="t-header"><nav aria-label="Página actual"><a href="#row" data-name="chosen header" aria-current="page">Menú</a></nav></header>
+	<nav class="t-tabbar" aria-label="Pestañas" style="--tabs:2;position:relative"><i class="t-tabbar-ind"></i><a href="#row" data-name="chosen bar" aria-current="page">Inicio</a><a href="#row">Ajustes</a></nav>
+	<nav class="t-pagination" aria-label="Páginas" style="width:640px;justify-self:start"><div class="t-pagination-row"><a href="#row" data-name="chosen page" aria-current="page">1</a></div></nav>
+	<div class="t-codeblock-tabs" role="tablist"><button type="button" role="tab" data-name="chosen code tab" aria-selected="true">HTML</button></div>
+	<a href="#row" data-name="chosen row" class="t-wrow" aria-current="true">Pedido 12</a>
+	<div class="t-cal-body"><button type="button" data-name="chosen date" class="is-on"><span>12</span></button></div>
 	<div role="listbox" aria-label="Resultados" style="width:100%"><button type="button" role="option" class="t-palette-item" data-name="result" aria-selected="false">Pedidos</button></div>
 </div>
