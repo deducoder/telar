@@ -253,7 +253,11 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	},
 	'components/on-this-page': {
 		sections: { 'progress-bar': '#progress-bar', pills: '#pills', contents: '#contents', 'rail-and-row': '#rail-and-row', 'on-this-page-props': '#on-this-page-props', 'contents-props': '#contents-props' },
-		demos: { bar: '#demo-bar', pills: '#demo-pills', contents: '#demo-contents' }
+		demos: { bar: '#demo-bar', pills: '#demo-pills', contents: '#contents' }
+	},
+	'components/navigation': {
+		sections: { header: '#header', 'tab-bar': '#try-it', 'link-selector': '#link-selector', 'summary-bar': '#summary-bar', 'by-breakpoint': '#by-breakpoint', 'tab-bar-props': '#tab-bar-props', 'link-selector-props': '#link-selector-props', 'summary-bar-props': '#summary-bar-props', 'demo-summary-bar-states': '#demo-summary-bar-states' },
+		demos: { header: '#demo-header', 'tab-bar': '#demo-tab-bar', 'link-selector': '#link-selector' }
 	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },

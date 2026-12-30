@@ -44,6 +44,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste', '#copy-button-props': '#props' },
 	'components/disclosure': { '#disclosure': '#try-it', '#closed': '#states', '#demo-closed': '#states', '#open': '#states', '#demo-open': '#states', '#disclosure-props': '#props' },
 	'components/breadcrumbs': { '#breadcrumbs-props': '#props' },
+	'components/on-this-page': { '#demo-contents': '#contents' },
 	'components/pagination': { '#pagination': '#try-it', '#demo-pagination': '#demo-under-a-list', '#pagination-props': '#props' },
 	'components/tabs': { '#tabs': '#try-it', '#demo-tabs': '#demo-in-a-detail', '#tabs-props': '#props' },
 	'components/steps': { '#steps-props': '#props' },
@@ -103,6 +104,8 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	},
 	// The Summary bar drew each of its states in an example of its own; without `demo-`, the address of one on a screen of its own
 	'components/navigation': {
+		'#tab-bar': '#try-it',
+		'#demo-link-selector': '#link-selector',
 		// The head of a screen has a page of its own
 		'#header-actions': 'components/app-bar#your-own-buttons',
 		'#demo-header-pill': 'components/app-bar#try-it',

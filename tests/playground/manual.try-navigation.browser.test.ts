@@ -94,4 +94,28 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('gives TabBar, LinkSelector and SummaryBar what is chosen, on the piece and in its code', async () => {
+		const page = await open('navigation');
+		try {
+			const places = box(page, 'try-tab-bar').locator('[data-stage] .t-tabbar > a');
+			await places.first().waitFor();
+			await pick(page, 'try-tab-bar', 'Lugares', 'Cinco');
+			await expect.poll(() => places.count()).toBe(5);
+			await places.nth(1).click();
+			await expect.poll(() => places.nth(1).getAttribute('aria-current')).toBe('page');
+			await expect.poll(() => code(page, 'try-tab-bar')).toContain("label: 'Inicio'");
+			const links = box(page, 'try-link-selector').locator('[data-stage] a');
+			await pick(page, 'try-link-selector', 'Marcado', 'El segundo');
+			await expect.poll(() => links.nth(1).getAttribute('aria-current')).toBe('page');
+			await links.nth(2).click();
+			await expect.poll(() => links.nth(2).getAttribute('aria-current')).toBe('page');
+			const summary = box(page, 'try-summary-bar');
+			await summary.getByRole('switch', { name: 'Apagada' }).click();
+			await expect.poll(() => summary.locator('[data-stage] .t-sumbar button').isDisabled()).toBe(true);
+			await expect.poll(() => code(page, 'try-summary-bar')).toContain('disabledReason=');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
