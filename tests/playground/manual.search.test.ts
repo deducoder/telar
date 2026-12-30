@@ -35,6 +35,13 @@ describe('searching the manual by the name of a piece', () => {
 	});
 });
 
+describe('searching the manual by a state', () => {
+	it('finds the page of the states by the name of each one', () => {
+		const all = indexOf([...pages, { path: 'foundations/states', title: 'States', group: 'Foundations' as const }], pieces, sectionsOfManual());
+		for (const name of ['Señalado', 'Presionado', 'Elegido', 'Foco', 'Esperando', 'Apagado', 'Revisando', 'Comprobado']) expect(find(all, [], name)[0]?.path, name).toBe('foundations/states');
+	});
+});
+
 describe('searching the manual by a status', () => {
 	const statuses = { path: 'foundations/statuses', title: 'Statuses', group: 'Foundations' as const };
 	const all = indexOf([...pages, statuses], pieces, sectionsOfManual());

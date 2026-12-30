@@ -1,5 +1,6 @@
 import { boards, offCanvas } from './components';
 import type { Group } from './routes';
+import { stateNames } from './states/states';
 import { statusNames } from './statuses';
 
 /** What the search of the manual finds: a page, a piece that is drawn in a page, or a section of one. All of them open a page. */
@@ -39,8 +40,9 @@ const foundationPaths: Record<string, string> = {
 	'09b Detail sheet': 'foundations/detail-sheet'
 };
 
-/** What a page is also found by, besides its title and its family: the page of the statuses, by each status. */
+/** What a page is also found by, besides its title and its family: the pages of the states and of the statuses, by the name of each one. */
 const otherNames: Record<string, string[]> = {
+	'foundations/states': ['Estados de una pieza', ...stateNames],
 	'foundations/statuses': ['Estados', ...Object.values(statusNames), ...Object.keys(statusNames)]
 };
 

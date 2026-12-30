@@ -24,7 +24,7 @@ const wanted: Record<string, [string, string[]][]> = {
 	Foundations: [
 		['Color', ['Brand palette', 'UI neutrals', 'Color roles', 'Accent palette']],
 		['Tipografía', ['Typography', 'Type scale']],
-		['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'Statuses']],
+		['Forma y movimiento', ['Space', 'Layout', 'Radius', 'Motion', 'Iconography', 'States', 'Statuses']],
 		['Pantallas y accesibilidad', ['Accessibility', 'Screens and order', 'Screen flows', 'Desktop screens', 'Detail sheet']],
 		['Contrato', ['Public API', 'Changes', 'Testing', 'Migration']]
 	]
