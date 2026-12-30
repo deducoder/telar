@@ -109,7 +109,7 @@
 				</div>
 			{/snippet}
 		</Modes>
-		<p>Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {foundations.size.buttonPrimary.replace('px', '')}. Un icono pequeño conserva {foundations.size.touchMin.replace('px', ' px')} de área tocable aunque se dibuje a 20 o 24.</p>
+		<p>Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {foundations.size.control.replace('px', '')}. Un icono pequeño conserva {foundations.size.touchMin.replace('px', ' px')} de área tocable aunque se dibuje a 20 o 24.</p>
 	</section>
 
 	<section data-section="rules">

@@ -98,7 +98,9 @@ describe('tokens with a single value', () => {
 	const single: Record<string, string> = {
 		...Object.fromEntries([...tokens.spacing, ...tokens.radius].map((token: { name: string; value: string }) => [token.name, token.value])),
 		'size-touch-min': tokens.size.touchMin,
-		'size-button-primary': tokens.size.buttonPrimary,
+		'size-control': tokens.size.control,
+		'size-control-small': tokens.size.controlSmall,
+		'size-control-bar': tokens.size.controlBar,
 		'size-field': tokens.size.field,
 		...Object.fromEntries(
 			[...tokens.motion.product, ...tokens.motion.editorial]

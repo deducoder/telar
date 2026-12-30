@@ -1,1 +1,3 @@
-{}
+{
+	"--size-button-primary": { "replacedBy": "--size-control", "removedIn": "0.17.0" }
+}

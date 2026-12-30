@@ -65,7 +65,9 @@
   --radius-card:16px;
   --radius-photo:8px;
   --size-touch-min:44px;
-  --size-button-primary:48px;
+  --size-control:48px;
+  --size-control-small:40px;
+  --size-control-bar:44px;
   --size-field:52px;
   --state-rest:5%;
   --state-hover:6%;
@@ -100,6 +102,7 @@
   --font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
   --font-title:var(--font-serif);
   --font-text:var(--font-sans);
+  --size-button-primary:var(--size-control);
 }
 .telar[data-type="fraunces"]{
   --font-title:"Fraunces", Georgia, serif;

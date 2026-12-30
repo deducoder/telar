@@ -34,7 +34,7 @@ export type FoundationTokens = {
 		minSize: string;
 	};
 	radius: { name: string; value: string; usage?: string }[];
-	size: { touchMin: string; buttonPrimary: string };
+	size: { touchMin: string; control: string };
 	spacing: { name: string; value: string }[];
 	motion: {
 		product: MotionToken[];

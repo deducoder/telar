@@ -29,6 +29,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `TabScreen`, `AppShell` y `DesktopShell`: `subtitle`, una frase debajo del título; `status`, el estado de lo que muestra la pantalla; `moreLabel` y `actionsLabel`, los nombres del menú y de los botones cuando `actions` es una lista, y `sticky`, para que los botones de la cabecera se queden arriba al desplazar.
 - `Tooltip` con `text`: un texto emergente para cualquier control que pongas adentro, sin dibujar ningún botón. Un lector de pantalla lo oye como la descripción de ese control.
 - Las variables `--state-*`: lo que suma cada estado de una pieza, para que lo que dibujes en tu producto responda igual. `--state-hover` y `--state-press`, al señalar y al presionar; `--state-strong-hover` y `--state-strong-press`, si va relleno de acento o de peligro; `--state-danger-hover` y `--state-danger-press`, en lo destructivo sin relleno; `--state-selected`, el azul de lo elegido; `--state-disabled`, lo apagado. `--state-rest` es el gris en reposo, y `--state-rest-hover` y `--state-rest-press`, ese gris ya señalado y presionado.
+- Las variables `--size-control`, `--size-control-small` y `--size-control-bar`: el alto de un campo o un botón, del chico y del que va en una barra, para que lo que dibujes en tu producto mida lo mismo.
 - `telar-check` encuentra un `Select` con forma de campo dentro de un grupo (`t-group`), como los demás campos. Uno suelto (`compact`) sí va ahí.
 - `telar-check` también encuentra la ayuda `actionSheet` donde una prueba la importa de `@deducoder/telar/testing`, y en un `RangeField` un número escrito como texto en `start` o `end` y un `type` escrito que ya no existe. Lo que llega en una variable no lo ve.
 
@@ -816,6 +817,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tooltip.label`: usa `IconButton`; se quita en v0.17.0. `Tooltip` deja de dibujar su propio botón: queda solo como el texto (`text`) de cualquier control que lleve adentro. Mientras tanto funciona igual y avisa una vez en desarrollo.
 - `Tooltip.buttonClass`: usa `IconButton`, con `variant`, `danger` y `large` en lugar de las clases; se quita en v0.17.0 junto con `Tooltip.label`. Para un botón con texto, pon tu `Button` dentro de un `Tooltip` con `text`.
 - `Upload`: usa `FileUpload`, con `photo`; se quita en v0.17.0. `round` es `shape="round"` y `crop` solo se enciende: `label` ahora es obligatorio y los demás textos ya vienen puestos, o se cambian en `texts`. La imagen, su avance y su error van en `files`, y `onselect` recibe una lista. `href` no pasa a `FileUpload`: si la foto se cambia en otra página, pon tu enlace. Mientras tanto funciona igual y avisa una vez en desarrollo.
+- `--size-button-primary`: usa `--size-control`; se quita en v0.17.0.
 
 ## v0.15.0
 
