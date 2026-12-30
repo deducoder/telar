@@ -47,7 +47,7 @@
 		"Al lado del texto. Va junto a lo que copia, para que se entienda qué texto es."
 	],
 	"components/link": [
-		"Suelto, sin línea. En su propia línea, en una fila o en un pie va en acento, porque su posición ya dice que es un enlace; la línea sale al señalarlo, al presionarlo y con el foco.",
+		"Suelto, sin línea. En su propia línea, en una fila o en un pie va en acento, porque su posición ya dice que es un enlace; la línea sale al señalarlo y al presionarlo, y con el teclado el anillo toma su lugar.",
 		"En un párrafo, con línea. Con inline va en el color del texto con la línea al 40 % y toma el acento al señalarlo. Con las clases es t-link t-link--inline.",
 		"Al mantenerlo presionado. Si no lleva a otra dirección, es un botón.",
 		"Sin el menú del navegador. Ningún enlace abre el menú del navegador: ni un control ni un enlace a otra pantalla de la app, y tampoco una pieza con forma o un enlace de texto que sale de la app, como uno a otro sitio, a un teléfono o a un correo.",

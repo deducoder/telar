@@ -460,11 +460,15 @@ in bands; `--t-shift` its icon */
 .t-link--text{color:inherit}
 /* Optical compensation: dark text already weighs a lot, so the underline goes at 40 % of the text color and gets full color on hover. */
 .t-link.is-hover{color:var(--accent);text-decoration-color:currentColor}@media (hover:hover){.t-link:hover{color:var(--accent);text-decoration-color:currentColor}}
-.t-link:focus-visible,.t-link.is-focus{position:relative;isolation:isolate;color:var(--accent);text-decoration-color:var(--accent);outline:0}
-.t-link:focus-visible::before,.t-link.is-focus::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;background:var(--accent-tint)}
+.t-link--inline:is(:focus-visible,.is-focus){position:relative;isolation:isolate;color:var(--accent);text-decoration-color:var(--accent);outline:0}
+.t-link--inline:is(:focus-visible,.is-focus)::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;background:var(--accent-tint)}
 /* Pressed goes further than pointed at, as in the buttons */
 .t-link:is(:active,.is-active){color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent));text-decoration-color:currentColor}
-@media (forced-colors:active){.t-link:focus-visible,.t-link.is-focus{outline:2px solid Highlight;outline-offset:2px}}
+/* A link that is alone, wherever it is: its line under the pointer, its text darker pressed, and a ring of 30 with 6 at each side of its text with the keyboard.
+   The ring is its own piece, since the link is touched in 44; it takes the place of the line */
+:is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus){position:relative;outline:0;text-decoration-color:transparent}
+:is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus)::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent));pointer-events:none}
+@media (forced-colors:active){.t-link--inline:is(:focus-visible,.is-focus),:is(.t-link:not(.t-link--inline),.t-minifoot a,.t-foot a:not(.t-foot .social a),.t-crumbs a,.t-appbar-from):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:2px}}
 
 /* Badge */
 .t-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 13px/18px var(--font-text);white-space:nowrap}
@@ -1113,11 +1117,11 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list:is(.t-appbar-acts--none,.t-appbar-acts--one)>.t-btn:is(.t-btn--secondary,.t-appbar-acts--none>*){display:none}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-acts--list>:not(.t-btn,.t-appbar-more),.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-back>:not(.t-appbar-from){display:none}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-more{display:flex;flex:none}
-.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{display:inline-flex;align-items:center;gap:6px;min-width:0;height:var(--t-appbar-line);border-radius:6px;color:var(--text-muted);font:400 14px/20px var(--font-text);text-decoration:none;white-space:nowrap;transition:color var(--motion-fast) var(--ease-out)}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{display:inline-flex;align-items:center;gap:6px;min-width:0;height:var(--t-appbar-line);border-radius:6px;color:var(--text-muted);font:400 14px/20px var(--font-text);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;white-space:nowrap;transition:color var(--motion-fast) var(--ease-out),text-decoration-color var(--motion-fast) var(--ease-out)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from>.t-ico{width:18px;height:18px}
-.t-appbar-from:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 }
-.t-appbar-from:is(:active,.is-hover,.is-active){color:var(--text)}@media (hover:hover){.t-appbar-from:hover{color:var(--text)}}
+.t-appbar .t-appbar-from.is-hover{text-decoration-color:currentColor}@media (hover:hover){.t-appbar .t-appbar-from:hover:where(:not(:focus-visible)){text-decoration-color:currentColor}}
+.t-appbar .t-appbar-from:is(:active,.is-active){color:var(--text);text-decoration-color:currentColor}
 @media (min-width:1024px) and (pointer:coarse){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:44px}}
 /* Sticky: the buttons stay where they are and only the title leaves. The head goes up with the page until nothing but an empty tail as tall as
    the line, or as the buttons of the product when they are taller, is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
@@ -1401,9 +1405,10 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 /* Footers */
 .t-minifoot{display:flex;flex-direction:column;align-items:center;padding:16px 16px 8px;font:400 13px/18px var(--font-text);color:var(--text-muted);text-align:center}
 .t-minifoot .fl{display:flex;gap:16px}
-.t-minifoot a,.t-foot a{color:var(--accent);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color var(--motion-fast) var(--ease-out)}
+.t-minifoot a,.t-foot a{color:var(--accent);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color var(--motion-fast) var(--ease-out),text-decoration-color var(--motion-fast) var(--ease-out)}
 .t-minifoot a{display:inline-flex;align-items:center;min-height:44px}
-@media (hover:hover){.t-minifoot a:hover,.t-foot a:hover{text-decoration-color:currentColor}}
+.t-minifoot a.is-hover,.t-foot a.is-hover{text-decoration-color:currentColor}@media (hover:hover){.t-minifoot a:hover,.t-foot a:hover{text-decoration-color:currentColor}}
+.t-minifoot a:is(:active,.is-active),.t-foot a:is(:active,.is-active):not(.t-foot .social a){color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent));text-decoration-color:currentColor}
 .t-foot{display:flex;flex-direction:column;gap:28px;border-radius:var(--radius-block);background:var(--surface-alt);padding:32px 24px 16px;color:var(--text);font-family:var(--font-text)}
 @media (forced-colors:active){.t-foot{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-foot .top{display:flex;flex-direction:column;gap:28px}
@@ -2589,11 +2594,12 @@ div.t-contents-head{cursor:auto;padding:0;gap:0}
 /* The route of a page: its levels in one line, on a wide screen only, since a phone has the arrow of its header. What does not fit is
    clipped at the edge with 4 of room at each side for the ring of the keyboard, and the page never scrolls sideways */
 .t-crumbs{position:relative;min-width:0;font:400 15px/22px var(--font-text);color:var(--text-muted)}
-.t-crumbs>ol{list-style:none;display:flex;margin:0 -4px;padding:0 4px;overflow-x:clip}
+.t-crumbs>ol{list-style:none;display:flex;margin:0 -8px;padding:0 8px;overflow-x:clip}
 .t-crumbs li{display:flex;align-items:center;flex:none;min-height:44px;white-space:nowrap}
-.t-crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;text-underline-offset:4px}
-.t-crumbs a:is(:active,.is-active,.is-hover){color:var(--text);text-decoration-line:underline}@media (hover:hover){.t-crumbs a:hover{color:var(--text);text-decoration-line:underline}}
-a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px;border-radius:2px}
+.t-crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color var(--motion-fast) var(--ease-out),text-decoration-color var(--motion-fast) var(--ease-out)}
+.t-crumbs a.is-hover{text-decoration-color:currentColor}@media (hover:hover){.t-crumbs a:hover{text-decoration-color:currentColor}}
+.t-crumbs a:is(:active,.is-active){color:var(--text);text-decoration-color:currentColor}
+.t-crumbs [aria-current]:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2.5px;border-radius:4px}
 .t-crumbs-sep{margin:0 8px;color:var(--text-muted)}
 /* Only the page itself is cut, down to 48 or to its whole name when it is shorter: its hidden copy, with no height, keeps that room */
 .t-crumbs li:last-child{flex:0 1 auto;flex-direction:column;align-items:stretch;justify-content:center}

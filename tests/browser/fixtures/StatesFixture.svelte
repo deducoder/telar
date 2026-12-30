@@ -54,6 +54,13 @@
 	<div class="t-dl t-group" style="width:100%"><label class="t-line" data-name="line"><span>Todos los días</span><input type="checkbox" class="t-check" /></label></div>
 	<button type="button" data-name="disclosure" class="t-disc" aria-expanded="false"><span>Detalles</span><span class="t-disc-i"></span></button>
 	<nav class="t-toc" aria-label="Secciones"><a href="#row" data-name="section">Uso</a></nav>
+	<!-- Links, each in the place it lives -->
+	<a href="#row" data-name="link" class="t-link">Ver los pedidos</a>
+	<div class="t-minifoot"><span class="fl"><a href="#row" data-name="minifoot link">Ayuda</a></span></div>
+	<footer class="t-foot" style="width:100%"><div class="cols"><div><a href="#row" data-name="footer link">Contacto</a></div></div></footer>
+	<nav class="t-crumbs" aria-label="Ruta" style="display:block"><ol><li><a href="#row" data-name="crumb">Inicio</a><span class="t-crumbs-sep">/</span></li><li><span aria-current="page">Pedidos</span></li></ol></nav>
+	<header class="t-appbar"><div class="t-appbar-row"><div class="t-appbar-back"><a href="#row" data-name="way back" class="t-appbar-from"><span>Pedidos</span></a></div></div></header>
+	<p style="margin:0;width:150px;font:400 16px/24px var(--font-text)">Lee los <a href="#row" data-name="inline link" class="t-link t-link--inline">términos de uso del servicio</a> antes de seguir.</p>
 	<!-- The same, chosen -->
 	<button type="button" data-name="chosen pill" class="t-pill" aria-pressed="true">Hoy</button>
 	<button type="button" data-name="chosen chip" class="t-pill t-chip" aria-pressed="true"><span class="t-chip-label">Abiertos</span></button>

@@ -70,7 +70,7 @@
 			<li><b>Entra y vuelve</b><span>Al abrir una hoja o un diálogo el foco entra en ella; al cerrarla vuelve al control que la abrió.</span></li>
 			<li><b>Orden visual</b><span>El orden de tabulación sigue el orden visual.</span></li>
 			<li><b>Un solo color</b><span>El anillo es del color de acento en todos los controles, encendidos o apagados, y <code>danger</code> si destruye.</span></li>
-			<li><b>El enlace, sin anillo</b><span>El enlace no lleva anillo: con foco, el texto y el subrayado pasan a acento sobre el tinte de acento, del alto de la línea y con esquinas de 8. Funciona igual suelto y dentro de un párrafo.</span></li>
+			<li><b>El enlace</b><span>Un enlace suelto, del pie o de la ruta de páginas lleva el anillo en lugar de su línea: de 30 de alto, 6 a cada lado del texto y esquinas de 8. Dentro de un párrafo, su texto y su línea pasan a acento sobre el tinte de acento.</span></li>
 		</ol>
 	</section>
 

@@ -313,6 +313,56 @@ describe('a field that was checked', () => {
 	});
 });
 
+/** The links that are alone, and their color at rest and pressed. */
+const LOOSE: Record<string, [string, string]> = {
+	link: ['var(--accent)', mix('--state-to', '45%', 'var(--accent)')],
+	'minifoot link': ['var(--accent)', mix('--state-to', '45%', 'var(--accent)')],
+	'footer link': ['var(--accent)', mix('--state-to', '45%', 'var(--accent)')],
+	crumb: ['var(--text-muted)', 'var(--text)'],
+	'way back': ['var(--text-muted)', 'var(--text)']
+};
+
+describe('a link that is alone', () => {
+	const line = async (page: Page, name: string) => {
+		const look = await page.style(named(name), ['color', 'textDecorationLine', 'textDecorationColor']);
+		return [parts(look.color), look.textDecorationLine === 'underline' ? parts(look.textDecorationColor) : 'clear'];
+	};
+	const ringOf = (page: Page, name: string) =>
+		page.raw.locator(named(name)).evaluate((one) => {
+			const [box, own] = [one.getBoundingClientRect(), getComputedStyle(one, '::after')];
+			return { drawn: own.content !== 'none', shadow: own.boxShadow, height: own.height, width: Number.parseFloat(own.width) - box.width, radius: own.borderTopLeftRadius, outline: getComputedStyle(one).outlineStyle };
+		});
+
+	it.each(['light', 'dark'])('shows its line under the pointer, darkens its text pressed and has a ring with the keyboard (%s)', async (theme) => {
+		// The way back of an AppBar is written only on a computer
+		const page = await open({ props: { theme }, width: 1100 });
+		try {
+			const [found, expected]: Record<string, unknown>[] = [{}, {}];
+			const accent = await written(page, 'var(--accent)');
+			for (const [name, [color, pressed]] of Object.entries(LOOSE)) {
+				const [rest, deep] = [await written(page, color), await written(page, pressed)];
+				const seen: unknown[] = [await line(page, name)];
+				await page.raw.hover(named(name));
+				seen.push(await line(page, name));
+				await page.raw.mouse.down();
+				seen.push(await line(page, name));
+				await page.raw.mouse.move(0, 0);
+				await page.raw.mouse.up();
+				expect((await ringOf(page, name)).drawn, name).toBe(false);
+				await page.raw.keyboard.press('Shift');
+				await page.raw.locator(named(name)).focus();
+				const { shadow, ...ring } = await ringOf(page, name);
+				seen.push(ring, parts(shadow.replace(/\) .*/, ')')), shadow.replace(/.*\) /, ''), (await line(page, name))[1]);
+				found[name] = seen;
+				expected[name] = [[rest, 'clear'], [rest, rest], [deep, deep], { drawn: true, height: '30px', width: 12, radius: '8px', outline: 'none' }, accent, '0px 0px 0px 1.5px inset', 'clear'];
+			}
+			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();

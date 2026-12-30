@@ -62,6 +62,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: un campo con `success` se veía igual con el foco y sin él, y sus botones y las casillas de `CodeInput` llevaban el anillo azul.
   - Después: `Field`, `TextArea`, `Select`, `Autocomplete`, `CodeInput` y `Stepper` llevan el anillo y la orilla en verde hasta que cambia lo escrito.
   - Revisa: nada, si no pintaste el foco de un campo tú.
+- Los enlaces sueltos se señalan, se presionan y se enfocan igual, también los del pie, la ruta de páginas y el regreso de una pantalla.
+  - Antes: con el teclado, `Link` llevaba un fondo azul, la ruta un anillo pegado al texto y el pie el del navegador. El pie no cambiaba al presionarlo, y la ruta presionada se veía igual que señalada.
+  - Después: al señalarlos sale su línea, al presionarlos además se oscurece su texto y con el teclado llevan un anillo de 30 de alto en lugar de la línea.
+  - Revisa: si usas `.t-link` con tu propio `::after`, el anillo ahora lo ocupa.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

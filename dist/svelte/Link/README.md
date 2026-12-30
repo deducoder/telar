@@ -14,7 +14,7 @@ import Link from "@deducoder/telar/components/Link.svelte";
 <Link href="/pedidos">Ver los pedidos</Link>
 ```
 
-El texto dice a dónde lleva. Suelto, en su propia línea, en una fila o en un pie, va en el color de acento y sin línea: sale al señalarlo, al presionarlo y con el foco. Al presionarlo, su texto y su línea además se oscurecen, o se aclaran en oscuro. Se toca en 44 de alto.
+El texto dice a dónde lleva. Suelto, en su propia línea, en una fila o en un pie, va en el color de acento y sin línea: sale al señalarlo y al presionarlo. Con el teclado lleva el anillo en lugar de la línea. Al presionarlo, su texto y su línea además se oscurecen, o se aclaran en oscuro. Se toca en 44 de alto.
 
 Es un `<a>` con la clase `t-link` y acepta los atributos de `<a>`, como `target`, `rel` o `aria-label`, menos `class`.
 

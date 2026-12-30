@@ -8,7 +8,8 @@ const LOOK = ['color', 'textDecorationLine', 'textDecorationColor', 'textDecorat
 const look = (page: FixturePage, selector: string) =>
 	page.raw.locator(selector).evaluate((one, names) => {
 		const pick = (style: CSSStyleDeclaration, all: string[]) => Object.fromEntries(all.map((name) => [name, style[name as 'color']]));
-		return { ...pick(getComputedStyle(one), names), behind: pick(getComputedStyle(one, '::before'), ['content', 'backgroundColor', 'height', 'left', 'right', 'borderTopLeftRadius']) };
+		const drawn = ['content', 'backgroundColor', 'boxShadow', 'height', 'left', 'right', 'borderTopLeftRadius'];
+		return { ...pick(getComputedStyle(one), names), behind: pick(getComputedStyle(one, '::before'), drawn), ring: pick(getComputedStyle(one, '::after'), drawn) };
 	}, LOOK);
 /** What a color of the stylesheet is in this page. */
 const paint = (page: FixturePage, color: string) =>
@@ -52,11 +53,11 @@ describe.each(themes)('Link alone in %s', (theme) => {
 		}
 	});
 
-	it('is pointed at, pressed and focused as the class, with its line', async () => {
+	it('is pointed at and pressed as the class, with its line, and focused with its ring', async () => {
 		const page = await openFixture('LinkFixture', { theme });
 		try {
 			const accent = await paint(page, 'var(--accent)');
-			const each = async (state: (one: string) => Promise<unknown>, after: () => Promise<unknown> = async () => {}, color = accent) => {
+			const each = async (state: (one: string) => Promise<unknown>, after: () => Promise<unknown> = async () => {}, color = accent, line = color) => {
 				const [mine, its] = [[], []] as Awaited<ReturnType<typeof look>>[][];
 				for (const [one, into] of [['#alone', mine], ['#class', its]] as const) {
 					await state(one);
@@ -65,13 +66,15 @@ describe.each(themes)('Link alone in %s', (theme) => {
 					await after();
 				}
 				expect(mine).toEqual(its);
-				expect(mine[0]).toMatchObject({ color, textDecorationColor: color });
+				expect(mine[0]).toMatchObject({ color, textDecorationColor: line });
 				return mine[0];
 			};
 			await each((one) => page.raw.hover(one));
 			await each(async (one) => (await page.raw.hover(one), await page.raw.mouse.down()), () => page.raw.mouse.up(), await paint(page, PRESSED));
-			const focused = await each((one) => tabTo(page, one));
-			expect(focused.behind).toMatchObject({ content: '""', backgroundColor: await paint(page, 'var(--accent-tint)'), height: '30px' });
+			// The ring takes the place of the line
+			const focused = await each((one) => tabTo(page, one), undefined, accent, await paint(page, 'transparent'));
+			expect(focused.ring).toMatchObject({ content: '""', boxShadow: `${accent} 0px 0px 0px 1.5px inset`, height: '30px', left: '-6px', right: '-6px', borderTopLeftRadius: '8px' });
+			expect(focused.behind.content).toBe('none');
 		} finally {
 			await page.close();
 		}
