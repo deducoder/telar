@@ -219,6 +219,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search', 'field-props': '#props' },
 		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }
 	},
+	'components/locked-row': {
+		sections: { 'locked-row': '#try-it', 'without-a-lock': '#without-a-lock' },
+		demos: { 'locked-row': '#try-it', 'without-a-lock': '#demo-without-a-lock' }
+	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },
 		demos: {
