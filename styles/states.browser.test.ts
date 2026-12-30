@@ -365,6 +365,21 @@ describe('a box of a code where the next character goes', () => {
 	});
 });
 
+describe('a slider with an error', () => {
+	it.each(['light', 'dark'])('has its bar and its circle in red, and blue without it (%s)', async (theme) => {
+		const page = await answered({ theme, error: 'Revisa este dato' });
+		try {
+			const look = async () => [(await page.style(inside('slider .t-slider-fill'), ['backgroundColor'])).backgroundColor, (await page.style(inside('slider .t-slider-thumb'), ['backgroundColor'])).backgroundColor].map(parts);
+			const [red, blue] = [await written(page, 'var(--danger)'), await written(page, 'var(--accent)')];
+			expect(await look()).toEqual([red, red]);
+			await page.raw.locator(inside('slider input[type=range]')).evaluate((input) => input.removeAttribute('aria-invalid'));
+			await expect.poll(look).toEqual([blue, blue]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a field that was checked', () => {
 	it.each(['light', 'dark'])('has its line and its ring in green, and its ground and its text stay (%s)', async (theme) => {
 		const [page, plain] = await Promise.all([answered({ theme, success: 'Está disponible' }), answered({ theme })]);

@@ -221,6 +221,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 24/32, o 20/28 en un panel angosto.
   - Después: 22/28 en cualquier ancho.
   - Revisa: un título largo en un panel angosto, que ahora mide 2 más. Si le pones tu propio tamaño, el tuyo sigue ganando.
+- Un `Slider` con error lleva su barra y su círculo en rojo.
+  - Antes: seguían en azul y solo el texto decía el error.
+  - Después: se ponen en rojo mientras dure el error.
+  - Revisa: nada.
 - `Steps` en una fila: los nombres miden 13/18.
   - Antes: 12/16.
   - Después: 13/18, con 4 más de ancho para cada nombre.
