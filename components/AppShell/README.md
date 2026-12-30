@@ -44,7 +44,7 @@ Un producto que usa un solo marco sigue con `TabScreen` o `DesktopShell`.
 | `back` | `{ href: string; label: string; name?: string }` | | regresar, en una página abierta desde otra: la flecha sobre el título en teléfono, escrito en escritorio, con `name` si lo hay |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | los botones de la cabecera, como en `AppBar`: una lista, con la principal primero, o tus propios botones en un snippet |
 | `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú, cuando `actions` es una lista |
-| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos de esa lista |
+| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los botones juntos de esa lista |
 | `sticky` | `boolean` | `false` | al desplazar, los botones de la cabecera se quedan arriba y el título los acompaña; desde 1024 el contenido se desplaza dentro del bloque principal |
 | `tabs` | `Tab[]` | obligatorio | las pestañas de la barra de abajo, con la misma forma que en `TabBar` |
 | `current` | `number` | obligatorio | el índice de la pestaña donde está la persona |

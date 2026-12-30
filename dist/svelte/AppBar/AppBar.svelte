@@ -30,7 +30,7 @@
 		status?: Snippet;
 		/** A screen opened from another one: the arrow back to `href`, a link read as `label`, which says where it leads. `name` is the place alone, as a computer writes it: it is part of `label`. */
 		back?: { href: string; label: string; name?: string };
-		/** What can be done in the screen, the main one first: two are in view and, from three on, the first one and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
+		/** What can be done in the screen, the main one first: up to three are in view and, from four on, the first two and a menu with the others. A computer writes the first two. Or the buttons of the product, drawn as given at the end of the line. */
 		actions?: Action[] | Snippet;
 		/** While the page scrolls, the buttons stay at the top and the title goes with them. */
 		sticky?: boolean;
@@ -38,7 +38,7 @@
 		scroller?: HTMLElement;
 		/** The name of the button that opens the menu. */
 		moreLabel?: string;
-		/** The name of the buttons as a group, when there are two. */
+		/** The name of the buttons as a group, when there are two or more. */
 		actionsLabel?: string;
 	}
 
@@ -52,8 +52,10 @@
 	/** What the title needs now: what is drawn follows it once the menu is closed. */
 	let needed = $state(false);
 	let open = $state(false);
-	// What goes in the menu: two actions are both in view, and more leave there all but the first one
-	const rest = $derived(gathered ? list : list.length > 2 ? list.slice(1) : []);
+	/** How many buttons a phone shows: the menu is one of them. */
+	const MOST = 3;
+	// What goes in the menu: three actions are all in view, and more leave there all but the first two
+	const rest = $derived(gathered ? list : list.length > MOST ? list.slice(MOST - 1) : []);
 
 	/** On a computer the first two are written while they fit, and the others are in a menu after them. */
 	let texts = $state(2);
@@ -143,7 +145,7 @@
 		away = over && title.bottom < line.bottom - FEW;
 		const arrow = back ? one() : 0;
 		if (said()) settle();
-		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, pillWith(2)) + FEW);
+		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, pillWith(Math.min(list.length, MOST))) + FEW);
 		const widest = Math.max(arrow, needed && !open ? one() : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
@@ -424,12 +426,8 @@
 						{@render button(list[0])}
 					{:else}
 						<HeadPill label={actionsLabel}>
-							{@render button(list[0], 'text')}
-							{#if rest.length}
-								{@render menu('t-iconbtn t-iconbtn--plain')}
-							{:else}
-								{@render button(list[1], 'text')}
-							{/if}
+							{#each list.slice(0, list.length - rest.length) as action}{@render button(action, 'text')}{/each}
+							{#if rest.length}{@render menu('t-iconbtn t-iconbtn--plain')}{/if}
 						</HeadPill>
 					{/if}
 					<!-- The same first two, written, for a computer: only one of the two forms is ever drawn, and heard -->

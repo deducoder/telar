@@ -10,6 +10,7 @@
 			'One action',
 			'Two actions',
 			'Three actions',
+			'Four actions',
 			'All in the menu',
 			'Your own buttons',
 			'Long title',
@@ -26,7 +27,8 @@
 			'With its state': '.t-appbar-head > h1 + .t-appbar-mark > .t-badge',
 			'One action': '.t-appbar-acts--list > .t-tipwrap > .t-iconbtn',
 			'Two actions': '.t-appbar-acts--list > .t-headpill .t-iconbtn',
-			'Three actions': '.t-headpill .t-iconbtn[aria-haspopup="menu"]',
+			'Three actions': '.t-headpill > .t-tipwrap:nth-child(3) > .t-iconbtn',
+			'Four actions': '.t-headpill > :nth-child(3) .t-iconbtn[aria-haspopup="menu"]',
 			'All in the menu': '.t-appbar.is-away .t-appbar-acts--list .t-iconbtn[aria-haspopup="menu"]',
 			'Your own buttons': '.t-appbar-acts:not(.t-appbar-acts--list) > .t-headpill',
 			'Long title': '.t-appbar--back h1',
@@ -55,6 +57,7 @@
 		{ label: 'Buscar', icon: SEARCH },
 		{ label: 'Compartir', icon: SHARE }
 	];
+	const four = [...actions, { label: 'Imprimir', icon: SHARE }];
 	let list = $state<HTMLElement>();
 	let long = $state<HTMLElement>();
 	let detail = $state<HTMLElement>();
@@ -88,6 +91,7 @@
 <State name="One action"><AppBar title="Elementos" actions={actions.slice(0, 1)} /></State>
 <State name="Two actions"><AppBar title="Elementos" back={BACK} actions={actions.slice(0, 2)} /></State>
 <State name="Three actions"><AppBar title="Elementos" back={BACK} {actions} /></State>
+<State name="Four actions"><AppBar title="Elementos" back={BACK} actions={four} /></State>
 <State name="All in the menu"><div class="box" bind:this={long} {@attach down}><div class="t-screen"><div class="t-screen-body"><AppBar title="Elementos por entregar en el centro" back={BACK} {actions} sticky scroller={long} />{@render rows()}</div></div></div></State>
 <State name="Your own buttons"><AppBar title="Elementos" actions={own} /></State>
 <State name="Long title"><AppBar title="Elementos de la sucursal del centro histórico de la ciudad, abiertos desde la mañana" back={BACK} actions={actions.slice(0, 2)} /></State>

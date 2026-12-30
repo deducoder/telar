@@ -111,7 +111,7 @@ describe('a long title of a sticky AppBar while the page scrolls', () => {
 			await scroll(page, 0);
 			expect(await page.raw.getByRole('menuitem').allTextContents()).toEqual([...ALL, 'Compartir']);
 			await page.raw.keyboard.press('Escape');
-			await expect.poll(() => seen(page)).toEqual(['Crear elemento', 'Más opciones']);
+			await expect.poll(() => seen(page)).toEqual([...ALL, 'Compartir']);
 		} finally {
 			await page.close();
 		}
@@ -129,8 +129,10 @@ describe('a long title of a sticky AppBar while the page scrolls', () => {
 			await expect.poll(() => seen(page)).toEqual(['Crear elemento']);
 			await change({ acts: '3' });
 			await expect.poll(() => seen(page)).toEqual(['Más opciones']);
-			await change({ title: 'Elementos' });
-			await expect.poll(() => seen(page)).toEqual(['Crear elemento', 'Más opciones']);
+			await change({ title: 'Hoy' });
+			await expect.poll(() => seen(page)).toEqual([...ALL, 'Compartir']);
+			await change({ acts: '4' });
+			await expect.poll(() => seen(page)).toEqual([...ALL, 'Más opciones']);
 			// It stops being sticky, and is sticky again, wherever the page is
 			await change({ sticky: '' });
 			await expect.poll(async () => (await page.rect('.t-appbar-back a')).top).toBeLessThan(0);

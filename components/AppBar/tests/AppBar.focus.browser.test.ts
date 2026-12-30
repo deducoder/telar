@@ -40,13 +40,13 @@ describe('the focus in a sticky AppBar, which is in view wherever the page is', 
 
 	for (const width of [390, 1280])
 		it(`does not bring back open the menu that was open when its actions left, at ${width}`, async () => {
-			const page = await openFixture('AppBarFixture', { width, height: 844, props: { sticky: 'yes', back: 'yes', lines: '40', title: 'Elementos por entregar hoy', acts: '3' } });
+			const page = await openFixture('AppBarFixture', { width, height: 844, props: { sticky: 'yes', back: 'yes', lines: '40', title: 'Elementos por entregar hoy', acts: '4' } });
 			const change = (acts: string) => page.raw.evaluate((acts) => (window as unknown as { change: (next: object) => void }).change({ acts }), acts);
 			await more(page).click();
 			await page.raw.getByRole('menu').waitFor();
 			await change('2');
 			await page.settled();
-			await change('3');
+			await change('4');
 			await page.settled();
 			expect(await page.raw.getByRole('menu').count()).toBe(0);
 			expect(await more(page).getAttribute('aria-expanded')).toBe('false');
@@ -74,13 +74,13 @@ describe('the focus in a sticky AppBar, which is in view wherever the page is', 
 	});
 
 	it('keeps in sight the option that takes the focus in a menu that scrolls in its box', async () => {
-		const page = await openFixture('AppBarFixture', { width: 640, height: 230, props: { sticky: 'yes', back: 'yes', lines: '40', acts: '5' } });
+		const page = await openFixture('AppBarFixture', { width: 640, height: 186, props: { sticky: 'yes', back: 'yes', lines: '40', acts: '5' } });
 		await more(page).click();
 		await page.raw.getByRole('menu').waitFor();
 		await page.settled();
 		expect(await page.raw.locator('.t-appbar .t-menu:has(:focus)').getAttribute('class')).toContain('is-tall');
 		await page.raw.keyboard.press('End');
-		for (let at = 0; at < 3; at++) {
+		for (let at = 0; at < 2; at++) {
 			await page.raw.keyboard.press('ArrowUp');
 			await page.settled();
 			const [option, box] = await page.raw.evaluate(() => [document.activeElement!, document.activeElement!.closest('.t-menu')!].map((one) => one.getBoundingClientRect().top));

@@ -23,17 +23,20 @@ describe('the actions of an AppBar on a phone', () => {
 	for (const [acts, buttons, rest] of [
 		[1, ['Crear elemento'], []],
 		[2, ['Crear elemento', 'Buscar'], []],
-		[3, ['Crear elemento', 'Más opciones'], ['Buscar', 'Compartir']],
-		[5, ['Crear elemento', 'Más opciones'], ['Buscar', 'Compartir', 'Ayuda', 'Ajustes']]
+		[3, ['Crear elemento', 'Buscar', 'Compartir'], []],
+		[4, ['Crear elemento', 'Buscar', 'Más opciones'], ['Compartir', 'Ayuda']],
+		[5, ['Crear elemento', 'Buscar', 'Más opciones'], ['Compartir', 'Ayuda', 'Ajustes']]
 	] as const) {
 		it(`shows ${buttons.length} of ${acts}${rest.length ? ', with the others in a menu in their order' : ''}`, async () => {
 			const page = await open(acts);
 			try {
 				expect(await seen(page)).toEqual(buttons.map((name) => [name, 44]));
-				// Two go in one pill with a name; one goes alone in its circle
+				// Two or three go in one pill with a name; one goes alone in its circle
 				expect(await page.raw.getByRole('group', { name: 'Acciones de la página' }).count()).toBe(buttons.length > 1 ? 1 : 0);
 				const [head, last] = [await page.rect('.t-appbar'), await page.rect('.t-appbar-acts')];
-				expect([Math.round(last.right - head.right), Math.round(last.width)]).toEqual([0, buttons.length > 1 ? 96 : 44]);
+				expect([Math.round(last.right - head.right), Math.round(last.width)]).toEqual([0, [44, 96, 148][buttons.length - 1]]);
+				const places = await page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts .t-iconbtn')].filter((one) => one.checkVisibility()).map((one) => one.getBoundingClientRect()).map(({ left, width }) => [left, width]));
+				expect(places.map(([left, width]) => [Math.round(left - places[0][0]), width])).toEqual(buttons.map((_, at) => [at * (44 + 8), 44]));
 				if (rest.length) expect(await menu(page)).toEqual(rest);
 				else expect(await page.raw.getByRole('button', MORE).count()).toBe(0);
 			} finally {
@@ -80,14 +83,14 @@ describe('the actions of an AppBar on a phone', () => {
 	});
 
 	it('is reached with the keyboard from the way back to its last button, in the order they are seen', async () => {
-		const page = await open(3, { back: 'yes' });
+		const page = await open(4, { back: 'yes' });
 		try {
 			const names: (string | null)[] = [];
-			for (let at = 0; at < 3; at++) {
+			for (let at = 0; at < 4; at++) {
 				await page.raw.keyboard.press('Tab');
 				names.push(await page.raw.evaluate(() => document.activeElement!.getAttribute('aria-label')));
 			}
-			expect(names).toEqual(['Regresar a Inicio', 'Crear elemento', 'Más opciones']);
+			expect(names).toEqual(['Regresar a Inicio', 'Crear elemento', 'Buscar', 'Más opciones']);
 		} finally {
 			await page.close();
 		}

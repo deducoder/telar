@@ -5,8 +5,8 @@ afterAll(closeHarness);
 
 /** Fits between the way back and one button at 390, and not between it and two. */
 const TITLE = 'Elementos por entregar hoy';
-/** One round button, and the pill of two. */
-const [ONE, TWO] = [44, 96];
+/** One round button, and the pill of two and of three. */
+const [ONE, TWO, THREE] = [44, 96, 148];
 
 interface Call {
 	what: string;
@@ -71,6 +71,9 @@ async function turn(page: FixturePage, top: number, names: string[]) {
 }
 const seen = (page: FixturePage) => page.raw.evaluate(() => [...document.querySelectorAll('.t-appbar-acts .t-iconbtn')].filter((one) => one.checkVisibility()).map((one) => one.getAttribute('aria-label')));
 const calls = (page: FixturePage) => page.evaluate<Call[]>('window.calls');
+/** The buttons at the top of the page, by how many actions there are. */
+const TOP: Record<string, string[]> = { 2: ['Crear elemento', 'Buscar'], 5: ['Crear elemento', 'Buscar', 'Más opciones'] };
+const WIDE: Record<string, number> = { 2: TWO, 5: THREE };
 /** Every movement of the buttons at the same moment. */
 const at = (page: FixturePage, ms: number) =>
 	page.raw.evaluate((ms) => {
@@ -167,11 +170,11 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 	});
 
 	it('is drawn from its first frame as it starts, and leaves nothing behind', async () => {
-		const page = await open('3');
+		const page = await open('5');
 		try {
 			for (const [top, names] of [
 				[500, ['Más opciones']],
-				[0, ['Crear elemento', 'Más opciones']]
+				[0, ['Crear elemento', 'Buscar', 'Más opciones']]
 			] as const) {
 				await page.raw.evaluate('window.calls = []; window.still = true');
 				await turn(page, top, [...names]);
@@ -216,12 +219,12 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 	});
 
 	it('leaves the menu, which is on both sides, where it is', async () => {
-		const page = await open('3');
+		const page = await open('5');
 		const more = async () => (await drawn(page)).icons.filter((one) => one.name === 'Más opciones');
 		try {
 			for (const [top, names] of [
 				[500, ['Más opciones']],
-				[0, ['Crear elemento', 'Más opciones']]
+				[0, ['Crear elemento', 'Buscar', 'Más opciones']]
 			] as const) {
 				await page.raw.evaluate('window.still = true');
 				await turn(page, top, [...names]);
@@ -236,13 +239,13 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
-	for (const acts of ['2', '3']) {
+	for (const acts of ['2', '5']) {
 		it(`draws nothing out of the surface with ${acts} actions`, async () => {
 			const page = await open(acts);
 			try {
 				for (const [top, names] of [
 					[500, ['Más opciones']],
-					[0, ['Crear elemento', acts === '2' ? 'Buscar' : 'Más opciones']]
+					[0, TOP[acts]]
 				] as const) {
 					await page.raw.evaluate('window.still = true');
 					await turn(page, top, [...names]);
@@ -309,7 +312,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
-	for (const acts of ['2', '3']) {
+	for (const acts of ['2', '5']) {
 		it(`starts from what is seen when it turns back halfway with ${acts} actions`, async () => {
 			const page = await open(acts);
 			try {
@@ -317,7 +320,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				await at(page, 100);
 				const before = await drawn(page);
 				await scroll(page, 0);
-				await expect.poll(() => seen(page)).toEqual(['Crear elemento', acts === '2' ? 'Buscar' : 'Más opciones']);
+				await expect.poll(() => seen(page)).toEqual(TOP[acts]);
 				await expect.poll(() => turning(page)).toBe(1);
 				await at(page, 0);
 				const after = await drawn(page);
@@ -325,7 +328,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				const look = ({ icons }: Drawn) => icons.filter((one) => one.opacity > 0).map(({ x, opacity, scale }) => [x, opacity * 100, scale * 100].map(Math.round)).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
 				expect(look(after)).toEqual(look(before));
 				await end(page);
-				expect(await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-appbar-acts')!.offsetWidth)).toBe(TWO);
+				expect(await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-appbar-acts')!.offsetWidth)).toBe(WIDE[acts]);
 			} finally {
 				await page.close();
 			}
@@ -334,13 +337,13 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 
 	for (const back of [false, true]) {
 		it(`shows whole a menu that opens while ${back ? 'the first action comes back' : 'the actions gather'}, and does not change it`, async () => {
-			const page = await open('3');
+			const page = await open('5');
 			try {
 				await turn(page, 500, ['Más opciones']);
 				if (back) {
 					await end(page);
 					await page.raw.evaluate('window.still = true');
-					await turn(page, 0, ['Crear elemento', 'Más opciones']);
+					await turn(page, 0, ['Crear elemento', 'Buscar', 'Más opciones']);
 				}
 				await at(page, 60);
 				// At its place: a locator would first bring its bar into view, which scrolls the page
@@ -357,7 +360,7 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 				});
 				expect(whole).toBe(true);
 				await end(page);
-				expect(await page.raw.getByRole('menuitem').count()).toBe(back ? 2 : 3);
+				expect(await page.raw.getByRole('menuitem').count()).toBe(back ? 3 : 5);
 			} finally {
 				await page.close();
 			}

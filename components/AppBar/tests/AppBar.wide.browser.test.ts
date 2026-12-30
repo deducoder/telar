@@ -112,7 +112,7 @@ describe('AppBar on a computer', () => {
 			expect(title.top).toBeGreaterThanOrEqual(acts.bottom);
 			await page.raw.setViewportSize({ width: 1023, height: 800 });
 			expect(await page.style(TITLE, ['fontSize'])).toEqual({ fontSize: '28px' });
-			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Más opciones', false]]);
+			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Buscar', false], ['Compartir', false]]);
 			expect((await page.rect(TITLE)).top - (await page.rect(ARROW)).bottom).toBe(12);
 		} finally {
 			await page.close();
@@ -124,8 +124,8 @@ describe('AppBar on a computer', () => {
 		try {
 			expect(await page.style(TITLE, ['fontSize'])).toEqual({ fontSize: '28px' });
 			expect((await page.rect(TITLE)).top - (await page.rect(ARROW)).bottom).toBe(12);
-			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Más opciones', false]]);
-			expect((await page.rect('.t-headpill')).width).toBe(88);
+			expect((await seen(page)).map((one) => [one.name, one.written])).toEqual([['Crear elemento', false], ['Buscar', false], ['Compartir', false]]);
+			expect((await page.rect('.t-headpill')).width).toBe(136);
 		} finally {
 			await page.close();
 		}
