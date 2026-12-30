@@ -416,7 +416,7 @@ in bands; `--t-shift` its icon */
 @media (forced-colors:active){.t-check:is(:checked,:indeterminate){border-color:Highlight;background:Highlight}.t-check:is(:checked,:indeterminate)::before{background:HighlightText}.t-radio:checked{border-color:Highlight}.t-check[aria-invalid=true]:not(:checked){border-width:3px}
 .t-check:disabled,.t-radio:disabled,.t-check:is(:checked,:indeterminate):disabled,.t-radio:checked:disabled{border-color:GrayText}.t-check:is(:checked,:indeterminate):disabled{background:GrayText}.t-check:is(:checked,:indeterminate):disabled::before{background:Canvas}}
 .t-choice{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-choice.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-choice:hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-choice.is-hover:not(.is-off){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-choice:hover:not(.is-off){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-choice:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){.t-choice{outline:1px solid CanvasText;outline-offset:-1px}.t-choice:has(input:checked){outline:2px solid Highlight;outline-offset:-2px}}
 .t-choice:has(input:focus-visible){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
@@ -572,7 +572,9 @@ in bands; `--t-shift` its icon */
 .t-switch.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 @media (forced-colors:active){.t-switch{border:1px solid ButtonText}.t-switch::after{margin:-1px;background:ButtonText}.t-switch:checked{border-color:Highlight;background:Highlight!important}.t-switch:checked::after{background:HighlightText}
 .t-switch:disabled{border-color:GrayText}.t-switch:disabled::after{background:GrayText}.t-switch:checked:disabled{background:GrayText!important}.t-switch:checked:disabled::after{background:Canvas}}
-.t-choice.is-off{cursor:default;opacity:.5}
+/* What is off and has to be read, a field, a row, an option of a menu or of a card, goes to the gray of the help instead of to half, with its reason; only its box goes to half */
+.t-choice.is-off{cursor:default;color:var(--text-muted)}
+@media (forced-colors:active){.t-choice.is-off{color:GrayText}}
 .t-swatches{display:grid;grid-template-columns:repeat(5,44px);justify-content:space-between;gap:12px 0}
 .t-swatch{width:44px;height:44px;padding:0;border:0;border-radius:999px;cursor:pointer}
 /* The ring uses the Secondary outline (line-strong) so it marks the choice without outweighing the color inside */
@@ -786,7 +788,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* The separator hides next to a touched row, so its shape reads whole. :hover counts only where a pointer hovers: iOS leaves it on the row after the finger lifts */
 .t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus),.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active),.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active)+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)),.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus))+.t-line,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-hover,.is-active):not(:has(>input:checked))+.t-line-fields+.t-line,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)):not(:has(>input:checked))+.t-line-fields+.t-line{background-image:none}@media (hover:hover){.t-dl-row:hover,.t-dl-row:hover+.t-dl-row,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover+.t-line,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover:not(:has(>input:checked))+.t-line-fields+.t-line{background-image:none}}
 .t-dl-row.is-off{color:var(--text-muted);pointer-events:none}
-.t-dl-row.is-off>.t-ico{color:var(--line)}
+.t-dl-row.is-off .t-ico{color:var(--text-muted)}
 @media (forced-colors:active){.t-dl-row.is-off{color:GrayText}}
 .t-dl-row--2>span:not(.t-badge,.t-avatar,.t-avatars){display:flex;flex-direction:column;gap:2px;min-width:0}
 .t-dl-row--2 b{font:400 16px/24px var(--font-text)}
@@ -1629,7 +1631,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
 a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover:where(:not(:disabled,:has(>input:disabled))){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
-:is(a.t-row,a.t-card--photo,.t-choice,.t-tile:not(:disabled,:has(>input:disabled))):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
+:is(a.t-row,a.t-card--photo,.t-choice:not(.is-off),.t-tile:not(:disabled,:has(>input:disabled))):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn--float:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent))}
@@ -2177,7 +2179,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-list-rows>li>.t-dl-row>:is(.t-list-text,.t-list-value)+.t-ico{margin-left:0}
 .t-list-rows>li>.t-dl-row>.t-list-value+.t-ico{margin-left:-8px}
 /* One that is off says less in its text and in its symbols, as a `Switch` that is off, and its line stays whole */
-.t-list-rows>li>.t-dl-row.is-off .t-list-start>.t-ico{color:var(--line)}
 @media (forced-colors:active){.t-list-rows>li>.t-dl-row.is-off *{color:GrayText}}
 
 /* Select, the closed list of the browser drawn as a field of Telar (`t-input`): its value, its arrow and the texts of the field */

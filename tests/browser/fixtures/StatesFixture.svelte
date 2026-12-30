@@ -58,6 +58,14 @@
 	<button type="button" class="t-swatch" role="radio" aria-checked="false" aria-label="Lana" data-name="swatch" style="background:#888"></button>
 	<div class="t-times-rows" role="listbox" aria-label="Horas"><button type="button" role="option" aria-selected="false" data-name="time">10:00</button></div>
 	<div class="t-cal-body"><button type="button" data-name="date in month"><span>13</span></button></div>
+	<!-- What is off and has to be read: each one with its reason -->
+	<div class="t-field" style="width:100%"><input class="t-input" data-name="field off" aria-label="Correo" value="ana@correo" disabled /></div>
+	<div data-name="select off" style="width:100%"><Select label="Sucursal" options={PLACES} value="centro" help="Cerrada hoy" disabled /></div>
+	<div class="t-dl t-group" style="width:100%"><button type="button" class="t-dl-row t-dl-row--2 is-off" data-name="row off" disabled><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" /></svg><span><b>Tarjeta</b><small>Agrega una cuenta para cobrar así</small></span><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" /></svg></button></div>
+	<div class="t-dl t-group" style="width:100%"><label class="t-line is-off" data-name="line off"><span>Envío <small>No llega a esta zona</small></span><input type="checkbox" class="t-check" disabled checked /></label></div>
+	<label class="t-checkline is-off" data-name="check line off"><input type="checkbox" class="t-check" disabled /><span>Factura <small>Falta tu RFC</small></span></label>
+	<label class="t-choice t-choice--2 is-off" data-name="card off" style="width:100%"><input type="radio" class="t-radio" disabled /><span>A domicilio <small>No llega a esta zona</small></span><span class="x">$40</span></label>
+	<div class="t-menu" role="menu" aria-label="Apagadas" style="position:static"><button type="button" role="menuitem" class="is-off" aria-disabled="true" data-name="option off"><svg class="t-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" /></svg><span>Mover<small>No hay otra mesa libre</small></span></button><button type="button" role="menuitem" class="danger is-off" aria-disabled="true" data-name="delete option off"><span>Eliminar<small>Tiene pedidos abiertos</small></span></button></div>
 	<!-- Links, each in the place it lives -->
 	<a href="#row" data-name="link" class="t-link">Ver los pedidos</a>
 	<div class="t-minifoot"><span class="fl"><a href="#row" data-name="minifoot link">Ayuda</a></span></div>

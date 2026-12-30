@@ -464,6 +464,67 @@ describe('a piece that is off', () => {
 	});
 });
 
+describe('what is off and has to be read', () => {
+	it.each(['light', 'dark'])('writes all its text, its reason too, in the gray of the help, and only its box goes down to half (%s)', async (theme) => {
+		const page = await open({ props: { theme } });
+		try {
+			const muted = await written(page, 'var(--text-muted)');
+			const read = (name: string) =>
+				page.raw.locator(named(name)).evaluate((piece) => {
+					const paper = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+					const chain = (one: Element) => {
+						const all: CSSStyleDeclaration[] = [];
+						for (let each: Element | null = one; each; each = each.parentElement) all.push(getComputedStyle(each));
+						return all;
+					};
+					const seen = (one: Element) => chain(one).reduce((all, { opacity }) => all * Number(opacity), 1);
+					const luminance = () => {
+						const [r, g, b] = [...paper.getImageData(0, 0, 1, 1).data].slice(0, 3).map((one) => (one / 255 <= 0.03928 ? one / 255 / 12.92 : ((one / 255 + 0.055) / 1.055) ** 2.4));
+						return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+					};
+					const fill = (color: string) => ((paper.fillStyle = color), paper.fillRect(0, 0, 1, 1));
+					/** The contrast of a text with everything that is behind it, one ground over another. */
+					const contrast = (one: Element) => {
+						fill(getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface'));
+						for (const { backgroundColor } of chain(one).reverse()) fill(backgroundColor);
+						const ground = luminance();
+						fill(getComputedStyle(one).color);
+						const [light, dark] = [luminance(), ground].sort((a, b) => b - a);
+						return (light + 0.05) / (dark + 0.05);
+					};
+					const writes = (one: Element) => one.matches('input:not([type=checkbox],[type=radio]),select') || [...one.childNodes].some((each) => each.nodeType === 3 && each.textContent!.trim());
+					const all = [piece, ...piece.querySelectorAll('*')].filter((one) => !one.closest('.t-label,.t-vh,.t-help,option,script') && getComputedStyle(one).display !== 'none');
+					return {
+						texts: all.filter(writes).map((one) => [one.textContent!.trim(), getComputedStyle(one).color, seen(one), contrast(one)] as const),
+						signs: all.filter((one) => one.matches('.t-ico')).map((one) => [getComputedStyle(one).color, seen(one)] as const),
+						boxes: all.filter((one) => one.matches('.t-check,.t-radio')).map(seen)
+					};
+				});
+			for (const name of ['field off', 'select off', 'row off', 'line off', 'check line off', 'card off', 'option off', 'delete option off']) {
+				const { texts, signs, boxes } = await read(name);
+				expect(texts.length, name).toBeGreaterThan(0);
+				for (const [text, color, seen, contrast] of texts) {
+					expect([text, parts(color), seen], name).toEqual([text, muted, 1]);
+					expect(contrast, `${name}: ${text}`).toBeGreaterThanOrEqual(4.5);
+				}
+				for (const [color, seen] of signs) expect([parts(color), seen], `the sign of ${name}`).toEqual([muted, 1]);
+				for (const seen of boxes) expect(seen, `the box of ${name}`).toBe(0.5);
+			}
+			// None of them answers the pointer
+			for (const name of ['row off', 'line off', 'card off', 'option off', 'delete option off']) {
+				const rest = await ground(page, named(name));
+				await page.raw.hover(named(name), { force: true, timeout: 3000 });
+				expect(await ground(page, named(name)), name).toBe(rest);
+				await page.raw.mouse.down();
+				expect(await ground(page, named(name)), name).toBe(rest);
+				await page.raw.mouse.up();
+			}
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();

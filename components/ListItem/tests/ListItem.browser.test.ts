@@ -129,10 +129,9 @@ describe('a ListItem that is off', () => {
 			const looks = (from: FixturePage, name: string) => from.raw.locator('li>*', { hasText: name }).evaluate((one) => [getComputedStyle(one.querySelector('span')!).color, getComputedStyle(one).opacity, getComputedStyle(one).backgroundImage]);
 			const off = await looks(other, 'Sonido');
 			for (const name of ['Idioma', 'Avisos']) expect(await looks(page, name)).toEqual(off);
-			// Its arrow says less than the one of a row that opens
+			// Its text says that it is off, and its arrow is read as well as the one of a row that opens
 			const arrows = await page.raw.locator('li>*>.t-ico').evaluateAll((all) => all.map((one) => getComputedStyle(one).color));
-			expect(arrows[1]).toBe(arrows[2]);
-			expect(arrows[1]).not.toBe(arrows[0]);
+			expect(new Set(arrows).size).toBe(1);
 		} finally {
 			await Promise.all([page.close(), other.close()]);
 		}
