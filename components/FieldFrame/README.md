@@ -37,4 +37,5 @@ import FieldFrame from "@deducoder/telar/components/FieldFrame.svelte";
 
 | File | Description |
 |---|---|
-| `tests/FieldFrame.svelte.test.ts` | cómo nombra un control que no es del navegador y qué dibuja sin nombre (jsdom) |
+| `tests/FieldFrame.svelte.test.ts` | cómo nombra un control que no es del navegador, qué dibuja sin nombre y qué respuesta gana (jsdom) |
+| `tests/FieldFrame.browser.test.ts` | que la caja del campo no cambia mientras comprueba, y su símbolo que gira |
