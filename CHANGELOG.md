@@ -149,6 +149,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: 16/24.
   - Después: 15/22 en el mensaje de una pregunta (`role="alertdialog"`, o una `t-dialog` escrita a mano) y en el `p` o el `span` que va justo después del título en `header`. El contenido de una tarea sigue en 16/24.
   - Revisa: una pregunta con más que un mensaje adentro, porque todo su texto toma ese tamaño. El estilo que tú le pongas sigue ganando.
+- El anillo del teclado de `Disclosure` rodea solo el círculo de su flecha.
+  - Antes: rodeaba toda la fila.
+  - Después: rodea `t-disc-i`. La fila completa se sigue tocando igual.
+  - Revisa: si escribes `t-disc` con las clases, que lleve su `t-disc-i`, o no se verá el foco.
 - `Field` y la clase `t-label`: la etiqueta de un campo mide 15/22.
   - Antes: 14/20.
   - Después: 15/22, en todos los campos. Cada campo crece 2 de alto.

@@ -184,9 +184,10 @@ const RINGS: Record<string, { on?: string; inside?: 'shadow' | 'outline' }> = {
 	[named('chosen place')]: { inside: 'outline' },
 	[named('section')]: { inside: 'outline' },
 	[named('chosen date')]: { on: `${named('chosen date')}>span` },
-	'[data-of="slider"] input': { on: '[data-of="slider"] .t-slider-thumb' }
+	'[data-of="slider"] input': { on: '[data-of="slider"] .t-slider-thumb' },
+	[named('disclosure')]: { on: `${named('disclosure')} .t-disc-i` }
 };
-const ALONE = ['filter', 'seg link', 'bare', 'sliding pill', 'sliding chip', 'toolbar pill', 'primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'disclosure', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
+const ALONE = ['filter', 'seg link', 'bare', 'sliding pill', 'sliding chip', 'toolbar pill', 'primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
 
 /** The ring a piece draws with the focus of the keyboard: its line, its color and where it goes. */
 async function ring(page: Page, focused: string, on = focused) {
@@ -210,6 +211,21 @@ describe('the ring of the keyboard', () => {
 				expected[focused] = [blue, inside === 'shadow' ? '0px 0px 0px 1.5px inset' : inside ? 'inside' : 'outside at 2px'];
 			}
 			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the ring of what folds', () => {
+	it.each(['light', 'dark'])('goes around its arrow and not around the whole row (%s)', async (theme) => {
+		const page = await open({ props: { theme } });
+		try {
+			expect(await ring(page, named('disclosure'), `${named('disclosure')} .t-disc-i`)).toEqual([await written(page, 'var(--accent)'), 'outside at 2px']);
+			expect((await page.style(named('disclosure'), ['outlineStyle'])).outlineStyle).toBe('none');
+			const [row, arrow] = [await page.rect(named('disclosure')), await page.rect(`${named('disclosure')} .t-disc-i`)];
+			expect([arrow.width, arrow.height]).toEqual([44, 44]);
+			expect(row.width).toBeGreaterThan(arrow.width * 2);
 		} finally {
 			await page.close();
 		}

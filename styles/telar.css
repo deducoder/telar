@@ -306,7 +306,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
 @media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
-.t-disc:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px;border-radius:var(--radius-card)}
+.t-disc:is(:focus-visible,.is-focus) .t-disc-i{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-disc-s{display:flex;flex-direction:column;gap:16px}
 .t-disc-body{display:flex;flex-direction:column;gap:8px}
 /* Locked row: what another plan unlocks */
