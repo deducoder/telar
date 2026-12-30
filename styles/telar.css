@@ -2,7 +2,8 @@
    The pieces of Telar (.t-*), one stylesheet for every product.
    Every value comes from a variable that tokens.css generates from tokens.json: colors, themes, accents, type pairs,
    radius, space and motion are never written here.
-   Hover and pressed are not tokens: they come from the Interaction states rule (color-mix toward --state-to). */
+   The states come from it too: a piece adds --state-hover pointed at and --state-press pressed, of its ink, to what it has at rest; what has the
+   ground of rest goes to --state-rest-hover and --state-rest-press, and a piece with a color of its own mixes it toward --state-to. */
 
 /* ---- Root: surface, text and color scheme of each theme ---- */
 .telar{background:var(--surface);color:var(--text);color-scheme:light;--t-qr-outline:inset 0 0 0 1px var(--line);--t-dark-outline:none;--t-band-blend:lighten}
@@ -31,34 +32,34 @@
    or how far something goes, GrayText is off, and a thicker edge is an error. An icon takes the color of the text it goes with */
 @media (forced-colors:active){.t-ico{color:inherit!important}}
 
-/* Button. States: rule from Interaction states. Hover 75 %, pressed 55 %, mixed toward --state-to */
+/* Button */
 .t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-btn:active{transform:scale(.97)}
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--accent);outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.t-btn--primary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--primary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to));border-color:transparent}}
-.t-btn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--primary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--primary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 55%,var(--state-to));border-color:transparent}
-.t-btn--tonal{background:color-mix(in srgb,var(--text) 5%,transparent);border-color:transparent}
-.t-btn--tonal.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-btn--tonal:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
-.t-btn--tonal:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--tonal.is-active:where(:not(:disabled,.is-disabled)),.t-btn--tonal[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-btn--primary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent));border-color:transparent}@media (hover:hover){.t-btn--primary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent));border-color:transparent}}
+.t-btn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--primary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--primary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent));border-color:transparent}
+.t-btn--tonal{background:color-mix(in srgb,var(--text) var(--state-rest),transparent);border-color:transparent}
+.t-btn--tonal.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-btn--tonal:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-btn--tonal:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--tonal.is-active:where(:not(:disabled,.is-disabled)),.t-btn--tonal[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-btn--tonal:focus-visible,.t-btn--tonal.is-focus{outline-color:var(--line-strong)}
 .t-btn--secondary{border-color:var(--line-strong)}
-.t-btn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-btn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-btn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-btn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-btn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-btn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-btn--destructive{background:var(--danger);border-color:var(--danger);color:var(--on-accent)}
-.t-btn--destructive.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}@media (hover:hover){.t-btn--destructive:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 75%,var(--state-to));border-color:transparent}}
-.t-btn--destructive:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--destructive.is-active:where(:not(:disabled,.is-disabled)),.t-btn--destructive[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 55%,var(--state-to));border-color:transparent}
+.t-btn--destructive.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--danger));border-color:transparent}@media (hover:hover){.t-btn--destructive:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--danger));border-color:transparent}}
+.t-btn--destructive:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--destructive.is-active:where(:not(:disabled,.is-disabled)),.t-btn--destructive[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--danger));border-color:transparent}
 .t-btn--text{border-color:transparent}
-.t-btn--text.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-btn--text:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-btn--text:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-btn--text.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-btn--text:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-btn--text:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-btn--secondary:focus-visible,.t-btn--secondary.is-focus,.t-btn--text:focus-visible,.t-btn--text.is-focus{outline-color:var(--line-strong)}
 .t-btn--destructive:focus-visible,.t-btn--destructive.is-focus{outline-color:var(--danger)}
 .t-btn:disabled,.t-btn.is-disabled{cursor:not-allowed;transform:none}
 /* A disabled button is the same button at half; the floating ones keep their own look */
 .t-btn:is(:disabled,.is-disabled):not(.t-btn--float),.t-iconbtn:is(:disabled,.is-disabled):not(.t-iconbtn--float){opacity:.5}
-.t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
-.t-iconbtn.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
-.t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.t-iconbtn.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-iconbtn:disabled,.t-iconbtn.is-disabled{cursor:not-allowed}
 .t-iconbtn--float:is(:disabled,.is-disabled){background:none;color:var(--line)}
@@ -75,7 +76,7 @@
 .t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}
 .t-field:has(>.t-label-row>:where(.t-tipped)>.t-btn),.t-field:has(>.t-label-row>.t-btn){gap:12px}
-.t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
+.t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 .t-input::placeholder{color:var(--text-muted)}
 /* The dots that hide a password are drawn only from the font of the field, with no fallback on an iPhone: the text type of a product may lack them and show empty boxes, so they come from the font of the system while the field holds hidden text */
 .t-input[type=password]:not(:placeholder-shown){font-family:system-ui,sans-serif}
@@ -102,7 +103,7 @@
 .t-field .t-label,.t-field .t-help,.t-field-foot .t-help,.t-rep>.t-help,.t-fieldset>.t-help,.t-fieldset>legend{overflow-wrap:anywhere}
 
 /* Pill */
-.t-pill{display:inline-flex;position:relative;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
+.t-pill{display:inline-flex;position:relative;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;white-space:nowrap}
 /* 40 high, as the small button: the touch still takes 44 */
 .t-pill::before{content:"";position:absolute;inset:-2px 0}
 /* A pill or an option of a segmented control is a control: held, it selects no text and opens no menu of text */
@@ -112,7 +113,7 @@
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
 a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-notice--action,.t-menu>a,.t-palette-item){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
-.t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+.t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-pill{border:1px solid}.t-pill[aria-pressed="true"],.t-pill.is-on{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 
 /* Notice and toast */
@@ -198,12 +199,12 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-pagination{width:100%;container-type:inline-size;contain-intrinsic-inline-size:280px}
 .t-pagination-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .t-pagination-row>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+.t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 .t-pagination-row>.t-pagination-step{position:relative;display:inline-flex;justify-content:center;gap:4px;padding:0 16px}
 .t-pagination-step[aria-disabled]{opacity:.5;cursor:not-allowed}
-@media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-pagination-row>a[aria-current]:active{background:color-mix(in srgb,var(--text) 12%,color-mix(in srgb,var(--accent) 12%,transparent))}
+@media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-pagination-row>a[aria-current]:active{background:color-mix(in srgb,var(--text) var(--state-press),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}
 @media (forced-colors:active){.t-pagination-row>a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 .t-pagination-row>a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-pagination-row>.t-pagination-count{display:none}
@@ -211,9 +212,9 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 @container (max-width:599.98px){.t-pagination-row{flex-wrap:nowrap;justify-content:space-between;gap:16px}
 .t-pagination-row>:is(a,span):not(.t-pagination-step,.t-pagination-count){display:none}
 .t-pagination-row>.t-pagination-count{display:block;min-width:0;height:auto;border-radius:0;text-align:center}
-.t-pagination-row>.t-pagination-step{flex:none;width:44px;padding:0;background:color-mix(in srgb,var(--text) 5%,transparent);transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
-@media (hover:hover){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
-.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) 17%,transparent);transform:scale(.97)}
+.t-pagination-row>.t-pagination-step{flex:none;width:44px;padding:0;background:color-mix(in srgb,var(--text) var(--state-rest),transparent);transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+@media (hover:hover){.t-pagination-row>.t-pagination-step[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-pagination-row>.t-pagination-step[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent);transform:scale(.97)}
 .t-pagination-step>.t-ico{width:24px;height:24px}
 .t-pagination-step>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (forced-colors:active){@container (max-width:599.98px){.t-pagination-row>.t-pagination-step{border:1px solid}}}
@@ -233,7 +234,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-code-input{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,56px));gap:8px;justify-content:center;max-width:100%}
 /* One real input (autocomplete="one-time-code", maxlength = --n) lies transparent over the boxes; the boxes only draw it (aria-hidden), and .is-on marks the next box while it has focus */
 .t-code-input>input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;color:transparent;caret-color:transparent;background:none;cursor:text}
-.t-code-input>span{height:64px;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);display:grid;place-items:center;font:500 28px/36px var(--font-mono);color:var(--text)}
+.t-code-input>span{height:64px;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);display:grid;place-items:center;font:500 28px/36px var(--font-mono);color:var(--text)}
 .t-code-input>span.is-on{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .t-code-input>span.is-on>i{width:2px;height:28px;border-radius:1px;background:var(--accent)}
 .t-code-input.is-error>span{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -286,7 +287,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-disc-i{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text-muted);flex:none}
 .t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
-@media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
+@media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 .t-disc:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px;border-radius:var(--radius-card)}
 .t-disc-s{display:flex;flex-direction:column;gap:16px}
 .t-disc-body{display:flex;flex-direction:column;gap:8px}
@@ -410,7 +411,7 @@ in bands; `--t-shift` its icon */
 @media (forced-colors:active){.t-check:is(:checked,:indeterminate){border-color:Highlight;background:Highlight}.t-check:is(:checked,:indeterminate)::before{background:HighlightText}.t-radio:checked{border-color:Highlight}.t-check[aria-invalid=true]:not(:checked){border-width:3px}
 .t-check:disabled,.t-radio:disabled,.t-check:is(:checked,:indeterminate):disabled,.t-radio:checked:disabled{border-color:GrayText}.t-check:is(:checked,:indeterminate):disabled{background:GrayText}.t-check:is(:checked,:indeterminate):disabled::before{background:Canvas}}
 .t-choice{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 16px;border-radius:var(--radius-card);background:var(--surface-alt);font:400 16px/24px var(--font-text);color:var(--text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-choice.is-hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-choice:hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
+.t-choice.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-choice:hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-choice:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){.t-choice{outline:1px solid CanvasText;outline-offset:-1px}.t-choice:has(input:checked){outline:2px solid Highlight;outline-offset:-2px}}
 .t-choice:has(input:focus-visible){outline:1.5px solid var(--accent);outline-offset:2px}
@@ -455,7 +456,7 @@ in bands; `--t-shift` its icon */
 .t-link:focus-visible,.t-link.is-focus{position:relative;isolation:isolate;color:var(--accent);text-decoration-color:var(--accent);outline:0}
 .t-link:focus-visible::before,.t-link.is-focus::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:50%;height:30px;transform:translateY(-50%);border-radius:8px;background:var(--accent-tint)}
 /* Pressed goes further than pointed at, as in the buttons */
-.t-link:is(:active,.is-active){color:color-mix(in srgb,var(--accent) 55%,var(--state-to));text-decoration-color:currentColor}
+.t-link:is(:active,.is-active){color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent));text-decoration-color:currentColor}
 @media (forced-colors:active){.t-link:focus-visible,.t-link.is-focus{outline:2px solid Highlight;outline-offset:2px}}
 
 /* Badge */
@@ -467,8 +468,8 @@ in bands; `--t-shift` its icon */
 
 /* Button variants */
 .t-btn--text.t-btn--danger{color:var(--danger)}
-.t-btn--text.t-btn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-btn--text.t-btn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent)}}
-.t-btn--text.t-btn--danger:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.t-btn--danger.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text.t-btn--danger[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 16%,transparent)}
+.t-btn--text.t-btn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}@media (hover:hover){.t-btn--text.t-btn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}}
+.t-btn--text.t-btn--danger:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.t-btn--danger.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text.t-btn--danger[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent)}
 .t-btn--danger:focus-visible,.t-btn--danger.is-focus{outline-color:var(--danger)}
 .t-btn--block{display:flex;width:100%;max-width:432px;margin-inline:auto}
 /* Why a button at full width cannot be used: centered under it and as wide as it */
@@ -500,31 +501,31 @@ in bands; `--t-shift` its icon */
 .t-add>.t-btn>.t-ico,.t-add>:where(.t-tipped)>.t-btn>.t-ico{vertical-align:top;margin-right:8px}
 /* Icon button variants */
 .t-iconbtn--plain{background:none;color:var(--text)}
-.t-iconbtn--plain.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-iconbtn--plain:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-iconbtn--plain:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--plain.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--plain[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-iconbtn--plain.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-iconbtn--plain:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-iconbtn--plain:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--plain.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--plain[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-iconbtn--secondary{background:none;border:1px solid var(--line-strong)}
-.t-iconbtn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-iconbtn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-iconbtn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-iconbtn--secondary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-iconbtn--secondary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-iconbtn--secondary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--secondary.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--secondary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-iconbtn--danger{color:var(--danger)}
 .t-iconbtn--danger:focus-visible,.t-iconbtn--danger.is-focus{outline-color:var(--danger)}
 /* A plain one keeps its red under a pointer and pressed, over a tint of it, as the danger text button does */
-.t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}}
-.t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}}
+.t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent);color:var(--danger)}
 .t-iconbtn--large{width:48px;height:48px}
 .t-iconbtn--primary:focus-visible,.t-iconbtn--primary.is-focus{outline-color:var(--accent)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
-.t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
+.t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}}
 /* Segmented control and swatch */
-.t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);gap:0}
+.t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);gap:0}
 .t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
-@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 /* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
 .t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:-2px 0}
 /* Sliding indicator (12 Motion, motion-slide): segments share the width, so --segs and --shown place it like the tab bar */
 .t-seg{position:relative}
-.t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
+.t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
 /* A segmented control in a form: a real radio in each segment, hidden under its label, so the form sends the one chosen also without
    JavaScript. The radios place the mark with CSS; it slides only once the component runs (data-live), and without it the mark jumps */
@@ -532,7 +533,7 @@ in bands; `--t-shift` its icon */
 .t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg-ind{background:Highlight}.t-seg>label:has(>input:checked){forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-@media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+@media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-seg>label:has(>input:is(:focus-visible,.is-focus)){outline:1.5px solid var(--accent);outline-offset:2px}
 .t-seg:has(>label:nth-of-type(1)>input:checked){--shown:0}
 .t-seg:has(>label:nth-of-type(2)>input:checked){--shown:1}
@@ -557,11 +558,11 @@ in bands; `--t-shift` its icon */
    copy with no height that is neither seen nor read, and the selector measures the same with any of them chosen. */
 .t-seg-scroll>.t-seg>a[data-label],.t-seg-scroll>.t-seg>[role="tab"][data-label]{align-content:center}
 .t-seg-scroll>.t-seg>a[data-label]::after,.t-seg-scroll>.t-seg>[role="tab"][data-label]::after{content:attr(data-label);height:0;overflow:hidden;visibility:hidden;font-weight:500;pointer-events:none}
-.t-pill.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-pill:not([aria-pressed="true"],.is-on):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-pill.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-pill:not([aria-pressed="true"],.is-on):hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-pill:disabled,.t-pill.is-disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted);cursor:not-allowed}
 @media (forced-colors:active){.t-pill:is(:disabled,.is-disabled){border-color:GrayText;color:GrayText}}
-.t-switch.is-hover{background:color-mix(in srgb,var(--line-strong) 75%,var(--state-to))}@media (hover:hover){.t-switch:hover:not(:disabled){background:color-mix(in srgb,var(--line-strong) 75%,var(--state-to))}}
-.t-switch:checked.is-hover{background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-switch:checked:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
+.t-switch.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--line-strong))}@media (hover:hover){.t-switch:hover:not(:disabled){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--line-strong))}}
+.t-switch:checked.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}@media (hover:hover){.t-switch:checked:hover:not(:disabled){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}}
 .t-switch:disabled{background:var(--line);cursor:not-allowed}
 .t-switch:checked:disabled{background:color-mix(in srgb,var(--accent) 30%,var(--surface))}
 .t-switch:checked:disabled::after{background:var(--surface)}
@@ -597,7 +598,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Half the width of a field: the sign of an amount leaves 6 to its number */
 .t-range .t-affix:has(>.pre) .t-input{padding-left:max(32px,calc(var(--pre,10px) + 22px))}
 .t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-text)}
-@media (hover:hover){.t-fieldbtn:hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
+@media (hover:hover){.t-fieldbtn:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 /* An action comes in and out of its place (12 Motion): it fades with a short scale, faster out than in. In t-swap, two icons share one place and the one that comes waits for the other to go */
 .t-swap{display:grid;flex:none}
 .t-swap>*{grid-area:1/1}
@@ -608,10 +609,10 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* A text only fades: it never changes its size. All of them hold the place, so it is as wide as the longest */
 .t-swap--text{justify-items:center}
 .t-swap--text>.is-out{scale:none}
-.t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
+.t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}
 /* Optical compensation: the signs go in text-muted so they do not outweigh the number; full text on hover */
 .t-stepper button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
-@media (hover:hover){.t-stepper button:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}}
+@media (hover:hover){.t-stepper button:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 .t-stepper button:disabled{color:var(--line);background:none;cursor:not-allowed}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 /* Field stepper: labelled and alone, full width, the number can be typed */
@@ -645,8 +646,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 /* Chrome draws a picker icon of its own at the right of a date or time field: a field with its own icon shows only that one, and the picker icon, unseen, covers the whole field so a touch anywhere still opens the picker. */
 .t-affix:has(>.t-ico)>.t-input:is([type="date"],[type="time"])::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .t-affix:has(>.t-input:is([type="date"],[type="time"]))>.t-ico{pointer-events:none}
-.t-upload{position:relative;display:grid;place-items:center;width:120px;aspect-ratio:1;padding:0;border:0;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);cursor:pointer;overflow:hidden;font:400 13px/18px var(--font-text)}
-@media (hover:hover){.t-upload:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
+.t-upload{position:relative;display:grid;place-items:center;width:120px;aspect-ratio:1;padding:0;border:0;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);cursor:pointer;overflow:hidden;font:400 13px/18px var(--font-text)}
+@media (hover:hover){.t-upload:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-upload .in{display:flex;flex-direction:column;align-items:center;gap:6px}
 .t-upload .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Filled: the whole tile is the picker. The icon button is only a cue (aria-hidden), so the photo carries no extra control */
@@ -777,8 +778,8 @@ a.t-row,.t-row>span:not([class]),.t-row>.t-row-open,.t-dl-row>span:not([class]){
 .t-dl-row>.t-iconbtn,.t-dl-row>.t-tipwrap:where(:has(>.t-iconbtn)),.t-dl-row>:where(.t-tipped)>.t-iconbtn{margin:-10px 0 -10px auto;flex:none}
 .t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn)>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)){flex:1;overflow-wrap:anywhere}
 div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){background-color:transparent;cursor:default}
-.t-dl-row.is-hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off).is-hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl-row:hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover{background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-dl-row:active,.t-dl-row.is-active,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-dl-row.is-hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off).is-hover{background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-dl-row:hover,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):hover{background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-dl-row:active,.t-dl-row.is-active,.t-line:has(>:is(.t-check,.t-radio)):not(.is-off):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 @media (forced-colors:active){.t-dl-row:focus-visible:not([data-quiet]),.t-dl-row.is-focus,.t-line:has(>:is(.t-check,.t-radio):is(:focus-visible:not([data-quiet]),.is-focus)){outline:2px solid Highlight;outline-offset:-2px}}
 /* The separator hides next to a touched row, so its shape reads whole. :hover counts only where a pointer hovers: iOS leaves it on the row after the finger lifts */
@@ -801,8 +802,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* The row that sorts is what looks marked, grip included; its link paints nothing of its own */
 .t-dl>.t-srow{transition:background-color var(--motion-fast) var(--ease-out)}
 .t-dl>.t-srow:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus)){border-radius:var(--radius-photo)}
-.t-dl>.t-srow:has(>.t-dl-row.is-hover){background-color:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover){border-radius:var(--radius-photo);background-color:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-dl>.t-srow:has(>.t-dl-row:is(:active,.is-active)){background-color:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-dl>.t-srow:has(>.t-dl-row.is-hover){background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-dl>.t-srow:has(>.t-dl-row:hover){border-radius:var(--radius-photo);background-color:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-dl>.t-srow:has(>.t-dl-row:is(:active,.is-active)){background-color:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-dl>.t-srow:has(>.t-dl-row:is(:focus-visible:not([data-quiet]),.is-focus)){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .t-srow>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus){background-color:transparent;box-shadow:none}@media (hover:hover){.t-srow>.t-dl-row:hover{background-color:transparent;box-shadow:none}}
 /* A row that sorts draws the line, so it is the one that hides it next to its touched link */
@@ -868,8 +869,8 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* Every control of its options is raised by itself, alone or inside what wraps it. The wrapper is not raised, or an open menu would go under
    the next card, and what is inside the menu, or the layer it opens, stays as it is */
 .t-card--open>.t-card-head>:not(:first-child):is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn),.t-card--open>.t-card-head>:not(:first-child) :is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(:is(.t-menu-wrap,[role$="dialog"],label) *){position:relative;z-index:1}
-.t-card--open.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-card--open:has(>.t-card-head h4>a:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
-.t-card--open:has(>.t-card-head h4>a:active),.t-card--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-card--open.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-card--open:has(>.t-card-head h4>a:hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-card--open:has(>.t-card-head h4>a:active),.t-card--open.is-active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-card-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
@@ -911,12 +912,12 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-card--photo>p{margin:2px 14px 0;font:400 13px/18px var(--font-text)}
 .t-menu{display:flex;flex-direction:column;min-width:220px;padding:8px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--surface-raised);box-shadow:var(--elevation)}
 .t-menu :is(button,a){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:400 15px/22px var(--font-text);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
-.t-menu :is(button,a).is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-menu :is(button,a):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.t-menu :is(button,a).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-menu :is(button,a):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-menu :is(button,a) .t-ico{color:var(--text-muted)}
 .t-menu :is(button,a).danger,.t-menu :is(button,a).danger .t-ico{color:var(--danger)}
-.t-menu :is(button,a).danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) 8%,transparent)}@media (hover:hover){.t-menu :is(button,a).danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) 8%,transparent)}}
-.t-menu :is(button,a):not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-menu :is(button,a).danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) 16%,transparent)}
+.t-menu :is(button,a).danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}@media (hover:hover){.t-menu :is(button,a).danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}}
+.t-menu :is(button,a):not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-menu :is(button,a).danger:not(.is-off):is(:active,.is-active){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent)}
 /* Divider, and the same line for an hr written by hand in a menu, which keeps its own space around it */
 .t-divider,.t-menu hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}
 .t-menu hr{margin:4px 0}
@@ -1068,7 +1069,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    at the right the alternative (⋮ with the options of the page, search or the settings of the page). One action alone goes with no pill.
    The pill draws the veil; each half is a plain icon button (`t-iconbtn--plain`), so it answers on its own over it the way a lone icon
    button does. A half may come in a box of its own, as the trigger of a menu or of a tooltip */
-.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
+.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}
 @media (forced-colors:active){.t-headpill{outline:1px solid CanvasText;outline-offset:-1px}}
 /* App bar: the way back and the actions of a screen in one line, and under it the title, which goes up to the line when there is no way back.
    The line and the title are two boxes of one grid with its columns shared, so a title at the side of the buttons always knows their width */
@@ -1091,7 +1092,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 /* On a computer, but in a tab screen, which is a phone at any width: smaller, with the way back written over the title, the first two actions written at the end of
    that line, the menu with the others after them, and the state beside the title. A wide screen that is touched keeps the height of a finger */
 @media (min-width:1024px){
-.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:32px;--t-appbar-on:color-mix(in srgb,var(--text) 5%,var(--surface));--t-appbar-ring:transparent}
+.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:32px;--t-appbar-on:color-mix(in srgb,var(--text) var(--state-rest),var(--surface));--t-appbar-ring:transparent}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) h1{font:400 24px/32px var(--font-title)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-row+.t-appbar-title{padding-top:0;min-height:var(--t-appbar-line)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar))>.t-appbar-title>.t-appbar-head+p{margin-top:2px;font:400 14px/20px var(--font-text)}
@@ -1146,13 +1147,13 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 /* The buttons take the surface and the line of the tab bar, and answer over them as one that floats */
 .t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:background-color var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-appbar.is-over :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){background:var(--t-appbar-on);box-shadow:0 0 0 1px var(--t-appbar-ring)}
-.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 94%,var(--state-to))}@media (hover:hover){.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 94%,var(--state-to))}}
-.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--t-appbar-on) 88%,var(--state-to))}
+.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--t-appbar-on))}@media (hover:hover){.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--t-appbar-on))}}
+.t-appbar.is-over .t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--t-appbar-on))}
 /* While two buttons turn into one, or one into two, the surface of the pill is this layer: the color of its line, with the fill 1 inside, both cut to the
    width of the pill by the component. It has 6 more at the left for the spring, and the icons that leave are in it, so they are never seen out of it */
 .t-appbar-acts--list{position:relative}
 .t-appbar-turn{position:absolute;top:-1px;right:-1px;width:104px;height:46px;overflow:hidden;color:var(--text);pointer-events:none;transition:background-color var(--motion-fast) var(--ease-out)}
-.t-appbar-turn>i{position:absolute;inset:0;background:color-mix(in srgb,var(--text) 5%,transparent);transition:background-color var(--motion-fast) var(--ease-out)}
+.t-appbar-turn>i{position:absolute;inset:0;background:color-mix(in srgb,var(--text) var(--state-rest),transparent);transition:background-color var(--motion-fast) var(--ease-out)}
 .t-appbar-turn>.t-ico{position:absolute;top:11px}
 .is-over .t-appbar-turn{background:var(--line)}
 .is-over .t-appbar-turn>i{background:var(--surface-raised)}
@@ -1195,9 +1196,9 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 /* Five places in a screen under 360: a name as «Productos» has no room for more */
 @media (max-width:359.98px){.t-tabbar:has(>a:nth-of-type(5)) a{font-size:12px;line-height:16px}}
 .t-tabbar a[aria-current]{color:var(--accent);font-weight:500}
-.t-tabbar-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--tabs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
+.t-tabbar-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--tabs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 @media (forced-colors:active){.t-tabbar-ind{background:Highlight}.t-tabbar a[aria-current]{forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-@media (hover:hover){.t-tabbar a:not([aria-current]):hover,.t-header nav a:not([aria-current]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+@media (hover:hover){.t-tabbar a:not([aria-current]):hover,.t-header nav a:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-tabbar a:focus-visible,.t-header nav a:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 
 /* Feedback: badge tones, notice as action, toast tones, empty state, skeleton */
@@ -1293,10 +1294,10 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 :where(button).t-notice--action{width:100%;margin:0;border:0;-webkit-appearance:none;appearance:none;text-align:start}
 @media (forced-colors:active){:where(button).t-notice--action{border:1px solid}}
 .t-notice--action:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:wait}
-@media (hover:hover){.t-notice--action:hover:where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 6%,transparent)}}
+@media (hover:hover){.t-notice--action:hover:where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) var(--state-hover),transparent)}}
 .t-toast>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-toast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.t-toast.is-held{background-image:linear-gradient(color-mix(in srgb,var(--state-to) 12%,transparent),color-mix(in srgb,var(--state-to) 12%,transparent))}
+.t-toast.is-held{background-image:linear-gradient(color-mix(in srgb,var(--state-to) var(--state-press),transparent),color-mix(in srgb,var(--state-to) var(--state-press),transparent))}
 .t-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;text-align:center}
 .t-empty>.t-ico{width:32px;height:32px;color:var(--text-muted);margin-bottom:8px}
 .t-empty h4:where(:not(.t-sechead *,.t-section>*)){margin:0;font:400 22px/28px var(--font-title);color:var(--text)}
@@ -1359,8 +1360,8 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 
 :is(.t-menu,.t-popover,.t-header--float) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary),.t-stepper,.t-seg,.t-input){background:var(--surface-inset)}
 /* The tonal ones keep answering there: the veil of the pointer and of the press goes over the inset fill */
-:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 11%,var(--surface-inset))}}
-:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) 17%,var(--surface-inset))}
+:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)).is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),var(--surface-inset))}@media (hover:hover){:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),var(--surface-inset))}}
+:is(.t-menu,.t-popover,.t-header--float,.t-tabbar) :is(.t-btn--tonal,.t-iconbtn:not(.t-iconbtn--float,.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary)):is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),var(--surface-inset))}
 @media (prefers-reduced-motion:reduce){.t-tabbar-ind,.t-seg-ind{transition:none}.t-skel{animation:none}}
 
 /* Fill inside an elevated surface: one step toward the background */
@@ -1410,7 +1411,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-foot .hrs{display:flex;justify-content:space-between;gap:12px}
 .t-foot .social{display:flex;gap:4px}
 .t-foot .social a{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text)}
-@media (hover:hover){.t-foot .social a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+@media (hover:hover){.t-foot .social a:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-foot .social .t-ico{width:24px;height:24px}
 .t-foot .strip{display:flex;flex-direction:column;align-items:flex-start;padding-top:16px;border-top:1px solid var(--line);font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-foot .strip a{display:inline-flex;align-items:center;min-height:44px}
@@ -1474,7 +1475,7 @@ html[data-t-change=fade]::view-transition-new(t-page){animation:t-page-in 210ms 
    of the tab bar, drawn with its veil so its round ends never stretch; the icon on both slides to its place, the one that goes shrinks
    and fades, and the one that arrives grows after the stagger. With loose buttons only the first one is named: a name said twice stops it all */
 html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:is(.t-headpill,.t-iconbtn):where(:not(:is(.t-headpill,.t-iconbtn,.t-tipwrap:has(>.t-iconbtn),.t-tipped:has(>.t-iconbtn))~*)),html[data-t-change]:not([data-t-pill-away]) :is(.t-pagehead--tab,.t-appbar-acts)>:where(.t-tipwrap,.t-tipped):where(:not(:is(.t-headpill,.t-iconbtn,.t-tipwrap:has(>.t-iconbtn),.t-tipped:has(>.t-iconbtn))~*))>.t-iconbtn{view-transition-name:t-headpill}
-html[data-t-pill=morph]::view-transition-group(t-headpill){animation-duration:var(--motion-slide);animation-timing-function:var(--spring);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}
+html[data-t-pill=morph]::view-transition-group(t-headpill){animation-duration:var(--motion-slide);animation-timing-function:var(--spring);border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}
 html[data-t-pill=morph]::view-transition-old(t-headpill),html[data-t-pill=morph]::view-transition-new(t-headpill){display:none}
 html[data-t-pill=morph]::view-transition-group(*.t-act){animation-duration:var(--motion-slide);animation-timing-function:var(--spring)}
 @keyframes t-act-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6)}}
@@ -1539,8 +1540,8 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .is-small .t-chosenbar-face{padding-top:0}
 .is-small .t-chosenbar-face>.t-ico{opacity:0;transition-delay:0s}
 .t-chosenbar-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/18px var(--font-text)}
-.t-chosenbar-act.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-chosenbar-act:not(:disabled):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-chosenbar-act:not(:disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-chosenbar-act.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-chosenbar-act:not(:disabled):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-chosenbar-act:not(:disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-chosenbar-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-3px}
 .t-chosenbar-act:disabled{opacity:.4;cursor:default}
 @media (forced-colors:active){.t-chosenbar-shape::before{background:CanvasText}.t-chosenbar-shape::after{background:Canvas}.t-chosenbar-act:disabled{opacity:1;color:GrayText}}
@@ -1623,10 +1624,10 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
 a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-notice--action,.t-menu>a,.t-palette-item,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
-a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
-:is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
-.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) 17%,transparent)}
-.t-iconbtn--float:is(:active,.is-active):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+:is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
+.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-iconbtn--float:is(:active,.is-active):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 @media (forced-colors:active){:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* Row that opens its item (05b Sheets, 04 Lists): the whole row is the area of the name button; the options button on its end is above it */
@@ -1641,30 +1642,30 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row small:has(>.t-row-cut)>:not(.t-row-cut){flex:none}
 /* A trigger inside its own wrapper, as the one of Menu, is raised alone: a raised wrapper would keep its menu under the rows that follow */
 .t-row--open>:is(button,a,input,select,textarea,label,[role="button"],.t-iconbtn):not(.t-row-open),.t-row--open>:has(>[aria-haspopup])>[aria-haspopup],.t-row--open>:where(.t-tipwrap,.t-tipped)>:not(.t-tip){position:relative;z-index:1}
-.t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
-.t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-row--open:has(>.t-row-open:focus-visible:not([data-quiet])),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 @media (forced-colors:active){.t-row--open:has(>.t-row-open:is(:focus-visible:not([data-quiet]),.is-focus)){outline:2px solid Highlight;outline-offset:-2px}}
 /* The ring of an icon or neutral piece, for the ones with no fill of their own to color it. :where keeps it lighter than the data-quiet of a layer */
 :where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
-.t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled),.t-stepper button:is(:active,.is-active):not(:disabled),.t-foot .social a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
-.t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
-.t-notice--action:is(:active,.is-active):where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 12%,transparent)}
-.t-upload.is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}
-.t-disc.is-hover .t-disc-i,.t-fieldbtn.is-hover,.t-foot .social a.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
-.t-notice--action.is-hover:where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) 6%,transparent)}
+.t-disc:is(:active,.is-active) .t-disc-i,.t-fieldbtn:is(:active,.is-active):not(:disabled),.t-stepper button:is(:active,.is-active):not(:disabled),.t-foot .social a:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent);color:var(--text)}
+.t-tabbar a:not([aria-current]):is(:active,.is-active),.t-header nav a:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"],:disabled,[aria-disabled="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-notice--action:is(:active,.is-active):where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) var(--state-press),transparent)}
+.t-upload.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}
+.t-disc.is-hover .t-disc-i,.t-fieldbtn.is-hover,.t-foot .social a.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}
+.t-notice--action.is-hover:where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) var(--state-hover),transparent)}
 .t-swatch{transition:transform var(--motion-fast) var(--ease-out)}
 .t-swatch:is(:active,.is-active){transform:scale(var(--press-scale))}
 @media (prefers-reduced-motion:reduce){.t-swatch:is(:active,.is-active){transform:none}}
 /* Badge inside a filled piece (canvas v133, 07 Feedback) */
 /* Days of the week (canvas v132, 02 Selection) */
 .t-days{display:flex;justify-content:center;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
-.t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:40px;width:auto;height:auto;aspect-ratio:1;border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:40px;width:auto;height:auto;aspect-ratio:1;border-radius:999px;background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-days>button::before{content:"";position:absolute;inset:calc((44px - 100%) / -2)}
-.t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--text) 11%,transparent)}}
-.t-days>button:not([aria-pressed="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 17%,transparent)}
-.t-days>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:500}
+.t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-days>button:not([aria-pressed="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-days>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-days>button{border:1px solid}.t-days>button[aria-pressed="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 .t-days>button:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 /* Common choices (canvas v134, 02 Selection) */
@@ -1720,7 +1721,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip.t-pill:disabled:disabled{background:none}
 .t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
 /* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
-.t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
+.t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
 .t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px}
 .t-chip--removable>.t-chip-start{margin-left:-4px}.t-chip--removable>.t-chip-start:has(>.t-avatar){margin-left:-12px}
 .t-chip-x{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0 0 0 4px;padding:0;border:0;border-radius:var(--radius-pill);background:none;cursor:pointer}
@@ -1758,7 +1759,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-value{font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 .t-slider-head>.t-slider-value{min-width:auto;max-width:70%;overflow-wrap:break-word;text-align:right}
 .t-slider-row{display:flex;align-items:flex-end;gap:12px}
-.t-slider-go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);cursor:pointer}
+.t-slider-go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);cursor:pointer}
 @media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}}
 .t-slider-go:active:not(:disabled){background:color-mix(in srgb,var(--text) 15%,transparent);color:var(--text)}
 .t-slider-go:disabled{color:var(--line);cursor:not-allowed}
@@ -1942,8 +1943,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 
 /* The primary icon button */
 .t-iconbtn--primary{background:var(--accent);color:var(--on-accent)}
-.t-iconbtn--primary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}@media (hover:hover){.t-iconbtn--primary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 75%,var(--state-to))}}
-.t-iconbtn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--primary.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--primary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--accent) 55%,var(--state-to))}
+.t-iconbtn--primary.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}@media (hover:hover){.t-iconbtn--primary:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}}
+.t-iconbtn--primary:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn--primary.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn--primary[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent))}
 /* The place a removed row leaves (RemovedPlace): its own size, shape and structure, only its fill and its line change; what was removed dimmed and Deshacer. In a row Deshacer takes more room than a menu: what was removed stays on one line and is cut, so the place keeps the height of its row */
 .t-removed{position:relative;background:transparent;outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
 .t-removed>:not(.t-removed-undo,.t-removed-said){opacity:.4}
@@ -2124,12 +2125,12 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-dl>.t-popover-row:first-child>.t-dl-row{background-image:none}
 .t-group:has(>.t-dl>.t-popover-row>.t-dl-row){padding:8px}
 @media (forced-colors:active){.t-dl>.t-popover-row:not(:first-child)>.t-dl-row{border-top:1px solid CanvasText;border-radius:0}}
-.t-popover-row>.t-dl-row[aria-expanded="true"]{background-color:color-mix(in srgb,var(--text) 12%,transparent);background-image:none}
+.t-popover-row>.t-dl-row[aria-expanded="true"]{background-color:color-mix(in srgb,var(--text) var(--state-press),transparent);background-image:none}
 .t-popover-row:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus,[aria-expanded="true"]))+.t-dl-row,:is(.t-popover-row:has(>.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus,[aria-expanded="true"])),.t-dl-row:is(:active,:focus-visible:not([data-quiet]),.is-hover,.is-active,.is-focus))+.t-popover-row>.t-dl-row{background-image:none}@media (hover:hover){.t-popover-row:has(>.t-dl-row:hover)+.t-dl-row,:is(.t-popover-row:has(>.t-dl-row:hover),.t-dl-row:hover)+.t-popover-row>.t-dl-row{background-image:none}}
 .t-popover-row>.t-row{width:100%;margin:0;border:0;color:var(--text);text-align:start;cursor:pointer;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 @media (forced-colors:active){.t-popover-row>.t-row{outline:1px solid CanvasText;outline-offset:-1px}}
-.t-popover-row>.t-row.is-hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-popover-row>.t-row:hover{background-color:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
-.t-popover-row>.t-row:is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
+.t-popover-row>.t-row.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-popover-row>.t-row:hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-popover-row>.t-row:is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-popover-row>.t-row:is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 @media (forced-colors:active){.t-popover-row>.t-row:is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
 /* The arrow of what speaks of its button: a corner of the box, of its same line and surface, over the edge. `--t-arrow` is its size */
@@ -2193,7 +2194,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select>select:disabled{cursor:not-allowed;opacity:1}
 .t-select>.t-input.is-hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}
 @media (hover:hover){.t-select>.t-input:hover:enabled{background:color-mix(in srgb,var(--text) 8%,transparent)}}
-.t-select>.t-input:is(:active,.is-active):enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-select>.t-input:is(:active,.is-active):enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 /* The loose form: a text button (`t-btn--text`) that holds a value. Its box is what lines up with the edge of what holds it, not its arrow */
 .t-select--compact{flex:0 1 auto;width:fit-content;max-width:min(100%,280px)}
 .t-line>.t-select--compact{max-width:60%}
@@ -2203,9 +2204,9 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 @supports (-webkit-touch-callout:none){.t-select--compact>select{font-size:16px}}
 .t-select--compact>select.is-error{border-color:var(--danger)}
 .t-select--compact>.t-select-down{right:12px}.t-select--compact>.t-select-sign{left:14px}
-.t-select--compact>select.is-hover:enabled{background:color-mix(in srgb,var(--text) 6%,transparent)}
-@media (hover:hover){.t-select--compact>select:hover:enabled{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-select--compact>select:is(:active,:open,.is-active):enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-select--compact>select.is-hover:enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
+@media (hover:hover){.t-select--compact>select:hover:enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-select--compact>select:is(:active,:open,.is-active):enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-select--compact>select:where([data-pressed]){outline:none}
 .t-select--compact>select:is(:focus-visible:not([data-pressed]),.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-select--compact>select:disabled,.t-select--compact:has(>select:disabled)>.t-select-sign{color:var(--text-muted)}
@@ -2243,9 +2244,9 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-select>select option small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-select>select option>.t-ico{flex:none;width:20px;height:20px;color:var(--text-muted)}
 .t-select>select option:has(small){align-items:flex-start}.t-select>select option:has(small)>.t-ico{margin-top:1px}
-.t-select>select option:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.t-select>select option:is(:hover,:focus-visible):enabled{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
 .t-select>select option:focus-visible{outline:1.5px solid var(--line-strong)}
-.t-select>select option:active:enabled{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-select>select option:active:enabled{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-select>select option:disabled{color:var(--text-muted);cursor:not-allowed}
 .t-select>select option:checked{font-weight:500}
 .t-select>select option::checkmark{content:"";order:1;flex:none;width:20px;height:20px;margin:1px 0 1px auto;background:var(--accent);--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico) center/20px no-repeat;mask:var(--ico) center/20px no-repeat}
@@ -2265,7 +2266,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-autocomplete-list>button{width:100%;height:44px;scroll-snap-align:start}
 .t-autocomplete-list>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .t-autocomplete-list mark{background:none;color:inherit;font-weight:500}
-.t-autocomplete-list>[aria-selected="true"]{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.t-autocomplete-list>[aria-selected="true"]{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
 @media (forced-colors:active){.t-autocomplete-list>[aria-selected="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-autocomplete-list>:not([aria-selected="true"]) mark{color:ButtonText}}
 @media (hover:hover){.t-autocomplete-list>button:not([aria-selected="true"],:active):hover{background:none}}
 .t-autocomplete-none{margin:0;padding:12px;font:400 15px/22px var(--font-text);color:var(--text-muted);overflow-wrap:anywhere}
@@ -2318,8 +2319,8 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-menu-wrap>.t-cal{max-height:calc(100dvh - 16px);overflow-y:auto}
 .t-cal-head{display:flex;align-items:center;justify-content:space-between;height:44px}
 .t-cal-title{min-height:44px;padding:0 8px 0 14px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out),scale var(--motion-fast) var(--ease-out)}
-.t-cal-title.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-title:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-cal-title:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent);scale:.97}
+.t-cal-title.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-cal-title:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-cal-title:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent);scale:.97}
 .t-cal-title:is(:focus-visible,.is-focus){outline:1.5px solid var(--accent);outline-offset:-2px}
 .t-cal-name{display:inline-flex;align-items:center;gap:2px}
 .t-cal-name>.t-ico{width:20px;height:20px;color:var(--text-muted)}
@@ -2332,8 +2333,8 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-cal-body button{display:grid;place-items:center;width:100%;height:44px;padding:0;border:0;background:none;color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;cursor:pointer}
 .t-cal-body button>span{display:grid;place-items:center;box-sizing:border-box;width:min(40px,100%);aspect-ratio:1;border-radius:var(--radius-pill);transition:background-color var(--motion-fast) var(--ease-out)}
 .t-cal-body button.is-out{color:var(--text-muted)}
-.t-cal-body button.is-hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-cal-body button:hover>span{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-cal-body button:is(:active,.is-active)>span{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-cal-body button.is-hover>span{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-cal-body button:hover>span{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-cal-body button:is(:active,.is-active)>span{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 /* The years, 4 by 5, and the months, 3 by 4, fill the place of the six weeks. Every button of one of them measures the same: 64 a year,
    and a month its column but 4 at each side, or all of it when the longest name needs it, as in a window of 320 */
 .t-cal-choices{display:grid;grid-auto-rows:minmax(0,1fr);height:100%}
@@ -2392,12 +2393,12 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:500}
 @media (forced-colors:active){:is(.t-sidenav,.t-contents) a[aria-current="page"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-sidenav a>.t-badge{forced-color-adjust:auto}}
 .t-sidenav a[aria-current="page"]>.t-ico{color:var(--accent)}
-@media (hover:hover){:is(.t-sidenav,.t-contents) a:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+@media (hover:hover){:is(.t-sidenav,.t-contents) a:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 /* The finger or the button down marks the link being chosen, the page that is open over its own tint. The ring goes inside: the menu
    clips what comes out of it. `a:where()` stays under `[data-quiet]`, which hides it */
-:is(.t-sidenav,.t-contents) a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) 6%,transparent)}
-:is(.t-sidenav,.t-contents) a:not([aria-current="page"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
-:is(.t-sidenav,.t-contents) a[aria-current="page"]:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,var(--accent-tint))}
+:is(.t-sidenav,.t-contents) a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
+:is(.t-sidenav,.t-contents) a:not([aria-current="page"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+:is(.t-sidenav,.t-contents) a[aria-current="page"]:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}
 a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-sidenav-end{margin-top:auto}
 .t-sidenav.is-collapsed :is(.t-sidenav-id>span:where(:not(.t-avatar,.t-avatars,.t-tipwrap,.t-tipped)),a>span:not(.t-badge,.t-avatar,.t-avatars)){display:none}
@@ -2461,9 +2462,9 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-wrow[aria-current="true"]{background:var(--accent-tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (forced-colors:active){.t-wrow{border:1px solid}.t-wrow[aria-current="true"]{border:3px solid Highlight}}
 /* A wide row mixes toward its state as every row of an opaque color; the chosen one over its tint, keeping its edge, and with no mark under a pointer */
-.t-wrow.is-hover:not([aria-current="true"]){background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}@media (hover:hover){.t-wrow:not([aria-current="true"]):hover{background:color-mix(in srgb,var(--surface-alt) 94%,var(--state-to))}}
-.t-wrow:not([aria-current="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--surface-alt) 88%,var(--state-to))}
-.t-wrow[aria-current="true"]:is(:active,.is-active){background:color-mix(in srgb,var(--accent-tint) 88%,var(--state-to))}
+.t-wrow.is-hover:not([aria-current="true"]){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-wrow:not([aria-current="true"]):hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-wrow:not([aria-current="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
+.t-wrow[aria-current="true"]:is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--accent-tint))}
 a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-num{text-align:right;font-variant-numeric:tabular-nums}
 .t-week{display:flex;flex-direction:column;gap:8px}
@@ -2498,7 +2499,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-str
 .t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--text)}
 .t-topbar-brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:400 24px/32px var(--font-title);color:inherit;text-decoration:none}
 .t-topbar .t-iconbtn{flex:none}
-.t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer}
+.t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer}
 @media (forced-colors:active){.t-search{border:1px solid}}
 .t-search>span:where(:not(.t-avatar,.t-avatars)){flex:1}
 .t-search kbd{font:500 13px/18px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--text-muted)}
@@ -2560,9 +2561,9 @@ div.t-contents-group>a{font:500 13px/18px var(--font-text)}
 div.t-contents-head{cursor:auto;padding:0;gap:0}
 .t-contents-head>a{flex:1;min-width:0}
 .t-contents-fold{all:unset;flex:none;display:grid;place-items:center;width:var(--t-contents-row);height:var(--t-contents-row);border-radius:var(--radius-photo);cursor:pointer}
-@media (hover:hover){:is(button.t-contents-head,.t-contents-fold):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-:is(button.t-contents-head,.t-contents-fold).is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
-:is(button.t-contents-head,.t-contents-fold):is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+@media (hover:hover){:is(button.t-contents-head,.t-contents-fold):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+:is(button.t-contents-head,.t-contents-fold).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
+:is(button.t-contents-head,.t-contents-fold):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 :is(.t-contents-head,.t-contents-fold):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
 .t-contents-level{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px 12px;padding-left:8px;border-left:1px solid var(--line)}
 /* The route of a page: its levels in one line, on a wide screen only, since a phone has the arrow of its header. What does not fit is
@@ -2595,8 +2596,8 @@ a:where(.t-crumbs a):is(:focus-visible,.is-focus),.t-crumbs [aria-current]:focus
 /* Only the current section has a line, straight at its left. With a background, any section is one round block, and that line goes */
 .t-toc a{border-radius:var(--radius-photo)}
 .t-toc a[aria-current]{border-radius:0 var(--radius-photo) var(--radius-photo) 0}
-.t-toc a.is-hover{background:color-mix(in srgb,var(--text) 6%,transparent)}@media (hover:hover){.t-toc a:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-.t-toc a:is(:active,.is-active){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.t-toc a.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-toc a:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-toc a:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-toc a[aria-current]:is(:active,.is-hover,.is-active){border-left-color:transparent;border-radius:var(--radius-photo)}@media (hover:hover){.t-toc a[aria-current]:hover{border-left-color:transparent;border-radius:var(--radius-photo)}}
 @media (forced-colors:active){.t-toc a{border-left:4px solid Canvas}.t-toc a[aria-current]:is(*,:active){border-left-color:Highlight}}
 a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:-1.5px}
@@ -2610,8 +2611,8 @@ a:where(.t-toc a):is(:focus-visible,.is-focus){outline:1.5px solid var(--line-st
 .t-tocbar-line{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 4px}
 .t-tocbar-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);text-align:left}
 button.t-tocbar-name{cursor:pointer}
-@media (hover:hover){button.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
-button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+@media (hover:hover){button.t-tocbar-name:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+button.t-tocbar-name:active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-tocbar-name:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:-2px}
 .t-tocbar-name>:is(span,div){min-width:0;display:flex;flex-direction:column}
 /* The bar is 56 with a name of one line and grows with one of two, which keeps 4 over it and under its position */
@@ -2645,7 +2646,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 @media (forced-colors:active){.t-file-rows{outline:1px solid CanvasText;outline-offset:-1px}}
 .t-file-rows>li{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;margin:0;padding:8px 0}
 .t-file-rows>li+li{border-top:1px solid var(--line)}
-.t-file-lead{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:var(--radius-photo);overflow:hidden;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-muted)}
+.t-file-lead{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:var(--radius-photo);overflow:hidden;background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text-muted)}
 .t-file-lead>.t-ico{width:20px;height:20px}
 .t-file-lead>img{width:100%;height:100%;object-fit:cover}
 .t-file-text{flex:1;min-width:0;font:400 16px/24px var(--font-text)}
@@ -2668,11 +2669,11 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:112px;padding:16px;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);border-radius:var(--radius-card);color:var(--text);font:400 15px/22px var(--font-text);text-align:center;cursor:pointer}
 .t-file-zone.is-disabled,.t-file-one.is-disabled{opacity:.5;cursor:not-allowed}
 .t-file-zone>.t-ico{color:var(--text-muted)}
-.t-file-zone.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 5%,transparent)}@media (hover:hover){.t-file-zone:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 5%,transparent)}}
-.t-file-zone:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}
+.t-file-zone.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}@media (hover:hover){.t-file-zone:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}}
+.t-file-zone:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}
 /* Three in a line, and fewer where a square would have no room for its X and what tries again */
 .t-file-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(84px,(100% - 25px)/3),1fr));gap:12px}
-.t-file-grid>li{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;aspect-ratio:1;margin:0;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-muted)}
+.t-file-grid>li{position:relative;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;aspect-ratio:1;margin:0;border-radius:var(--radius-photo);background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text-muted)}
 .t-file-grid>li:has(>.t-file-zone){background:none}
 .t-file-grid>li>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .t-file-grid>:is(.is-busy,.is-error)>:is(img,.t-file-doc){opacity:.5}
@@ -2681,8 +2682,8 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file-doc>.t-ico{color:var(--text-muted)}
 .t-file-doc>.t-file-name{justify-content:center;width:100%}
 :is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry){position:absolute;background:var(--surface-raised)}
-:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry).is-hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}@media (hover:hover){:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry):hover{background:color-mix(in srgb,var(--surface-raised) 94%,var(--state-to))}}
-:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry):is(:active,.is-active){background:color-mix(in srgb,var(--surface-raised) 88%,var(--state-to))}
+:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry).is-hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}@media (hover:hover){:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry):hover{background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}}
+:is(.t-file-grid,.t-file--photo) :is(.t-file-off,.t-file-retry):is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
 .t-file-grid .t-file-off{right:6px;top:6px;width:32px;height:32px}
 .t-file-grid .t-file-off>.t-ico{width:18px;height:18px}
 .t-file-grid .t-file-off::before{content:"";position:absolute;inset:-6px}
@@ -2700,7 +2701,7 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file--photo .t-upload-wrap:has(.t-upload--round){margin-bottom:1px}
 .t-file--photo .t-upload.is-bad>.img{opacity:.5}
 .t-file-dash:not(.is-error){background:none;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);box-sizing:border-box}
-@media (hover:hover){.t-file-dash:not(.is-error,.is-disabled):hover{background:color-mix(in srgb,var(--text) 5%,transparent)}}
+@media (hover:hover){.t-file-dash:not(.is-error,.is-disabled):hover{background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}}
 .t-file--photo .t-upload>:is(.img,.t-ico){pointer-events:none}
 /* Its symbol adds no height to the line it goes in */
 .t-file--photo .t-help>.t-ico{vertical-align:top;margin-top:1px}
@@ -2711,10 +2712,10 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file--compact{display:inline-grid;vertical-align:top;flex:none;width:44px;height:44px}
 .t-file--compact::before{inset:-4px;border-radius:24px}
 .t-file--compact:has(.t-file-one--square)::before{border-radius:calc(var(--radius-photo) + 4px)}
-.t-file-one{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);cursor:pointer}
+.t-file-one{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text);cursor:pointer}
 .t-file-one--square{border-radius:var(--radius-photo)}
-.t-file-one.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}@media (hover:hover){.t-file-one:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 11%,transparent)}}
-.t-file-one:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) 17%,transparent)}
+.t-file-one.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-file-one:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-file-one:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-file-one:focus-visible{outline:1.5px solid var(--line-strong);outline-offset:2px}
 .t-file-one>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media (hover:hover){.t-file-one:hover:where(:not(.is-disabled))>img{filter:brightness(.92)}}

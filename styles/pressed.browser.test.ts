@@ -104,13 +104,13 @@ describe('pressed state of every tappable piece', () => {
 					const readable = (sheet) => { try { return !!sheet.cssRules; } catch { return false; } };
 					for (const sheet of [...document.styleSheets].filter(readable)) for (const rule of flat(sheet.cssRules)) {
 						const text = rule.cssText;
-						if (/^\\.t-iconbtn:(hover|active)/.test(text)) found.push(text.match(/surface-alt\\)? (\\d+)%|(\\d+)%/)?.[0] ?? '');
+						if (/^\\.t-iconbtn:(hover|active)/.test(text)) found.push(text.match(/var\\((--state-[a-z-]+)\\)/)?.[1] ?? '');
 					}
 					return found;
 				})()`);
-				expect(percents.join(' ')).toContain('11%');
-				expect(percents.join(' ')).toContain('17%');
-				expect(percents.join(' ')).not.toContain('76%');
+				// The amount is the one of the tokens, never written here
+				expect(new Set(percents.filter(Boolean))).toEqual(new Set(['--state-rest-hover', '--state-rest-press']));
+				expect([await page.variable('.telar', '--state-rest-hover'), await page.variable('.telar', '--state-rest-press')]).toEqual(['11%', '17%']);
 			} finally {
 				await page.close();
 			}

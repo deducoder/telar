@@ -130,7 +130,7 @@ describe('telar.css pieces from the canvas', () => {
 
 	it('puts the two actions of a page in one pill, each half answering on its own over its veil, and cuts a long title before it', () => {
 		expect(css).toContain('.t-pagehead--tab>h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
-		expect(css).toContain('.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) 5%,transparent)}');
+		expect(css).toContain('.t-headpill{display:flex;align-items:center;gap:8px;flex:none;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}');
 	});
 
 	it('sets the name of a photo card that a product writes in the sans of the text', () => {
