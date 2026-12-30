@@ -43,6 +43,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	},
 	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste', '#copy-button-props': '#props' },
 	'components/disclosure': { '#disclosure': '#try-it', '#closed': '#states', '#demo-closed': '#states', '#open': '#states', '#demo-open': '#states', '#disclosure-props': '#props' },
+	'components/breadcrumbs': { '#breadcrumbs-props': '#props' },
 	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types', '#field-props': '#props' },
 	'components/inputs': {
 		'#text-area': '#try-it',

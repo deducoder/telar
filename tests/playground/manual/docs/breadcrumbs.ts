@@ -4,30 +4,55 @@ import type { Docs } from './types';
 export const docs: Docs = {
 	sections: [
 		{
-			id: "route",
+			id: "try-it",
 			level: 2,
-			title: "Route",
+			title: "Try it",
 			components: ["Breadcrumbs"],
 			blocks: [
-				{ type: 'text', text: "Arriba del título de una página, en una pantalla ancha. El producto da todos los niveles (<code>items</code>), cada uno con su nombre (<code>label</code>) y su enlace (<code>href</code>); el último es la página actual. Telar muestra los últimos cuatro. Al subir, el nivel que había salido regresa." },
-				{ type: 'demo', id: "route", piece: "Breadcrumbs", caption: "Entra a un nivel con el botón y sube con la ruta. En un teléfono la ruta no sale: la cabecera ya trae su flecha para regresar." },
-				{ type: 'rules', items: [
-					"<b>El inicio es opcional.</b> El inicio puede salir de la ruta, porque la navegación del producto ya lleva a él.",
-					"<b>La actual no se toca.</b> La página actual no es enlace: ya estás ahí.",
-					"<b>La flecha es de las filas.</b> Los niveles se separan con «/». La flecha «›» dice en Telar que una fila abre algo."
-				] },
+				{ type: 'text', text: "Arriba del título de una página, en una pantalla ancha. El producto da todos los niveles (<code>items</code>), cada uno con su nombre (<code>label</code>) y su enlace (<code>href</code>); el último es la página actual. Telar muestra los últimos cuatro. En un teléfono la ruta no sale: la cabecera ya trae su flecha para regresar." },
+				{ type: 'try', id: "try-breadcrumbs", piece: "Breadcrumbs" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "La ruta arriba de una página, junto a otras piezas. Solo se ve en una pantalla ancha." }]
+		},
+		{
+			id: "route",
+			level: 3,
+			title: "Going down and up",
+			blocks: [
+				{ type: 'text', text: "Entra a un nivel con el botón y sube con la ruta: al subir, el nivel que había salido regresa." },
+				{ type: 'demo', id: "route", piece: "Breadcrumbs" },
 			]
 		},
 		{
 			id: "long-name",
-			level: 2,
+			level: 3,
 			title: "Long name",
 			blocks: [
 				{ type: 'text', text: "La ruta va siempre en una línea. Si no cabe, solo se corta el nombre de la página actual, que se lee completo en su título." },
-				{ type: 'demo', id: "long-name", piece: "Breadcrumbs", caption: "Solo se corta la página actual. Se ve desde 1024 de ancho." },
-				{ type: 'rules', items: [
-					"<b>Nombres cortos arriba.</b> Los nombres de los niveles de arriba no se cortan: que sean cortos. Si juntos ocupan más que la página, el final de la ruta no se ve."
-				] },
+				{ type: 'demo', id: "long-name", piece: "Breadcrumbs" },
+			]
+		},
+		{
+			id: "over-tabs",
+			level: 3,
+			title: "Over tabs",
+			blocks: [
+				{ type: 'text', text: "La ruta dice dónde está la página y las pestañas cambian lo que hay dentro de ella." },
+				{ type: 'demo', id: "over-tabs", piece: "Breadcrumbs" },
+			]
+		},
+		{
+			id: "states",
+			level: 2,
+			title: "States",
+			blocks: [
+				{ type: 'text', text: "Un nivel de arriba en reposo, señalado, presionado y con foco. En una pantalla angosta la ruta no sale y aquí se ve solo el título." },
+				{ type: 'state-table', id: "try-breadcrumbs", piece: "Breadcrumbs" }
 			]
 		},
 		{
@@ -45,6 +70,10 @@ export const docs: Docs = {
 	],
 	which: { head: ["Necesidad", "Uso"], rows: [["Decir en qué parte del producto está una página y subir de nivel, en una pantalla ancha", "Breadcrumbs"], ["Regresar al nivel de arriba en un teléfono", "La flecha de la cabecera"], ["Cambiar entre páginas hermanas", "Link selector"], ["Ir a los lugares principales del producto", "La navegación lateral o la tab bar"], ["Ir a una sección de la misma página", "On this page"]] },
 	rules: [
+		"<b>El inicio es opcional.</b> El inicio puede salir de la ruta, porque la navegación del producto ya lleva a él.",
+		"<b>La actual no se toca.</b> La página actual no es enlace: ya estás ahí.",
+		"<b>La flecha es de las filas.</b> Los niveles se separan con «/». La flecha «›» dice en Telar que una fila abre algo.",
+		"<b>Nombres cortos arriba.</b> Los nombres de los niveles de arriba no se cortan: que sean cortos. Si juntos ocupan más que la página, el final de la ruta no se ve.",
 		"<b>Una página, siempre su ruta.</b> La ruta dice cómo está hecho el producto, nunca el camino que siguió la persona: es la misma si llegó por un enlace directo o por la búsqueda.",
 		"<b>Completa, sin recortes.</b> Da siempre todos los niveles. Telar elige cuáles se ven: no los recortes tú.",
 		"<b>Una ruta por página.</b> Arriba de su título.",

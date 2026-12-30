@@ -235,6 +235,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { card: '#try-it', 'opens-its-detail': '#opens-its-detail', 'card-with-actions': '#card-with-actions', 'card-props': '#props', 'card-snippets': '#card-snippets', 'card-events': '#card-events', 'which-one': '#which-one', rules: '#rules' },
 		demos: { card: '#try-it', 'opens-its-detail': '#demo-opens-its-detail', 'card-with-actions': '#demo-card-with-actions' }
 	},
+	'components/breadcrumbs': {
+		sections: { route: '#route', 'long-name': '#long-name', 'on-this-page': '#on-this-page', 'breadcrumbs-props': '#props' },
+		demos: { route: '#demo-route', 'long-name': '#demo-long-name' }
+	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },
 		demos: {

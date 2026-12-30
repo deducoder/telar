@@ -97,10 +97,12 @@ describe('what the page of the states tells', () => {
 		expect(silent).toEqual([]);
 	});
 
-	it('has every piece whose page draws its states, but the bar of a screen, which answers as the buttons in it', () => {
+	it('has every piece whose page draws its states, but the bar of a screen, which answers as the buttons in it, and the route, which a phone hides', () => {
 		const answers = attempts.filter(({ attempt }) => attempt.states?.rows.some(({ name }) => name !== 'Reposo' && stateNames.includes(name as (typeof stateNames)[number])));
 		const drawn = Object.values(pieces).flatMap(({ file }) => (file ? [file.replace(/^.*try-/, '')] : []));
-		expect(answers.map(({ name }) => name).filter((name) => !drawn.includes(name))).toEqual(['app-bar']);
+		expect(answers.map(({ name }) => name).filter((name) => !drawn.includes(name))).toEqual(['app-bar', 'breadcrumbs']);
+		// The table of the route is empty under 1024, so this page draws it by hand, with the names of the states its table has
+		expect(Object.keys(pieces.breadcrumbs.also!)).toEqual(['Señalado', 'Presionado', 'Foco']);
 	});
 
 	it('takes the column that the table of the piece has', () => {

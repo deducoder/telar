@@ -56,8 +56,8 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Breadcrumbs its own page, with a route to go through, a long name and how the bar of On this page takes it', () => {
-		expect(titles(breadcrumbs)).toEqual(['Route', 'Long name', 'On this page']);
-		expect(breadcrumbs.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['route', 'long-name']);
+		expect(titles(breadcrumbs)).toEqual(['Try it', 'Examples', 'Going down and up', 'Long name', 'Over tabs', 'States', 'On this page']);
+		expect(breadcrumbs.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['route', 'long-name', 'over-tabs']);
 		expect((breadcrumbs.rules ?? []).join(' ')).toContain('nunca el camino que siguió la persona');
 	});
 
