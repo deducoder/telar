@@ -27,7 +27,7 @@
 /* ---- Components (layer 2 tokens only) ---- */
 /* The ring of the keyboard, the same in every piece: blue, and red in what destroys or has an error. With no weight, so a piece that goes from edge to edge
    draws it inside, and the field where one writes says it with its line */
-:where(.telar) :where([class^="t-"],[class*=" t-"]):where(:focus-visible){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+:where(.telar) :where(:focus-visible){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 /* --t-ring is the color of that ring: a piece writes it once and every ring inside it follows, also the ones of its own buttons */
 .t-btn--destructive,.t-btn--danger,.t-iconbtn--danger,.t-menu .danger,.t-notice--danger.t-notice--action{--t-ring:var(--danger)}
 :is(.t-input,.t-select--compact>select,.t-code-input,.t-stepper,.t-group,.t-upload,.t-file .t-file-add,.t-file li).is-error,.t-file li:has(.is-error),.t-input.is-error~.t-fieldbtn,:is(.t-upload,.t-file-one).is-bad{--t-ring:var(--danger)}
@@ -1680,8 +1680,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 /* A row of pills that may not fit, for sections or filters: it reaches both edges of the screen and slides sideways, cut at the right edge with no arrows or shadows; its first and last pills keep the margin of the page (16). Pills that fit stay together from the margin, never stretched: the row would change shape when a section comes or goes. */
 .t-pills--scroll{display:flex;gap:8px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .t-pills--scroll::-webkit-scrollbar{display:none}
-/* The 2 px a pill takes above and below to be touched stay inside the row, or the row would scroll up and down */
-.t-pills--scroll:where(:not(.t-pills--follow)){padding-block:2px;margin-block:-2px}
+/* The 2 px a pill takes above and below to be touched, and the 4 of its ring, stay inside the row, or the row would scroll up and down and cut the ring */
+.t-pills--scroll:where(:not(.t-pills--follow)){padding-block:4px;margin-block:-4px}
 .t-pills--scroll>.t-pill{flex:none}
 /* Pills that follow the content: the row stays at the top of a long page, over the surface of the page so nothing shows under it. Its pills are links to the sections, marked with is-on */
 .t-pills--follow{position:sticky;top:0;z-index:1;padding-block:8px;background:var(--surface)}
@@ -2450,7 +2450,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-board-col>div{display:flex;flex-direction:column;gap:12px}
 .t-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
 .t-toolbar>.t-affix{flex:1;min-width:0;max-width:360px}
-.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden;padding-block:2px;margin-block:-2px}
+.t-toolbar-pills{display:flex;gap:8px;min-width:0;overflow:hidden;padding:4px;margin:-4px}
 .t-toolbar-end{margin-left:auto}
 .t-seg--icons{flex:none}.t-seg--icons>button{flex:none;width:56px}
 .t-wrows{display:flex;flex-direction:column;gap:8px}

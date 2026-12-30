@@ -86,6 +86,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: al esperar con el puntero encima, con la barra espaciadora o con su menú abierto, conservaba el fondo de ese estado.
   - Después: apagado gana a esperando, esperando a presionado y presionado a señalado.
   - Revisa: nada, si usas los componentes.
+- El anillo del foco llega a todo lo que se toca y ya no se corta en una fila de pastillas.
+  - Antes: los botones y los enlaces de un control segmentado, y los de tu producto sin clase de Telar, llevaban el anillo del navegador; en `t-pills--scroll` y `t-toolbar-pills` el anillo salía cortado arriba y abajo.
+  - Después: todos llevan el anillo de Telar, sin peso, así que cualquier regla tuya gana, y esas filas le dejan lugar sin medir más.
+  - Revisa: si tu producto dibuja su propio foco, nada; si contaba con el del navegador, ahora es azul.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

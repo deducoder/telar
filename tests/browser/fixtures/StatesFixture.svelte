@@ -58,6 +58,12 @@
 	<button type="button" class="t-swatch" role="radio" aria-checked="false" aria-label="Lana" data-name="swatch" style="background:#888"></button>
 	<div class="t-times-rows" role="listbox" aria-label="Horas"><button type="button" role="option" aria-selected="false" data-name="time">10:00</button></div>
 	<div class="t-cal-body"><button type="button" data-name="date in month"><span>13</span></button></div>
+	<!-- With no class of its own, and in a row that slides or that cuts what does not fit -->
+	<div class="t-seg" role="group" aria-label="Filtro"><button type="button" aria-pressed="true" data-name="filter">Activos</button><a href="#states" data-name="seg link">Resumen</a></div>
+	<button type="button" data-name="bare">De la página</button>
+	<div class="t-pills t-pills--scroll" style="margin-inline:0"><button type="button" class="t-pill" data-name="sliding pill">Todo</button></div>
+	<div class="t-chips t-chips--scroll" style="margin-inline:0"><button type="button" class="t-pill t-chip" aria-pressed="false" data-name="sliding chip">Nuevos</button></div>
+	<div class="t-toolbar-pills"><button type="button" class="t-pill" data-name="toolbar pill">Todas</button></div>
 	<!-- What is off and has to be read: each one with its reason -->
 	<div class="t-field" style="width:100%"><input class="t-input" data-name="field off" aria-label="Correo" value="ana@correo" disabled /></div>
 	<div data-name="select off" style="width:100%"><Select label="Sucursal" options={PLACES} value="centro" help="Cerrada hoy" disabled /></div>

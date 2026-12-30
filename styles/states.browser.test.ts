@@ -172,7 +172,7 @@ const RINGS: Record<string, { on?: string; inside?: 'shadow' | 'outline' }> = {
 	[named('chosen date')]: { on: `${named('chosen date')}>span` },
 	'[data-of="slider"] input': { on: '[data-of="slider"] .t-slider-thumb' }
 };
-const ALONE = ['primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'disclosure', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
+const ALONE = ['filter', 'seg link', 'bare', 'sliding pill', 'sliding chip', 'toolbar pill', 'primary', 'tonal', 'secondary', 'text', 'icon', 'icon plain', 'icon primary', 'icon float', 'pill', 'stepper', 'tab', 'day', 'search', 'upload', 'code tab', 'contents row', 'header', 'switch', 'switch on', 'check', 'check on', 'radio', 'disclosure', 'chosen pill', 'chosen chip', 'chosen tab', 'chosen header', 'chosen bar', 'chosen page', 'chosen row'];
 
 /** The ring a piece draws with the focus of the keyboard: its line, its color and where it goes. */
 async function ring(page: Page, focused: string, on = focused) {
@@ -196,6 +196,26 @@ describe('the ring of the keyboard', () => {
 				expected[focused] = [blue, inside === 'shadow' ? '0px 0px 0px 1.5px inset' : inside ? 'inside' : 'outside at 2px'];
 			}
 			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a row that slides sideways or cuts what does not fit', () => {
+	it.each(['sliding pill', 'sliding chip', 'toolbar pill'])('leaves room for the whole ring of what is inside, and stays as tall as it: %s', async (name) => {
+		const page = await open();
+		try {
+			const room = await page.raw.locator(named(name)).evaluate((piece) => {
+				const row = piece.parentElement!;
+				const [inner, outer] = [piece.getBoundingClientRect(), row.getBoundingClientRect()];
+				const { marginTop, marginBottom } = getComputedStyle(row);
+				return { sides: [inner.top - outer.top, outer.bottom - inner.bottom, inner.left - outer.left], tall: outer.height + parseFloat(marginTop) + parseFloat(marginBottom) - inner.height, slides: row.scrollHeight - row.clientHeight };
+			});
+			// The ring goes 2 away and measures 1.5
+			for (const side of room.sides) expect(side).toBeGreaterThanOrEqual(3.5);
+			expect(room.slides).toBe(0);
+			expect(room.tall).toBeLessThanOrEqual(name === 'sliding chip' ? 4 : 0);
 		} finally {
 			await page.close();
 		}
