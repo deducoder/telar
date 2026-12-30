@@ -1107,9 +1107,9 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-more{display:flex;flex:none}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{display:inline-flex;align-items:center;gap:6px;min-width:0;height:var(--t-appbar-line);border-radius:6px;color:var(--text-muted);font:400 14px/20px var(--font-text);text-decoration:none;white-space:nowrap;transition:color var(--motion-fast) var(--ease-out)}
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from>.t-ico{width:18px;height:18px}
-.t-appbar-from:is(:active,.is-hover,.is-active){color:var(--text)}@media (hover:hover){.t-appbar-from:hover{color:var(--text)}}
 .t-appbar-from:is(:focus-visible,.is-focus){outline:1.5px solid var(--line-strong);outline-offset:2px}
 }
+.t-appbar-from:is(:active,.is-hover,.is-active){color:var(--text)}@media (hover:hover){.t-appbar-from:hover{color:var(--text)}}
 @media (min-width:1024px) and (pointer:coarse){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)){--t-appbar-line:44px}}
 /* Sticky: the buttons stay where they are and only the title leaves. The head goes up with the page until nothing but an empty tail as tall as
    the line, or as the buttons of the product when they are taller, is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
