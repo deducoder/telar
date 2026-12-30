@@ -52,7 +52,8 @@ for (const theme of behaviorThemes) {
 				for (const id of ['hover', 'pressed']) {
 					const state = await page.raw.evaluate(read, id);
 					expect(state.buttons[0].paint).not.toBe('rgba(0, 0, 0, 0)');
-					expect(state.buttons[0].width).toBe(state.buttons[1].width);
+					// A pressed button shrinks whole
+					expect(state.buttons[0].width).toBe(Math.round(state.buttons[1].width * (id === 'pressed' ? 0.97 : 1)));
 				}
 			} finally {
 				await page.close();

@@ -74,8 +74,10 @@ for (const width of [320, 1024]) {
 			for (const name of ['text-hover', 'text-pressed']) {
 				const { other, next, fill } = drawn[width][name];
 				expect(fill[0], name).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
-				near(other!.width, next.width);
-				near(other!.height, next.height);
+				// A pressed button shrinks whole
+				const size = name === 'text-pressed' ? 0.97 : 1;
+				near(other!.width, next.width * size);
+				near(other!.height, next.height * size);
 			}
 		});
 

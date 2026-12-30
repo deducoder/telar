@@ -44,7 +44,7 @@
 .t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--size-control);padding:0 24px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 /* On a computer that is used with a mouse the sizes of `tokens.css` are smaller, and so is the letter: this same condition goes after each piece that has one */
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn{padding:0 18px;font:400 15px/22px var(--font-text)}}
-.t-btn:active{transform:scale(.97)}
+.t-btn:is(:active,.is-active){transform:scale(.97)}
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .t-btn--primary.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent));border-color:transparent}@media (hover:hover){.t-btn--primary:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent));border-color:transparent}}
@@ -77,8 +77,8 @@
 /* A blocked one stays as it is: each variant guards its pointer and pressed rules with `:where()`, which adds them no weight, as they
    come after the disabled one */
 /* An icon button shrinks when pressed as a text button does, unless it is blocked */
-.t-iconbtn:active{transform:scale(.97)}
-.t-iconbtn:is(:disabled,.is-disabled,.is-busy):active{transform:none}
+.t-iconbtn:is(:active,.is-active){transform:scale(.97)}
+.t-iconbtn:is(:disabled,.is-disabled,.is-busy):is(:active,.is-active){transform:none}
 @media (forced-colors:active){.t-iconbtn:where(:not(.t-iconbtn--plain)){border:1px solid}}
 
 /* Field */
@@ -216,10 +216,10 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 .t-pagination-row>.t-pagination-step{position:relative;display:inline-flex;justify-content:center;gap:4px;padding:0 16px}
 .t-pagination-step[aria-disabled]{opacity:var(--state-disabled);cursor:not-allowed}
-@media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
-.t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
+.t-pagination-row>a[href]:not([aria-current]).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-pagination-row>a[href]:not([aria-current]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 @media (forced-colors:active){.t-pagination-row>a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-.t-pagination-row>a:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-pagination-row>a:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-pagination-row>.t-pagination-count{display:none}
 /* Seven places and the two ends take 578, and some more in a wider letter: in a place narrower than 600, as a phone or a panel, only the arrows and the count are drawn */
 @container (max-width:599.98px){.t-pagination-row{flex-wrap:nowrap;justify-content:space-between;gap:16px}
@@ -288,7 +288,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-swipe-act.is-hover:not(.is-gone){background-color:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--danger))}@media (hover:hover){.t-swipe-act:hover:not(.is-gone){background-color:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--danger))}}
 .t-swipe-act:is(:active,.is-active):not(.is-gone){background-color:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--danger))}
 /* Its ring goes inside: the card that slides is cut at the edge of the list, and so would a ring outside */
-.t-swipe-act:focus-visible{outline:1.5px solid var(--on-accent);outline-offset:-4px}
+.t-swipe-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--on-accent);outline-offset:-4px}
 /* When the line has left, the action that fills it loses its color where it is and keeps its line, dashed: the removed place starts there */
 .t-swipe-act.is-gone{background-color:transparent;outline-color:var(--line-strong)}
 .t-li-total{display:flex;align-items:flex-start;gap:16px;padding:0 16px;font:400 16px/24px var(--font-text);color:var(--text)}
@@ -305,7 +305,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-disc-i svg{transition:transform var(--motion-base) var(--ease-fold)}
 .t-disc[aria-expanded="true"] .t-disc-i svg{transform:rotate(180deg)}
 @media (hover:hover){.t-disc:hover .t-disc-i{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
-.t-disc:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px;border-radius:var(--radius-card)}
+.t-disc:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px;border-radius:var(--radius-card)}
 .t-disc-s{display:flex;flex-direction:column;gap:16px}
 .t-disc-body{display:flex;flex-direction:column;gap:8px}
 /* Locked row: what another plan unlocks */
@@ -549,7 +549,7 @@ in bands; `--t-shift` its icon */
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);gap:0}
 .t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:var(--size-control-small);border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
-@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover:where(:not(:disabled,[aria-disabled="true"])){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]).is-hover:where(:not(:disabled,[aria-disabled="true"])){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover:where(:not(:disabled,[aria-disabled="true"])){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight!important}}
 /* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
@@ -576,7 +576,7 @@ in bands; `--t-shift` its icon */
 /* Tabs: a segmented control whose segments show each its own content under it, 20 below and 4 in from its sides. The tab and the content
    take the ring of the options of a form */
 .t-tabs-panel{margin-top:20px;padding:0 4px}
-.t-seg>[role="tab"]:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-seg>[role="tab"]:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-tabs-panel:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:8px;border-radius:var(--radius-photo)}
 /* A link selector and the tabs scroll sideways when their labels do not fit: every segment is as wide as the longest label, so the indicator still
    shares the width as --segs and --shown say, and each label is read whole on one line */
@@ -641,7 +641,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}
 /* Optical compensation: the signs go in text-muted so they do not outweigh the number; full text on hover */
 .t-stepper button{display:grid;place-items:center;width:var(--size-control-bar);height:var(--size-control-bar);padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
-@media (hover:hover){.t-stepper button:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
+.t-stepper button.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}@media (hover:hover){.t-stepper button:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper output{font:500 15px/22px var(--font-text)}}
 /* Field stepper: labelled and alone, full width, the number can be typed */
@@ -827,7 +827,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-grip{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:grab;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-grip.is-hover,.t-sort .grip.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){:is(.t-grip,.t-sort .grip):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 :is(.t-grip,.t-sort .grip):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
-.t-grip:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:-2px}
+.t-grip:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:-2px}
 /* Rows that sort and open: grip at left, the link row takes the rest */
 .t-dl>.t-srow{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-height:0;padding:0;border-top:0}
 .t-dl>.t-srow+.t-srow{background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
@@ -1233,8 +1233,8 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-tabbar a[aria-current]{color:var(--accent);font-weight:500}
 .t-tabbar-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--tabs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
 @media (forced-colors:active){.t-tabbar-ind{background:Highlight}.t-tabbar a[aria-current]{forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-@media (hover:hover){.t-tabbar a:not([aria-current]):hover,.t-header nav a:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
-.t-tabbar a:focus-visible,.t-header nav a:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-tabbar a:not([aria-current]).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-tabbar a:not([aria-current]):hover,.t-header nav a:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+.t-tabbar a:is(:focus-visible,.is-focus),.t-header nav a:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 
 /* Feedback: badge tones, notice as action, toast tones, empty state, skeleton */
 /* Status badges carry the icon of their notice (16), not a dot: the shape says the state without color */
@@ -1405,7 +1405,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-tabbar .t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) var(--state-press),var(--surface-inset))}
 
 /* Less motion shortens the transitions that exist, with the tokens they all use; a duration given to every element would make each of them a transition of all, width and padding included. */
-@media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:active,.t-iconbtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.telar.telar{--motion-fast:120ms;--motion-base:120ms;--motion-slide:120ms;--motion-exit:120ms}.telar *{animation:none !important}.t-btn:is(:active,.is-active),.t-iconbtn:is(:active,.is-active){transform:none}}
 /* Level 3 in dark: no shadow, so the edge is a line (06 Elevation) */
 .t-dialog{box-shadow:var(--t-dark-outline)}
 
@@ -1704,7 +1704,7 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-days>button:not([aria-pressed="true"]):is(:active,.is-active):where(:not(:disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-days>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-days>button{border:1px solid}.t-days>button[aria-pressed="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-.t-days>button:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-days>button:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 /* Common choices (canvas v134, 02 Selection) */
 .t-pills--fill{display:flex;gap:8px}
 .t-pills--fill>.t-pill{flex:1;min-width:0;justify-content:center;padding:0 12px}
@@ -2070,9 +2070,9 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100%;background:inherit;pointer-events:none}
 /* Motion (canvas v155, 12 Motion). Only transform, opacity and clip-path move; nothing with text scales or bounces, except the press of a button. */
 .t-switch:checked::after{transform-origin:right center}
-.t-switch:active:not(:disabled)::after{transform:scaleX(1.25)}
-.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px) scaleX(1.25)}
-@media (prefers-reduced-motion:reduce){.t-switch:active:not(:disabled)::after{transform:none}.t-switch:checked:active:not(:disabled)::after{transform:translateX(20px)}}
+.t-switch:is(:active,.is-active):not(:disabled)::after{transform:scaleX(1.25)}
+.t-switch:checked:is(:active,.is-active):not(:disabled)::after{transform:translateX(20px) scaleX(1.25)}
+@media (prefers-reduced-motion:reduce){.t-switch:is(:active,.is-active):not(:disabled)::after{transform:none}.t-switch:checked:is(:active,.is-active):not(:disabled)::after{transform:translateX(20px)}}
 /* Indicator of the tab bar and the segmented control: its two edges travel apart. The leading edge leaves first and the trailing one
    catches up, each with --spring, so it stretches toward where it goes and shrinks as it lands. The component sets data-dir (r or l). */
 @property --t-l{syntax:'<percentage>';inherits:false;initial-value:0%}
