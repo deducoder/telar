@@ -266,6 +266,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/page-dots': {
 		sections: { 'position-dots': '#try-it' },
 		demos: { 'position-dots-first': '#demo-position-dots-first', 'position-dots-last': '#demo-position-dots-last' }
+	},
+	'components/qr-code': {
+		sections: { 'qr-code': '#try-it', 'with-a-caption': '#with-a-caption', size: '#size', 'long-texts': '#long-texts' },
+		demos: { 'qr-code': '#demo-qr-code', 'with-a-caption': '#demo-with-a-caption', size: '#size' }
 	}
 };
 

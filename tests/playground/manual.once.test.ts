@@ -43,7 +43,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives QR code its own page, with the rules of its two tiles and of how long its text is', () => {
-		expect(titles(qrCode)).toEqual(['QR code', 'With a caption', 'Size', 'Long texts']);
+		expect(titles(qrCode)).toEqual(['Try it', 'Examples', 'With a caption', 'In a grid', 'With a written code', 'States', 'Size', 'Long texts']);
 		const all = (docs: Docs) => [...(docs.rules ?? []), ...docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])))].join(' ');
 		for (const rule of ['teja clara de 200', 'la chica (<code>size="small"</code>)', 'Hasta 180 letras']) expect(all(qrCode)).toContain(rule);
 	});
