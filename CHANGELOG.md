@@ -103,7 +103,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: un formulario queda 4 más corto por campo. Si pusiste a mano un alto de 52 junto a un campo, cámbialo a `var(--size-control)`.
 - En una computadora que se usa con ratón, los campos y los botones son más chicos.
   - Antes: medían lo mismo que en un teléfono en cualquier ancho.
-  - Después: en una ventana de 1024 o más con ratón, un campo o un botón mide 40, con letra de 15, y un botón chico, también el del pie de una tarjeta, 32, con letra de 14. Un botón de ícono mide 40, también con `large`, igual que `t-seg`, `t-search` y el `Select` y el `Stepper` sueltos. Una pantalla ancha que se usa con el dedo conserva las medidas del teléfono.
+  - Después: en una ventana de 1024 o más con ratón, un campo o un botón mide 40, con letra de 15, y un botón chico, también el del pie de una tarjeta y el de ícono de su cabeza, 32, con letra de 14. Un botón de ícono mide 40, también con `large`, igual que `t-seg`, `t-search` y el `Select` y el `Stepper` sueltos. Una pantalla ancha que se usa con el dedo conserva las medidas del teléfono.
   - Revisa: tus pantallas en una computadora, donde ahora cabe más. Si pusiste a mano el alto de algo que va junto a un campo o a un botón, usa `--size-control`, `--size-control-small` o `--size-control-bar`, que ya cambian solas.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
