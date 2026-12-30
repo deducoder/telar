@@ -48,6 +48,7 @@ export const attempt: Attempt = {
 		{ name: 'Respuesta', prop: 'error, checking, success, submitted', options: [['Ninguna', {}], ['Error', { $error: true, submitted: true }], ['Error al salir', { $error: true }], ['Espera', { checking: 'Revisando…' }], ['Correcto', { success: 'Sí se puede usar.' }]] }
 	],
 	toggles: [
+		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
 		{ name: 'Ayuda', prop: 'help', props: { $help: true }, on: true },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Contador', prop: 'count', props: { maxlength: 40, count: written('(written, max) => `${written} de ${max}`', (written: number, max?: number) => `${written} de ${max}`) }, off: (chosen) => (numeric(chosen) || own(chosen)) && 'Solo en un texto con máximo' },

@@ -95,6 +95,7 @@ export const attempt: Attempt = {
 		{ name: 'Idioma', prop: 'label, separator, placeholder, decreaseLabel, increaseLabel, hourLabel, minuteLabel, locale, yearsLabel, prevLabel, nextLabel, refusedText', options: [['Español', {}], ['Inglés', { $english: true }]] }
 	],
 	toggles: [
+		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
 		{ name: 'Ayuda', prop: 'help', props: { $help: true }, on: true },
 		{ name: 'Opcional', prop: 'optional, clearLabel', props: { $optional: true } },
 		{ name: 'Con límites', prop: 'min, max, invalidText', props: { $limits: true } },

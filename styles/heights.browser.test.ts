@@ -155,6 +155,28 @@ describe('on a computer with a mouse', () => {
 	});
 });
 
+describe('the small field', () => {
+	it('is 32 on a computer with a mouse, with the letter of 14', async () => {
+		const page = await open(COMPUTER, true);
+		try {
+			expect(await boxes(page)).toEqual(same(32));
+			expect(await letters(page)).toEqual(same('14px'));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([['a phone', PHONE], ['a wide screen that is touched', WIDE_TOUCH]] as const)('is a field like any other on %s: 48, with the letter of 16', async (_, screen) => {
+		const page = await open(screen, true);
+		try {
+			expect(await boxes(page)).toEqual(same(48));
+			expect(await letters(page)).toEqual(same('16px'));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('on a wide screen that is touched', () => {
 	it('all of them keep the sizes of a phone', async () => {
 		const [wide, phone] = [await open(WIDE_TOUCH), await open(PHONE)];

@@ -46,6 +46,7 @@ En el máximo el más se apaga y, si el producto da `maxText`, una región `aria
 | `step` | `number` | `1` | con `step` menos y más van al múltiplo anterior o siguiente (de 5 en 5) |
 | `values` | `number[]` | | menos y más recorren esa lista (como `[7, 14, 30]`), cuyos extremos son el mínimo y el máximo, en lugar de `min`, `max` y `step` |
 | `variant` | `'default' \| 'small' \| 'field'` | `'default'` | `default`, suelto; `small`, el chico de una línea, que puede quitarla; `field`, con forma de campo, donde el número también se escribe |
+| `small` | `boolean` | `false` | con `variant="field"`, mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `decreaseLabel` | `string` | obligatorio | el nombre del botón de menos, que oye un lector de pantalla |
 | `increaseLabel` | `string` | obligatorio | el nombre del botón de más, que oye un lector de pantalla |
 | `removeLabel` | `string` | `'Quitar'` | el nombre del botón de quitar, que toma el lugar del menos; solo con `onremove` |

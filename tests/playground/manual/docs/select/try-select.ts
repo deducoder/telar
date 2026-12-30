@@ -41,6 +41,7 @@ export const attempt: Attempt = {
 		{ name: 'Ícono', prop: 'icon, options.icon', options: [['Del campo', { icon: BELL }], ['En cada opción', { $icon: true }], ['Ninguno', {}]], only: (chosen) => (none(chosen) ? ['Del campo', 'Ninguno'] : undefined) }
 	],
 	toggles: [
+		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
 		{ name: 'Segunda línea', prop: 'options.detail', props: { $detail: true }, on: true, off: none },
 		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true }, on: true, off: none },
 		{ name: 'Grupos', prop: 'options.group', props: { $group: true }, on: true, off: none },

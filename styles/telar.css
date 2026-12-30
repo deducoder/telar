@@ -85,7 +85,7 @@
 .t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}
 .t-field:has(>.t-label-row>:where(.t-tipped)>.t-btn),.t-field:has(>.t-label-row>.t-btn){gap:12px}
-.t-input{width:100%;height:var(--size-control);padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
+.t-input{width:100%;height:var(--size-control);padding:0 var(--t-field-pad,16px);border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-input{font:400 15px/22px var(--font-text)}}
 .t-input::placeholder{color:var(--text-muted)}
 /* The dots that hide a password are drawn only from the font of the field, with no fallback on an iPhone: the text type of a product may lack them and show empty boxes, so they come from the font of the system while the field holds hidden text */
@@ -606,21 +606,21 @@ in bands; `--t-shift` its icon */
 .t-input.is-disabled,.t-input:disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted)}
 textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;padding:14px 16px;resize:none;overflow-y:auto}
 .t-affix{position:relative;display:block}
-.t-affix>.t-ico{position:absolute;left:16px;top:calc((var(--size-control) - 20px)/2);width:20px;height:20px;color:var(--text-muted)}
-.t-affix>.pre{position:absolute;left:16px;top:calc((var(--size-control) - 24px)/2);color:var(--text-muted);font:400 16px/24px var(--font-text)}
-.t-affix .t-input{padding-left:44px}
+.t-affix>.t-ico{position:absolute;left:var(--t-field-pad,16px);top:calc((var(--size-control) - 20px)/2);width:20px;height:20px;color:var(--text-muted)}
+.t-affix>.pre{position:absolute;left:var(--t-field-pad,16px);top:calc((var(--size-control) - 24px)/2);color:var(--text-muted);font:400 16px/24px var(--font-text)}
+.t-affix .t-input{padding-left:calc(var(--t-field-pad,16px) + 28px)}
 .t-affix--end .t-input{padding-right:var(--size-control)}
-.t-affix--end:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
-.t-range .t-affix:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
+.t-affix--end:not(:has(>.t-ico,>.pre)) .t-input{padding-left:var(--t-field-pad,16px)}
+.t-range .t-affix:not(:has(>.t-ico,>.pre)) .t-input{padding-left:var(--t-field-pad,16px)}
 /* Unit after a number (canvas v130, 03 Inputs) */
-.t-affix>.suf{position:absolute;right:16px;top:calc((var(--size-control) - 24px)/2);color:var(--text-muted);font:400 16px/24px var(--font-text);pointer-events:none}
+.t-affix>.suf{position:absolute;right:var(--t-field-pad,16px);top:calc((var(--size-control) - 24px)/2);color:var(--text-muted);font:400 16px/24px var(--font-text);pointer-events:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){:is(.t-affix>.pre,.t-affix>.suf){top:calc((var(--size-control) - 22px)/2);font:400 15px/22px var(--font-text)}}
-.t-affix:has(>.suf) .t-input{padding-right:44px;font-variant-numeric:tabular-nums}
-.t-affix:has(>.suf):not(:has(>.pre,>.t-ico)) .t-input{padding-left:16px}
+.t-affix:has(>.suf) .t-input{padding-right:calc(var(--t-field-pad,16px) + 28px);font-variant-numeric:tabular-nums}
+.t-affix:has(>.suf):not(:has(>.pre,>.t-ico)) .t-input{padding-left:var(--t-field-pad,16px)}
 /* The room of a prefix or a unit wider than a sign, as +52 or USD: Field gives its width in --pre and --suf, and 12 stay between it and what is typed */
-.t-affix--fit:not(:has(>.t-ico,>.pre)) .t-input{padding-left:16px}
-.t-affix--fit:has(>.pre) .t-input{padding-left:max(44px,calc(var(--pre,16px) + 28px))}
-.t-affix--fit:has(>.suf) .t-input{padding-right:max(44px,calc(var(--suf,16px) + 28px))}
+.t-affix--fit:not(:has(>.t-ico,>.pre)) .t-input{padding-left:var(--t-field-pad,16px)}
+.t-affix--fit:has(>.pre) .t-input{padding-left:max(calc(var(--t-field-pad,16px) + 28px),calc(var(--pre,16px) + var(--t-field-pad,16px) + 12px))}
+.t-affix--fit:has(>.suf) .t-input{padding-right:max(calc(var(--t-field-pad,16px) + 28px),calc(var(--suf,16px) + var(--t-field-pad,16px) + 12px))}
 /* Half the width of a field: the sign of an amount leaves 6 to its number */
 .t-range .t-affix:has(>.pre) .t-input{padding-left:max(32px,calc(var(--pre,10px) + 22px))}
 .t-fieldbtn{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:calc(var(--size-control) - 8px);height:calc(var(--size-control) - 8px);padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-text)}
@@ -647,6 +647,8 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 :is(.t-fieldbtn,.t-stepper--field button)::before{content:"";position:absolute;inset:min(0px,calc((100% - var(--size-touch-min))/2))}
 .t-stepper--field input{flex:1;min-width:0;height:calc(var(--size-control) - 8px);padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper--field input{font:500 15px/22px var(--font-text)}}
+/* The small field, only on a computer with a mouse: 32, for a tool bar or the filters of a table. It goes on the box of the field, or on both of a range, and what is inside takes its height from it. On a screen that is touched it is a field like any other */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-field--small{--size-control:var(--size-control-small);--size-control-bar:var(--size-control-small);--t-field-pad:12px}:is(.t-affix,.t-select,.t-range).t-field--small .t-input,.t-stepper--field.t-field--small,.t-range.t-field--small .t-stepper--field{border-radius:calc(var(--radius-card) - 4px)}:is(.t-affix,.t-select,.t-range).t-field--small .t-input,.t-field--small>:is(.pre,.suf),.t-range.t-field--small .t-affix>:is(.pre,.suf){font:400 14px/20px var(--font-text)}.t-field--small>:is(.pre,.suf),.t-range.t-field--small .t-affix>:is(.pre,.suf){top:calc((var(--size-control) - 20px)/2)}.t-stepper--field.t-field--small input,.t-range.t-field--small .t-stepper--field input{font:500 14px/20px var(--font-text)}.t-select--compact.t-field--small>select{padding:0 32px 0 12px;font:500 14px/20px var(--font-text)}.t-select--compact.t-field--small.has-icon>select{padding-left:38px}.t-select--compact.t-field--small>.t-select-down{right:8px}.t-select--compact.t-field--small>.t-select-sign{left:10px}:is(.t-affix,.t-stepper--field,.t-range).t-field--small button .t-ico{width:20px;height:20px}}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
 .t-stepper.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -2212,14 +2214,14 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* Select, the closed list of the browser drawn as a field of Telar (`t-input`): its value, its arrow and the texts of the field */
 .t-select{position:relative;display:block;min-width:0}
 .t-select>select{-webkit-appearance:none;appearance:none;display:block;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;text-align:left}
-.t-select>.t-input{padding-right:44px}
-.t-select.has-icon>.t-input{padding-left:44px}
+.t-select>.t-input{padding-right:calc(var(--t-field-pad,16px) + 28px)}
+.t-select.has-icon>.t-input{padding-left:calc(var(--t-field-pad,16px) + 28px)}
 .t-select.is-empty>select{color:var(--text-muted)}
 .t-select>select :is(option,optgroup){color:var(--text);background:var(--surface-raised)}
 .t-select>.t-ico{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;pointer-events:none;color:var(--text-muted)}
 /* The text that leaves and the one that arrives while the value changes, drawn over the select */
 .t-select-says{position:absolute;top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
-.t-select-down{right:16px}.t-select-sign{left:16px}
+.t-select-down{right:var(--t-field-pad,16px)}.t-select-sign{left:var(--t-field-pad,16px)}
 .t-select>select:disabled{cursor:not-allowed;opacity:1}
 .t-select>.t-input.is-hover:where(:enabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-select>.t-input:hover:where(:enabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-select>.t-input:is(:active,.is-active,:open):where(:enabled){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
@@ -2304,7 +2306,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 @media (scripting:none){.t-autocomplete-native{display:block}.t-autocomplete-native~:is(.t-input,.t-fieldbtn){display:none}
 .t-autocomplete-native{-webkit-appearance:none;appearance:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Its arrow, of Telar as the magnifier on the other side. It is of its box: a select draws nothing before or after it */
-.t-affix:has(>.t-autocomplete-native)::after{content:"";position:absolute;right:16px;top:calc((var(--size-control) - 20px)/2);width:20px;height:20px;background:var(--text-muted);pointer-events:none;--ico-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico-down) center/20px 20px no-repeat;mask:var(--ico-down) center/20px 20px no-repeat}}
+.t-affix:has(>.t-autocomplete-native)::after{content:"";position:absolute;right:var(--t-field-pad,16px);top:calc((var(--size-control) - 20px)/2);width:20px;height:20px;background:var(--text-muted);pointer-events:none;--ico-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E");-webkit-mask:var(--ico-down) center/20px 20px no-repeat;mask:var(--ico-down) center/20px 20px no-repeat}}
 @media (scripting:none) and (forced-colors:active){.t-affix:has(>.t-autocomplete-native)::after{background:ButtonText}}
 
 /* A field that opens a calendar: a button that says its day, over the field of the browser that its form sends */

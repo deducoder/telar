@@ -18,6 +18,8 @@
 		/** The day, as `YYYY-MM-DD`. Emptied, it is `null`. */
 		value?: string | null;
 		label: string;
+		/** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+		small?: boolean;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -52,7 +54,7 @@
 		nextLabel?: (step: 'month' | 'year' | 'years') => string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, min, max, invalidText, refusedText = 'Revisa esta fecha.', name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', clearLabel = 'Borrar', locale = 'es-MX', yearsLabel = 'Elegir año', prevLabel = (step) => BEFORE[step], nextLabel = (step) => AFTER[step] }: Props = $props();
+	let { value = $bindable(), label, small = false, help, optional, error, submitted = false, min, max, invalidText, refusedText = 'Revisa esta fecha.', name, form, id: given, required = false, disabled = false, placeholder = 'Elige un día', clearLabel = 'Borrar', locale = 'es-MX', yearsLabel = 'Elegir año', prevLabel = (step) => BEFORE[step], nextLabel = (step) => AFTER[step] }: Props = $props();
 
 	const CALENDAR =
 		'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z';
@@ -207,7 +209,7 @@
 		<!-- It takes the focus of a press that lands on no button, and in Safari of any press, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div bind:this={wrap} style="position:relative;outline:none" tabindex={own && !box?.disabled ? -1 : undefined} onkeydown={place.onescape} onfocusout={away}>
-			<div class={['t-affix', clears && 't-affix--end']}>
+			<div class={['t-affix', clears && 't-affix--end', small && 't-field--small']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CALENDAR} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the calendar of the device; with the calendar
 				     of Telar it stays under its button, where nobody reaches it -->

@@ -91,6 +91,7 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `placeholder` | `string` | `'Elige una'` | lo que dice mientras no hay nada elegido |
 | `emptyLabel` | `string` | `'No hay opciones'` | lo que dice cuando no tiene opciones |
 | `icon` | `string` | | un ícono al inicio del campo, mientras la opción elegida no traiga el suyo |
+| `small` | `boolean` | `false` | mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario; en la forma suelta, de inmediato |

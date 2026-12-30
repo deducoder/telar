@@ -156,6 +156,7 @@
 	"t-dots": "public",
 	"t-empty": "public",
 	"t-field": "public",
+	"t-field--small": "public",
 	"t-field-foot": "internal",
 	"t-fieldbtn": "public",
 	"t-fieldset": "public",

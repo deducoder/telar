@@ -77,6 +77,7 @@ Además acepta los atributos de `<input>`, menos `value`, `type`, `class` y `lis
 | `clearLabel` | `string` | obligatorio | el nombre del botón que deja el campo vacío |
 | `searching` | `string` | | lo que dice la lista mientras el producto busca y todavía no hay nada que mostrar |
 | `valueLabel` | `string` | | el nombre de lo elegido, cuando no está en `options` |
+| `small` | `boolean` | `false` | mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |

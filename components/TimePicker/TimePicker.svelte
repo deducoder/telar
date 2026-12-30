@@ -20,6 +20,8 @@
 		/** The time, as `HH:MM`. One with seconds is read too, and is `HH:MM` once it is changed. Emptied, it is `null`. */
 		value?: string | null;
 		label: string;
+		/** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+		small?: boolean;
 		help?: string;
 		/** That it can be left empty, in the words of the product: `opcional`. */
 		optional?: string;
@@ -52,7 +54,7 @@
 		minuteLabel?: string;
 	}
 
-	let { value = $bindable(), label, help, optional, error, submitted = false, step = 1, min, max, invalidText, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', clearLabel = 'Borrar', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
+	let { value = $bindable(), label, small = false, help, optional, error, submitted = false, step = 1, min, max, invalidText, hourCycle = 24, name, form, id: given, required = false, disabled = false, placeholder = 'Elige una hora', clearLabel = 'Borrar', hourLabel = 'Hora', minuteLabel = 'Minuto' }: Props = $props();
 
 	const CLOCK =
 		'm612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z';
@@ -297,7 +299,7 @@
 		<!-- It takes the focus of a press that lands on no number, so it stays inside -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 		<div bind:this={wrap} class="t-time" tabindex={own && !box?.disabled ? -1 : undefined} onkeydown={pressed} onfocusout={away}>
-			<div class={['t-affix', clears && filled && 't-affix--end']}>
+			<div class={['t-affix', clears && filled && 't-affix--end', small && 't-field--small']}>
 				<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CLOCK} /></svg>
 				<!-- The field of the browser is always what its form sends. On a phone it opens the clock of the device; with the panel of Telar
 				     it stays under the one that is written, where nobody reaches it. The browser counts its steps from `min`, so it is always

@@ -581,7 +581,7 @@ describe('The README of styles lists the CSS-only pieces and points to the manua
 	it('has a row for the icon button, the field, the check with its text and the legal text', () => {
 		const rows = {
 			'Icon button': ['t-iconbtn', 't-iconbtn--primary', 't-iconbtn--secondary', 't-iconbtn--plain', 't-iconbtn--danger', 't-iconbtn--float', 't-iconbtn--large', 't-iconbtn--small'],
-			'Field and input': ['t-field', 't-input', 't-label-row'],
+			'Field and input': ['t-field', 't-field--small', 't-input', 't-label-row'],
 			'Check with its text': ['t-checkline'],
 			'Legal text': ['t-legal', 't-legal-date']
 		};

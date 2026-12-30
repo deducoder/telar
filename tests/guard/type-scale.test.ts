@@ -36,6 +36,14 @@ const APART: Apart[] = [
 	['.t-select>select.t-input', '/calc(var(--size-control) - 2px)', 'the line only centers the value in its field'],
 	['.t-select--compact>select', '/calc(var(--size-control-bar) - 2px)', 'the line only centers the value in its field'],
 	...['.t-btn--small', '.t-card-foot>.t-btn', '.t-card-foot>:where(.t-tipped)>.t-btn'].map((small): Apart => [small, 'text 400 14px/20px', 'what is small on a computer, 32 high']),
+	...([
+		[':is(.t-affix,.t-select,.t-range).t-field--small .t-input', 400],
+		['.t-field--small>:is(.pre,.suf)', 400],
+		['.t-range.t-field--small .t-affix>:is(.pre,.suf)', 400],
+		['.t-stepper--field.t-field--small input', 500],
+		['.t-range.t-field--small .t-stepper--field input', 500],
+		['.t-select--compact.t-field--small>select', 500]
+	] as const).map(([small, weight]): Apart => [small, `text ${weight} 14px/20px`, 'what is small on a computer, 32 high']),
 	[`${WIDE_HEAD} h1`, 'title 400 24px/32px', 'the head of a computer, the first one in its smaller size'],
 	[`${WIDE_HEAD}>.t-appbar-title>.t-appbar-head+p`, 'text 400 14px/20px', 'the head of a computer, the first one in its smaller size'],
 	[`${WIDE_HEAD} .t-appbar-acts .t-btn:where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *))`, 'text 400 14px/20px', 'the head of a computer, the first one in its smaller size'],

@@ -10,6 +10,8 @@ declare function $$render<T extends FieldType = 'text'>(): {
         /** A number in `number`, `money` and `percent`, where 15 is 15 %; a text in the others. Emptied, it is `null`; it can start as `undefined`. */
         value?: (T extends Numeric ? number : string) | null;
         label: string;
+        /** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+        small?: boolean;
         help?: string;
         /** That it can be left empty, in the words of the product: `opcional`. */
         optional?: string;

@@ -52,6 +52,7 @@ Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno
 |---|---|---|---|
 | `value` | `string \| null` | | `YYYY-MM-DD`; enlazable, y al vaciarse es `null` |
 | `label` | `string` | obligatorio | el nombre, siempre |
+| `small` | `boolean` | `false` | mide 32 en una computadora con ratón, para una barra de herramientas o los filtros de una tabla; en una pantalla que se toca mide lo de siempre |
 | `help` | `string` | | la ayuda, debajo del campo; lo que el campo responde toma su lugar |
 | `optional` | `string` | | que se puede dejar vacío, con la palabra del producto: `opcional` |
 | `error` | `string` | | sale al salir del campo o al enviar su formulario |

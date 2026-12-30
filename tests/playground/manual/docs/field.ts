@@ -113,6 +113,7 @@ export const docs: Docs = {
 		"<b>Derecha actúa.</b> Botón de icono con área de 44 y <code>aria-label</code> (mostrar contraseña, borrar, escanear). Una unidad de texto al final (min, kg) es la única excepción.",
 		"<b>Uno por lado.</b> Un elemento por lado como máximo, y nunca cambian de lado.",
 		"<b>Llenar bien no es éxito.</b> El éxito es solo para lo que se comprobó y la persona no podía saber, como un código que sirve. Un campo bien llenado no se pone verde.",
-		"<b>Un panel es otra pieza.</b> Lo que abre un panel, como una fecha, no es un Field: es su propia pieza."
+		"<b>Un panel es otra pieza.</b> Lo que abre un panel, como una fecha, no es un Field: es su propia pieza.",
+		"<b>Mide lo mismo que un botón.</b> 48 en un teléfono y 40 en una computadora con ratón. Para una barra de herramientas o los filtros de una tabla, <code>small</code> lo deja en 32 (<code>t-field--small</code>), solo en computadora: con el dedo sigue en 48."
 	]
 };

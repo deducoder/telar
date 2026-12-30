@@ -12,6 +12,8 @@ declare function $$render<T extends RangeType>(): {
         label?: string;
         /** The id of the name, when the product draws it, as in a line with an action. */
         labelledby?: string;
+        /** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+        small?: boolean;
         help?: string;
         /** That it can be left empty, in the words of the product: `opcional`. */
         optional?: string;

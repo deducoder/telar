@@ -8,6 +8,8 @@ interface Props {
     /** The allowed values, like [7, 14, 30]: less and more go through the list, and min and max are its ends. */
     values?: number[];
     variant?: 'default' | 'small' | 'field';
+    /** With `variant="field"`, 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+    small?: boolean;
     decreaseLabel: string;
     increaseLabel: string;
     /** Label of the button that replaces "less" at the minimum of a small stepper with `onremove`. */

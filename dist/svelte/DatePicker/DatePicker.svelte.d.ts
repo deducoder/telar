@@ -3,6 +3,8 @@ interface Props {
     /** The day, as `YYYY-MM-DD`. Emptied, it is `null`. */
     value?: string | null;
     label: string;
+    /** 32 on a computer with a mouse, for a tool bar or the filters of a table. On a screen that is touched it stays as any field. */
+    small?: boolean;
     help?: string;
     /** That it can be left empty, in the words of the product: `opcional`. */
     optional?: string;

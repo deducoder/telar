@@ -16,7 +16,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Place | `t-place`, `t-place-text` |
 | Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large`, `t-iconbtn--small` |
 | Link | `t-link`, `t-link--inline` |
-| Field and input | `t-field`, `t-input`, `t-label-row` |
+| Field and input | `t-field`, `t-field--small`, `t-input`, `t-label-row` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |
 | Badge | `t-badge`, `t-badge--accent`, `t-badge--danger`, `t-badge--info`, `t-badge--success`, `t-badge--warning`, `t-badge--muted`, `t-badge--compact`, `t-badge--plain` |
 | Skeleton | `t-skel`, `t-skel--line`, `t-skel--pill`, `t-skel--circle` |
