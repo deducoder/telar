@@ -10,6 +10,7 @@
 	import TryField from '../../docs/field/try-field.svelte';
 	import HeldPiece from '../../states/HeldPiece.svelte';
 	import { stateNames, states, type StateName } from '../../states/states';
+	import { orders, together } from '../../states/together';
 
 	const button = { component: TryButton, control: '.t-btn', props: { variant: 'tonal' } };
 	const field = { component: TryField, control: '.t-input', props: { label: 'Código', value: 'MURAL' } };
@@ -40,6 +41,24 @@
 			{/each}
 		</ul>
 		<See items={[{ what: 'Cómo va algo que avanza, como un pedido', path: 'foundations/statuses', where: 'Statuses' }]} />
+	</section>
+
+	<section data-section="together">
+		<h2>When two meet</h2>
+		<p>Lo elegido, el foco y lo que contesta un campo se suman a lo demás. En lo que sigue, gana el primero.</p>
+		<ul class="orders">
+			{#each orders as one (one.of)}<li data-order><span>{one.of}</span><b>{one.states.join(' > ')}</b></li>{/each}
+		</ul>
+		<ul class="pairs">
+			{#each together as { a, b, wins, says, looks } (a + b)}
+				<li data-pair="{a} {b}" data-wins={wins}>
+					<div class="three">
+						{#each looks as look, at (at)}<div class="one"><div class="well"><HeldPiece {...look} /></div><span>{[a, b, 'Los dos'][at]}</span></div>{/each}
+					</div>
+					<p><b>{wins ? `Gana ${wins.toLowerCase()}.` : 'Se suman.'}</b> <span class="note">{says}</span></p>
+				</li>
+			{/each}
+		</ul>
 	</section>
 </FoundationPage>
 
