@@ -539,6 +539,8 @@ in bands; `--t-shift` its icon */
 .t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}}
 .t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent);color:var(--danger)}
 .t-iconbtn--large{width:var(--size-control);height:var(--size-control)}
+.t-iconbtn--small{width:var(--size-control-small);height:var(--size-control-small)}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-iconbtn--small .t-ico{width:20px;height:20px}}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}}
 /* Segmented control and swatch */

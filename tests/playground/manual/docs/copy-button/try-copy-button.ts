@@ -1,6 +1,5 @@
 import type { Attempt, Chosen } from '../../attempt';
 
-const icon = ({ on }: Chosen) => on['Solo el ícono'];
 const empty = ({ pick }: Chosen) => pick['Texto que copia'] === 'Vacío';
 
 export const attempt: Attempt = {
@@ -8,7 +7,7 @@ export const attempt: Attempt = {
 	picks: [
 		{ name: 'Texto que copia', prop: 'value', options: [['Un correo', { value: 'hola@ejemplo.com' }], ['Vacío', { value: '' }]] },
 		{ name: 'Jerarquía', prop: 'variant', options: [['La de siempre', {}], ['Primaria', { variant: 'primary' }], ['Tonal', { variant: 'tonal' }], ['Secundaria', { variant: 'secondary' }], ['Sin relleno', { variant: 'text' }]] },
-		{ name: 'Tamaño', prop: 'small', options: [['48', {}], ['40', { small: true }]], off: (chosen) => icon(chosen) && 'El de ícono mide 44' }
+		{ name: 'Tamaño', prop: 'small', options: [['Normal', {}], ['Chico', { small: true }]] }
 	],
 	toggles: [
 		{ name: 'Solo el ícono', prop: 'iconOnly', props: { iconOnly: true } },

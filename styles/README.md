@@ -14,7 +14,7 @@ Estas piezas son elementos nativos o contenedores. Se usan con sus clases `t-*` 
 | Bottom action | `t-actionbar` |
 | Decision pair | `t-decide` |
 | Place | `t-place`, `t-place-text` |
-| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large` |
+| Icon button | `t-iconbtn`, `t-iconbtn--primary`, `t-iconbtn--secondary`, `t-iconbtn--plain`, `t-iconbtn--danger`, `t-iconbtn--float`, `t-iconbtn--large`, `t-iconbtn--small` |
 | Link | `t-link`, `t-link--inline` |
 | Field and input | `t-field`, `t-input`, `t-label-row` |
 | Docs top bar | `t-topbar`, `t-topbar-brand`, `t-topbar--compact`, `t-search` |

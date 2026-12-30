@@ -87,7 +87,7 @@ export const docs: Docs = {
 			title: "Hierarchies",
 			blocks: [
 				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma." },
-				{ type: 'table', head: ["Botón", "Normal", "Con su otra clase"], rows: [["Con texto", "48", "40, con <code>t-btn--small</code>"], ["De ícono", "44", "48, con <code>t-iconbtn--large</code>"]] },
+				{ type: 'table', head: ["Botón", "Teléfono", "Computadora con ratón"], rows: [["Con texto", "48", "40"], ["Con texto, chico (<code>t-btn--small</code>)", "40", "32"], ["De ícono", "44", "40"], ["De ícono junto a un campo o a un botón (<code>t-iconbtn--large</code>)", "48", "40"], ["De ícono, chico (<code>t-iconbtn--small</code>)", "40", "32"]] },
 				{ type: 'rules', items: [
 					"<b>Desactivado, pesa la mitad.</b> Es el mismo botón a la mitad.",
 					"<b>Dos rojas, dos pasos.</b> La terciaria roja (<code>danger</code>) abre la confirmación; la destructiva, dentro de ella, confirma la pérdida."

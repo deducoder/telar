@@ -46,7 +46,9 @@ describe('the page of CopyButton in the manual', () => {
 			await expect.poll(() => stage.getByRole('status').textContent()).toBe('Cópialo a mano');
 			await demo.getByRole('switch', { name: 'Solo el ícono' }).click();
 			expect(await off('Copiar correo')).toBeLessThanOrEqual(1);
-			expect(await demo.getByRole('combobox', { name: 'Tamaño' }).isDisabled()).toBe(true);
+			// The one with only its icon also has a small size
+			await demo.getByRole('combobox', { name: 'Tamaño' }).selectOption({ label: 'Chico' });
+			expect((await stage.getByRole('button', { name: 'Copiar correo', exact: true }).boundingBox())!.height).toBe(32);
 			await expect.poll(() => demo.locator('pre').first().innerText()).toMatch(/errorLabel="Cópialo a mano"/);
 		} finally {
 			await page.close();

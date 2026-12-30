@@ -69,6 +69,16 @@ describe('on a phone', () => {
 		}
 	});
 
+	it('the small buttons, with text or with an icon, are 40', async () => {
+		const page = await open(PHONE, true);
+		try {
+			for (const name of ['button', 'tonal']) expect(await size(page, name), name).toBe(40);
+			for (const name of ['icon', 'second icon']) expect(await size(page, name), name).toEqual([40, 40]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('what is written in a field is 16, so the screen does not come closer', async () => {
 		const page = await open(PHONE);
 		try {
@@ -131,13 +141,14 @@ describe('on a computer with a mouse', () => {
 		}
 	});
 
-	it('the small button is 32, with the letter of 14', async () => {
+	it('the small button is 32, with text, in the letter of 14, or with an icon', async () => {
 		const page = await open(COMPUTER, true);
 		try {
 			for (const name of ['button', 'tonal']) {
 				expect(await size(page, name), name).toBe(32);
 				expect(await page.style(`[data-name="${name}"]`, ['fontSize', 'lineHeight', 'paddingLeft']), name).toEqual({ fontSize: '14px', lineHeight: '20px', paddingLeft: '14px' });
 			}
+			expect(await size(page, 'icon')).toEqual([32, 32]);
 		} finally {
 			await page.close();
 		}

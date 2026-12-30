@@ -16,7 +16,7 @@ import IconButton from "@deducoder/telar/components/IconButton.svelte";
 </IconButton>
 ```
 
-El producto pone el texto de `label`, el ícono y lo que hace el botón. Telar pone el botón (`t-iconbtn`), su nombre y su espera. Mide 44, y 48 con `large`.
+El producto pone el texto de `label`, el ícono y lo que hace el botón. Telar pone el botón (`t-iconbtn`), su nombre y su espera. Mide 44, 48 con `large` y 40 con `small`; en una computadora con ratón, 40 y 32 con `small`.
 
 Además acepta los atributos de `<button>`, menos `class`, `children`, `aria-label`.
 
@@ -41,7 +41,8 @@ Con `busy` ignora los toques desde ese instante, no envía su formulario y conse
 | `label` | `string` | obligatorio | lo que hace el botón: su nombre para un lector de pantalla y el texto que aparece al lado |
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text' \| 'float'` | `'tonal'` | su jerarquía: `primary` con relleno de acento, `tonal` con un fondo tenue, `secondary` con contorno, `text` sin fondo (`t-iconbtn--plain`) y `float` sobre el contenido |
 | `danger` | `boolean` | `false` | quita o elimina algo: en el color de peligro; no va con `variant="primary"` |
-| `large` | `boolean` | `false` | mide 48 en vez de 44 |
+| `large` | `boolean` | `false` | mide 48 en vez de 44, como el campo o el botón con texto que tenga al lado; en una computadora, 40 |
+| `small` | `boolean` | `false` | mide 40 en vez de 44; en una computadora, 32. Gana sobre `large` |
 | `busy` | `boolean` | | la acción espera al servidor: ignora los toques y, si pasa de 300 ms, muestra el anillo; sigue enfocable |
 | `disabled` | `boolean` | `false` | no se puede usar y no responde, tampoco con `href` |
 | `href` | `string` | | lleva a otra página: es un enlace, y acepta `target`, `rel` y `download` |

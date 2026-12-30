@@ -214,6 +214,7 @@
 	"t-iconbtn--plain": "public",
 	"t-iconbtn--primary": "public",
 	"t-iconbtn--secondary": "public",
+	"t-iconbtn--small": "public",
 	"t-ident": "internal",
 	"t-ident--logo": "internal",
 	"t-ident-img": "public",

@@ -12,9 +12,10 @@ const primary = ({ pick }: Chosen) => pick.Forma === 'Primaria' && 'No en la pri
 export const attempt: Attempt = {
 	picks: [
 		{ name: 'Forma', prop: 'variant', options: LOOKS.map(({ name, props }) => [name, props]) },
-		{ name: 'Tamaño', prop: 'large', options: [['44', {}], ['48', { large: true }]] }
+		{ name: 'Tamaño', prop: 'large', options: [['Normal', {}], ['Grande', { large: true }]], off: ({ on }) => on.Chico && 'Chico gana' }
 	],
 	toggles: [
+		{ name: 'Chico', prop: 'small', props: { small: true } },
 		{ name: 'Quita algo', prop: 'danger', props: { danger: true }, off: primary },
 		{ name: 'Esperando', prop: 'busy', props: { busy: true } },
 		{ name: 'Enlace', prop: 'href', props: { href: '#compartir' } },

@@ -34,7 +34,7 @@ Es un `Button` por fuera, de 48. En el de solo ícono, `label` dice qué copia (
 | `errorLabel` | `string` | `'No se copió'` | lo que dice durante 2 segundos cuando no pudo copiar, o cuando `value` está vacío |
 | `iconOnly` | `boolean` | `false` | solo el ícono, junto a lo que copia: `label` y lo que responde se oyen, no se ven |
 | `variant` | `'primary' \| 'tonal' \| 'secondary' \| 'text'` | `'tonal'`; con `iconOnly`, `'text'` | la jerarquía; `text` va sin relleno |
-| `small` | `boolean` | `false` | el de texto mide 40; el de solo ícono siempre mide 44 |
+| `small` | `boolean` | `false` | mide 40, también el de solo ícono; en una computadora, 32 |
 
 ## Events
 
