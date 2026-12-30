@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 </script>
 
 <FoundationPage lede="Las pantallas de un mismo flujo (acceso, pasos, estados) no se centran según su contenido: comparten tres zonas fijas y tres líneas para el título. Así nada brinca de una variante a otra, y una pantalla corta no queda arriba con mucho aire.">
@@ -79,4 +80,5 @@
 			<li><b>Términos y privacidad.</b> Términos y privacidad son pantalla, con regresar: títulos de apartado en sans 18/26, peso 500 (como <code>t-section</code>) y el texto en la letra de interfaz, 16/24, con 24 entre apartados. Desde la casilla, al regresar, el formulario conserva lo escrito.</li>
 		</ul>
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>

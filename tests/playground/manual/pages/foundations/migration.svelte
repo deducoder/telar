@@ -9,6 +9,7 @@
 	import { installCommand } from '../../install';
 	import { changesBetween, parseChangelog } from '../../changelog';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 
 	// Read from CHANGELOG.md when the manual is built. The two ends are fixed: this guide does not take what comes after v0.9.0
 	const lists = changesBetween(parseChangelog(log).versions, '0.7.0', '0.9.0');
@@ -145,6 +146,7 @@ expect(await tabs.current()).toBe('Inicio');`;
 			<li><code>href</code> no pasó: si cambiar la foto pide una página propia, pon ahí el <code>FileUpload</code> y un enlace en lugar de la carga.</li>
 		</ul>
 	</section>
+	<See items={[{ what: 'Cómo se ve hoy cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

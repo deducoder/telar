@@ -44,7 +44,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "Disabled with its reason",
 			blocks: [
-				{ type: 'text', text: "Desactivado, su segunda línea dice qué falta. Agrega una cuenta y ya se puede encender." },
+				{ type: 'text', text: "Apagado, su segunda línea dice qué falta. Agrega una cuenta y ya se puede encender." },
 				{ type: 'demo', id: "disabled-with-its-reason", piece: "Switch" },
 			]
 		},

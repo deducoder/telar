@@ -19,7 +19,7 @@
 			title: 'Summary bar',
 			states: [
 				{ file: 'navigation/summary-bar', name: 'Normal', text: 'Cuenta arriba, total abajo.' },
-				{ file: 'navigation/summary-bar-disabled', name: 'Deshabilitada', text: 'El resumen se queda y dice por qué.' },
+				{ file: 'navigation/summary-bar-disabled', name: 'Apagada', text: 'El resumen se queda y dice por qué.' },
 				{ file: 'navigation/summary-bar-large-figures', name: 'Cifras grandes', text: 'Solo número y unidad.' },
 				{ file: 'navigation/summary-bar-desktop', name: 'En computadora', text: 'Centrada, sobre el borde inferior.' }
 			]

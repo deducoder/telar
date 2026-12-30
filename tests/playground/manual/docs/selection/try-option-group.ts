@@ -19,21 +19,23 @@ export const attempt: Attempt = {
 	],
 	toggles: [
 		{ name: 'Cada una en su letra', prop: 'options.font', props: { $font: true }, on: true, off: ({ pick }: Chosen) => pick.Forma !== 'Mosaicos' && 'Solo en los mosaicos' },
-		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true } },
+		{ name: 'Una apagada', prop: 'options.disabled', props: { $off: true } },
 		{ name: 'En un formulario', prop: 'name', props: { $name: true } }
 	],
 	states: {
 		// One that is not chosen, or the radio that each one carries in a form
 		control: 'button:nth-of-type(2), label:nth-of-type(2) > input',
 		forms: [
-			{ name: 'Segmentado', props: given('segmented') },
-			{ name: 'Muestras', props: given('swatches') },
+			{ name: 'Segmentado', props: given('segmented'), without: ['Apagado'] },
+			{ name: 'Muestras', props: given('swatches'), without: ['Señalado'] },
 			{ name: 'Mosaicos', props: given('tiles') }
 		],
 		rows: [
 			{ name: 'Reposo', props: button },
+			{ name: 'Señalado', held: 'is-hover', props: button },
 			{ name: 'Presionado', held: 'is-active', props: button },
-			{ name: 'Foco', held: 'is-focus' }
+			{ name: 'Foco', held: 'is-focus' },
+			{ name: 'Apagado', props: ({ options }) => ({ ...button, options: options.map((one: object, at: number) => ({ ...one, disabled: at === 1 })) }) }
 		]
 	},
 	make: ({ $second: second, $font: font, $off: off, $name: name, ...props }) => {

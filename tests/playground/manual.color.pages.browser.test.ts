@@ -194,7 +194,7 @@ describe('the interface colors (TELAR-278)', () => {
 		try {
 			const tints = await page.raw.$$eval('[data-tint-card]', (nodes) => nodes.map((card) => ({ token: card.querySelector('.token')!.textContent!.trim(), primitives: [...card.querySelectorAll('dd')].map((one) => one.textContent!.trim()), modes: [...card.querySelectorAll<HTMLElement>('.half')].map((half) => half.dataset.mode) })));
 			expect(tints).toEqual(['anil', 'teja', 'encino'].map((name) => ({ token: `--tint-${name}`, primitives: [`--${name}-tinte`, `--${name}-tinte-noche`], modes: ['light', 'dark'] })));
-			expect(await sent(page)).toEqual(['foundations/color-roles', 'foundations/accent-palette']);
+			expect(await sent(page)).toEqual(['foundations/color-roles', 'foundations/accent-palette', 'foundations/states']);
 		} finally {
 			await page.close();
 		}
@@ -260,7 +260,7 @@ describe('each color role applied (TELAR-278)', () => {
 		const page = await openManual('foundations/color-roles', { width: 390, height: 844, touch: true });
 		try {
 			const state = 'foundations/ui-neutrals';
-			expect(await sent(page)).toEqual(['foundations/accent-palette', state, state, state, state, state, 'foundations/accessibility']);
+			expect(await sent(page)).toEqual(['foundations/accent-palette', state, state, state, state, state, 'foundations/accessibility', 'foundations/states']);
 			const said = (await page.raw.textContent('main'))!;
 			expect(said).not.toContain('El mínimo es 4.5:1');
 			expect(said).not.toMatch(/acción principal por sección/);
@@ -273,7 +273,7 @@ describe('each color role applied (TELAR-278)', () => {
 		const page = await openManual('foundations/accessibility', { width: 390, height: 844, touch: true });
 		try {
 			expect(await page.raw.locator('[data-measured]').count()).toBe(0);
-			expect(await sent(page)).toEqual(['foundations/color-roles', 'foundations/motion']);
+			expect(await sent(page)).toEqual(['foundations/color-roles', 'foundations/states', 'foundations/motion']);
 		} finally {
 			await page.close();
 		}

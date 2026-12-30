@@ -6,7 +6,7 @@
 			<button class="t-btn t-btn--primary" disabled>Guardar</button>
 			<button class="t-iconbtn t-iconbtn--primary" aria-label="Agregar · Primary"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 			<button class="t-iconbtn t-iconbtn--primary t-iconbtn--large" aria-label="Agregar · Primary grande"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
-			<button class="t-iconbtn t-iconbtn--primary" aria-label="Agregar · Primary desactivado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+			<button class="t-iconbtn t-iconbtn--primary" aria-label="Agregar · Primary apagado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 		</div>
 		<span class="t-help">Primary · la acción que completa la pantalla, una sola por pantalla</span>
 	</div>
@@ -17,7 +17,7 @@
 			<button class="t-btn t-btn--tonal" disabled>Guardar</button>
 			<button class="t-iconbtn" aria-label="Agregar · Tonal"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 			<button class="t-iconbtn t-iconbtn--large" aria-label="Agregar · Tonal grande"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
-			<button class="t-iconbtn" aria-label="Agregar · Tonal desactivado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+			<button class="t-iconbtn" aria-label="Agregar · Tonal apagado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 		</div>
 		<span class="t-help">Tonal · una acción de apoyo que se ve sin competir con la primaria</span>
 	</div>
@@ -28,7 +28,7 @@
 			<button class="t-btn t-btn--secondary" disabled>Guardar</button>
 			<button class="t-iconbtn t-iconbtn--secondary" aria-label="Agregar · Secondary"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 			<button class="t-iconbtn t-iconbtn--secondary t-iconbtn--large" aria-label="Agregar · Secondary grande"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
-			<button class="t-iconbtn t-iconbtn--secondary" aria-label="Agregar · Secondary desactivado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+			<button class="t-iconbtn t-iconbtn--secondary" aria-label="Agregar · Secondary apagado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 		</div>
 		<span class="t-help">Secondary · la alternativa a la principal</span>
 	</div>
@@ -39,7 +39,7 @@
 			<button class="t-btn t-btn--text" disabled>Guardar</button>
 			<button class="t-iconbtn t-iconbtn--plain" aria-label="Agregar · Tertiary"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 			<button class="t-iconbtn t-iconbtn--plain t-iconbtn--large" aria-label="Agregar · Tertiary grande"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
-			<button class="t-iconbtn t-iconbtn--plain" aria-label="Agregar · Tertiary desactivado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
+			<button class="t-iconbtn t-iconbtn--plain" aria-label="Agregar · Tertiary apagado" disabled><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" /></svg></button>
 		</div>
 		<span class="t-help">Tertiary · lo menor o repetido: en filas, cabeceras y barras</span>
 	</div>

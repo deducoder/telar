@@ -1,7 +1,7 @@
 import type { Attempt, Chosen } from '../../attempt';
 
 const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
-const off = ({ on }: Chosen) => on.Desactivada && 'Desactivada no responde';
+const off = ({ on }: Chosen) => on.Apagada && 'Apagada no responde';
 
 export const attempt: Attempt = {
 	names: { CHECK },
@@ -12,7 +12,7 @@ export const attempt: Attempt = {
 		{ name: 'Con ícono', prop: 'icon', props: { icon: CHECK } },
 		{ name: 'Quieta', prop: 'quiet', props: { quiet: true }, off },
 		{ name: 'Esperando', prop: 'busy, busyLabel', props: { busy: true }, off },
-		{ name: 'Desactivada', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagada', prop: 'disabled', props: { disabled: true } }
 	],
 	make: (props) => ({
 		label: props.quiet ? 'Cerrado ahora · ver selección' : props.href ? 'Ver selección · 3 elementos' : 'Enviar',

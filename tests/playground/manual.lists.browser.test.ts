@@ -18,7 +18,7 @@ describe('the page of List in the manual', () => {
 			await flip(page, TRY, 'Con detalle');
 			await flip(page, TRY, 'Con título');
 			await flip(page, TRY, 'Sin fondo');
-			await flip(page, TRY, 'Una desactivada');
+			await flip(page, TRY, 'Una apagada');
 			await pick(page, TRY, 'Al inicio', 'Avatar');
 			await expect.poll(() => code(page)).toMatch(/<List title="Mi espacio" plain>\n {2}<ListItem label="Ana Ruiz" detail="Diseño" href="#ana">\n {4}\{#snippet start\(\)\}<Avatar name="Ana Ruiz" decorative \/>/);
 			expect(await code(page)).toMatch(/label="Luis Mora"[^>]* disabled>/);
@@ -31,7 +31,7 @@ describe('the page of List in the manual', () => {
 			await pick(page, TRY, 'La fila', 'Dice un dato');
 			await expect.poll(() => stage.locator('li > div.t-dl-row > .t-list-value').count()).toBe(3);
 			// What does not apply to rows that only say something is off
-			for (const name of ['Con detalle', 'Una desactivada']) expect(await demoOf(page, TRY).locator('.t-line', { hasText: name }).getByRole('switch').isDisabled(), name).toBe(true);
+			for (const name of ['Con detalle', 'Una apagada']) expect(await demoOf(page, TRY).locator('.t-line', { hasText: name }).getByRole('switch').isDisabled(), name).toBe(true);
 		} finally {
 			await page.close();
 		}

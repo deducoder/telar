@@ -25,7 +25,7 @@ const inStage = async (page: Page, id: string, selector: string) =>
 
 const TRY = 'try-bottom-action';
 /** The states of the bottom action, by the control that gives each one: over the same screen. */
-const STATES = ['Quieta', 'Esperando', 'Desactivada'];
+const STATES = ['Quieta', 'Esperando', 'Apagada'];
 const flip = (page: Page, id: string, name: string) => page.raw.locator(`[data-demo="${id}"]`).getByRole('switch', { name, exact: true }).click();
 
 describe('the bottom action that is tried in Buttons of the manual', () => {
@@ -40,7 +40,7 @@ describe('the bottom action that is tried in Buttons of the manual', () => {
 			};
 			await rests('Normal');
 			expect(await stage.locator('.t-actionbar > a[href]:not(.is-quiet)').count()).toBe(1);
-			const looks = { Quieta: 'a.is-quiet[href]', Esperando: '.is-busy .t-spin', Desactivada: 'button:disabled' };
+			const looks = { Quieta: 'a.is-quiet[href]', Esperando: '.is-busy .t-spin', Apagada: 'button:disabled' };
 			for (const name of STATES) {
 				await flip(page, TRY, name);
 				await stage.locator(`.t-actionbar > ${looks[name as keyof typeof looks]}`).waitFor({ state: 'attached' });
@@ -91,7 +91,7 @@ describe('the button and the add button that are tried in Buttons of the manual'
 		it(`are in the middle of a box that keeps its height whatever is chosen, at ${size.width}`, async () => {
 			const page = await openManual('components/buttons', size);
 			try {
-				for (const [id, steps] of [['try-button', ['', 'Esperando', 'A todo el ancho', 'Desactivado', 'Con su razón']], ['try-add-button', ['', 'Enlace', 'Desactivado']]] as const) {
+				for (const [id, steps] of [['try-button', ['', 'Esperando', 'A todo el ancho', 'Apagado', 'Con su razón']], ['try-add-button', ['', 'Enlace', 'Apagado']]] as const) {
 					const heights = new Set<number>();
 					for (const step of steps) {
 						if (step) await flip(page, id, step);

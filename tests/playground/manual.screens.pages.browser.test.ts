@@ -22,7 +22,7 @@ const framed: Record<string, { title: string; rules: Record<string, string[]> }>
 		rules: {
 			focus: ['Solo con teclado', 'Entra y vuelve', 'Orden visual', 'Un solo color', 'El enlace'],
 			labels: ['Si hay texto, no hay etiqueta', 'Un nombre por acción', 'Al tocar, actúa', 'Cumple WCAG 1.4.13'],
-			rules: ['Elementos reales', 'Nombre en cada icono', 'Nunca solo por color', 'Deshabilitado sin opacidad', 'El error, junto al campo', 'Idiomas y texto completo', '320 y 200 %']
+			rules: ['Elementos reales', 'Nombre en cada icono', 'Nunca solo por color', 'Apagado, a la mitad', 'El error, junto al campo', 'Idiomas y texto completo', '320 y 200 %']
 		}
 	}
 };
@@ -133,7 +133,7 @@ describe('the minimums and the labels of Accessibility (TELAR-281)', () => {
 		const page = await read('accessibility');
 		try {
 			expect(await textOf(page)).not.toContain('prefers-reduced-motion');
-			expect(await links(page)).toEqual(['foundations/color-roles', 'foundations/motion']);
+			expect(await links(page)).toEqual(['foundations/color-roles', 'foundations/states', 'foundations/motion']);
 		} finally {
 			await page.close();
 		}

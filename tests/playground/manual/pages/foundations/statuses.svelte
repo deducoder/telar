@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import { statusNames } from '../../statuses';
 	import { STATUS_SYMBOLS, type Status, type StatusTone } from '../../../../../components/shared/status';
 
@@ -67,5 +68,6 @@
 			<li><b>Aviso y error</b><span>El círculo con «!» siempre es aviso; el error es el tache.</span></li>
 			<li><b>Lo que no es un estado</b><span><code>neutral</code>, <code>accent</code> y <code>draft</code> de <code>Badge</code> son etiquetas. El error de un campo es el texto del error, y se pinta con <code>danger</code>. Un botón que borra es una acción.</span></li>
 		</ol>
+		<See items={[{ what: 'Cómo responde una pieza al tocarla', path: 'foundations/states', where: 'States' }]} />
 	</section>
 </FoundationPage>

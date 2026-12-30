@@ -51,7 +51,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "States",
 			blocks: [
-				{ type: 'text', text: "Todos los estados fijos, para compararlos. La etiqueta, la ayuda, el error y lo opcional se ven como en Field. Uno que se puede dejar vacío (<code>optional</code>) trae, cuando tiene una fecha, un botón que la borra." },
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. En un teléfono el campo es el del dispositivo, que no cambia al tocarlo. La etiqueta, la ayuda, el error y lo opcional se ven como en Field. Uno que se puede dejar vacío (<code>optional</code>) trae, cuando tiene una fecha, un botón que la borra." },
 				{ type: 'state-table', id: "try-date-picker", piece: "DatePicker" },
 			]
 		},

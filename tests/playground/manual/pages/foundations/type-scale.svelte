@@ -106,6 +106,7 @@
 		</ol>
 		<See items={[{ what: 'El contraste que piden las etiquetas y el texto que no se corta', path: 'foundations/accessibility', where: 'Accessibility' }]} />
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

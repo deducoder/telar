@@ -86,7 +86,7 @@ export const docs: Docs = {
 					"<b>Con dedos, teclado o botones.</b> La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño.",
 					"<b>El círculo siempre se llena.</b> Nunca queda un hueco dentro del círculo.",
 					"<b>Cerrar no cambia la foto.</b> El botón que termina usa la foto como se ve; cerrar conserva la que había.",
-					"<b>El zoom tiene límites.</b> En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.",
+					"<b>El zoom tiene límites.</b> En el tamaño mínimo el botón de alejar está apagado, y en el máximo el de acercar.",
 					"<b>También sin JavaScript.</b> Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.",
 					"<b>La hoja no se pierde.</b> Dentro de una hoja, en un teléfono, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
 					"<b>Lo que no se dibuja, fuera.</b> Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.",

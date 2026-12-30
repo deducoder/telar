@@ -49,6 +49,13 @@ export async function demoOf(file: string): Promise<LoadedDemo | undefined> {
 	return path in components ? { file, component: (await components[path]()).default, source: sources[path] } : undefined;
 }
 
+/** The example to try of a file (`buttons/try-button`), with its controls and its table of states. */
+export async function attemptOf(file: string): Promise<LoadedAttempt | undefined> {
+	const load = controls[`./docs/${file}.ts`];
+	const demo = await demoOf(file);
+	return load && demo ? { ...demo, attempt: await load() } : undefined;
+}
+
 /** The page a board describes, with the demos it names loaded, or none when the board has no file of its own yet. */
 export async function docsOf(path: string): Promise<LoadedDocs | undefined> {
 	const name = path.split('/').pop()!;

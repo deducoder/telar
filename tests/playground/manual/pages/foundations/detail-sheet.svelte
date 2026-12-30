@@ -37,4 +37,5 @@
 		</ul>
 		<See items={[{ what: 'El detalle en tableta y computadora', path: 'foundations/desktop-screens', where: 'Desktop screens' }]} />
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>

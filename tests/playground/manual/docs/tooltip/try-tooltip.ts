@@ -15,7 +15,7 @@ export const attempt: Attempt = {
 			]
 		}
 	],
-	toggles: [{ name: 'Botón desactivado', prop: 'disabled', props: { disabled: true } }],
+	toggles: [{ name: 'Botón apagado', prop: 'disabled', props: { disabled: true } }],
 	states: {
 		control: '.t-tip',
 		forms: [

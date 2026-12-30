@@ -89,7 +89,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Cuatro jerarquías, de más a menos peso: primaria, tonal, secundaria y terciaria. Cada una existe con texto y con ícono, con el mismo relleno, contorno y color: se elige por importancia, no por forma." },
 				{ type: 'table', head: ["Botón", "Teléfono", "Computadora con ratón"], rows: [["Con texto", "48", "40"], ["Con texto, chico (<code>t-btn--small</code>)", "40", "32"], ["De ícono", "44", "40"], ["De ícono junto a un campo o a un botón (<code>t-iconbtn--large</code>)", "48", "40"], ["De ícono, chico (<code>t-iconbtn--small</code>)", "40", "32"]] },
 				{ type: 'rules', items: [
-					"<b>Desactivado, pesa la mitad.</b> Es el mismo botón a la mitad.",
+					"<b>Apagado, pesa la mitad.</b> Es el mismo botón a la mitad.",
 					"<b>Dos rojas, dos pasos.</b> La terciaria roja (<code>danger</code>) abre la confirmación; la destructiva, dentro de ella, confirma la pérdida."
 				] },
 				{ type: 'demo', id: "hierarchies", piece: "Button" },
@@ -140,7 +140,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "La única primaria de una pantalla pública, de bloque y con su sombra, fija al pie (<code>t-actionbar</code>, <code>BottomAction</code>)." },
 				{ type: 'try', id: "try-bottom-action", piece: "BottomAction" },
 				{ type: 'table', head: ["Qué", "Cuánto"], rows: [["Ancho", "Hasta 432, centrada"], ["Del fondo o del área segura", "24, en la misma línea que la barra de pestañas"], ["Del último elemento de la lista", "24"]] },
-				{ type: 'table', head: ["Estado", "Qué hace"], rows: [["Normal", "Lleva a su destino, también sin JavaScript."], ["Quieta", "A la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido."], ["Esperando", "No acepta otro toque y, pasados 300 ms, muestra el anillo, que con menos movimiento no gira."], ["Deshabilitada", "A la mitad, sin sombra, y no responde."]] },
+				{ type: 'table', head: ["Estado", "Qué hace"], rows: [["Reposo", "Lleva a su destino, también sin JavaScript."], ["Quieta", "A la mitad y sin sombra, pero responde; un lugar cerrado que aún deja ver lo elegido."], ["Esperando", "No acepta otro toque y, pasados 300 ms, muestra el anillo, que con menos movimiento no gira."], ["Apagada", "A la mitad, sin sombra, y no responde."]] },
 				{ type: 'states', id: "bottom-action-fade", piece: "BottomAction", flush: true, states: [
 					{ id: "bottom-action-scroll", name: "Al desplazar", text: "Lo que pasa por debajo se difumina y se desvanece hacia el fondo de la página mientras se desplaza, así la acción nunca se confunde con el contenido." },
 					{ id: "bottom-action-end", name: "Al final", text: "Al final de la lista, el último elemento se detiene 24 arriba de ella y el desvanecido se apaga: se ve completo y nítido." },
@@ -207,7 +207,7 @@ export const docs: Docs = {
 		"<b>Lejos, lo dice completo.</b> Un botón que queda solo, lejos de lo que nombra, sí lo dice en pantalla.",
 		"<b>Se alinea la caja, no la letra.</b> Al borde de un bloque, lo que se alinea con el borde es la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono: su fondo nunca se sale del bloque. Sí: «Quitar» con su caja en el borde del campo y su letra adentro. No: la letra en el borde y el fondo afuera.",
 		"<b>Dos respuestas, un par.</b> Dos botones juntos como respuestas de una decisión son el par de decisiones: una secundaria y una primaria, la primaria a la derecha y arriba cuando se apilan.",
-		"<b>Di por qué no se puede.</b> Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.",
+		"<b>Di por qué no se puede.</b> Un botón apagado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.",
 		"<b>Crear nunca flota sobre la lista.</b> Va en la cabecera de la pestaña."
 	]
 };

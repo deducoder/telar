@@ -19,7 +19,7 @@ export const attempt: Attempt = {
 		{ name: 'Quita algo', prop: 'danger', props: { danger: true }, off: primary },
 		{ name: 'Esperando', prop: 'busy', props: { busy: true } },
 		{ name: 'Enlace', prop: 'href', props: { href: '#compartir' } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: '.t-iconbtn',
@@ -32,7 +32,7 @@ export const attempt: Attempt = {
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Esperando', props: { busy: true } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	}
 };

@@ -77,7 +77,7 @@ export const docs: Docs = {
 	which: { head: ["Need", "Use"], rows: [["Elegir una de una lista cerrada, sin tenerlas todas a la vista", "Select"], ["Elegir una en una fila, una barra o una cabecera", "Select con compact"], ["Comparar hasta seis opciones antes de elegir, como planes o precios", "Choice"], ["Elegir varias, o una que abre sus propios campos", "Choice"], ["Cambiar entre dos a cuatro opciones cortas", "OptionGroup"], ["Encontrar una opción entre decenas o cientos", "Autocomplete"], ["Hacer algo, no elegir un valor", "Menu"]] },
 	rules: [
 		"<b>Una sola lista.</b> En una computadora y en un teléfono sale la de Telar, también con opciones de solo nombre.",
-		"<b>Donde no se puede, la del navegador.</b> Un navegador que no dibuja la lista de Telar muestra la suya, solo con los nombres y la razón de las deshabilitadas.",
+		"<b>Donde no se puede, la del navegador.</b> Un navegador que no dibuja la lista de Telar muestra la suya, solo con los nombres y la razón de las apagadas.",
 		"<b>Ya no se queda vacío.</b> Al elegir una, ya no se puede quitar, salvo que sea opcional.",
 		"<b>Hay más si se ve media.</b> Una lista larga termina con una opción a la mitad.",
 		"<b>También con el teclado.</b> Espacio abre la lista, las flechas la recorren, Enter elige y Escape cierra.",

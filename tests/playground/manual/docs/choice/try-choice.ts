@@ -52,7 +52,7 @@ export const attempt: Attempt = {
 	],
 	toggles: [
 		{ name: 'Segunda línea', prop: 'options.detail', props: { $detail: true }, on: true },
-		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true }, on: true },
+		{ name: 'Una apagada', prop: 'options.disabled', props: { $off: true }, on: true },
 		{ name: 'Fila que marca todas', prop: 'all', props: { all: 'Todos' }, off: (chosen) => !several(chosen) && 'Solo con varias' },
 		{ name: 'Ayuda', prop: 'help', props: { $help: true }, on: true },
 		{ name: 'Error', prop: 'error', props: { $error: true } },
@@ -71,11 +71,11 @@ export const attempt: Attempt = {
 		],
 		rows: [
 			{ name: 'Reposo' },
-			{ name: 'Señalada', held: 'is-hover' },
-			{ name: 'Presionada', held: 'is-active' },
+			{ name: 'Señalado', held: 'is-hover' },
+			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Falta elegir.', submitted: true, choice: null, choices: [] } },
-			{ name: 'Desactivada', props: { options: [{ value: 'a', label: 'Primera' }, { value: 'b', label: 'Segunda', disabled: true }] } }
+			{ name: 'Apagado', props: { options: [{ value: 'a', label: 'Primera' }, { value: 'b', label: 'Segunda', disabled: true }] } }
 		]
 	},
 	make: ({ $many: more, $chosen: chosen, $detail: detail, $off: off, $help: help, $error: error, $name: name, ...props }) => {

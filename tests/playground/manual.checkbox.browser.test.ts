@@ -10,7 +10,7 @@ describe('the page of Checkbox in the manual', () => {
 		try {
 			const first = await drawnIn(page, 'try-checkbox', '.t-field');
 			expect(first).toMatchObject({ middle: true, inside: true });
-			for (const name of ['Con enlaces', 'Ayuda', 'Error', 'Segunda línea', 'Desactivada']) {
+			for (const name of ['Con enlaces', 'Ayuda', 'Error', 'Segunda línea', 'Apagada']) {
 				await flip(page, 'try-checkbox', name);
 				expect(await drawnIn(page, 'try-checkbox', '.t-field'), name).toEqual(first);
 			}

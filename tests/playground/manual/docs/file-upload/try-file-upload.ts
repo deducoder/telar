@@ -36,7 +36,7 @@ export const attempt: Attempt = {
 		{ name: 'Con un peso máximo', prop: 'maxBytes', props: { maxBytes: 5_000_000 }, on: true },
 		{ name: 'Con otras palabras', prop: 'texts', props: { $texts: true }, off: (chosen) => !photo(chosen) && !chosen.on['Solo un botón'] && !chosen.on.Varios && !empty(chosen) && 'Solo mientras cabe otro' },
 		{ name: 'Viaja con su formulario', prop: 'name', props: { name: 'documents' } },
-		{ name: 'Desactivado', prop: 'disabled, disabledReason', props: { disabled: true, disabledReason: 'Lo sube quien administra el negocio.' } }
+		{ name: 'Apagado', prop: 'disabled, disabledReason', props: { disabled: true, disabledReason: 'Lo sube quien administra el negocio.' } }
 	],
 	states: {
 		control: '.t-file, .t-file-add',
@@ -46,15 +46,15 @@ export const attempt: Attempt = {
 			{ name: 'Un botón', props: { label: 'Recibo', compact: true }, width: 72 }
 		],
 		rows: [
-			{ name: 'Vacío' },
+			{ name: 'Reposo' },
 			{ name: 'Señalado', held: 'is-hover' },
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Al arrastrar encima', held: 'is-drop' },
 			{ name: 'Subiendo', props: { files: [{ ...front, progress: 40 }] } },
 			{ name: 'Listo', props: { files: [front] } },
-			{ name: 'Falló', props: { files: [{ ...front, error: 'No se subió.' }] } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Error', props: { files: [{ ...front, error: 'No se subió.' }] } },
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $now: now, $refused: refused, $hint: hint, $accept: accept, $texts: texts, ...props }) => {

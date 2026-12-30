@@ -40,10 +40,10 @@ export const attempt: Attempt = {
 		control: '.t-chosenbar,.t-chosenbar-body>:first-child',
 		forms: [{ name: 'Con tres acciones', props: { list: false, chosen: [1], actions: THREE } }],
 		rows: [
-			{ name: 'Al llegar' },
+			{ name: 'Reposo' },
 			{ name: 'Al bajar', held: 'is-small' },
-			{ name: 'Encima', held: 'is-hover' },
-			{ name: 'Presionada', held: 'is-active' },
+			{ name: 'Señalado', held: 'is-hover' },
+			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Una apagada', props: { actions: off(THREE) } }
 		]

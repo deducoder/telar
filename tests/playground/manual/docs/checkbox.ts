@@ -62,7 +62,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "States",
 			blocks: [
-				{ type: 'text', text: "Todos los estados fijos, para compararlos. Ya marcada, no cambia al pasar el puntero." },
+				{ type: 'text', text: "Todos los estados fijos, para compararlos." },
 				{ type: 'state-table', id: "try-checkbox", piece: "Checkbox" },
 			]
 		},

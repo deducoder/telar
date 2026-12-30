@@ -1,6 +1,6 @@
 {
 	"components/buttons": [
-		"Desactivado, pesa la mitad. Es el mismo botón a la mitad.",
+		"Apagado, pesa la mitad. Es el mismo botón a la mitad.",
 		"Una espera corta no se ve. El anillo aparece solo si pasa de 300 ms.",
 		"Nada se mueve. El botón no cambia de ancho al esperar, conserva el foco y no repite la acción.",
 		"El toque nunca baja de 44. Es el mínimo en cualquier caso: el de 40 también se toca en 44.",
@@ -33,7 +33,7 @@
 		"Lejos, lo dice completo. Un botón que queda solo, lejos de lo que nombra, sí lo dice en pantalla.",
 		"Se alinea la caja, no la letra. Al borde de un bloque, lo que se alinea con el borde es la caja del botón, la que pinta al presionarlo o al pasar el puntero, nunca su letra o su ícono: su fondo nunca se sale del bloque. Sí: «Quitar» con su caja en el borde del campo y su letra adentro. No: la letra en el borde y el fondo afuera.",
 		"Dos respuestas, un par. Dos botones juntos como respuestas de una decisión son el par de decisiones: una secundaria y una primaria, la primaria a la derecha y arriba cuando se apilan.",
-		"Di por qué no se puede. Un botón desactivado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.",
+		"Di por qué no se puede. Un botón apagado explica por qué cerca de él; si no se puede explicar, mejor no mostrarlo.",
 		"Crear nunca flota sobre la lista. Va en la cabecera de la pestaña."
 	],
 	"components/copy-button": [
@@ -102,7 +102,7 @@
 		"Con dedos, teclado o botones. La mueve arrastrándola, o con las flechas, y la acerca con dos dedos o con los botones, entre llenar el círculo y cuatro veces ese tamaño.",
 		"El círculo siempre se llena. Nunca queda un hueco dentro del círculo.",
 		"Cerrar no cambia la foto. El botón que termina usa la foto como se ve; cerrar conserva la que había.",
-		"El zoom tiene límites. En el tamaño mínimo el botón de alejar está deshabilitado, y en el máximo el de acercar.",
+		"El zoom tiene límites. En el tamaño mínimo el botón de alejar está apagado, y en el máximo el de acercar.",
 		"También sin JavaScript. Sin JavaScript la foto viaja entera con su formulario y se muestra recortada al centro.",
 		"La hoja no se pierde. Dentro de una hoja, en un teléfono, el marco es una pantalla más de ella: se regresa con la flecha y la hoja conserva lo escrito.",
 		"Lo que no se dibuja, fuera. Un archivo que el navegador no puede dibujar no se encuadra: la carga dice que no se acepta.",
@@ -134,7 +134,7 @@
 		"El segmentado es un control. Muestra solo lo que se puede elegir.",
 		"Con una razón, va en filas. Si una opción necesita explicar por qué no se puede, va en filas y no en un segmentado. Con Choice, la fila se queda a la vista, apagada, no responde y su segunda línea dice por qué (detail).",
 		"La elegida siempre está disponible. Si la opción elegida deja de estar disponible, el producto elige otra antes de dibujar.",
-		"Sin segmentos apagados. Nunca un segmento deshabilitado a la mitad.",
+		"Sin segmentos apagados. Nunca un segmento apagado a la mitad.",
 		"Se nota el cambio. Al tocar otra opción la marca se desliza hasta ella; sin JavaScript cambia sin deslizarse.",
 		"También con el teclado. Con el teclado, las flechas cambian la elegida y se ve el anillo de foco de Telar.",
 		"Sin alternativas, no se dibuja. Una opción que no está disponible no aparece, y con menos de dos el segmentado no se dibuja.",

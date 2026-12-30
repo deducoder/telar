@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import Frame from '../../foundations/Frame.svelte';
 	import InAction from '../../foundations/InAction.svelte';
 	import Modes from '../../foundations/Modes.svelte';
@@ -118,6 +119,7 @@
 			<li><b>El producto elige la pieza de cada tamaño</b><span>Lo que en el teléfono va en una hoja, en tableta puede ir en un diálogo y en computadora, en un panel lateral o en un diálogo. Son piezas distintas: ninguna se vuelve otra por el ancho de la ventana.</span></li>
 		</ol>
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

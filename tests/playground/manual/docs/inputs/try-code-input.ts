@@ -11,7 +11,7 @@ export const attempt: Attempt = {
 		{
 			name: 'Respuesta',
 			prop: 'error, checking, success',
-			options: [['Ninguna', {}], ['Error', { error: 'No hay nada con ese código.' }], ['Espera', { checking: 'Buscando el código…' }], ['Correcto', { success: 'Es el del mural del centro.' }]]
+			options: [['Ninguna', {}], ['Error', { error: 'No hay nada con ese código.' }], ['Revisando', { checking: 'Buscando el código…' }], ['Comprobado', { success: 'Es el del mural del centro.' }]]
 		}
 	],
 	toggles: [

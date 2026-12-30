@@ -5,7 +5,7 @@ afterAll(closeHarness);
 
 const TABLE = '[data-state-table]';
 const FORMS = ['Tonal', 'Primaria', 'Secundaria', 'Sin fondo', 'Flotante', 'Quita algo'];
-const STATES = { Reposo: '', Señalado: 'is-hover', Presionado: 'is-active', Foco: 'is-focus', Esperando: 'is-busy', Desactivado: ':disabled' };
+const STATES = { Reposo: '', Señalado: 'is-hover', Presionado: 'is-active', Foco: 'is-focus', Esperando: 'is-busy', Apagado: ':disabled' };
 
 describe('the page of IconButton in the manual', () => {
 	it('shows each form in a column with its six states, each one with its name', async () => {
@@ -130,7 +130,7 @@ describe('the page of Tooltip in the manual', () => {
 		try {
 			const demo = page.raw.locator('[data-demo="try-tooltip"]');
 			await demo.getByRole('combobox', { name: 'Texto' }).selectOption({ label: 'Largo' });
-			await demo.getByRole('switch', { name: 'Botón desactivado' }).click();
+			await demo.getByRole('switch', { name: 'Botón apagado' }).click();
 			const box = (await demo.getByRole('button', { name: 'Publicar' }).boundingBox())!;
 			await page.raw.mouse.move(box.x + 20, box.y + 20);
 			await page.raw.mouse.move(box.x + 22, box.y + 20);

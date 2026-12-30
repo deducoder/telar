@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { givenTo } from '../attempt';
 	import type { LoadedAttempt } from '../documents';
 	import { ownMode } from '../own-mode.svelte';
 	import ExampleBar from './ExampleBar.svelte';
@@ -25,7 +26,7 @@
 					<tr>
 						<th scope="row">{name}</th>
 						{#each states.forms as form (form.name)}
-							<td class:own={form.width} style:min-width={form.width && `${form.width}px`}><div inert {@attach held(state)}><Drawn {...form.props} {...props} /></div></td>
+							<td class:own={form.width} style:min-width={form.width && `${form.width}px`}>{#if form.without?.includes(name)}<span class="none">No aplica</span>{:else}<div inert {@attach held(state)}><Drawn {...givenTo(form.props, props)} /></div>{/if}</td>
 						{/each}
 					</tr>
 				{/each}
@@ -64,6 +65,9 @@
 	}
 	td {
 		padding: 0;
+	}
+	.none {
+		color: var(--text-muted);
 	}
 	/* Its row and its column already say what it is */
 	td :global(.t-label) {

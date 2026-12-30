@@ -9,6 +9,7 @@
 	import { parseChangelog } from '../../changelog';
 	import ReleaseDate from '../../ReleaseDate.svelte';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 
 	// The page is CHANGELOG.md as it is when the manual is built: nothing here is written by hand
 	const { intro, versions } = parseChangelog(log);
@@ -29,6 +30,7 @@
 			</section>
 		{/each}
 	</div>
+	<See items={[{ what: 'Cómo se ve hoy cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

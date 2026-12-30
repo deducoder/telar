@@ -55,7 +55,7 @@ export const attempt: Attempt = {
 		{ name: 'Enviado', prop: 'submitted', props: { submitted: true }, on: true, off: ({ pick, on }: Chosen) => !on.Error && pick['Límites'] === 'Ninguno' && 'Solo con un error o con límites' },
 		{ name: 'Obligatorio', prop: 'required', props: { required: true } },
 		{ name: 'Datos de su formulario', prop: 'name, form, id', props: { name: 'day', form: 'signup', id: 'signup-day' } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		get control() {
@@ -67,9 +67,11 @@ export const attempt: Attempt = {
 		],
 		rows: [
 			{ name: 'Reposo' },
+			{ name: 'Señalado', held: 'is-hover' },
+			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Elige otro día.', submitted: true } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: (props) => {

@@ -108,7 +108,7 @@ describe('the states of Buttons in the manual', () => {
 				}, RING);
 				expect(found.cut).toEqual([]);
 				expect(found.wider).toBeLessThanOrEqual(0);
-				expect(found.rows.map(({ name }) => name)).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Esperando', 'Desactivado']);
+				expect(found.rows.map(({ name }) => name)).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Esperando', 'Apagado']);
 				const lines = width < 360 ? [2, 2, 2] : width < 1280 ? [3, 3] : [6];
 				// Under the name of each form where they are in one line
 				expect(await page.raw.locator(`${TABLE} thead`).evaluate((head) => head.getBoundingClientRect().height > 0 && getComputedStyle(head).clipPath === 'none')).toBe(width >= 1280);

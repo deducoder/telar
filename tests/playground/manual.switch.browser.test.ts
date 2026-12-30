@@ -10,7 +10,7 @@ describe('the page of Switch in the manual', () => {
 		try {
 			const first = await drawnIn(page, 'try-switch', '.t-group');
 			expect(first).toMatchObject({ middle: true, inside: true });
-			for (const name of ['Error', 'Segunda línea', 'Encendido', 'Desactivado']) {
+			for (const name of ['Error', 'Segunda línea', 'Encendido', 'Apagado']) {
 				await flip(page, 'try-switch', name);
 				expect(await drawnIn(page, 'try-switch', '.t-group'), name).toEqual(first);
 			}
@@ -23,7 +23,7 @@ describe('the page of Switch in the manual', () => {
 	it('says in its code what is chosen, and holds each state in the table', async () => {
 		const page = await openManual('components/switch', { width: 1280, height: 844 });
 		try {
-			await flip(page, 'try-switch', 'Desactivado');
+			await flip(page, 'try-switch', 'Apagado');
 			await expect.poll(() => codeIn(page, 'try-switch')).toMatch(/\bdisabled\b/);
 			expect(await demoOf(page, 'try-switch').locator('[data-stage]').getByRole('switch').isDisabled()).toBe(true);
 			const table = page.raw.locator('[data-state-table]');

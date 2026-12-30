@@ -107,6 +107,7 @@
 			<li><b>Primero entra aquí</b><span>Un valor nuevo de interfaz entra aquí primero, con su razón y su contraste en los dos temas.</span></li>
 		</ol>
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

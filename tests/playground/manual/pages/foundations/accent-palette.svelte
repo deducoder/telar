@@ -6,6 +6,7 @@
 	import AccentCard from '../../color/AccentCard.svelte';
 	import AccentTry from '../../color/AccentTry.svelte';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import { accentRows, tokens } from '../../color/color';
 
 	const rows = accentRows(tokens);
@@ -29,6 +30,7 @@
 				<AccentCard {row} />
 			{/each}
 		</div>
+		<See items={[{ what: 'Cuánto cambia el acento al señalarlo y al presionarlo', path: 'foundations/states', where: 'States' }]} />
 	</section>
 
 	<section>
