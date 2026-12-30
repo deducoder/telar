@@ -104,6 +104,7 @@
 			<li><b>Cambia el par, no la escala</b><span>Un producto puede cambiar el par (página Theming), nunca la escala (Type scale).</span></li>
 		</ol>
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

@@ -72,6 +72,7 @@
 			<li><b>Un solo color</b><span>El anillo es del color de acento en todos los controles, encendidos o apagados; <code>danger</code> si destruye o tiene un error, y <code>success</code> en un campo comprobado.</span></li>
 			<li><b>El enlace</b><span>Un enlace suelto, del pie o de la ruta de páginas lleva el anillo en lugar de su línea: de 30 de alto, 6 a cada lado del texto y esquinas de 8. Dentro de un párrafo el anillo rodea cada renglón del enlace, también en lugar de su línea.</span></li>
 		</ol>
+		<See items={[{ what: 'De qué color es el anillo y los demás estados', path: 'foundations/states', where: 'States' }]} />
 	</section>
 
 	<section data-section="labels">
@@ -118,7 +119,7 @@
 			<li><b>Elementos reales</b><span>Elementos reales: <code>button</code>, <code>a href</code>, <code>input</code> con su <code>label</code>. Nunca un <code>div</code> con clic.</span></li>
 			<li><b>Nombre en cada icono</b><span>Botón solo de icono: siempre con <code>aria-label</code> y con su etiqueta visible (ver Icon button labels). Icono decorativo: <code>aria-hidden</code>.</span></li>
 			<li><b>Nunca solo por color</b><span>Ningún estado depende solo del color: error, éxito, advertencia e información llevan icono y texto. Un color que hay que distinguir también cambia de claridad, no solo de tono. Un enlace dentro de un párrafo lleva siempre su línea; suelto puede ir sin ella (01 Buttons, Link).</span></li>
-			<li><b>Deshabilitado sin opacidad</b><span>Deshabilitado sin opacidad: <code>line</code> con <code>text-muted</code>. Si algo no se puede usar, se dice por qué.</span></li>
+			<li><b>Apagado, a la mitad</b><span>Lo apagado es la misma pieza a la mitad y no responde. Si dice algo, como un campo, una fila o una opción, su texto se lee completo en gris. Si algo no se puede usar, se dice por qué.</span></li>
 			<li><b>El error, junto al campo</b><span>El error de un campo va debajo de él, enlazado con <code>aria-describedby</code>, y el foco va al primer campo con error.</span></li>
 			<li><b>Idiomas y texto completo</b><span>Cada fragmento lleva su <code>lang</code> (es, en, tzo, tzh). El texto crece hacia abajo; nada se corta con puntos suspensivos salvo el toast y estas excepciones con nombre: el nombre en la fila que vende (un renglón), en la tarjeta con foto que vende (dos renglones), el nombre en el lugar de su foto que falta (tres renglones), la segunda línea de la choice row (dos renglones), el valor de un par de una lista de datos marcado de una sola línea (<code>t-dl-1</code>) y la parte de la segunda línea de una fila que el producto marca para cortar (<code>t-row-cut</code>), para que el precio que le sigue se vea. Lo cortado siempre se lee completo en la hoja que abre y en su nombre accesible.</span></li>
 			<li><b>320 y 200 %</b><span>Las pantallas funcionan a {tokens.accessibility.minWidth} de ancho y con el texto al {tokens.accessibility.textZoom}.</span></li>

@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import Figure from '../../foundations/Figure.svelte';
 	import Modes from '../../foundations/Modes.svelte';
 	import Moves from '../../foundations/Moves.svelte';
@@ -193,6 +194,7 @@
 			<li><b>Solo con tokens</b><span>Toda transición usa uno de estos tokens; ninguna duración ni curva se escribe a mano.</span></li>
 		</ol>
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

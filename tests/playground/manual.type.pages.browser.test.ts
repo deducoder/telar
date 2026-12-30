@@ -160,7 +160,7 @@ describe('the styles of Type scale (TELAR-279)', () => {
 			const text = await textOf(page);
 			for (const gone of ['puntos suspensivos', 'también pasan 4.5:1', 'Así un producto cambia el par']) expect(text).not.toContain(gone);
 			expect(text.match(new RegExp(`máximo ${tokens.type.readingMeasure.characters} caracteres`, 'gi'))).toHaveLength(1);
-			expect(await links(page)).toEqual(['foundations/typography', 'foundations/accessibility']);
+			expect(await links(page)).toEqual(['foundations/typography', 'foundations/accessibility', 'foundations/states']);
 		} finally {
 			await page.close();
 		}

@@ -105,6 +105,7 @@
 		</ol>
 		<See items={[{ what: 'Un botón solo de icono: su nombre y su área', path: 'foundations/accessibility', where: 'Accessibility' }, { what: 'Los ocho estados, su símbolo y su tono', path: 'foundations/statuses', where: 'Statuses' }]} />
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

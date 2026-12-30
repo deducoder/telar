@@ -1,8 +1,10 @@
 <script lang="ts">
 	import DocDemo from './docs/DocDemo.svelte';
 	import type { LoadedDocs } from './documents';
+	import See from './foundations/See.svelte';
 	import ImportLine from './ImportLine.svelte';
 	import type { ManualPage } from './pages';
+	import { namesAState } from './states/mentions';
 
 	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
 	let { page, docs }: { page: ManualPage; docs: LoadedDocs } = $props();
@@ -12,6 +14,11 @@
 
 	// Only a page that uses them brings them: the others do not pay for the controls
 	const { TryIt, StateTable } = $derived(docs.trying ?? {});
+
+	const toStates = [{ what: 'Qué significa cada estado y cuál gana', path: 'foundations/states', where: 'States' }];
+	const blocks = $derived(docs.sections.flatMap((section) => section.blocks));
+	/** Whether it names a state with no table that draws them, whose section already leads to the page of the states. */
+	const statesNamed = $derived(!blocks.some(({ type }) => type === 'state-table') && namesAState(JSON.stringify([page.description, blocks, docs.which, docs.rules, docs.apis])));
 
 	const presented = $derived(docs.sections.flatMap(({ components }) => components ?? []));
 
@@ -63,6 +70,7 @@
 				<TryIt id={block.id} piece={block.piece} loaded={docs.attempts[block.id]} />
 			{:else if block.type === 'state-table' && StateTable}
 				<StateTable loaded={docs.attempts[block.id]} />
+				<See items={toStates} />
 			{:else if block.type === 'states'}
 				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
 			{:else if block.type === 'rules'}
@@ -105,6 +113,8 @@
 		<ul class="rules" data-rules>{#each docs.rules as item}<li>{@html item}</li>{/each}</ul>
 	</section>
 {/if}
+
+{#if statesNamed}<See items={toStates} />{/if}
 
 <style>
 	/* Only the arrangement of Telar pieces: the page of the canvas, in one column */

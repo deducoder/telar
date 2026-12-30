@@ -73,7 +73,7 @@
 	<section>
 		<h2>Contrast</h2>
 		<p>Contraste contra <code>surface</code> de cada tema (<code>on-accent</code>: contra <code>accent</code>; <code>accent-tint</code>: el texto <code>accent</code> sobre el tinte). No hay roles de presionado como <code>accent-pressed</code>: hover y presionado salen de una sola regla.</p>
-		<See items={[{ what: 'Los mínimos que se piden', path: 'foundations/accessibility', where: 'Accessibility' }]} />
+		<See items={[{ what: 'Los mínimos que se piden', path: 'foundations/accessibility', where: 'Accessibility' }, { what: 'Cuánto cambia un color al señalarlo y al presionarlo', path: 'foundations/states', where: 'States' }]} />
 	</section>
 
 	<section>

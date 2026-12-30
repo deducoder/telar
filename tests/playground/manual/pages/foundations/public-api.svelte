@@ -7,6 +7,7 @@
 	import source from '../../../../../tokens/tokens.json';
 	import { buildTokensCss } from '../../../../../tokens/css';
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 
 	// What Telar promises to keep is read from `styles/pieces.json` and from the tokens when the manual is built: nothing here is a list written by hand
 	const pieces = Object.entries(scopes as Record<string, 'public' | 'internal'>);
@@ -55,6 +56,7 @@
 			{/each}
 		</ul>
 	</section>
+	<See items={[{ what: 'Cómo se ve hoy cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>

@@ -332,7 +332,7 @@ describe('the icons of Iconography (TELAR-280)', () => {
 	it('leaves the name of an icon button to Accessibility, which tells it, and links there', async () => {
 		const page = await read('iconography');
 		try {
-			expect(await links(page)).toEqual(['foundations/accessibility', 'foundations/statuses']);
+			expect(await links(page)).toEqual(['foundations/accessibility', 'foundations/statuses', 'foundations/states']);
 			expect(await textOf(page)).not.toContain('Botón solo de icono: siempre');
 		} finally {
 			await page.close();

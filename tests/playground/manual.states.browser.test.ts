@@ -2,7 +2,7 @@ import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import { atRest, closeHarness, openManual } from '../browser/harness';
 import { apart } from './manual/states/apart';
-import { families } from './manual/states/pieces';
+import { families, pieces } from './manual/states/pieces';
 import { stateNames, states } from './manual/states/states';
 
 afterAll(closeHarness);
@@ -67,6 +67,23 @@ describe('the page of the states', () => {
 			await page.close();
 		}
 	});
+
+	it('is one step away from every page that draws states, from Accessibility and from Statuses', async () => {
+		const page = await openManual('foundations/states', desk);
+		try {
+			const paths = [...new Set(Object.values(pieces).flatMap(({ file, path }) => (file ? [path] : []))), 'components/action-bar', 'components/app-bar', 'foundations/accessibility', 'foundations/statuses'];
+			for (const path of paths) {
+				await page.raw.goto(page.raw.url().replace(/doc=[^&#]*.*$/, `doc=${path}`));
+				const link = page.raw.locator('main .see a[href*="doc=foundations/states"]');
+				await link.first().waitFor({ timeout: 10000 });
+				expect(await link.count(), path).toBeGreaterThan(0);
+			}
+			await page.raw.locator('main .see a[href*="doc=foundations/states"]').first().click();
+			await page.raw.locator('main h1', { hasText: 'States' }).waitFor();
+		} finally {
+			await page.close();
+		}
+	}, 90000);
 
 	for (const family of families) {
 		it(`shows each piece of ${family.name} in the states it has, and says which do not apply`, async () => {

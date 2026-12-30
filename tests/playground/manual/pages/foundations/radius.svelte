@@ -4,6 +4,7 @@
 
 <script lang="ts">
 	import FoundationPage from '../../foundations/FoundationPage.svelte';
+	import See from '../../foundations/See.svelte';
 	import { nested, radii, tokens } from '../../foundations/foundations';
 
 	// What each radius is for is the canvas'; the radii, their values and the nested ones are read from the tokens
@@ -71,6 +72,7 @@
 			<li><b>La forma es de Telar</b><span>Ni un producto ni sus clientes cambian las esquinas: la forma es de Telar.</span></li>
 		</ol>
 	</section>
+	<See items={[{ what: 'Cómo se ve cada estado de una pieza', path: 'foundations/states', where: 'States' }]} />
 </FoundationPage>
 
 <style>
