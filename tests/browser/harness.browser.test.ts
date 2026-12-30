@@ -37,6 +37,16 @@ describe('the real browser harness', () => {
 		}
 	});
 
+	it('mounts it in the mode that comes among its props', async () => {
+		const page = await openFixture('Probe', { props: { theme: 'dark' } });
+		try {
+			expect(await page.attribute('.telar', 'data-theme')).toBe('dark');
+			expect(await page.evaluate(`matchMedia('(prefers-color-scheme: dark)').matches`)).toBe(true);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('opens at the width of a phone and of a desktop', async () => {
 		const phone = await openFixture('Probe', { width: 360, height: 760 });
 		const desktop = await openFixture('Probe', { width: 1024, height: 768 });

@@ -402,7 +402,9 @@ function resizeWhole(page: Page): void {
 }
 
 async function openPage(query: Record<string, string>, options: OpenOptions): Promise<FixturePage> {
-	const { engine = currentEngine(), width = 360, height = 760, theme = 'light', askTheme = true, touch = false, reducedMotion = false, props = {}, busy = 0 } = options;
+	const { engine = currentEngine(), width = 360, height = 760, askTheme = true, touch = false, reducedMotion = false, props = {}, busy = 0 } = options;
+	// The mode of the page is also the one of its fixture: it may come among its props
+	const theme = options.theme ?? (props.theme === 'dark' ? 'dark' : 'light');
 	const vite = await startServer();
 	const browser = await startBrowser(engine);
 	// WebKit opens as an iPhone 13 (its user agent and pixel ratio); the touch and the size are the ones asked for, because
