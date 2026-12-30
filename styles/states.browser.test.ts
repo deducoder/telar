@@ -602,8 +602,18 @@ describe('what is off and has to be read', () => {
 						boxes: all.filter((one) => one.matches('.t-check,.t-radio')).map(seen)
 					};
 				});
+			// What deletes keeps its red in its name and its symbol: only its reason is read as the rest
+			const half = await written(page, mix('--danger', '50%', 'transparent'));
 			for (const name of ['field off', 'select off', 'row off', 'line off', 'check line off', 'card off', 'option off', 'delete option off']) {
 				const { texts, signs, boxes } = await read(name);
+				if (name === 'delete option off') {
+					const [label, ...reason] = texts;
+					expect(parts(label[1]), name).toBe(half);
+					for (const [color] of signs) expect(parts(color), `the sign of ${name}`).toBe(half);
+					expect(reason.length, name).toBeGreaterThan(0);
+					texts.splice(0, 1);
+					signs.splice(0);
+				}
 				expect(texts.length, name).toBeGreaterThan(0);
 				for (const [text, color, seen, contrast] of texts) {
 					expect([text, parts(color), seen], name).toEqual([text, muted, 1]);

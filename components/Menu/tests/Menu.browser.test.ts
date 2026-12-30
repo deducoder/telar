@@ -62,14 +62,18 @@ for (const theme of behaviorThemes) {
 		}
 		const OFF = '.t-menu button.is-off';
 
-		it('shows icon and text muted, loses the red of a destructive option and has no hover', async () => {
+		it('keeps the red of an option that deletes, at half, with its reason muted, and has no hover', async () => {
 			const page = await withOff('short');
 			try {
-				const muted = await page.evaluate<string>(`getComputedStyle(document.querySelector('.t-menu')).getPropertyValue('--text-muted').trim()`);
-				const text = await page.style(OFF, ['color', 'backgroundColor']);
-				const rgb = await page.evaluate<string>(`(()=>{const e=document.createElement('i');e.style.color='${muted}';document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c})()`);
-				expect(text.color).toBe(rgb);
-				expect(text.color).not.toBe((await page.style('.t-menu button:not(.is-off)', ['color'])).color);
+				const color = (value: string) =>
+					page.evaluate<string>(`(()=>{const e=document.createElement('i');e.style.color=${JSON.stringify(value)};document.querySelector('.t-menu').append(e);const c=getComputedStyle(e).color;e.remove();return c})()`);
+				const half = await color('color-mix(in srgb,var(--danger) 50%,transparent)');
+				expect((await page.style(OFF, ['color'])).color).toBe(half);
+				expect((await page.style(`${OFF} small`, ['color'])).color).toBe(await color('var(--text-muted)'));
+				// One that does not delete is gray
+				await page.raw.locator(OFF).evaluate((option) => option.classList.remove('danger'));
+				expect((await page.style(OFF, ['color'])).color).toBe(await color('var(--text-muted)'));
+				await page.raw.locator(OFF).evaluate((option) => option.classList.add('danger'));
 				await page.raw.hover(OFF);
 				expect((await page.style(OFF, ['backgroundColor'])).backgroundColor).toBe('rgba(0, 0, 0, 0)');
 			} finally {

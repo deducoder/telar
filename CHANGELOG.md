@@ -177,6 +177,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: abría cortado por la orilla de la ventana, y había que desplazar la página para llegar a sus últimas opciones.
   - Después: la página sube lo justo, con el botón siempre a la vista, y al cerrar se queda donde está. Si ni así cabe, el menú se desplaza por dentro. Uno que sí cabe, o que está dentro de una hoja, un panel o un diálogo, abre como antes.
   - Revisa: las pruebas de tu producto que midan dónde queda la página al abrir un menú largo.
+- La opción que borra de un `Menu` conserva su rojo cuando está apagada.
+  - Antes: su nombre y su símbolo pasaban a gris, como los de cualquier otra.
+  - Después: van en rojo a la mitad, y la razón sigue en gris.
+  - Revisa: nada.
 - `Meter` y `Progress`: su texto mide 15/22.
   - Antes: 14/20.
   - Después: 15/22, como ya iba dentro de `t-meters`. Crece 2 de alto.

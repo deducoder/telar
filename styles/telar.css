@@ -1030,7 +1030,10 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-menu{max-width:296px}
 .t-menu button.is-off{cursor:default;color:var(--text-muted);align-items:flex-start;padding-block:10px;white-space:normal}
 .t-menu button.is-off .t-ico{color:var(--text-muted);margin-top:1px}
-@media (forced-colors:active){.t-menu>button.is-off{color:GrayText}}
+/* The one that deletes keeps its red at half; its reason is read in gray */
+.t-menu button.danger.is-off,.t-menu button.danger.is-off .t-ico{color:color-mix(in srgb,var(--danger) calc(var(--state-disabled)*100%),transparent)}
+.t-menu button.is-off small{color:var(--text-muted)}
+@media (forced-colors:active){.t-menu>button.is-off,.t-menu button.danger.is-off{color:GrayText}}
 @media (hover:hover){.t-menu button.is-off:hover{background:none}}
 .t-menu-two{display:flex;flex-direction:column}
 .t-menu-two small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
