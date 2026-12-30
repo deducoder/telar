@@ -119,6 +119,35 @@ describe('tokens with a single value', () => {
 	});
 });
 
+describe('the amounts of the states', () => {
+	const states = () => Object.fromEntries(Object.entries(variablesOf(generated(), '.telar')).filter(([name]) => name.startsWith('state-') && name !== 'state-to'));
+
+	it('gives each one its variable, and to a piece with a ground of its own what it has pointed at and pressed', () => {
+		expect(states()).toEqual({
+			'state-rest': '5%',
+			'state-hover': '6%',
+			'state-press': '12%',
+			'state-rest-hover': '11%',
+			'state-rest-press': '17%',
+			'state-strong-hover': '25%',
+			'state-strong-press': '45%',
+			'state-danger-hover': '8%',
+			'state-danger-press': '16%',
+			'state-selected': '12%',
+			'state-disabled': '0.5',
+		});
+	});
+
+	it('keeps in tokens.json each amount once: the two sums are not written there', () => {
+		const { amounts } = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8')).states;
+		expect(amounts.map((one: { name: string }) => one.name)).not.toEqual(expect.arrayContaining([expect.stringMatching(/rest-/)]));
+	});
+
+	it('writes them once, for the two modes and every accent', () => {
+		expect(generated().match(/--state-hover:/g)).toHaveLength(1);
+	});
+});
+
 describe('dist/tokens.css in the repository', () => {
 	it('is what the script generates from tokens.json', () => {
 		const tokens = JSON.parse(readFileSync(join(here, 'tokens.json'), 'utf8'));
