@@ -41,7 +41,7 @@
 @media (forced-colors:active){.t-ico{color:inherit!important}}
 
 /* Button */
-.t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.t-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--size-control);padding:0 24px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 16px/24px var(--font-text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-btn:active{transform:scale(.97)}
 .t-btn:focus-visible,.t-btn.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -64,7 +64,7 @@
 :is(.t-btn:where(:not(.t-btn--float)),.t-iconbtn:where(:not(.t-iconbtn--float)),.t-pill,.t-upload,.t-file-zone,.t-file-one):is(:disabled,.is-disabled),:is(.t-check,.t-radio,.t-switch,.t-stepper button,.t-slider-go,.t-chip-x,.t-chosenbar-act,.t-tile,.t-swatch,.t-days>button,.t-seg>button):disabled,:is(.t-tile,.t-swatch,.t-seg>label):has(>input:disabled){opacity:var(--state-disabled);cursor:not-allowed}
 /* With the colors of the system, the gray of what is off says it whole */
 @media (forced-colors:active){:is(.t-pill,.t-check,.t-radio,.t-switch,.t-stepper button,.t-chosenbar-act):is(:disabled,.is-disabled){opacity:1}}
-.t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:var(--size-control-bar);height:var(--size-control-bar);padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-iconbtn.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn:focus-visible,.t-iconbtn.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
@@ -83,7 +83,7 @@
 .t-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .t-label-row>:where(.t-tipped)>.t-btn--text,.t-label-row>.t-btn--text{min-height:36px;margin-block:-7px}
 .t-field:has(>.t-label-row>:where(.t-tipped)>.t-btn),.t-field:has(>.t-label-row>.t-btn){gap:12px}
-.t-input{width:100%;height:52px;padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
+.t-input{width:100%;height:var(--size-field);padding:0 16px;border:1px solid transparent;border-radius:var(--radius-card);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 16px/24px var(--font-text);outline:none}
 .t-input::placeholder{color:var(--text-muted)}
 /* The dots that hide a password are drawn only from the font of the field, with no fallback on an iPhone: the text type of a product may lack them and show empty boxes, so they come from the font of the system while the field holds hidden text */
 .t-input[type=password]:not(:placeholder-shown){font-family:system-ui,sans-serif}
@@ -500,8 +500,8 @@ in bands; `--t-shift` its icon */
    half the row; when one does not, they stack at full width with the next step (the last one) on top. One answer takes the row. A label
    goes to a second line only when the whole row is not enough: `fit-content` is its width in one line, up to the row. */
 .t-decide{display:flex;flex-wrap:wrap-reverse;gap:8px;padding-top:8px}
-.t-decide>.t-btn,.t-decide>:where(.t-tipped)>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:fit-content;min-height:48px;margin:0;padding:11px 16px;white-space:normal;overflow-wrap:anywhere;text-align:center}
-.t-decide>.t-btn--small,.t-decide>:where(.t-tipped)>.t-btn--small{min-height:40px;padding-block:8px}
+.t-decide>.t-btn,.t-decide>:where(.t-tipped)>.t-btn{flex:1 1 calc((100% - 8px) / 2);width:auto;min-width:fit-content;min-height:var(--size-control);margin:0;padding:11px 16px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.t-decide>.t-btn--small,.t-decide>:where(.t-tipped)>.t-btn--small{min-height:var(--size-control-small);padding-block:8px}
 /* Place: where something goes, read as small information with no links, and under it Call and See location as a pair of small
    tertiaries of the same width (the sheet already has its primary and secondary). A missing line or button is not written. */
 .t-place{display:flex;flex-direction:column;gap:12px}
@@ -512,7 +512,7 @@ in bands; `--t-shift` its icon */
 .t-btn--icon{padding:0 24px 0 20px}
 /* The small button, and the one in the foot of a card without asking for it: 40 to the eye and 44 to the finger, which its ::before
    reaches 3 above and below the box inside its border */
-.t-btn--small,.t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{position:relative;min-height:40px;padding:0 16px;font:400 15px/22px var(--font-text)}
+.t-btn--small,.t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{position:relative;min-height:var(--size-control-small);padding:0 16px;font:400 15px/22px var(--font-text)}
 .t-btn--small::before,.t-card-foot>.t-btn::before,.t-card-foot>:where(.t-tipped)>.t-btn::before{content:"";position:absolute;inset:-3px 0}
 .t-btn--small>.t-ico,.t-btn--small>.t-btn-faces>*>.t-ico{width:20px;height:20px}
 .t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}
@@ -532,12 +532,12 @@ in bands; `--t-shift` its icon */
 /* A plain one keeps its red under a pointer and pressed, over a tint of it, as the danger text button does */
 .t-iconbtn--plain.t-iconbtn--danger.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}@media (hover:hover){.t-iconbtn--plain.t-iconbtn--danger:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent);color:var(--danger)}}
 .t-iconbtn--plain.t-iconbtn--danger:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--danger) var(--state-danger-press),transparent);color:var(--danger)}
-.t-iconbtn--large{width:48px;height:48px}
+.t-iconbtn--large{width:var(--size-control);height:var(--size-control)}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}}
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);gap:0}
-.t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
+.t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:var(--size-control-small);border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
 @media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover:where(:not(:disabled,[aria-disabled="true"])){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight!important}}
@@ -549,7 +549,7 @@ in bands; `--t-shift` its icon */
 .t-seg:has(>.t-seg-ind)>:is(button,a){position:relative;background:none}
 /* A segmented control in a form: a real radio in each segment, hidden under its label, so the form sends the one chosen also without
    JavaScript. The radios place the mark with CSS; it slides only once the component runs (data-live), and without it the mark jumps */
-.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:40px;border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
+.t-seg>label{position:relative;display:grid;place-items:center;flex:1;height:var(--size-control-small);border-radius:var(--radius-pill);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;-webkit-user-select:none;user-select:none}
 .t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg-ind{background:Highlight}.t-seg>label:has(>input:checked){forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -628,11 +628,11 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-swap--text>.is-out{scale:none}
 .t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}
 /* Optical compensation: the signs go in text-muted so they do not outweigh the number; full text on hover */
-.t-stepper button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
+.t-stepper button{display:grid;place-items:center;width:var(--size-control-bar);height:var(--size-control-bar);padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
 @media (hover:hover){.t-stepper button:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 /* Field stepper: labelled and alone, full width, the number can be typed */
-.t-stepper--field{display:flex;width:100%;height:52px;padding:4px;border-radius:var(--radius-card)}
+.t-stepper--field{display:flex;width:100%;height:var(--size-field);padding:4px;border-radius:var(--radius-card)}
 .t-stepper--field input{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 .t-stepper--field:focus-within,.t-stepper--field.is-focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .t-stepper--field.is-error{box-shadow:inset 0 0 0 1px var(--danger)}
@@ -892,7 +892,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-card--open:has(>.t-card-head h4>a:focus-visible:not([data-quiet])),.t-card--open.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-card-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
-.t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:40px;height:40px;flex:none}
+.t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:var(--size-control-small);height:var(--size-control-small);flex:none}
 .t-card-head>.t-iconbtn::before,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *)::before{content:"";position:absolute;inset:-2px}
 .t-card-head>.t-iconbtn{margin:0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
@@ -1447,7 +1447,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
 .t-sumbar-t{display:flex;flex-direction:column;min-width:0}
 .t-sumbar-t b{font:500 15px/22px var(--font-text)}
 .t-sumbar-t small{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.t-sumbar .t-btn{min-height:48px;padding:0 20px;flex:none;margin:0;width:auto;align-self:center}
+.t-sumbar .t-btn{min-height:var(--size-control);padding:0 20px;flex:none;margin:0;width:auto;align-self:center}
 .t-sumbar--wide{max-width:560px;margin-inline:auto}
 /* Placement, as on 06 Navigation: 24 from the bottom like the tab bar; with a tab bar, 16 above it (24 + 64 + 16 = 104). Tablet adds .t-sumbar--wide to the bar */
 /* While a layer is open the page has no scroll bar; where the bar takes width, Layer leaves in --t-page-bar how much, and what is fixed to
@@ -1945,7 +1945,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-flow-content>form{display:flex;flex-direction:column;gap:20px;margin:0}
 :is(.t-flow-content,.t-flow-content>form)>.t-link{align-self:flex-start;margin:-12px 0 -8px}
 .t-flow-bottom{margin:auto 16px 0;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch;gap:8px}
-.t-flow-bottom>.slot{display:block;height:48px}
+.t-flow-bottom>.slot{display:block;height:var(--size-control)}
 .t-flow-bottom>.t-btn--text{align-self:center}
 .t-flow-bottom>.t-decide{padding-top:0}
 .t-flow-bottom>.t-minifoot{padding:8px 0 0}
@@ -2213,7 +2213,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 /* The loose form: a text button (`t-btn--text`) that holds a value. Its box is what lines up with the edge of what holds it, not its arrow */
 .t-select--compact{flex:0 1 auto;width:fit-content;max-width:min(100%,280px)}
 .t-line>.t-select--compact{max-width:60%}
-.t-select--compact>select{width:100%;height:44px;padding:0 36px 0 16px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:500 15px/22px var(--font-text);text-align:right;text-align-last:right;field-sizing:content}
+.t-select--compact>select{width:100%;height:var(--size-control-bar);padding:0 36px 0 16px;border:1px solid transparent;border-radius:var(--radius-pill);background:none;color:var(--text);font:500 15px/22px var(--font-text);text-align:right;text-align-last:right;field-sizing:content}
 .t-select--compact.has-icon>select{padding-left:42px}
 /* Safari of an iPhone moves the whole page closer when a control with a text under 16 takes the focus */
 @supports (-webkit-touch-callout:none){.t-select--compact>select{font-size:16px}}
@@ -2231,8 +2231,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select>select,.t-select>select::picker(select){appearance:base-select}
 .t-select>select::picker-icon{display:none}
 .t-select>select{min-block-size:0;min-inline-size:0}
-.t-select>select.t-input{line-height:50px}
-.t-select--compact>select{line-height:42px}
+.t-select>select.t-input{line-height:calc(var(--size-field) - 2px)}
+.t-select--compact>select{line-height:calc(var(--size-control-bar) - 2px)}
 .t-select>select>button{all:unset;display:block;width:100%;min-width:0;overflow:hidden}
 .t-select>select>button>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* A list with more than fits ends in the middle of a name, which says that there is more: with names alone, five and a half; with rows of
@@ -2526,7 +2526,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--text)}
 .t-topbar-brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:400 24px/32px var(--font-title);color:inherit;text-decoration:none}
 .t-topbar .t-iconbtn{flex:none}
-.t-search{display:flex;align-items:center;gap:8px;width:280px;height:44px;padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-search{display:flex;align-items:center;gap:8px;width:280px;height:var(--size-control-bar);padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-search.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-search:hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-search:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 @media (forced-colors:active){.t-search{border:1px solid}}
