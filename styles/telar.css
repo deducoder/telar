@@ -1344,7 +1344,7 @@ takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focu
    touch goes to the link, the button or the row it is in, and the photo is not dragged nor held as an image */
 .t-avatar{--t-avatar:48px;position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:var(--t-avatar);height:var(--t-avatar);vertical-align:middle;border-radius:var(--radius-pill);overflow:hidden;background:color-mix(in srgb,var(--t-avatar-ink,var(--text)) 10%,transparent);color:var(--t-avatar-ink,var(--text));font:500 16px/1 var(--font-text);letter-spacing:.01em;-webkit-user-select:none;user-select:none}
 /* Over a fill it takes the color of the text of the piece, and its circle too */
-:is(.t-btn--primary,.t-btn--destructive,.t-iconbtn--primary,.t-swipe-act,.t-palette-item[aria-selected="true"]){--t-avatar-ink:var(--on-accent)}
+:is(.t-btn--primary,.t-btn--destructive,.t-iconbtn--primary,.t-swipe-act){--t-avatar-ink:var(--on-accent)}
 .t-avatar--small{--t-avatar:32px;font-size:13px}
 .t-avatar--large{--t-avatar:120px;font-size:40px;font-weight:400}
 .t-avatar--square{border-radius:var(--radius-photo)}
@@ -2774,16 +2774,14 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-palette-text>b{font:500 15px/22px var(--font-text)}
 .t-palette-text>small{font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-palette-go{flex:none;width:18px;height:18px;opacity:0}
-.t-palette-item[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
-.t-palette-item[aria-selected="true"] small{color:var(--on-accent)}
-.t-palette-item[aria-selected="true"]>.t-palette-tile{background:color-mix(in srgb,var(--on-accent) 18%,transparent)}
+/* The current option, the one Enter opens, is pointed at: in gray, as in every list. Blue is for what is chosen */
+.t-palette-item[aria-selected="true"]:where(:not(:active)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
 .t-palette-item[aria-selected="true"]>.t-palette-go{opacity:1}
 .t-palette-item mark{background:none;color:var(--accent);font-weight:500}
 .t-palette-item.is-best{min-height:60px}
 .t-palette-item.is-best>.t-palette-tile{width:44px;height:44px}
 .t-palette-item.is-best>.t-palette-tile>.t-ico{width:24px;height:24px}
 .t-palette-item.is-best b{font-size:16px;line-height:24px}
-.t-palette-item[aria-selected="true"] mark{color:var(--on-accent);text-decoration:underline;text-underline-offset:3px}
 @media (forced-colors:active){.t-palette-item[aria-selected="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-palette-item[aria-selected="true"] :is(small,mark){color:inherit}.t-palette-item:not([aria-selected="true"]) mark{color:CanvasText;text-decoration:underline;text-underline-offset:3px}}
 .t-palette-keys{display:none;flex:none;align-self:center;gap:16px;padding:8px 16px;border-radius:var(--radius-pill);color:var(--text-muted);font:400 13px/18px var(--font-text)}
 @media (hover:hover) and (pointer:fine){.t-palette-keys{display:flex}}

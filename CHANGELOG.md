@@ -78,6 +78,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: la tarjeta de una opción de `Choice` bajaba entera a la mitad, y el ícono de una fila apagada casi no se veía.
   - Después: el texto de un campo, una fila, una opción de `Menu` y una tarjeta de opción pasa al gris de la ayuda, y solo la casilla baja a la mitad.
   - Revisa: nada, si usas los componentes; con las clases, `t-choice is-off` ya no baja la opacidad.
+- La opción actual de una lista se marca en gris también en la paleta de comandos.
+  - Antes: `CommandPalette` la pintaba de azul con el texto claro, como si ya estuviera elegida.
+  - Después: lleva el mismo gris que la opción señalada de `Autocomplete` y de `Select`, y su texto se lee igual que el de las demás.
+  - Revisa: nada, si usas el componente.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.

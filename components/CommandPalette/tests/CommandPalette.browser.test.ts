@@ -21,6 +21,38 @@ async function opened(page: FixturePage) {
 	return palette;
 }
 
+describe('the current option of CommandPalette', () => {
+	it.each(['light', 'dark'])('is marked with the gray of what is pointed at, never in blue, and its text reads as in the rest (%s)', async (theme) => {
+		const page = await openFixture('CommandPaletteFixture', { theme });
+		try {
+			await opened(page);
+			await page.raw.locator('.t-palette input').fill('resultado');
+			await page.raw.keyboard.press('ArrowDown');
+			const [current, other] = [page.raw.locator('.t-palette-item[aria-selected="true"]'), page.raw.locator('.t-palette-item[aria-selected="false"]:not(.is-best)').nth(1)];
+			const look = (item: typeof current) =>
+				item.evaluate((one) => ({ text: getComputedStyle(one).color, marks: [...one.querySelectorAll('mark,small,.t-palette-tile')].map((each) => [getComputedStyle(each).color, getComputedStyle(each).backgroundColor, getComputedStyle(each).textDecorationLine]) }));
+			const ground = () => current.evaluate((one) => getComputedStyle(one).backgroundColor);
+			const written = (amount: number) =>
+				page.raw.evaluate((amount) => {
+					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+					probe.style.backgroundColor = `color-mix(in srgb,var(--text) ${amount}%,transparent)`;
+					const { backgroundColor } = getComputedStyle(probe);
+					probe.remove();
+					return backgroundColor;
+				}, amount);
+			expect(await current.count()).toBe(1);
+			expect(await ground()).toBe(await written(6));
+			expect((await look(current)).marks.length).toBeGreaterThan(0);
+			expect(await look(current)).toEqual(await look(other));
+			await current.hover();
+			await page.raw.mouse.down();
+			expect(await ground()).toBe(await written(12));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe.each(sizes)('CommandPalette on $name', (size) => {
 	it('floats at the top over the dimmed page, ready to type', async () => {
 		const page = await openFixture('CommandPaletteFixture', size);

@@ -114,4 +114,4 @@ Reglas de uso:
 |---|---|
 | `tests/CommandPalette.svelte.test.ts` | lo que muestra con y sin texto, el teclado, los recientes y su convivencia con la página (jsdom) |
 | `tests/command-palette.test.ts` | qué coincide y en qué orden |
-| `tests/CommandPalette.browser.test.ts` | su dibujo por tamaño de pantalla y lo que pasa después de elegir |
+| `tests/CommandPalette.browser.test.ts` | su dibujo por tamaño de pantalla, el gris de la opción actual y lo que pasa después de elegir |
