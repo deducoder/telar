@@ -80,10 +80,10 @@ describe('a sheet of a desktop that ends in a small button', () => {
 });
 
 describe('what stays as it is around the buttons', () => {
-	it('keeps a field, an option and a checked option at 52', async () => {
+	it('keeps an option and a checked option at 52', async () => {
 		const page = await openFixture('ButtonSizeFixture', phone);
 		try {
-			for (const id of ['#field', '#choice', '#checked', '#radio']) expect((await page.rect(id)).height, id).toBe(52);
+			for (const id of ['#choice', '#checked', '#radio']) expect((await page.rect(id)).height, id).toBe(52);
 		} finally {
 			await page.close();
 		}
@@ -111,7 +111,7 @@ describe('what stays as it is around the buttons', () => {
 		try {
 			expect(await sheet.style('#sheet', ['paddingTop', 'paddingRight', 'paddingBottom', 'rowGap'])).toEqual({ paddingTop: '16px', paddingRight: '16px', paddingBottom: '20px', rowGap: '16px' });
 			expect((await sheet.rect('#sheet-head')).height).toBe(28);
-			expect((await sheet.rect('#sheet-field')).height).toBe(52);
+			expect((await sheet.rect('#sheet-field')).height).toBe(48);
 		} finally {
 			await sheet.close();
 		}

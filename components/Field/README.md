@@ -16,7 +16,7 @@ import Field from "@deducoder/telar/components/Field.svelte";
 
 Trae su nombre, su ayuda y su respuesta: el producto no escribe `t-field` ni `t-label` alrededor. Lo que abre un panel o dibuja su propio control es otra pieza: `TextArea`, `CodeInput`, `Stepper`, `RangeField`.
 
-El espacio del ícono o del prefijo se ajusta a su ancho, y el botón de `action` mide 44.
+El espacio del ícono o del prefijo se ajusta a su ancho, y el botón de `action` mide 40 y se toca en 44.
 
 ### Text
 
@@ -122,4 +122,4 @@ El botón que borra una búsqueda sale solo cuando tiene texto, y el ojo de una 
 |---|---|
 | `tests/Field.svelte.test.ts` | el nombre, la ayuda, lo opcional, el contador, lo que trae cada tipo y cómo se escribe, se lee, se envía y toma su formato un número, qué dice cuando no lo puede tomar, y su respuesta: cuándo sale, cuál gana y cuándo se va, también cuando el producto vacía el campo, los botones de borrar y del ojo, y que llame también el `oninputcapture` del producto (jsdom) |
 | `tests/Field.sent.browser.test.ts` | dentro de un formulario, un número viaja una sola vez, también en un `RangeField`: sin JavaScript como se escribió, y con él sin su formato |
-| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 44 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo; y cuándo su formulario no sale y a qué campo va el foco |
+| `tests/Field.browser.test.ts` | el espacio del prefijo y de la unidad, el botón de 40 y que un número no toma letras, se pega y no cambia con la rueda ni las flechas; el cursor de una contraseña, el tono de cada respuesta, y cómo entran y salen borrar y el ojo; y cuándo su formulario no sale y a qué campo va el foco |

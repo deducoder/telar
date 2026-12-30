@@ -130,7 +130,7 @@ describe('the list of the browser that stands for a field', () => {
 					ends: [parseFloat(own.paddingRight) - parseFloat(arrow.right) - parseFloat(arrow.width) >= 12, own.textOverflow]
 				};
 			});
-			expect(drawn).toEqual({ appearance: 'none', border: true, glyph: true, arrow: drawn.icon, icon: ['16px', '16px', '20px', '20px'], sameColor: true, taps: 'none', ends: [true, 'ellipsis'] });
+			expect(drawn).toEqual({ appearance: 'none', border: true, glyph: true, arrow: drawn.icon, icon: ['16px', '14px', '20px', '20px'], sameColor: true, taps: 'none', ends: [true, 'ellipsis'] });
 		} finally {
 			await browser.close();
 		}

@@ -91,6 +91,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: los botones y los enlaces de un control segmentado, y los de tu producto sin clase de Telar, llevaban el anillo del navegador; en `t-pills--scroll` y `t-toolbar-pills` el anillo salía cortado arriba y abajo.
   - Después: todos llevan el anillo de Telar, sin peso, así que cualquier regla tuya gana, y esas filas le dejan lugar sin medir más.
   - Revisa: si tu producto dibuja su propio foco, nada; si contaba con el del navegador, ahora es azul.
+- Un campo mide lo mismo que un botón.
+  - Antes: 52 de alto, junto a un botón de 48. El botón que lleva adentro medía 44.
+  - Después: 48, también `Select`, `Autocomplete`, `DatePicker`, `TimePicker`, `RangeField` y el `Stepper` con `variant="field"`. El botón de adentro mide 40 y se sigue tocando en 44.
+  - Revisa: un formulario queda 4 más corto por campo. Si pusiste a mano un alto de 52 junto a un campo, cámbialo a `var(--size-control)`.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.
@@ -818,6 +822,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tooltip.buttonClass`: usa `IconButton`, con `variant`, `danger` y `large` en lugar de las clases; se quita en v0.17.0 junto con `Tooltip.label`. Para un botón con texto, pon tu `Button` dentro de un `Tooltip` con `text`.
 - `Upload`: usa `FileUpload`, con `photo`; se quita en v0.17.0. `round` es `shape="round"` y `crop` solo se enciende: `label` ahora es obligatorio y los demás textos ya vienen puestos, o se cambian en `texts`. La imagen, su avance y su error van en `files`, y `onselect` recibe una lista. `href` no pasa a `FileUpload`: si la foto se cambia en otra página, pon tu enlace. Mientras tanto funciona igual y avisa una vez en desarrollo.
 - `--size-button-primary`: usa `--size-control`; se quita en v0.17.0.
+- `--size-field`: usa `--size-control`; se quita en v0.17.0.
 
 ## v0.15.0
 

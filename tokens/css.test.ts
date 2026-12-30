@@ -101,7 +101,6 @@ describe('tokens with a single value', () => {
 		'size-control': tokens.size.control,
 		'size-control-small': tokens.size.controlSmall,
 		'size-control-bar': tokens.size.controlBar,
-		'size-field': tokens.size.field,
 		...Object.fromEntries(
 			[...tokens.motion.product, ...tokens.motion.editorial]
 				.filter((token: { value: unknown }) => typeof token.value !== 'object')

@@ -45,7 +45,7 @@ describe('TimePicker on a phone', () => {
 			await page.raw.locator('#time').fill('17:05');
 			expect(await page.raw.textContent('#value')).toBe('17:05');
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
-			expect((await page.rect('#time')).height).toBe(52);
+			expect((await page.rect('#time')).height).toBe(48);
 		} finally {
 			await page.close();
 		}

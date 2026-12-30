@@ -13,7 +13,7 @@ describe('an optional TimePicker', () => {
 			await page.raw.click(field);
 			await page.raw.waitForSelector('.t-menu-wrap:not(.is-closed)');
 			const [button, box] = [await page.rect(clear), await page.rect(field)];
-			expect([button.width, button.height, box.right - button.right]).toEqual([44, 44, 4]);
+			expect([button.width, button.height, box.right - button.right]).toEqual([40, 40, 4]);
 			await page.raw.click(clear);
 			await page.raw.waitForSelector(clear, { state: 'hidden' });
 			await page.raw.waitForFunction(() => !document.querySelector('.t-times'));

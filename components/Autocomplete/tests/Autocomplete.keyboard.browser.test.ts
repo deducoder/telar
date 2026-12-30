@@ -37,7 +37,7 @@ describe('the list of an Autocomplete with the keyboard of a phone', () => {
 	it.each([
 		['stays under its field where it fits', { width: 390, height: 844 }, '60', { height: 508 }, { side: 'under', rows: 5 }],
 		['goes over its field when the keyboard covers it', { width: 390, height: 844 }, '330', { height: 508 }, { side: 'over', rows: 5 }],
-		['stays under it with four whole rows', { width: 390, height: 844 }, '160', { height: 508 }, { side: 'under', rows: 4 }],
+		['stays under it with four whole rows', { width: 390, height: 844 }, '164', { height: 508 }, { side: 'under', rows: 4 }],
 		['stays under it with three whole rows, also with room for five over it', { width: 390, height: 844 }, '220', { height: 508 }, { side: 'under', rows: 3 }],
 		['shows two whole rows where only two fit', { width: 320, height: 568 }, '60', { height: 308 }, { side: 'under', rows: 2 }],
 		['counts from where Safari leaves the view', { width: 390, height: 844 }, '560', { height: 508, offsetTop: 300, innerHeight: 508 }, { side: 'over', rows: 5 }],
@@ -143,7 +143,7 @@ describe('the side of the list of an Autocomplete near the end of the screen', (
 	/** What moves in the list right after the page draws what it was given, before any frame. */
 	const moving = (page: FixturePage) => page.raw.evaluate(() => document.querySelector('.t-menu-wrap')!.getAnimations({ subtree: true }).length);
 	const near = async (search: string) => {
-		const page = await openFixture('AutocompleteSearchFixture', { width: 390, height: 560, touch: true, props: { top: '300', search } });
+		const page = await openFixture('AutocompleteSearchFixture', { width: 390, height: 560, touch: true, props: { top: '304', search } });
 		await page.raw.tap(field);
 		await shown(page);
 		return page;

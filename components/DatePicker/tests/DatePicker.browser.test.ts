@@ -42,7 +42,7 @@ describe('DatePicker on a phone', () => {
 			await page.raw.locator('#day').fill('2027-03-05');
 			expect(await page.raw.textContent('#value')).toBe('2027-03-05');
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
-			expect((await page.rect('#day')).height).toBe(52);
+			expect((await page.rect('#day')).height).toBe(48);
 		} finally {
 			await page.close();
 		}
@@ -63,7 +63,7 @@ describe('DatePicker on a tablet and a computer', () => {
 		const page = await openFixture('DatePickerFixture', { width, height, touch });
 		try {
 			await page.raw.waitForSelector('button#day');
-			expect((await page.rect('button#day')).height).toBe(52);
+			expect((await page.rect('button#day')).height).toBe(48);
 			expect(await page.raw.textContent('button#day')).toBe('22 de diciembre de 2026');
 			const before = edges(await page.rect('#after'));
 			if (touch) await page.raw.tap('#day');
@@ -167,7 +167,7 @@ describe('a DatePicker narrower than its day', () => {
 				return { height, cut: text.scrollWidth > text.clientWidth, room: Math.round(right - text.getBoundingClientRect().right), line: text.clientHeight, overflowX, textOverflow, ofField: getComputedStyle(field).textOverflow };
 			});
 			// 1 of its border and 16 of its padding, as in t-input
-			expect(read).toEqual({ height: 52, cut: true, room: 17, line: 24, overflowX: 'hidden', textOverflow: 'ellipsis', ofField: 'clip' });
+			expect(read).toEqual({ height: 48, cut: true, room: 17, line: 24, overflowX: 'hidden', textOverflow: 'ellipsis', ofField: 'clip' });
 		} finally {
 			await page.close();
 		}
