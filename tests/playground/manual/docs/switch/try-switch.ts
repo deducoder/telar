@@ -19,6 +19,7 @@ export const attempt: Attempt = {
 		rows: [
 			{ name: 'Reposo' },
 			{ name: 'Señalado', held: 'is-hover' },
+			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'No se guardó.' } },
 			{ name: 'Apagado', props: { disabled: true } }

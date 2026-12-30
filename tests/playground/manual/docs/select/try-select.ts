@@ -56,14 +56,16 @@ export const attempt: Attempt = {
 		control: 'select',
 		forms: [
 			{ name: 'Campo', props: { options: [{ value: 'mail', label: 'Correo' }], value: 'mail' } },
-			{ name: 'Suelta', props: { options: [{ value: 'mail', label: 'Correo' }], value: 'mail', compact: true } }
+			{ name: 'Suelta', props: { options: [{ value: 'mail', label: 'Correo' }], value: 'mail', compact: true }, without: ['Revisando', 'Comprobado'] }
 		],
 		rows: [
 			{ name: 'Reposo' },
 			{ name: 'Señalado', held: 'is-hover' },
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
-			{ name: 'Error', held: 'is-error' },
+			{ name: 'Error', props: { error: 'Elige otra.', submitted: true } },
+			{ name: 'Revisando', props: { checking: 'Revisando…' } },
+			{ name: 'Comprobado', props: { success: 'Se puede usar.' } },
 			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},

@@ -48,12 +48,17 @@ describe('the states of a component', () => {
 			expect(await box.count()).toBe(1);
 			const table = box.locator('table');
 			expect(await table.locator('thead th').allTextContents()).toEqual(['Estado', 'Campo', 'Suelta']);
-			expect(await table.locator('tbody th').allTextContents()).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Error', 'Apagado']);
+			expect(await table.locator('tbody th').allTextContents()).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Error', 'Revisando', 'Comprobado', 'Apagado']);
 			expect(await box.locator('[data-bar] button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Cambiar el modo de los estados']);
 
 			// Each one looks like its state, and none answers to a person
 			const looks = (column: number) => table.locator(`tbody td:nth-child(${column}) select`).evaluateAll((all) => all.map((one) => { const { backgroundColor, boxShadow, borderColor, outline, opacity, color } = getComputedStyle(one); return JSON.stringify([backgroundColor, boxShadow, borderColor, outline, opacity, color]); }));
-			for (const column of [2, 3]) expect(new Set(await looks(column)).size, `column ${column}`).toBe(6);
+			// What is being checked looks as at rest: its text says it. The loose one has no place for what is checked or right, and says so
+			for (const [column, drawn, different] of [[2, 8, 7], [3, 6, 6]]) {
+				const seen = await looks(column);
+				expect([seen.length, new Set(seen).size], `column ${column}`).toEqual([drawn, different]);
+			}
+			expect(await table.locator('tbody tr').evaluateAll((all) => all.filter((row) => row.textContent!.includes('No aplica')).map((row) => row.querySelector('th')!.textContent))).toEqual(['Revisando', 'Comprobado']);
 			expect(await table.locator('select').evaluateAll((all) => all.every((one) => one.closest('[inert]')))).toBe(true);
 			const fits = await table.locator('.t-select').evaluateAll((all) => all.every((one) => one.getBoundingClientRect().right <= one.closest('[data-stage]')!.getBoundingClientRect().right));
 			expect(fits).toBe(true);

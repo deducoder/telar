@@ -14,8 +14,7 @@ export const attempt: Attempt = {
 		{ name: 'Apagada', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
-		// A marked one does not change under the pointer: only its focus is held
-		control: '.t-check:is(:not(:checked), [name="focus"])',
+		control: '.t-check',
 		small: true,
 		forms: [
 			{ name: 'Sin marcar', props: { label: 'Sin marcar' } },
@@ -24,7 +23,8 @@ export const attempt: Attempt = {
 		rows: [
 			{ name: 'Reposo' },
 			{ name: 'Señalado', held: 'is-hover' },
-			{ name: 'Foco', held: 'is-focus', props: { name: 'focus' } },
+			{ name: 'Presionado', held: 'is-active' },
+			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Falta algo.', submitted: true } },
 			{ name: 'Apagado', props: { disabled: true } }
 		]

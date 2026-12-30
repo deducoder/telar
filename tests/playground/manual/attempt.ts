@@ -44,10 +44,15 @@ export interface States {
 	/** Its forms are as wide as their words, as buttons side by side: they take more or fewer lines with the room of their box, not of the window. With `small`, three in a line until each one has its column. */
 	words?: boolean;
 	/** `width` is the one of its column, for a form that is as wide in any place: the forms without it share the rest, and on a phone those with it go side by side. */
-	forms: { name: string; props: Props; width?: number }[];
+	/** `without` are the states that a form does not have: their place says so instead of drawing it as at rest. */
+	forms: { name: string; props: Props; width?: number; without?: string[] }[];
 	/** `held` is the class of a state of the pointer or the keyboard (`is-hover`). */
-	rows: { name: string; held?: string; props?: Props }[];
+	/** `props` is a function when they depend on the form they are given to. */
+	rows: { name: string; held?: string; props?: Props | ((form: Props) => Props) }[];
 }
+
+/** What a form is drawn with in a state. */
+export const givenTo = (form: Props, props?: Props | ((form: Props) => Props)): Props => ({ ...form, ...(typeof props === 'function' ? props(form) : props) });
 
 /** The controls of an example that a person tries (`docs/<page>/<id>.ts`, next to the `<id>.svelte` that draws it). */
 export interface Attempt {

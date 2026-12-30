@@ -39,6 +39,6 @@ export const attempt: Attempt = {
 			{ name: 'Abre algo', props: ACCOUNT },
 			{ name: 'Enciende algo', props: { kind: 'switch', label: 'Avisos' } }
 		],
-		rows: [{ name: 'Reposo' }, { name: 'Señalado', held: 'is-hover' }, { name: 'Presionado', held: 'is-active' }, { name: 'Foco', held: 'is-focus' }, { name: 'Apagado', props: { off: true } }]
+		rows: [{ name: 'Reposo' }, { name: 'Señalado', held: 'is-hover' }, { name: 'Presionado', held: 'is-active' }, { name: 'Foco', held: 'is-focus' }, { name: 'Apagado', props: { off: true } }, { name: 'Error', props: { wrong: 'No se guardó. Inténtalo otra vez.' } }]
 	}
 };
