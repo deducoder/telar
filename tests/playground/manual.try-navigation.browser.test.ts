@@ -23,4 +23,21 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('gives Pagination how many pages there are and which one is open, on the piece and in its code', async () => {
+		const page = await open('pagination');
+		try {
+			const stage = box(page, 'try-pagination').locator('[data-stage]');
+			const open = () => stage.locator('a[aria-current="page"]').textContent();
+			await stage.locator('nav').waitFor();
+			await pick(page, 'try-pagination', 'Cuántas', 'Cinco');
+			await expect.poll(() => stage.locator('a[aria-label^="Página "]').count()).toBe(5);
+			await pick(page, 'try-pagination', 'Abierta', 'La última');
+			await expect.poll(open).toBe('5');
+			await expect.poll(() => code(page, 'try-pagination')).toContain('pages={5}');
+			expect(await code(page, 'try-pagination')).toContain('let page = $state<number>(5);');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

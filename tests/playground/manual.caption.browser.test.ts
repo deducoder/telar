@@ -74,10 +74,10 @@ for (const theme of behaviorThemes) {
 			}, 90000);
 
 			it(`is drawn as the caption of an example that draws its own frame, at ${size.width}`, async () => {
-				const flush = await openManual('components/pagination', { ...size, theme });
+				const flush = await openManual('components/on-this-page', { ...size, theme });
 				const drawn: string[] = [];
 				try {
-					drawn.push((await captionOf(flush, 'pagination')).style);
+					drawn.push((await captionOf(flush, 'bar')).style);
 				} finally {
 					await flush.close();
 				}
@@ -133,9 +133,9 @@ for (const theme of behaviorThemes) {
 			}, 90000);
 
 			it(`goes from edge to edge at the foot of an example that draws its own frame, at ${size.width}`, async () => {
-				const page = await openManual('components/pagination', { ...size, theme });
+				const page = await openManual('components/on-this-page', { ...size, theme });
 				try {
-					const at = await captionOf(page, 'pagination');
+					const at = await captionOf(page, 'bar');
 					expect([at.inStage, at.last]).toEqual([true, true]);
 					for (const edge of [at.left, at.right, at.below]) expect(edge).toBeCloseTo(0, 0);
 					expect(at.style).toMatch(/^12px 16px \| 1px solid /);
