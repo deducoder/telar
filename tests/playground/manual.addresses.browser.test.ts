@@ -267,6 +267,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { 'side-navigation': '#side-navigation', 'view-dialog': '#view-dialog', 'toolbar-and-wide-rows': '#toolbar-and-wide-rows', 'week-view': '#week-view', 'side-nav-props': '#side-nav-props', 'toolbar-props': '#toolbar-props', 'wide-rows-props': '#wide-rows-props', 'week-view-props': '#week-view-props' },
 		demos: { 'side-navigation': '#demo-side-navigation', 'toolbar-and-wide-rows': '#demo-toolbar-and-wide-rows', 'week-view': '#demo-week-view', 'view-dialog': '#demo-view-dialog' }
 	},
+	'components/footer': {
+		sections: { 'mini-footer': '#mini-footer', 'content-footer': '#content-footer', 'legal-text': '#legal-text' },
+		demos: { 'mini-footer': '#demo-mini-footer', 'content-footer': '#demo-content-footer', 'legal-text': '#demo-legal-text' }
+	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },
 		demos: {

@@ -153,4 +153,19 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('draws the footer that is chosen, with what it carries, and writes its classes', async () => {
+		const page = await open('footer');
+		try {
+			const stage = box(page, 'try-footer').locator('[data-stage]');
+			await stage.locator('.t-foot').waitFor();
+			await pick(page, 'try-footer', 'Pie', 'De contenido sin datos');
+			await expect.poll(() => stage.locator('.cols').count()).toBe(0);
+			await pick(page, 'try-footer', 'Pie', 'Mini');
+			await expect.poll(() => stage.locator('.t-minifoot').count()).toBe(1);
+			await expect.poll(() => code(page, 'try-footer')).toContain('t-minifoot');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
