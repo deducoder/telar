@@ -17,8 +17,10 @@
 
 	const toStates = [{ what: 'Qué significa cada estado y cuál gana', path: 'foundations/states', where: 'States' }];
 	const blocks = $derived(docs.sections.flatMap((section) => section.blocks));
+	/** The states of a piece that opens over the page do not fit in a table: each one is drawn in its window, and the same link goes under them. */
+	const drawsStates = (id: string, type: string) => type === 'state-table' || (tried && id === 'states' && type === 'states');
 	/** Whether it names a state with no table that draws them, whose section already leads to the page of the states. */
-	const statesNamed = $derived(!blocks.some(({ type }) => type === 'state-table') && namesAState(JSON.stringify([page.description, blocks, docs.which, docs.rules, docs.apis])));
+	const statesNamed = $derived(!docs.sections.some(({ id, blocks }) => blocks.some(({ type }) => drawsStates(id, type))) && namesAState(JSON.stringify([page.description, blocks, docs.which, docs.rules, docs.apis])));
 
 	const presented = $derived(docs.sections.flatMap(({ components }) => components ?? []));
 
@@ -70,7 +72,6 @@
 				<TryIt id={block.id} piece={block.piece} loaded={docs.attempts[block.id]} />
 			{:else if block.type === 'state-table' && StateTable}
 				<StateTable loaded={docs.attempts[block.id]} />
-				<See items={toStates} />
 			{:else if block.type === 'states'}
 				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} inset={docs.trying?.Inset} />
 			{:else if block.type === 'rules'}
@@ -78,6 +79,7 @@
 			{:else if block.type === 'table'}
 				{@render grid(block.head, block.rows)}
 			{/if}
+			{#if drawsStates(section.id, block.type)}<See items={toStates} />{/if}
 		{/each}
 	</section>
 	{#each tried ? [] : endingAt(index) as { name, level, title } (name)}

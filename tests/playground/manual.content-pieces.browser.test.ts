@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, type FixturePage } from '../browser/harness';
+import { openPieceOf } from './drawn';
 
 afterAll(closeHarness);
 
@@ -199,6 +200,56 @@ describe('the page of Progress in the manual', () => {
 			await pick(page, 'try-progress', 'Cuánto lleva', 'No se sabe');
 			await expect.poll(() => bar.getAttribute('aria-valuenow')).toBeNull();
 			await expect.poll(() => code(page, 'try-progress')).not.toContain('value=');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
+
+describe('the page of Toast in the manual', () => {
+	it('tries a toast: its tone and its text, over the page and with no button in it', async () => {
+		const page = await open('toast');
+		try {
+			const { frame } = await openPieceOf(page.raw, 'try-toast');
+			const toast = frame.locator('.t-toast');
+			await pick(page, 'try-toast', 'Tono', 'Error');
+			await pick(page, 'try-toast', 'Texto', 'Con el destino');
+			await frame.getByRole('button', { name: 'Mostrar el aviso' }).click();
+			await expect.poll(() => toast.getAttribute('class')).toContain('t-notice--danger');
+			await expect.poll(() => toast.innerText()).toContain('Pasó a Sección dos');
+			expect(await toast.locator('button, a').count()).toBe(0);
+			await expect.poll(() => code(page, 'try-toast')).toMatch(/\$state[^\n]*'danger'[\s\S]*Pasó a Sección dos/);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('draws each toast as wide as its words, at the middle of its window', async () => {
+		for (const width of [1280, 390]) {
+			const page = await open('toast', width);
+			try {
+				for (const id of ['try-toast', 'state-success']) {
+					const { frame } = await openPieceOf(page.raw, id);
+					const measured = await frame.locator('.t-toast').evaluate((node) => {
+						const { left, right, width } = node.getBoundingClientRect();
+						return { width, off: Math.abs(left + right - innerWidth) };
+					});
+					expect(measured.width, `${id} at ${width}`).toBeLessThan(200);
+					expect(measured.off, `${id} at ${width}`).toBeLessThan(2);
+				}
+			} finally {
+				await page.close();
+			}
+		}
+	}, 60000);
+
+	it('leads from the drawn states to what each state means, right under them and only there', async () => {
+		const page = await open('toast');
+		try {
+			const link = page.raw.locator('main a[href*="foundations/states"]').filter({ hasText: 'States' });
+			await box(page, 'state-success').or(page.raw.locator('#states')).first().waitFor();
+			expect(await link.count()).toBe(1);
+			expect(await link.evaluate((node) => node.closest('section')?.querySelector('h2')?.id)).toBe('states');
 		} finally {
 			await page.close();
 		}

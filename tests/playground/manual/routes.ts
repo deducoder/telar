@@ -84,6 +84,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/time-left': { '#time-left': '#try-it', '#time-left-props': '#props' },
 	'components/feedback': { '#notice': '#try-it', '#demo-empty-state': '#empty-state', '#demo-state-head': '#state-head', '#notice-props': '#props' },
 	'components/progress': { '#progress': '#try-it', '#progress-props': '#props' },
+	'components/toast': { '#toast': '#try-it', '#demo-toast': '#states', '#toast-props': '#props' },
 	'components/switch': { '#switch': '#try-it', '#demo-switch': '#try-it', '#switch-props': '#props' },
 	'components/choice': { '#one': '#try-it', '#demo-one': '#try-it', '#choice-props': '#props' },
 	'components/selection': { '#demo-days-of-the-week': '#days-of-the-week' },
