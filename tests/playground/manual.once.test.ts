@@ -70,7 +70,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Progress and Meter a page each, which tell one from the other, and leaves in Feedback only what a wait looks like', () => {
-		expect(titles(progress)).toEqual(['Progress', 'Without a value']);
+		expect(titles(progress)).toEqual(['Try it', 'Examples', 'With buttons', 'Without a value', 'When it ends', 'States']);
 		expect(titles(meter)).toEqual(['Try it', 'Examples', 'With buttons', 'Several together', 'In a card', 'States']);
 		expect((progress.rules ?? []).join(' ')).toContain('Siempre es una barra');
 		expect((meter.rules ?? []).join(' ')).toContain('Lleno es un límite');
@@ -82,8 +82,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('says in the page of Progress and in its README that with less motion only its name explains a bar with no value', () => {
-		const section = progress.sections.find((one) => one.id === 'without-a-value')!;
-		expect(section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('Para quien pidió menos movimiento la barra se queda quieta a la mitad, y el texto es lo único que lo explica.');
+		expect(progress.rules!.join(' ')).toContain('Para quien pidió menos movimiento la barra se queda quieta a la mitad, y el texto es lo único que lo explica.');
 		expect(readFileSync(new URL('../../components/Progress/README.md', import.meta.url), 'utf8')).toContain('Con menos movimiento la barra se queda quieta a la mitad, y el nombre es lo único que lo explica');
 	});
 

@@ -184,3 +184,23 @@ describe('the page of Feedback in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Progress in the manual', () => {
+	it('tries Progress: how much it has done, where it ends and when it fails', async () => {
+		const page = await open('progress');
+		try {
+			const bar = box(page, 'try-progress').locator('[data-stage] .t-progress');
+			await bar.waitFor();
+			await pick(page, 'try-progress', 'Cuánto lleva', 'Todo');
+			await expect.poll(() => bar.getAttribute('class')).toContain('t-progress--success');
+			await turn(page, 'try-progress', 'Falló');
+			await expect.poll(() => bar.getAttribute('class')).toContain('t-progress--danger');
+			await expect.poll(() => code(page, 'try-progress')).toContain('error="Se detuvo"');
+			await pick(page, 'try-progress', 'Cuánto lleva', 'No se sabe');
+			await expect.poll(() => bar.getAttribute('aria-valuenow')).toBeNull();
+			await expect.poll(() => code(page, 'try-progress')).not.toContain('value=');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

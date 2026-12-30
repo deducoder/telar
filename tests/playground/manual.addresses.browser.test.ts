@@ -278,6 +278,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/feedback': {
 		sections: { notice: '#try-it', 'empty-state': '#empty-state', 'state-head': '#state-head', 'loading-and-progress': '#loading-and-progress', 'notice-props': '#props' },
 		demos: { notice: '#demo-notice', 'empty-state': '#empty-state', 'state-head': '#state-head' }
+	},
+	'components/progress': {
+		sections: { progress: '#try-it', 'without-a-value': '#without-a-value', 'progress-props': '#props' },
+		demos: { progress: '#demo-progress', 'without-a-value': '#demo-without-a-value' }
 	}
 };
 
