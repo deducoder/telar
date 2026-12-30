@@ -109,7 +109,7 @@ describe('the examples of the pages of components', () => {
 			'page-dots/position-dots-states': ['Primera', 'Última'],
 			'sheets/sheet-states': ['Media', 'Completa', 'Sección', 'Guardando', 'Rechazada'],
 			'sheets/delete-states': ['Se puede', 'Pregunta', 'No se puede'],
-			'toast/tones': ['Listo', 'Info', 'Atención', 'Error'], 'tab-screen/tab-screen-states': ['Al desplazar', 'Con resumen', 'Al final']
+			'toast/tones': ['Listo', 'Info', 'Atención', 'Error']
 		});
 		// Nor does a section draw the same example twice
 		for (const { name, docs } of pages) for (const section of docs.sections) {

@@ -103,6 +103,11 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
 	},
 	// The Summary bar drew each of its states in an example of its own; without `demo-`, the address of one on a screen of its own
+	'components/tab-screen': {
+		'#tab-screen': '#try-it',
+		'#demo-tab-screen-states': '#demo-tab-screen',
+		'#tab-screen-props': '#props'
+	},
 	'components/navigation': {
 		'#tab-bar': '#try-it',
 		'#demo-link-selector': '#link-selector',

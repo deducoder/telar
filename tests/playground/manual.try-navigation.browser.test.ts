@@ -118,4 +118,19 @@ describe('the examples to try of the pieces to move around', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('gives TabScreen what is chosen, on the screen and in its code', async () => {
+		const page = await open('tab-screen');
+		try {
+			const screen = box(page, 'try-tab-screen').locator('[data-stage] .t-screen');
+			await screen.waitFor();
+			await pick(page, 'try-tab-screen', 'Pestañas', 'Sin pestañas');
+			await expect.poll(() => screen.locator('.t-tabbar-wrap').count()).toBe(0);
+			await box(page, 'try-tab-screen').getByRole('switch', { name: 'Con algo elegido' }).click();
+			await expect.poll(() => screen.locator('.t-sumbar-wrap').count()).toBe(1);
+			await expect.poll(() => code(page, 'try-tab-screen')).toContain('<SummaryBar');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });

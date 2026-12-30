@@ -5,7 +5,7 @@ import { docs } from './manual/docs/tab-screen';
 import { rule, said } from './written';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
-const section = docs.sections.find((one) => one.id === 'tab-screen');
+const section = docs.sections.find((one) => one.id === 'on-a-desktop');
 
 describe('a screen that goes on a phone and on a desktop gets its frame before JavaScript', () => {
 	it('is told in the manual, beside the tab screen, with its rule', () => {
