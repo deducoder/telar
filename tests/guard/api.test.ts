@@ -63,6 +63,12 @@ describe('a change that breaks a product', () => {
 			})
 		);
 
+	it('keeps a deprecated token, which goes on working as the one that replaces it', () => {
+		const files = { 'tokens/tokens.json': readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8') };
+		expect(publicApi(tree(files)).has('--size-old')).toBe(false);
+		expect(publicApi(tree({ ...files, 'tokens/deprecated.json': JSON.stringify({ '--size-old': { replacedBy: '--size-touch-min', removedIn: '0.10.0' } }) })).get('--size-old')).toBe('token');
+	});
+
 	it('is a public class, a token, a prop, an export or an id that is gone', () => {
 		const gone = after({
 			'styles/pieces.json': JSON.stringify({ 't-kept': 'public' }),

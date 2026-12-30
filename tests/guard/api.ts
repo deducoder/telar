@@ -66,7 +66,10 @@ export function publicApi(tree: Tree): Map<string, string> {
 	}
 	const tokens = tree.read('tokens/tokens.json');
 	if (tokens) {
-		for (const found of buildTokensCss(JSON.parse(tokens) as never).matchAll(/(--[a-z0-9-]+):/g)) api.set(found[1], 'token');
+		// A deprecated token still works, as the one that replaces it
+		const deprecated = JSON.parse(tree.read('tokens/deprecated.json') ?? '{}') as Record<string, { replacedBy: string }>;
+		const aliases = Object.fromEntries(Object.entries(deprecated).map(([old, { replacedBy }]) => [old, replacedBy]));
+		for (const found of buildTokensCss(JSON.parse(tokens) as never, aliases).matchAll(/(--[a-z0-9-]+):/g)) api.set(found[1], 'token');
 		const parsed = JSON.parse(tokens) as { color: { accents: { name: string }[] }; type: { pairs: { name: string }[] } };
 		for (const accent of parsed.color.accents) api.set(`accent:${accent.name}`, 'accent');
 		for (const pair of parsed.type.pairs) api.set(`pair:${pair.name}`, 'pair');
