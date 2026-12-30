@@ -1299,7 +1299,7 @@ text on the left and nothing of the browser. While it cannot be used, disabled o
 takes no hover or pressed; busy is `aria-disabled` with `aria-busy`, so the focus stays on it (07 Feedback, Notice) */
 :where(button).t-notice--action{width:100%;margin:0;border:0;-webkit-appearance:none;appearance:none;text-align:start}
 @media (forced-colors:active){:where(button).t-notice--action{border:1px solid}}
-.t-notice--action:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:wait}
+.t-notice--action:is(:disabled,[aria-disabled="true"]){opacity:var(--state-disabled);cursor:wait}
 @media (hover:hover){.t-notice--action:hover:where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) var(--state-hover),transparent)}}
 .t-toast>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-toast{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1517,7 +1517,7 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .t-actionbar{position:fixed;left:0;right:var(--t-page-bar,0px);bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:var(--z-bar);padding:0 16px;pointer-events:none}
 .t-actionbar>.t-btn,.t-actionbar>:where(.t-tipped)>.t-btn{pointer-events:auto;box-shadow:var(--elevation)}
 .t-actionbar>.t-btn:is(:disabled,.is-disabled,.is-quiet),.t-actionbar>:where(.t-tipped)>.t-btn:is(:disabled,.is-disabled,.is-quiet){box-shadow:none}
-.t-actionbar>.t-btn.is-quiet,.t-actionbar>:where(.t-tipped)>.t-btn.is-quiet{opacity:.5}
+.t-actionbar>.t-btn.is-quiet,.t-actionbar>:where(.t-tipped)>.t-btn.is-quiet{opacity:var(--state-disabled)}
 .t-screen:has(>.t-actionbar){--t-clear:72px}
 @supports (-webkit-touch-callout:none){@media (display-mode:browser){.t-actionbar{bottom:max(8px,env(safe-area-inset-bottom,0px))}}}
 /* ActionBar: what can be done with what is chosen, over the foot of the window on the line of the tab bar, up to 432 in its middle. Nothing

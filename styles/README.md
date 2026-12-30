@@ -109,6 +109,35 @@ Una hoja de detalle (`t-sheet--detail`, 09b Detail sheet) enmarca su contenido c
 
 Una confirmación que tiene que abrir sin JavaScript es un popover con la caja del diálogo: un `div` con `popover`, `class="t-dialog"` y `role="alertdialog"`, abierto por un botón con `popovertarget` y con sus respuestas en `t-decide` (Cancelar como secundaria, con `popovertargetaction="hide"`). Mide y se coloca como el diálogo, sobre el velo (`::backdrop`), y Escape o tocar fuera lo cierran. Con JavaScript, el producto usa `Dialog`.
 
+## States
+
+Todas las piezas usan la misma lista. Los valores viven en `states` de `tokens/tokens.json` y llegan como variables (`--state-hover`, `--state-press`, `--state-disabled`). `styles/states.test.ts` falla con el renglón de una regla que escribe el suyo a mano.
+
+| Estado | Cómo se ve |
+| --- | --- |
+| Señalado | suma 6 % del color del texto; con el dedo, nada |
+| Presionado o abierto | suma 12 % |
+| Botón lleno | 25 % señalado y 45 % presionado, hacia negro en claro y hacia blanco en oscuro |
+| Destructivo sin relleno | 8 y 16 % de su rojo |
+| Elegido | 12 % del acento, y lo que suman el puntero y el dedo encima |
+| Opción actual de una lista | el gris de lo señalado, nunca azul |
+| Foco | un anillo de 1.5 a 2 de la pieza, azul; rojo en lo destructivo y en el error, verde en lo comprobado |
+| Enlace en un párrafo | el anillo toma el lugar de su línea |
+| Apagado | la misma pieza a la mitad, sin respuesta |
+| Campo, fila u opción apagados | su texto en el gris de la ayuda, con su razón; solo su casilla a la mitad |
+
+Cuando se juntan, apagado gana a esperando, esperando a presionado y presionado a señalado. Lo elegido, el foco y la respuesta de un campo se suman. En la respuesta de un campo, el error gana a revisando y revisando a comprobado.
+
+Excepciones:
+
+- El anillo va por dentro en una fila que llega al borde y en una opción de un menú, porque afuera se corta.
+- Al presionarlos, el interruptor estira su círculo y `Slider` agranda el suyo.
+- Una muestra de color no cambia su color: se encoge al presionarla.
+- Un botón flotante apagado pierde el color de su ícono en vez de bajar a la mitad, porque se vería lo que tiene debajo.
+- La X de un `Chip` parte de un círculo más oscuro.
+- Una foto se oscurece al señalarla y baja a la mitad mientras sube.
+- El botón rojo que sale al deslizar una fila lleva su anillo claro por dentro: uno rojo no se vería.
+
 ## Held links
 
 Al mantener presionado un enlace, el navegador abre su menú y, en el iPhone, una vista previa. La regla:
