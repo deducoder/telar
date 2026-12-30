@@ -22,6 +22,8 @@ describe('a tap on an element of an example of the manual', () => {
 			const demo = page.raw.locator('[data-demo="header"]');
 			const links = demo.locator('.t-header nav a');
 			expect(await links.count()).toBe(3);
+			// Down the page, so that going back to its start would be seen
+			await links.first().evaluate((link) => link.scrollIntoView({ block: 'center' }));
 			for (let i = 0; i < 3; i++) {
 				await links.nth(i).scrollIntoViewIfNeeded();
 				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));

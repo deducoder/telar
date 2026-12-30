@@ -34,13 +34,13 @@ for (const theme of behaviorThemes) {
 						lines: [...new Set(lines)]
 					};
 				});
-				// The halves draw nothing of their own at rest: the pill is one piece, and a half is as tall as any icon button
+				// The halves draw nothing of their own at rest: the pill is one piece, and a half is as round as any icon button, 8 away from the other
 				expect(read).toEqual({
 					labels: ['Leer código', 'Más opciones'],
 					size: [96, 44],
 					halves: [
-						[0, 48, 'rgba(0, 0, 0, 0)'],
-						[48, 48, 'rgba(0, 0, 0, 0)']
+						[0, 44, 'rgba(0, 0, 0, 0)'],
+						[52, 44, 'rgba(0, 0, 0, 0)']
 					],
 					right: 0,
 					centered: true,
@@ -102,8 +102,8 @@ for (const theme of behaviorThemes) {
 				expect(read).toEqual({
 					size: [96, 44],
 					halves: [
-						[48, '4px', '0px'],
-						[48, '0px', '4px']
+						[44, '0px', '0px'],
+						[44, '0px', '0px']
 					]
 				});
 			} finally {

@@ -51,6 +51,7 @@ export const offCanvas: Board[] = [
 	{ board: 'Popover', path: 'components/popover' },
 	{ board: 'Dialog', path: 'components/dialog' },
 	{ board: 'Side panel', path: 'components/side-panel' },
+	{ board: 'App bar', path: 'components/app-bar' },
 	{ board: 'Tab screen', path: 'components/tab-screen' },
 	{ board: 'Steps', path: 'components/steps' },
 	{ board: 'Tabs', path: 'components/tabs' },

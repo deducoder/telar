@@ -111,7 +111,38 @@ function callback(type: string): { args: string[]; returns: string } | undefined
 	return { args, returns: found[2].trim() };
 }
 
-/** A prop is still what it was when it does not turn required and keeps every option it had, or, a callback, its result and its arguments
+/** A type cut by a mark that is out of every bracket: the options of a union (`|`), or the keys of an object (`;`). */
+function cut(type: string, mark: string): string[] {
+	const parts = [''];
+	let depth = 0;
+	for (const [at, char] of [...type].entries()) {
+		if ('([{<'.includes(char)) depth++;
+		if (')]}'.includes(char) || (char === '>' && type[at - 1] !== '=')) depth--;
+		if (char === mark && depth === 0) parts.push('');
+		else parts[parts.length - 1] += char;
+	}
+	return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** The keys of an object type (`{ a: string; b?: number }`), each one with its type; none when it is not one. */
+function keys(type: string): string[] | undefined {
+	return /^\{.*\}$/s.test(type) && cut(type, '|').length === 1 ? cut(type.slice(1, -1), ';') : undefined;
+}
+
+/** What took the first type takes the second: it has each option it had, and an object that is one of them only gained optional keys. */
+function widens(was: string, is: string): boolean {
+	const now = cut(is, '|');
+	return cut(was, '|').every((option) => {
+		if (now.includes(option)) return true;
+		const had = keys(option);
+		return !!had && now.some((one) => {
+			const has = keys(one);
+			return !!has && had.every((key) => has.includes(key)) && has.every((key) => had.includes(key) || /^\w+\?:/.test(key));
+		});
+	});
+}
+
+/** A prop is still what it was when it does not turn required, only takes more than it took and keeps every option it had, or, a callback, its result and its arguments
  * with only new ones after them: a product that passed one, or left it out, still can. */
 function keeps(before: string, after: string | undefined): boolean {
 	if (after === undefined || before === after) return before === after;
@@ -123,6 +154,7 @@ function keeps(before: string, after: string | undefined): boolean {
 	const was = callback(type(before));
 	const is = callback(type(after));
 	if (was && is) return was.returns === is.returns && was.args.length <= is.args.length && was.args.every((arg, at) => arg === is.args[at]);
+	if (!was && !is && widens(type(before), type(after))) return true;
 	const had = options(type(before));
 	const has = options(type(after));
 	return !!had && !!has && [...had].every((option) => has.has(option));

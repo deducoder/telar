@@ -12,8 +12,8 @@ let step: { side: 'r' | 'l'; to: string } | null = null;
 const place = (url: URL) => `${url.origin}${url.pathname.replace(/\/+$/, '') || '/'}${url.search}${url.hash}`;
 /** The changes started, so an older one that ends late does not undo the attributes of a newer one. */
 let changes = 0;
-/** The action pill of the head of a tab: a `t-headpill`, or one action alone, a round `t-iconbtn`, which may come in the box of its tooltip. */
-const PILL = ':is(.t-pagehead--tab>:is(.t-headpill,.t-iconbtn),.t-pagehead--tab>:is(.t-tipwrap,.t-tipped)>.t-iconbtn)';
+/** The action pill of the head of a tab, in `AppBar` or written with the classes: a `t-headpill`, or one action alone, a round `t-iconbtn`, which may come in the box of its tooltip. */
+const PILL = ':is(.t-pagehead--tab,.t-appbar-acts)>:is(.t-headpill,.t-iconbtn,:is(.t-tipwrap,.t-tipped)>.t-iconbtn)';
 
 /** Whether the pill of the head is on screen: one scrolled away neither reshapes nor fades, the new one only appears. */
 function pillInView(): boolean {
@@ -21,10 +21,10 @@ function pillInView(): boolean {
 	return !!pill && pill.bottom > 0 && pill.top < innerHeight;
 }
 
-/** A name of its own for each icon of the pill, the same on both pages for the same drawing, so an icon on both slides to its place. */
+/** A name of its own for each icon in view in the pill, and not for those of its closed menu, the same on both pages for the same drawing, so an icon on both slides to its place. */
 function nameIcons(): SVGElement[] {
 	const taken = new Set<string>();
-	return [...document.querySelectorAll<SVGElement>(`${PILL} svg`)].map((icon) => {
+	return [...(document.querySelector(PILL)?.querySelectorAll<SVGElement>('svg') ?? [])].filter((icon) => !icon.closest('.t-menu-wrap')).map((icon) => {
 		const drawing = icon.querySelector('path')?.getAttribute('d') ?? '';
 		let hash = 0;
 		for (let at = 0; at < drawing.length; at++) hash = (hash * 31 + drawing.charCodeAt(at)) | 0;

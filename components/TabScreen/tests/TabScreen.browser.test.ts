@@ -17,7 +17,7 @@ async function frame(props: Record<string, string>, width: number) {
 					const { top, left, width, height } = found.getBoundingClientRect();
 					return [top, left, width, height].map(Math.round);
 				};
-				return { screen: box('.t-screen'), head: box('.t-pagehead'), bar: box('.t-tabbar-wrap'), summary: box('.t-sumbar-wrap'), last: box('#list > :last-child, #only'), height: document.documentElement.scrollHeight };
+				return { screen: box('.t-screen'), head: box('.t-screen-body > header'), bar: box('.t-tabbar-wrap'), summary: box('.t-sumbar-wrap'), last: box('#list > :last-child, #only'), height: document.documentElement.scrollHeight };
 			});
 		const top = await read();
 		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -62,18 +62,19 @@ describe('TabScreen', () => {
 		});
 	}
 
-	it('puts the back arrow at the top left, the title 12 under it with its actions at the right, and keeps the tab bar at 390', async () => {
+	it('puts the back arrow at the top left with the actions at the right of its line, the title 12 under them, and keeps the tab bar at 390', async () => {
 		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes' } });
 		try {
 			const body = await page.rect('.t-screen-body');
-			const arrow = await page.rect('.t-pagehead > a.t-iconbtn');
-			const title = await page.rect('.t-pagehead--tab > h1');
-			const row = await page.rect('.t-pagehead > .t-pagehead--tab');
-			const create = await page.rect('.t-pagehead--tab > [aria-label="Crear"]');
+			const arrow = await page.rect('.t-appbar-back a.t-iconbtn');
+			const title = await page.rect('.t-appbar h1');
+			const row = await page.rect('.t-appbar-row');
+			const create = await page.rect('.t-appbar-acts > [aria-label="Crear"]');
 			const bar = await page.rect('.t-tabbar-wrap');
 			expect(Math.round(arrow.left)).toBe(Math.round(row.left));
 			expect(Math.round(arrow.width)).toBe(44);
-			expect(Math.round(row.top - arrow.bottom)).toBe(12);
+			expect(Math.round(title.top - arrow.bottom)).toBe(12);
+			expect([create.top, create.bottom]).toEqual([arrow.top, arrow.bottom]);
 			expect(Math.round(title.left)).toBe(Math.round(arrow.left));
 			expect(Math.round(row.width)).toBe(Math.round(body.width - 32));
 			expect(Math.round(create.right)).toBe(Math.round(row.right));
@@ -87,9 +88,50 @@ describe('TabScreen', () => {
 	it('takes the back arrow to the page it came from, as a link that needs no script', async () => {
 		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes' } });
 		try {
-			expect(await page.attribute('.t-pagehead > a.t-iconbtn', 'href')).toBe('#origen');
-			await page.raw.click('.t-pagehead > a.t-iconbtn');
+			expect(await page.attribute('.t-appbar-back a.t-iconbtn', 'href')).toBe('#origen');
+			await page.raw.click('.t-appbar-back a.t-iconbtn');
 			expect(await page.evaluate<string>('location.hash')).toBe('#origen');
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('the head of a tab screen', () => {
+	it('writes a line under the title, and keeps its buttons in view as the page scrolls when it is asked', async () => {
+		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes', lines: '30', subtitle: 'Los de hoy', sticky: 'yes' } });
+		try {
+			const [title, line] = [await page.rect('.t-appbar h1'), await page.rect('.t-appbar p')];
+			expect(line.top - title.bottom).toBe(4);
+			const before = [await page.rect('.t-appbar-back a'), await page.rect('[aria-label="Crear"]')];
+			await page.evaluate(() => window.scrollTo(0, 400));
+			await page.settled();
+			expect([await page.rect('.t-appbar-back a'), await page.rect('[aria-label="Crear"]')]).toEqual(before);
+			expect(await page.style('.t-appbar-name', ['visibility'])).toEqual({ visibility: 'visible' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says the state of what it shows under the title, and before its name as the page scrolls', async () => {
+		const page = await openFixture('TabScreenFixture', { ...phone, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes', lines: '30', sticky: 'yes', status: 'En curso' } });
+		try {
+			const [title, mark] = [await page.rect('.t-appbar h1'), await page.rect('.t-appbar-title .t-badge')];
+			expect([mark.left - title.left, mark.top - title.bottom]).toEqual([0, 4]);
+			await page.evaluate(() => window.scrollTo(0, 400));
+			await page.settled();
+			const [symbol, name] = [await page.rect('.t-appbar-now .t-badge'), await page.rect('.t-appbar-name')];
+			expect([symbol.width, name.left - symbol.right]).toEqual([16, 8]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('keeps the form of a phone at any width', async () => {
+		const page = await openFixture('TabScreenFixture', { width: 1280, height: 844, theme: behaviorThemes[0], props: { component: 'yes', back: 'yes' } });
+		try {
+			expect(await page.style('.t-appbar h1', ['fontSize'])).toEqual({ fontSize: '28px' });
+			expect((await page.rect('.t-appbar h1')).top - (await page.rect('.t-appbar-back a')).bottom).toBe(12);
 		} finally {
 			await page.close();
 		}

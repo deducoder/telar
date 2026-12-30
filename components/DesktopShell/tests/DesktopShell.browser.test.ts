@@ -35,12 +35,12 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('draws the title as a 32/40 title with the actions at the end of the same line', async () => {
+		it('draws the title as a 24/32 title with the actions at the end of the same line', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900 });
 			try {
-				expect(await page.style('.t-desk-head > h1', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '32px', lineHeight: '40px' });
-				const title = await page.rect('.t-desk-head > h1');
-				const action = await page.rect('.t-desk-head > .t-btn');
+				expect(await page.style('.t-desk-main > .t-appbar h1', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '24px', lineHeight: '32px' });
+				const title = await page.rect('.t-desk-main > .t-appbar h1');
+				const action = await page.rect('.t-appbar-acts > .t-btn');
 				expect(Math.round(action.right)).toBe(Math.round((await page.rect('.t-desk-main')).right));
 				expect(action.left).toBeGreaterThan(title.left);
 				expect(Math.abs(action.top + action.height / 2 - (title.top + title.height / 2))).toBeLessThan(2);
@@ -49,28 +49,60 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('puts the back arrow at the left of the title, 12 apart and on its line', async () => {
+		it('writes the way back over the title, at its edge', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
 			try {
-				const arrow = await page.rect('.t-desk-head > a.t-iconbtn');
-				const title = await page.rect('.t-desk-head > h1');
-				expect(Math.round(arrow.left)).toBe(Math.round((await page.rect('.t-desk-head')).left));
-				expect(Math.round(title.left - arrow.right)).toBe(12);
-				expect(Math.abs(arrow.top + arrow.height / 2 - (title.top + title.height / 2))).toBeLessThan(2);
+				const arrow = await page.rect('.t-appbar-from');
+				const title = await page.rect('.t-desk-main > .t-appbar h1');
+				expect(Math.round(arrow.left)).toBe(Math.round((await page.rect('.t-desk-main > .t-appbar')).left));
+				expect([Math.round(title.left - arrow.left), Math.round(title.top - arrow.bottom)]).toEqual([0, 0]);
 			} finally {
 				await page.close();
 			}
 		});
 
-		it('takes the back arrow to the page it came from, as a link that needs no script', async () => {
+		it('takes the way back to the page it came from, as a link that needs no script', async () => {
 			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, props: { back: '1' } });
 			try {
-				expect(await page.attribute('.t-desk-head > a.t-iconbtn', 'href')).toBe('#origen');
-				await page.raw.click('.t-desk-head > a.t-iconbtn');
+				expect(await page.attribute('.t-appbar-from', 'href')).toBe('#origen');
+				await page.raw.click('.t-appbar-from');
 				expect(await page.evaluate<string>('location.hash')).toBe('#origen');
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('scrolls its main block under the line of a sticky head, with the navigation still', async () => {
+			const page = await openFixture('DesktopShellFixture', { theme, width: 1440, height: 900, reducedMotion: true, props: { back: '1', long: '1' } });
+			try {
+				const places = async () => [await page.rect('.t-sidenav'), await page.rect('.t-appbar-acts'), await page.rect('.t-appbar-from')];
+				const before = await places();
+				expect(await page.style('.t-desk-main', ['overflowY'])).toEqual({ overflowY: 'auto' });
+				expect(await page.raw.locator('.t-appbar-title').innerText()).toMatch(/Page title\s+New\s+One line/);
+				await page.evaluate(() => document.querySelector('.t-desk-main')!.scrollTo(0, 600));
+				await page.settled();
+				expect(await places()).toEqual(before);
+				expect((await page.rect('#content')).height).toBe(2000);
+				expect(await page.raw.locator('.t-appbar-name').isVisible()).toBe(true);
+				expect(await page.evaluate(() => [document.scrollingElement!.scrollTop, document.documentElement.scrollHeight])).toEqual([0, 900]);
 			} finally {
 				await page.close();
 			}
 		});
 	});
 }
+
+describe('the change of page of DesktopShell', () => {
+	it('names only one of the loose buttons of its head: a name said twice leaves the page with no transition', async () => {
+		const page = await openFixture('DesktopShellFixture', { width: 1440, height: 900, props: { two: 'yes' } });
+		try {
+			const named = await page.raw.evaluate(() => {
+				document.documentElement.dataset.tChange = 'fade';
+				return [...document.querySelectorAll('.t-appbar-acts > *')].map((one) => getComputedStyle(one).getPropertyValue('view-transition-name'));
+			});
+			expect(named).toEqual(['t-headpill', 'none']);
+		} finally {
+			await page.close();
+		}
+	});
+});

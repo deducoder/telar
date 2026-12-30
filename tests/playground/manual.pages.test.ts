@@ -59,7 +59,7 @@ describe('the page files of the manual', () => {
 					['Contenido', ['Lists', 'Line items', 'Locked row', 'Page dots', 'Images', 'Avatar', 'Badges', 'Time left', 'QR code', 'Figures', 'Meter']],
 					['Avisos', ['Toast', 'Feedback', 'Progress', 'Skeleton', 'Tooltip']],
 					['Superficies', ['Cards', 'Menus', 'Popover', 'Dialog', 'Sheets', 'Side panel', 'Disclosure', 'Command palette']],
-					['Navegación', ['Navigation', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
+					['Navegación', ['Navigation', 'App bar', 'Tab screen', 'Steps', 'Pagination', 'Tabs', 'Breadcrumbs', 'On this page']],
 					['Estructura', ['Divider', 'Desktop', 'Footer']]
 				]
 			],

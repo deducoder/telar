@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AppBar from '../../../../../components/AppBar/AppBar.svelte';
 	import BottomAction from '../../../../../components/BottomAction/BottomAction.svelte';
 </script>
 
@@ -6,7 +7,7 @@
 	<div class="scroll">
 		<div class="t-screen">
 			<div class="t-screen-body">
-				<header class="t-pagehead"><h1>Proyecto uno</h1></header>
+				<AppBar title="Proyecto uno" />
 				<div class="list">
 					<a class="t-row" href="#"><span>Elemento uno<small>Una descripción corta</small></span><svg class="t-ico t-ico--20" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a>
 					<a class="t-row" href="#"><span>Elemento dos<small>Una descripción corta</small></span><svg class="t-ico t-ico--20" viewBox="0 -960 960 960" aria-hidden="true"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" /></svg></a>

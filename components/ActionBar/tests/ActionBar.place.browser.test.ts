@@ -111,7 +111,7 @@ describe('ActionBar in a screen with a tab bar', () => {
 		using({ props: { at: 'tabs', lines: '1', chosen: '1', names: 'Eliminar' } }, async (page) => {
 			await bar(page).getByRole('button', { name: 'Eliminar' }).click();
 			await page.settled();
-			const [empty, head, tabs] = [await page.rect('.t-empty'), await page.rect('.t-pagehead'), await page.rect('.t-tabbar')];
+			const [empty, head, tabs] = [await page.rect('.t-empty'), await page.rect('.t-appbar'), await page.rect('.t-tabbar')];
 			expect(empty.top - head.bottom).toBeGreaterThan(100);
 			expect(Math.abs(empty.top - head.bottom - (tabs.top - empty.bottom))).toBeLessThan(2);
 		}));

@@ -371,4 +371,15 @@ describe('the change between tabs of TabScreen', () => {
 			await page.close();
 		}
 	}, 60000);
+
+	it('moves only the icons in view, and none of the menu that is closed', async () => {
+		const page = await open('Inicio', { props: { list: 'yes' } });
+		try {
+			const { moves: all } = await moves(page, tapTab('Elementos'));
+			// The one that stays, the one that leaves and the one that opens the menu
+			expect(new Set(all.map((one) => /\((t-act-[^)]+)\)/.exec(one.pseudo)?.[1]).filter(Boolean)).size).toBe(3);
+		} finally {
+			await page.close();
+		}
+	});
 });

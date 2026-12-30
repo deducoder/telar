@@ -29,24 +29,30 @@ afterEach(() => {
 });
 
 describe('DesktopShell', () => {
+	it('says in the language of the product the names of its menu and of its buttons', () => {
+		setup({ actions: ['Create', 'Search', 'Share'].map((label) => ({ label, icon: 'M0 0Z' })), moreLabel: 'More options', actionsLabel: 'Page actions' });
+		expect(document.querySelector('.t-headpill')!.getAttribute('aria-label')).toBe('Page actions');
+		expect(document.querySelector('.t-headpill [aria-haspopup]')!.getAttribute('aria-label')).toBe('More options');
+	});
+
 	it('renders t-desk with the navigation and t-desk-main as its blocks, in that order', () => {
 		setup();
 		const desk = document.querySelector('.t-desk')!;
 		expect(Array.from(desk.children).map((c) => c.className)).toEqual(['t-sidenav', 't-desk-main']);
 	});
 
-	it('puts the title as h1 and the actions in t-desk-head, then the content', () => {
+	it('puts the title as h1 and the actions in the header, then the content', () => {
 		setup();
 		const main = document.querySelector('.t-desk-main')!;
-		const head = main.querySelector('.t-desk-head')!;
+		const head = main.querySelector('header.t-appbar')!;
 		expect(head.querySelector('h1')?.textContent).toBe('Page title');
-		expect(Array.from(head.children).map((c) => c.tagName)).toEqual(['H1', 'BUTTON']);
-		expect(Array.from(main.children).map((c) => c.className)).toEqual(['t-desk-head', 'content']);
+		expect(head.querySelector('.t-appbar-acts > button')?.textContent).toBe('Action');
+		expect(Array.from(main.children).map((c) => c.className)).toEqual(['t-appbar', 'content']);
 	});
 
 	it('leaves the actions out when there are none', () => {
 		setup({ actions: undefined });
-		expect(Array.from(document.querySelector('.t-desk-head')!.children).map((c) => c.tagName)).toEqual(['H1']);
+		expect([...document.querySelectorAll('.t-appbar :is(h1,a,button,.t-appbar-acts)')].map((c) => c.tagName)).toEqual(['H1']);
 	});
 
 	it('adds the side panel as the third block only when there is one', () => {
@@ -58,17 +64,18 @@ describe('DesktopShell', () => {
 		expect(Array.from(document.querySelector('.t-desk')!.children).map((c) => c.className)).toEqual(['t-sidenav', 't-desk-main', 't-sidepanel']);
 	});
 
-	it('puts the back arrow at the left of the title when the page was opened from another one', () => {
+	it('puts the way back before the title, in the form of each width, when the page was opened from another one', () => {
 		setup({ back: { href: '/negocio', label: 'Regresar' } });
-		const head = document.querySelector('.t-desk-head')!;
-		expect(Array.from(head.children).map((child) => child.tagName.toLowerCase())).toEqual(['a', 'h1', 'button']);
-		const arrow = head.querySelector<HTMLAnchorElement>(':scope > a.t-iconbtn')!;
+		const head = document.querySelector('.t-appbar')!;
+		expect(Array.from(head.querySelectorAll('a,h1,button')).map((child) => child.tagName.toLowerCase())).toEqual(['a', 'a', 'button', 'h1']);
+		const arrow = head.querySelector<HTMLAnchorElement>('a.t-iconbtn')!;
 		expect(arrow.getAttribute('aria-label')).toBe('Regresar');
+		expect(head.querySelector('a.t-appbar-from')!.getAttribute('aria-label')).toBe('Regresar');
 		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
 	});
 
 	it('has no arrow when no page opened it', () => {
 		setup();
-		expect(document.querySelector('.t-desk-head a')).toBeNull();
+		expect(document.querySelector('.t-appbar a')).toBeNull();
 	});
 });

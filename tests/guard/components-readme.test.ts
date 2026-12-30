@@ -112,11 +112,14 @@ describe('what the README of each component says', () => {
 				return /(label|labels|text|title|message|placeholder|count)$/i.test(prop) && !['', "`''`"].includes(byDefault) && !byDefault.startsWith('obligatorio');
 			});
 		expect(Object.fromEntries(names.map((name) => [name, texts(name)] as const).filter(([, found]) => found.length > 0))).toEqual({
+			AppBar: ['moreLabel', 'actionsLabel'],
+			AppShell: ['moreLabel', 'actionsLabel'],
 			Choice: ['placeholder', 'count', 'doneLabel', 'closeLabel'],
 			// Not a text of Telar: the name of the section, that the product gives
 			Contents: ['openLabel'],
 			CopyButton: ['copiedLabel', 'errorLabel'],
 			DatePicker: ['refusedText', 'placeholder', 'clearLabel', 'yearsLabel', 'prevLabel', 'nextLabel'],
+			DesktopShell: ['moreLabel', 'actionsLabel'],
 			Field: ['clearLabel', 'showLabel', 'hideLabel'],
 			RangeField: ['hourLabel', 'minuteLabel', 'placeholder', 'clearLabel', 'yearsLabel', 'refusedText'],
 			Select: ['placeholder', 'emptyLabel'],
@@ -124,6 +127,7 @@ describe('what the README of each component says', () => {
 			Slider: ['decreaseLabel', 'increaseLabel'],
 			Stepper: ['removeLabel'],
 			Steps: ['statusLabels', 'countLabel'],
+			TabScreen: ['moreLabel', 'actionsLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel']
 		});
 		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');

@@ -7,7 +7,7 @@ afterAll(closeHarness);
 
 /** Opens, over the page, the sheet with the options of a page: the only example that still opens its layer there and not in a window of its own. */
 async function openOverThePage(page: Page) {
-	const demo = page.locator('[data-demo="header-open"]');
+	const demo = page.locator('[data-demo="your-own-buttons"]');
 	await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
 	await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 	await demo.locator('[aria-modal="true"]').waitFor({ state: 'visible' });
@@ -148,7 +148,7 @@ for (const theme of behaviorThemes) {
 		}, 90000);
 
 		it('draws the whole page and its bars under a sheet that opens over it, also when a finger takes it up', async () => {
-			const page = await openManual('components/navigation', { width: 390, height: 750, touch: true, theme });
+			const page = await openManual('components/app-bar', { width: 390, height: 750, touch: true, theme });
 			try {
 				const demo = await openOverThePage(page.raw);
 				expect(await overTheLayer(page.raw)).toEqual([]);
@@ -176,7 +176,7 @@ for (const theme of behaviorThemes) {
 
 		for (const width of [390, 834]) {
 			it(`closes a sheet that opens over the page when its veil is touched over the top bar at ${width}`, async () => {
-				const page = await openManual('components/navigation', { width, height: 750, touch: width === 390, theme });
+				const page = await openManual('components/app-bar', { width, height: 750, touch: width === 390, theme });
 				try {
 					const demo = await openOverThePage(page.raw);
 					expect(await overTheLayer(page.raw)).toEqual([]);
@@ -218,9 +218,9 @@ for (const theme of behaviorThemes) {
 		}
 
 		it('shows every option of the menu an example opens on desktop', async () => {
-			const page = await openManual('components/navigation', { width: 1280, height: 750, theme });
+			const page = await openManual('components/app-bar', { width: 1280, height: 750, theme });
 			try {
-				const demo = page.raw.locator('[data-demo="header-open"]');
+				const demo = page.raw.locator('[data-demo="your-own-buttons"]');
 				await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
 				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 				const menu = demo.locator('.t-menu-wrap:not(.is-closed) > .t-menu');

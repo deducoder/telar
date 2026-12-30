@@ -167,11 +167,11 @@ describe('the Tab screen page of the manual', () => {
 						summary: !!summary,
 						// The controls that stay over the list on their own: neither of the header nor of the bars at the bottom
 						floating: [...screen.querySelectorAll('a, button')].filter((control) => {
-							if (control.closest('.t-pagehead, .t-tabbar-wrap, .t-sumbar-wrap')) return false;
+							if (control.closest('.t-appbar, .t-tabbar-wrap, .t-sumbar-wrap')) return false;
 							for (let up: Element | null = control; up && up !== screen; up = up.parentElement) if (/fixed|absolute|sticky/.test(getComputedStyle(up).position)) return true;
 							return false;
 						}).length,
-						head: !!screen.querySelector('.t-pagehead--tab [aria-label="Crear elemento"]'),
+						head: !!screen.querySelector('.t-appbar-acts [aria-label="Crear elemento"]'),
 						clear: Math.round((summary ?? bar).top - last.bottom)
 					};
 				});
@@ -196,7 +196,7 @@ describe('the screen with no tabs on the Tab screen page of the manual', () => {
 			const demo = page.raw.locator('[data-demo="tab-screen-no-tabs"]');
 			expect(await demo.count()).toBe(1);
 			await demo.scrollIntoViewIfNeeded();
-			expect(await demo.locator('.t-screen > .t-screen-body > .t-pagehead--tab').count()).toBe(1);
+			expect(await demo.locator('.t-screen > .t-screen-body > .t-appbar').count()).toBe(1);
 			expect(await demo.locator('.t-tabbar-wrap, nav').count()).toBe(0);
 			const clear = await demo.locator('.scroll').evaluate((scroll) => {
 				scroll.scrollTop = scroll.scrollHeight;
@@ -286,32 +286,6 @@ describe('the Scrolling pills of Selection in the manual, before its styles lay 
 			await page.fontsDrawn();
 			expect(await row.evaluate((one) => ({ width: one.clientWidth, height: one.clientHeight }))).toEqual({ width: before.width, height: before.height });
 			expect(await atEnd(row)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-});
-
-describe('the Header actions of Navigation in the manual', () => {
-	it('shows the pill, one action alone, ⋮ that opens the Sheet of actions from below and a long title cut, and says the rule of the halves and where the settings go', async () => {
-		const page = await openManual('components/navigation', { ...PHONE, reducedMotion: true });
-		try {
-			const demo = (id: string) => page.raw.locator(`[data-demo="${id}"]`);
-			expect(await demo('header-pill').locator('.t-pagehead--tab > .t-headpill > .t-iconbtn + .t-iconbtn').count()).toBe(2);
-			expect(await demo('header-one').locator('.t-pagehead--tab > .t-iconbtn').count()).toBe(1);
-			expect(await demo('header-one').locator('.t-headpill').count()).toBe(0);
-			const open = demo('header-open');
-			await open.scrollIntoViewIfNeeded();
-			await open.getByRole('button', { name: 'Más opciones de solicitudes' }).tap();
-			const sheet = page.raw.locator('.t-sheet', { hasText: 'Pausar solicitudes' });
-			await sheet.waitFor();
-			await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(PHONE.height);
-			expect(await sheet.locator('button', { hasText: /^(Pausar solicitudes|Horario de atención|Ajustes de solicitudes)$/ }).count()).toBe(3);
-			await sheet.getByRole('button', { name: 'Cerrar' }).tap();
-			const long = await demo('header-long').locator('h1').evaluate((title) => ({ cut: title.scrollWidth > title.clientWidth, ellipsis: getComputedStyle(title).textOverflow }));
-			expect(long).toEqual({ cut: true, ellipsis: 'ellipsis' });
-			const text = (await page.raw.locator('[data-section="header-actions"]').textContent())!;
-			for (const said of ['a la izquierda, lo de más valor', 'a la derecha, la alternativa', 'Dónde van los ajustes', 'desde la primera']) expect(text, said).toContain(said);
 		} finally {
 			await page.close();
 		}

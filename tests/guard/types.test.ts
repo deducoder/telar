@@ -145,6 +145,16 @@ describe('the types of Slider', () => {
 	});
 });
 
+describe('the types of AppBar', () => {
+	it('ask for the title, and take the actions as a list or as the buttons of the product', () => {
+		const written = [`{ title: '' }`, `{ title: '', subtitle: '', status: text, back: { href: '', label: '', name: '' }, actions: text }`, `{ title: '', actions: [{ label: '', icon: '', onclick: call }, { label: '', icon: '', href: '' }], moreLabel: '', actionsLabel: '' }`];
+		const refused = ['{}', `{ title: '', back: { href: '' } }`, `{ title: '', back: { label: '' } }`, `{ title: '', status: '' }`, `{ title: '', actions: [{ label: '', onclick: call }] }`, `{ title: '', actions: [{ icon: '', onclick: call }] }`];
+		const errors = typeErrors('AppBar', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
+
 describe('the types of ActionBar', () => {
 	it('ask for its actions, each one with its icon and its name, and for the name of the bar', () => {
 		const action = `{ label: '', icon: '' }`;

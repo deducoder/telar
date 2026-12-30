@@ -80,6 +80,21 @@ describe('a change that breaks a product', () => {
 		expect(breaks(before, retyped)).toEqual([{ name: 'Sheet.size', kind: 'retyped' }]);
 	});
 
+	it('lets a prop take more than it took: another type beside its own, or an object with a new key that is optional', () => {
+		const at = (type: string) => after({ 'components/Sheet.svelte': component(`\t\taction?: ${type};`) });
+		for (const [was, is] of [
+			['Snippet', '{ label: string; onclick?: () => void }[] | Snippet'],
+			['{ href: string; label: string }', '{ href: string; label: string; name?: string }']
+		]) expect(breaks(at(was), at(is)), is).toEqual([]);
+		for (const [was, is] of [
+			['Snippet | string', 'Snippet'],
+			['{ href: string }', '{ href: string; label: string }'],
+			['{ href: string; label?: string }', '{ href: string }'],
+			['{ href: string }', '{ href: number }'],
+			['string', 'string[]']
+		]) expect(breaks(at(was), at(is)), is).toEqual([{ name: 'Sheet.action', kind: 'retyped' }]);
+	});
+
 	it('is not a prop whose type only gains an option, as a product that passes one it had still works', () => {
 		const wider = after({ 'components/Sheet.svelte': component("\t\taction?: string;\n\t\tsize: 'medium' | 'large' | 'full';") });
 		expect(breaks(before, wider)).toEqual([]);

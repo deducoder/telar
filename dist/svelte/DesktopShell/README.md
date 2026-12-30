@@ -21,7 +21,7 @@ import DesktopShell from "@deducoder/telar/components/DesktopShell.svelte";
 El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres bloques en una fila, con 16 de margen de la página y 24 entre ellos, y nada flota sobre el tablero. Por debajo de 1024 este marco no se usa.
 
 - Primero, la navegación: `nav`.
-- Después, el bloque principal (`t-desk-main`): `children` con su encabezado (`t-desk-head`), que lleva el `title` como h1 de 32/40 y, al final, los botones del snippet `actions`.
+- Después, el bloque principal (`t-desk-main`): `children` con su encabezado (`AppBar`), que lleva el `title` como h1 de 24/32 y, al final, los botones de `actions`.
 - Al último, si hay uno, el panel lateral: `panel`, dentro del flujo de la página.
 
 ## Props
@@ -29,24 +29,30 @@ El marco de una pantalla de escritorio, de 1024 en adelante (`t-desk`): tres blo
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `string` | obligatorio | el título de la pantalla, en el encabezado del bloque principal |
-| `back` | `{ href: string; label: string }` | | la flecha atrás de una página abierta desde otra, a la izquierda del título |
+| `subtitle` | `string` | | una frase debajo del título |
+| `back` | `{ href: string; label: string; name?: string }` | | regresar, en una página abierta desde otra: va escrito arriba del título, con `name` si lo hay |
+| `actions` | `{ label: string; icon: string; onclick?: () => void; href?: string }[] \| Snippet` | | los botones del encabezado, como en `AppBar`: una lista, con la principal primero, o tus propios botones en un snippet |
+| `moreLabel` | `string` | `'Más opciones'` | el nombre del botón que abre el menú, cuando `actions` es una lista |
+| `actionsLabel` | `string` | `'Acciones de la página'` | lo que se oye al llegar a los dos botones juntos de esa lista |
+| `sticky` | `boolean` | `false` | el contenido se desplaza dentro del bloque principal y el encabezado deja arriba una línea con el título y sus botones |
 
 ## Snippets
 
 | Snippet | Description |
 |---|---|
 | `nav` | obligatorio; la navegación lateral (`SideNav`), el primer bloque |
-| `actions` | opcional; los botones al final del encabezado, a la derecha del título |
+| `status` | opcional; el estado de lo que muestra la pantalla, un `Badge` junto al título |
 | `panel` | opcional; el panel lateral (`SidePanel`), el tercer bloque; sin él, el bloque principal es el último |
 | `children` | obligatorio; el contenido de la pantalla, debajo del encabezado |
 
 ## Internal pieces
 
+- `AppBar`: el encabezado del bloque principal
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 
 ## Tests
 
 | File | Description |
 |---|---|
-| `tests/DesktopShell.svelte.test.ts` | los bloques y el encabezado, con y sin flecha atrás (jsdom) |
-| `tests/DesktopShell.browser.test.ts` | los márgenes, la separación entre bloques, el título y la flecha atrás a su izquierda |
+| `tests/DesktopShell.svelte.test.ts` | los bloques y el encabezado, con y sin regresar (jsdom) |
+| `tests/DesktopShell.browser.test.ts` | los márgenes, la separación entre bloques, el título, regresar arriba de él y el desplazamiento con `sticky` |
