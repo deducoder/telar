@@ -29,7 +29,7 @@ export const attempt: Attempt = {
 		{ name: 'Enviado', prop: 'submitted', props: { submitted: true }, on: true, off: ({ on }: Chosen) => !on.Error && 'Solo con un error' },
 		{ name: 'Obligatorio', prop: 'required', props: { required: true } },
 		{ name: 'Datos de su formulario', prop: 'name, form, id', props: { name: 'start', form: 'signup', id: 'signup-start' } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		get control() {
@@ -43,7 +43,7 @@ export const attempt: Attempt = {
 			{ name: 'Reposo' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Elige otra hora.', submitted: true } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: (props) => {

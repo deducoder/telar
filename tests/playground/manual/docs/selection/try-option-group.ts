@@ -19,7 +19,7 @@ export const attempt: Attempt = {
 	],
 	toggles: [
 		{ name: 'Cada una en su letra', prop: 'options.font', props: { $font: true }, on: true, off: ({ pick }: Chosen) => pick.Forma !== 'Mosaicos' && 'Solo en los mosaicos' },
-		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true } },
+		{ name: 'Una apagada', prop: 'options.disabled', props: { $off: true } },
 		{ name: 'En un formulario', prop: 'name', props: { $name: true } }
 	],
 	states: {

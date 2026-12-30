@@ -48,7 +48,7 @@ describe('the states of a component', () => {
 			expect(await box.count()).toBe(1);
 			const table = box.locator('table');
 			expect(await table.locator('thead th').allTextContents()).toEqual(['Estado', 'Campo', 'Suelta']);
-			expect(await table.locator('tbody th').allTextContents()).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Error', 'Desactivado']);
+			expect(await table.locator('tbody th').allTextContents()).toEqual(['Reposo', 'Señalado', 'Presionado', 'Foco', 'Error', 'Apagado']);
 			expect(await box.locator('[data-bar] button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Cambiar el modo de los estados']);
 
 			// Each one looks like its state, and none answers to a person

@@ -104,8 +104,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rules.join('\n')).toMatch(/Una hoja que solo tiene switches no lleva botón de guardar: cada switch aplica al tocarlo y la hoja se cierra con la X/);
 	});
 	it('says how to disable the button that saves while there is nothing to save, with its rule and an example of the real sheet', () => {
-		expect(said.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada/);
-		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón que guarda está deshabilitado/);
+		expect(said.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón está apagado: ni al tocarlo ni con Enter se envía nada/);
+		expect(rules.join('\n')).toMatch(/Mientras no hay nada que guardar, el botón que guarda está apagado/);
 		expect(blocks.some((block) => block.type === 'demo' && block.id === 'nothing-to-save')).toBe(true);
 		const code = examples.find((one) => one.id === 'nothing-to-save')?.code ?? '';
 		expect(code).toMatch(/components\/Sheet\/Sheet\.svelte/);

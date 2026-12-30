@@ -11,7 +11,7 @@ export const attempt: Attempt = {
 		{ name: 'Ayuda', prop: 'help', props: { help: 'Puedes cambiarlo después.' } },
 		{ name: 'Error', prop: 'error', props: { $error: true } },
 		{ name: 'Enviado', prop: 'submitted', props: { submitted: true }, on: true, off: ({ on }: Chosen) => !on.Error && 'Solo con un error' },
-		{ name: 'Desactivada', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagada', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		// A marked one does not change under the pointer: only its focus is held
@@ -23,10 +23,10 @@ export const attempt: Attempt = {
 		],
 		rows: [
 			{ name: 'Reposo' },
-			{ name: 'Señalada', held: 'is-hover' },
+			{ name: 'Señalado', held: 'is-hover' },
 			{ name: 'Foco', held: 'is-focus', props: { name: 'focus' } },
 			{ name: 'Error', props: { error: 'Falta algo.', submitted: true } },
-			{ name: 'Desactivada', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $detail: detail, $error: error, ...props }) => {

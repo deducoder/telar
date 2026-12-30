@@ -7,13 +7,13 @@ export const attempt: Attempt = {
 	tall: 302,
 	picks: [
 		{ name: 'Al abrir', prop: 'value', options: [['Vacío', {}], ['Con algo escrito', { value: 'Nos vemos el sábado.' }], ['Con un texto largo', { value: LONG }]] },
-		{ name: 'Respuesta', prop: 'error, checking, success, submitted', options: [['Ninguna', {}], ['Error', { error: 'Escribe cuándo se ven.', submitted: true }], ['Error al salir', { error: 'Escribe cuándo se ven.' }], ['Espera', { checking: 'Guardando…' }], ['Correcto', { success: 'Ya la ve tu equipo.' }]] }
+		{ name: 'Respuesta', prop: 'error, checking, success, submitted', options: [['Ninguna', {}], ['Error', { error: 'Escribe cuándo se ven.', submitted: true }], ['Error al salir', { error: 'Escribe cuándo se ven.' }], ['Revisando', { checking: 'Guardando…' }], ['Comprobado', { success: 'Ya la ve tu equipo.' }]] }
 	],
 	toggles: [
 		{ name: 'Ayuda', prop: 'help', props: { help: 'Solo las ve tu equipo.' }, on: true },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Contador', prop: 'count', props: { maxlength: 400, count: written('(written, max) => `${written} de ${max}`', (written: number, max?: number) => `${written} de ${max}`) } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: '.t-area',
@@ -23,8 +23,8 @@ export const attempt: Attempt = {
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Escribe cuándo se ven.', submitted: true } },
 			{ name: 'Revisando', props: { checking: 'Guardando…' } },
-			{ name: 'Correcto', props: { success: 'Ya la ve tu equipo.' } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Comprobado', props: { success: 'Ya la ve tu equipo.' } },
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	}
 };

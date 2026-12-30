@@ -28,7 +28,7 @@ export const attempt: Attempt = {
 		{ name: 'Otra palabra entre los dos', prop: 'separator', props: { separator: 'hasta' }, off: (chosen) => !range(chosen) && 'Solo en un rango' },
 		{ name: 'Ayuda', prop: 'help', props: { help: 'Desde donde estás.' } },
 		{ name: 'Error', prop: 'error', props: { error: 'No hay nada tan cerca.' } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } },
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } },
 		{ name: 'Va en un formulario', prop: 'name, startName, endName', props: { $sent: true } }
 	],
 	make: ({ $at: at, $sent: sent, $marks: marks, $gap: gap, ...props }) => {
@@ -56,8 +56,8 @@ export const attempt: Attempt = {
 			{ name: 'Reposo' },
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
-			{ name: 'Con error', props: { error: 'No hay nada tan cerca.' } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Error', props: { error: 'No hay nada tan cerca.' } },
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	}
 };

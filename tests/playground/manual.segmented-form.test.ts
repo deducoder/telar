@@ -25,6 +25,6 @@ describe('the Selection page of the manual shows the segmented control in a form
 		expect(text).toMatch(/flechas/);
 		expect(text).toMatch(/sin JavaScript/);
 		expect(text).toMatch(/en filas/);
-		for (const rule of ['Muestra solo lo que se puede elegir.', 'Si una opción necesita explicar por qué no se puede, va en filas y no en un segmentado.', 'Si la opción elegida deja de estar disponible, el producto elige otra antes de dibujar.', 'Nunca un segmento deshabilitado a la mitad.']) expect(text).toContain(rule);
+		for (const rule of ['Muestra solo lo que se puede elegir.', 'Si una opción necesita explicar por qué no se puede, va en filas y no en un segmentado.', 'Si la opción elegida deja de estar disponible, el producto elige otra antes de dibujar.', 'Nunca un segmento apagado a la mitad.']) expect(text).toContain(rule);
 	});
 });

@@ -47,7 +47,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Resume una selección en curso sobre una lista y lleva al siguiente paso. Flota en nivel 2, como la tab bar: cuenta y total a la izquierda, un solo botón primario a la derecha. Solo aparece cuando hay algo elegido." },
 				{ type: 'states', id: "summary-bar-states", piece: "SummaryBar", states: [
 					{ id: "summary-bar", name: "Normal", text: "Cuenta arriba, total abajo en cifras tabulares; un verbo a la derecha." },
-					{ id: "summary-bar-disabled", name: "Deshabilitada", text: "El resumen se queda; la línea pequeña dice por qué no se puede seguir." },
+					{ id: "summary-bar-disabled", name: "Apagada", text: "El resumen se queda; la línea pequeña dice por qué no se puede seguir." },
 					{ id: "summary-bar-large-figures", name: "Cifras grandes", text: "Solo número y unidad, nunca nombres: así cabe sin cortarse y el botón no se encoge." },
 					{ id: "summary-bar-desktop", name: "En computadora", text: "Centrada, sobre el borde inferior." },
 				] },
@@ -84,7 +84,7 @@ export const docs: Docs = {
 		"<b>Cuenta, total y un verbo.</b> A la izquierda, la cuenta (15/22, 500) y el total (13/18, muted, tabular). A la derecha, un botón primario de 48 con un verbo. Nada más: nunca nombres de elementos, así nada se corta.",
 		"<b>Un solo primario.</b> Es el único primario de la pantalla (portada, One main path).",
 		"<b>El resumen aparta su lugar.</b> Flota en nivel 2. El contenido reserva su altura más 24; con tab bar va 16 arriba de ella.",
-		"<b>Apagada, explica por qué.</b> Deshabilitada, conserva el resumen y su línea pequeña dice por qué no se puede seguir.",
+		"<b>Apagada, explica por qué.</b> Apagada, conserva el resumen y su línea pequeña dice por qué no se puede seguir.",
 		"<b>En lugar del botón de bloque.</b> Sustituye al botón de bloque para selecciones en curso sobre una lista. Las pantallas de detalle y las finales conservan el botón de bloque (01 Buttons)."
 	]
 };

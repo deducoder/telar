@@ -13,6 +13,6 @@ export const attempt: Attempt = {
 	],
 	toggles: [
 		{ name: 'Enlace', prop: 'href', props: { href: '#agregar' } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	]
 };

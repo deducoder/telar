@@ -21,7 +21,7 @@ export const attempt: Attempt = {
 		{ name: 'Con detalle', prop: 'detail', props: { $detail: true }, off: says },
 		{ name: 'Con título', prop: 'title', props: { title: 'Mi espacio' } },
 		{ name: 'Sin fondo', prop: 'plain', props: { plain: true } },
-		{ name: 'Una desactivada', prop: 'disabled', props: { off: true }, off: says }
+		{ name: 'Una apagada', prop: 'disabled', props: { off: true }, off: says }
 	],
 	make: ({ $detail, label, ...props }) => {
 		const [one, two, three] = DETAILS[props.kind ?? (props.begins === 'avatar' ? 'people' : 'account')] ?? [];
@@ -39,6 +39,6 @@ export const attempt: Attempt = {
 			{ name: 'Abre algo', props: ACCOUNT },
 			{ name: 'Enciende algo', props: { kind: 'switch', label: 'Avisos' } }
 		],
-		rows: [{ name: 'Default' }, { name: 'Hover', held: 'is-hover' }, { name: 'Pressed', held: 'is-active' }, { name: 'Focus', held: 'is-focus' }, { name: 'Disabled', props: { off: true } }]
+		rows: [{ name: 'Reposo' }, { name: 'Señalado', held: 'is-hover' }, { name: 'Presionado', held: 'is-active' }, { name: 'Foco', held: 'is-focus' }, { name: 'Apagado', props: { off: true } }]
 	}
 };

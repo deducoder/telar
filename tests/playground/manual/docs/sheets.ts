@@ -27,7 +27,7 @@ export const docs: Docs = {
 				{ type: 'text', text: "Una tarea con campos, en el teléfono. El formulario es del producto y va en el contenido; el botón que guarda va en el pie y lo nombra con <code>form</code>. Enter en un campo de una línea también lo envía. El teclado del teléfono tapa el pie; al cerrarlo, el pie vuelve a verse." },
 				{ type: 'demo', id: "sheet-task", piece: "Sheet", drawn: 580, caption: "Cambia el nombre y cierra: el ejemplo pregunta con un diálogo antes de perder lo escrito. Arrástrala también desde su cabecera." },
 				{ type: 'text', text: "Antes de que la persona cierre con Escape, tocando fuera o arrastrando, <code>beforeclose</code> le dice al producto cuál de las tres fue; si responde <code>false</code>, la hoja sigue abierta con lo escrito." },
-				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está deshabilitado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
+				{ type: 'text', text: "Mientras no hay nada que guardar, el botón está apagado: ni al tocarlo ni con Enter se envía nada, y cerrar la hoja funciona como siempre. Al cambiar algo, el botón vuelve." },
 				{ type: 'demo', id: "nothing-to-save", piece: "Sheet", drawn: 448 },
 				{ type: 'text', text: "Una hoja que guarda es un formulario nativo completo. Con <code>action</code> y <code>method=\"post\"</code> envía todo lo escrito y la foto (<code>FileUpload</code> con <code>name</code>) en un solo envío, también sin JavaScript." },
 				{ type: 'rules', items: [
@@ -157,7 +157,7 @@ export const docs: Docs = {
 					"<b>Tres niveles como tope.</b> Una sección puede abrir otra, hasta tres de profundidad; al regresar de una se ve la anterior. Si hace falta más, el flujo es una pantalla, no una hoja.",
 					"<b>El producto decide las acciones.</b> Con <code>header</code> y <code>footer</code>, el producto decide qué acciones lleva la hoja y dónde van: la que la termina va en la cabecera o en el pie.",
 					"<b>El botón cambia de nombre.</b> La acción que termina cambia de nombre con el estado: Guardar en la hoja, Listo en la sección. Siempre una sola, y en una sección solo está la suya, nunca la de la hoja.",
-					"<b>Guardar espera un cambio.</b> Mientras no hay nada que guardar, el botón que guarda está deshabilitado.",
+					"<b>Guardar espera un cambio.</b> Mientras no hay nada que guardar, el botón que guarda está apagado.",
 					"<b>Lo demás, en su fila.</b> La cabecera de una hoja no lleva menú: las demás acciones del elemento están en el menú de su fila.",
 					"<b>En consulta, una sola acción.</b> Una hoja de consulta puede llevar en su cabecera una sola acción sobre lo que muestra.",
 					"<b>Eliminar, lejos de Guardar.</b> Nunca un botón destructivo junto al que guarda. Eliminar está en el menú de la fila y, si el elemento tiene hoja de edición, también al final de ella. En los dos lugares se confirma con el mismo diálogo.",

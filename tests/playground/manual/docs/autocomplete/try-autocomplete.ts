@@ -52,7 +52,7 @@ export const attempt: Attempt = {
 	picks: [
 		{ name: 'Qué se busca', prop: 'label, options, emptyLabel, countLabel, clearLabel', options: [['Una ciudad', city], ['Un idioma', language]] },
 		{ name: 'Al abrir', prop: 'value, valueLabel', options: [['Sin elegir', {}], ['Con una elegida', { $chosen: true }], ['Una fuera de la lista', { $saved: true }]] },
-		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: true }], ['Revisando', { checking: true }], ['Correcto', { success: true }]] }
+		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: true }], ['Revisando', { checking: true }], ['Comprobado', { success: true }]] }
 	],
 	toggles: [
 		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
@@ -60,7 +60,7 @@ export const attempt: Attempt = {
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Buscando', prop: 'searching', props: { searching: true }, off: ({ pick }: Chosen) => pick['Al abrir'] !== 'Sin elegir' && 'Solo sin elegir' },
 		{ name: 'Enviado', prop: 'submitted', props: { submitted: true }, on: true, off: ({ pick }: Chosen) => pick.Respuesta !== 'Error' && 'Solo con un error' },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: '.t-input',
@@ -73,8 +73,8 @@ export const attempt: Attempt = {
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Elige otra ciudad.', submitted: true } },
 			{ name: 'Revisando', props: { checking: 'Revisando si llegamos…' } },
-			{ name: 'Correcto', props: { success: 'Sí llegamos.' } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Comprobado', props: { success: 'Sí llegamos.' } },
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $chosen: chosen, $saved: saved, ...props }) => {

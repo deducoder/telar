@@ -20,13 +20,13 @@ export const attempt: Attempt = {
 	toggles: [
 		{ name: 'Quita algo', prop: 'danger', props: danger, off: ({ pick }: Chosen) => pick['Jerarquía'] !== 'Terciaria' && 'Solo en la terciaria' },
 		{ name: 'A todo el ancho', prop: 'block', props: { block: true } },
-		{ name: 'Esperando', prop: 'busy, busyLabel', props: { busy: true }, off: ({ on }: Chosen) => on.Desactivado && 'Desactivado no espera' },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } },
+		{ name: 'Esperando', prop: 'busy, busyLabel', props: { busy: true }, off: ({ on }: Chosen) => on.Apagado && 'Apagado no espera' },
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } },
 		{
 			name: 'Con su razón',
 			prop: 'disabledReason',
 			props: { $reason: true },
-			off: ({ on }: Chosen) => !(on.Desactivado && on['A todo el ancho']) && 'Solo desactivado y a todo el ancho'
+			off: ({ on }: Chosen) => !(on.Apagado && on['A todo el ancho']) && 'Solo apagado y a todo el ancho'
 		}
 	],
 	states: {
@@ -39,7 +39,7 @@ export const attempt: Attempt = {
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Esperando', props: { busy: true } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $reason: reason, ...props }) => {

@@ -45,7 +45,7 @@ describe('the example of a component that a person tries', () => {
 			await panel(page).getByRole('switch', { name: 'Grupos' }).click();
 			await expect.poll(() => piece.locator('optgroup').count()).toBe(0);
 			expect(await code(page)).not.toContain('group:');
-			await panel(page).getByRole('switch', { name: 'Desactivado' }).click();
+			await panel(page).getByRole('switch', { name: 'Apagado' }).click();
 			await expect.poll(() => piece.locator('select').isDisabled()).toBe(true);
 			expect(await code(page)).toMatch(/<Select[^>]*\sdisabled\b/);
 		} finally {
@@ -76,7 +76,7 @@ describe('the example of a component that a person tries', () => {
 			await expect.poll(() => piece.innerText()).toContain('Todavía no hay avisos');
 			expect(await piece.locator('optgroup, option:not([value=""])').count()).toBe(0);
 			expect(await code(page)).toContain('emptyLabel="Todavía no hay avisos"');
-			for (const name of ['Segunda línea', 'Una deshabilitada', 'Grupos', 'Texto sin elegir']) expect(await off(name), name).toBe(true);
+			for (const name of ['Segunda línea', 'Una apagada', 'Grupos', 'Texto sin elegir']) expect(await off(name), name).toBe(true);
 			await panel(page).getByRole('combobox', { name: 'Forma', exact: true }).selectOption({ label: 'Suelta' });
 			await expect.poll(() => piece.locator('.t-select--compact').innerText()).toContain('Todavía no hay avisos');
 		} finally {

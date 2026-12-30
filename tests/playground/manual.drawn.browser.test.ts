@@ -213,7 +213,7 @@ describe('an example with the states of one screen', () => {
 		try {
 			const one = box(page.raw, id);
 			const pills = one.locator('[data-states] .t-pill');
-			expect(await pills.allTextContents()).toEqual(['Normal', 'Deshabilitada', 'Cifras grandes', 'En computadora']);
+			expect(await pills.allTextContents()).toEqual(['Normal', 'Apagada', 'Cifras grandes', 'En computadora']);
 			expect(await one.locator('[data-states] p').textContent()).toBe('Cuenta arriba, total abajo.');
 			await one.getByRole('button', { name: 'Ver código' }).click();
 			await expect.poll(() => one.locator('[data-code] code').first().textContent()).toContain('2 elementos');

@@ -45,7 +45,7 @@ export const attempt: Attempt = {
 			off: (chosen) => !['Texto', 'Número'].includes(type(chosen)) && (['Porcentaje', 'Contraseña', 'Búsqueda'].includes(type(chosen)) ? 'Ya trae lo suyo' : 'Aquí no hace falta')
 		},
 		{ name: 'Moneda', prop: 'currency, showCurrency', options: [['Pesos', {}], ['Dólares, con su clave', { currency: 'USD', showCurrency: true }]], off: (chosen) => type(chosen) !== 'Monto' && 'Solo en un monto' },
-		{ name: 'Respuesta', prop: 'error, checking, success, submitted', options: [['Ninguna', {}], ['Error', { $error: true, submitted: true }], ['Error al salir', { $error: true }], ['Espera', { checking: 'Revisando…' }], ['Correcto', { success: 'Sí se puede usar.' }]] }
+		{ name: 'Respuesta', prop: 'error, checking, success, submitted', options: [['Ninguna', {}], ['Error', { $error: true, submitted: true }], ['Error al salir', { $error: true }], ['Revisando', { checking: 'Revisando…' }], ['Comprobado', { success: 'Sí se puede usar.' }]] }
 	],
 	toggles: [
 		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
@@ -61,7 +61,7 @@ export const attempt: Attempt = {
 			off: amounts
 		},
 		{ name: 'Otros nombres en su botón', prop: 'clearLabel, showLabel, hideLabel', props: { $names: true }, off: (chosen) => !own(chosen) && 'Solo contraseña o búsqueda' },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: '.t-input',
@@ -74,8 +74,8 @@ export const attempt: Attempt = {
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { error: 'Revisa este dato.', submitted: true } },
 			{ name: 'Revisando', props: { checking: 'Revisando…' } },
-			{ name: 'Correcto', props: { success: 'Sí se puede usar.' } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Comprobado', props: { success: 'Sí se puede usar.' } },
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $type: name, $has: has, $starts: starts, $error: error, $help: help, $names: names, $limits: limits, ...props }) => {

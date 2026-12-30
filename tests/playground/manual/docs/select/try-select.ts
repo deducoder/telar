@@ -37,20 +37,20 @@ export const attempt: Attempt = {
 		{ name: 'Forma', prop: 'compact', options: [['Campo', {}], ['Suelta', { compact: true }]] },
 		{ name: 'La lista', prop: 'align', options: [['Automática', {}], ['Al inicio', { align: 'start' }], ['Al centro', { align: 'center' }], ['Al final', { align: 'end' }]], off: (chosen) => !loose(chosen) && 'Solo en la suelta' },
 		{ name: 'Al abrir', prop: 'value', options: [['Sin elegir', {}], ['Con una elegida', { value: 'mail' }]], off: (chosen) => none(chosen) || (loose(chosen) && 'Siempre trae una') },
-		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Elige cómo avisarte.' }], ['Revisando', { checking: 'Guardando…' }], ['Correcto', { success: 'Te mandamos uno de prueba.' }]], only: (chosen) => (loose(chosen) ? ['Ninguna', 'Error'] : undefined) },
+		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Elige cómo avisarte.' }], ['Revisando', { checking: 'Guardando…' }], ['Comprobado', { success: 'Te mandamos uno de prueba.' }]], only: (chosen) => (loose(chosen) ? ['Ninguna', 'Error'] : undefined) },
 		{ name: 'Ícono', prop: 'icon, options.icon', options: [['Del campo', { icon: BELL }], ['En cada opción', { $icon: true }], ['Ninguno', {}]], only: (chosen) => (none(chosen) ? ['Del campo', 'Ninguno'] : undefined) }
 	],
 	toggles: [
 		{ name: 'Chico en computadora', prop: 'small', props: { small: true } },
 		{ name: 'Segunda línea', prop: 'options.detail', props: { $detail: true }, on: true, off: none },
-		{ name: 'Una deshabilitada', prop: 'options.disabled', props: { $off: true }, on: true, off: none },
+		{ name: 'Una apagada', prop: 'options.disabled', props: { $off: true }, on: true, off: none },
 		{ name: 'Grupos', prop: 'options.group', props: { $group: true }, on: true, off: none },
 		{ name: 'Ayuda', prop: 'help', props: { help: 'Puedes cambiarlo después.' }, on: true, off: (chosen) => loose(chosen) && 'Solo en el campo' },
 		{ name: 'Opcional', prop: 'optional', props: { optional: 'opcional' } },
 		{ name: 'Texto sin elegir', prop: 'placeholder', props: { placeholder: 'Elige cómo te avisamos' }, off: (chosen) => none(chosen) || (loose(chosen) && 'Siempre trae una') || (chosen.pick['Al abrir'] === 'Con una elegida' && 'Ya hay una elegida') },
 		{ name: 'Sin opciones', prop: 'emptyLabel', props: { $none: true, emptyLabel: 'Todavía no hay avisos' } },
 		{ name: 'Enviado', prop: 'submitted', props: { submitted: true }, on: true, off: (chosen) => (loose(chosen) ? 'Solo en el campo' : chosen.pick.Respuesta !== 'Error' && 'Solo con un error') },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: 'select',
@@ -64,7 +64,7 @@ export const attempt: Attempt = {
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', held: 'is-error' },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $icon: icon, $detail: detail, $off: off, $group: group, $none: none, ...props }) => {

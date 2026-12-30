@@ -59,7 +59,7 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 		expect(readFileSync(file('try-bottom-action'), 'utf8')).toContain('class="t-row"');
 		// And what each state does, in words
 		const text = said(section('bottom-action')!.blocks).join('\n');
-		for (const row of ['Normal | Lleva a su destino', 'Quieta | A la mitad y sin sombra, pero responde', 'Esperando | No acepta otro toque', 'Deshabilitada | A la mitad, sin sombra, y no responde']) expect(text).toContain(row);
+		for (const row of ['Reposo | Lleva a su destino', 'Quieta | A la mitad y sin sombra, pero responde', 'Esperando | No acepta otro toque', 'Apagada | A la mitad, sin sombra, y no responde']) expect(text).toContain(row);
 		// The list that passes under it with the fade and the same list at its end, with the fade off (TELAR-354)
 		expect(section('bottom-action')!.blocks.flatMap(examplesOf)).toEqual(['bottom-action-scroll', 'bottom-action-end']);
 	});
@@ -224,7 +224,7 @@ describe('the uses of a button that the page of Buttons drew only by its variant
 	it('leaves in Try it the reason of a disabled button only where it is shown, and says why elsewhere', () => {
 		const reason = button.toggles.find(({ prop }) => prop === 'disabledReason')!;
 		const on = (...names: string[]) => ({ pick: { Jerarquía: 'Primaria' }, on: Object.fromEntries(names.map((name) => [name, true])) });
-		expect(reason.off!(on('Desactivado'))).toBe('Solo desactivado y a todo el ancho');
-		expect(reason.off!(on('Desactivado', 'A todo el ancho'))).toBe(false);
+		expect(reason.off!(on('Apagado'))).toBe('Solo apagado y a todo el ancho');
+		expect(reason.off!(on('Apagado', 'A todo el ancho'))).toBe(false);
 	});
 });

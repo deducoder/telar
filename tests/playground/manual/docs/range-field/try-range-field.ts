@@ -104,7 +104,7 @@ export const attempt: Attempt = {
 		{ name: 'Con «Quitar»', prop: 'labelledby', props: { $apart: true }, off: ({ pick, on }: Chosen) => (pick.Idioma === 'Inglés' ? 'Aquí solo en español' : on.Opcional && 'Aquí solo sin lo opcional') },
 		{ name: 'Obligatorio', prop: 'required', props: { required: true }, off: (chosen) => type(chosen) === 'Cantidad' && 'Siempre lleva su número' },
 		{ name: 'Datos de su formulario', prop: 'startName, endName, form', props: { startName: 'from', endName: 'to', form: 'filters' } },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: '.t-range > div:first-child .t-input',
@@ -116,7 +116,7 @@ export const attempt: Attempt = {
 			{ name: 'Foco', held: 'is-focus' },
 			{ name: 'Error', props: { least: 9, most: 4, submitted: true } },
 			{ name: 'Una sola mal', props: { most: 200, max: 100, invalidText: () => 'Hasta 100.', submitted: true } },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	},
 	make: ({ $ends: ends, $english: inEnglish, $help: help, $optional: optional, $limits: limits, $invalid: invalid, $apart: apart, ...props }) => {

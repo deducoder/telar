@@ -13,13 +13,13 @@ export const attempt: Attempt = {
 	toggles: [
 		{ name: 'Encendido', prop: 'pressed', props: { pressed: true }, off: removed },
 		{ name: 'Con cuántos hay', prop: 'count', props: { count: 12 }, off: removed },
-		{ name: 'Desactivado', prop: 'disabled', props: { disabled: true } }
+		{ name: 'Apagado', prop: 'disabled', props: { disabled: true } }
 	],
 	states: {
 		control: 'button',
 		small: true,
 		forms: [
-			{ name: 'Apagado', props: { label: 'Té' } },
+			{ name: 'Sin encender', props: { label: 'Té' } },
 			{ name: 'Encendido', props: { label: 'Té', pressed: true } },
 			{ name: 'Se quita', props: { label: 'Té', kind: 'remove' } }
 		],
@@ -28,7 +28,7 @@ export const attempt: Attempt = {
 			{ name: 'Señalado', held: 'is-hover' },
 			{ name: 'Presionado', held: 'is-active' },
 			{ name: 'Foco', held: 'is-focus' },
-			{ name: 'Desactivado', props: { disabled: true } }
+			{ name: 'Apagado', props: { disabled: true } }
 		]
 	}
 };

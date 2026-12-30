@@ -15,7 +15,7 @@ export const attempt: Attempt = {
 			options: [['De 1 a 10', { min: 1, max: 10, rangeText: 'De 1 a 10.' }], ['De 5 en 5', { min: 5, max: 50, step: 5, rangeText: 'De 5 a 50.' }], ['7, 14 o 30', { values: [7, 14, 30], rangeText: 'De 7 a 30.' }]]
 		},
 		{ name: 'Al abrir', prop: 'value', options: [['En medio', { $at: 'middle' }], ['En el mínimo', { $at: 'min' }], ['En el máximo', { $at: 'max' }]] },
-		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Ya no hay tantos lugares.' }], ['Espera', { checking: 'Revisando lugares…' }], ['Correcto', { success: 'Sí hay lugares.' }]] }
+		{ name: 'Respuesta', prop: 'error, checking, success', options: [['Ninguna', {}], ['Error', { error: 'Ya no hay tantos lugares.' }], ['Revisando', { checking: 'Revisando lugares…' }], ['Comprobado', { success: 'Sí hay lugares.' }]] }
 	],
 	toggles: [
 		{ name: 'Chico en computadora', prop: 'small', props: { small: true }, off: (chosen) => !field(chosen) && 'Solo el de campo' },

@@ -60,7 +60,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "States",
 			blocks: [
-				{ type: 'text', text: "Todos los estados fijos, para compararlos. El de peligro sin fondo conserva su rojo, y desactivado cada uno es el mismo botón a la mitad." },
+				{ type: 'text', text: "Todos los estados fijos, para compararlos. El de peligro sin fondo conserva su rojo, y apagado cada uno es el mismo botón a la mitad." },
 				{ type: 'state-table', id: "try-icon-button", piece: "IconButton" }
 			]
 		}
@@ -73,6 +73,6 @@ export const docs: Docs = {
 		"<b>Tonal si no hay razón para otra.</b> Primaria para la acción principal, secundaria para su alternativa, sin fondo dentro de filas y barras, y flotante solo sobre contenido.",
 		"<b>El rojo solo quita.</b> <code>danger</code> va en lo que quita o elimina, y no en la primaria.",
 		"<b>Si navega, es un enlace.</b> Con <code>href</code> se ve igual y funciona sin JavaScript.",
-		"<b>El nombre también sale desactivado.</b> Con el puntero encima se sabe qué era. Por qué no se puede va escrito cerca de él."
+		"<b>El nombre también sale apagado.</b> Con el puntero encima se sabe qué era. Por qué no se puede va escrito cerca de él."
 	]
 };

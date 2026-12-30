@@ -88,7 +88,7 @@ export const docs: Docs = {
 					"<b>El segmentado es un control.</b> Muestra solo lo que se puede elegir.",
 					"<b>Con una razón, va en filas.</b> Si una opción necesita explicar por qué no se puede, va en filas y no en un segmentado. Con <code>Choice</code>, la fila se queda a la vista, apagada, no responde y su segunda línea dice por qué (<code>detail</code>).",
 					"<b>La elegida siempre está disponible.</b> Si la opción elegida deja de estar disponible, el producto elige otra antes de dibujar.",
-					"<b>Sin segmentos apagados.</b> Nunca un segmento deshabilitado a la mitad.",
+					"<b>Sin segmentos apagados.</b> Nunca un segmento apagado a la mitad.",
 					"<b>Se nota el cambio.</b> Al tocar otra opción la marca se desliza hasta ella; sin JavaScript cambia sin deslizarse.",
 					"<b>También con el teclado.</b> Con el teclado, las flechas cambian la elegida y se ve el anillo de foco de Telar.",
 					"<b>Sin alternativas, no se dibuja.</b> Una opción que no está disponible no aparece, y con menos de dos el segmentado no se dibuja."
