@@ -236,6 +236,21 @@ describe('the buttons of a sticky AppBar that turn into one', () => {
 		}
 	});
 
+	it.each(['2', '3'])('does not cut the title that leaves when %s actions come back', async (acts) => {
+		const page = await open(acts);
+		const wide = () => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-appbar-name')!.offsetWidth);
+		try {
+			await turn(page, 500, ['Más opciones']);
+			await end(page);
+			const before = await wide();
+			await page.raw.evaluate('window.still = true');
+			await turn(page, 0, TOP[acts]);
+			expect(await wide()).toBe(before);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('leaves the menu, which is on both sides, where it is', async () => {
 		const page = await open('5');
 		const more = async () => (await drawn(page)).icons.filter((one) => one.name === 'Más opciones');

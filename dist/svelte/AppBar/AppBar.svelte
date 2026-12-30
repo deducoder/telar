@@ -148,6 +148,8 @@
 		const arrow = back ? one() : 0;
 		if (said()) settle();
 		needed = away && list.length > 1 && !said() && written() + (mark?.offsetWidth ? mark.offsetWidth + FEW : 0) > line.width - 2 * (Math.max(arrow, pillWith(Math.min(list.length, MOST))) + FEW);
+		// The name that leaves keeps the room it had: the buttons that come back do not cut it on its way out
+		if (!away && side) return;
 		const widest = Math.max(arrow, needed && !open ? one() : (acts?.offsetWidth ?? 0));
 		side = widest && widest + FEW;
 	}
