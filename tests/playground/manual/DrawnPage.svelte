@@ -120,7 +120,7 @@
 		min-height: 100dvh;
 		font: 400 16px/24px var(--font-text);
 	}
-	/* What is behind the open piece sits as in the stage of any other example */
+	/* What is behind the open piece sits as in the stage of any other example. A toast floats over it, as wide as its words */
 	.behind {
 		box-sizing: border-box;
 		display: flex;
@@ -129,7 +129,7 @@
 		min-height: 100dvh;
 		padding: 40px 48px;
 	}
-	.behind > :global(:not(:where(.t-veil, [aria-modal='true']))) {
+	.behind > :global(:not(:where(.t-veil, .t-toast, [aria-modal='true']))) {
 		max-width: 560px;
 		width: 100%;
 		align-self: safe center;

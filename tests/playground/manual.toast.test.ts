@@ -15,11 +15,15 @@ describe('the Toast page of the manual says a toast only confirms', () => {
 		expect(all).not.toMatch(/Deshacer|6 s|seis|20 letras/);
 	});
 
-	it('shows the four tones, without a button, in the theme in use, as every example of the manual', () => {
-		const code = example('toast');
-		for (const tone of ['success', 'info', 'warning', 'danger']) expect(code).toContain(`class="t-notice t-toast t-notice--${tone}"`);
-		expect(code, 'the names of before are not an example').not.toMatch(/t-notice--(ok|error)/);
-		expect(code).not.toMatch(/<button|data-theme/);
+	it('shows the four tones, without a button in the toast, in the theme in use, as every example of the manual', () => {
+		const block = docs.sections.find((one) => one.id === 'states')!.blocks.find((one) => one.type === 'states')!;
+		expect(block.states).toHaveLength(4);
+		for (const tone of ['success', 'info', 'warning', 'danger']) {
+			const code = example(`state-${tone}`);
+			expect(code).toContain(`tone: '${tone}'`);
+			expect(code).toMatch(/import Toast from '[./]+components\/Toast\/Toast.svelte'/);
+			expect(code).not.toMatch(/data-theme/);
+		}
 		expect(all).toMatch(/en claro y en oscuro/);
 	});
 });

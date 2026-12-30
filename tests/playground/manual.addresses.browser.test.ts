@@ -282,6 +282,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/progress': {
 		sections: { progress: '#try-it', 'without-a-value': '#without-a-value' },
 		demos: { progress: '#demo-progress', 'without-a-value': '#demo-without-a-value' }
+	},
+	'components/toast': {
+		sections: { toast: '#try-it', motion: '#motion', gestures: '#gestures', resting: '#resting', 'touch-and-hold': '#touch-and-hold', 'drag-up': '#drag-up', 'released-before-32': '#released-before-32' },
+		demos: { toast: '#states', motion: '#demo-motion', resting: '#demo-resting' }
 	}
 };
 
