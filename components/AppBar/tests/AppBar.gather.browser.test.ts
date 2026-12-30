@@ -123,7 +123,7 @@ describe('a long title of a sticky AppBar while the page scrolls', () => {
 			await expect.poll(focused).toBe('Más opciones');
 			expect(await page.evaluate<number>('scrollY')).toBe(500);
 			await scroll(page, 0);
-			await expect.poll(focused).toBe('Buscar');
+			await expect.poll(focused).toBe('Crear elemento');
 		} finally {
 			await page.close();
 		}

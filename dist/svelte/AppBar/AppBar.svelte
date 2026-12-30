@@ -333,16 +333,22 @@
 		surface.finished.then(() => turning?.layer === layer && settle(), () => {});
 	}
 
+	/** The action that had the focus when the buttons were gathered: it has it again when they come back. */
+	let last: string | null = null;
 	async function regroup(to: boolean, wanted: () => boolean) {
 		// A menu that has just closed is let go first
 		await Promise.all((acts!.querySelector('.t-menu-wrap')?.getAnimations() ?? []).map((one) => one.finished.catch(() => undefined)));
 		if (!wanted()) return;
 		const held = acts!.contains(document.activeElement);
 		const seen = !matchMedia('(prefers-reduced-motion:reduce)').matches && !said() ? { width: turning?.width() ?? pillOf()!.offsetWidth, icons: icons() } : undefined;
+		if (to) last = held ? document.activeElement!.getAttribute('aria-label') : null;
 		gathered = to;
 		await tick();
 		if (!acts) return;
-		if (held) acts.querySelector<HTMLElement>('.t-headpill>:last-child .t-iconbtn,.t-iconbtn[aria-haspopup]')?.focus({ preventScroll: true });
+		if (held) {
+			const same = to ? undefined : [...acts.querySelectorAll<HTMLElement>('.t-headpill .t-iconbtn')].find((one) => one.getAttribute('aria-label') === last);
+			(same ?? acts.querySelector<HTMLElement>('.t-headpill>:last-child .t-iconbtn,.t-iconbtn[aria-haspopup]'))?.focus({ preventScroll: true });
+		}
 		if (seen) turn(seen.width, seen.icons);
 		else settle();
 	}

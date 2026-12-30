@@ -38,6 +38,23 @@ describe('the focus in a sticky AppBar, which is in view wherever the page is', 
 		expect(await top(page)).toBe(500);
 	});
 
+	it('goes back to the action that had the focus when the buttons that were gathered come back', async () => {
+		const page = await openFixture('AppBarFixture', { width: 390, height: 844, props: { sticky: 'yes', back: 'yes', lines: '40', title: LONG, acts: '3' } });
+		const go = (to: number) => page.raw.evaluate((to) => document.scrollingElement!.scrollTo(0, to), to);
+		const focused = () => page.raw.evaluate(() => document.activeElement!.getAttribute('aria-label'));
+		try {
+			for (const name of ['Crear elemento', 'Buscar', 'Compartir']) {
+				await page.raw.getByRole('button', { name }).evaluate((one: HTMLElement) => one.focus({ preventScroll: true }));
+				await go(500);
+				await expect.poll(focused).toBe('Más opciones');
+				await go(0);
+				await expect.poll(focused).toBe(name);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	for (const width of [390, 1280])
 		it(`does not bring back open the menu that was open when its actions left, at ${width}`, async () => {
 			const page = await openFixture('AppBarFixture', { width, height: 844, props: { sticky: 'yes', back: 'yes', lines: '40', title: 'Elementos por entregar hoy', acts: '4' } });
