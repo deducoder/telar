@@ -32,7 +32,8 @@
 
 	const LOOK = { primary: 't-iconbtn--primary', tonal: undefined, secondary: 't-iconbtn--secondary', text: 't-iconbtn--plain', float: 't-iconbtn--float' };
 
-	const wait = createWait(() => busy);
+	// Off wins over waiting: one that is disabled does not show its wait nor say it is busy
+	const wait = createWait(() => busy && !disabled);
 	// One that can wait has the place of its ring from the start, so the icon of the product is never made again
 	const waits = $derived(busy !== undefined);
 
@@ -58,7 +59,7 @@
 		class: ['t-iconbtn', LOOK[variant], danger && 't-iconbtn--danger', small ? 't-iconbtn--small' : large && 't-iconbtn--large', wait.shown && 'is-busy'],
 		'aria-label': label,
 		'aria-busy': wait.shown ? ('true' as const) : undefined,
-		'aria-disabled': busy ? ('true' as const) : rest['aria-disabled'],
+		'aria-disabled': busy && !disabled ? ('true' as const) : rest['aria-disabled'],
 		onclick: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => {
 			// It does not go to its address nor send its form while it waits
 			if (busy) return event.preventDefault();

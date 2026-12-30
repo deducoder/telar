@@ -246,3 +246,52 @@ describe('Button disabled', () => {
 		}
 	});
 });
+
+describe('Button disabled and busy', () => {
+	/** The button as the document has it, whatever the order its attributes were written in. */
+	const look = () => [...[...button().attributes].map((one) => `${one.name}="${one.value}"`).sort(), button().innerHTML.replace(/<!--.*?-->/g, '')];
+	const offOnly = () => {
+		setup({ disabled: true, busy: false });
+		const one = look();
+		unmount(mounted!);
+		document.body.innerHTML = '';
+		return one;
+	};
+
+	it('is exactly one that is only disabled, however long it waits, with the room of its gerund', () => {
+		const only = offOnly();
+		setup({ disabled: true, busy: true });
+		expect(look()).toEqual(only);
+		wait(1000);
+		expect(look()).toEqual(only);
+		expect(button().hasAttribute('aria-busy')).toBe(false);
+		expect(button().hasAttribute('aria-disabled')).toBe(false);
+		expect(button().querySelector('[data-word="Guardando"]')!.textContent).toBe('');
+	});
+
+	it('shows its wait 300 ms after it stops being disabled while it still waits', () => {
+		const state = setup({ disabled: true, busy: true });
+		wait(1000);
+		state.disabled = false;
+		flushSync();
+		wait(299);
+		expect(button().classList.contains('is-busy')).toBe(false);
+		wait(1);
+		expect(button().classList.contains('is-busy')).toBe(true);
+		expect(button().getAttribute('aria-busy')).toBe('true');
+		expect(said()).toBe('Guardando');
+	});
+
+	it('goes to looking only disabled when it becomes disabled while it shows its wait', () => {
+		const only = offOnly();
+		const state = setup({ busy: true });
+		wait(300);
+		state.disabled = true;
+		flushSync();
+		expect(button().classList.contains('is-busy')).toBe(false);
+		expect(button().hasAttribute('aria-busy')).toBe(false);
+		expect(button().hasAttribute('aria-disabled')).toBe(false);
+		wait(1000);
+		expect(look()).toEqual(only);
+	});
+});
