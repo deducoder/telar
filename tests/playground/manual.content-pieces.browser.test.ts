@@ -86,3 +86,24 @@ describe('the page of Meter in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Page dots in the manual', () => {
+	it('tries the dots: one per card, none with a single one', async () => {
+		const page = await open('page-dots', 390);
+		try {
+			const stage = box(page, 'try-page-dots').locator('[data-stage]');
+			const dots = stage.locator('.t-dots > span[aria-current]');
+			await expect.poll(() => dots.count()).toBe(3);
+			await pick(page, 'try-page-dots', 'Cuántas tarjetas', 'Cinco');
+			await expect.poll(() => dots.count()).toBe(5);
+			await stage.locator('.slides').evaluate((row) => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
+			await expect.poll(() => dots.last().getAttribute('aria-current')).toBe('true');
+			await pick(page, 'try-page-dots', 'Cuántas tarjetas', 'Una');
+			await expect.poll(() => stage.locator('.t-dots').count()).toBe(0);
+			await box(page, 'try-page-dots').getByRole('button', { name: 'Ver código' }).click();
+			await expect.poll(() => code(page, 'try-page-dots')).toContain('let count = $state<number>(1);');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

@@ -262,6 +262,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/meter': {
 		sections: { meter: '#try-it', 'several-together': '#several-together' },
 		demos: { meter: '#demo-meter', 'several-together': '#demo-several-together' }
+	},
+	'components/page-dots': {
+		sections: { 'position-dots': '#try-it' },
+		demos: { 'position-dots-first': '#demo-position-dots-first', 'position-dots-last': '#demo-position-dots-last' }
 	}
 };
 

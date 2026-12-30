@@ -79,6 +79,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/images': { '#demo-ratios': '#ratios' },
 	'components/line-items': { '#line-items': '#try-it', '#line-items-rules': '#rules' },
 	'components/meter': { '#meter': '#try-it' },
+	'components/page-dots': { '#position-dots': '#try-it' },
 	'components/switch': { '#switch': '#try-it', '#demo-switch': '#try-it', '#switch-props': '#props' },
 	'components/choice': { '#one': '#try-it', '#demo-one': '#try-it', '#choice-props': '#props' },
 	'components/selection': { '#demo-days-of-the-week': '#days-of-the-week' },
