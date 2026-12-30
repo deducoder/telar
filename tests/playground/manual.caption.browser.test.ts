@@ -118,7 +118,7 @@ for (const theme of behaviorThemes) {
 			const narrow = size.width < 720;
 
 			it(`stays in its box, under the example and at its margins, at ${size.width}`, async () => {
-				for (const [name, id] of [['figures', 'figures'], ['line-items', 'removed-line']]) {
+				for (const [name, id] of [['qr-code', 'qr-code'], ['line-items', 'removed-line']]) {
 					const page = await openManual(`components/${name}`, { ...size, theme });
 					try {
 						const at = await captionOf(page, id);

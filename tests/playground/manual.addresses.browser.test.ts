@@ -246,6 +246,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/badges': {
 		sections: { badge: '#try-it', 'badge-statuses': '#badge-statuses', 'badge-in-a-list': '#badge-in-a-list', 'badge-in-a-detail': '#badge-in-a-detail', 'badge-in-a-card': '#badge-in-a-card' },
 		demos: { badge: '#try-it', 'badge-statuses': '#demo-badge-statuses', 'badge-in-a-list': '#demo-badge-in-a-list', 'badge-in-a-detail': '#demo-badge-in-a-detail', 'badge-in-a-card': '#demo-badge-in-a-card' }
+	},
+	'components/figures': {
+		sections: { figures: '#try-it', 'long-values': '#in-a-card', change: '#over-a-list' },
+		demos: { figures: '#try-it', 'long-values': '#demo-in-a-card', change: '#demo-over-a-list' }
 	}
 };
 
