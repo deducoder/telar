@@ -43,8 +43,8 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Después: se dibuja en 500. Cualquier regla tuya que le dé otro peso gana.
   - Revisa: las negritas en los textos de tu producto, que se ven más ligeras. La letra ya no necesita un peso mayor que 500.
 - Todo lo que se toca responde igual al señalarlo y al presionarlo.
-  - Antes: cada pieza sumaba lo suyo. `Select`, los botones de `Slider` y `FileUpload` cambiaban menos que un botón, y no respondían el campo de `DatePicker`, el asa de `Sortable`, las pestañas de `CodeBlock`, la fila de `OnThisPage`, `t-search` y la acción de quitar de `SwipeRemove`.
-  - Después: señalado suma 6 % de tinta sobre lo que tenga en reposo, y presionado, o mientras lo que abrió sigue abierto, 12 %. Lo que va relleno de acento o de peligro suma 25 y 45 %.
+  - Antes: cada pieza sumaba lo suyo. `Select`, los botones de `Slider` y `FileUpload` cambiaban menos que un botón, y no respondían el campo de `DatePicker`, el asa de `Sortable`, las pestañas de `CodeBlock`, la fila de `OnThisPage`, `t-search`, la acción de quitar de `SwipeRemove`, el botón flotante con texto, las horas de `TimePicker` ni una casilla, que solo oscurecía su orilla vacía.
+  - Después: señalado suma 6 % de tinta sobre lo que tenga en reposo, y presionado, o mientras lo que abrió sigue abierto, 12 %. Lo que va relleno de acento o de peligro suma 25 y 45 %, también una casilla marcada. Dentro de un menú, un `Popover`, una cabecera flotante o la barra de pestañas suma lo mismo sobre el fondo que ahí tenga.
   - Revisa: si escribiste el señalado o el presionado de una de estas piezas, bórralo.
 - Lo que está elegido también responde al señalarlo y al presionarlo.
   - Antes: un `Chip` encendido, la pestaña o el lugar actual y el día elegido no cambiaban, o solo al presionarlos. En `t-header`, el azul del lugar actual era más claro que en los demás.

@@ -54,6 +54,7 @@ const GROUNDS = {
 	rest: [mix('--text', '5%', 'transparent'), mix('--text', '11%', 'transparent'), mix('--text', '17%', 'transparent')],
 	card: ['var(--surface-alt)', mix('--text', '6%', 'var(--surface-alt)'), mix('--text', '12%', 'var(--surface-alt)')],
 	raised: ['var(--surface-raised)', mix('--text', '6%', 'var(--surface-raised)'), mix('--text', '12%', 'var(--surface-raised)')],
+	box: ['var(--surface)', mix('--text', '6%', 'var(--surface)'), mix('--text', '12%', 'var(--surface)')],
 	inset: ['var(--surface-inset)', mix('--text', '6%', 'var(--surface-inset)'), mix('--text', '12%', 'var(--surface-inset)')],
 	accent: ['var(--accent)', mix('--text', '25%', 'var(--accent)'), mix('--text', '45%', 'var(--accent)')],
 	danger: ['var(--danger)', mix('--text', '25%', 'var(--danger)'), mix('--text', '45%', 'var(--danger)')],
@@ -75,6 +76,10 @@ const TOUCHED: Record<string, keyof typeof GROUNDS> = {
 	[named('icon primary')]: 'accent',
 	[named('icon danger')]: 'danger clear',
 	[named('icon float')]: 'raised',
+	[named('float')]: 'raised',
+	[named('time row')]: 'clear',
+	[named('check')]: 'box',
+	[named('radio')]: 'box',
 	[named('pill')]: 'rest',
 	[named('stepper')]: 'clear',
 	[named('tab')]: 'clear',
@@ -122,7 +127,9 @@ const CHOSEN: Record<string, keyof typeof GROUNDS> = {
 	[named('chosen page')]: 'chosen',
 	[named('chosen code tab')]: 'chosen solid',
 	[named('chosen row')]: 'chosen solid',
-	[`${named('chosen date')}>span`]: 'accent'
+	[`${named('chosen date')}>span`]: 'accent',
+	[named('check on')]: 'accent',
+	[named('opened card')]: 'clear'
 };
 
 /** The ground of a piece at rest, with the pointer over it and held down. It leaves before it is let go, so nothing is activated. */
@@ -558,7 +565,7 @@ describe('what is off and has to be read', () => {
 });
 
 describe('a piece in more than one state', () => {
-	const BUTTONS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float'];
+	const BUTTONS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float', 'float'];
 
 	it('looks off over waiting, waiting over pressed and pressed over pointed at', async () => {
 		const page = await open();
@@ -583,12 +590,25 @@ describe('a piece in more than one state', () => {
 				await page.raw.keyboard.up('Space');
 				// Off, while it still waits
 				await piece.evaluate((one: HTMLButtonElement) => (one.disabled = true));
-				states.push(await ground(page, at), name === 'icon float' ? '0.5' : (await page.style(at, ['opacity'])).opacity);
+				states.push(await ground(page, at), name.endsWith('float') ? '0.5' : (await page.style(at, ['opacity'])).opacity);
 				await page.raw.mouse.move(0, 0);
 				found[name] = states;
 				expected[name] = [pressed, rest, rest, rest, '0.5'];
 			}
 			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('looks off in a floating button by its sign or its text, and its ground stays', async () => {
+		const page = await open();
+		try {
+			for (const [name, ink] of [['icon float', 'var(--line)'], ['float', mix('--text', '50%', 'transparent')]]) {
+				await page.raw.locator(named(name)).evaluate((one: HTMLButtonElement) => (one.disabled = true));
+				const look = await page.style(named(name), ['color', 'backgroundColor']);
+				expect([parts(look.color), parts(look.backgroundColor)], name).toEqual([await written(page, ink), await written(page, 'var(--surface-raised)')]);
+			}
 		} finally {
 			await page.close();
 		}
@@ -626,7 +646,7 @@ describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();
 		try {
-			const OPENERS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float', 'pill', 'date', 'action', 'upload', 'file one', 'tonal inside', 'icon inside', 'date inside', 'pill inside'];
+			const OPENERS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float', 'float', 'pill', 'date', 'action', 'upload', 'file one', 'tonal inside', 'icon inside', 'date inside', 'pill inside'];
 			const found: Record<string, string> = {};
 			const expected: Record<string, string> = {};
 			for (const name of OPENERS) {

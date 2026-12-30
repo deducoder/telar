@@ -60,6 +60,7 @@ const AMOUNT_APART: Record<string, string> = {
 	'.t-chip-x.is-hover>.t-chip-mark': 'the circle of the X starts at 14, not at the gray of rest, so it is seen inside the chip',
 	'.t-chip-x:hover:not(:disabled)>.t-chip-mark': 'the circle of the X starts at 14, not at the gray of rest, so it is seen inside the chip',
 	':is(.t-screen:not(:has(>.t-sumbar-wrap))>.t-tabbar-wrap': 'what fades under a bar at the foot, open or not',
+	'.t-btn--float:is(:disabled,.is-disabled)': 'the amount of the token, written as a percentage, only for its text',
 	'.t-week-day.is-off': 'the ground of a day that is closed, which is not a control'
 };
 

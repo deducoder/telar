@@ -22,6 +22,9 @@
 	<button type="button" data-name="icon primary" class="t-iconbtn t-iconbtn--primary" aria-label="Más">+</button>
 	<button type="button" data-name="icon danger" class="t-iconbtn t-iconbtn--plain t-iconbtn--danger" aria-label="Quitar">+</button>
 	<button type="button" data-name="icon float" class="t-iconbtn t-iconbtn--float" aria-label="Subir">+</button>
+	<button type="button" data-name="float" class="t-btn t-btn--float">Ver el mapa</button>
+	<div class="t-opens" style="width:100%"><label data-name="opened card" class="t-choice"><input type="checkbox" class="t-check" checked /><span>Cupón</span></label></div>
+	<div class="t-times-rows" style="width:80px"><div data-name="time row">09</div></div>
 	<button type="button" data-name="pill" class="t-pill" aria-pressed="false">Hoy</button>
 	<div class="t-stepper"><button type="button" data-name="stepper" aria-label="Agregar uno">+</button></div>
 	<div class="t-seg" role="tablist"><button type="button" role="tab" aria-selected="true">Día</button><button type="button" role="tab" data-name="tab" aria-selected="false">Semana</button></div>

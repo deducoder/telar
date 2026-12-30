@@ -33,13 +33,20 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('keeps its color under the pointer, and is the same at half when it is off', async () => {
+		it('darkens its color under the pointer, as a filled button, and is the same at half when it is off', async () => {
 			const page = await openFixture('CheckStatesFixture', { theme });
 			try {
 				const color = await colors(page);
 				await page.raw.hover('#half');
 				await page.settled();
-				expect((await mark(page, 'half')).border).toBe(color.accent);
+				const over = await page.raw.evaluate(() => {
+					const probe = document.querySelector('.telar')!.appendChild(document.createElement('i'));
+					probe.style.backgroundColor = 'color-mix(in srgb,var(--state-to) 25%,var(--accent))';
+					const { backgroundColor } = getComputedStyle(probe);
+					probe.remove();
+					return backgroundColor;
+				});
+				expect(await mark(page, 'half')).toMatchObject({ border: over, background: over });
 				expect(await mark(page, 'half-off')).toMatchObject({ border: color.accent, background: color.accent, dash: { width: '10px', height: '2px' } });
 				expect(await page.style('#half-off', ['opacity'])).toEqual({ opacity: '0.5' });
 			} finally {
