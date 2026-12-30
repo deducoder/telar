@@ -33,7 +33,7 @@
 	<button type="button" data-name="search" class="t-search"><span>Buscar</span></button>
 	<button type="button" data-name="upload" class="t-upload" aria-label="Agregar foto">+</button>
 	<label data-name="file zone" class="t-file-zone" for="file"><span>Agregar archivo</span></label>
-	<label data-name="file dash" class="t-file-add t-file-dash" for="file"><span class="in">Agregar otro</span></label>
+	<label data-name="file dash" class="t-upload t-file-add t-file-dash" for="file"><span class="in">Agregar otro</span></label>
 	<input id="file" type="file" class="t-vh" />
 	<div class="t-codeblock-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">HTML</button><button type="button" role="tab" data-name="code tab" aria-selected="false">CSS</button></div>
 	<div class="t-dl t-group" style="width:100%"><button type="button" data-name="row" class="t-dl-row">Horario</button><div class="t-srow"><span class="t-dl-row">Lunes</span><button type="button" data-name="grip" class="t-grip" aria-label="Mover">=</button></div></div>
@@ -54,6 +54,10 @@
 	<div class="t-dl t-group" style="width:100%"><label class="t-line" data-name="line"><span>Todos los días</span><input type="checkbox" class="t-check" /></label></div>
 	<button type="button" data-name="disclosure" class="t-disc" aria-expanded="false"><span>Detalles</span><span class="t-disc-i"></span></button>
 	<nav class="t-toc" aria-label="Secciones"><a href="#row" data-name="section">Uso</a></nav>
+	<div class="t-tiles"><button type="button" class="t-tile" role="radio" aria-checked="false" data-name="tile"><b>Aa</b><span>Lana</span></button></div>
+	<button type="button" class="t-swatch" role="radio" aria-checked="false" aria-label="Lana" data-name="swatch" style="background:#888"></button>
+	<div class="t-times-rows" role="listbox" aria-label="Horas"><button type="button" role="option" aria-selected="false" data-name="time">10:00</button></div>
+	<div class="t-cal-body"><button type="button" data-name="date in month"><span>13</span></button></div>
 	<!-- Links, each in the place it lives -->
 	<a href="#row" data-name="link" class="t-link">Ver los pedidos</a>
 	<div class="t-minifoot"><span class="fl"><a href="#row" data-name="minifoot link">Ayuda</a></span></div>

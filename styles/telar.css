@@ -60,8 +60,10 @@
 .t-btn--text.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-btn--text:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-btn--text:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-btn--text.is-active:where(:not(:disabled,.is-disabled)),.t-btn--text[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-btn:disabled,.t-btn.is-disabled{cursor:not-allowed;transform:none}
-/* A disabled button is the same button at half; the floating ones keep their own look */
-.t-btn:is(:disabled,.is-disabled):not(.t-btn--float),.t-iconbtn:is(:disabled,.is-disabled):not(.t-iconbtn--float){opacity:.5}
+/* What is off is the same piece at half, and answers neither the pointer nor a press. The floating buttons keep their own look: at half, what is under them would show */
+:is(.t-btn:where(:not(.t-btn--float)),.t-iconbtn:where(:not(.t-iconbtn--float)),.t-pill,.t-upload,.t-file-zone,.t-file-one):is(:disabled,.is-disabled),:is(.t-check,.t-radio,.t-switch,.t-stepper button,.t-slider-go,.t-chip-x,.t-chosenbar-act,.t-tile,.t-swatch,.t-days>button,.t-seg>button):disabled,:is(.t-tile,.t-swatch,.t-seg>label):has(>input:disabled){opacity:var(--state-disabled);cursor:not-allowed}
+/* With the colors of the system, the gray of what is off says it whole */
+@media (forced-colors:active){:is(.t-pill,.t-check,.t-radio,.t-switch,.t-stepper button,.t-chosenbar-act):is(:disabled,.is-disabled){opacity:1}}
 .t-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);cursor:pointer;flex:none;transition:background-color var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-iconbtn.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-iconbtn:hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-iconbtn:active:where(:not(:disabled,.is-disabled,.is-busy)),.t-iconbtn.is-active:where(:not(:disabled,.is-disabled)),.t-iconbtn[aria-expanded="true"]:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
@@ -208,7 +210,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-pagination-row>:is(a,span){display:inline-grid;place-items:center;box-sizing:border-box;min-width:44px;height:44px;border-radius:var(--radius-pill);color:var(--text);font:400 16px/24px var(--font-text);font-variant-numeric:tabular-nums;text-decoration:none;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-pagination-row>a[aria-current]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 .t-pagination-row>.t-pagination-step{position:relative;display:inline-flex;justify-content:center;gap:4px;padding:0 16px}
-.t-pagination-step[aria-disabled]{opacity:.5;cursor:not-allowed}
+.t-pagination-step[aria-disabled]{opacity:var(--state-disabled);cursor:not-allowed}
 @media (hover:hover){.t-pagination-row>a[href]:not([aria-current]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-pagination-row>a[href]:not([aria-current]):active{background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 @media (forced-colors:active){.t-pagination-row>a[aria-current]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -260,8 +262,8 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-li-r{display:flex;gap:16px;align-items:flex-start}
 .t-li--edit .t-stepper{align-self:flex-start;margin-left:-2px}
 /* A line that ran out: its photo, name and price at half, with nothing to change, and as tall as a line with its small stepper (32), which keeps its place */
-.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}
-.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}
+.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:var(--state-disabled)}
+.t-li.is-off .t-stepper button:disabled{opacity:1}
 /* Lines of an order that is adjusted: each one a card of its own, 8 apart, with no line between them; a line in a card that slides is that card */
 .t-li-cards{display:flex;flex-direction:column;gap:8px;min-width:0}
 .t-li-cards .t-li{padding:12px 16px;border-radius:var(--radius-card);background:var(--surface-alt)}
@@ -404,14 +406,10 @@ in bands; `--t-shift` its icon */
 .t-check:checked::before{content:"";width:16px;height:16px;background:var(--on-accent);-webkit-mask:var(--ico-check) center/16px 16px no-repeat;mask:var(--ico-check) center/16px 16px no-repeat}
 .t-radio:checked{border:6px solid var(--accent)}
 .t-check.is-hover,.t-radio.is-hover{border-color:var(--text)}@media (hover:hover){.t-check:hover:not(:disabled):not(:checked):not(:indeterminate):not([aria-invalid=true]),.t-radio:hover:not(:disabled):not(:checked){border-color:var(--text)}}
-.t-check:disabled,.t-radio:disabled{border-color:var(--line);background:var(--surface-alt);cursor:not-allowed}
-.t-check:checked:disabled{background:var(--line);border-color:var(--line)}
-.t-radio:checked:disabled{border-color:var(--line);background:var(--surface)}
 .t-check:focus-visible,.t-check.is-focus,.t-radio:focus-visible,.t-radio.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 /* Half marked: some of the options it stands for are on and others are not. Only a script can set it (`indeterminate`) */
 .t-check:indeterminate{border-color:var(--accent);background:var(--accent)}
 .t-check:indeterminate::before{content:"";width:10px;height:2px;border-radius:2px;background:var(--on-accent);-webkit-mask:none;mask:none}
-.t-check:indeterminate:disabled{border-color:var(--line);background:var(--line)}
 /* A check that has to be marked and is not */
 .t-check[aria-invalid=true]{border-color:var(--danger)}
 .t-check[aria-invalid=true]:is(:checked,:indeterminate){background:var(--danger)}
@@ -527,7 +525,7 @@ in bands; `--t-shift` its icon */
 /* Segmented control and swatch */
 .t-seg{display:flex;padding:4px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);gap:0}
 .t-seg>:is(button,a){display:grid;position:relative;place-items:center;text-decoration:none;flex:1;height:40px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer}
-@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+@media (hover:hover){.t-seg>:is(button,a):not([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"],[aria-current="page"]):hover:where(:not(:disabled,[aria-disabled="true"])){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight!important}}
 /* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
@@ -542,7 +540,7 @@ in bands; `--t-shift` its icon */
 .t-seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .t-seg>label:has(>input:checked){color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg-ind{background:Highlight}.t-seg>label:has(>input:checked){forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
-@media (hover:hover){.t-seg>label:not(:has(>input:checked)):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+@media (hover:hover){.t-seg>label:not(:has(>input:is(:checked,:disabled))):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-seg>label:has(>input:is(:focus-visible,.is-focus)){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-seg:has(>label:nth-of-type(1)>input:checked){--shown:0}
 .t-seg:has(>label:nth-of-type(2)>input:checked){--shown:1}
@@ -567,14 +565,10 @@ in bands; `--t-shift` its icon */
    copy with no height that is neither seen nor read, and the selector measures the same with any of them chosen. */
 .t-seg-scroll>.t-seg>a[data-label],.t-seg-scroll>.t-seg>[role="tab"][data-label]{align-content:center}
 .t-seg-scroll>.t-seg>a[data-label]::after,.t-seg-scroll>.t-seg>[role="tab"][data-label]::after{content:attr(data-label);height:0;overflow:hidden;visibility:hidden;font-weight:500;pointer-events:none}
-.t-pill.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-pill:not([aria-pressed="true"],.is-on):hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
-.t-pill:disabled,.t-pill.is-disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted);cursor:not-allowed}
+.t-pill.is-hover:where(:not(:disabled,.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 @media (forced-colors:active){.t-pill:is(:disabled,.is-disabled){border-color:GrayText;color:GrayText}}
 .t-switch.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--line-strong))}@media (hover:hover){.t-switch:hover:not(:disabled){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--line-strong))}}
 .t-switch:checked.is-hover{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}@media (hover:hover){.t-switch:checked:hover:not(:disabled){background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}}
-.t-switch:disabled{background:var(--line);cursor:not-allowed}
-.t-switch:checked:disabled{background:color-mix(in srgb,var(--accent) 30%,var(--surface))}
-.t-switch:checked:disabled::after{background:var(--surface)}
 .t-switch.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 @media (forced-colors:active){.t-switch{border:1px solid ButtonText}.t-switch::after{margin:-1px;background:ButtonText}.t-switch:checked{border-color:Highlight;background:Highlight!important}.t-switch:checked::after{background:HighlightText}
 .t-switch:disabled{border-color:GrayText}.t-switch:disabled::after{background:GrayText}.t-switch:checked:disabled{background:GrayText!important}.t-switch:checked:disabled::after{background:Canvas}}
@@ -620,8 +614,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper{display:inline-flex;align-items:center;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent)}
 /* Optical compensation: the signs go in text-muted so they do not outweigh the number; full text on hover */
 .t-stepper button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
-@media (hover:hover){.t-stepper button:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
-.t-stepper button:disabled{color:var(--line);background:none;cursor:not-allowed}
+@media (hover:hover){.t-stepper button:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
 /* Field stepper: labelled and alone, full width, the number can be typed */
 .t-stepper--field{display:flex;width:100%;height:52px;padding:4px;border-radius:var(--radius-card)}
@@ -665,7 +658,6 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-upload .bar{position:absolute;left:12px;right:12px;bottom:12px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);overflow:hidden}
 .t-upload .bar i{display:block;height:100%;width:60%;border-radius:999px;background:var(--accent)}
 .t-upload.is-busy .img{opacity:.5}
-.t-upload.is-disabled{opacity:.5;cursor:not-allowed}
 .t-upload.is-error{box-shadow:inset 0 0 0 1px var(--danger);color:var(--danger)}
 @media (forced-colors:active){.t-upload{outline:1px solid CanvasText;outline-offset:-1px}.t-upload.is-error{outline:2px solid CanvasText;outline-offset:-2px}.t-upload .bar{outline:1px solid CanvasText}.t-upload .bar i{background:Highlight}}
 
@@ -1556,7 +1548,6 @@ html[data-t-theme]::view-transition-new(*.t-act):only-child{animation:t-act-in v
 .t-chosenbar-act.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-chosenbar-act:not(:disabled):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-chosenbar-act:not(:disabled):is(:active,.is-active,[aria-expanded="true"]){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-chosenbar-act:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:-3px}
-.t-chosenbar-act:disabled{opacity:.4;cursor:default}
 @media (forced-colors:active){.t-chosenbar-shape::before{background:CanvasText}.t-chosenbar-shape::after{background:Canvas}.t-chosenbar-act:disabled{opacity:1;color:GrayText}}
 @media (prefers-reduced-motion:reduce){.t-chosenbar,.t-chosenbar.is-open,:is(.t-chosenbar-shape,.t-chosenbar-body),.is-open>:is(.t-chosenbar-shape,.t-chosenbar-body),.t-chosenbar-shape::before,.t-chosenbar-shape::after,.t-chosenbar-face>.t-ico{transition:none}:is(.t-chosenbar-shape,.t-chosenbar-body){translate:none}}
 /* How far from the foot of the window it is, and the room it needs under what scrolls: its 64 and 24 of air */
@@ -1637,9 +1628,9 @@ a[href]:not([data-hold="menu"]){--t-hold:none;-webkit-touch-callout:none}
 a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row--locked,.t-notice--action,.t-menu>a,.t-palette-item,.t-seg>a):not([data-hold="menu"]){-webkit-user-drag:none}
 a.t-row,a.t-card--photo{color:var(--text);text-decoration:none;outline:none;transition:background-color var(--motion-fast) var(--ease-out)}
 @media (forced-colors:active){a.t-row,a.t-card--photo{outline:1px solid CanvasText;outline-offset:-1px}}
-a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
-:is(a.t-row,a.t-card--photo,.t-choice,.t-tile):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
-.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){a.t-row:hover,a.t-card--photo:hover,.t-tile:hover:where(:not(:disabled,:has(>input:disabled))){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+:is(a.t-row,a.t-card--photo,.t-choice,.t-tile:not(:disabled,:has(>input:disabled))):is(:active,.is-active){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
+.t-upload:is(:active,.is-active):where(:not(.is-disabled)),.t-pill:not([aria-pressed="true"],.is-on,:disabled,.is-disabled):is(:active,.is-active,[aria-expanded="true"]){background-color:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-iconbtn--float:is(:active,.is-active,[aria-expanded="true"]):where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-raised))}
 :is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent))}
 @media (forced-colors:active){:is(a.t-row,a.t-card--photo):is(:focus-visible:not([data-quiet]),.is-focus){outline:2px solid Highlight;outline-offset:-2px}}
@@ -1669,15 +1660,15 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-disc.is-hover .t-disc-i,.t-fieldbtn.is-hover,.t-foot .social a.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}
 .t-notice--action.is-hover:where(:not(:disabled,[aria-disabled="true"])){box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--state-to) var(--state-hover),transparent)}
 .t-swatch{transition:transform var(--motion-fast) var(--ease-out)}
-.t-swatch:is(:active,.is-active){transform:scale(var(--press-scale))}
+.t-swatch:is(:active,.is-active):where(:not(:disabled,:has(>input:disabled))){transform:scale(var(--press-scale))}
 @media (prefers-reduced-motion:reduce){.t-swatch:is(:active,.is-active){transform:none}}
 /* Badge inside a filled piece (canvas v133, 07 Feedback) */
 /* Days of the week (canvas v132, 02 Selection) */
 .t-days{display:flex;justify-content:center;gap:clamp(4px,calc((100% - 280px) / 6),8px)}
 .t-days>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:40px;width:auto;height:auto;aspect-ratio:1;border-radius:999px;background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 15px/22px var(--font-text);cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
 .t-days>button::before{content:"";position:absolute;inset:calc((44px - 100%) / -2)}
-.t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
-.t-days>button:not([aria-pressed="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
+.t-days>button:not([aria-pressed="true"]).is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-days>button:not([aria-pressed="true"]):hover:where(:not(:disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
+.t-days>button:not([aria-pressed="true"]):is(:active,.is-active):where(:not(:disabled)){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 .t-days>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-days>button{border:1px solid}.t-days>button[aria-pressed="true"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
 .t-days>button:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
@@ -1731,8 +1722,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-pill>.t-chip-start>*{transition:opacity calc(var(--motion-fast)/2) linear,scale calc(var(--motion-fast)/2) linear;transition-delay:calc(var(--motion-fast)/2)}
 .t-chip[aria-pressed="true"]>.t-chip-start>:not(.t-chip-mark),.t-pill.t-chip:not([aria-pressed="true"])>.t-chip-start>.t-chip-mark{opacity:0;scale:.6;transition-delay:0s}
 .t-pill.t-chip:focus-visible,.t-pill.t-chip.is-focus{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
-.t-chip.t-pill:disabled:disabled{background:none}
-.t-chip:disabled .t-chip-mark{background:var(--text-muted);color:var(--surface)}
 /* The one that is removed: a text and its X, which is the only thing that is touched, in 44 by 44. Its circle is soft and takes its color as it is pointed at */
 .t-chip--removable{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;padding:0 4px 0 16px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text);font:400 15px/22px var(--font-text);text-align:left}
 .t-chip--removable.t-chip--small{height:32px;padding:0 2px 0 12px}
@@ -1744,8 +1733,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-chip-x.is-hover>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}@media (hover:hover){.t-chip-x:hover:not(:disabled)>.t-chip-mark{background:color-mix(in srgb,var(--text) 26%,transparent)}}
 .t-chip-x:is(:active,.is-active):not(:disabled)>.t-chip-mark{background:var(--text);color:var(--surface)}
 .t-chip-x:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:0}
-.t-chip--removable.is-off{color:var(--text-muted)}
-.t-chip-x:disabled{opacity:.5;cursor:not-allowed}
+.t-chip--removable.is-off{opacity:var(--state-disabled)}.t-chip--removable.is-off>.t-chip-x{opacity:1}
 /* Several of them. Small ones go 12 from one line to the next, so what is touched of each, 44, never goes over another. The row that slides
    reaches both edges of its margin, as the one of pills, and has inside it the ring of the keyboard and what is touched over and under each one */
 .t-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
@@ -1775,7 +1763,6 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider-go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);cursor:pointer}
 .t-slider-go.is-hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent);color:var(--text)}@media (hover:hover){.t-slider-go:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent);color:var(--text)}}
 .t-slider-go:is(:active,.is-active):not(:disabled){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent);color:var(--text)}
-.t-slider-go:disabled{color:var(--line);cursor:not-allowed}
 .t-slider-go:focus-visible{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 .t-slider-over{flex:1;min-width:0;container-type:inline-size}
 .t-slider-bar{position:relative;height:44px;touch-action:pan-y}
@@ -1822,7 +1809,7 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-slider--range input[type=range]{pointer-events:none}
 .t-slider--range:not(.is-live) input::-webkit-slider-thumb{pointer-events:auto}
 .t-slider--range:not(.is-live) input::-moz-range-thumb{pointer-events:auto}
-.t-slider:has(input:disabled)>:not(.t-field-foot){opacity:.5}
+.t-slider:has(input:disabled)>:not(.t-field-foot){opacity:var(--state-disabled)}.t-slider:has(input:disabled) .t-slider-go{opacity:1}
 .t-slider input:disabled,.t-slider-bar:has(input:disabled){cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.t-slider,.t-slider-thumb{transition:none}}
 .t-slider--small :is(.t-slider-track,.t-slider-fill){top:20px;height:4px}
@@ -2323,7 +2310,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-times-list{box-sizing:border-box;height:220px;padding:88px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;-webkit-user-select:none;user-select:none;--dim:rgb(0 0 0 / .55);-webkit-mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim));mask:linear-gradient(var(--dim),#000 88px,#000 132px,var(--dim))}
 .t-times-list::-webkit-scrollbar{display:none}
 .t-times-rows>*{height:44px;scroll-snap-align:center;text-align:center;font:400 16px/44px var(--font-text);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
-.t-times-rows>.is-off{opacity:.4;cursor:default}
+.t-times-rows>.is-off{opacity:var(--state-disabled);cursor:default}
 /* The ring of the column that has the focus goes inside the band, around its number */
 .t-times-col:has(>.t-times-list:focus-visible)::after{content:"";position:absolute;left:2px;right:2px;top:122px;height:40px;border-radius:var(--radius-photo);outline:1.5px solid var(--t-ring,var(--accent));pointer-events:none}
 /* Calendar: a panel over the content with its month, which always measures the same: 44 of its head and the 316 of its six weeks.
@@ -2358,7 +2345,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-cal-choices button>span{width:64px;height:40px;aspect-ratio:auto}
 .t-cal-choices--months button>span{width:max(calc(100% - 8px),min(100%,92px))}
 /* What is out of min and max stays in its place, faint, and answers nothing */
-.t-cal-body button[aria-disabled="true"]{color:var(--text-muted);opacity:.5;cursor:default}
+.t-cal-body button[aria-disabled="true"]{opacity:var(--state-disabled);cursor:default}
 .t-cal-body button[aria-disabled="true"]:not(.is-on)>span{background:none}
 /* Today is a ring and the chosen one is filled; the chosen one that is also today is only filled */
 .t-cal-body button[aria-current]>span{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
@@ -2407,7 +2394,7 @@ background:var(--surface-raised);opacity:0;translate:0 var(--t-select-from,-8px)
 .t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"]{background:var(--accent-tint);color:var(--accent);font-weight:500}
 @media (forced-colors:active){:is(.t-sidenav,.t-contents) a[aria-current="page"]{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-sidenav a>.t-badge{forced-color-adjust:auto}}
 .t-sidenav a[aria-current="page"]>.t-ico{color:var(--accent)}
-@media (hover:hover){:is(.t-sidenav,.t-contents) a:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
+@media (hover:hover){:is(.t-sidenav,.t-contents) a:not([aria-current="page"]):hover:where(:not(:disabled,[aria-disabled="true"])){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 /* The finger or the button down marks the link being chosen, the page that is open over its own tint. The ring goes inside: the menu
    clips what comes out of it. `a:where()` stays under `[data-quiet]`, which hides it */
 :is(.t-sidenav,.t-contents) a.is-hover:not([aria-current="page"]){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}
@@ -2486,8 +2473,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 :is(.t-tabbar a[aria-current],.t-seg>label:has(>input:checked),.t-seg:has(>.t-seg-ind)>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"])):is(:active,.is-active):where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 :is(.t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"],.t-codeblock-tabs button[aria-selected="true"],.t-wrow[aria-current="true"]).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),var(--accent-tint))}@media (hover:hover){:is(.t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"],.t-codeblock-tabs button[aria-selected="true"],.t-wrow[aria-current="true"]):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),var(--accent-tint))}}
 :is(.t-sidenav a[aria-current="page"],.t-contents a[aria-current="page"],.t-codeblock-tabs button[aria-selected="true"],.t-wrow[aria-current="true"]):is(:active,.is-active):where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}
-.t-cal-body button.is-on.is-hover>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}@media (hover:hover){.t-cal-body button.is-on:hover>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}}
-.t-cal-body button.is-on:is(:active,.is-active)>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent))}
+.t-cal-body button.is-on:not([aria-disabled="true"]).is-hover>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}@media (hover:hover){.t-cal-body button.is-on:not([aria-disabled="true"]):hover>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-hover),var(--accent))}}
+.t-cal-body button.is-on:not([aria-disabled="true"]):is(:active,.is-active)>span{background:color-mix(in srgb,var(--state-to) var(--state-strong-press),var(--accent))}
 .t-num{text-align:right;font-variant-numeric:tabular-nums}
 .t-week{display:flex;flex-direction:column;gap:8px}
 .t-toolbar>div:has(>.t-seg){width:300px}
@@ -2696,7 +2683,6 @@ button.t-tocbar-name::after{content:"";position:absolute;inset:0}
 .t-file::before{content:"";position:absolute;inset:-10px;border:2px solid var(--accent);border-radius:calc(var(--radius-card) + 4px);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-file.is-drop::before{opacity:1}
 .t-file-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:112px;padding:16px;border:1px dashed color-mix(in srgb,var(--text) 45%,transparent);border-radius:var(--radius-card);color:var(--text);font:400 15px/22px var(--font-text);text-align:center;cursor:pointer}
-.t-file-zone.is-disabled,.t-file-one.is-disabled{opacity:.5;cursor:not-allowed}
 .t-file-zone>.t-ico{color:var(--text-muted)}
 .t-file-zone.is-hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-file-zone:hover:where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-file-zone:is(:active,.is-active):where(:not(.is-disabled)){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}

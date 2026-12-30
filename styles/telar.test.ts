@@ -167,8 +167,9 @@ describe('telar.css pieces from the canvas', () => {
 	});
 
 	it('dims a line item that ran out with its stepper', () => {
-		expect(css).toContain('.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:.5}');
-		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{color:var(--text-muted)}');
+		expect(css).toContain('.t-li.is-off>.t-img,.t-li.is-off .t-li-r,.t-li.is-off .t-stepper{opacity:var(--state-disabled)}');
+		// Its buttons do not go down twice
+		expect(css).toContain('.t-li.is-off .t-stepper button:disabled{opacity:1}');
 	});
 
 	it('puts an action of a field on the line of its label with its letters at the edge of the field', () => {

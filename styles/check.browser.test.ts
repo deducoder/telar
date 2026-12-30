@@ -33,14 +33,15 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('keeps its color under the pointer, and is filled with the line color when it is off', async () => {
+		it('keeps its color under the pointer, and is the same at half when it is off', async () => {
 			const page = await openFixture('CheckStatesFixture', { theme });
 			try {
 				const color = await colors(page);
 				await page.raw.hover('#half');
 				await page.settled();
 				expect((await mark(page, 'half')).border).toBe(color.accent);
-				expect(await mark(page, 'half-off')).toMatchObject({ border: color.line, background: color.line, dash: { width: '10px', height: '2px' } });
+				expect(await mark(page, 'half-off')).toMatchObject({ border: color.accent, background: color.accent, dash: { width: '10px', height: '2px' } });
+				expect(await page.style('#half-off', ['opacity'])).toEqual({ opacity: '0.5' });
 			} finally {
 				await page.close();
 			}

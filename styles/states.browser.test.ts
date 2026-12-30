@@ -417,6 +417,53 @@ describe('a link inside a paragraph', () => {
 	});
 });
 
+/** The pieces that can be off, and what says it when it is not `disabled`. */
+const OFF: [string, string?, string?][] = [
+	...['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'pill', 'stepper', 'action', 'switch', 'switch on', 'check', 'check on', 'radio', 'chosen pill', 'chosen chip', 'tab', 'day', 'chosen day', 'tile', 'swatch'].map((name) => [named(name)] as [string]),
+	[named('upload'), 'is-disabled'],
+	[named('file zone'), 'is-disabled'],
+	[named('file dash'), 'is-disabled'],
+	[named('time'), 'is-off'],
+	[named('date in month'), 'aria-disabled', `${named('date in month')}>span`],
+	[named('chosen date'), 'aria-disabled', `${named('chosen date')}>span`],
+	['[data-of="slider"] .t-slider-go']
+];
+
+describe('a piece that is off', () => {
+	it.each(['light', 'dark'])('is the same piece at half, and answers neither the pointer nor a press (%s)', async (theme) => {
+		const page = await open({ props: { theme } });
+		try {
+			const look = (at: string) =>
+				page.raw.locator(at).first().evaluate((one) => {
+					let seen = 1;
+					for (let each: Element | null = one; each; each = each.parentElement) seen *= Number(getComputedStyle(each).opacity);
+					// A box and a swatch write no text, and the browser gives its own gray to the one they would write
+					const box = one.matches('input,.t-swatch');
+					const pick = (style: CSSStyleDeclaration, pseudo = false) => ({ backgroundColor: style.backgroundColor, boxShadow: style.boxShadow, ...(pseudo || style.borderTopWidth === '0px' ? {} : { borderTopColor: style.borderTopColor }), ...(box ? {} : { color: style.color, textDecorationColor: style.textDecorationColor }) });
+					return { own: pick(getComputedStyle(one)), before: pick(getComputedStyle(one, '::before'), true), after: pick(getComputedStyle(one, '::after'), true), marks: [...one.querySelectorAll('*')].map((each) => pick(getComputedStyle(each))), seen };
+				});
+			const [found, expected]: Record<string, unknown>[] = [{}, {}];
+			for (const [at, how, on = at] of OFF) {
+				const rest = await look(on);
+				await page.raw.locator(at).first().evaluate((one, how) => (how === 'aria-disabled' ? one.setAttribute(how, 'true') : how ? one.classList.add(how) : ((one as HTMLButtonElement).disabled = true)), how);
+				const off = await look(on);
+				await page.raw.hover(at, { force: true, timeout: 3000 });
+				const pointed = await look(on);
+				await page.raw.mouse.down();
+				const pressed = await look(on);
+				await page.raw.mouse.up();
+				await page.raw.mouse.move(0, 0);
+				found[at] = { off, pointed, pressed };
+				const half = { ...rest, seen: 0.5 };
+				expected[at] = { off: half, pointed: half, pressed: half };
+			}
+			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();

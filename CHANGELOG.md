@@ -70,6 +70,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: llevaba un fondo azul con su línea encima, y en dos renglones el fondo salía cortado.
   - Después: el anillo rodea cada renglón, sin mover el texto. También en lo que vuelve a intentar un archivo de `FileUpload`, que al señalarlo toma el acento.
   - Revisa: nada.
+- Lo que está apagado se ve como la misma pieza a la mitad y no responde al puntero ni al dedo.
+  - Antes: `Chip`, la casilla, el interruptor y los botones de una cantidad cambiaban a otros grises, las horas y las acciones de `ActionBar` bajaban a 40 %, y las muestras y los cuadros de `OptionGroup` se veían igual que los encendidos.
+  - Después: todos bajan al mismo valor, `--state-disabled`, y conservan su forma y su color, también lo que está elegido.
+  - Revisa: si pusiste tu propia opacidad a una pieza apagada, quítala para que no baje dos veces.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.
