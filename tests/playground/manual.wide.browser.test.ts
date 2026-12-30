@@ -73,8 +73,8 @@ describe('an example of the manual wider than the phone', () => {
 				await page.close();
 			}
 		}
-		// The Badge of Feedback is one of them; the states of Buttons are not, as their table fits
-		expect(wide).toContain('components/badges badge');
+		// The legal text of Footer is one of them; the states of Buttons are not, as their table fits
+		expect(wide).toContain('components/footer legal-text');
 		expect(wide).not.toContain('components/buttons the table of states');
 		expect(failures).toEqual({});
 	}, 300000);

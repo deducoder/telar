@@ -242,6 +242,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 			'try-crop-frame': 'components/file-upload#framing-a-round-photo',
 			'code-field': '#demo-try-code-input'
 		}
+	},
+	'components/badges': {
+		sections: { badge: '#try-it', 'badge-statuses': '#badge-statuses', 'badge-in-a-list': '#badge-in-a-list', 'badge-in-a-detail': '#badge-in-a-detail', 'badge-in-a-card': '#badge-in-a-card' },
+		demos: { badge: '#try-it', 'badge-statuses': '#demo-badge-statuses', 'badge-in-a-list': '#demo-badge-in-a-list', 'badge-in-a-detail': '#demo-badge-in-a-detail', 'badge-in-a-card': '#demo-badge-in-a-card' }
 	}
 };
 
