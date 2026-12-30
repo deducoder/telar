@@ -250,6 +250,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/figures': {
 		sections: { figures: '#try-it', 'long-values': '#in-a-card', change: '#over-a-list', 'figures-props': '#props' },
 		demos: { figures: '#try-it', 'long-values': '#demo-in-a-card', change: '#demo-over-a-list' }
+	},
+	'components/images': {
+		sections: { ratios: '#ratios', 'radius-by-context': '#radius-by-context', 'on-and-without-an-image': '#on-and-without-an-image', 'loading-and-error': '#loading-and-error', 'lazy-image-props': '#props' },
+		demos: { ratios: '#ratios', 'radius-by-context': '#demo-radius-by-context', 'on-and-without-an-image': '#demo-on-and-without-an-image', 'loading-and-error': '#demo-loading-and-error' }
 	}
 };
 

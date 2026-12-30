@@ -57,17 +57,17 @@ describe('a tab that opens the pages of the components one after another', () =>
 		}
 	}, 240000);
 
-	it('asks for fewer than 100 files to draw a page, however many pieces and pages the manual has', async () => {
+	it('asks for fewer than 140 files to draw a page, however many pieces and pages the manual has', async () => {
 		const page = await openManual('components/buttons', { width: 1440, height: 900 });
 		// Each file once: WebKit asks twice for one that two others import
 		const asked = new Set<string>();
 		page.raw.on('request', (request) => asked.add(request.url()));
 		try {
-			// A page that opens with a few examples: Feedback opens with a tab screen, which draws TabBar and its screens at once
+			// A page with an example to try, which brings its controls and its code with it: about 120 files, however many the manual has
 			await page.raw.goto(page.raw.url().replace(/doc=[^&]*/, 'doc=components/badges'));
 			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached', timeout: 30000 });
 			expect(asked.size).toBeGreaterThan(50);
-			expect(asked.size).toBeLessThan(100);
+			expect(asked.size).toBeLessThan(140);
 		} finally {
 			await page.close();
 		}

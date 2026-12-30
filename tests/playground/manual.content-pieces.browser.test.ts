@@ -29,3 +29,24 @@ describe('the pages of the content pieces in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Images in the manual', () => {
+	it('tries LazyImage: a photo, one that fails and none, in each ratio', async () => {
+		const page = await open('images');
+		try {
+			const stage = box(page, 'try-images').locator('[data-stage]');
+			await stage.locator('img.t-img').waitFor();
+			await pick(page, 'try-images', 'Proporción', '1 a 1');
+			expect(await stage.locator('img').getAttribute('class')).toContain('t-img--1x1');
+			await pick(page, 'try-images', 'Foto', 'No cargó');
+			await stage.locator('.t-img--failed[aria-label="Elemento uno sobre una mesa"]').waitFor();
+			await pick(page, 'try-images', 'Foto', 'Sin foto');
+			await turn(page, 'try-images', 'Nombre en su lugar');
+			await expect.poll(() => stage.locator('.t-img-name').textContent()).toBe('Elemento uno');
+			await expect.poll(() => code(page, 'try-images')).toMatch(/ratio="1x1"\s+\d*\s*name="Elemento uno"/);
+			expect(await code(page, 'try-images')).not.toContain('src=');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
