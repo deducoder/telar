@@ -274,6 +274,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/time-left': {
 		sections: { 'time-left': '#try-it', 'time-left-props': '#props' },
 		demos: { 'time-left': '#demo-time-left' }
+	},
+	'components/feedback': {
+		sections: { notice: '#try-it', 'empty-state': '#empty-state', 'state-head': '#state-head', 'loading-and-progress': '#loading-and-progress', 'notice-props': '#props' },
+		demos: { notice: '#demo-notice', 'empty-state': '#empty-state', 'state-head': '#state-head' }
 	}
 };
 

@@ -97,12 +97,19 @@ describe('the manual shows every status with its symbol (TELAR-322)', () => {
 		}
 	}, 60000);
 
-	it('Notice draws success, warning and danger with the symbol of the badge of that state', () => {
-		const notice = source('docs/feedback/notice.svelte');
-		for (const status of ['done', 'attention', 'failed'] as const) expect(notice, status).toContain(STATUS_SYMBOLS[status].shapes[0].d);
-		for (const tone of ['success', 'warning', 'danger']) expect(notice, tone).toContain(`t-notice--${tone}`);
-		expect(notice, 'the names of before are not an example').not.toMatch(/t-notice--(ok|error)/);
-	});
+	it('Notice draws success, warning and danger with the symbol of the badge of that state', async () => {
+		const page = await openManual('components/feedback', { width: 1440, height: 900 });
+		try {
+			const tried = page.raw.locator('[data-demo="try-notice"]');
+			for (const [tone, status, option] of [['success', 'done', 'Listo'], ['warning', 'attention', 'Atención'], ['danger', 'failed', 'Error']] as const) {
+				await tried.getByLabel('Tono', { exact: true }).selectOption({ label: option });
+				const notice = tried.locator(`[data-stage] .t-notice--${tone}`);
+				await expect.poll(() => notice.locator('path').first().getAttribute('d'), { message: tone }).toBe(STATUS_SYMBOLS[status].shapes[0].d);
+			}
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 
 	it('Notice shows the notice that does something in the page, and how it waits while it does it', async () => {
 		expect(feedback.rules).toContainEqual(expect.stringContaining('Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón'));

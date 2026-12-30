@@ -150,3 +150,37 @@ describe('the page of Time left in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Feedback in the manual', () => {
+	it('tries Notice: what touching it does and how it waits', async () => {
+		const page = await open('feedback');
+		try {
+			const stage = box(page, 'try-notice').locator('[data-stage]');
+			const notice = stage.locator('.t-notice');
+			await notice.waitFor();
+			await pick(page, 'try-notice', 'Ahora', 'Esperando');
+			await expect.poll(() => stage.locator('button.t-notice').getAttribute('aria-busy')).toBe('true');
+			await expect.poll(() => code(page, 'try-notice')).toMatch(/onactivate=\{\(\) => \{\}\}[\s\S]*busyLabel="Activando…"/);
+			await pick(page, 'try-notice', 'Al tocarlo', 'Lleva a otra página');
+			await expect.poll(() => stage.locator('a.t-notice').getAttribute('href')).toBe('/ayuda');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('tries Empty state and State head, which are only classes', async () => {
+		const page = await open('feedback');
+		try {
+			const empty = box(page, 'try-empty-state').locator('[data-stage] .t-empty');
+			await empty.waitFor();
+			await turn(page, 'try-empty-state', 'Con el primer paso');
+			await expect.poll(() => empty.locator('button').count()).toBe(0);
+			await expect.poll(() => code(page, 'try-empty-state')).not.toContain('t-btn');
+			await pick(page, 'try-state-head', 'Tono', 'Listo');
+			await expect.poll(() => box(page, 'try-state-head').locator('[data-stage] .t-statehead--success').count()).toBe(1);
+			await expect.poll(() => code(page, 'try-state-head')).toContain('t-statehead--success');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
