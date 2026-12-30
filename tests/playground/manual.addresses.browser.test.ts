@@ -215,6 +215,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy', 'copy-button-props': '#props' },
 		demos: { 'copy-button': '#copy-and-paste', 'icon-only': '#demo-icon-only', 'when-it-cannot-copy': '#demo-when-it-cannot-copy' }
 	},
+	'components/disclosure': {
+		sections: { disclosure: '#try-it', closed: '#states', open: '#states', 'disclosure-props': '#props', 'disclosure-snippets': '#disclosure-snippets', rules: '#rules' },
+		demos: { closed: '#states', open: '#states' }
+	},
 	'components/field': {
 		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search', 'field-props': '#props' },
 		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }

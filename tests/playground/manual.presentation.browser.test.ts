@@ -107,10 +107,10 @@ describe('the props of a component in the manual', () => {
 		}
 	}, 60000);
 
-	it('go after the subsections of its section, and each table says its component where a section presents two', async () => {
-		const page = await openManual('components/disclosure', DESKTOP);
+	it('go after every other section of its page, and each table says its component where a section presents two', async () => {
+		const page = await openManual('components/badges', DESKTOP);
 		try {
-			expect(await page.raw.locator('[data-api="Disclosure"]').evaluate((one) => (one.previousElementSibling as HTMLElement).dataset.section)).toBe('open');
+			expect(await page.raw.locator('[data-api="Badge"]').evaluate((one) => (one.closest('[data-section="props"]')!.previousElementSibling as HTMLElement).dataset.section)).toBe('badge-statuses');
 		} finally {
 			await page.close();
 		}

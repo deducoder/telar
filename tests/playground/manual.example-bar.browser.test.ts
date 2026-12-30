@@ -139,7 +139,7 @@ describe('Reiniciar ejemplo in the bar of an example', () => {
 		['components/field', 'in-a-form', 'what is written', (demo) => demo.locator('input').first().fill('Hola')],
 		['components/selection', 'check-and-radio', 'what is chosen', (demo) => demo.locator('input[type="checkbox"]').first().check()],
 		['components/inputs', 'editable-list-second-language', 'what is removed', (demo) => demo.getByRole('button', { name: /Quitar/ }).first().click()],
-		['components/disclosure', 'closed', 'what is open', (demo) => demo.locator('[data-stage] [aria-expanded="false"]').first().click()]
+		['components/disclosure', 'at-the-end-of-a-screen', 'what is open', (demo) => demo.locator('[data-stage] [aria-expanded="false"]').first().click()]
 	];
 	for (const [path, id, what, use] of cases)
 		it(`brings back ${what} in ${path} as the page opened it, and the page does not move`, async () => {

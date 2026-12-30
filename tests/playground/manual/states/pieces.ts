@@ -97,7 +97,7 @@ export const families: { name: string; pieces: Record<string, StatedPiece> }[] =
 			'menu-removes': { of: 'Menu', name: 'Opción que borra', path: 'components/menus-and-dialogs', wide: true, also: { ...touched, ...off } },
 			option: { of: 'Select', name: 'Opción de un Select', path: 'components/select', wide: true, also: { ...touched, Foco: { held: 'is-hover is-focus' }, ...chosen, ...off } },
 			'option-found': { of: 'Autocomplete', name: 'Opción de Autocomplete', path: 'components/autocomplete', wide: true, also: { Señalado: { props: { chosen: true } }, Presionado: { held: 'is-active' } } },
-			disclosure: { of: 'Disclosure', name: 'Disclosure', path: 'components/disclosure', wide: true, also: touched },
+			disclosure: { of: 'Disclosure', name: 'Disclosure', path: 'components/disclosure', file: 'disclosure/try-disclosure', form: 'Con cuántas hay', wide: true },
 			'swipe-remove': { of: 'SwipeRemove', name: 'SwipeRemove', path: 'components/line-items', wide: true, also: touched },
 			notice: { of: 'Notice', name: 'Notice que hace algo', path: 'components/feedback', file: 'feedback/try-notice', form: 'Con acción', wide: true, also: { Esperando: { props: { busy: true } } } }
 		}
