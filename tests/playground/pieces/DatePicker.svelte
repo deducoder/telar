@@ -37,12 +37,17 @@
 	// The calendar is drawn as it opens over a page. Its day is far in the past, so today, which changes, is never in sight
 	const calendar = { value: '1994-05-14', locale: 'es-MX', yearsLabel: 'Elegir año', prevLabel: () => 'Anterior', nextLabel: () => 'Siguiente' };
 
-	/** Presses one after another what takes the calendar to what the state shows, without its movement. */
+	/**
+	 * Presses one after another what takes the calendar to what the state shows, without its movement. It waits for the page to
+	 * have mounted: a press flushes the calendar, and a flush in the middle of the mounting leaves the fields of the page half drawn.
+	 */
 	const through = (...steps: string[]) => (node: HTMLElement) => {
-		const body = node.querySelector<HTMLElement>('.t-cal-body')!;
-		Object.defineProperty(body, 'animate', { value: undefined, configurable: true });
-		for (const step of steps) [...node.querySelectorAll('button')].find((one) => one.textContent!.trim() === step)!.click();
-		Reflect.deleteProperty(body, 'animate');
+		queueMicrotask(() => {
+			const body = node.querySelector<HTMLElement>('.t-cal-body')!;
+			Object.defineProperty(body, 'animate', { value: undefined, configurable: true });
+			for (const step of steps) [...node.querySelectorAll('button')].find((one) => one.textContent!.trim() === step)!.click();
+			Reflect.deleteProperty(body, 'animate');
+		});
 	};
 </script>
 

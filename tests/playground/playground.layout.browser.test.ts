@@ -149,4 +149,30 @@ describe('the layout of the pieces in the playground, the way a product puts the
 			await page.close();
 		}
 	});
+
+	it('en una computadora dibuja cada campo de DatePicker con su caja y su valor, y sus calendarios abiertos en años y meses', async () => {
+		const page = await openPiece('DatePicker', { width: 1280, height: 800 });
+		try {
+			const fields = await page.raw.$$eval('[data-state]:has(.t-field)', (sections) =>
+				sections.map((section) => ({
+					state: section.getAttribute('data-state'),
+					text: section.querySelector('.t-affix > button.t-date')?.textContent?.trim() ?? '',
+					height: section.querySelector('.t-affix > button.t-date')?.getBoundingClientRect().height ?? 0
+				}))
+			);
+			const day = '22 de diciembre de 2026';
+			expect(fields.map(({ state, text }) => [state, text])).toEqual([
+				['Empty', 'Elige un día'],
+				['With value', day],
+				['Optional, with help', day],
+				['With error', 'Elige un día'],
+				['Disabled', day]
+			]);
+			for (const { state, height } of fields) expect(height, state!).toBeGreaterThan(0);
+			for (const [state, grid] of [['Years', '.t-cal-choices:not(.t-cal-choices--months)'], ['Months', '.t-cal-choices--months'], ['Months at 320', '.t-cal-choices--months']])
+				expect(await page.raw.locator(`[data-state="${state}"] ${grid} button.is-on`).count(), state).toBe(1);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
