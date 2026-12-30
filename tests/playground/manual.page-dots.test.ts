@@ -35,7 +35,7 @@ describe('the Time left page of the manual shows the time something has left', (
 	});
 
 	it('says how it warns, that it is heard and that it never takes the accent', () => {
-		const text = said(timeLeft.sections[0].blocks).join('\n');
+		const text = [...said(timeLeft.sections.flatMap((one) => one.blocks)), ...timeLeft.rules!].join('\n');
 		expect(text).toMatch(/pasa a aviso/);
 		expect(text).toMatch(/como temporizador, y el paso a aviso se anuncia una sola vez/);
 		expect(timeLeft.rules!.join('\n')).toContain('Nunca el tiempo en añil: se confunde con la acción.');
