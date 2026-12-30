@@ -49,7 +49,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Badge its own page, Badges, with its statuses and its three places, and takes them out of Feedback', () => {
-		expect(titles(badges)).toEqual(['Badge', 'Badge statuses', 'Badge in a list', 'Badge in a detail', 'Badge in a card']);
+		expect(titles(badges)).toEqual(['Try it', 'Examples', 'Badge in a list', 'Badge in a detail', 'Badge in a card', 'States', 'Badge statuses']);
 		expect(titles(feedback).filter((title) => title.startsWith('Badge'))).toEqual([]);
 		expect((badges.rules ?? []).join(' ')).toContain('Una forma por lista');
 		expect((feedback.rules ?? []).join(' ')).not.toContain('Una forma por lista');
