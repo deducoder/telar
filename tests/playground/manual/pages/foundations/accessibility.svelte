@@ -103,13 +103,13 @@
 		<Modes>
 			{#snippet children()}
 				<div class="targets" data-example="targets">
-					<span class="target"><button type="button" class="t-iconbtn" data-target="minimum" aria-label="Enlace">{@render glyph(link)}</button><small>44 · mínimo</small></span>
-					<span class="target"><button type="button" class="t-btn t-btn--primary" data-target="primary">Guardar</button><small>48 · botón principal</small></span>
-					<span class="target"><input class="t-input" data-target="field" aria-label="Nombre" placeholder="Nombre" /><small>48 · campo</small></span>
+					<span class="target"><button type="button" class="t-iconbtn" data-target="minimum" aria-label="Enlace">{@render glyph(link)}</button><small>Botón de ícono</small></span>
+					<span class="target"><button type="button" class="t-btn t-btn--primary" data-target="primary">Guardar</button><small>Botón</small></span>
+					<span class="target"><input class="t-input" data-target="field" aria-label="Nombre" placeholder="Nombre" /><small>Campo</small></span>
 				</div>
 			{/snippet}
 		</Modes>
-		<p>Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; el botón principal mide {foundations.size.control.touch.replace('px', '')}. Un icono pequeño conserva {foundations.size.touchMin.replace('px', ' px')} de área tocable aunque se dibuje a 20 o 24.</p>
+		<p>Todo lo que se toca mide {foundations.size.touchMin.replace('px', ' px')} como mínimo; un botón y un campo miden {foundations.size.control.touch.replace('px', '')}. En una computadora con ratón se ven de {foundations.size.control.mouse.replace('px', '')} y, chicos, de {foundations.size.controlSmall.mouse.replace('px', '')}. Un icono pequeño conserva {foundations.size.touchMin.replace('px', ' px')} de área tocable aunque se dibuje a 20 o 24.</p>
 	</section>
 
 	<section data-section="rules">

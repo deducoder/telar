@@ -116,7 +116,7 @@ export const docs: Docs = {
 	],
 	which: { head: ["Need", "Use"], rows: [["Escribir varias líneas", "TextArea"], ["Escribir algo en una línea", "Field"], ["Ajustar una cantidad chica de uno en uno", "Stepper"], ["Elegir un valor por sentido, sin importar el número exacto", "Slider"], ["Escribir varios nombres seguidos, con su monto o sin él", "EditableList"], ["Subir documentos o fotos", "FileUpload"], ["Escribir un código de largo fijo", "CodeInput"], ["Pedir un inicio y un fin", "RangeField"]] },
 	rules: [
-		"<b>Solo, con forma de campo.</b> Stepper o stepper chico: si lleva etiqueta y está solo, es el que tiene forma de campo, de 52 (elegir una cantidad antes de que exista la cosa; en el mínimo, el menos se desactiva).",
+		"<b>Solo, con forma de campo.</b> Stepper o stepper chico: si lleva etiqueta y está solo, es el que tiene forma de campo, de su mismo alto (elegir una cantidad antes de que exista la cosa; en el mínimo, el menos se desactiva).",
 		"<b>En una línea, el chico.</b> Si vive dentro de una línea con nombre y precio, es el chico (04 Lists, Line items; en 1, el menos se vuelve quitar).",
 		"<b>Cada uno en su lugar.</b> Nunca el chico en un formulario para ahorrar espacio, ni el de 44 dentro de una línea.",
 		"<b>Crece y luego se desplaza.</b> El texto de varias líneas crece solo con lo escrito, de 104 a 240; después se desplaza por dentro. No lleva esquina de arrastre. Su error (<code>error</code>) sale al salir del campo o al enviar, como en Field.",

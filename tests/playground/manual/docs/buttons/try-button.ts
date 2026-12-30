@@ -15,7 +15,7 @@ export const attempt: Attempt = {
 	tall: 76,
 	picks: [
 		{ name: 'Jerarquía', prop: 'variant', options: LOOKS.map(({ name, props }) => [name, props]) },
-		{ name: 'Tamaño', prop: 'small', options: [['48', {}], ['40', { small: true }]] }
+		{ name: 'Tamaño', prop: 'small', options: [['Normal', {}], ['Chico', { small: true }]] }
 	],
 	toggles: [
 		{ name: 'Quita algo', prop: 'danger', props: danger, off: ({ pick }: Chosen) => pick['Jerarquía'] !== 'Terciaria' && 'Solo en la terciaria' },

@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Try it",
 			components: ["Field"],
 			blocks: [
-				{ type: 'text', text: "Etiqueta arriba, campo de 52 en surface-alt y ayuda abajo, en una sola pieza." },
+				{ type: 'text', text: "Etiqueta arriba, campo del mismo alto que un botón y ayuda abajo, en una sola pieza." },
 				{ type: 'try', id: "try-field", piece: "Field" },
 				{ type: 'rules', items: [
 					"<b>Dice si es opcional.</b> Si se puede dejar vacío, lo dice junto a su nombre (<code>optional</code>).",
@@ -78,7 +78,7 @@ export const docs: Docs = {
 			title: "Start and end",
 			blocks: [
 				{ type: 'text', text: "Lo que la caja lleva a los lados de lo que se escribe." },
-				{ type: 'table', head: ["Lugar", "Qué lleva"], rows: [["Al inicio", "Un icono que ilustra el dato (<code>icon</code>) o un prefijo (<code>prefix</code>)"], ["Al final", "Una unidad (<code>suffix</code>) o un solo botón de 44 que hace algo (<code>action</code>)"]] },
+				{ type: 'table', head: ["Lugar", "Qué lleva"], rows: [["Al inicio", "Un icono que ilustra el dato (<code>icon</code>) o un prefijo (<code>prefix</code>)"], ["Al final", "Una unidad (<code>suffix</code>) o un solo botón que hace algo y se toca en 44 (<code>action</code>)"]] },
 				{ type: 'rules', items: [
 					"<b>Lo escrito no se encima.</b> El espacio del inicio se ajusta al ancho de su icono o su prefijo."
 				] },
