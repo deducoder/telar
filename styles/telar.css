@@ -640,6 +640,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 .t-stepper button{display:grid;place-items:center;width:var(--size-control-bar);height:var(--size-control-bar);padding:0;border:0;border-radius:999px;background:none;color:var(--text-muted);cursor:pointer}
 @media (hover:hover){.t-stepper button:hover:not(:disabled){background:color-mix(in srgb,var(--text) var(--state-hover),transparent);color:var(--text)}}
 .t-stepper output{min-width:24px;text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper output{font:500 15px/22px var(--font-text)}}
 /* Field stepper: labelled and alone, full width, the number can be typed */
 .t-stepper--field{display:flex;width:100%;height:var(--size-control);padding:4px;border-radius:var(--radius-card)}
 .t-stepper--field button{position:relative;width:calc(var(--size-control) - 8px);height:calc(var(--size-control) - 8px)}
@@ -2246,8 +2247,8 @@ a:is(.t-iconbtn,.t-pill){text-decoration:none}
 .t-select>select,.t-select>select::picker(select){appearance:base-select}
 .t-select>select::picker-icon{display:none}
 .t-select>select{min-block-size:0;min-inline-size:0}
-.t-select>select.t-input{line-height:calc(var(--size-control) - 2px)}
-.t-select--compact>select{line-height:calc(var(--size-control-bar) - 2px)}
+.t-select>select.t-input,.t-select.t-field--small>select.t-input{line-height:calc(var(--size-control) - 2px)}
+.t-select--compact>select,.t-select--compact.t-field--small>select{line-height:calc(var(--size-control-bar) - 2px)}
 .t-select>select>button{all:unset;display:block;width:100%;min-width:0;overflow:hidden}
 .t-select>select>button>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* A list with more than fits ends in the middle of a name, which says that there is more: with names alone, five and a half; with rows of

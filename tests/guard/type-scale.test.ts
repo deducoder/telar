@@ -34,6 +34,8 @@ const APART: Apart[] = [
 	['.t-times-rows>*', 'text 400 16px/44px', 'the line only centers a time in its row'],
 	['.t-cal-week>span', 'text 400 13px/32px', 'the line only centers a day in its room'],
 	['.t-select>select.t-input', '/calc(var(--size-control) - 2px)', 'the line only centers the value in its field'],
+	['.t-select.t-field--small>select.t-input', '/calc(var(--size-control) - 2px)', 'the line only centers the value in its field'],
+	['.t-select--compact.t-field--small>select', '/calc(var(--size-control-bar) - 2px)', 'the line only centers the value in its field'],
 	['.t-select--compact>select', '/calc(var(--size-control-bar) - 2px)', 'the line only centers the value in its field'],
 	...['.t-btn--small', '.t-card-foot>.t-btn', '.t-card-foot>:where(.t-tipped)>.t-btn'].map((small): Apart => [small, 'text 400 14px/20px', 'what is small on a computer, 32 high']),
 	...([

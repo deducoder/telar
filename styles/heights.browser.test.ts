@@ -12,7 +12,7 @@ type Screen = { width: number; height: number; touch?: boolean };
 
 const open = (screen: Screen, small = false) => openFixture('HeightsFixture', { ...screen, props: { small: String(small) } });
 
-const FIELDS = ['text', 'money', 'units', 'icon', 'password', 'action', 'select', 'autocomplete', 'date', 'time', 'amount', 'range of dates', 'range of times', 'range of money'];
+const FIELDS = ['text', 'money', 'units', 'icon', 'password', 'action', 'select', 'select with an icon', 'autocomplete', 'date', 'time', 'amount', 'range of dates', 'range of times', 'range of money'];
 
 /** The box a person writes in, or opens, of each field, a range with its two. */
 const boxes = (page: Opened) =>
@@ -95,7 +95,7 @@ const inside = (page: Opened) =>
 		all.flatMap((one) =>
 			[...one.querySelectorAll<HTMLElement>('.t-affix, .t-stepper--field, .t-select')].flatMap((whole) => {
 				const box = (whole.matches('.t-stepper--field') ? whole : [...whole.querySelectorAll<HTMLElement>('.t-input')].find((input) => input.getBoundingClientRect().width > 1)!).getBoundingClientRect();
-				return [...whole.querySelectorAll<HTMLElement | SVGElement>(':scope > button, :scope > .t-ico, :scope > .pre, :scope > .suf')]
+				return [...whole.querySelectorAll<HTMLElement | SVGElement>(':scope > button, :scope > .t-ico, :scope > .pre, :scope > .suf, :scope > select > button > span')]
 					.map((part) => ({ part, at: part.getBoundingClientRect() }))
 					.filter(({ at }) => at.width > 0)
 					.map(({ part, at }) => ({
@@ -108,6 +108,22 @@ const inside = (page: Opened) =>
 	);
 
 describe('what goes inside a field', () => {
+	it.each([[PHONE, 44], [COMPUTER, 40], [COMPUTER, 32]] as const)('and inside a loose select stays in the middle too (%o, %i)', async (screen, tall) => {
+		const page = await open(screen, tall === 32);
+		try {
+			const found = await page.raw.locator('[data-loose] .t-select').evaluate((one) => {
+				const middle = (node: Element) => (node.getBoundingClientRect().top + node.getBoundingClientRect().bottom) / 2;
+				const box = one.querySelector('select')!;
+				return { tall: box.getBoundingClientRect().height, off: [...one.querySelectorAll('.t-ico:not(option *), select > button > span')].map((part) => Math.abs(middle(part) - middle(box))) };
+			});
+			expect(found.tall).toBe(tall);
+			expect(found.off.length).toBeGreaterThanOrEqual(3);
+			expect(Math.max(...found.off)).toBeLessThanOrEqual(0.5);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each([
 		['a phone', PHONE, false],
 		['a wide screen that is touched', WIDE_TOUCH, false],
@@ -196,6 +212,22 @@ describe('on a wide screen that is touched', () => {
 			expect(await boxes(page)).toEqual(same(48));
 		} finally {
 			await page.close();
+		}
+	});
+});
+
+describe('what shares a row with a field on a computer', () => {
+	const rows = (page: Opened) => page.raw.locator('[data-row]').evaluateAll((all) => Object.fromEntries(all.map((one) => [one.getAttribute('data-row')!, (one.querySelector('select, .t-stepper') ?? one).getBoundingClientRect().height])));
+
+	it('is 40, as the field, and on a phone stays as it was', async () => {
+		const [computer, phone] = [await open(COMPUTER), await open(PHONE)];
+		try {
+			expect(await rows(computer)).toEqual({ segments: 40, compact: 40, stepper: 40, search: 40 });
+			expect(await computer.style('[data-row="stepper"] output', ['fontSize', 'lineHeight'])).toEqual({ fontSize: '15px', lineHeight: '22px' });
+			expect(await rows(phone)).toEqual({ segments: 48, compact: 44, stepper: 44, search: 44 });
+		} finally {
+			await computer.close();
+			await phone.close();
 		}
 	});
 });
