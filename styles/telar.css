@@ -292,8 +292,7 @@ a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t
 .t-li-total{display:flex;align-items:flex-start;gap:16px;padding:0 16px;font:400 16px/24px var(--font-text);color:var(--text)}
 .t-li-total .t-li-p{font-weight:500}
 /* Small stepper: inside a line item; looks 32, answers in 44 */
-.t-stepper.t-stepper--small button{position:relative;width:32px;height:32px}
-.t-stepper.t-stepper--small button::before{content:"";position:absolute;inset:-6px}
+.t-stepper.t-stepper--small button{width:32px;height:32px}
 .t-stepper.t-stepper--small .t-ico{width:20px;height:20px}
 .t-stepper.t-stepper--small output{min-width:20px;font:500 15px/22px var(--font-text)}
 /* Disclosure: a section head that folds */
@@ -518,7 +517,6 @@ in bands; `--t-shift` its icon */
    reaches 3 above and below the box inside its border */
 .t-btn--small,.t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{position:relative;min-height:var(--size-control-small);padding:0 16px;font:400 15px/22px var(--font-text)}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn--small,.t-card-foot>.t-btn,.t-card-foot>:where(.t-tipped)>.t-btn{padding:0 14px;font:400 14px/20px var(--font-text)}}
-.t-btn--small::before,.t-card-foot>.t-btn::before,.t-card-foot>:where(.t-tipped)>.t-btn::before{content:"";position:absolute;inset:-3px 0}
 .t-btn--small>.t-ico,.t-btn--small>.t-btn-faces>*>.t-ico{width:20px;height:20px}
 .t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-btn--flush{padding-inline:14px}}
@@ -541,6 +539,9 @@ in bands; `--t-shift` its icon */
 .t-iconbtn--large{width:var(--size-control);height:var(--size-control)}
 .t-iconbtn--small{width:var(--size-control-small);height:var(--size-control-small)}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-iconbtn--small .t-ico{width:20px;height:20px}}
+/* Where a finger can be used, a button that measures less than 44 is touched in 44: what it lacks goes around it, never over what the one 8 beside it shows. With only a mouse it takes nothing, since that room counts as content of a box that scrolls */
+:where(.t-btn,.t-iconbtn,.t-stepper button){position:relative}
+@media (any-pointer:coarse){:is(.t-btn,.t-iconbtn,.t-fieldbtn,.t-stepper button,.t-search)::before{content:"";position:absolute;inset:min(0px,calc((100% - var(--size-touch-min))/2))}}
 .t-iconbtn--float{background:var(--surface-raised);border:1px solid var(--line);box-shadow:var(--elevation)}
 .t-iconbtn--float.is-hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}@media (hover:hover){.t-iconbtn--float:hover:where(:not(:disabled,.is-disabled,.is-busy)){background:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-raised))}}
 /* Segmented control and swatch */
@@ -550,7 +551,7 @@ in bands; `--t-shift` its icon */
 .t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-seg{outline:1px solid CanvasText;outline-offset:-1px}.t-seg>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]){background:Highlight!important}}
 /* The control is 48, as the main button: each segment is 40 and takes its touch in 44, inside the 4 around them */
-.t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:-2px 0}
+@media (any-pointer:coarse){.t-seg>:is(button,a,label)::before{content:"";position:absolute;inset:min(0px,calc((100% - var(--size-touch-min))/2)) 0}}
 /* Sliding indicator (12 Motion, motion-slide): segments share the width, so --segs and --shown place it like the tab bar */
 .t-seg{position:relative}
 .t-seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--segs));border-radius:var(--radius-pill);background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);transform:translateX(calc(var(--shown) * 100%));transition:transform var(--motion-slide) var(--ease-out);pointer-events:none}
@@ -643,9 +644,7 @@ textarea.t-input,.t-input.t-area{height:auto;min-height:104px;max-height:240px;p
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper output{font:500 15px/22px var(--font-text)}}
 /* Field stepper: labelled and alone, full width, the number can be typed */
 .t-stepper--field{display:flex;width:100%;height:var(--size-control);padding:4px;border-radius:var(--radius-card)}
-.t-stepper--field button{position:relative;width:calc(var(--size-control) - 8px);height:calc(var(--size-control) - 8px)}
-/* What looks smaller than a finger is touched in 44: it takes what it lacks around it, in height and in width */
-:is(.t-fieldbtn,.t-stepper--field button)::before{content:"";position:absolute;inset:min(0px,calc((100% - var(--size-touch-min))/2))}
+.t-stepper--field button{width:calc(var(--size-control) - 8px);height:calc(var(--size-control) - 8px)}
 .t-stepper--field input{flex:1;min-width:0;height:calc(var(--size-control) - 8px);padding:0;border:0;background:none;color:var(--text);text-align:center;font:500 16px/24px var(--font-text);font-variant-numeric:tabular-nums;outline:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.t-stepper--field input{font:500 15px/22px var(--font-text)}}
 /* The small field, only on a computer with a mouse: 32, for a tool bar or the filters of a table. It goes on the box of the field, or on both of a range, and what is inside takes its height from it. On a screen that is touched it is a field like any other */
@@ -909,7 +908,6 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-card-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 13px/18px var(--font-text);color:var(--text-muted)}
 /* The icon button of the options, alone or inside what wraps it, looks 40 and is touched in 44 */
 .t-card-head>.t-iconbtn,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *){position:relative;width:var(--size-control-small);height:var(--size-control-small);flex:none}
-.t-card-head>.t-iconbtn::before,.t-card-head>:not(:first-child) .t-iconbtn:not(:is(.t-menu-wrap,[role$="dialog"]) *)::before{content:"";position:absolute;inset:-2px}
 .t-card-head>.t-iconbtn{margin:0}
 .t-card-head>div:not(:first-child){flex:none;margin:-6px -10px 0 0}
 .t-card-head>.t-badge{margin-top:2px}
@@ -2542,7 +2540,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-topbar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--text)}
 .t-topbar-brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:400 24px/32px var(--font-title);color:inherit;text-decoration:none}
 .t-topbar .t-iconbtn{flex:none}
-.t-search{display:flex;align-items:center;gap:8px;width:280px;height:var(--size-control-bar);padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out)}
+.t-search{display:flex;align-items:center;gap:8px;width:280px;height:var(--size-control-bar);padding:0 12px 0 16px;border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--text) var(--state-rest),transparent);color:var(--text-muted);font:400 15px/22px var(--font-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-out);position:relative}
 .t-search.is-hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}@media (hover:hover){.t-search:hover{background:color-mix(in srgb,var(--text) var(--state-rest-hover),transparent)}}
 .t-search:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-rest-press),transparent)}
 @media (forced-colors:active){.t-search{border:1px solid}}

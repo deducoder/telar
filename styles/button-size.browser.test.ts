@@ -63,10 +63,10 @@ describe('the height of a button', () => {
 	});
 });
 
-describe('a sheet of a desktop that ends in a small button', () => {
+describe('a sheet of a wide screen that is touched and ends in a small button', () => {
 	for (const [end, name] of [['add', 'the add button'], ['place', 'the pair of a place']]) {
 		it(`does not scroll when its content fits and ends in ${name}, which is still touched under its edge`, async () => {
-			const page = await openFixture('ButtonSizeFixture', { width: 1280, height: 800, props: { part: 'sheet-end', end } });
+			const page = await openFixture('ButtonSizeFixture', { width: 1280, height: 800, touch: true, props: { part: 'sheet-end', end } });
 			try {
 				const body = await page.raw.locator('#body').evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
 				expect(body.scroll).toBe(body.client);

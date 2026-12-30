@@ -93,6 +93,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: los botones y los enlaces de un control segmentado, y los de tu producto sin clase de Telar, llevaban el anillo del navegador; en `t-pills--scroll` y `t-toolbar-pills` el anillo salía cortado arriba y abajo.
   - Después: todos llevan el anillo de Telar, sin peso, así que cualquier regla tuya gana, y esas filas le dejan lugar sin medir más.
   - Revisa: si tu producto dibuja su propio foco, nada; si contaba con el del navegador, ahora es azul.
+- Un botón que se ve de menos de 44 se toca en 44, a lo alto y a lo ancho.
+  - Antes: solo algunos, como `t-btn--small`, y solo a lo alto.
+  - Después: todo `t-btn`, `t-iconbtn`, `t-search` y botón de un `Stepper`, en una pantalla que se puede tocar. Lo que le falta va a su alrededor, en su `::before`, y nunca llega a lo que se ve de otro botón a 8 de distancia.
+  - Revisa: si dibujas algo en el `::before` de un botón de Telar, pásalo al `::after`, y deja 8 entre dos botones chicos.
 - Un campo mide lo mismo que un botón.
   - Antes: 52 de alto, junto a un botón de 48. El botón que lleva adentro medía 44.
   - Después: 48, también `Select`, `Autocomplete`, `DatePicker`, `TimePicker`, `RangeField` y el `Stepper` con `variant="field"`. El botón de adentro mide 40 y se sigue tocando en 44.

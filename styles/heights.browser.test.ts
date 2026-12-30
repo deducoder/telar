@@ -216,6 +216,39 @@ describe('on a wide screen that is touched', () => {
 	});
 });
 
+/** What answers in each point: the name of the button, or nothing. */
+const at = (page: Opened, points: [number, number][]) => page.raw.evaluate((all) => all.map(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-name]')?.getAttribute('data-name') ?? null), points);
+
+describe('a small piece is touched in 44', () => {
+	const past = 2;
+
+	it.each([
+		['a phone', PHONE],
+		['a wide screen that is touched', WIDE_TOUCH]
+	] as const)('on %s it answers past its edge, and never over the one beside it or under it', async (_, screen) => {
+		const page = await open(screen, true);
+		try {
+			for (const [first, second, across] of [['icon', 'second icon', true], ['above', 'below', false]] as const) {
+				await page.raw.locator(`[data-name="${second}"]`).evaluate((one) => one.scrollIntoView({ block: 'center' }));
+				const [a, b] = [await page.rect(`[data-name="${first}"]`), await page.rect(`[data-name="${second}"]`)];
+				const middle = across ? a.top + a.height / 2 : a.left + a.width / 2;
+				const point = (along: number): [number, number] => (across ? [along, middle] : [middle, along]);
+				const [start, end, next, last] = across ? [a.left, a.right, b.left, b.right] : [a.top, a.bottom, b.top, b.bottom];
+				expect(next - end, first).toBe(8);
+				// Out of the pair, all of its 44; what each one shows is its own up to its edge
+				expect(await at(page, [start - past + 1, last + past - 1, end - 0.5, next + 0.5].map(point)), first).toEqual([first, second, first, second]);
+				// In what is between them one of the two answers, or nothing: never another
+				for (const one of await at(page, [end + 1, end + 4, next - 1].map(point))) expect([first, second, null], first).toContain(one);
+			}
+			await page.raw.locator('[data-name="button"]').evaluate((one) => one.scrollIntoView({ block: 'center' }));
+			const text = await page.rect('[data-name="button"]');
+			expect(await at(page, [[text.left + 20, text.top - past + 0.5], [text.left + 20, text.bottom + past - 0.5], [text.right + 1, text.top + 10]])).toEqual(['button', 'button', null]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('what shares a row with a field on a computer', () => {
 	const rows = (page: Opened) => page.raw.locator('[data-row]').evaluateAll((all) => Object.fromEntries(all.map((one) => [one.getAttribute('data-row')!, (one.querySelector('select, .t-stepper') ?? one).getBoundingClientRect().height])));
 
