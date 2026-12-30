@@ -227,6 +227,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { sheet: '#try-it', task: '#task', 'list-of-actions': '#list-of-actions', detail: '#detail', 'sheet-states': '#states', medium: '#medium', expanded: '#expanded', section: '#section', 'delete-from-a-sheet': '#delete-from-a-sheet', movement: '#movement', 'sheet-rules': '#rules', 'sheet-props': '#props', 'which-one': '#which-one' },
 		demos: { sheet: '#try-it', 'sheet-task': '#demo-sheet-task', 'nothing-to-save': '#demo-nothing-to-save', 'save-photo-states': '#states', 'save-photo': '#demo-save-photo', 'save-photo-busy': '#demo-save-photo-busy', 'save-photo-rejected': '#demo-save-photo-rejected', 'sheet-actions': '#demo-sheet-actions', 'head-action': '#demo-head-action', medium: '#demo-medium', expanded: '#demo-expanded', section: '#demo-section', delete: '#demo-delete', 'delete-disabled': '#demo-delete-disabled', 'delete-confirm': '#demo-delete-confirm' }
 	},
+	'components/surfaces': {
+		sections: { card: '#try-it', 'opens-its-detail': '#opens-its-detail', 'card-with-actions': '#card-with-actions', 'card-props': '#props', 'card-snippets': '#card-snippets', 'card-events': '#card-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { card: '#try-it', 'opens-its-detail': '#demo-opens-its-detail', 'card-with-actions': '#demo-card-with-actions' }
+	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },
 		demos: {

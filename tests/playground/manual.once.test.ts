@@ -160,8 +160,8 @@ const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/
 describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('keeps the address components/surfaces for Cards, with its cards', () => {
 		expect(pageFile('components/surfaces')).toContain("title: 'Cards'");
-		expect(titles(cards)).toEqual(['Card', 'Opens its detail', 'Card with actions']);
-		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card']);
+		expect(titles(cards)).toEqual(['Try it', 'Examples', 'Card with actions', 'One next step', 'Finished', 'Opens its detail', 'States', 'When it asks for something', 'When it opens its detail']);
+		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card', 'List', 'Sheet', 'Dialog']);
 	});
 
 	it('tells the menu and the action sheet on a page of their own, with their rules', () => {

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Card from '../../../../components/Card/Card.svelte';
 	import CodeInput from '../../../../components/CodeInput/CodeInput.svelte';
 	import Days from '../../../../components/Days/Days.svelte';
 	import Grip from '../../../../components/Grip/Grip.svelte';
@@ -26,8 +25,6 @@
 	<div class="t-cal-body"><button type="button" data-one class:is-on={chosen} aria-disabled={off || undefined}><span>14</span></button></div>
 {:else if piece === 'days'}
 	<div class="whole" {@attach answers('button:last-of-type')}><Days label="Días" days={[{ name: 'Lunes', short: 'L' }, { name: 'Martes', short: 'M' }]} value={chosen ? [1] : []} words={{ none: '', all: '', range: () => '', join: () => '' }} /></div>
-{:else if piece === 'card'}
-	<div class="whole" {@attach answers('.t-card')}><Card title="Mural del centro" detail="Hoy" href="#mural" /></div>
 {:else if piece === 'wide-rows'}
 	<div class="whole" {@attach answers('.t-wrow')}><WideRows label="Pedidos" cols="1fr auto 24px" columns={[{ key: 'name', label: 'Nombre' }, { key: 'day', label: 'Día' }]} rows={[{ id: 'a', href: '#mural', cells: { name: 'Mural', day: 'Hoy' } }]} current={chosen ? 'a' : undefined} /></div>
 {:else if piece === 'grip'}

@@ -90,7 +90,7 @@ export const families: { name: string; pieces: Record<string, StatedPiece> }[] =
 		name: 'Listas y menús',
 		pieces: {
 			list: { of: 'List', name: 'List', path: 'components/lists', file: 'lists/try-list', form: 'Abre algo', wide: true },
-			card: { of: 'Card', name: 'Card que se abre', path: 'components/surfaces', wide: true, also: touched },
+			card: { of: 'Card', name: 'Card que se abre', path: 'components/surfaces', file: 'surfaces/try-card', form: 'Abre su detalle', wide: true },
 			'wide-rows': { of: 'WideRows', name: 'WideRows', path: 'components/desktop', wide: true, also: { ...touched, ...chosen } },
 			grip: { of: 'Grip', name: 'Asa de Sortable', path: 'components/lists', also: touched },
 			'menu-option': { of: 'Menu', name: 'Opción de un Menu', path: 'components/menus-and-dialogs', wide: true, also: { ...touched, ...off } },
