@@ -72,6 +72,43 @@ describe('BottomAction', () => {
 		expect(onclick).not.toHaveBeenCalled();
 	});
 
+	it.each([['a button', {}], ['one with an address', { href: '/seleccion' }]])('is only disabled as %s that is disabled and waits, however long', (_, props) => {
+		vi.useFakeTimers();
+		const look = () => [...[...action().attributes].map((one) => `${one.name}="${one.value}"`).sort(), action().innerHTML.replace(/<!--.*?-->/g, '')];
+		show({ ...props, disabled: true, busy: false, busyLabel: 'Enviando' });
+		const only = look();
+		unmount(mounted.pop()!);
+		document.body.innerHTML = '';
+		show({ ...props, disabled: true, busy: true, busyLabel: 'Enviando' });
+		expect(look()).toEqual(only);
+		vi.advanceTimersByTime(1000);
+		flushSync();
+		expect(look()).toEqual(only);
+		expect([action().hasAttribute('aria-busy'), action().hasAttribute('aria-disabled')]).toEqual([false, false]);
+	});
+
+	it('shows its wait 300 ms after it stops being disabled, and only disabled when it becomes disabled again', () => {
+		vi.useFakeTimers();
+		const state = $state({ label: 'Continuar', busy: true, busyLabel: 'Enviando', disabled: true });
+		mounted.push(mount(BottomAction, { target: document.body, props: state }));
+		flushSync();
+		const wait = (ms: number) => {
+			vi.advanceTimersByTime(ms);
+			flushSync();
+		};
+		const shows = () => [action().classList.contains('is-busy'), action().getAttribute('aria-busy'), action().getAttribute('aria-disabled')];
+		wait(1000);
+		state.disabled = false;
+		flushSync();
+		wait(299);
+		expect(shows()).toEqual([false, null, 'true']);
+		wait(1);
+		expect(shows()).toEqual([true, 'true', 'true']);
+		state.disabled = true;
+		flushSync();
+		expect(shows()).toEqual([false, null, null]);
+	});
+
 	it('carries its icon before the label, hidden from a screen reader', () => {
 		show({ icon: 'M0 0h10v10H0z' });
 		expect(action().classList.contains('t-btn--icon')).toBe(true);

@@ -105,6 +105,30 @@ for (const theme of behaviorThemes) {
 	});
 }
 
+describe('a button that is off and waits', () => {
+	const PIECES = ['button', 'icon', 'link', 'bottom', 'bottomlink'];
+
+	it('looks and measures as one that is only off, past the 300 ms', async () => {
+		const page = await openFixture('OffWaitFixture');
+		try {
+			await page.raw.waitForSelector('#on .t-btn.is-busy');
+			const looks = (id: string) =>
+				page.raw.evaluate((id) => {
+					const button = document.querySelector(`#${id} :is(.t-btn,.t-iconbtn)`)!;
+					const seen = (one: Element) => {
+						const { opacity, visibility } = getComputedStyle(one);
+						return `${opacity} ${visibility}`;
+					};
+					const { opacity, backgroundColor, color, cursor } = getComputedStyle(button);
+					return { opacity, backgroundColor, color, cursor, width: button.getBoundingClientRect().width, inside: [...button.querySelectorAll('.t-btn-faces > *, .t-swap > *')].map(seen) };
+				}, id);
+			for (const piece of PIECES) expect(await looks(`${piece}-off-waits`), piece).toEqual(await looks(`${piece}-off`));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the times of the loading pieces', () => {
 	it('come from the motion tokens: a beat of the skeleton in --motion-pulse and a turn of the spin in --motion-spin', async () => {
 		const page = await openFixture('BusyFixture');

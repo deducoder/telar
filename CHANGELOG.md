@@ -121,9 +121,9 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: el anillo y `busyLabel` lo hacían crecer y movían lo de al lado, y en un diálogo angosto sus dos botones se apilaban. Uno con `type="submit"` volvía a enviar su formulario si se tocaba mientras esperaba.
   - Después: desde el reposo mide lo que la más larga de sus dos palabras. Al esperar, sale su etiqueta y luego entra la espera; al terminar, al revés. Mientras espera no envía su formulario.
   - Revisa: que `busyLabel` vaya siempre y no solo mientras espera, para que el botón le guarde su lugar. En tus pruebas, las dos palabras están en el botón mientras espera: búscalo por su nombre (`getByRole`) y no por todo su texto. El CSS propio que apunte a un hijo directo del botón (`.t-btn > svg`) ya no lo encuentra en uno con `busyLabel` o que ya esperó.
-- `Button` apagado que además espera se ve solo apagado.
+- `Button` y `BottomAction` apagados que además esperan se ven solo apagados.
   - Antes: con `disabled` y `busy` a la vez, pasados 300 ms mostraba el anillo y `busyLabel`, y un lector de pantalla oía que estaba ocupado.
-  - Después: se ve y se oye igual que uno solo apagado, sin cambiar de ancho. Si deja de estar apagado y sigue esperando, muestra la espera a los 300 ms.
+  - Después: se ven y se oyen igual que uno solo apagado, sin cambiar de ancho. Si deja de estar apagado y sigue esperando, muestra la espera a los 300 ms.
   - Revisa: si apagabas un botón con `disabled` mientras esperaba y contabas con ver su anillo, deja solo `busy`, que ya ignora los toques.
 - `t-card--photo`: la descripción mide 13/18.
   - Antes: 14/20.

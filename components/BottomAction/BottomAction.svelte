@@ -25,7 +25,8 @@
 
 	let { label, href, onclick, icon, quiet = false, disabled = false, busy, busyLabel }: Props = $props();
 
-	const wait = createWait(() => busy);
+	// Off wins over waiting: one that is disabled does not show its wait nor say it is busy
+	const wait = createWait(() => busy && !disabled);
 	const waits = $derived(busy !== undefined || !!busyLabel);
 
 	const look = $derived(['t-btn', 't-btn--primary', 't-btn--block', icon && 't-btn--icon', quiet && 'is-quiet', wait.shown && 'is-busy']);
@@ -43,6 +44,6 @@
 	{#if href && !disabled}
 		<a class={look} {href} aria-busy={wait.shown ? 'true' : undefined} aria-disabled={busy ? 'true' : undefined} onclick={tap}>{@render faces(face, wait, waits, busyLabel)}</a>
 	{:else}
-		<button type="button" class={look} {disabled} aria-busy={wait.shown ? 'true' : undefined} aria-disabled={busy ? 'true' : undefined} onclick={tap}>{@render faces(face, wait, waits, busyLabel)}</button>
+		<button type="button" class={look} {disabled} aria-busy={wait.shown ? 'true' : undefined} aria-disabled={busy && !disabled ? 'true' : undefined} onclick={tap}>{@render faces(face, wait, waits, busyLabel)}</button>
 	{/if}
 </div>

@@ -29,7 +29,7 @@ Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra d
 | `icon` | `string` | | la ruta de un ícono, que va antes de la etiqueta |
 | `quiet` | `boolean` | `false` | se ve a la mitad y sin sombra, pero responde: un lugar cerrado que aún deja ver lo elegido |
 | `disabled` | `boolean` | `false` | la deja a la mitad, sin sombra y sin responder, también con `href` |
-| `busy` | `boolean` | `false` | no acepta otro toque y, si la espera pasa de 300 ms, muestra el anillo (sin girar con movimiento reducido) y `busyLabel`, sin cambiar de ancho, como `Button` |
+| `busy` | `boolean` | `false` | no acepta otro toque y, si la espera pasa de 300 ms, muestra el anillo (sin girar con movimiento reducido) y `busyLabel`, sin cambiar de ancho, como `Button`. Apagado gana: con `disabled` se ve y se oye solo apagada, y muestra la espera cuando deja de estarlo |
 | `busyLabel` | `string` | | lo que dice el botón durante la espera, como "Enviando"; sin él sigue la etiqueta. Va siempre, no solo mientras espera |
 
 ## Events
@@ -48,6 +48,6 @@ Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra d
 
 | File | Description |
 |---|---|
-| `tests/BottomAction.svelte.test.ts` | la primaria de bloque y su acción, el enlace con `href`, quieto que responde, la espera de 300 ms que no acepta otro toque, deshabilitado aun con `href` y su ícono (jsdom) |
+| `tests/BottomAction.svelte.test.ts` | la primaria de bloque y su acción, el enlace con `href`, quieto que responde, la espera de 300 ms que no acepta otro toque, deshabilitado aun con `href`, también mientras espera, y su ícono (jsdom) |
 | `tests/BottomAction.server.test.ts` | el enlace que dibuja el servidor, que lleva a su destino sin JavaScript |
 | `tests/BottomAction.browser.test.ts` | el mismo tamaño, el mismo apoyo y el mismo aire al final de la lista que las clases solas, y la espera sin girar con movimiento reducido |
