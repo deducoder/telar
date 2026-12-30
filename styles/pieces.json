@@ -13,6 +13,8 @@
 	"t-appbar--sticky": "internal",
 	"t-appbar-acts": "internal",
 	"t-appbar-acts--list": "internal",
+	"t-appbar-acts--none": "internal",
+	"t-appbar-acts--one": "internal",
 	"t-appbar-back": "internal",
 	"t-appbar-from": "internal",
 	"t-appbar-head": "internal",

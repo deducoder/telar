@@ -54,7 +54,7 @@ Los botones van en una línea de 44 y el título debajo, a 12. Sin regresar, el 
 
 ### On a computer
 
-Desde 1024 todo es más chico: regresar va escrito arriba del título, que mide 24, y las dos primeras acciones con su texto, de 32 de alto, al final de ese renglón, la principal al último. Si hay más, van en ⋮ al final. Tus propios botones toman el mismo alto. En una pantalla ancha que se toca, los botones miden 44. Lo decide el CSS, así que el servidor ya la manda con su forma.
+Desde 1024 todo es más chico: regresar va escrito arriba del título, que mide 24, y las dos primeras acciones con su texto, de 32 de alto, al final de ese renglón, la principal al último. Si hay más, van en ⋮ al final, y también las que no caben en una cabecera angosta, como la de una pantalla con panel lateral. Tus propios botones toman el mismo alto. En una pantalla ancha que se toca, los botones miden 44. Lo decide el CSS, así que el servidor ya la manda con su forma.
 
 ### Sticky
 

@@ -54,8 +54,9 @@
 	// What goes in the menu: two actions are both in view, and more leave there all but the first one
 	const rest = $derived(gathered ? list : list.length > 2 ? list.slice(1) : []);
 
-	/** On a computer the first two are written, and the others are in a menu after them. */
-	const beside = $derived(list.slice(2));
+	/** On a computer the first two are written while they fit, and the others are in a menu after them. */
+	let texts = $state(2);
+	const beside = $derived(list.slice(texts));
 	let besideOpen = $state(false);
 
 	// A menu goes with the actions it had, and does not come back open
@@ -146,13 +147,42 @@
 		side = widest && widest + FEW;
 	}
 
-	/** On a computer the actions are written, and never leave. */
-	const said = () => !!acts?.querySelector<HTMLElement>(':scope>.t-btn')?.offsetWidth;
+	/** On a computer the actions are written, and do not leave as the page scrolls. */
+	const said = () => [...(acts?.querySelectorAll<HTMLElement>(':scope>:is(.t-btn,.t-appbar-more)') ?? [])].some((one) => one.offsetWidth);
+
+	/** The most a title asks for at the side of the buttons, and the gap between them. */
+	const TITLE = 160;
+	const GAP = 12;
+	/** The classes that leave one button written, or none. */
+	const FEWER = ['t-appbar-acts--none', 't-appbar-acts--one'];
+	/** How many are written: a narrow head, as the one beside a side panel, puts in the menu what does not fit. */
+	async function fit() {
+		if (besideOpen || own || list.length < 2 || !said()) return;
+		// All are drawn for a moment, and the title in one line, to know how wide they are
+		const hidden = FEWER.filter((one) => acts!.classList.contains(one));
+		acts!.classList.remove(...hidden);
+		heading!.style.whiteSpace = 'nowrap';
+		const [second, first] = [...acts!.querySelectorAll<HTMLElement>(':scope>.t-btn')].map((one) => one.offsetWidth);
+		const lead = back ? wide(head!.querySelector('.t-appbar-from>span')!) + ICON : Math.min(TITLE, wide(heading!));
+		heading!.style.whiteSpace = '';
+		acts!.classList.add(...hidden);
+		const line = parseFloat(getComputedStyle(row!).minHeight);
+		const room = row!.offsetWidth - lead - GAP;
+		const asks = (some: number[]) => [...some, ...(some.length < list.length ? [line] : [])].reduce((sum, one) => sum + FEW + one, -FEW);
+		const most = asks([first, second]) <= room ? 2 : asks([first]) <= room ? 1 : 0;
+		if (most === texts) return;
+		const held = acts!.contains(document.activeElement);
+		texts = most;
+		await tick();
+		// The button that had the focus is in the menu now
+		if (held && !(document.activeElement as HTMLElement).offsetWidth) acts?.querySelector<HTMLElement>('.t-appbar-more button')?.focus({ preventScroll: true });
+	}
 
 	/** How wide the name is when nothing cuts it. */
-	function written() {
+	const written = () => wide(name!);
+	function wide(one: HTMLElement) {
 		const range = document.createRange();
-		range.selectNodeContents(name!);
+		range.selectNodeContents(one);
 		return range.getBoundingClientRect().width;
 	}
 
@@ -310,6 +340,14 @@
 	});
 
 	$effect(() => {
+		void [title, back, list, besideOpen];
+		if (!acts || !row || typeof ResizeObserver === 'undefined') return;
+		const sizes = new ResizeObserver(fit);
+		for (const one of [row, acts]) sizes.observe(one);
+		return () => sizes.disconnect();
+	});
+
+	$effect(() => {
 		if (!sticky || !head || !row) return;
 		const sizes = new ResizeObserver(measure);
 		for (const one of [head, head.parentElement!, row, scroller ?? boxOf(head) ?? document.documentElement]) sizes.observe(one);
@@ -371,7 +409,7 @@
 			{#if own}
 				<div bind:this={acts} class="t-appbar-acts">{@render own()}</div>
 			{:else if list.length}
-				<div bind:this={acts} class="t-appbar-acts t-appbar-acts--list">
+				<div bind:this={acts} class={['t-appbar-acts t-appbar-acts--list', FEWER[texts]]}>
 					{#if gathered}
 						{@render menu('t-iconbtn')}
 					{:else if list.length === 1}

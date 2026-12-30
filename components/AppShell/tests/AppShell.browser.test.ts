@@ -203,4 +203,28 @@ describe('AppShell', () => {
 			await page.close();
 		}
 	});
+
+	for (const back of ['yes', ''])
+		it(`puts in the menu the actions that do not fit in a narrow main block, ${back ? 'with' : 'without'} a way back, and writes them again when they do`, async () => {
+			const page = await openFixture('AppShellFixture', { theme, width: 1024, height: 768, props: { panel: 'yes', action: 'long', back } });
+			const more = page.raw.locator('.t-appbar-more').getByRole('button', { name: 'Más opciones' });
+			const written = () => page.raw.locator('.t-appbar-acts > .t-btn:visible').allInnerTexts();
+			try {
+				await page.settled();
+				const [main, end, title] = [await page.rect('.t-app > .t-screen-body'), await page.rect('.t-appbar-more'), await page.rect('.t-appbar h1')];
+				expect(end.right).toBeLessThanOrEqual(main.right);
+				expect(title.height).toBe(32);
+				if (back) expect((await page.rect('.t-appbar-from')).right).toBeLessThan((await page.rect('.t-appbar-acts')).left);
+				const seen = await written();
+				expect(seen).toEqual(['Marcar entregado'].slice(0, seen.length));
+				await more.click();
+				await page.settled();
+				expect([...seen, ...(await page.raw.getByRole('menuitem').allInnerTexts())]).toEqual(['Marcar entregado', 'Compartir', 'Duplicar']);
+				await page.raw.keyboard.press('Escape');
+				await page.raw.setViewportSize({ width: 1440, height: 900 });
+				await expect.poll(written).toEqual(['Compartir', 'Marcar entregado']);
+			} finally {
+				await page.close();
+			}
+		});
 });
