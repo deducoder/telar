@@ -14,13 +14,13 @@ import Link from "@deducoder/telar/components/Link.svelte";
 <Link href="/pedidos">Ver los pedidos</Link>
 ```
 
-El texto dice a dónde lleva. Suelto, en su propia línea, en una fila o en un pie, va en el color de acento y sin línea: sale al señalarlo y al presionarlo. Con el teclado lleva el anillo en lugar de la línea. Al presionarlo, su texto y su línea además se oscurecen, o se aclaran en oscuro. Se toca en 44 de alto.
+El texto dice a dónde lleva. Suelto, en su propia línea, en una fila o en un pie, va en el color de acento y sin línea: sale al señalarlo y al presionarlo. Con el teclado lleva el anillo en lugar de la línea, alrededor de todos sus renglones. Al presionarlo, su texto y su línea además se oscurecen, o se aclaran en oscuro. Se toca en 44 de alto.
 
 Es un `<a>` con la clase `t-link` y acepta los atributos de `<a>`, como `target`, `rel` o `aria-label`, menos `class`.
 
 ### Inside a paragraph
 
-Con `inline` va dentro de un texto: toma su letra, va en su color, también en un texto gris, y su línea, siempre a la vista, dice que es un enlace. Al señalarlo toma el acento, y con el teclado un anillo rodea cada uno de sus renglones en lugar de la línea. Un enlace a media frase siempre lo lleva: ahí el color solo no basta para distinguirlo.
+Con `inline` va dentro de un texto: toma su letra, va en su color, también en un texto gris, y su línea, siempre a la vista, dice que es un enlace. Al señalarlo toma el acento, y con el teclado un anillo rodea cada uno de sus renglones en lugar de la línea, sin tapar lo que tiene al lado. Un enlace a media frase siempre lo lleva: ahí el color solo no basta para distinguirlo.
 
 ```svelte
 <p>Lee los <Link inline href="/terminos">términos de uso</Link> antes de seguir.</p>

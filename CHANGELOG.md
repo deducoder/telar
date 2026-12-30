@@ -68,11 +68,11 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Revisa: nada, si no pintaste el foco de un campo tú.
 - Los enlaces sueltos se señalan, se presionan y se enfocan igual, también los del pie, la ruta de páginas y el regreso de una pantalla.
   - Antes: con el teclado, `Link` llevaba un fondo azul, la ruta un anillo pegado al texto y el pie el del navegador. El pie no cambiaba al presionarlo, y la ruta presionada se veía igual que señalada.
-  - Después: al señalarlos sale su línea, al presionarlos además se oscurece su texto y con el teclado llevan un anillo de 30 de alto en lugar de la línea.
-  - Revisa: si usas `.t-link` con tu propio `::after`, el anillo ahora lo ocupa.
+  - Después: al señalarlos sale su línea, al presionarlos además se oscurece su texto y con el teclado llevan un anillo de 30 de alto en lugar de la línea. Con más de un renglón, el anillo los rodea todos.
+  - Revisa: si usas `.t-link` con tu propio `::after`, el anillo ahora lo ocupa. `.t-link` y los enlaces de `t-minifoot` y del pie de `t-foot` ahora son `inline-grid`: si los acomodabas con `flex-direction` o `flex-wrap`, pon su contenido en un elemento propio y dale ahí ese `flex`. Si les pones `display: inline-flex`, el anillo rodea los 44 donde se tocan y no su texto.
 - Dentro de un párrafo, un enlace con el teclado lleva el anillo en lugar de su línea.
   - Antes: llevaba un fondo azul con su línea encima, y en dos renglones el fondo salía cortado.
-  - Después: el anillo rodea cada renglón, sin mover el texto. También en lo que vuelve a intentar un archivo de `FileUpload`, que al señalarlo toma el acento.
+  - Después: el anillo rodea cada renglón, sin mover el texto ni tapar lo que tiene al lado, como un paréntesis. También en lo que vuelve a intentar un archivo de `FileUpload`, que al señalarlo toma el acento.
   - Revisa: nada.
 - Lo que está apagado se ve como la misma pieza a la mitad y no responde al puntero ni al dedo.
   - Antes: `Chip`, la casilla, el interruptor y los botones de una cantidad cambiaban a otros grises, las horas y las acciones de `ActionBar` bajaban a 40 %, y las muestras y los cuadros de `OptionGroup` se veían igual que los encendidos.

@@ -303,7 +303,7 @@ async function rings(page: Page, pieces: typeof ANSWERS, color: string) {
 	const expected: Record<string, string[]> = {};
 	for (const [focused, on = focused, row] of pieces) {
 		found[focused] = await ring(page, inside(focused), inside(on));
-		expected[focused] = [color, row === 'line' ? '0px 0px 0px 3.5px' : row ? '0px 0px 0px 1.5px inset' : 'outside at 2px'];
+		expected[focused] = [color, row === 'line' ? 'outside at 0px' : row ? '0px 0px 0px 1.5px inset' : 'outside at 2px'];
 	}
 	return { found, expected };
 }
@@ -504,13 +504,10 @@ describe('a link inside a paragraph', () => {
 			expect(rest).toHaveLength(2);
 			await page.raw.keyboard.press('Shift');
 			await page.raw.locator(at).focus();
-			const look = await page.style(at, ['textDecorationColor', 'boxShadow', 'boxDecorationBreak', 'webkitBoxDecorationBreak', 'backgroundColor', 'outlineStyle']);
-			const shadows = [...look.boxShadow.matchAll(/((?:rgba?|color)\([^)]*\)) ([^,]+)/g)].map(([, color, size]) => [parts(color), size]);
-			expect(shadows).toEqual([
-				[await written(page, 'var(--surface)'), '0px 0px 0px 2px'],
-				[await written(page, 'var(--accent)'), '0px 0px 0px 3.5px']
-			]);
-			expect([parts(look.textDecorationColor), look.boxDecorationBreak ?? look.webkitBoxDecorationBreak, parts(look.backgroundColor), look.outlineStyle]).toEqual(['clear', 'clone', 'clear', 'none']);
+			const look = await page.style(at, ['textDecorationColor', 'boxShadow', 'boxDecorationBreak', 'webkitBoxDecorationBreak', 'backgroundColor', 'outlineStyle', 'outlineColor', 'outlineOffset']);
+			// Only a line: anything it filled would cover what is next to it
+			expect([look.outlineStyle, parts(look.outlineColor), look.outlineOffset, look.boxShadow]).toEqual(['solid', await written(page, 'var(--accent)'), '0px', 'none']);
+			expect([parts(look.textDecorationColor), look.boxDecorationBreak ?? look.webkitBoxDecorationBreak, parts(look.backgroundColor)]).toEqual(['clear', 'clone', 'clear']);
 			expect(await page.raw.locator(at).evaluate((one) => getComputedStyle(one, '::before').content)).toBe('none');
 			expect(await places()).toEqual(rest);
 			// It is drawn around every line, not only written
@@ -524,17 +521,16 @@ describe('a link inside a paragraph', () => {
 					const scale = image.width / innerWidth;
 					return (lines as number[][]).map(([x, y, w, h]) =>
 						[
-							[x - 2.75, y + h / 2],
-							[x + w + 2.75, y + h / 2],
-							[x + w / 2, y - 2.75],
-							[x + w / 2, y + h + 2.75]
+							[x - 0.5, y + h / 2],
+							[x + w + 0.5, y + h / 2],
+							[x + w / 2, y - 0.5],
+							[x + w / 2, y + h + 0.5]
 						].map(([left, top]) => `rgb(${[...paper.getImageData(Math.floor(left * scale), Math.floor(top * scale), 1, 1).data].slice(0, 3).join(', ')})`)
 					);
 				},
 				[shot.toString('base64'), rest] as const
 			);
-			// Between two lines there is one side, the top of the lower one
-			for (const [i, line] of drawn.entries()) for (const side of i < drawn.length - 1 ? line.slice(0, 3) : line) expect(distance(parts(side), accent)).toBeLessThan(0.35);
+			for (const line of drawn) for (const side of line) expect(distance(parts(side), accent)).toBeLessThan(0.35);
 		} finally {
 			await page.close();
 		}
