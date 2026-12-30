@@ -45,5 +45,5 @@
 			</svg>
 		</span>
 	</a>
-	<Notice tone="info" title="Activa las notificaciones" text="Te avisamos cuando tu pedido esté listo." onactivate={ask} busy={waiting} />
+	<Notice tone="info" title="Activa las notificaciones" text="Te avisamos cuando tu pedido esté listo." onactivate={ask} busy={waiting} busyLabel="Activando…" />
 </div>

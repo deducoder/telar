@@ -51,7 +51,7 @@ export const docs: Docs = {
 	rules: [
 		"<b>El color no basta.</b> Cada tono lleva icono y palabra, no solo color (14 Accessibility).",
 		"<b>El mismo símbolo en todos.</b> Notice y toast success, warning y danger llevan el mismo símbolo que el badge de hecho, requiere atención y falló; info conserva el suyo.",
-		"<b>Lo que actúa, igual al enlace.</b> Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón que se ve igual que el que lleva a otra página: ancho completo, texto a la izquierda y la flecha al final. Mientras espera se ve a la mitad, con el cursor de espera, y un toque no hace nada. Cuándo deja de mostrarse lo decide el producto.",
+		"<b>Lo que actúa, igual al enlace.</b> Un notice con acción que hace algo ahí mismo, como pedir un permiso, es un botón que se ve igual que el que lleva a otra página: ancho completo, texto a la izquierda y la flecha al final. Mientras espera conserva su color: su símbolo gira, la flecha se va, su texto dice qué espera (<code>busyLabel</code>) y un toque no hace nada. Cuándo deja de mostrarse lo decide el producto.",
 		"<b>Primero lo que pasó.</b> El texto de un mensaje dice qué pasó y qué hacer, en ese orden.",
 		"<b>El icono sigue al título.</b> El icono de inicio acompaña al título, así que se alinea con la primera línea: si el texto crece a dos o tres líneas, el icono se queda con el título. El chevron representa toda la pieza, así que va centrado. Es la misma regla que en filas y líneas."
 	]
