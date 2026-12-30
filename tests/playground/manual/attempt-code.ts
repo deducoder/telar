@@ -116,16 +116,29 @@ function partOf(source: string, props: Props, parts: string[]): string {
 	};
 	const about = parts.join('|');
 	const drawn: string[] = [];
-	const chosen = source
-		.replace(new RegExp(`([\\n\\t]*)\\{#if ((?:${about})\\b[^}]*)\\}([\\s\\S]*?)\\{/if\\}(?=(\\n?))`, 'g'), (_, before: string, test: string, inside: string, ends: string) => {
-			const branches = `{:else if ${test}}${inside}`.split(/\{:else(?: if ([^}]*))?\}/).slice(1);
-			const at = branches.findIndex((_, at) => at % 2 === 0 && holds(branches[at]));
-			const taken = at < 0 ? '' : branches[at + 1];
-			// One in lines of its own that draws nothing leaves no line either
-			if (at < 0 && ends && before.includes('\n')) return '';
-			// A branch in lines of its own goes one step out, in the place of the block
-			return /^\n/.test(taken) ? taken.replace(/\n\t/g, '\n').replace(/\s+$/, '') : `${before}${taken}`;
-		})
+	/** The text with only the branch that is taken of each choice between parts, the ones inside another too. A choice the example makes by itself stays. */
+	const branched = (text: string): string => {
+		const start = new RegExp(`([\\n\\t]*)\\{#if ((?:${about})\\b[^}]*)\\}`).exec(text);
+		if (!start) return text;
+		const branches = [{ test: start[2] as string | undefined, from: start.index + start[0].length, to: 0 }];
+		const marks = /\{#if [^}]*\}|\{:else(?: if ([^}]*))?\}|\{\/if\}/g;
+		marks.lastIndex = branches[0].from;
+		let end = text.length;
+		for (let depth = 1, mark; depth && (mark = marks.exec(text)); ) {
+			if (mark[0].startsWith('{#if')) depth++;
+			else if (mark[0] === '{/if}') depth--;
+			if (depth > 1 || mark[0].startsWith('{#if') || (depth === 1 && mark[0] === '{/if}')) continue;
+			branches[branches.length - 1].to = mark.index;
+			end = marks.lastIndex;
+			if (depth) branches.push({ test: mark[1], from: end, to: 0 });
+		}
+		const taken = branches.find(({ test }) => holds(test));
+		const inside = taken ? text.slice(taken.from, taken.to) : '';
+		// A branch in lines of its own goes one step out, in the place of the block; one that draws nothing leaves no line
+		const own = /^\n/.test(inside) ? inside.replace(/\n\t/g, '\n').replace(/\s+$/, '') : !taken && start[1].includes('\n') && text[end] === '\n' ? '' : `${start[1]}${inside}`;
+		return branched(`${text.slice(0, start.index)}${own}${text.slice(end)}`);
+	};
+	const chosen = branched(source)
 		.replace(new RegExp(` (\\w+)=\\{(${about}) \\? \\1 : undefined\\}`, 'g'), (_, snippet: string, part: string) => {
 			if (now(part)) drawn.push(snippet);
 			return '';

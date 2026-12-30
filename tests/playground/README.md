@@ -30,6 +30,8 @@ En `states`, `words` es para una pieza tan ancha como su texto, como un botón: 
 
 Un componente que no declara props (`interface Props` sin miembros, y de `$props()` solo lo que pasa de largo) tiene dos excepciones: no tiene controles (`picks` y `toggles` van vacíos y el ejemplo ocupa toda su caja) ni sección States, porque su único estado es el que ya dibuja Try it. Tampoco llevan Props su README ni su página. Lo dice su fuente (`manual/props.ts`), no la página.
 
+Lo que es solo clases, como la fila bloqueada, se prueba igual: sus controles ponen y quitan sus partes (`parts`), el código dice solo las que están, y cada control nombra debajo la clase o la etiqueta que cambia. Una página que no presenta ningún componente no lleva States ni Props.
+
 El código se escribe con las mismas props con que se dibuja. `manual.attempt.test.ts` prueba cada opción, sola y con cada otra: que lo copiado dibuje lo mismo y que sus tipos existan.
 
 Las páginas anteriores a esta forma están en la lista de `manual.component-page.test.ts`, que solo se acorta.

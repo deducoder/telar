@@ -11,8 +11,8 @@ const pages = Object.entries(import.meta.glob<Docs>('./manual/docs/*.ts', { eage
 /** The pages that start with an example to try. */
 const presented = pages.filter(({ docs }) => docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
 
-/** Whether every component a page presents declares no props: its only state is then the one its example to try draws. */
-const bare = (docs: Docs) => [docs.sections.flatMap((section) => section.components ?? [])].some((all) => all.length > 0 && all.every((one) => takesNoProps(readFileSync(new URL(`../../components/${one}/${one}.svelte`, import.meta.url), 'utf8'))));
+/** Whether every component a page presents declares no props, or it presents none and is only classes: its only state is then the one its example to try draws. */
+const bare = (docs: Docs) => docs.sections.flatMap((section) => section.components ?? []).every((one) => takesNoProps(readFileSync(new URL(`../../components/${one}/${one}.svelte`, import.meta.url), 'utf8')));
 
 const attempts = import.meta.glob<Attempt>('./manual/docs/*/*.ts', { eager: true, import: 'attempt' });
 /** Whether the component a page starts with opens over the page: each of its states takes a window, so they are not side by side in a table. */
