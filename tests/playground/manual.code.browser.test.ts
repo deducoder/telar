@@ -47,7 +47,7 @@ for (const theme of behaviorThemes) {
 					expect(await on.locator('[role="tab"]').count()).toBe(0);
 					expect(await lines(on)).toContain('t-li');
 					// Only that example opened
-					expect(await page.raw.locator('.t-codeblock').count()).toBe(1);
+					expect(await page.raw.locator('[data-demo]:not([data-try]) .t-codeblock').count()).toBe(1);
 					await press(on.getByRole('button', { name: 'Ocultar código' }));
 					expect(await on.locator('.t-codeblock').count()).toBe(0);
 					expect(await on.getByRole('button', { name: 'Ver código' }).getAttribute('aria-expanded')).toBe('false');

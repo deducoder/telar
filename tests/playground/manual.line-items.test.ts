@@ -29,7 +29,7 @@ describe('the Line items page of the manual shows the lines that ran out', () =>
 	});
 
 	it('says how a line that ran out looks', () => {
-		const text = said(section!.blocks).join('\n');
+		const text = [...said(section!.blocks), ...docs.rules!].join('\n');
 		expect(text).toMatch(/en su propia sección, debajo/);
 		expect(text).toMatch(/a la mitad, con su stepper y la cantidad que tenía/);
 		expect(text).toMatch(/Se quita deslizando/);
@@ -66,13 +66,13 @@ describe('the Line items page of the manual shows each adjusted line as a card t
 	});
 
 	it('says how a line slides and what each release does, and that a line to read stays in its group', () => {
-		const slide = text('slide-to-remove');
+		const slide = text('sliding');
 		expect(slide).toMatch(/la tarjeta entera se recorre/);
 		expect(slide).toMatch(/Antes de la mitad de la acción \| Regresa/);
 		expect(slide).toMatch(/solo el ícono del bote, sin texto/);
 		expect(slide).toMatch(/Pasada esa mitad \| Se queda abierta/);
 		expect(slide).toMatch(/Más allá de la mitad de la tarjeta \| Se quita/);
-		const rules = text('line-items-rules');
+		const rules = docs.rules!.join('\n');
 		expect(rules).toMatch(/Para leer, las líneas van en un grupo/);
 		expect(rules).toMatch(/Para ajustar, cada línea es su propia tarjeta \(<code>t-li-cards<\/code>\), a 8 de la siguiente y sin línea entre ellas/);
 		expect(rules).toMatch(/Una sola queda abierta a la vez/);
@@ -82,9 +82,9 @@ describe('the Line items page of the manual shows each adjusted line as a card t
 });
 
 describe('the Line items page of the manual shows a line slid away that leaves its removed place', () => {
-	const section = docs.sections.find((one) => one.id === 'slide-to-remove')!;
-	const words = said(section.blocks).join('\n');
-	const rules = docs.sections.find((one) => one.id === 'line-items-rules')!.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join('\n');
+	const section = docs.sections.find((one) => one.id === 'removed-line')!;
+	const words = said(docs.sections.find((one) => one.id === 'sliding')!.blocks).join('\n');
+	const rules = docs.rules!.join('\n');
 
 	it('shows lines that slide away and leave their place with Deshacer, one at a time', () => {
 		expect(section.blocks.some((block) => block.type === 'demo' && block.id === 'removed-line' && block.piece === 'RemovedPlace')).toBe(true);

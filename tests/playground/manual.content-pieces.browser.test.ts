@@ -50,3 +50,22 @@ describe('the page of Images in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Line items in the manual', () => {
+	it('tries a line that slides: its parts, its removal and back', async () => {
+		const page = await open('line-items');
+		try {
+			const stage = box(page, 'try-line-items').locator('[data-stage]');
+			await stage.locator('.t-swipe').waitFor();
+			await turn(page, 'try-line-items', 'Con foto');
+			await turn(page, 'try-line-items', 'Con detalle');
+			await expect.poll(() => stage.locator('.t-img, small').count()).toBe(0);
+			await expect.poll(() => code(page, 'try-line-items')).not.toMatch(/t-img|<small>|#if (photo|detail)/);
+			await stage.getByRole('button', { name: 'Quitar Elemento uno' }).press('Enter');
+			await stage.getByRole('button', { name: 'Volver a ponerlo' }).click();
+			await stage.locator('.t-swipe').waitFor();
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});

@@ -254,6 +254,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/images': {
 		sections: { ratios: '#ratios', 'radius-by-context': '#radius-by-context', 'on-and-without-an-image': '#on-and-without-an-image', 'loading-and-error': '#loading-and-error' },
 		demos: { ratios: '#ratios', 'radius-by-context': '#demo-radius-by-context', 'on-and-without-an-image': '#demo-on-and-without-an-image', 'loading-and-error': '#demo-loading-and-error' }
+	},
+	'components/line-items': {
+		sections: { 'line-items': '#try-it', read: '#read', edit: '#edit', 'not-available': '#not-available', 'slide-to-remove': '#slide-to-remove', 'line-items-rules': '#rules' },
+		demos: { read: '#demo-read', edit: '#demo-edit', 'not-available': '#demo-not-available', 'slide-to-remove': '#demo-slide-to-remove', 'removed-line': '#demo-removed-line' }
 	}
 };
 
