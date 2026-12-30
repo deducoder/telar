@@ -80,6 +80,8 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	'components/date-picker': { '#date-picker': '#try-it', '#demo-date-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#date-picker-props': '#props' },
 	'components/lists': { '#link-row-states': '#states', '#demo-link-row-states': '#states' },
 	'components/locked-row': {
+		'#locked-row': '#try-it',
+		'#demo-locked-row': '#try-it',
 		'#locked-screen': 'foundations/screens-and-order#locked-row-in-a-screen',
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
 	},
