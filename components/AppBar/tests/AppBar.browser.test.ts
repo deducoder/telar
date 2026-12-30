@@ -78,6 +78,114 @@ describe('AppBar on a phone', () => {
 		}
 	});
 
+	/** Whether the title starts under the buttons, how far from them, and whether a word of it is broken in two. */
+	const lay = (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const [title, acts] = ['.t-appbar h1', '.t-appbar-acts'].map((one) => document.querySelector(one)!.getBoundingClientRect());
+			const text = document.querySelector('.t-appbar h1')!.firstChild!;
+			const broken = [...text.textContent!.matchAll(/\S+/g)].some(({ index, 0: word }) => {
+				const range = document.createRange();
+				range.setStart(text, index);
+				range.setEnd(text, index + word.length);
+				return range.getClientRects().length > 1;
+			});
+			return { under: title.top >= acts.bottom, gap: Math.round(title.top >= acts.bottom ? title.top - acts.bottom : acts.left - title.right), broken, out: document.documentElement.scrollWidth > innerWidth };
+		});
+	for (const [title, width, acts, under] of [
+		['Hoy', 320, '3', false],
+		['Elementos', 320, '2', false],
+		['Elementos', 320, '3', true],
+		['Elementos', 320, '5', true],
+		['Elementos por entregar hoy', 320, '3', true],
+		['Elementos', 360, '3', false],
+		['Elementos por entregar hoy', 360, '3', false],
+		['Configuraciones', 320, '2', true],
+		['Hoy no hay reprogramaciones', 390, '3', true]
+	] as const) {
+		it(`leaves «${title}» ${under ? 'under' : 'beside'} ${acts} actions at ${width}, with no word broken`, async () => {
+			const page = await openFixture('AppBarFixture', { ...phone, width, props: { title, acts } });
+			try {
+				await expect.poll(async () => (await lay(page)).under).toBe(under);
+				const { gap, broken, out } = await lay(page);
+				expect([broken, out]).toEqual([false, false]);
+				if (under) expect(gap).toBe(12);
+				else expect(gap).toBeGreaterThanOrEqual(12);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('goes under the buttons when a word misses its place by less than a pixel', async () => {
+		const page = await openFixture('AppBarFixture', { ...phone, props: { title: 'Elementos', acts: '3' } });
+		try {
+			await page.raw.evaluate(() => document.fonts.ready);
+			const word = await page.raw.evaluate(() => {
+				const range = document.createRange();
+				range.selectNodeContents(document.querySelector('.t-appbar h1')!);
+				return range.getBoundingClientRect().width;
+			});
+			for (const [spare, under] of [
+				[-0.3, true],
+				[0.3, false]
+			] as const) {
+				// The three buttons take 148, with 12 between them and the title
+				await page.raw.evaluate((width) => void Object.assign(document.querySelector<HTMLElement>('#page')!.style, { boxSizing: 'content-box', width: `${width}px` }), word + spare + 12 + 148);
+				await expect.poll(async () => (await lay(page)).under, `${spare}`).toBe(under);
+				expect((await lay(page)).broken, `${spare}`).toBe(false);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
+	for (const [what, props] of [
+		['.t-appbar-title .t-appbar-mark', { status: 'Pendiente de entrega' }],
+		['.t-appbar-title>p', { subtitle: 'Reprogramaciones internacionales' }]
+	] as const) {
+		it(`goes under the buttons when what follows the title does not fit beside them: ${what}`, async () => {
+			const page = await openFixture('AppBarFixture', { ...phone, width: 320, props: { title: 'Hoy', acts: '3', ...props } });
+			try {
+				await expect.poll(async () => (await lay(page)).under).toBe(true);
+				const [one, acts] = [await page.rect(what), await page.rect('.t-appbar-acts')];
+				expect(one.top).toBeGreaterThanOrEqual(acts.bottom);
+				expect(one.right).toBeLessThanOrEqual(320 - 16);
+			} finally {
+				await page.close();
+			}
+		});
+	}
+
+	it('follows a title, actions and a screen that change, and does not move the title while the page scrolls', async () => {
+		const page = await openFixture('AppBarFixture', { ...phone, width: 320, props: { title: 'Elementos', acts: '3', sticky: 'yes', lines: '40' } });
+		const change = (next: Record<string, string>) => page.raw.evaluate((next) => (window as unknown as { change(next: object): void }).change(next), next);
+		const under = async () => (await lay(page)).under;
+		try {
+			await expect.poll(under).toBe(true);
+			const tall = (await page.rect('.t-appbar')).height;
+			await page.raw.evaluate(() => document.scrollingElement!.scrollTo(0, 500));
+			await expect.poll(() => page.raw.locator('.t-appbar-acts .t-headpill').count()).toBe(0);
+			await page.settled();
+			// The buttons are one now, and the title keeps its place: what is under it does not jump
+			expect((await page.rect('.t-appbar')).height).toBe(tall);
+			await page.raw.evaluate(() => document.scrollingElement!.scrollTo(0, 0));
+			await expect.poll(() => page.raw.locator('.t-appbar-acts .t-headpill').count()).toBe(1);
+			await change({ acts: '1' });
+			await expect.poll(under).toBe(false);
+			await change({ acts: '3' });
+			await expect.poll(under).toBe(true);
+			await change({ title: 'Hoy' });
+			await expect.poll(under).toBe(false);
+			await change({ title: 'Elementos' });
+			await expect.poll(under).toBe(true);
+			// Its place and not the window: WebKit keeps the width of a phone until its second change
+			await page.raw.evaluate(() => void (document.querySelector<HTMLElement>('#page')!.style.width = '358px'));
+			await expect.poll(under).toBe(false);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('goes back with a link that says where it leads', async () => {
 		const page = await openFixture('AppBarFixture', { ...phone, props: { back: 'yes' } });
 		try {

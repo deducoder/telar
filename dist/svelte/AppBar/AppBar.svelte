@@ -73,6 +73,8 @@
 	let heading = $state<HTMLElement>();
 	let acts = $state<HTMLElement>();
 	let name = $state<HTMLElement>();
+	/** The title, its state and its line. */
+	let below = $state<HTMLElement>();
 	let mark = $state<HTMLElement>();
 	/** Where a sticky head rests and how much of it leaves, for the stylesheet: it cannot measure them. */
 	let place = $state<{ boxed: boolean; rest: number; pad: number; clear: number; line: number; height: number; left: number; right: number; away: number }>();
@@ -179,6 +181,23 @@
 		await tick();
 		// The button that had the focus is in the menu now
 		if (held && !(document.activeElement as HTMLElement).offsetWidth) acts?.querySelector<HTMLElement>('.t-appbar-more button')?.focus({ preventScroll: true });
+	}
+
+	/** With no way back the title is in the line of the buttons, and goes under them when one of its words, its state or a word of its line does not fit there: nothing is broken nor covered. */
+	let under = $state(false);
+	function lay() {
+		if (back || !acts || !row || !below) return void (under = false);
+		// All the buttons count, also while they are one in the menu: the title does not move as the page scrolls
+		const buttons = own ? acts.getBoundingClientRect().width : pillWith(Math.min(list.length, MOST));
+		const words = [...below.querySelectorAll<HTMLElement>(':scope>p,h1,.t-appbar-mark')].map((one) => {
+			const { width, maxWidth, overflowWrap } = one.style;
+			Object.assign(one.style, { width: 'min-content', maxWidth: 'none', overflowWrap: 'normal' });
+			const least = one.getBoundingClientRect().width;
+			Object.assign(one.style, { width, maxWidth, overflowWrap });
+			return least;
+		});
+		// With their fractions: a word that misses by less than a pixel is broken too
+		under = Math.max(...words) > row.getBoundingClientRect().width - buttons - GAP;
 	}
 
 	/** How wide the name is when nothing cuts it. */
@@ -358,6 +377,20 @@
 	});
 
 	$effect(() => {
+		void [title, subtitle, status, back, own, list.length];
+		if (!acts || !row || !below || typeof ResizeObserver === 'undefined') return void (under = false);
+		untrack(lay);
+		const sizes = new ResizeObserver(lay);
+		for (const one of [row, acts, ...below.querySelectorAll('.t-appbar-mark')]) sizes.observe(one);
+		// The letters of the title may arrive later, and are as wide as they are
+		document.fonts?.addEventListener('loadingdone', lay);
+		return () => {
+			sizes.disconnect();
+			document.fonts?.removeEventListener('loadingdone', lay);
+		};
+	});
+
+	$effect(() => {
 		if (!sticky || !head || !row) return;
 		const sizes = new ResizeObserver(measure);
 		for (const one of [head, head.parentElement!, row, scroller ?? boxOf(head) ?? document.documentElement]) sizes.observe(one);
@@ -395,7 +428,7 @@
 
 <header
 	bind:this={head}
-	class={['t-appbar', back && 't-appbar--back', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
+	class={['t-appbar', back && 't-appbar--back', under && 't-appbar--under', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
 	style:--t-appbar-rest={place && `${place.rest}px`}
 	style:--t-appbar-pad={place && `${place.pad}px`}
 	style:--t-appbar-clear={place?.boxed ? `${place.clear}px` : undefined}
@@ -438,7 +471,7 @@
 			{/if}
 		</div>
 	{/if}
-	<div class="t-appbar-title">
+	<div bind:this={below} class="t-appbar-title">
 		<div class="t-appbar-head">
 			<h1 bind:this={heading}>{title}</h1>
 			{#if status}<span class="t-appbar-mark">{@render status()}</span>{/if}

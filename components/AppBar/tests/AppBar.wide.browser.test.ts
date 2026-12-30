@@ -119,6 +119,17 @@ describe('AppBar on a computer', () => {
 		}
 	});
 
+	it('keeps the title in the line of the buttons when a word does not fit beside them', async () => {
+		const page = await open({ acts: '3', title: 'Reprogramaciones' });
+		try {
+			await page.raw.evaluate(() => void (document.querySelector<HTMLElement>('#page')!.style.width = '330px'));
+			await expect.poll(() => page.raw.locator('.t-appbar--under').count()).toBe(1);
+			expect((await page.rect(TITLE)).top).toBeLessThan((await page.rect('.t-appbar-acts')).bottom);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('keeps the form of a phone in a tab screen, which is one at any width', async () => {
 		const page = await open({ back: 'yes', acts: '3', screen: 'yes' });
 		try {
