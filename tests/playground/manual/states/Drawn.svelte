@@ -33,7 +33,7 @@
 {:else if piece === 'grip'}
 	<div class="middle" {@attach answers('.t-grip')}><Grip label="Mover" /></div>
 {:else if piece === 'notice'}
-	<div class="whole" {@attach answers('.t-notice')}><Notice tone="info" title="Activa los avisos" text="Toca para recibirlos." onactivate={() => {}} disabled={off} {...props} /></div>
+	<div class="whole" {@attach answers('.t-notice')}><Notice tone="info" title="Activa los avisos" text="Toca para recibirlos." busyLabel="Activando…" onactivate={() => {}} disabled={off} {...props} /></div>
 {:else if piece === 'menu-option' || piece === 'menu-removes'}
 	<div class="t-menu" role="menu" aria-label="Opciones"><button type="button" role="menuitem" data-one class:danger={piece === 'menu-removes'} class:is-off={off} aria-disabled={off || undefined}>{#if off}<span class="t-menu-two">{piece === 'menu-removes' ? 'Borrar' : 'Publicar'}<small>{piece === 'menu-removes' ? 'Tiene pedidos' : 'Falta una foto'}</small></span>{:else}{piece === 'menu-removes' ? 'Borrar' : 'Publicar'}{/if}</button></div>
 {:else if piece === 'option'}

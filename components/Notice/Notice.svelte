@@ -8,6 +8,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import '../shared/hold.js';
+	import { createWait } from '../shared/wait.svelte';
 	import { STATUS_SYMBOLS, TONE_STATUS, symbolMarkup } from '../shared/status';
 
 	interface Props {
@@ -24,28 +25,43 @@
 		target?: HTMLAnchorAttributes['target'];
 		/** An action that does something in the page, like asking for a permission: the notice is a button. With `href` the notice stays a link, and this is told that it was used before it goes its way. */
 		onactivate?: () => void;
-		/** While the action of the button waits: it is seen at half with the wait cursor and a touch does nothing, but it keeps the focus (`aria-disabled`, not `disabled`). */
+		/** The action of the button is waiting: a touch does nothing from the first instant and, past 300 ms, the notice shows it. It keeps its color and the focus. */
 		busy?: boolean;
-		/** The action of the button cannot be used now. */
+		/** What it waits for ("Activando…"), in the place of its text while it waits; without it the text stays and only the symbol turns. The notice keeps room for it from the start: it goes always, not only while busy. */
+		busyLabel?: string;
+		/** The action of the button cannot be used now. It wins over `busy`. */
 		disabled?: boolean;
 	}
 
-	let { tone, title, text, children, href, target, onactivate, busy = false, disabled = false }: Props = $props();
+	let { tone, title, text, children, href, target, onactivate, busy, busyLabel, disabled = false }: Props = $props();
 
+	const button = $derived(href === undefined && onactivate !== undefined);
+	const waiting = $derived(button && !!busy && !disabled);
+	const wait = createWait(() => waiting);
+	// One that can wait has the places of its wait from the start, so what the product put in it is never made again
+	const waits = $derived(button && (busy !== undefined || !!busyLabel || wait.began));
 	const action = $derived(href !== undefined || onactivate !== undefined);
-	const classes = $derived(['t-notice', `t-notice--${tone}`, action && 't-notice--action']);
+	const classes = $derived(['t-notice', `t-notice--${tone}`, action && 't-notice--action', wait.shown && 'is-busy']);
 </script>
 
+{#snippet symbol()}
+	{#if tone === 'info'}<svg class={['t-ico', wait.shown && 'is-out']} viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class={['t-ico', wait.shown && 'is-out']} viewBox={STATUS_SYMBOLS[TONE_STATUS[tone]].viewBox} aria-hidden="true">{@html symbolMarkup(TONE_STATUS[tone])}</svg>{/if}
+{/snippet}
+
+{#snippet says()}{#if children}{@render children()}{:else if text}{text}{/if}{/snippet}
+
+<!-- Its text and the one of its wait share one place, as tall as the taller of the two, so nothing moves when it waits. The second is
+     written only while it shows; until then the stylesheet draws it, out of sight, to keep its room -->
 {#snippet body()}
-	{#if tone === 'info'}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={INFO} /></svg>{:else}<svg class="t-ico" viewBox={STATUS_SYMBOLS[TONE_STATUS[tone]].viewBox} aria-hidden="true">{@html symbolMarkup(TONE_STATUS[tone])}</svg>{/if}
-	<span>{#if title}<b>{title}</b>{/if}{#if children}{@render children()}{:else if text}{text}{/if}</span>
+	{#if waits}<span class="t-swap">{@render symbol()}<svg class={['t-ico t-ico--running', !wait.shown && 'is-out']} viewBox={STATUS_SYMBOLS.running.viewBox} aria-hidden="true">{@html symbolMarkup('running')}</svg></span>{:else}{@render symbol()}{/if}
+	<span>{#if title}<b>{title}</b>{/if}{#if waits && busyLabel}<span class="t-notice-faces"><span aria-hidden={wait.shown ? 'true' : undefined}>{@render says()}</span><span data-word={busyLabel} aria-hidden={wait.shown ? undefined : 'true'}>{wait.shown ? busyLabel : ''}</span></span>{:else}{@render says()}{/if}</span>
 	{#if action}<span class="chev"><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={CHEVRON} /></svg></span>{/if}
 {/snippet}
 
 {#if href !== undefined}
 	<a class={classes} {href} {target} rel={target === '_blank' ? 'noopener noreferrer' : undefined} onclick={() => onactivate?.()}>{@render body()}</a>
 {:else if onactivate}
-	<button type="button" class={classes} {disabled} aria-disabled={busy || undefined} aria-busy={busy || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
+	<button type="button" class={classes} {disabled} aria-disabled={waiting || undefined} aria-busy={wait.shown || undefined} onclick={() => busy || onactivate()}>{@render body()}</button>
 {:else}
 	<div class={classes} role={tone === 'danger' ? 'alert' : 'status'}>{@render body()}</div>
 {/if}

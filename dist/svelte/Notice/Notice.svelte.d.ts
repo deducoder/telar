@@ -15,9 +15,11 @@ interface Props {
     target?: HTMLAnchorAttributes['target'];
     /** An action that does something in the page, like asking for a permission: the notice is a button. With `href` the notice stays a link, and this is told that it was used before it goes its way. */
     onactivate?: () => void;
-    /** While the action of the button waits: it is seen at half with the wait cursor and a touch does nothing, but it keeps the focus (`aria-disabled`, not `disabled`). */
+    /** The action of the button is waiting: a touch does nothing from the first instant and, past 300 ms, the notice shows it. It keeps its color and the focus. */
     busy?: boolean;
-    /** The action of the button cannot be used now. */
+    /** What it waits for ("Activando…"), in the place of its text while it waits; without it the text stays and only the symbol turns. The notice keeps room for it from the start: it goes always, not only while busy. */
+    busyLabel?: string;
+    /** The action of the button cannot be used now. It wins over `busy`. */
     disabled?: boolean;
 }
 declare const Notice: import("svelte").Component<Props, {}, "">;

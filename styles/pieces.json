@@ -277,6 +277,7 @@
 	"t-notice--info": "public",
 	"t-notice--success": "public",
 	"t-notice--warning": "public",
+	"t-notice-faces": "internal",
 	"t-num": "public",
 	"t-opens": "public",
 	"t-opens-fields": "public",

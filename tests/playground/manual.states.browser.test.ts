@@ -149,7 +149,10 @@ describe('the page of the states', () => {
 							expect(await box.locator('.place').textContent(), `${key} ${name}`).toBe('No aplica');
 							continue;
 						}
-						if ((await looks(page.raw, `[data-piece] [data-state="${name}"] .place`)) === rest) wrong.push(`${key}: ${name} looks as at rest`);
+						const seen = () => looks(page.raw, `[data-piece] [data-state="${name}"] .place`);
+						// What waits shows it a moment after
+						if (name === 'Esperando') await expect.poll(seen, { message: `${key} ${name}` }).not.toBe(rest);
+						if ((await seen()) === rest) wrong.push(`${key}: ${name} looks as at rest`);
 					}
 					for (const state of await page.raw.evaluate(departs)) if (!apart.some((one) => one.pieces.includes(key) && one.states.includes(state as (typeof stateNames)[number]))) wrong.push(`${key}: ${state} is not as the list says, and the page does not tell it`);
 					expect(await section.locator('.choose a').getAttribute('href'), key).toContain(piece.path);

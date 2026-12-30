@@ -84,17 +84,33 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('is seen at half, with the wait cursor and no hover, while it is disabled or busy, and a touch on the disabled one does nothing', async () => {
+		it('is seen at half, with no hover, while it is disabled, and a touch does nothing', async () => {
 			const page = await open();
 			try {
-				for (const id of ['disabled', 'busy']) {
-					const style = await page.style(`#${id}`, ['opacity', 'cursor']);
-					expect(style, id).toEqual({ opacity: '0.5', cursor: 'wait' });
-					await page.raw.hover(`#${id}`);
-					expect((await page.style(`#${id}`, ['boxShadow'])).boxShadow, id).toBe('none');
-				}
+				expect(await page.style('#disabled', ['opacity', 'cursor'])).toEqual({ opacity: '0.5', cursor: 'not-allowed' });
+				await page.raw.hover('#disabled');
+				expect((await page.style('#disabled', ['boxShadow'])).boxShadow).toBe('none');
 				await page.raw.click('#disabled', { force: true });
 				expect(await page.raw.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks)).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('keeps its color while it waits, without its arrow, and does not answer the pointer', async () => {
+			const page = await open();
+			try {
+				const color = async (id: string) => [await page.style(`#${id}`, ['opacity', 'color', 'backgroundColor']), await page.style(`#${id} > .t-ico`, ['color']), await page.style(`#${id} b`, ['color'])];
+				expect(await color('busy')).toEqual(await color('button'));
+				expect((await page.style('#busy', ['opacity'])).opacity).toBe('1');
+				expect(await page.style('#busy .chev', ['opacity', 'visibility'])).toEqual({ opacity: '0', visibility: 'hidden' });
+				expect((await page.rect('#busy')).height).toBe((await page.rect('#button')).height);
+				await page.raw.hover('#busy');
+				expect(await page.style('#busy', ['boxShadow', 'cursor'])).toEqual({ boxShadow: 'none', cursor: 'default' });
+				for (const state of ['is-hover', 'is-active']) {
+					await page.raw.locator('#busy').evaluate((one, state) => one.classList.add(state), state);
+					expect((await page.style('#busy', ['boxShadow'])).boxShadow, state).toBe('none');
+				}
 			} finally {
 				await page.close();
 			}

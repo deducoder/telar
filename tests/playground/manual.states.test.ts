@@ -112,3 +112,10 @@ describe('what the page of the states tells', () => {
 		}
 	});
 });
+
+describe('a Notice that waits', () => {
+	it('is not told apart from the list, which it follows', () => {
+		expect(pieces.notice.also?.Esperando).toEqual({ props: { busy: true } });
+		expect(apart.filter((one) => one.pieces.includes('notice') && one.states.includes('Esperando'))).toEqual([]);
+	});
+});
