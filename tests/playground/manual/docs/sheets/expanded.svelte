@@ -1,43 +1,24 @@
 <script lang="ts">
+	import Button from '../../../../../components/Button/Button.svelte';
+	import Field from '../../../../../components/Field/Field.svelte';
 	import List from '../../../../../components/List/List.svelte';
 	import ListItem from '../../../../../components/ListItem/ListItem.svelte';
+	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
+	import TextArea from '../../../../../components/TextArea/TextArea.svelte';
+
+	let open = $state(false);
 </script>
 
-<div class="t-veil"></div>
-<div class="t-sheet t-sheet--full">
-	<span class="grab"></span>
-	<div class="t-sheet-head">
-		<button class="t-iconbtn" aria-label="Cerrar">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-				<path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
-			</svg>
-		</button>
-		<div>
-			<h4>Título de hoja</h4>
-			<span>Subtítulo</span>
-		</div>
-		<button class="t-iconbtn t-iconbtn--primary" aria-label="Guardar">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-				<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
-			</svg>
-		</button>
-	</div>
-	<div class="body">
-		<div class="t-field">
-			<label class="t-label">Nombre</label>
-			<input class="t-input" value="Elemento uno" />
-		</div>
-		<div class="t-field">
-			<label class="t-label">Descripción</label>
-			<textarea class="t-input">Un texto de varias líneas.</textarea>
-		</div>
+<Button variant="secondary" onclick={() => (open = true)}>Abrir hoja completa</Button>
+<Sheet bind:open size="full" title="Elemento uno" closeLabel="Cerrar">
+	<div style="display:flex;flex-direction:column;gap:16px">
+		<Field label="Nombre" value="Elemento uno" />
+		<TextArea label="Descripción" value="Un texto de varias líneas." />
 		<List label="Más" plain>
-			<ListItem label="Opciones" value="3" href="#" />
-			<ListItem label="Detalles" href="#" />
+			<ListItem label="Opciones" value="3" href="#opciones" />
+			<ListItem label="Detalles" href="#detalles" />
 		</List>
-		<div class="t-field">
-			<label class="t-label">Código</label>
-			<input class="t-input" value="A-01" />
-		</div>
+		<Field label="Código" value="A-01" />
 	</div>
-</div>
+	{#snippet footer()}<Button block onclick={() => (open = false)}>Guardar</Button>{/snippet}
+</Sheet>

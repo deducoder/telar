@@ -117,6 +117,13 @@ export const renamedSections: Record<string, Record<string, string>> = {
 	},
 	'components/range-field': { '#range-field': '#try-it', '#demo-range-field': '#try-it', '#range-field-props': '#props' },
 	'components/sheets': {
+		'#sheet': '#try-it',
+		'#demo-sheet': '#try-it',
+		'#sheet-states': '#states',
+		'#demo-save-photo-states': '#states',
+		'#save-photo-states': '#states',
+		'#sheet-rules': '#rules',
+		'#sheet-props': '#props',
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
 		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',
 		'#where-each-action-goes': 'foundations/screens-and-order#where-each-action-goes',

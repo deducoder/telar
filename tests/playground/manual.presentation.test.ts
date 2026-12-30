@@ -107,8 +107,8 @@ describe('the examples of the pages of components', () => {
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
 			'navigation/summary-bar-states': ['Normal', 'Apagada', 'Cifras grandes', 'En computadora'],
 			'page-dots/position-dots-states': ['Primera', 'Última'],
-			'sheets/save-photo-states': ['Lista', 'Guardando', 'Rechazada'],
-			'sheets/delete-states': ['Se puede', 'No se puede'],
+			'sheets/sheet-states': ['Media', 'Completa', 'Sección', 'Guardando', 'Rechazada'],
+			'sheets/delete-states': ['Se puede', 'Pregunta', 'No se puede'],
 			'toast/tones': ['Listo', 'Info', 'Atención', 'Error'], 'tab-screen/tab-screen-states': ['Al desplazar', 'Con resumen', 'Al final']
 		});
 		// Nor does a section draw the same example twice

@@ -295,8 +295,8 @@ describe('the pieces the pages of the manual draw open', () => {
 								button: button.top >= 0 && button.bottom <= top
 							};
 						});
-						// The palette opens at the top of its window, over whatever is there
-						expect(found, `${name}/${id}`).toEqual({ hidden: expect.closeTo(0, 0), inside: true, button: name !== 'command-palette' });
+						// The palette opens at the top of its window, over whatever is there, and a whole sheet leaves only 24 over it
+						expect(found, `${name}/${id}`).toEqual({ hidden: expect.closeTo(0, 0), inside: true, button: name !== 'command-palette' && id !== 'expanded' });
 					}
 				} finally {
 					await page.close();

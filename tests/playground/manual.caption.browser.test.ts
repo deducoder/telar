@@ -7,7 +7,6 @@ type Page = Awaited<ReturnType<typeof openManual>>;
 
 /** The examples that draw a screen and say what they show, by page. */
 const SCREENS = {
-	sheets: ['sheet-task'],
 	dialog: ['dialog', 'dialog-task'],
 	'command-palette': ['palette']
 };

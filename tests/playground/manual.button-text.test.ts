@@ -8,12 +8,11 @@ const example = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/d
 
 describe('the buttons of the manual whose place already names what they act on', () => {
 	it('say only the action at the end of a sheet that edits a section, and give screen readers the whole name', () => {
-		for (const path of ['sheets/delete', 'sheets/delete-disabled']) {
+		for (const path of ['sheets/delete', 'sheets/delete-confirm', 'sheets/delete-disabled']) {
 			const code = example(path);
 			expect(code, path).toMatch(/title="Editar sección"/);
 			expect(code, path).toMatch(/<Button block variant="text" danger aria-label="Eliminar sección"[^>]*>Eliminar<\/Button>/);
 		}
-		expect(example('sheets/delete-confirm')).toMatch(/<h4>Editar sección<\/h4>[\s\S]*aria-label="Eliminar sección">Eliminar<\/button>/);
 	});
 
 	it('say only the action under a list of sizes, and give screen readers the whole name', () => {

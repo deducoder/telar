@@ -8,14 +8,12 @@ import { docs } from './manual/docs/sheets';
 import { rule, said as saidIn } from './written';
 
 const dir = fileURLToPath(new URL('./manual/docs/sheets/', import.meta.url));
-const examples = readdirSync(dir).map((file) => ({ id: file.replace('.svelte', ''), code: readFileSync(join(dir, file), 'utf8') }));
+const examples = readdirSync(dir).filter((file) => file.endsWith('.svelte')).map((file) => ({ id: file.replace('.svelte', ''), code: readFileSync(join(dir, file), 'utf8') }));
 const blocks = docs.sections.flatMap((section) => section.blocks);
-const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items.map(rule) : []));
+const rules = blocks.flatMap((block) => (block.type === 'rules' ? block.items.map(rule) : [])).concat(docs.rules!.map(rule));
 const rows = blocks.flatMap((block) => (block.type === 'table' ? block.rows : []));
 /** Everything the page says: its paragraphs, its rules and its rows, one by one. */
-const said = saidIn(blocks);
-/** The heads of the sheets an example draws by hand. */
-const heads = (code: string) => (/class="t-sheet[ "]/.test(code) ? [...code.matchAll(/<div class="t-sheet-head">([\s\S]*?)\n\t<\/div>/g)].map((one) => one[1]) : []);
+const said = [...saidIn(blocks), ...docs.rules!.map(rule)];
 
 describe('the Sheets page of the manual documents the sheet as it behaves', () => {
 	it('lets the product decide with zones what goes in the head and the foot, and gives no check to the head that Telar draws', () => {
@@ -24,20 +22,19 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		expect(rules.filter((one) => /el check/.test(one))).toEqual([]);
 	});
 
-	it('names the button at the right of the heads its examples draw by hand, and has no action that ends a sheet as a block button by hand', () => {
+	it('draws every example with the component, never its classes by hand, and has no action that ends a sheet as a block button by hand', () => {
 		for (const one of said) expect(one).not.toMatch(/abajo, fija|al fondo|fija abajo|botón abajo|botones abajo|acción principal flota/i);
 		for (const { id, code } of examples) {
-			expect(code, id).not.toMatch(/t-btn--primary t-btn--block/);
-			for (const head of heads(code)) expect(head, id).toMatch(/class="t-iconbtn t-iconbtn--primary" aria-label="(Guardar|Listo)"/);
+			expect(code, id).toMatch(/components\/Sheet\/Sheet\.svelte/);
+			expect(code, id).not.toMatch(/t-btn--primary t-btn--block|class="t-(sheet|veil)[ "-]/);
 		}
-		expect(examples.flatMap((one) => heads(one.code)).length).toBeGreaterThanOrEqual(3);
 	});
 
 	it('says the head of a sheet never has a menu, and the rest is in the menu of the row', () => {
 		expect(said.join('\n')).toMatch(/La cabecera de una hoja no lleva menú/);
 		expect(said.join('\n')).toMatch(/las demás acciones del elemento están en el menú de su fila/);
 		for (const one of said) expect(one).not.toMatch(/menú de la esquina|a la derecha, menú|se usa el menú/i);
-		for (const { id, code } of examples) for (const head of heads(code)) expect(head, id).not.toMatch(/aria-label="Opciones/);
+		for (const { id, code } of examples) for (const [head] of code.matchAll(/\{#snippet header\(\)\}[\s\S]*?\{\/snippet\}/g)) expect(head, id).not.toMatch(/label="Opciones|<Menu/);
 	});
 
 	it('says deleting is in the menu of the row and at the end of its edit sheet, and both confirm with the same dialog', () => {
@@ -56,13 +53,13 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 		for (const one of [...said, ...examples.map(({ code }) => code)]) expect(one).not.toMatch(/SheetDelete|t-sheet-delete/);
 	});
 
-	it('names the states of a sheet without a number, one level under Sheet states, and leads there from the address each one had', () => {
-		const from = docs.sections.findIndex(({ id }) => id === 'sheet-states');
+	it('names the states of a sheet without a number, one level under States, and leads there from the address each one had', () => {
+		const from = docs.sections.findIndex(({ id }) => id === 'states');
 		const states = docs.sections.slice(from + 1, from + 4);
 		expect(states.map(({ id, level, title }) => [id, level, title])).toEqual([['medium', 3, 'Medium'], ['expanded', 3, 'Expanded'], ['section', 3, 'Section']]);
-		expect(docs.sections[from].level).toBe(2);
+		expect(docs.sections[from].blocks.flatMap(examplesOf).slice(0, 3)).toEqual(['medium', 'expanded', 'section']);
 		// What comes after them is of the whole sheet, not one more state
-		expect(docs.sections.slice(from + 4).map(({ level, title }) => [level, title])).toEqual([[2, 'Delete from a sheet'], [2, 'Movement'], [2, 'Sheet rules']]);
+		expect(docs.sections.slice(from + 4).map(({ level, title }) => [level, title])).toEqual([[2, 'Save from a sheet'], [2, 'Delete from a sheet'], [2, 'Movement']]);
 		const moved = renamedSections['components/sheets'];
 		for (const [old, now] of [['1-medium', 'medium'], ['2-expanded', 'expanded'], ['3-section', 'section']]) {
 			expect([moved[`#${old}`], moved[`#demo-${old}`]]).toEqual([`#${now}`, `#demo-${now}`]);
@@ -122,10 +119,8 @@ describe('the Sheets page of the manual documents the sheet as it behaves', () =
 	});
 
 	it('shows a sheet that saves a photo, saving and rejected by the server, and says how it sends without JavaScript', () => {
-		const sheet = docs.sections.find((section) => section.id === 'task')!.blocks;
-		const ids = sheet.flatMap(examplesOf);
-		expect(ids).toEqual(expect.arrayContaining(['save-photo', 'save-photo-busy', 'save-photo-rejected']));
-		const text = saidIn(sheet).join('\n');
+		expect(blocks.flatMap(examplesOf)).toEqual(expect.arrayContaining(['save-photo', 'save-photo-busy', 'save-photo-rejected']));
+		const text = said.join('\n');
 		expect(text).toMatch(/formulario nativo completo/);
 		expect(text).toMatch(/en un solo envío, también sin JavaScript/);
 		expect(text).toMatch(/mejora ese mismo envío con <code>onsubmit<\/code>/);

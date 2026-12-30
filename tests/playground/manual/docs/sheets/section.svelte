@@ -1,44 +1,37 @@
-<div class="t-veil"></div>
-<div class="t-sheet t-sheet--full">
-	<span class="grab"></span>
-	<div class="t-sheet-head">
-		<button class="t-iconbtn" aria-label="Regresar">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-				<path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" />
-			</svg>
-		</button>
-		<div>
-			<h4>Opciones</h4>
-			<span>Título de hoja</span>
-		</div>
-		<button class="t-iconbtn t-iconbtn--primary" aria-label="Listo">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-				<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
-			</svg>
-		</button>
+<script lang="ts">
+	import { tick } from 'svelte';
+	import Button from '../../../../../components/Button/Button.svelte';
+	import Checkbox from '../../../../../components/Checkbox/Checkbox.svelte';
+	import Field from '../../../../../components/Field/Field.svelte';
+	import List from '../../../../../components/List/List.svelte';
+	import ListItem from '../../../../../components/ListItem/ListItem.svelte';
+	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
+
+	let open = $state(false);
+	let choosing = $state(false);
+
+	// The sheet first, and then the section inside it
+	async function choose() {
+		open = true;
+		await tick();
+		choosing = true;
+	}
+</script>
+
+<Button variant="secondary" onclick={choose}>Elegir opciones</Button>
+<Sheet bind:open title="Elemento uno" closeLabel="Cerrar">
+	<div style="display:flex;flex-direction:column;gap:16px">
+		<Field label="Nombre" value="Elemento uno" />
+		<List label="Más" plain>
+			<ListItem label="Opciones" value="3" onclick={() => (choosing = true)} />
+		</List>
 	</div>
-	<div class="body">
-		<div style="display:flex;flex-direction:column;gap:8px">
-			<label class="t-choice">
-				<input type="checkbox" class="t-check" checked />
-				<span>Opción uno</span>
-			</label>
-			<label class="t-choice">
-				<input type="checkbox" class="t-check" checked />
-				<span>Opción dos</span>
-			</label>
-			<label class="t-choice">
-				<input type="checkbox" class="t-check" checked />
-				<span>Opción tres</span>
-			</label>
-			<label class="t-choice">
-				<input type="checkbox" class="t-check" />
-				<span>Opción cuatro</span>
-			</label>
-			<label class="t-choice">
-				<input type="checkbox" class="t-check" />
-				<span>Opción cinco</span>
-			</label>
-		</div>
-	</div>
-</div>
+	{#snippet footer()}<Button block onclick={() => (open = false)}>Guardar</Button>{/snippet}
+</Sheet>
+<Sheet section bind:open={choosing} title="Opciones" closeLabel="Cerrar">
+	<Checkbox label="Opción uno" checked />
+	<Checkbox label="Opción dos" checked />
+	<Checkbox label="Opción tres" checked />
+	<Checkbox label="Opción cuatro" />
+	{#snippet footer()}<Button block onclick={() => (choosing = false)}>Listo</Button>{/snippet}
+</Sheet>
