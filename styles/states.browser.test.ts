@@ -378,12 +378,33 @@ describe('a link that is alone', () => {
 			return { drawn: own.content !== 'none', shadow: own.boxShadow, height: own.height, width: Number.parseFloat(own.width) - box.width, radius: own.borderTopLeftRadius, outline: getComputedStyle(one).outlineStyle };
 		});
 
+	it('has no ring until the keyboard reaches it', async () => {
+		const page = await open({ width: 1100 });
+		try {
+			for (const name of Object.keys(LOOSE)) {
+				await page.raw.hover(named(name));
+				expect((await ringOf(page, name)).drawn, name).toBe(false);
+			}
+		} finally {
+			await page.close();
+		}
+	});
+
 	it.each(['light', 'dark'])('shows its line under the pointer, darkens its text pressed and has a ring with the keyboard (%s)', async (theme) => {
 		// The way back of an AppBar is written only on a computer
 		const page = await open({ props: { theme }, width: 1100 });
 		try {
 			const [found, expected]: Record<string, unknown>[] = [{}, {}];
 			const accent = await written(page, 'var(--accent)');
+			// The keyboard goes first with all of them: WebKit shows no focus that a script gives after the mouse
+			const focused: Record<string, unknown[]> = {};
+			for (const name of Object.keys(LOOSE)) {
+				await page.raw.keyboard.press('Shift');
+				await page.raw.locator(named(name)).focus();
+				const { shadow, ...ring } = await ringOf(page, name);
+				focused[name] = [ring, parts(shadow.replace(/\) .*/, ')')), shadow.replace(/.*\) /, ''), (await line(page, name))[1]];
+				await page.raw.locator(named(name)).blur();
+			}
 			for (const [name, [color, pressed]] of Object.entries(LOOSE)) {
 				const [rest, deep] = [await written(page, color), await written(page, pressed)];
 				const seen: unknown[] = [await line(page, name)];
@@ -391,14 +412,10 @@ describe('a link that is alone', () => {
 				seen.push(await line(page, name));
 				await page.raw.mouse.down();
 				seen.push(await line(page, name));
-				await page.raw.mouse.move(0, 0);
+				// Let go in its place: in WebKit a link that is pressed and left starts to be dragged
 				await page.raw.mouse.up();
-				expect((await ringOf(page, name)).drawn, name).toBe(false);
-				await page.raw.keyboard.press('Shift');
-				await page.raw.locator(named(name)).focus();
-				const { shadow, ...ring } = await ringOf(page, name);
-				seen.push(ring, parts(shadow.replace(/\) .*/, ')')), shadow.replace(/.*\) /, ''), (await line(page, name))[1]);
-				found[name] = seen;
+				await page.raw.mouse.move(0, 0);
+				found[name] = [...seen, ...focused[name]];
 				expected[name] = [[rest, 'clear'], [rest, rest], [deep, deep], { drawn: true, height: '30px', width: 12, radius: '8px', outline: 'none' }, accent, '0px 0px 0px 1.5px inset', 'clear'];
 			}
 			expect(found).toEqual(expected);
@@ -419,13 +436,13 @@ describe('a link inside a paragraph', () => {
 			expect(rest).toHaveLength(2);
 			await page.raw.keyboard.press('Shift');
 			await page.raw.locator(at).focus();
-			const look = await page.style(at, ['textDecorationColor', 'boxShadow', 'boxDecorationBreak', 'backgroundColor', 'outlineStyle']);
+			const look = await page.style(at, ['textDecorationColor', 'boxShadow', 'boxDecorationBreak', 'webkitBoxDecorationBreak', 'backgroundColor', 'outlineStyle']);
 			const shadows = [...look.boxShadow.matchAll(/((?:rgba?|color)\([^)]*\)) ([^,]+)/g)].map(([, color, size]) => [parts(color), size]);
 			expect(shadows).toEqual([
 				[await written(page, 'var(--surface)'), '0px 0px 0px 2px'],
 				[await written(page, 'var(--accent)'), '0px 0px 0px 3.5px']
 			]);
-			expect([parts(look.textDecorationColor), look.boxDecorationBreak, parts(look.backgroundColor), look.outlineStyle]).toEqual(['clear', 'clone', 'clear', 'none']);
+			expect([parts(look.textDecorationColor), look.boxDecorationBreak ?? look.webkitBoxDecorationBreak, parts(look.backgroundColor), look.outlineStyle]).toEqual(['clear', 'clone', 'clear', 'none']);
 			expect(await page.raw.locator(at).evaluate((one) => getComputedStyle(one, '::before').content)).toBe('none');
 			expect(await places()).toEqual(rest);
 			// It is drawn around every line, not only written
@@ -636,6 +653,25 @@ describe('a piece in more than one state', () => {
 			await page.raw.keyboard.press('Tab');
 			const red = await written(page, 'var(--danger)');
 			expect([await ground(page, at), parts((await page.style(at, ['outlineColor'])).outlineColor)]).toEqual([red, red]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
+describe('a chosen radio', () => {
+	it.each(['light', 'dark'])('adds to its ring of accent what a filled button adds (%s)', async (theme) => {
+		const page = await open({ theme });
+		try {
+			const at = named('radio');
+			const line = async () => parts((await page.style(at, ['borderTopColor'])).borderTopColor);
+			await page.raw.locator(at).evaluate((one: HTMLInputElement) => (one.checked = true));
+			const found = [await line()];
+			await page.raw.locator(at).hover();
+			found.push(await line());
+			await page.raw.mouse.down();
+			found.push(await line());
+			expect(found).toEqual(await Promise.all(GROUNDS.accent.map((one) => written(page, one))));
 		} finally {
 			await page.close();
 		}
