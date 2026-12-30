@@ -140,6 +140,10 @@
 	.demo:has(:global(.t-menu-wrap:not(.is-closed))) .stage {
 		overflow: visible;
 	}
+	/* The box cuts what goes out of it, so its ring goes inside */
+	.stage:focus-visible {
+		outline-offset: -2px;
+	}
 	.stage {
 		display: flex;
 		flex-direction: column;
