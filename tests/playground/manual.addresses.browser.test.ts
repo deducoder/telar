@@ -270,6 +270,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/qr-code': {
 		sections: { 'qr-code': '#try-it', 'with-a-caption': '#with-a-caption', size: '#size', 'long-texts': '#long-texts' },
 		demos: { 'qr-code': '#demo-qr-code', 'with-a-caption': '#demo-with-a-caption', size: '#size' }
+	},
+	'components/time-left': {
+		sections: { 'time-left': '#try-it' },
+		demos: { 'time-left': '#demo-time-left' }
 	}
 };
 

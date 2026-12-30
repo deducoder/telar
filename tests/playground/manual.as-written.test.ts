@@ -10,6 +10,7 @@ const GIVEN: Record<string, unknown[]> = {
 	errorLine: [[2, 'Falta el nombre.']],
 	announce: [[{ name: 'Sol' }, 2, 4]],
 	beforeclose: [[]],
+	label: [[12]],
 	emptyLabel: ['', 'xyz'],
 	countLabel: [0, 1, 4],
 	invalidText: ['format', 'decimals', 'min', 'max', 'step'],

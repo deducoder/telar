@@ -128,3 +128,25 @@ describe('the page of QR code in the manual', () => {
 		}
 	}, 60000);
 });
+
+describe('the page of Time left in the manual', () => {
+	it('tries TimeLeft: how much is left, when it warns and what it says at the end', async () => {
+		const page = await open('time-left');
+		try {
+			const stage = box(page, 'try-time-left').locator('[data-stage]');
+			const badge = stage.locator('.t-badge');
+			await badge.waitFor();
+			expect((await badge.textContent())!.trim()).toContain('40 min');
+			await pick(page, 'try-time-left', 'Le queda', '12 minutos');
+			await expect.poll(() => badge.getAttribute('class')).toContain('t-badge--warning');
+			await pick(page, 'try-time-left', 'Avisa a los', '5 minutos');
+			await expect.poll(() => badge.getAttribute('class')).not.toContain('t-badge--warning');
+			await pick(page, 'try-time-left', 'Le queda', 'Nada');
+			await pick(page, 'try-time-left', 'Al terminar', 'Cerrado');
+			await expect.poll(async () => (await badge.textContent())!.trim()).toBe('Cerrado');
+			await expect.poll(() => code(page, 'try-time-left')).toMatch(/minutes=\{0\}[\s\S]*expiredLabel="Cerrado"/);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+});
