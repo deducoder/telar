@@ -10,8 +10,8 @@
 	let savedName = $state('Elemento uno');
 	let savedNote = $state('');
 	let name = $state<string | null>('');
-	let note = $state<string | null>('');
-	const changed = $derived((name ?? '') !== savedName || (note ?? '') !== savedNote);
+	let note = $state('');
+	const changed = $derived((name ?? '') !== savedName || note !== savedNote);
 
 	function edit() {
 		name = savedName;
@@ -26,7 +26,7 @@
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		savedName = name ?? '';
-		savedNote = note ?? '';
+		savedNote = note;
 		open = false;
 	}
 </script>

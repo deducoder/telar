@@ -72,7 +72,7 @@
 				<StateTable loaded={docs.attempts[block.id]} />
 				<See items={toStates} />
 			{:else if block.type === 'states'}
-				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} />
+				<DocDemo id={block.id} views={block.states.map((one) => ({ ...one, demo: docs.demos[one.id] }))} title={section.title} screen={block.screen} flush={block.flush} drawn={block.drawn} inset={docs.trying?.Inset} />
 			{:else if block.type === 'rules'}
 				<ul class="rules" data-rules>{#each block.items as item}<li>{@html item}</li>{/each}</ul>
 			{:else if block.type === 'table'}

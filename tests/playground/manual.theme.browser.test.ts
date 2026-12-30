@@ -92,7 +92,7 @@ describe('an example of the manual is drawn once, in the theme in use', () => {
 					const strays = await page.raw.evaluate((wrong) => [...document.querySelectorAll(`main [data-theme="${wrong}"]`)].map((node) => node.outerHTML.slice(0, 120)), other(theme));
 					expect(strays, `${path} in ${theme}`).toEqual([]);
 					// No page draws the screen of a device: the only window is the one of a piece drawn open, which fills the box of its example with no frame of a phone
-					expect(await page.raw.locator('main iframe:not([data-stage] > iframe[data-file])').count(), path).toBe(0);
+					expect(await page.raw.locator('main iframe:not([data-stage] iframe[data-file])').count(), path).toBe(0);
 					const windows = await page.raw.locator('main iframe').evaluateAll((all) => all.map((one) => {
 						const { borderTopWidth, borderTopLeftRadius, boxShadow } = getComputedStyle(one);
 						const stage = one.parentElement!;

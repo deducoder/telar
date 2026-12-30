@@ -24,6 +24,8 @@ Una página con varios componentes empieza con el principal, como arriba. Cada u
 
 Una pieza fija en su pantalla, como `BottomAction`, se dibuja con la pantalla que la lleva, y `screen` en su `attempt` da el alto de esa pantalla: su caja es la pantalla.
 
+Una pieza que se abre encima de la página, como `Sheet`, mide su ventana y toma el foco: `drawn` en su `attempt` da el alto de una ventana propia, dentro de la caja, donde se dibuja abierta y con sus controles abajo. El ejemplo lleva el botón que la abre, como en un producto. Al cambiar un control cambia la pieza que ya está abierta. Sus estados no caben en una tabla: su sección States lleva una frase y un bloque `states`, con una pastilla y un archivo por estado.
+
 En `states`, `words` es para una pieza tan ancha como su texto, como un botón: la tabla se acomoda al ancho de su caja, para que ninguna quede sobre otra. Con `small` además, sus formas van de tres en tres hasta que cabe una columna para cada una.
 
 Un componente que no declara props (`interface Props` sin miembros, y de `$props()` solo lo que pasa de largo) tiene dos excepciones: no tiene controles (`picks` y `toggles` van vacíos y el ejemplo ocupa toda su caja) ni sección States, porque su único estado es el que ya dibuja Try it. Tampoco llevan Props su README ni su página. Lo dice su fuente (`manual/props.ts`), no la página.
