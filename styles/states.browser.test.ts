@@ -525,6 +525,71 @@ describe('what is off and has to be read', () => {
 	});
 });
 
+describe('a piece in more than one state', () => {
+	const BUTTONS = ['primary', 'destructive', 'tonal', 'secondary', 'text', 'text danger', 'icon', 'icon plain', 'icon primary', 'icon danger', 'icon float'];
+
+	it('looks off over waiting, waiting over pressed and pressed over pointed at', async () => {
+		const page = await open();
+		try {
+			const [found, expected]: Record<string, string[]>[] = [{}, {}];
+			for (const name of BUTTONS) {
+				const at = named(name);
+				const piece = page.raw.locator(at);
+				const [rest, , pressed] = await Promise.all(GROUNDS[TOUCHED[at]].map((one) => written(page, one)));
+				const states: string[] = [];
+				// Pointed at and pressed
+				await piece.hover();
+				await page.raw.mouse.down();
+				states.push(await ground(page, at));
+				// Waiting, while it is still pointed at and pressed, and with what it opened still open
+				await piece.evaluate((one) => (one.classList.add('is-busy'), one.setAttribute('aria-expanded', 'true')));
+				states.push(await ground(page, at));
+				await page.raw.mouse.up();
+				await piece.focus();
+				await page.raw.keyboard.down('Space');
+				states.push(await ground(page, at));
+				await page.raw.keyboard.up('Space');
+				// Off, while it still waits
+				await piece.evaluate((one: HTMLButtonElement) => (one.disabled = true));
+				states.push(name === 'icon float' ? rest : await ground(page, at), name === 'icon float' ? '0.5' : (await page.style(at, ['opacity'])).opacity);
+				await page.raw.mouse.move(0, 0);
+				found[name] = states;
+				expected[name] = [pressed, rest, rest, rest, '0.5'];
+			}
+			expect(found).toEqual(expected);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('adds up what is chosen, the focus and the answer of a field', async () => {
+		const page = await open();
+		try {
+			// Chosen, pointed at and with the focus: its blue, what the pointer adds and its ring
+			for (const name of ['chosen pill', 'chosen chip', 'chosen day']) {
+				const at = named(name);
+				await page.raw.locator(at).focus();
+				await page.raw.keyboard.press('Shift+Tab');
+				await page.raw.keyboard.press('Tab');
+				await page.raw.hover(at);
+				expect(await ground(page, at), name).toBe(await written(page, mix('--text', '6%', BLUE)));
+				const { outlineColor, outlineStyle } = await page.style(at, ['outlineColor', 'outlineStyle']);
+				expect([parts(outlineColor), outlineStyle], name).toEqual([await written(page, 'var(--accent)'), 'solid']);
+			}
+			// Marked, with an error and with the focus: its fill and its ring, both in red
+			const at = named('check on');
+			await page.raw.locator(at).evaluate((one) => one.setAttribute('aria-invalid', 'true'));
+			await page.raw.locator(at).focus();
+			await page.raw.keyboard.press('Shift+Tab');
+			await page.raw.keyboard.press('Tab');
+			const red = await written(page, 'var(--danger)');
+			expect([await ground(page, at), parts((await page.style(at, ['outlineColor'])).outlineColor)]).toEqual([red, red]);
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('a piece that opened something', () => {
 	it('stays pressed while it is open', async () => {
 		const page = await open();

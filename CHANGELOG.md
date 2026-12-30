@@ -82,6 +82,10 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
   - Antes: `CommandPalette` la pintaba de azul con el texto claro, como si ya estuviera elegida.
   - Después: lleva el mismo gris que la opción señalada de `Autocomplete` y de `Select`, y su texto se lee igual que el de las demás.
   - Revisa: nada, si usas el componente.
+- Un botón que espera ya no se ve señalado, presionado ni abierto.
+  - Antes: al esperar con el puntero encima, con la barra espaciadora o con su menú abierto, conservaba el fondo de ese estado.
+  - Después: apagado gana a esperando, esperando a presionado y presionado a señalado.
+  - Revisa: nada, si usas los componentes.
 - `Autocomplete`, `DatePicker`, `Menu` y `TimePicker`: se cierran cuando una persona desplaza la página.
   - Antes: lo que abren seguía ahí y podía pasar al otro lado de su campo o de su botón mientras la página se movía.
   - Después: se cierra con la rueda, el dedo o el teclado, al desplazar la página o la caja donde está, como una hoja. No elige nada, y la página sigue sin saltos. Al desplazarse por dentro, sigue abierto. Lo escrito se queda, y el teclado de un teléfono que sale o se va no cierra la lista. Lo que mueve tu código no lo cierra: va junto a su campo o su botón, como antes. Es igual en las cajas de fecha y de hora de `RangeField`.
