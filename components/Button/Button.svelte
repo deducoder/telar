@@ -34,7 +34,8 @@
 		if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) console.warn('Button: `disabledReason` needs `block`; the reason of a button that is not at full width is not shown.');
 	});
 
-	const wait = createWait(() => busy);
+	// Off wins over waiting: one that is disabled does not show its wait nor say it is busy
+	const wait = createWait(() => busy && !disabled);
 	// One that can wait has room for its wait from the start, so what the product put in it is never made again
 	const waits = $derived(busy !== undefined || !!busyLabel);
 </script>
@@ -53,7 +54,7 @@
 		class={['t-btn', `t-btn--${variant}`, variant === 'text' && danger && 't-btn--danger', block && 't-btn--block', small && 't-btn--small', wait.shown && 'is-busy']}
 		aria-describedby={reason ? [described, `${uid}-why`].filter(Boolean).join(' ') : described}
 		aria-busy={wait.shown ? 'true' : undefined}
-		aria-disabled={busy ? 'true' : undefined}
+		aria-disabled={busy && !disabled ? 'true' : undefined}
 		onclick={(event) => {
 			// A button that sends its form does not send it again
 			if (busy) return event.preventDefault();

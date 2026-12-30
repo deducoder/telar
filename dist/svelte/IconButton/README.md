@@ -32,7 +32,7 @@ Con `href` es un enlace (`<a>`), se ve igual y funciona sin JavaScript. Con `dis
 
 ### Waiting
 
-Con `busy` ignora los toques desde ese instante, no envía su formulario y conserva el foco. Si la espera pasa de 300 ms, el ícono sale y entra el anillo (`t-spin`), sin cambiar de tamaño; un lector de pantalla oye que está ocupado. Si el botón puede esperar, pasa `busy` siempre, también en `false`.
+Con `busy` ignora los toques desde ese instante, no envía su formulario y conserva el foco. Si la espera pasa de 300 ms, el ícono sale y entra el anillo (`t-spin`), sin cambiar de tamaño; un lector de pantalla oye que está ocupado. Si el botón puede esperar, pasa `busy` siempre, también en `false`. Apagado gana: un botón con `disabled` que además espera se ve y se oye solo apagado, y muestra la espera cuando deja de estarlo.
 
 ## Props
 

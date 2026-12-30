@@ -161,3 +161,44 @@ describe('IconButton that waits', () => {
 		expect([onclick.mock.calls.length, sent.mock.calls.length]).toEqual([1, 1]);
 	});
 });
+
+describe('IconButton disabled that waits', () => {
+	/** The button as the document has it, without the ids of each mount. */
+	const look = () => button().outerHTML.replace(/<!--.*?-->/g, '').replace(/ (id|aria-describedby)="[^"]*"/g, '');
+	const offOnly = (props: Record<string, unknown> = {}) => {
+		setup({ disabled: true, busy: false, ...props });
+		return look();
+	};
+
+	it.each([['a button', {}], ['one with an address', { href: '/ajustes' }]])('is exactly %s that is only disabled, however long it waits', (_, props) => {
+		const only = offOnly(props);
+		setup({ disabled: true, busy: true, ...props });
+		expect(look()).toBe(only);
+		wait(1000);
+		expect(look()).toBe(only);
+		expect([button().tagName, button().hasAttribute('aria-busy'), button().hasAttribute('aria-disabled'), ring()]).toEqual(['BUTTON', false, false, null]);
+	});
+
+	it('shows its wait 300 ms after it stops being disabled while it still waits', () => {
+		const state = setup({ disabled: true, busy: true });
+		wait(1000);
+		state.disabled = false;
+		flushSync();
+		wait(299);
+		expect(ring()).toBeNull();
+		wait(1);
+		expect(ring()).not.toBeNull();
+		expect([button().classList.contains('is-busy'), button().getAttribute('aria-busy')]).toEqual([true, 'true']);
+	});
+
+	it('goes to looking only disabled when it becomes disabled while it shows its wait', () => {
+		const only = offOnly();
+		const state = setup({ busy: true });
+		wait(300);
+		state.disabled = true;
+		flushSync();
+		expect([button().hasAttribute('aria-busy'), button().hasAttribute('aria-disabled'), ring()]).toEqual([false, false, null]);
+		wait(1000);
+		expect(look()).toBe(only);
+	});
+});
