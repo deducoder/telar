@@ -89,7 +89,8 @@ describe('Toolbar', () => {
 	it('puts the filters after the search and before the views, each one a small loose Select with its name', () => {
 		setup({ filters });
 		const bar = document.querySelector('.t-toolbar')!;
-		expect(Array.from(bar.children).map((c) => c.className)).toEqual(['t-affix', 't-toolbar-filters', 't-toolbar-end', 't-seg t-seg--icons']);
+		expect(Array.from(bar.children).map((c) => c.className)).toEqual(['t-affix', 't-toolbar-tools']);
+		expect(Array.from(bar.children[1].children).map((c) => c.className)).toEqual(['t-toolbar-filters', 't-toolbar-end', 't-seg t-seg--icons']);
 		const group = bar.querySelector('.t-toolbar-filters')!;
 		expect([group.getAttribute('role'), group.getAttribute('aria-label')]).toEqual(['group', 'Filtros']);
 		for (const one of group.children) expect(one.matches('.t-select--compact.t-field--small')).toBe(true);

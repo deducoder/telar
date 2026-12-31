@@ -61,18 +61,7 @@
 	}
 </script>
 
-<div class="t-toolbar">
-	<label class="t-affix">
-		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
-		<input class="t-input" type="search" placeholder={searchLabel} aria-label={searchLabel} bind:value={search} oninput={() => onsearch?.(search)} />
-	</label>
-	{#if filters?.length}
-		<div class="t-toolbar-filters" role="group" aria-label={filtersLabel}>
-			{#each filters as one (one.key)}
-				<Select compact small label={one.label} placeholder={one.all} optional={one.all} options={one.options} value={chosen[one.key] ?? null} onchange={(value) => filter({ ...chosen, [one.key]: value })} />
-			{/each}
-		</div>
-	{/if}
+{#snippet ways()}
 	{#if views}
 		<span class="t-toolbar-end"></span>
 		<div class="t-seg t-seg--icons" role="group" aria-label={viewsLabel}>
@@ -82,6 +71,26 @@
 				</button>
 			{/each}
 		</div>
+	{/if}
+{/snippet}
+
+<div class="t-toolbar">
+	<label class="t-affix">
+		<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SEARCH} /></svg>
+		<input class="t-input" type="search" placeholder={searchLabel} aria-label={searchLabel} bind:value={search} oninput={() => onsearch?.(search)} />
+	</label>
+	{#if filters?.length}
+		<!-- The filters and the views go down together, so the views are never alone under the search -->
+		<div class="t-toolbar-tools">
+			<div class="t-toolbar-filters" role="group" aria-label={filtersLabel}>
+				{#each filters as one (one.key)}
+					<Select compact small label={one.label} placeholder={one.all} optional={one.all} options={one.options} value={chosen[one.key] ?? null} onchange={(value) => filter({ ...chosen, [one.key]: value })} />
+				{/each}
+			</div>
+			{@render ways()}
+		</div>
+	{:else}
+		{@render ways()}
 	{/if}
 </div>
 {#if pills}

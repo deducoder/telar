@@ -27,7 +27,7 @@ La barra de herramientas de escritorio (`t-toolbar`) lleva la búsqueda (`t-affi
 
 ### Filters
 
-Con `filters`, cada filtro es un `Select` suelto y chico, después de la búsqueda (`t-toolbar-filters`). Sin elegir dice `all`; al elegir, dice cuál. Cada uno elige una sola opción, y la primera de su lista es `all`, que lo quita.
+Con `filters`, cada filtro es un `Select` suelto y chico, después de la búsqueda (`t-toolbar-filters`), y las vistas siguen al final (los dos dentro de `t-toolbar-tools`). Sin elegir dice `all`; al elegir, dice cuál. Cada uno elige una sola opción, y la primera de su lista es `all`, que lo quita.
 
 ```svelte
 <Toolbar
@@ -40,6 +40,8 @@ Con `filters`, cada filtro es un `Select` suelto y chico, después de la búsque
 	bind:chosen
 />
 ```
+
+Si no caben junto a la búsqueda, bajan todos juntos a su propio renglón, con las vistas al final.
 
 `all` nombra lo que filtra, como «Todas las categorías» y no «Todas», porque nada más lo dice a la vista. Para una sola cosa con pocas opciones también sirven las píldoras.
 
