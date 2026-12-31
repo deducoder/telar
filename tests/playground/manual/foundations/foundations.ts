@@ -258,6 +258,7 @@ export const motionFamilies: MotionFamily[] = [
 			{ name: 'Grupo de filtros o etiquetas', piece: 'ChipGroup', moments: ['Toque'], note: 'El que se quita se desvanece en su lugar y después los demás se deslizan para cerrar el hueco.' },
 			{ name: 'Color de la marca', piece: 't-swatch', moments: ['Toque'] },
 			{ name: 'Fila', piece: 't-row', moments: ['Toque'] },
+			{ name: 'Tabla', piece: 'Table', moments: ['Toque'], note: 'Al ordenar, las filas cambian sin animación. En un teléfono, cuando su título se va con la lista, sus botones llegan arriba y `AppBar` les deja el lugar.' },
 			{ name: 'Opción', piece: 't-choice', moments: ['Toque'] },
 			{ name: 'Enlace', piece: 'Link', moments: ['Toque'] },
 			{ name: 'Páginas de una lista', piece: 'Pagination', moments: ['Toque'], note: 'Sus números cambian de lugar de una página a otra, así que ninguna marca viaja entre ellos.' },

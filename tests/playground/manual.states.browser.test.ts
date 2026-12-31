@@ -30,7 +30,7 @@ const looks = (page: Page, selector: string) =>
 				const now = getComputedStyle(node);
 				const after = getComputedStyle(node, '::after');
 				const ring = now.outlineStyle === 'none' || now.outlineWidth === '0px' ? '' : [now.outlineColor, now.outlineOffset];
-				return [now.backgroundColor, now.color, now.opacity, now.boxShadow, now.transform, now.scale, now.filter, now.borderColor, now.textDecorationColor, ring, after.transform, after.borderColor, after.boxShadow, node.childElementCount ? '' : node.textContent].join(' ');
+				return [now.backgroundColor, now.color, now.opacity, now.boxShadow, now.transform, now.scale, now.filter, now.borderColor, now.textDecorationColor, ring, after.transform, after.borderColor, after.boxShadow, after.outlineStyle === 'none' ? '' : after.outlineColor, node.childElementCount ? '' : node.textContent].join(' ');
 			})
 			.join('\n')
 	);

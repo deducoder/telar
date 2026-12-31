@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../shared/hold.js';
 	import type { Snippet } from 'svelte';
+	import { deprecated } from '../shared/deprecated';
 
 	interface Column {
 		key: string;
@@ -37,6 +38,8 @@
 	const CHEVRON = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
 
 	let { columns, rows, cols, label, current, end, onopen }: Props = $props();
+
+	$effect(() => deprecated({ component: 'WideRows', name: 'WideRows', replacement: 'Table', removedIn: '0.17.0' }));
 
 	function tap(event: MouseEvent, row: Row) {
 		if (!onopen) return;

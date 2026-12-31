@@ -7,6 +7,10 @@ interface Item {
     separated?: boolean;
     /** Path data of a 960-unit icon, as in `t-ico`. */
     icon?: string;
+    /** Whether it is the chosen one, in a menu that is one choice, as by what to sort. Every option of that choice says it. */
+    checked?: boolean;
+    /** Path data of what marks the chosen one at its end, a check when it is not given. */
+    mark?: string;
     /** Shown but not available now: muted, focusable and announced as disabled; choosing it does nothing. */
     off?: boolean;
     /** Why an option is off, on a second line. */

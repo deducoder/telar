@@ -58,6 +58,8 @@ export const givenTo = (form: Props, props?: Props | ((form: Props) => Props)): 
 export interface Attempt {
 	/** The values that the code writes with a name (`BELL`), as the strokes of the icons. */
 	names?: Record<string, string>;
+	/** The type of a list, by its prop, when what is in it does not say it by itself. The file imports it with its component. */
+	types?: Record<string, string>;
 	/** The pick that turns the piece into another one: the example is drawn again at once instead of moving from one to the other. */
 	shape?: string;
 	/** What the example takes by name and is no prop: it chooses which part of it is drawn (`{#if inside === 'text'}`), and its code has only that part. */
@@ -70,6 +72,8 @@ export interface Attempt {
 	drawn?: number | [wide: number, narrow: number];
 	/** The piece needs the whole width of its box: its controls go under it, not next to it. */
 	wide?: boolean;
+	/** The piece takes the whole box: its form depends on the room it has. */
+	whole?: boolean;
 	picks: Pick[];
 	toggles: Toggle[];
 	/** The props of the piece from the ones the controls give. */

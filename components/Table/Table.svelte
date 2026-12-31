@@ -1,0 +1,457 @@
+<script lang="ts" module>
+	import type { Status } from '../shared/status';
+
+	/** What a cell of a `status` column holds: its symbol and tone come from `status`, and `label` is its name. */
+	export interface CellStatus {
+		status: Status;
+		label: string;
+	}
+
+	export interface Column<R = any> {
+		/** The property of each row that it shows. */
+		key: string;
+		/** Its header. */
+		label: string;
+		/** A `number` goes at the right. A `status` holds `{ status, label }`. */
+		type?: 'text' | 'number' | 'status';
+		/** How its value is written: `$1,450`. The rows are sorted by the value, not by this text. */
+		format?: (value: any, row: R) => string;
+	}
+
+	/** By the `key` of which column, and whether from the last one to the first. */
+	export interface Sort {
+		by: string;
+		down?: boolean;
+	}
+
+	/** What it says by itself. */
+	export interface Texts {
+		/** The button that sorts, on a phone. */
+		sort: string;
+		/** The button that starts choosing, on a phone. */
+		pick: string;
+		/** The checkbox of all, seen on a phone while none is chosen. */
+		all: string;
+		/** The checkbox of a row, by its name. */
+		one: (name: string) => string;
+		/** How many are chosen of how many there are. */
+		chosen: (count: number, of: number) => string;
+		/** The button that ends choosing, on a phone. */
+		done: string;
+		/** The X that leaves none chosen. */
+		stop: string;
+		/** What a screen reader calls the actions of what is chosen. */
+		actions: string;
+		/** The button that opens the other actions, when they are four or more. */
+		more: string;
+		/** The button that goes back to the start of the table, on a phone, by what the table is called. */
+		top: (name: string) => string;
+	}
+
+	/** Something that can be done with what is chosen, as in `ActionBar`. */
+	export interface Action {
+		label: string;
+		/** Path data of a 960-unit icon, as in `t-ico`. */
+		icon: string;
+		onclick?: () => void;
+		/** It does not apply to what is chosen: it is drawn off in its place. */
+		disabled?: boolean;
+	}
+
+	const TEXTS: Texts = {
+		sort: 'Ordenar',
+		pick: 'Elegir varias',
+		all: 'Elegir todo',
+		one: (name) => `Elegir ${name}`,
+		chosen: (count, of) => `${count} de ${of} elegidos`,
+		done: 'Listo',
+		stop: 'Dejar de elegir',
+		actions: 'Con lo elegido',
+		more: 'Más',
+		top: (name) => `Ir al inicio de ${name}`
+	};
+</script>
+
+<script lang="ts" generics="R extends { id: string; [key: string]: any }">
+	import { tick, type Snippet } from 'svelte';
+	import '../shared/hold.js';
+	import ActionBar from '../ActionBar/ActionBar.svelte';
+	import Badge from '../Badge/Badge.svelte';
+	import Button from '../Button/Button.svelte';
+	import IconButton from '../IconButton/IconButton.svelte';
+	import Menu from '../Menu/Menu.svelte';
+	import Skeleton from '../Skeleton/Skeleton.svelte';
+	import { warnOnce } from '../shared/deprecated';
+	import { reach } from '../shared/reach.svelte';
+	import { scrollerOf } from '../shared/scroller';
+	import { lineOf, takeLine } from '../shared/top-line.svelte';
+	import { asideOf } from './aside';
+	import { follow } from './follow';
+	import { ordered } from './order';
+
+	interface Props {
+		/** The first one is the name of each row. */
+		columns: Column<R>[];
+		/** The data of the product, each one with its `id`. */
+		rows: R[];
+		/** `rows` for what is on its own, as products or people. `group` for records of one same thing, as the sales of a day. */
+		kind?: 'rows' | 'group';
+		/** Over the table, which it also names for a screen reader. */
+		title?: string;
+		/** What a screen reader calls it when it has no `title`. */
+		label?: string;
+		/** How many there are: «5 en total». Only in `rows`. */
+		count?: string;
+		/** The sum, as the last row, under the last column of numbers. Only in `group`. */
+		total?: { label: string; value: string };
+		/** Where the detail of a row is: the whole row is touched, and has an arrow at its end. A row without it opens nothing. */
+		href?: (row: R) => string | undefined;
+		/** When a row is touched, instead of following its link. Without `href`, each row is a button. */
+		onopen?: (row: R) => void;
+		/** The `id` of the row that is open now, as beside a `SidePanel`. */
+		current?: string;
+		/** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
+		sort?: Sort;
+		/** The `id` of the rows that are chosen. With it, each row has its checkbox. */
+		selected?: string[];
+		/** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
+		actions?: Action[];
+		/** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
+		loading?: boolean;
+		/** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
+		empty?: Snippet;
+		/** It takes the height of its place and only its list scrolls, under a title and headers that stay: for a screen of a computer that is all the table. Its place has a height. */
+		fill?: boolean;
+		/** Its own texts, each one apart. */
+		texts?: Partial<Texts>;
+	}
+
+	const ARROW = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+	const PICK = 'M222-200 80-342l56-56 85 85 170-170 56 57-225 226Zm0-320L80-662l56-56 85 85 170-170 56 57-225 226Zm298 240v-80h360v80H520Zm0-320v-80h360v80H520Z';
+	const X = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
+	const DOWN = 'M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z';
+	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
+	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
+
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, fill = false, texts }: Props = $props();
+
+	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
+	const FORMS = [62, 48, 70, 54];
+
+	const uid = $props.id();
+	const say = $derived({ ...TEXTS, ...texts });
+	const group = $derived(kind === 'group');
+	/** There is nothing to choose, nor a total of it. */
+	const none = $derived(!rows.length);
+	const blank = $derived(none && !loading);
+	/** Where the total goes. */
+	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
+	const opens = $derived(!!(href || onopen));
+	// The state of a row that opens is only its symbol, as in a list: its name is in the detail
+	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(min(104px,12cqi),max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
+	const tracks = $derived((selected && !blank ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
+
+	let root = $state<HTMLElement>();
+	/** The table is laid out as on a phone, the same width as in telar.css. */
+	const narrow = () => !!root && root.getBoundingClientRect().width < 600;
+	let small = $state(false);
+	let scroller = $state<HTMLElement>();
+	/** How much wider than the table the line of the page is when there are other things beside it, in px. */
+	const BESIDE = 96;
+	/** The line of an `AppBar` is of all the page and not of this table, which is only a part of it: it stays. */
+	let beside = $state(false);
+	/** How wide each pill is, what the page leaves at each side of the table, and the room at the top of the box that scrolls it. */
+	let widths = $state({ up: 0, acts: 0, all: 0, done: 0, left: 0, right: 0, pad: 0 });
+	function measure() {
+		small = narrow();
+		scroller = scrollerOf(root!);
+		const over = line?.getBoundingClientRect().width ?? 0;
+		beside = small && over > root!.getBoundingClientRect().width + BESIDE;
+		if (!small) return;
+		const wide = (part: string) => root!.querySelector(`.t-table-${part}`)?.getBoundingClientRect().width ?? 0;
+		const [here, around] = [root!, scroller ?? document.documentElement].map((one) => one.getBoundingClientRect());
+		widths = { up: wide('up'), acts: wide('acts'), all: wide('all'), done: wide('done'), left: here.left - around.left, right: around.right - here.right, pad: scroller ? parseFloat(getComputedStyle(scroller).paddingTop) : 0 };
+	}
+	$effect(() => {
+		// The parts it measures come and go with the rows and with what can be chosen
+		void [blank, !selected];
+		const over = line;
+		if (!root || !head || typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(measure);
+		for (const one of [root, ...head.querySelectorAll('.t-table-up,.t-table-acts,.t-table-all,.t-table-done')]) watch.observe(one);
+		if (over) watch.observe(over);
+		return () => watch.disconnect();
+	});
+
+	let head = $state<HTMLElement>();
+	/** The title has gone under the list, and its place is taken by a way back to it. */
+	let over = $state(false);
+	let near = $state(false);
+	let has = $state(false);
+	let following: ReturnType<typeof follow> | undefined;
+	$effect(() => {
+		void scroller;
+		if (!small || beside || blank || !root || !head) return;
+		const mine = (following = follow(root, head, (now) => ({ over, near, has } = now)));
+		return () => {
+			mine.stop();
+			following = undefined;
+		};
+	});
+	$effect(() => {
+		void [sorted.length, widths.pad, barred];
+		following?.look();
+	});
+	/** What the line at the top belongs to: the box that scrolls, or the page. */
+	const page = $derived(small ? (scroller ?? document.documentElement) : undefined);
+	const line = $derived(page && lineOf(page));
+	const barred = $derived(!!line && !beside);
+	// An `AppBar` gives its place to the title that arrives, and to what is being chosen
+	$effect(() => {
+		if (page && !beside && (has || choosing)) return takeLine(page);
+	});
+	function toStart() {
+		root?.querySelector<HTMLElement>('.t-table-acts .t-iconbtn')?.focus({ preventScroll: true });
+		following?.start();
+	}
+	/** The box of the list scrolls by itself, and its rows are under the headers. */
+	let box = $state<HTMLElement>();
+	let passed = $state(false);
+	/** Its rows do not fit in its place, which changes as they come and go. */
+	let spills = $state(false);
+	$effect(() => {
+		if (!fill || !box || typeof ResizeObserver === 'undefined') return;
+		const list = box;
+		const watch = new ResizeObserver(() => (spills = list.scrollHeight > list.clientHeight));
+		for (const one of [list, ...list.children]) watch.observe(one);
+		return () => watch.disconnect();
+	});
+	const content = reach();
+	/** What an `ActionBar` covers the end of: the box of the list when it is what scrolls. */
+	const covered = $derived(fill && small && box && spills ? box : scroller);
+	// As in `ActionBar`: up to three are in view. With more, the first two, and a menu has the others
+	const seen = $derived(actions.length > 3 ? actions.slice(0, 2) : actions);
+	const rest = $derived(actions.slice(seen.length));
+
+	// On a phone choosing starts and ends with a button, so it goes on with none chosen. With room, it is only having some
+	let began = $state(false);
+	const here = $derived(rows.filter((row) => selected?.includes(row.id)).length);
+	/** Also the ones that a search leaves out of `rows`: what is done with what is chosen takes them too. */
+	const chosen = $derived(selected?.length ?? 0);
+	const choosing = $derived(!!selected && !none && ((small && began) || chosen > 0));
+	$effect.pre(() => {
+		if (!small) began = false;
+	});
+	// The checkboxes come and go on a phone, and what is in the rows moves aside
+	const aside = $derived(root && asideOf(root));
+	let was = false;
+	$effect.pre(() => {
+		if (choosing === was) return;
+		was = choosing;
+		if (small && aside) tick().then(aside());
+	});
+	/** What is chosen was changed here, and not by the product. */
+	let mine = false;
+	$effect.pre(() => {
+		const left = none || !selected?.length;
+		if (!mine && left) {
+			began = false;
+			// An action left nothing chosen, and it goes with the line it was in
+			if (root?.querySelector('.t-table-chosen')?.contains(document.activeElement)) focusOn(back());
+		}
+		mine = false;
+	});
+	function choose(ids: string[]) {
+		mine = true;
+		selected = ids;
+		began = narrow();
+	}
+	const toggle = (id: string) => choose(selected?.includes(id) ? selected.filter((one) => one !== id) : [...(selected ?? []), id]);
+	function toggleAll() {
+		const all = rows.map((row) => row.id);
+		const others = (selected ?? []).filter((id) => !all.includes(id));
+		choose(here === rows.length ? others : [...others, ...all]);
+	}
+	const focusOn = (selector: string) => tick().then(() => root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+	/** Where choosing starts. */
+	const back = () => (blank ? '.t-table-empty' : narrow() ? '.t-table-acts .t-iconbtn:not([aria-haspopup])' : 'thead .t-check');
+	function start() {
+		began = true;
+		focusOn('.t-table-all .t-check');
+	}
+	function stop() {
+		choose([]);
+		began = false;
+		focusOn(back());
+	}
+	/** While rows are chosen on a phone, a touch anywhere in one chooses it, also over its link. */
+	function touched(event: MouseEvent, row: R) {
+		if (!choosing || !narrow() || (event.target as Element).closest('.t-check')) return;
+		event.preventDefault();
+		event.stopPropagation();
+		toggle(row.id);
+	}
+
+	const valueOf = (row: R, column: Column<R>): any => row[column.key];
+	const orders = $derived(columns.map((column) => ({ value: column.key, label: column.label, checked: column.key === sort?.by, mark: sort?.down ? DOWN : UP })));
+	const by = $derived(columns.find((column) => column.key === sort?.by));
+	const sorted = $derived(by ? ordered(rows, (row) => (by.type === 'status' ? valueOf(row, by)?.label : valueOf(row, by)), sort?.down) : rows);
+	function turn(key: string) {
+		sort = { by: key, down: sort?.by === key && !sort.down };
+	}
+	/** What a phone says under the name: the rest of the texts, and the state when its symbol is not in view. */
+	const under = (row: R) =>
+		columns
+			.map((column, at) => (!at || at === sum ? '' : column.type !== 'status' ? written(row, column) : opens ? '' : (valueOf(row, column)?.label ?? '')))
+			.filter(Boolean)
+			.join(' · ');
+	/** There is something to say under the name. */
+	const lined = $derived(columns.some((column, at) => at > 0 && at !== sum && (column.type !== 'status' || !opens)));
+	function written(row: R, column: Column<R>): string {
+		const value = valueOf(row, column);
+		if (column.format) return column.format(value, row);
+		return value === undefined || value === null ? '' : String(value);
+	}
+
+	/** A link that is opened in another tab, or saved, is the business of the browser. */
+	function open(event: MouseEvent, row: R) {
+		if (!onopen || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		onopen(row);
+	}
+
+	$effect(() => {
+		if (!title && !label) warnOnce('Table', 'it needs `title`, or `label` when its title is not seen: without one of them a screen reader does not say what the table is.');
+	});
+</script>
+
+{#snippet name(text: string)}<span>{text}</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/snippet}
+<!-- Seen on a phone, where the cells it is made of are only heard -->
+{#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
+
+{#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
+{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={here > 0 && here === rows.length} indeterminate={chosen > 0 && here < rows.length} onchange={toggleAll} />{/snippet}
+
+<!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
+<!-- svelte-ignore a11y_no_redundant_roles -->
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
+	<div
+		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
+		bind:this={head}
+		style:--t-table-pad="{widths.pad}px"
+		style:--t-table-start="{choosing ? widths.all : widths.up}px"
+		style:--t-table-end="{choosing ? widths.done : widths.acts}px"
+		style:--t-table-l="{widths.left}px"
+		style:--t-table-r="{widths.right}px"
+	>
+		<!-- What is touched over the list is on a surface: one for each side, that changes its width when choosing starts -->
+		<span class="t-table-pill t-table-pill--start" aria-hidden="true"></span>
+		<span class="t-table-pill t-table-pill--end" aria-hidden="true"></span>
+		<div class="t-table-line" inert={choosing}>
+			{#if !blank}<button type="button" class="t-table-up" inert={!over} aria-label={say.top(title ?? label ?? '')} onclick={toStart}>{@render drawing(UP)}{#if title}<span>{title}</span>{/if}</button>{/if}
+			<div class="t-table-id">
+				{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
+				{#if count && !group}<span class="t-table-count">{count}</span>{/if}
+			</div>
+			<div class="t-table-acts">
+				{#if !blank}
+					<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
+						{#snippet trigger()}{@render drawing(SORT)}{/snippet}
+					</Menu>
+					{#if selected}<IconButton label={say.pick} variant="text" disabled={none} onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
+				{/if}
+			</div>
+		</div>
+		{#if selected && !blank}
+			{@const counted = chosen ? say.chosen(chosen, rows.length + chosen - here) : ''}
+			<div class="t-table-chosen" inert={!choosing}>
+				<label class="t-table-all">{@render ofAll()}<span>{counted || say.all}</span></label>
+				<span class="t-table-stop"><IconButton label={say.stop} variant="text" onclick={stop}>{@render drawing(X)}</IconButton></span>
+				<span class="t-table-many">{counted}</span>
+				{#if actions.length}
+					<div class="t-table-do" role="group" aria-label={say.actions}>
+						{#each seen as action, at (at)}<Button variant="tonal" small disabled={action.disabled} onclick={() => action.onclick?.()}>{action.label}</Button>{/each}
+						{#if rest.length}
+							<Menu label={say.more} triggerClass="t-btn t-btn--tonal t-btn--small" items={rest.map((action, at) => ({ value: `${at}`, label: action.label, icon: action.icon, off: action.disabled }))} onselect={(at) => rest[Number(at)].onclick?.()}>
+								{#snippet trigger()}{say.more}{/snippet}
+							</Menu>
+						{/if}
+					</div>
+				{/if}
+				<span class="t-table-done"><Button variant="text" small onclick={stop}>{say.done}</Button></span>
+			</div>
+			<span class="t-vh" role="status">{counted}</span>
+		{/if}
+	</div>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div
+		class="t-table-box"
+		bind:this={box}
+		role={fill && content.scrolls ? 'group' : undefined}
+		aria-label={fill && content.scrolls ? (title ?? label) : undefined}
+		tabindex={fill && content.scrolls ? 0 : undefined}
+		onscroll={() => (passed = !!box && box.scrollTop > 0)}
+		{@attach fill && content.attach}
+	>
+		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label} aria-busy={loading || undefined}>
+			<thead role="rowgroup">
+				<tr role="row">
+					{#if selected && !blank}<th role="columnheader" scope="col" class="t-table-check">{@render ofAll()}</th>{/if}
+					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by || blank ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}>{#if !blank}<button type="button" class="t-table-sort" onclick={() => turn(column.key)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button>{/if}<span class="t-table-said">{column.label}</span></th>{/each}
+				</tr>
+			</thead>
+			<tbody role="rowgroup">
+				{#each sorted as row (row.id)}
+					{@const to = href?.(row)}
+					{@const opened = to !== undefined || (!!onopen && !href)}
+					{@const now = row.id === current ? 'true' : undefined}
+					{@const on = !!selected?.includes(row.id)}
+					<!-- What is touched is its checkbox, which the keyboard and a screen reader have: the row only makes it bigger -->
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
+					<tr role="row" class={[opened && 't-table-row', now && 'is-current', on && 'is-chosen']} onclickcapture={(event) => touched(event, row)}>
+						{#if selected}<td role="cell" class="t-table-check"><input type="checkbox" class="t-check" aria-label={say.one(written(row, columns[0]))} checked={on} onchange={() => toggle(row.id)} /></td>{/if}
+						{#each columns as column, at (column.key)}
+							{#if !at && opened}
+								<td role="cell" class="t-table-name">
+									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={now} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
+									{:else}<button type="button" class="t-table-open" aria-current={now} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
+									{@render more(row)}
+								</td>
+							{:else if column.type === 'status'}
+								{@const state = valueOf(row, column) as CellStatus | undefined}
+								<td role="cell" class="t-table-state">{#if state}<Badge status={state.status} label={state.label} plain={!opens} compact={opens} />{/if}</td>
+							{:else}
+								<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key']}>{written(row, column)}{#if !at}{@render more(row)}{/if}</td>
+							{/if}
+						{/each}
+					</tr>
+				{:else}
+					{#if loading}
+						{#each FORMS as wide (wide)}
+							<tr role="row" aria-hidden="true">
+								{#if selected}<td role="cell" class="t-table-check"><Skeleton width={20} height={20} style="border-radius:6px" /></td>{/if}
+								{#each columns as column, at (column.key)}
+									<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>
+										<Skeleton shape="line" width={column.type === 'number' ? 56 : column.type === 'status' ? 20 : `${wide}%`} />
+										{#if !at && lined}<small><Skeleton shape="line" width="38%" /></small>{/if}
+									</td>
+								{/each}
+							</tr>
+						{/each}
+					{/if}
+				{/each}
+			</tbody>
+			{#if total && group && !none}
+				<tfoot role="rowgroup">
+					<tr role="row">
+						{#if selected}<td role="cell" class="t-table-check"></td>{/if}
+						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>{at === 0 ? total.label : at === sum ? total.value : ''}</td>{/each}
+					</tr>
+				</tfoot>
+			{/if}
+		</table>
+		{#if blank && empty}<div class="t-table-empty" tabindex="-1">{@render empty()}</div>{/if}
+	</div>
+</div>
+<!-- Out of the table: a box that is measured holds what is fixed to the window -->
+{#if selected && actions.length}<ActionBar {actions} open={small && choosing && chosen > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}

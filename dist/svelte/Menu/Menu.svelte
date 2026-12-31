@@ -12,6 +12,10 @@
 		separated?: boolean;
 		/** Path data of a 960-unit icon, as in `t-ico`. */
 		icon?: string;
+		/** Whether it is the chosen one, in a menu that is one choice, as by what to sort. Every option of that choice says it. */
+		checked?: boolean;
+		/** Path data of what marks the chosen one at its end, a check when it is not given. */
+		mark?: string;
 		/** Shown but not available now: muted, focusable and announced as disabled; choosing it does nothing. */
 		off?: boolean;
 		/** Why an option is off, on a second line. */
@@ -37,6 +41,8 @@
 		/** The product's choice for the menu of the trigger that is a link when it is held: `menu` or `none`. Without it, telar.css decides. */
 		triggerHold?: 'menu' | 'none';
 	}
+
+	const CHECK = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 
 	let { items, trigger, label, triggerClass = '', triggerHref, center = false, open = $bindable(false), onselect, triggerHold }: Props = $props();
 
@@ -66,7 +72,7 @@
 		}
 	});
 
-	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]')) : []);
+	const options = () => (panel ? Array.from(panel.querySelectorAll<HTMLElement>('[role^="menuitem"]')) : []);
 
 	function choose(value: string) {
 		if (items.find((item) => item.value === value)?.off) return;
@@ -98,7 +104,7 @@
 	});
 </script>
 
-{#snippet content(item: Item)}{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}{/snippet}
+{#snippet content(item: Item)}{#if item.icon}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.icon} /></svg>{/if}{#if item.off && item.reason}<span class="t-menu-two">{item.label}<small id="{uid}-{item.value}">{item.reason}</small></span>{:else}{item.label}{/if}{#if item.checked}<svg class="t-ico t-menu-mark" viewBox="0 -960 960 960" aria-hidden="true"><path d={item.mark ?? CHECK} /></svg>{/if}{/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div bind:this={wrap} style="position:relative;display:inline-block" onkeydown={place.onescape}>
@@ -164,7 +170,8 @@
 				{:else}
 					<button
 						type="button"
-						role="menuitem"
+						role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+						aria-checked={item.checked}
 						tabindex="-1"
 						class={[item.danger && 'danger', item.off && 'is-off']}
 						aria-disabled={item.off ? 'true' : undefined}

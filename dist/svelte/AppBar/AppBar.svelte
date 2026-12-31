@@ -6,6 +6,8 @@
 	import Menu from '../Menu/Menu.svelte';
 	import '../shared/hold.js';
 	import { milliseconds, token } from '../shared/motion';
+	import { scrollerOf } from '../shared/scroller';
+	import { linePushed, lineTaken, ownLine } from '../shared/top-line.svelte';
 
 	const ARROW = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const MORE =
@@ -90,11 +92,6 @@
 	const one = () => parseFloat(token(head!, '--t-appbar-line')) || 44;
 	const pillWith = (some: number) => some * one() + (some - 1) * FEW;
 
-	/** The box that scrolls what is in it, or nothing when it is the page. */
-	function boxOf(one: HTMLElement): HTMLElement | undefined {
-		for (let up = one.parentElement; up && up !== document.body && up !== document.documentElement; up = up.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(up).overflowY)) return up;
-	}
-
 	/** The box that leaves the room of the line over what the browser brings into sight. */
 	let roomy: HTMLElement | undefined;
 	let taken = 0;
@@ -122,7 +119,7 @@
 	}
 
 	function measure() {
-		const box = scroller ?? boxOf(head!);
+		const box = scroller ?? scrollerOf(head!);
 		// Where it is with nothing scrolled, wherever the page is now
 		head!.style.position = 'static';
 		const { top, left, right } = head!.getBoundingClientRect();
@@ -398,10 +395,26 @@
 		};
 	});
 
+	/** What scrolls under the line: a box, or the page. */
+	let page = $state<Element>();
+	/** The title of a list that has arrived here has its place now, with its own buttons. */
+	const given = $derived(!!page && lineTaken(page));
+	/** How far what arrives has pushed it. */
+	const push = $derived(page ? linePushed(page) : 0);
+	$effect(() => {
+		if (!sticky || !head || !row) return;
+		const box = (page = scroller ?? scrollerOf(head) ?? document.documentElement);
+		const leave = ownLine(box, row);
+		return () => {
+			leave();
+			page = undefined;
+		};
+	});
+
 	$effect(() => {
 		if (!sticky || !head || !row) return;
 		const sizes = new ResizeObserver(measure);
-		for (const one of [head, head.parentElement!, row, scroller ?? boxOf(head) ?? document.documentElement]) sizes.observe(one);
+		for (const one of [head, head.parentElement!, row, scroller ?? scrollerOf(head) ?? document.documentElement]) sizes.observe(one);
 		// Heard on its way down: a box that scrolls tells nobody around it
 		window.addEventListener('scroll', look, { capture: true, passive: true });
 		// Both are told before the browser brings into sight what takes the focus
@@ -436,7 +449,8 @@
 
 <header
 	bind:this={head}
-	class={['t-appbar', back && 't-appbar--back', under && 't-appbar--under', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away']}
+	class={['t-appbar', back && 't-appbar--back', under && 't-appbar--under', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away', given && 'is-given', push > 0 && 'is-pushed']}
+	style:--t-appbar-push={push || undefined}
 	style:--t-appbar-rest={place && `${place.rest}px`}
 	style:--t-appbar-pad={place && `${place.pad}px`}
 	style:--t-appbar-clear={place?.boxed ? `${place.clear}px` : undefined}
@@ -448,7 +462,7 @@
 	style:--t-appbar-side={place && `${side}px`}
 >
 	{#if back || own || list.length || sticky}
-		<div bind:this={row} class="t-appbar-row">
+		<div bind:this={row} class="t-appbar-row" inert={given}>
 			{#if back}<div class="t-appbar-back"><IconButton label={back.label} href={back.href}>{@render icon(ARROW)}</IconButton><a class="t-appbar-from" href={back.href} aria-label={back.label}>{@render icon(ARROW)}<span>{back.name ?? back.label}</span></a></div>{/if}
 			<!-- The same title, for the eyes: what is heard is the one under the buttons -->
 			{#if sticky}

@@ -64,6 +64,10 @@ Si el contenido se desplaza dentro de una caja y no con la página, Telar la enc
 
 En una computadora, al irse el título queda una línea de lado a lado con el lugar, el símbolo de su estado, el título y las acciones, que no se mueven.
 
+### Over a Table
+
+En un teléfono, cuando el título de una `Table` llega arriba, `AppBar` le da su lugar: se van la flecha, el título y las acciones, también para el teclado y un lector de pantalla, y regresan cuando la tabla baja o termina. Lo mismo mientras se eligen filas. Una tabla que es solo una columna de la pantalla no lo quita. No hay que hacer nada: con `sticky` y los dos en lo mismo que se desplaza, se avisan entre ellos.
+
 ### Long title
 
 Si el título no cabe entre los botones, dos o más acciones se juntan en el menú y, si aún no cabe, se corta con «…». Arriba de la página siempre se lee completo. Al juntarse, la píldora toma su nuevo ancho con el resorte con que cambia de pestaña: el ícono que se va se encoge, el que llega crece y ⋮, si ya estaba, se queda en su lugar. Con menos movimiento cambia de una vez.
@@ -95,6 +99,8 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 - `Menu`: las acciones que no están a la vista
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `shared/motion`: las duraciones y curvas con que la píldora cambia de ancho
+- `shared/scroller`: la caja que se desplaza con ella dentro
+- `shared/top-line`: a quién le da su lugar arriba
 
 ## Tests
 

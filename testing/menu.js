@@ -30,7 +30,9 @@ export function menu(page, name, { timeout = TIMEOUT } = {}) {
 	// The menu takes the name of its trigger, and stays in the page, folded into it, while it is closed
 	const root = page.getByRole('menu', { name, exact: true, includeHidden: true });
 	const wrap = page.locator('.t-menu-wrap').filter({ has: root });
-	const item = (label) => option(page, root.getByRole('menuitem'), root.getByRole('menuitem', { name: label, exact: true }), label);
+	// The options of a menu that marks the chosen one have a role of their own
+	const any = (by) => root.getByRole('menuitem', by).or(root.getByRole('menuitemradio', by));
+	const item = (label) => option(page, any(), any({ name: label, exact: true }), label);
 	async function open() {
 		if ((await trigger.getAttribute('aria-expanded', { timeout })) !== 'true') await trigger.click({ timeout });
 		await trigger.and(expanded(page)).waitFor({ timeout });

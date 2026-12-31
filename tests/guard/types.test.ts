@@ -165,3 +165,13 @@ describe('the types of ActionBar', () => {
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
 	});
 });
+
+describe('the types of Table', () => {
+	it('ask for its columns and for rows with their `id`, and know what each kind of column is', () => {
+		const written = [`{ columns: [{ key: 'name', label: '' }], rows: [{ id: '1', name: '' }] }`, `{ kind: 'group', title: '', columns: [{ key: 'total', label: '', type: 'number', format: (value: number) => String(value) }], rows: [], total: { label: '', value: '' } }`, `{ columns: [], rows: [{ id: '1', path: '' }], href: (row) => row.path, onopen: call, current: '1', sort: { by: 'path', down: true }, selected: ['1'], texts: { chosen: (count) => String(count) }, loading: true, actions: [{ label: '', icon: '', onclick: call, disabled: true }] }`];
+		const refused = [`{ columns: [] }`, `{ rows: [] }`, `{ columns: [{ label: '' }], rows: [] }`, `{ columns: [{ key: '', label: '', type: 'date' }], rows: [] }`, `{ columns: [], rows: [{ name: '' }] }`, `{ columns: [], rows: [], empty: 'Nada' }`, `{ columns: [], rows: [], kind: 'cards' }`, `{ columns: [], rows: [], total: '$420' }`, `{ columns: [], rows: [], sort: 'price' }`, `{ columns: [], rows: [], actions: [{ label: '' }] }`];
+		const errors = typeErrors('Table', [...written, ...refused]);
+		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
+		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
+	});
+});
