@@ -19,11 +19,11 @@ describe('a tab that opens the pages of the components one after another', () =>
 	it('opens the 21 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready, the first time with its name and its description', async () => {
 		const page = await openManual('components/buttons', { width: 1440, height: 900 });
 		const failed: string[] = [];
-		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled in WebKit),
+		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled or interrupted in WebKit),
 		// as the windows of the detail sheet are: that is the navigation, not a request the page could not make
 		page.raw.on('requestfailed', (request) => {
 			const why = request.failure()?.errorText ?? '';
-			if (!/ERR_ABORTED|cancel/i.test(why)) failed.push(`${request.url()} ${why}`);
+			if (!/ERR_ABORTED|cancel|Frame load interrupted/i.test(why)) failed.push(`${request.url()} ${why}`);
 		});
 		try {
 			for (const [i, one] of [...boards, ...[...boards].reverse()].entries()) {
