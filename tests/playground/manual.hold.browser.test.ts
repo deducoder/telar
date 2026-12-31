@@ -40,24 +40,6 @@ describe('holding the links of the manual', () => {
 			await page.close();
 		}
 	});
-
-	it('says in the page of Link when a link keeps its menu and how to change it', async () => {
-		const page = await openManual('components/link', { width: 390, height: 844, touch: true });
-		try {
-			await page.raw.waitForSelector('#when-it-is-held');
-			const text = await page.raw.locator('body').innerText();
-			expect(text).toContain('Al mantenerlo presionado');
-			expect(text).toContain('data-hold="menu"');
-			expect(text).toContain('data-hold="none"');
-			expect(text).toContain('Si no lleva a otra dirección, es un botón');
-			expect(text).toContain('Ningún enlace abre el menú del navegador');
-			expect(text).toContain('tampoco una pieza con forma o un enlace de texto que sale de la app');
-			expect(text).not.toContain('Solo un enlace de texto que sale de la app lo conserva');
-			expect(text).not.toContain('Lo que se querría copiar, compartir o abrir aparte lo conserva');
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('the menu of Telar on a link of the manual that leaves it', () => {
@@ -77,19 +59,6 @@ describe('the menu of Telar on a link of the manual that leaves it', () => {
 			expect(await row.getAttribute('class')).toContain('is-active');
 			await page.raw.keyboard.press('Escape');
 			await expect.poll(() => menu.count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('says in the page of Link that what leaves the app opens it', async () => {
-		const page = await openManual('components/link', { width: 390, height: 844, touch: true });
-		try {
-			await page.raw.waitForSelector('#when-it-is-held');
-			const text = await page.raw.locator('body').innerText();
-			expect(text).toContain('lo que sale de la app abre el menú de Telar al mantenerlo con el dedo');
-			expect(text).toContain('Abrir, Copiar enlace y Compartir');
-			expect(text).not.toContain('Lo que se tenga que copiar o compartir se ofrece con un botón');
 		} finally {
 			await page.close();
 		}

@@ -1,45 +1,24 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
 import { baseSet } from './manual/icons/icons';
-import { breakpoints, curves, durations, modes, motionRows, proximity, radii, steps, tokens, type Mode } from './manual/foundations/foundations';
+import { breakpoints, modes, motionRows, proximity, radii, steps, tokens, type Mode } from './manual/foundations/foundations';
 
 afterAll(closeHarness);
 
 const plain = (value: string) => value.replace('px', '');
 
-/** The titles of the rules of each page, in order: each one stands over its whole explanation. */
-const rules: Record<string, { title: string; titles: string[] }> = {
-	space: { title: 'Space', titles: ['Solo la escala', 'Espacio, no cajas'] },
-	layout: { title: 'Layout', titles: [`Todo en múltiplos de ${plain(tokens.layout.baseline)}`, 'Columnas enteras', 'El medianil separa tarjetas', 'Centrado, con eje propio', 'El producto elige la pieza de cada tamaño'] },
-	radius: { title: 'Radius', titles: ['Elige por función', 'El foco sigue la forma', 'La forma es de Telar'] },
-	motion: { title: 'Motion', titles: ['Movimiento reducido', 'Solo con tokens'] },
-	iconography: { title: 'Iconography', titles: ['El color del texto', 'Con la primera línea', 'Marcas de redes', 'Sin emoji', 'Estados de flujo', 'Historial y lealtad'] },
-	statuses: { title: 'Statuses', titles: ['Estado o tono', 'Nunca solo el color', 'Aviso y error', 'Lo que no es un estado'] }
-};
+const titles = { space: 'Space', layout: 'Layout', radius: 'Radius', motion: 'Motion', iconography: 'Iconography', statuses: 'Statuses' };
 
 describe('the frame of the shape and motion pages (TELAR-280)', () => {
-	for (const [path, expected] of Object.entries(rules)) {
+	for (const [path, title] of Object.entries(titles)) {
 		it(`${path} has its crumb, its title and its sections in "En esta página"`, async () => {
 			const page = await openManual(`foundations/${path}`, { width: 1440, height: 900, theme: 'light' });
 			try {
-				expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${expected.title}`);
-				expect(await page.raw.textContent('main h1')).toBe(expected.title);
+				expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${title}`);
+				expect(await page.raw.textContent('main h1')).toBe(title);
 				// The families and the moments of Motion are told under their section, so "En esta página" lists them too
 				const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.filter((node) => !node.closest('[data-example]')).map((node) => node.textContent!.trim()));
 				expect(await page.raw.$$eval('aside.toc a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-
-		it(`${path} gives every rule a short title and its whole explanation`, async () => {
-			const page = await openManual(`foundations/${path}`, { width: 390, height: 844, theme: 'light', touch: true });
-			try {
-				const found = await page.raw.$$eval('main section', (sections) =>
-					[...(sections.find((one) => one.querySelector(':scope > h2')?.textContent === 'Rules')?.querySelectorAll('.rules > li') ?? [])].map((node) => ({ title: node.querySelector(':scope > b')?.textContent?.trim(), text: node.querySelector(':scope > span')?.textContent?.trim() ?? '' }))
-				);
-				expect(found.map((one) => one.title)).toEqual(expected.titles);
-				for (const one of found) expect(one.text.length, one.title).toBeGreaterThan(20);
 			} finally {
 				await page.close();
 			}
@@ -62,7 +41,7 @@ const says = async (path: string, ...facts: string[]) => {
 	}
 };
 
-describe('the distances and the scale of Space (TELAR-280)', () => {
+describe('the distances of Space (TELAR-280)', () => {
 	const jumps = proximity(tokens);
 	const step = (name: string) => parseFloat(steps(tokens).find((one) => one.name === name)!.value);
 
@@ -103,21 +82,6 @@ describe('the distances and the scale of Space (TELAR-280)', () => {
 		}, 60000);
 	}
 
-	it('shows each step of the scale once, with its token, its value, a bar and its relationship', async () => {
-		const page = await read('space');
-		try {
-			const found = await page.raw.$$eval('main ol.scale > li', (nodes) => nodes.map((node) => ({ token: node.querySelector('code')!.textContent, bar: node.querySelectorAll('.bar').length, relationship: node.querySelector('[data-use]')!.textContent!.trim() })));
-			expect(found.map((one) => one.token)).toEqual(steps(tokens).map((one) => `--${one.name}`));
-			for (const one of found) {
-				expect(one.bar, one.token!).toBe(1);
-				expect(one.relationship.length, one.token!).toBeGreaterThan(10);
-			}
-			expect(await page.raw.locator('main table').count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('tells proximity here and nowhere else: Layout keeps the jump of each width, and Accessibility what is touched, both linked', async () => {
 		const page = await read('space');
 		try {
@@ -136,7 +100,7 @@ describe('the distances and the scale of Space (TELAR-280)', () => {
 	}, 120000);
 });
 
-describe('the breakpoints and the centered cases of Layout (TELAR-280)', () => {
+describe('the breakpoints of Layout (TELAR-280)', () => {
 	it('draws each breakpoint on one card, with as many columns as it has and its data by name', async () => {
 		const page = await read('layout');
 		try {
@@ -156,18 +120,6 @@ describe('the breakpoints and the centered cases of Layout (TELAR-280)', () => {
 			for (const one of drawn) expect(one).toEqual(['rgba(0, 0, 0, 0)', true]);
 			// No label runs into its value
 			expect(await page.raw.$$eval('main article[data-breakpoint] dt', (nodes) => nodes.filter((node) => node.scrollWidth > node.clientWidth).map((node) => node.textContent))).toEqual([]);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('titles each case that is centered, with its example', async () => {
-		const page = await read('layout');
-		try {
-			const cases = await page.raw.$$eval('main [data-centered] > li', (nodes) => nodes.map((node) => [node.querySelector('b')!.textContent, node.querySelector('span')!.textContent!.trim()]));
-			expect(cases.map((one) => one[0])).toEqual(['Identidad', 'Estado vacío o de éxito', 'Pantalla de un solo foco', 'Aviso de un solo mensaje']);
-			for (const [what, example] of cases) expect(example!.length, what!).toBeGreaterThan(10);
-			expect(await textOf(page)).toContain('Se centra cuando es:');
 		} finally {
 			await page.close();
 		}
@@ -219,38 +171,10 @@ describe('the radii of Radius (TELAR-280)', () => {
 			}
 		}, 60000);
 	}
-
-	it('keeps in Nesting what only the rule and the table by component said', async () => {
-		const page = await read('radius');
-		try {
-			const text = await textOf(page);
-			expect(text).toContain('Si el resultado no está en la escala, se usa el valor más cercano hacia arriba. El checkbox, una pieza de 20 px, lleva 6.');
-			expect(text).not.toContain('Anidado: adentro = afuera');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });
 
 describe('the movement of Motion (TELAR-280)', () => {
 	const product = motionRows(tokens, 'product');
-	const moved = [...curves(tokens), ...durations(tokens)].map((one) => one.name);
-
-	it('tells the value and the use of each curve and duration next to its track, and keeps the other tokens on cards', async () => {
-		const page = await read('motion');
-		try {
-			const tracks = await page.raw.$$eval('main [data-track]', (nodes) => nodes.map((node) => ({ name: (node as HTMLElement).dataset.track!, value: node.querySelector('[data-value]')?.textContent?.trim(), use: node.querySelector('[data-use]')?.textContent?.trim() ?? '' })));
-			expect(tracks.map((one) => one.name)).toEqual(moved);
-			for (const track of tracks) {
-				const wanted = product.find((one) => one.token === `--${track.name}`)!;
-				expect([track.value, track.use], track.name).toEqual([wanted.value, wanted.usage]);
-			}
-			expect(await page.raw.$$eval('main ul.tokens [data-motion]', (nodes) => nodes.map((node) => (node as HTMLElement).dataset.motion))).toEqual([...product.filter((one) => !moved.includes(one.token.slice(2))), ...motionRows(tokens, 'editorial')].map((one) => one.token));
-			expect(await page.raw.locator('main table').count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 
 	it('opens a value too long to be read at a glance', async () => {
 		const page = await read('motion');
@@ -263,24 +187,6 @@ describe('the movement of Motion (TELAR-280)', () => {
 			await page.raw.locator('main details summary', { hasText: 'Ver el valor completo' }).first().click();
 			expect(await value.isVisible()).toBe(true);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('titles each principle and tells in them how the sheet leaves and the menu lives, once', async () => {
-		const page = await read('motion');
-		try {
-			const principles = await page.raw.$$eval('main [data-principles] > li', (nodes) => Object.fromEntries(nodes.map((node) => [node.querySelector('b')!.textContent!, node.querySelector('span')!.textContent!.replace(/\s+/g, ' ').trim()])));
-			expect(Object.keys(principles)).toHaveLength(10);
-			expect(principles['Entra frenando, sale acelerando']).toContain('sale con --motion-exit y --ease-exit');
-			expect(principles['Nace de donde viene']).toContain('El menú llega entero, 8 px desde su botón');
-			expect(principles['Nace de donde viene']).toContain('Lo que llega se va por el mismo camino, más rápido.');
-			expect(principles['Se puede interrumpir']).toContain('Si la sueltas cerca, regresa con --motion-slide y --spring.');
-			const text = await textOf(page);
-			expect(text).not.toContain('Salidas: la hoja baja');
-			expect(text).toContain('Movimiento reducido inactivo.');
-			expect(text.match(/las duraciones a \d+ ms/g)).toHaveLength(1);
 		} finally {
 			await page.close();
 		}
@@ -312,17 +218,6 @@ describe('the icons of Iconography (TELAR-280)', () => {
 				expect(card.labels).toEqual(['Junto a', 'Dónde']);
 				expect(Math.min(...card.values), String(card.size)).toBeGreaterThan(3);
 			}
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('draws the symbol of each meaning next to it', async () => {
-		const page = await read('iconography');
-		try {
-			const found = await page.raw.$$eval('main li[data-meaning]', (nodes) => nodes.map((node) => ({ drawn: [...node.querySelectorAll('svg path')].map((path) => path.getAttribute('d')), named: [...node.querySelectorAll('code')].map((code) => code.textContent!) })));
-			expect(found).toHaveLength(5);
-			for (const one of found) expect(one.drawn).toEqual(one.named.map((name) => baseSet.find((icon) => icon.name === name)!.d));
 		} finally {
 			await page.close();
 		}

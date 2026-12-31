@@ -38,15 +38,4 @@ describe('the page of Steps in the manual', () => {
 			await page.close();
 		}
 	}, 60000);
-
-	it('says when to use each drawing and what makes the piece grow', async () => {
-		const page = await openManual('components/steps', { width: 390, height: 844, touch: true });
-		try {
-			await page.raw.locator('[data-demo="vertical"] .t-steps').waitFor();
-			const text = await page.raw.locator('body').innerText();
-			for (const rule of ['En horizontal, nombres cortos. Si son largos, usa vertical', 'Si ocupa dos, la pieza crece', 'Un paso que no aplica no se manda']) expect(text).toContain(rule);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });

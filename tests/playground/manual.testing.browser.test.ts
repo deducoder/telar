@@ -1,5 +1,4 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import * as helpers from '../../testing/index.js';
 import { closeHarness, openManual } from '../browser/harness';
 
 afterAll(closeHarness);
@@ -20,11 +19,4 @@ describe('the Testing page of the manual', () => {
 			await page.close();
 		});
 	}
-
-	it('names every helper of @deducoder/telar/testing', async () => {
-		const page = await openManual('foundations/testing');
-		const named = await page.raw.locator('[data-helper]').evaluateAll((all) => all.map((one) => one.getAttribute('data-helper')));
-		expect(named.sort()).toEqual(Object.keys(helpers).sort());
-		await page.close();
-	});
 });

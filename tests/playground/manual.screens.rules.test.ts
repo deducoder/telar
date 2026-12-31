@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { all, drawn, links, textOf } from './server-drawn';
 import { movedPages, renamedSections } from './manual/routes';
 import { sectionsOfManual } from './manual/sections';
 
@@ -208,6 +209,53 @@ describe('the pages that teach to build a screen', () => {
 			expect(source).not.toMatch(/<(Modes|Sample|svg|iframe|img|table)\b/);
 		});
 	}
+
+	/** What a section of a page says as it is drawn. */
+	const section = (page: Element, name: string) => textOf(page.querySelector(`section[data-section="${name}"]`)!);
+
+	it('Screens and order defines each piece for the person who uses the app and what each of the three movements means (TELAR-459)', () => {
+		const page = drawn('screens-and-order');
+		const kinds = Object.fromEntries(all(page, 'section[data-section="kinds"] ul.rules > li').map((node) => [node.querySelector('b')!.textContent!, textOf(node)]));
+		expect(kinds['Página.']).toContain('Un lugar principal de la app');
+		expect(kinds['Página.']).toContain('desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora');
+		expect(kinds['Hoja.']).toContain('Una tarea sobre el lugar donde estás');
+		expect(kinds['Hoja.']).toContain('el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas');
+		expect(kinds['Sección.']).toContain('Un paso dentro de la tarea de una hoja');
+		expect(kinds['Diálogo.']).toContain('Una pregunta que detiene todo');
+		// What a row opens has its own section
+		expect(section(page, 'rows')).toContain('En el teléfono, una fila siempre abre una hoja, nunca una página');
+		expect(kinds['Cambiar de pestaña.']).toContain('un paso corto de lado');
+		expect(kinds['Una tarea encima.']).toContain('sube desde abajo');
+		expect(kinds['Un paso más adentro.']).toContain('pasa dentro de la misma hoja, que no se mueve');
+		// The rule of three levels that made a page of a deep sheet no longer stands
+		expect(section(page, 'kinds')).not.toContain('ya es pantalla');
+		expect(page.querySelector('section[data-section="kinds"] > h2')!.textContent).toBe('Page, sheet, section or dialog');
+	});
+
+	it('Screens and order tells once what the rules said twice, and links to Screen flows', () => {
+		const page = drawn('screens-and-order');
+		const text = textOf(page);
+		expect(text).not.toContain('tres líneas para el título');
+		expect(text).not.toContain('El aviso va debajo de los controles, encima del contenido');
+		expect(section(page, 'notices')).toContain('un aviso lo dice y lleva la acción que va al lugar donde se cambia');
+		expect(section(page, 'notices')).toContain('Los avisos que aparecen y desaparecen van debajo de esos controles, nunca encima');
+		expect(textOf(page.querySelector('section[data-section="settings"] > h2 + ul > li:first-child')!)).toContain('se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar (Navigation, Header).');
+		expect(text.match(/\(tune\)/g)).toHaveLength(1);
+		expect(links(page)).toEqual(['foundations/screen-flows']);
+	});
+
+	it('Desktop screens keeps each rule in the section of the screen it tells about, with its values', () => {
+		const page = drawn('desktop-screens');
+		expect(all(page, 'section > h2').map((node) => node.textContent!.trim())).toEqual(['Board', 'Detail in the side panel', 'Fewer than three columns', 'View mode and confirmation', 'Tablet']);
+		for (const [name, fact] of [
+			['board', 'con 16 de margen y 24 entre ellos'],
+			['board', 'Abierta (248) desde 1280; debajo empieza recogida (72).'],
+			['panel', 'en computadora, un panel a la derecha (400; 360 en una ventana de menos de 1280); en tableta, un Dialog, y en el teléfono, una Sheet.'],
+			['narrow', 'caben de al menos 280'],
+			['dialog', 'un diálogo centrado de 560 con velo'],
+			['dialog', 'Nunca dos preguntas a la vez.']
+		]) expect(section(page, name), fact).toContain(fact);
+	});
 });
 
 // What was in a page of components is no longer there, and the address it had leads to where its rules are now
