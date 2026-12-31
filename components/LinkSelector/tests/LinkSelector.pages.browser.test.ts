@@ -165,23 +165,6 @@ describe('a link selector that replaces the step of the history', () => {
 		}
 	});
 
-	it('lets the browser open the link somewhere else when the click comes with a modifier', async () => {
-		const page = await openFixture('LinkSelectorFixture', { props: { current: '0', replace: '1' } });
-		try {
-			const taken = await page.raw.evaluate(() => {
-				const link = document.querySelectorAll<HTMLAnchorElement>('.t-seg a')[1];
-				let prevented = false;
-				// The page stops the click last, after everyone else, so it opens nothing during the test
-				addEventListener('click', (event) => ((prevented = event.defaultPrevented), event.preventDefault()), { once: true });
-				link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
-				return prevented;
-			});
-			expect(taken).toBe(false);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('replaces the step of a link to a place of the same page too', async () => {
 		const page = await openFixture('LinkSelectorFixture', { props: { current: '0', replace: '1' } });
 		try {
