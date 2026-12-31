@@ -44,4 +44,9 @@ describe('Avatar', () => {
 		expect(one.querySelector('img')).toBeNull();
 		expect(one.textContent!.trim()).toBe('LM');
 	});
+
+	it('is of the default size and a circle when nobody says', () => {
+		expect(show({ name: 'Ana Ruiz' }).className).toBe('t-avatar');
+		expect(show({ name: 'Ana Ruiz', size: 'default' }).className).toBe('t-avatar');
+	});
 });

@@ -179,15 +179,6 @@ describe('the size and the shape of Avatar', () => {
 			await page.close();
 		}
 	});
-
-	it('are 48 and a circle when nobody says', async () => {
-		const page = await open({});
-		try {
-			expect([(await page.rect('.t-avatar')).width, await page.attribute('.t-avatar', 'class')]).toEqual([48, 't-avatar']);
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('what a screen reader hears of Avatar', () => {
