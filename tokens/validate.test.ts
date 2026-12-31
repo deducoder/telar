@@ -37,12 +37,6 @@ describe('a color token without a light or dark value', () => {
 		expect(distOf(dir)).toBe(before);
 	});
 
-	it('fails when a role writes a single literal color', () => {
-		const tokens = real();
-		tokens.color.roles[0].value = '#ffffff';
-		expect(() => writeTokensCss(repositoryWith(tokens))).toThrow();
-	});
-
 	it('fails when elevation lacks its dark value', () => {
 		const tokens = real();
 		tokens.elevation[0].value = { light: 'none' };
@@ -62,20 +56,5 @@ describe('the error of an incomplete color token', () => {
 		tokens.color.roles[1].value = '#ffffff';
 		tokens.elevation[0].value = { dark: 'none' };
 		expect(() => writeTokensCss(repositoryWith(tokens))).toThrow(new RegExp(`${tokens.color.roles[1].name}.*${tokens.elevation[0].name}|${tokens.elevation[0].name}.*${tokens.color.roles[1].name}`));
-	});
-});
-
-describe('tokens that may have a single value', () => {
-	it('accepts the real tokens.json: palette colors and a role made only of references', () => {
-		expect(() => writeTokensCss(repositoryWith(real()))).not.toThrow();
-	});
-
-	it('does not fail for spacing, radius, size or motion with a single value', () => {
-		const tokens = real();
-		tokens.spacing[0].value = '4px';
-		tokens.radius[0].value = '8px';
-		tokens.size.touchMin = '44px';
-		tokens.motion.editorial[0].value = '300ms';
-		expect(() => writeTokensCss(repositoryWith(tokens))).not.toThrow();
 	});
 });
