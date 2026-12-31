@@ -29,6 +29,7 @@ export async function openPieceOf(page: Page, id: string): Promise<{ demo: Locat
 		return document.querySelector<HTMLElement>('.telar:not([inert]) [data-drawn]')?.dataset.drawn === `${file} ${turn}`;
 	}, undefined, polling);
 	await inSight();
-	await frame.waitForFunction(() => [...document.querySelectorAll('[aria-modal="true"]')].every((one) => one.getAnimations().length === 0), undefined, polling);
+	// A sheet that has arrived comes to rest a moment after, where its place moves and not its transform
+	await frame.waitForFunction(() => [...document.querySelectorAll('[aria-modal="true"]')].every((one) => one.getAnimations().length === 0 && (!one.matches('.t-sheet') || new DOMMatrix(getComputedStyle(one).transform).f === 0)), undefined, polling);
 	return { demo, frame };
 }
