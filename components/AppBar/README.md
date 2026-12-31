@@ -66,7 +66,7 @@ En una computadora, al irse el título queda una línea de lado a lado con el lu
 
 ### Over a Table
 
-En un teléfono, cuando el título de una `Table` llega arriba, `AppBar` le da su lugar: se van la flecha, el título y las acciones, también para el teclado y un lector de pantalla, y regresan cuando la tabla baja o termina. Lo mismo mientras se eligen filas. No hay que hacer nada: con `sticky` y los dos en lo mismo que se desplaza, se avisan entre ellos.
+En un teléfono, cuando el título de una `Table` llega arriba, `AppBar` le da su lugar: se van la flecha, el título y las acciones, también para el teclado y un lector de pantalla, y regresan cuando la tabla baja o termina. Lo mismo mientras se eligen filas. Una tabla que es solo una columna de la pantalla no lo quita. No hay que hacer nada: con `sticky` y los dos en lo mismo que se desplaza, se avisan entre ellos.
 
 ### Long title
 

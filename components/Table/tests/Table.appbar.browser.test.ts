@@ -49,6 +49,32 @@ describe('an AppBar over a Table on a phone', () => {
 			expect(await line(page)).toMatchObject({ ...HERE, name: true, pills: 0 });
 		}));
 
+	it('goes with the finger too when there is another table in the page', () =>
+		using({ ...WITH_BAR, props: { ...WITH_BAR.props, twice: '1' } }, async (page) => {
+			await past(page, -90);
+			const [rest] = await boxes(page, '.t-appbar-back');
+			await past(page, -32);
+			expect((await boxes(page, '.t-appbar-back'))[0].top - rest.top).toBeCloseTo(-22, 0);
+		}));
+
+	it('leaves at once with less motion when choosing starts', () =>
+		using({ ...WITH_BAR, reducedMotion: true, props: { ...WITH_BAR.props, above: '0' } }, async (page) => {
+			await page.raw.getByRole('button', { name: 'Elegir varias' }).click();
+			await expect.poll(async () => (await line(page)).heard).toBe(false);
+			for (const part of ['.t-appbar-back', '.t-appbar-acts', '.t-appbar-name']) expect((await page.style(part, ['transition-duration']))['transition-duration'], part).toBe('0s');
+		}));
+
+	it('stays on a computer, also over a table as narrow as a phone, whose title goes with its list', () =>
+		using({ width: 1280, height: 700, props: { ...WITH_BAR.props, box: '500', wide: '1' } }, async (page) => {
+			await page.raw.locator('.t-table-head').getByRole('button', { name: 'Elegir varias' }).click();
+			await frames(page);
+			expect((await line(page)).heard).toBe(true);
+			await page.scrollTo(700);
+			await page.settled();
+			expect((await line(page)).heard).toBe(true);
+			expect((await boxes(page, '.t-table-head'))[0].bottom).toBeLessThan(0);
+		}));
+
 	it('does not move with less motion, and only fades', () =>
 		using({ ...WITH_BAR, reducedMotion: true }, async (page) => {
 			await past(page, -90);

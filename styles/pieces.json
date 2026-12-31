@@ -454,6 +454,7 @@
 	"t-tabbar-ind": "public",
 	"t-tabbar-wrap": "public",
 	"t-table": "internal",
+	"t-table--beside": "internal",
 	"t-table--blank": "internal",
 	"t-table--fill": "internal",
 	"t-table--group": "internal",

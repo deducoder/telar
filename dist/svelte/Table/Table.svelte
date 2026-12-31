@@ -156,11 +156,17 @@
 	const narrow = () => !!root && root.getBoundingClientRect().width < 600;
 	let small = $state(false);
 	let scroller = $state<HTMLElement>();
+	/** How much wider than the table the line of the page is when there are other things beside it, in px. */
+	const BESIDE = 96;
+	/** The line of an `AppBar` is of all the page and not of this table, which is only a part of it: it stays. */
+	let beside = $state(false);
 	/** How wide each pill is, what the page leaves at each side of the table, and the room at the top of the box that scrolls it. */
 	let widths = $state({ up: 0, acts: 0, all: 0, done: 0, left: 0, right: 0, pad: 0 });
 	function measure() {
 		small = narrow();
 		scroller = scrollerOf(root!);
+		const over = line?.getBoundingClientRect().width ?? 0;
+		beside = small && over > root!.getBoundingClientRect().width + BESIDE;
 		if (!small) return;
 		const wide = (part: string) => root!.querySelector(`.t-table-${part}`)?.getBoundingClientRect().width ?? 0;
 		const [here, around] = [root!, scroller ?? document.documentElement].map((one) => one.getBoundingClientRect());
@@ -169,9 +175,11 @@
 	$effect(() => {
 		// The parts it measures come and go with the rows and with what can be chosen
 		void [blank, !selected];
+		const over = line;
 		if (!root || !head || typeof ResizeObserver === 'undefined') return;
 		const watch = new ResizeObserver(measure);
 		for (const one of [root, ...head.querySelectorAll('.t-table-up,.t-table-acts,.t-table-all,.t-table-done')]) watch.observe(one);
+		if (over) watch.observe(over);
 		return () => watch.disconnect();
 	});
 
@@ -183,7 +191,7 @@
 	let following: ReturnType<typeof follow> | undefined;
 	$effect(() => {
 		void scroller;
-		if (!small || blank || !root || !head) return;
+		if (!small || beside || blank || !root || !head) return;
 		const mine = (following = follow(root, head, (now) => ({ over, near, has } = now)));
 		return () => {
 			mine.stop();
@@ -196,10 +204,11 @@
 	});
 	/** What the line at the top belongs to: the box that scrolls, or the page. */
 	const page = $derived(small ? (scroller ?? document.documentElement) : undefined);
-	const barred = $derived(!!page && !!lineOf(page));
+	const line = $derived(page && lineOf(page));
+	const barred = $derived(!!line && !beside);
 	// An `AppBar` gives its place to the title that arrives, and to what is being chosen
 	$effect(() => {
-		if (page && (has || choosing)) return takeLine(page);
+		if (page && !beside && (has || choosing)) return takeLine(page);
 	});
 	function toStart() {
 		root?.querySelector<HTMLElement>('.t-table-acts .t-iconbtn')?.focus({ preventScroll: true });
@@ -325,7 +334,7 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', fill && 't-table--fill', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
 	<div
 		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
 		bind:this={head}

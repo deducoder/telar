@@ -1238,7 +1238,7 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)).is-away .t-appbar-now::before{opacity:1}
 }
 @media (min-width:1024px) and (prefers-reduced-motion:reduce){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)).t-appbar--back .t-appbar-now::before,.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{transition:none}}
-@media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar .t-appbar-row>*,.t-appbar-now>*,.is-away .t-appbar-now>*,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:none}}
+@media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar .t-appbar-row>*,.t-appbar.is-given>.t-appbar-row>*,.t-appbar.is-given>.t-appbar-row>.t-appbar-now>*,.t-appbar-now>*,.is-away .t-appbar-now>*,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:none}}
 /* A browser moves the page first and tells it later: the surface, and the line of a computer, follow the scroll itself, so nothing is seen through them
    meanwhile. On a phone the name waits for the buttons, which leave it room.
    Never `animation` here: a build joins it with its timeline in one declaration, which Chromium does not read */
@@ -2653,7 +2653,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 /* The line stays while the list goes under it, where the one of AppBar stays: the list fades, the title goes with it, and what can be touched takes a pill */
 .t-table-head{position:sticky;top:min(var(--t-table-rest,9999px),calc(var(--t-table-pin,24px + env(safe-area-inset-top,0px) - var(--t-table-pad)) - (48px - var(--t-table-line))/2));z-index:2}
 .t-table-head::before{content:"";position:absolute;inset:calc(-24px - env(safe-area-inset-top,0px)) calc(-1*var(--t-table-r)) auto calc(-1*var(--t-table-l));height:calc(60px + env(safe-area-inset-top,0px) + var(--t-table-line));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:var(--t-table-p,0);pointer-events:none}
-.t-table--blank>.t-table-head{position:relative;top:auto}
+/* Beside other things, under a line that is of all the page, it goes with its list */
+.t-table:is(.t-table--blank,.t-table--beside)>.t-table-head{position:relative;top:auto}
 .t-table-head>:is(.t-table-line,.t-table-chosen){z-index:1}
 .t-table-line{align-items:flex-start;position:relative}.t-table-acts{padding-top:calc((48px - var(--t-table-line))/2)}
 .t-table-id{align-self:center;transform:translateY(var(--t-table-y,0px));opacity:var(--t-table-o,1);pointer-events:none}

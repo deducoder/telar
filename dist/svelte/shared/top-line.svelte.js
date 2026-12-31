@@ -5,6 +5,8 @@ import { SvelteMap } from 'svelte/reactivity';
 const bars = new SvelteMap();
 const taken = new SvelteMap();
 const pushed = new SvelteMap();
+/** What pushes the line of each box, by who does it. */
+const pushes = new WeakMap();
 /** `line` is the one at the top of `box`, until what it returns is called. */
 export function ownLine(box, line) {
     bars.set(box, line);
@@ -24,10 +26,18 @@ export function takeLine(box) {
 }
 /** Whether something has its place now. */
 export const lineTaken = (box) => !!taken.get(box);
-/** Pushes that line out as something arrives to its place, from 0, at rest, to 1, out of it: it goes with the finger. */
-export function pushLine(box, by) {
+/** Pushes that line out as something arrives to its place, from 0, at rest, to 1, out of it: it goes with the finger. `who` is what arrives, as there may be several in the page. */
+export function pushLine(box, who, by) {
+    const all = pushes.get(box) ?? new Map();
+    pushes.set(box, all);
     if (by)
-        pushed.set(box, by);
+        all.set(who, by);
+    else
+        all.delete(who);
+    // The one that is nearest: another list further down does not give the line back
+    const most = Math.max(0, ...all.values());
+    if (most)
+        pushed.set(box, most);
     else
         pushed.delete(box);
 }

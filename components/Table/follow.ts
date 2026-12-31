@@ -60,7 +60,7 @@ export function follow(root: HTMLElement, head: HTMLElement, change: (place: Pla
 		head.style.setProperty('--t-table-p', `${comes}`);
 		const gone = (box ? box.scrollTop : window.scrollY) - FEW;
 		const push = left > 0 ? Math.min(part((past + NEAR) / PUSH), part(gone / PUSH)) : 0;
-		pushLine(page, push);
+		pushLine(page, head, push);
 		const now = { over: comes > 0.5, near: left > 0 && gone > 0 && past > -ABOVE, has: push === 1 };
 		if (now.over === over && now.near === near && now.has === has) return;
 		({ over, near, has } = now);
@@ -79,7 +79,7 @@ export function follow(root: HTMLElement, head: HTMLElement, change: (place: Pla
 		stop() {
 			window.removeEventListener('scroll', look, { capture: true });
 			for (const one of ['--t-table-rest', '--t-table-pin', '--t-table-y', '--t-table-o', '--t-table-p']) head.style.removeProperty(one);
-			pushLine(page, 0);
+			pushLine(page, head, 0);
 			change({ over: false, near: false, has: false });
 		}
 	};
