@@ -462,6 +462,7 @@
 	"t-table-check": "internal",
 	"t-table-chosen": "internal",
 	"t-table-count": "internal",
+	"t-table-do": "internal",
 	"t-table-done": "internal",
 	"t-table-head": "internal",
 	"t-table-head--bare": "internal",

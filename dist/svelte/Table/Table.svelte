@@ -40,6 +40,20 @@
 		done: string;
 		/** The X that leaves none chosen. */
 		stop: string;
+		/** What a screen reader calls the actions of what is chosen. */
+		actions: string;
+		/** The button that opens the other actions, when they are four or more. */
+		more: string;
+	}
+
+	/** Something that can be done with what is chosen, as in `ActionBar`. */
+	export interface Action {
+		label: string;
+		/** Path data of a 960-unit icon, as in `t-ico`. */
+		icon: string;
+		onclick?: () => void;
+		/** It does not apply to what is chosen: it is drawn off in its place. */
+		disabled?: boolean;
 	}
 
 	const TEXTS: Texts = {
@@ -49,18 +63,22 @@
 		one: (name) => `Elegir ${name}`,
 		chosen: (count, of) => `${count} de ${of} elegidos`,
 		done: 'Listo',
-		stop: 'Dejar de elegir'
+		stop: 'Dejar de elegir',
+		actions: 'Con lo elegido',
+		more: 'Más'
 	};
 </script>
 
 <script lang="ts" generics="R extends { id: string; [key: string]: any }">
 	import { tick } from 'svelte';
 	import '../shared/hold.js';
+	import ActionBar from '../ActionBar/ActionBar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Button from '../Button/Button.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
+	import { scrollerOf } from './scroller';
 	import { ordered } from './order';
 
 	interface Props {
@@ -88,6 +106,8 @@
 		sort?: Sort;
 		/** The `id` of the rows that are chosen. With it, each row has its checkbox. */
 		selected?: string[];
+		/** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
+		actions?: Action[];
 		/** Its own texts, each one apart. */
 		texts?: Partial<Texts>;
 	}
@@ -99,7 +119,7 @@
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], texts }: Props = $props();
 
 	const uid = $props.id();
 	const say = $derived({ ...TEXTS, ...texts });
@@ -114,6 +134,20 @@
 	let root = $state<HTMLElement>();
 	/** The table is laid out as on a phone, the same width as in telar.css. */
 	const narrow = () => !!root && root.getBoundingClientRect().width < 600;
+	let small = $state(false);
+	let scroller = $state<HTMLElement>();
+	$effect(() => {
+		if (!root || typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(() => {
+			small = narrow();
+			scroller = scrollerOf(root!);
+		});
+		watch.observe(root);
+		return () => watch.disconnect();
+	});
+	// As in `ActionBar`: up to three are in view. With more, the first two, and a menu has the others
+	const seen = $derived(actions.length > 3 ? actions.slice(0, 2) : actions);
+	const rest = $derived(actions.slice(seen.length));
 
 	// On a phone choosing starts and ends with a button, so it goes on with none chosen. With room, it is only having some
 	let began = $state(false);
@@ -123,7 +157,11 @@
 	let mine = false;
 	$effect.pre(() => {
 		const none = !selected?.length;
-		if (!mine && none) began = false;
+		if (!mine && none) {
+			began = false;
+			// An action left nothing chosen, and it goes with the line it was in
+			if (root?.querySelector('.t-table-chosen')?.contains(document.activeElement)) focusOn(back());
+		}
 		mine = false;
 	});
 	function choose(ids: string[]) {
@@ -138,6 +176,8 @@
 		choose(chosen === rows.length ? others : [...others, ...here]);
 	}
 	const focusOn = (selector: string) => tick().then(() => root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+	/** Where choosing starts. */
+	const back = () => (narrow() ? '.t-table-acts .t-iconbtn:not([aria-haspopup])' : 'thead .t-check');
 	function start() {
 		began = true;
 		focusOn('.t-table-all .t-check');
@@ -145,7 +185,7 @@
 	function stop() {
 		choose([]);
 		began = false;
-		focusOn(narrow() ? '.t-table-acts .t-iconbtn:not([aria-haspopup])' : 'thead .t-check');
+		focusOn(back());
 	}
 	/** While rows are chosen on a phone, a touch anywhere in one chooses it, also over its link. */
 	function touched(event: MouseEvent, row: R) {
@@ -215,6 +255,16 @@
 				<label class="t-table-all">{@render ofAll()}<span>{counted || say.all}</span></label>
 				<span class="t-table-stop"><IconButton label={say.stop} variant="text" onclick={stop}>{@render drawing(X)}</IconButton></span>
 				<span class="t-table-many">{counted}</span>
+				{#if actions.length}
+					<div class="t-table-do" role="group" aria-label={say.actions}>
+						{#each seen as action, at (at)}<Button variant="tonal" small disabled={action.disabled} onclick={() => action.onclick?.()}>{action.label}</Button>{/each}
+						{#if rest.length}
+							<Menu label={say.more} triggerClass="t-btn t-btn--tonal t-btn--small" items={rest.map((action, at) => ({ value: `${at}`, label: action.label, icon: action.icon, off: action.disabled }))} onselect={(at) => rest[Number(at)].onclick?.()}>
+								{#snippet trigger()}{say.more}{/snippet}
+							</Menu>
+						{/if}
+					</div>
+				{/if}
 				<span class="t-table-done"><Button variant="text" small onclick={stop}>{say.done}</Button></span>
 			</div>
 			<span class="t-vh" role="status">{counted}</span>
@@ -266,3 +316,5 @@
 		</table>
 	</div>
 </div>
+<!-- Out of the table: a box that is measured holds what is fixed to the window -->
+{#if selected && actions.length}<ActionBar {actions} open={small && chosen > 0} label={say.actions} moreLabel={say.more} {scroller} />{/if}

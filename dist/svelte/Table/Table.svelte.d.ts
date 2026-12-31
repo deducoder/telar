@@ -35,6 +35,19 @@ export interface Texts {
     done: string;
     /** The X that leaves none chosen. */
     stop: string;
+    /** What a screen reader calls the actions of what is chosen. */
+    actions: string;
+    /** The button that opens the other actions, when they are four or more. */
+    more: string;
+}
+/** Something that can be done with what is chosen, as in `ActionBar`. */
+export interface Action {
+    label: string;
+    /** Path data of a 960-unit icon, as in `t-ico`. */
+    icon: string;
+    onclick?: () => void;
+    /** It does not apply to what is chosen: it is drawn off in its place. */
+    disabled?: boolean;
 }
 import '../shared/hold.js';
 declare function $$render<R extends {
@@ -69,6 +82,8 @@ declare function $$render<R extends {
         sort?: Sort;
         /** The `id` of the rows that are chosen. With it, each row has its checkbox. */
         selected?: string[];
+        /** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
+        actions?: Action[];
         /** Its own texts, each one apart. */
         texts?: Partial<Texts>;
     };

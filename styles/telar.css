@@ -2533,6 +2533,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-line{justify-content:space-between}
 .t-table-chosen{font:500 15px/22px var(--font-text);font-variant-numeric:tabular-nums}
 .t-table-stop{display:flex;margin-left:8px}.t-table--group .t-table-stop{margin-left:0}
+.t-table-many{flex:none}
+.t-table-do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0;margin-left:auto}
 .t-table-all,.t-table-done{display:none}
 /* The checkbox is touched in 44, over what opens its row */
 .t-table-check .t-check{position:relative;z-index:1}
@@ -2613,7 +2615,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-name>small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
 .t-table-open>.t-ico{right:16px}
 .t-table-all{display:flex;flex:1;align-items:center;gap:12px;min-width:0;min-height:44px;padding:0 16px;cursor:pointer}.t-table--group .t-table-all{padding-inline:16px}
-.t-table-done{display:flex}.t-table-stop,.t-table-many,.t-table thead .t-check{display:none}
+.t-table-done{display:flex}.t-table-stop,.t-table-many,.t-table-do,.t-table thead .t-check{display:none}
 .t-table-all{transition:transform var(--motion-slide) var(--ease-out)}[inert]>.t-table-all{transform:translateX(-16px)}
 /* The checkboxes come from the left as the arrows leave by the right, and what is between them moves aside */
 .t-table td.t-table-check{display:flex;width:20px;margin-right:-32px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:margin var(--motion-slide) var(--ease-out),transform var(--motion-slide) var(--ease-out),opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
