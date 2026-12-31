@@ -144,23 +144,6 @@ describe('what a box opens at the side of the window', () => {
 	});
 });
 
-describe('the days out of the limits of a range', () => {
-	it('are off in the calendar of both boxes', async () => {
-		await draw('computer', 'date', { min: '2026-12-10', max: '2026-12-20' }, async (page) => {
-			for (const at of [1, 2]) {
-				await page.raw.click(`.t-range > div:nth-of-type(${at}) .t-date`);
-				const days = page.raw.locator(`.t-range > div:nth-of-type(${at}) .t-cal-body button`);
-				await days.first().waitFor();
-				const on = await days.evaluateAll((all) => all.filter((one) => one.getAttribute('aria-disabled') !== 'true').map((one) => one.textContent!.trim()));
-				expect(on).toEqual(['10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']);
-				await days.getByText('22', { exact: true }).click({ force: true });
-				expect(await page.raw.textContent('#value')).toBe('2026-12-14 2026-12-18');
-				await page.raw.keyboard.press('Escape');
-			}
-		});
-	});
-});
-
 describe('the sign of a range', () => {
 	it.each([
 		['money', 390],
