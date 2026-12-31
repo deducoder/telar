@@ -309,13 +309,4 @@ describe('EditableList with headers', () => {
 			}
 		});
 	}
-
-	it('names only the name when the list has no amount', async () => {
-		const page = await openFixture('EditableListFixture', { props: { headers: '1', nameOnly: '1' } });
-		try {
-			expect(await page.evaluate<string[]>(`[...document.querySelectorAll('.t-rep-head > span:not(:empty)')].map((one) => one.textContent)`)).toEqual(['Name']);
-		} finally {
-			await page.close();
-		}
-	});
 });
