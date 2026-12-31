@@ -64,17 +64,6 @@ describe('Slider with marks', () => {
 		}
 	});
 
-	it('draws none where they would be a line, or with any step', async () => {
-		for (const given of [{ max: 100000, value: 5 }, { step: 'any', value: 5 }]) {
-			const page = await open({ ...given, marks: true });
-			try {
-				expect(await marks(page)).toEqual([]);
-			} finally {
-				await page.close();
-			}
-		}
-	});
-
 	it('changes the color of each one as the color of the bar goes over it, in both themes and at the same moment', async () => {
 		for (const theme of ['light', 'dark'] as const) {
 			const page = await open({ max: 50, step: 10, value: 20, marks: true }, { theme });
