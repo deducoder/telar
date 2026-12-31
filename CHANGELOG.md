@@ -862,6 +862,7 @@ Un elemento de Deprecated dice qué lo reemplaza y cuándo se quita: ``- `t-old`
 - `Tooltip.label`: usa `IconButton`; se quita en v0.17.0. `Tooltip` deja de dibujar su propio botón: queda solo como el texto (`text`) de cualquier control que lleve adentro. Mientras tanto funciona igual y avisa una vez en desarrollo.
 - `Tooltip.buttonClass`: usa `IconButton`, con `variant`, `danger` y `large` en lugar de las clases; se quita en v0.17.0 junto con `Tooltip.label`. Para un botón con texto, pon tu `Button` dentro de un `Tooltip` con `text`.
 - `Upload`: usa `FileUpload`, con `photo`; se quita en v0.17.0. `round` es `shape="round"` y `crop` solo se enciende: `label` ahora es obligatorio y los demás textos ya vienen puestos, o se cambian en `texts`. La imagen, su avance y su error van en `files`, y `onselect` recibe una lista. `href` no pasa a `FileUpload`: si la foto se cambia en otra página, pon tu enlace. Mientras tanto funciona igual y avisa una vez en desarrollo.
+- `WideRows`: usa `Table`, que también ordena, elige filas y se acomoda en un teléfono; se quita en v0.17.0. `cols` ya no hace falta, los textos de `cells` van directo en cada fila con sus números como números, `note` va en su columna, `numeric` es `type: 'number'`, `href` y `onopen` reciben la fila. Lo que ibas a poner en `end` no pasa a `Table`. Mientras tanto funciona igual y avisa una vez en desarrollo.
 - `--size-button-primary`: usa `--size-control`; se quita en v0.17.0.
 - `--size-field`: usa `--size-control`; se quita en v0.17.0.
 

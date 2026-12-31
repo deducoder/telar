@@ -1,5 +1,7 @@
 # WideRows
 
+**Deprecated.** Usa `Table`. Se quita en v0.17.0.
+
 Lista ancha de escritorio en filas alineadas en columnas, donde cada fila es un enlace.
 
 ## Import
@@ -10,19 +12,22 @@ import WideRows from "@deducoder/telar/components/WideRows.svelte";
 
 ## Use
 
+Lo mismo, con su reemplazo:
+
 ```svelte
-<WideRows
+<Table
 	label="Elementos"
-	cols="2fr 1fr 1fr 24px"
 	columns={[
 		{ key: 'name', label: 'Nombre' },
+		{ key: 'code', label: 'Clave' },
 		{ key: 'date', label: 'Fecha' },
-		{ key: 'total', label: 'Total', numeric: true }
+		{ key: 'total', label: 'Total', type: 'number' }
 	]}
 	rows={[
-		{ id: 'uno', href: '/uno', note: 'A-01', cells: { name: 'Elemento uno', date: '12 mar', total: '1,204' } },
-		{ id: 'dos', href: '/dos', note: 'A-02', cells: { name: 'Elemento dos', date: '14 mar', total: '830' } }
+		{ id: 'uno', path: '/uno', name: 'Elemento uno', code: 'A-01', date: '12 mar', total: 1204 },
+		{ id: 'dos', path: '/dos', name: 'Elemento dos', code: 'A-02', date: '14 mar', total: 830 }
 	]}
+	href={(row) => row.path}
 />
 ```
 
@@ -57,9 +62,11 @@ La primera columna es la principal y lleva debajo su `note`; las columnas `numer
 ## Internal pieces
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: avisa una vez en desarrollo que se quita
 
 ## Tests
 
 | File | Description |
 |---|---|
 | `tests/WideRows.svelte.test.ts` | el encabezado, las celdas, la fila actual y al tocarla (jsdom) |
+| `tests/WideRows.leaving.svelte.test.ts` | que funciona igual y avisa una sola vez en desarrollo, con su reemplazo y la versión que lo quita (jsdom) |
