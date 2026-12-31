@@ -76,6 +76,6 @@ En el máximo el más se apaga y, si el producto da `maxText`, una región `aria
 
 | File | Description |
 |---|---|
-| `tests/StepperForm.browser.test.ts` | dentro de un formulario, el número viaja una sola vez, también en un `RangeField`: sin JavaScript como se escribió en el campo, y con él solo si está en el rango |
-| `tests/Stepper.svelte.test.ts` | las variantes, los límites (con y sin acción de quitar), los pasos, su nombre, su ayuda y sus respuestas como en `Field`, y el envío sin script (jsdom) |
+| `tests/StepperForm.browser.test.ts` | dentro de un formulario, el número viaja una sola vez, también en un `RangeField`: sin JavaScript, como se escribió en el campo |
+| `tests/Stepper.svelte.test.ts` | las variantes, los límites (con y sin acción de quitar), los pasos, su nombre, su ayuda y sus respuestas como en `Field`, el envío sin script y que con él el número viaja una sola vez y solo si está en el rango (jsdom) |
 | `tests/Stepper.browser.test.ts` | la variante chica que empieza en 0 dentro de un renglón, el envío con Enter, y dónde van su nombre y su respuesta |

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Stepper from '../Stepper.svelte';
+import StepperSentFixture from '../../../tests/browser/fixtures/StepperSentFixture.svelte';
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -435,5 +436,25 @@ describe('Stepper with the parts of a Field', () => {
 		expect(stepper().parentElement).toBe(document.body);
 		expect(stepper().hasAttribute('role')).toBe(false);
 		expect(document.querySelector('.t-field, .t-field-foot, [role="status"]')).toBeNull();
+	});
+});
+
+describe('the number of a Stepper in a form', () => {
+	it('is sent once, and one out of the range does not take the place of the last it had', () => {
+		mounted = mount(StepperSentFixture, { target: document.body });
+		flushSync();
+		const sent = () => [...new FormData(document.querySelector('form')!)];
+		const people = [...document.querySelectorAll('label')].find((one) => one.textContent!.includes('Personas'))!.control as HTMLInputElement;
+		const write = (typed: string) => {
+			people.focus();
+			people.value = typed;
+			people.dispatchEvent(new Event('input', { bubbles: true }));
+			people.blur();
+			flushSync();
+		};
+		write('7');
+		expect(sent()).toEqual([['people', '7'], ['plain', '3'], ['from', '2'], ['to', '8']]);
+		write('99');
+		expect(sent()[0]).toEqual(['people', '7']);
 	});
 });
