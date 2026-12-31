@@ -153,11 +153,36 @@ describe('the examples to try of the pieces to move around', () => {
 			await pick(page, 'try-side-nav', 'Menú', 'Recogido');
 			await expect.poll(() => nav.getAttribute('class')).toContain('is-collapsed');
 			await expect.poll(() => code(page, 'try-side-nav')).toContain('collapsed');
+			const filters = box(page, 'try-toolbar').locator('[data-stage] .t-toolbar-filters');
+			await expect.poll(() => filters.locator('select').count()).toBe(3);
+			await expect.poll(() => code(page, 'try-toolbar')).toContain('Todas las secciones');
+			await pick(page, 'try-toolbar', 'Elegido', 'Una sección');
+			await filters.getByRole('button', { name: 'Quitar filtros' }).click();
+			await expect.poll(() => filters.locator('.t-btn').count()).toBe(0);
+			await pick(page, 'try-toolbar', 'Cuántos filtros', 'Sin filtros');
+			await expect.poll(() => filters.count()).toBe(0);
 			await box(page, 'try-toolbar').getByRole('switch', { name: 'Con píldoras' }).click();
 			await expect.poll(() => box(page, 'try-toolbar').locator('[data-stage] .t-pill').count()).toBe(3);
 			await expect.poll(() => code(page, 'try-toolbar')).toContain('t-pill');
 			await pick(page, 'try-week-view', 'Citas', 'Ninguna');
 			await expect.poll(() => box(page, 'try-week-view').locator('[data-stage] .t-week-ev').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('filters the Table of its example from the Toolbar, and shows every row again when the filters go', async () => {
+		const page = await open('desktop');
+		try {
+			const example = box(page, 'toolbar-and-table');
+			const rows = example.locator('.t-table tbody tr');
+			await expect.poll(() => rows.count()).toBe(4);
+			await example.getByRole('combobox', { name: 'Sección' }).selectOption({ label: 'Sección uno' });
+			await expect.poll(() => rows.count()).toBe(2);
+			await example.getByRole('combobox', { name: 'Estado' }).selectOption({ label: 'En pausa' });
+			await expect.poll(() => example.locator('.t-empty').count()).toBe(1);
+			await example.getByRole('button', { name: 'Quitar filtros' }).click();
+			await expect.poll(() => rows.count()).toBe(4);
 		} finally {
 			await page.close();
 		}

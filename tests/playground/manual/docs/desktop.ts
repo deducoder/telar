@@ -35,7 +35,7 @@ export const docs: Docs = {
 			level: 3,
 			title: "A list with its tools",
 			blocks: [
-				{ type: 'text', text: "La búsqueda, las píldoras y una <code>Table</code> juntas, como en una pantalla de computadora." },
+				{ type: 'text', text: "La búsqueda, los filtros y una <code>Table</code> juntos, como en una pantalla de computadora." },
 				{ type: 'demo', id: "toolbar-and-table", piece: "Table", flush: true },
 			]
 		},
@@ -71,7 +71,7 @@ export const docs: Docs = {
 			title: "Toolbar",
 			components: ["Toolbar"],
 			blocks: [
-				{ type: 'text', text: "Búsqueda y cambio de vista en una línea, píldoras debajo. Va sobre una lista o una <code>Table</code>." },
+				{ type: 'text', text: "Búsqueda, filtros y cambio de vista en una línea, píldoras debajo. Los filtros bajan juntos si no caben. Va sobre una lista o una <code>Table</code>." },
 				{ type: 'try', id: "try-toolbar", piece: "Toolbar" },
 			]
 		},
@@ -100,7 +100,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Ir a las secciones del producto en una computadora", "SideNav"], ["Ir a los lugares principales en un teléfono", "TabBar"], ["Buscar y cambiar de vista sobre una lista", "Toolbar"], ["Ver muchos elementos con sus datos en columnas", "Table"], ["Ver las citas de una semana", "WeekView"]] },
+	which: { head: ["Need", "Use"], rows: [["Ir a las secciones del producto en una computadora", "SideNav"], ["Ir a los lugares principales en un teléfono", "TabBar"], ["Buscar, filtrar y cambiar de vista sobre una lista", "Toolbar"], ["Ver muchos elementos con sus datos en columnas", "Table"], ["Ver las citas de una semana", "WeekView"]] },
 	rules: [
 		"<b>Recogida dice lo mismo.</b> El nombre del grupo pasa a una línea, la cuenta pasa a una marca sobre el ícono y Tu cuenta se queda abajo.",
 		"<b>El ícono dice qué hará.</b> El botón de arriba usa left_panel_close y left_panel_open."
