@@ -12,8 +12,9 @@
 	 * and `below` are the px of page over and under it. `bar` puts an `AppBar` that stays at the top over all of it.
 	 * With `loading` its data has not arrived, until the button `#arrive`; with `again` it is asked for once more while the rows are there.
 	 * `why` says why it is empty when it has no rows, which `lines` at 0 gives, and the third action leaves it with none.
+	 * `high` is the px of a place that hides what does not fit, and with `fill` the table takes that place.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '', fill = '', high = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string; fill?: string; high?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
@@ -33,6 +34,7 @@
 		href: opens ? (row: { id: string }) => (row.id.endsWith('2') ? undefined : `#${row.id}`) : undefined,
 		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
 		current: current || undefined,
+		fill: !!fill,
 		actions,
 		loading: waiting || !!again,
 		empty: why ? nothing : undefined,
@@ -84,7 +86,7 @@
 {/snippet}
 
 <div class="telar" data-theme={theme} data-said={said} data-chosen={chosen?.join(' ')} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
-	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px;` : ''}{scrolls ? 'height:400px;overflow-y:auto' : ''}">
+	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px;` : ''}{scrolls ? 'height:400px;overflow-y:auto' : ''}{high ? `height:${high}px;overflow:hidden;display:flex;flex-direction:column` : ''}">
 		{#if bar}<AppBar title="Inventario" sticky back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Buscar', icon: ICON }, { label: 'Agregar', icon: ICON }]} />{/if}
 		<div style="height:{above}px"></div>
 		{#if kind === 'group'}

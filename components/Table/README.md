@@ -135,6 +135,18 @@ En un teléfono el título se va con la lista. Cuando ya no está, su lugar arri
 
 Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mientras la tabla está arriba o se eligen filas, y regresa después.
 
+### In a place of its own height
+
+En una computadora, si la tabla es toda la pantalla, `fill` hace que ocupe el alto de su lugar y que solo se desplace la lista: el título, las acciones y los encabezados no se mueven. Si las filas caben, mide lo que ellas.
+
+```svelte
+<div style="height: 480px">
+	<Table title="Productos" {columns} {rows} fill />
+</div>
+```
+
+El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo reparta. Con más contenido debajo de la tabla no uses `fill`, porque habría dos cosas que se desplazan. En un teléfono la tabla sigue yendo con la página, igual que en una ventana muy baja.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -153,6 +165,7 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 | `actions` | `{ label: string; icon: string; onclick?: () => void; disabled?: boolean }[]` | `[]` | lo que se puede hacer con lo elegido, en el orden en que se ve |
 | `loading` | `boolean` | `false` | sus datos vienen en camino: sin filas todavía, muestra la forma de cuatro |
 | `empty` | `Snippet` | | lo que se ve cuando no hay filas |
+| `fill` | `boolean` | `false` | ocupa el alto de su lugar y solo se desplaza la lista, con el título y los encabezados quietos |
 | `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?, top?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más», y `top`, «Ir al inicio de» y el título |
 
 ## Events
@@ -166,6 +179,7 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 - `shared/hold`: hace que el iPhone muestre el estado presionado
 - `Skeleton`: las filas que vienen en camino
 - `shared/deprecated`: el aviso en desarrollo
+- `shared/reach`: deja llegar con el teclado a una lista que se desplaza y no tiene nada que tocar
 - `shared/scroller`: lo que se desplaza con la tabla dentro
 - `shared/top-line`: el lugar de `AppBar`, que la tabla toma
 - `shared/status`: los estados de una columna
@@ -191,4 +205,5 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |
 | `tests/Table.appbar.browser.test.ts` | el lugar que le da `AppBar` en un teléfono: cuándo se va, sin foco ni voz, dónde quedan las pastillas y cuándo regresa |
 | `tests/Table.loading.browser.test.ts` | las filas que vienen en camino, en los dos anchos y las dos formas: que al llegar nada se mueve, que no se elige ni se suma todavía y lo que oye un lector de pantalla |
+| `tests/Table.fill.browser.test.ts` | la lista que se desplaza en su propia caja: lo que se queda quieto, su alto, el teclado, un grupo y un lugar angosto |
 | `tests/Table.empty.browser.test.ts` | la tabla sin filas: por qué está vacía, sin ordenar ni elegir, en los dos anchos y en un grupo, y a dónde va el foco |

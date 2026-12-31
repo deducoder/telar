@@ -91,6 +91,8 @@ declare function $$render<R extends {
         loading?: boolean;
         /** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
         empty?: Snippet;
+        /** It takes the height of its place and only its list scrolls, under a title and headers that stay: for a screen of a computer that is all the table. Its place has a height. */
+        fill?: boolean;
         /** Its own texts, each one apart. */
         texts?: Partial<Texts>;
     };

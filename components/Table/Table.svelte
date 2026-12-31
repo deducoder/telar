@@ -82,6 +82,7 @@
 	import Menu from '../Menu/Menu.svelte';
 	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { warnOnce } from '../shared/deprecated';
+	import { reach } from '../shared/reach.svelte';
 	import { scrollerOf } from '../shared/scroller';
 	import { lineOf, takeLine } from '../shared/top-line.svelte';
 	import { asideOf } from './aside';
@@ -119,6 +120,8 @@
 		loading?: boolean;
 		/** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
 		empty?: Snippet;
+		/** It takes the height of its place and only its list scrolls, under a title and headers that stay: for a screen of a computer that is all the table. Its place has a height. */
+		fill?: boolean;
 		/** Its own texts, each one apart. */
 		texts?: Partial<Texts>;
 	}
@@ -130,7 +133,7 @@
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, fill = false, texts }: Props = $props();
 
 	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
 	const FORMS = [62, 48, 70, 54];
@@ -201,6 +204,12 @@
 		root?.querySelector<HTMLElement>('.t-table-acts .t-iconbtn')?.focus({ preventScroll: true });
 		following?.start();
 	}
+	/** The box of the list scrolls by itself, and its rows are under the headers. */
+	let box = $state<HTMLElement>();
+	let passed = $state(false);
+	const content = reach();
+	/** What an `ActionBar` covers the end of: the box of the list when it is what scrolls. */
+	const covered = $derived(fill && small && box && box.scrollHeight > box.clientHeight ? box : scroller);
 	// As in `ActionBar`: up to three are in view. With more, the first two, and a menu has the others
 	const seen = $derived(actions.length > 3 ? actions.slice(0, 2) : actions);
 	const rest = $derived(actions.slice(seen.length));
@@ -301,7 +310,7 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', fill && 't-table--fill', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
 	<div
 		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
 		bind:this={head}
@@ -350,7 +359,16 @@
 			<span class="t-vh" role="status">{counted}</span>
 		{/if}
 	</div>
-	<div class="t-table-box">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div
+		class="t-table-box"
+		bind:this={box}
+		role={fill && content.scrolls ? 'group' : undefined}
+		aria-label={fill && content.scrolls ? (title ?? label) : undefined}
+		tabindex={fill && content.scrolls ? 0 : undefined}
+		onscroll={() => (passed = !!box && box.scrollTop > 0)}
+		{@attach fill && content.attach}
+	>
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label} aria-busy={loading || undefined}>
 			<thead role="rowgroup">
 				<tr role="row">
@@ -412,4 +430,4 @@
 	</div>
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
-{#if selected && actions.length}<ActionBar {actions} open={small && chosen > 0} label={say.actions} moreLabel={say.more} scroller={scroller && getComputedStyle(scroller).overflowY !== 'hidden' ? scroller : undefined} />{/if}
+{#if selected && actions.length}<ActionBar {actions} open={small && chosen > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}

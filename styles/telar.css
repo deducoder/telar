@@ -2585,6 +2585,18 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 /* With no rows its headers are only names, and why there are none takes the place of the rows */
 .t-table--blank .t-table-said{display:inline}.t-table-empty{border-radius:var(--radius-card);background:var(--surface-alt);outline:0}
 .t-table--group .t-table-empty{border-radius:0;background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
+/* It takes the height of its place, and its list scrolls in its own box under headers that stay. In a low window it goes with the page */
+@media (min-height:480px){.t-table--fill{flex:0 1 auto;min-height:0;max-height:100%}
+.t-table--fill>.t-table-head{flex:none}
+.t-table--fill>.t-table-box{flex:0 1 auto;min-height:0;margin:-4px;padding:4px;overflow:auto}
+.t-table--fill.t-table--group>.t-table-box{margin:0;padding:0 8px 8px}
+@container (min-width:600px){.t-table--fill>.t-table-head{z-index:3}
+.t-table--fill:not(.t-table--group)>.t-table-box{margin:0;padding:0 12px 12px;border:1px solid var(--line);border-radius:var(--radius-block)}
+.t-table--fill>.t-table-box{scroll-padding-top:60px}
+.t-table--fill thead{position:sticky;top:0;z-index:2;min-height:52px;background:var(--surface)}.t-table--fill.t-table--group thead{background:var(--surface-alt)}
+.t-table--fill thead::before{content:"";position:absolute;inset:0 -12px;z-index:-1;background:inherit}.t-table--fill.t-table--group thead::before{inset-inline:-8px}
+.t-table--fill thead::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--line);opacity:0;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-table--fill.is-under thead::after{opacity:1}}}
 /* What has not arrived has the lines of its texts, and its number ends where the others will */
 .t-table-name>.t-skel{margin-block:6px}.t-table-name>.t-skel+small{padding-block:3px}
 .t-table .t-table-num>.t-skel{margin-left:auto}
@@ -2665,8 +2677,8 @@ html:not(:has(.t-appbar--sticky)) .t-table :is(tbody,tfoot) :is(a,button,input){
 .t-table--opens.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table--opens.t-table--group.is-choosing tr{padding-right:8px}
 .t-table.is-choosing tbody tr{cursor:pointer}
 .t-table.is-choosing tbody tr:active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}.t-table.is-choosing tbody tr.is-chosen:active{background-color:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}}
-@media (prefers-reduced-motion:reduce){.t-table-head::before,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}
-@media (forced-colors:active){.t-table-pill{background:CanvasText}.t-table-pill::before{background:Canvas}.t-table-pill,.t-table-pill::before{forced-color-adjust:none}.t-table-head::before{background:Canvas}.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
+@media (prefers-reduced-motion:reduce){.t-table-head::before,.t-table thead::after,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}
+@media (forced-colors:active){.t-table--fill thead::after{background:CanvasText}.t-table-pill{background:CanvasText}.t-table-pill::before{background:Canvas}.t-table-pill,.t-table-pill::before{forced-color-adjust:none}.t-table-head::before{background:Canvas}.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
 /* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
    calendar, which is filled, as a button in the accent */
 :is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}@media (hover:hover){:is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}}
