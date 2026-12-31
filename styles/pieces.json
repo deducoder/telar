@@ -462,6 +462,7 @@
 	"t-table-num": "internal",
 	"t-table-open": "internal",
 	"t-table-row": "internal",
+	"t-table-sort": "internal",
 	"t-table-state": "internal",
 	"t-table-title": "internal",
 	"t-tabs-panel": "internal",

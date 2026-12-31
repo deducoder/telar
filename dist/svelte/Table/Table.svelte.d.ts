@@ -14,6 +14,11 @@ export interface Column<R = any> {
     /** How its value is written: `$1,450`. The rows are sorted by the value, not by this text. */
     format?: (value: any, row: R) => string;
 }
+/** By the `key` of which column, and whether from the last one to the first. */
+export interface Sort {
+    by: string;
+    down?: boolean;
+}
 import '../shared/hold.js';
 declare function $$render<R extends {
     id: string;
@@ -43,9 +48,11 @@ declare function $$render<R extends {
         onopen?: (row: R) => void;
         /** The `id` of the row that is open now, as beside a `SidePanel`. */
         current?: string;
+        /** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
+        sort?: Sort;
     };
     exports: {};
-    bindings: "";
+    bindings: "sort";
     slots: {};
     events: {};
 };
@@ -56,7 +63,7 @@ declare class __sveltets_Render<R extends {
     props(): ReturnType<typeof $$render<R>>['props'];
     events(): ReturnType<typeof $$render<R>>['events'];
     slots(): ReturnType<typeof $$render<R>>['slots'];
-    bindings(): "";
+    bindings(): "sort";
     exports(): {};
 }
 interface $$IsomorphicComponent {

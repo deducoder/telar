@@ -4,17 +4,20 @@
 	/**
 	 * A table of products, or a group with the sales of a day (`kind`). `lines` is how many products there are, `status` adds the column of
 	 * the state, and `box` is how wide the place of the table is. With `opens` each row is a link, all but the second one, which opens nothing; with
-	 * `heard` the product opens it by itself, with a link or, as `button`, without one.
+	 * `heard` the product opens it by itself, with a link or without one. `by` and `down` are how it starts sorted, and `gap` leaves
+	 * the second product with no price.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string } = $props();
 
 	let said = $state('');
+	// svelte-ignore state_referenced_locally
+	let sort = $state(by ? { by, down: !!down } : undefined);
 	const open = $derived({
 		href: opens ? (row: { id: string }) => (row.id.endsWith('2') ? undefined : `#${row.id}`) : undefined,
 		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
 		current: current || undefined
 	});
-	const money = (value: number) => `$${value.toLocaleString('en-US')}`;
+	const money = (value?: number) => (value === undefined ? 'Sin precio' : `$${value.toLocaleString('en-US')}`);
 	const NAMES = ['Taza de barro', 'Rebozo de algodón', 'Libreta cosida', 'Lámpara de palma', 'Mantel bordado'];
 	const KINDS = ['Cocina', 'Ropa', 'Papelería', 'Casa', 'Casa'];
 	const LEFT = [24, 3, 41, 0, 9];
@@ -27,7 +30,7 @@
 		{ status: 'done', label: 'Disponible' }
 	] as const;
 	const products = $derived(
-		Array.from({ length: Number(lines) }, (_, at) => ({ id: `p${at + 1}`, name: NAMES[at % 5] + (at < 5 ? '' : ` ${at + 1}`), kind: KINDS[at % 5], left: LEFT[at % 5], price: PRICES[at % 5] + Math.floor(at / 5), state: STATES[at % 5] }))
+		Array.from({ length: Number(lines) }, (_, at) => ({ id: `p${at + 1}`, name: NAMES[at % 5] + (at < 5 ? '' : ` ${at + 1}`), kind: KINDS[at % 5], left: LEFT[at % 5], price: gap && at === 1 ? undefined : PRICES[at % 5] + Math.floor(at / 5), state: STATES[at % 5] }))
 	);
 	const sales = [
 		{ id: 'v1', name: 'Venta 1042', at: new Date(2026, 11, 30, 9, 12), pay: 'Efectivo', total: 180, state: { status: 'done', label: 'Cobrada' } },
@@ -51,12 +54,12 @@
 	]);
 </script>
 
-<div class="telar" data-theme={theme} data-said={said}>
+<div class="telar" data-theme={theme} data-said={said} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
 	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px` : ''}">
 		{#if kind === 'group'}
-			<Table {...open} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
+			<Table {...open} bind:sort {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
 		{:else}
-			<Table {...open} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
+			<Table {...open} bind:sort title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
 		{/if}
 	</div>
 </div>

@@ -53,6 +53,20 @@ Con `href`, la fila entera se toca y lleva su flecha al final; el enlace se llam
 
 El estado de una fila que se abre es solo su símbolo, como en una lista, y su nombre se oye. En una tabla que solo se lee lleva su nombre a la vista.
 
+### Sorting
+
+Cada encabezado ordena la tabla por su columna, y otro toque la invierte. Los números y las fechas van por lo que valen, no por cómo los escribe `format`; un estado, por su nombre. Lo que no tiene valor queda al final en los dos sentidos.
+
+Sin `sort`, las filas salen en el orden del producto hasta que alguien toca un encabezado. Con `bind:sort` el producto dice cómo empieza y se entera del cambio:
+
+```svelte
+<script>
+	let sort = $state({ by: "price", down: true });
+</script>
+
+<Table title="Productos" {columns} {rows} bind:sort />
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -66,6 +80,7 @@ El estado de una fila que se abre es solo su símbolo, como en una lista, y su n
 | `total` | `{ label: string; value: string }` | | el nombre de la suma y su valor, bajo la última columna de números; solo en `group` |
 | `href` | `(row) => string \| undefined` | | a dónde lleva cada fila |
 | `current` | `string` | | el `id` de la fila que está abierta |
+| `sort` | `{ by: string; down?: boolean }` | | por la `key` de cuál columna se ordena y, con `down`, de la última a la primera; enlazable |
 
 ## Events
 
@@ -79,6 +94,7 @@ El estado de una fila que se abre es solo su símbolo, como en una lista, y su n
 - `shared/deprecated`: el aviso en desarrollo
 - `shared/status`: los estados de una columna
 - `Badge`: el estado de una fila
+- `order`: el orden de las filas por una de sus columnas
 
 ## Tests
 
@@ -86,3 +102,4 @@ El estado de una fila que se abre es solo su símbolo, como en una lista, y su n
 |---|---|
 | `tests/Table.browser.test.ts` | sus dos formas, con cuántas hay o con su suma; el nombre primero y los números a la derecha; y que un lector de pantalla la oye como tabla |
 | `tests/Table.open.browser.test.ts` | la fila que se toca entera, su flecha, sus estados y la línea que se oculta junto a ella; `onopen`, la que está abierta y el estado como símbolo |
+| `tests/Table.sort.browser.test.ts` | el orden desde los encabezados, en los dos sentidos y con el teclado; números, horas y estados en su orden, y lo que no tiene valor al final |

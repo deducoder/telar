@@ -17,12 +17,19 @@
 		/** How its value is written: `$1,450`. The rows are sorted by the value, not by this text. */
 		format?: (value: any, row: R) => string;
 	}
+
+	/** By the `key` of which column, and whether from the last one to the first. */
+	export interface Sort {
+		by: string;
+		down?: boolean;
+	}
 </script>
 
 <script lang="ts" generics="R extends { id: string; [key: string]: any }">
 	import '../shared/hold.js';
 	import Badge from '../Badge/Badge.svelte';
 	import { warnOnce } from '../shared/deprecated';
+	import { ordered } from './order';
 
 	interface Props {
 		/** The first one is the name of each row. */
@@ -45,11 +52,14 @@
 		onopen?: (row: R) => void;
 		/** The `id` of the row that is open now, as beside a `SidePanel`. */
 		current?: string;
+		/** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
+		sort?: Sort;
 	}
 
 	const ARROW = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable() }: Props = $props();
 
 	const uid = $props.id();
 	const group = $derived(kind === 'group');
@@ -61,6 +71,11 @@
 	const tracks = $derived(columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
 
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
+	const by = $derived(columns.find((column) => column.key === sort?.by));
+	const sorted = $derived(by ? ordered(rows, (row) => (by.type === 'status' ? valueOf(row, by)?.label : valueOf(row, by)), sort?.down) : rows);
+	function turn({ key }: Column<R>) {
+		sort = { by: key, down: sort?.by === key && !sort.down };
+	}
 	function written(row: R, column: Column<R>): string {
 		const value = valueOf(row, column);
 		if (column.format) return column.format(value, row);
@@ -94,11 +109,11 @@
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label}>
 			<thead role="rowgroup">
 				<tr role="row">
-					{#each columns as column (column.key)}<th role="columnheader" scope="col" class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}>{column.label}</th>{/each}
+					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button></th>{/each}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">
-				{#each rows as row (row.id)}
+				{#each sorted as row (row.id)}
 					{@const to = href?.(row)}
 					{@const touched = to !== undefined || (!!onopen && !href)}
 					{@const here = row.id === current ? 'true' : undefined}
