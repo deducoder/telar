@@ -39,6 +39,8 @@ export interface Texts {
     actions: string;
     /** The button that opens the other actions, when they are four or more. */
     more: string;
+    /** The button that goes back to the start of the table, on a phone, by what the table is called. */
+    top: (name: string) => string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {

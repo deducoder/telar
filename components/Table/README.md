@@ -106,6 +106,10 @@ Con menos de 600 de ancho cada fila se acomoda en renglones y nada se desliza de
 
 Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú con las columnas y marca por cuál está ordenada. Elegir la misma la invierte.
 
+### While the list scrolls
+
+En un teléfono el título se va con la lista. Cuando ya no está, su lugar arriba lo toman dos pastillas: «↑ Productos», que regresa al inicio de la tabla, y los símbolos para ordenar y elegir. Se van antes de que el título regrese, y con la última fila. También dentro de una caja que se desplaza.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -122,7 +126,7 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 | `sort` | `{ by: string; down?: boolean }` | | por la `key` de cuál columna se ordena y, con `down`, de la última a la primera; enlazable |
 | `selected` | `string[]` | | los `id` de las filas elegidas; con él, cada fila lleva su casilla; enlazable |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; disabled?: boolean }[]` | `[]` | lo que se puede hacer con lo elegido, en el orden en que se ve |
-| `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido», y `more`, «Más» |
+| `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?, top?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más», y `top`, «Ir al inicio de» y el título |
 
 ## Events
 
@@ -134,14 +138,15 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 
 - `shared/hold`: hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: el aviso en desarrollo
+- `shared/scroller`: lo que se desplaza con la tabla dentro
 - `shared/status`: los estados de una columna
 - `ActionBar`: las acciones de lo elegido, en un teléfono
 - `Badge`: el estado de una fila
 - `Button`: «Listo» y las acciones de lo elegido, cuando hay lugar
 - `IconButton`: el símbolo que trae las casillas y la X que no deja ninguna elegida
 - `Menu`: las columnas por las que se ordena en un teléfono, y las acciones que no están a la vista
+- `follow`: sigue el título mientras la lista se desplaza
 - `order`: el orden de las filas por una de sus columnas
-- `scroller`: lo que se desplaza con la tabla dentro
 
 ## Tests
 
@@ -153,3 +158,4 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 | `tests/Table.phone.browser.test.ts` | cada fila en renglones a 390 y 320, sin nada de lado; la suma bajo sus números, lo que oye un lector de pantalla y la forma según el ancho de la tabla |
 | `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |
+| `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |

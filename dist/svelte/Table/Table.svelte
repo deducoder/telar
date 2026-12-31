@@ -44,6 +44,8 @@
 		actions: string;
 		/** The button that opens the other actions, when they are four or more. */
 		more: string;
+		/** The button that goes back to the start of the table, on a phone, by what the table is called. */
+		top: (name: string) => string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -65,7 +67,8 @@
 		done: 'Listo',
 		stop: 'Dejar de elegir',
 		actions: 'Con lo elegido',
-		more: 'Más'
+		more: 'Más',
+		top: (name) => `Ir al inicio de ${name}`
 	};
 </script>
 
@@ -78,7 +81,8 @@
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
-	import { scrollerOf } from './scroller';
+	import { scrollerOf } from '../shared/scroller';
+	import { follow } from './follow';
 	import { ordered } from './order';
 
 	interface Props {
@@ -136,15 +140,44 @@
 	const narrow = () => !!root && root.getBoundingClientRect().width < 600;
 	let small = $state(false);
 	let scroller = $state<HTMLElement>();
+	/** How wide each pill is, what the page leaves at each side of the table, and the room at the top of the box that scrolls it. */
+	let widths = $state({ up: 0, acts: 0, all: 0, done: 0, left: 0, right: 0, pad: 0 });
+	function measure() {
+		small = narrow();
+		scroller = scrollerOf(root!);
+		if (!small) return;
+		const wide = (part: string) => root!.querySelector(`.t-table-${part}`)?.getBoundingClientRect().width ?? 0;
+		const [here, around] = [root!, scroller ?? document.documentElement].map((one) => one.getBoundingClientRect());
+		widths = { up: wide('up'), acts: wide('acts'), all: wide('all'), done: wide('done'), left: here.left - around.left, right: around.right - here.right, pad: scroller ? parseFloat(getComputedStyle(scroller).paddingTop) : 0 };
+	}
 	$effect(() => {
-		if (!root || typeof ResizeObserver === 'undefined') return;
-		const watch = new ResizeObserver(() => {
-			small = narrow();
-			scroller = scrollerOf(root!);
-		});
-		watch.observe(root);
+		if (!root || !head || typeof ResizeObserver === 'undefined') return;
+		const watch = new ResizeObserver(measure);
+		for (const one of [root, ...head.querySelectorAll('.t-table-up,.t-table-acts,.t-table-all,.t-table-done')]) watch.observe(one);
 		return () => watch.disconnect();
 	});
+
+	let head = $state<HTMLElement>();
+	/** The title has gone under the list, and its place is taken by a way back to it. */
+	let over = $state(false);
+	let following: ReturnType<typeof follow> | undefined;
+	$effect(() => {
+		void scroller;
+		if (!small || !root || !head) return;
+		const mine = (following = follow(root, head, (now) => (over = now)));
+		return () => {
+			mine.stop();
+			following = undefined;
+		};
+	});
+	$effect(() => {
+		void [sorted.length, widths.pad];
+		following?.look();
+	});
+	function toStart() {
+		root?.querySelector<HTMLElement>('.t-table-acts .t-iconbtn')?.focus({ preventScroll: true });
+		following?.start();
+	}
 	// As in `ActionBar`: up to three are in view. With more, the first two, and a menu has the others
 	const seen = $derived(actions.length > 3 ? actions.slice(0, 2) : actions);
 	const rest = $derived(actions.slice(seen.length));
@@ -235,9 +268,21 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', choosing && 'is-choosing']} bind:this={root} style:--t-table-cols={tracks}>
-	<div class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', choosing && 'is-choosing', over && 'is-over']} bind:this={root} style:--t-table-cols={tracks}>
+	<div
+		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
+		bind:this={head}
+		style:--t-table-pad="{widths.pad}px"
+		style:--t-table-start="{choosing ? widths.all : widths.up}px"
+		style:--t-table-end="{choosing ? widths.done : widths.acts}px"
+		style:--t-table-l="{widths.left}px"
+		style:--t-table-r="{widths.right}px"
+	>
+		<!-- What is touched over the list is on a surface: one for each side, that changes its width when choosing starts -->
+		<span class="t-table-pill t-table-pill--start" aria-hidden="true"></span>
+		<span class="t-table-pill t-table-pill--end" aria-hidden="true"></span>
 		<div class="t-table-line" inert={choosing}>
+			<button type="button" class="t-table-up" inert={!over} aria-label={say.top(title ?? label ?? '')} onclick={toStart}>{@render drawing(UP)}{#if title}<span>{title}</span>{/if}</button>
 			<div class="t-table-id">
 				{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
 				{#if count && !group}<span class="t-table-count">{count}</span>{/if}
