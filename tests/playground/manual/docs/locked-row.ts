@@ -1,20 +1,44 @@
 import type { Docs } from './types';
 
-/** The page of the board 04d Locked row: its sections, their texts, captions, Which one and Rules, as the canvas gives them. The canvas is not read again: this is the source from here on. */
+/** The page of the locked row: a row that says what another plan gives and leads to it. It is only classes. */
 export const docs: Docs = {
 	sections: [
 		{
-			id: "locked-row",
+			id: "try-it",
 			level: 2,
-			title: "Locked row",
+			title: "Try it",
 			blocks: [
-				{ type: 'text', text: "Una fila con el candado en acento, lo que se obtiene y el plan en el título, una línea de detalle y el chevron. Lo bloqueado no se dibuja." },
-				{ type: 'demo', id: "locked-row", piece: "LockedRow" },
+				{ type: 'text', text: "Una fila con el candado en acento, lo que se obtiene y el plan en el título, una línea de detalle y el chevron. Lo bloqueado no se dibuja. No tiene componente: son las clases <code>t-row t-row--locked</code>." },
+				{ type: 'try', id: "try-locked-row", piece: "LockedRow" },
+			]
+		},
+		{
+			id: "examples",
+			level: 2,
+			title: "Examples",
+			blocks: [{ type: 'text', text: "Dónde va, junto a otras piezas." }]
+		},
+		{
+			id: "over-an-empty-screen",
+			level: 3,
+			title: "Over an empty screen",
+			blocks: [
+				{ type: 'text', text: "Va arriba de donde estaría lo bloqueado, y debajo queda el estado vacío de la pantalla." },
+				{ type: 'demo', id: "over-an-empty-screen", piece: "LockedRow" },
+			]
+		},
+		{
+			id: "under-the-plan",
+			level: 3,
+			title: "Under the plan",
+			blocks: [
+				{ type: 'text', text: "En los ajustes, debajo del grupo que dice el plan y cuánto queda." },
+				{ type: 'demo', id: "under-the-plan", piece: "LockedRow" },
 			]
 		},
 		{
 			id: "without-a-lock",
-			level: 2,
+			level: 3,
 			title: "Without a lock",
 			blocks: [
 				{ type: 'text', text: "La misma forma en una fila que navega, con su icono en el círculo de 40 (<code>t-icircle</code>)." },
@@ -22,8 +46,9 @@ export const docs: Docs = {
 			]
 		},
 	],
+	which: { head: ["Need", "Use"], rows: [["Decir qué se obtiene con otro plan y llevar a verlo", "Locked row"], ["Una entrada con su icono, sola bajo la identidad de una página", "Locked row, sin candado"], ["Varias filas que abren algo", "List"], ["Una pantalla que aún no tiene nada", "Empty state"]] },
 	rules: [
-		"<b>Candado, título y detalle.</b> Es una fila (04 Lists) con el candado en un círculo de 40 en accent-tint, el título en la letra de interfaz y una línea de detalle. El chevron dice que abre algo.",
+		"<b>Candado, título y detalle.</b> Es una fila (Lists) con el candado en un círculo de 40 en accent-tint, el título en la letra de interfaz y una línea de detalle. El chevron dice que abre algo.",
 		"<b>Nombra lo que se obtiene.</b> El título dice qué se obtiene y con qué plan (\"Solicitudes con Plus\"), en una línea. Sin precio y sin \"Mejora\" o \"Pásate\": el beneficio, no la venta.",
 		"<b>Lo bloqueado no se dibuja apagado.</b> No hay controles que no responden. Debajo va el estado vacío de la pantalla.",
 		"<b>Una sola por pantalla.</b> Arriba de donde estaría lo bloqueado. En ajustes, debajo del grupo del plan.",

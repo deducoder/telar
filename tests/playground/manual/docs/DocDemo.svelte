@@ -6,6 +6,7 @@
 	import { exampleOfDemo, htmlOf } from '../code';
 	import type { LoadedDemo } from '../documents';
 	import { stayInPlace } from '../place';
+	import DrawnFrame from './DrawnFrame.svelte';
 	import ExampleBar from './ExampleBar.svelte';
 	import type Inset from './Inset.svelte';
 
@@ -31,8 +32,6 @@
 	let chosen = $state(Math.max(0, untrack(() => views.findIndex((one) => location.hash === `#demo-${one.id}`))));
 	const view = $derived(views[chosen]);
 	const Demo = $derived(view.demo.component);
-	// The address of the window of a drawn piece never changes, or it would load again: what it draws next goes in the `data-` of the iframe
-	const opensAt = untrack(() => `?drawn=${view.demo.file}&theme=${theme.mode}`);
 	let frame = $state<HTMLIFrameElement>();
 	const narrow = new MediaQuery('max-width: 719px');
 	let sources = $state<Record<string, string>>({});
@@ -42,7 +41,6 @@
 	let open = $state(false);
 	// Each time it is reset the example is born again, as the page opened it: what was chosen, written, removed and opened goes back
 	let turn = $state(0);
-	const heights = $derived(drawn === undefined ? undefined : [drawn].flat());
 	const covered = $derived(screen !== undefined || drawn !== undefined);
 	/** The file of the example is asked for as the pointer or the focus comes to Copiar, so it is here by the time it is pressed. */
 	const load = async () => {
@@ -73,11 +71,6 @@
 		chosen = index;
 		pill.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	}
-	/** The window of a drawn piece says it has it open. */
-	const whenDrawn = (node: HTMLElement) => {
-		node.addEventListener('drawn', read);
-		return () => node.removeEventListener('drawn', read);
-	};
 	// The HTML is what the example draws: read again when it is born again, and once the window of a drawn piece has it open
 	$effect(() => {
 		void [turn, view];
@@ -85,6 +78,7 @@
 	});
 </script>
 
+{#snippet opened(drawn: NonNullable<Props['drawn']>)}<DrawnFrame bind:frame file={view.demo.file} {turn} mode={theme.mode} {title} {drawn} ondrawn={read} />{/snippet}
 {#snippet note()}<span class="t-help" data-caption>{caption}</span>{/snippet}
 
 <div class="demo" id="demo-{id}" data-demo={id}>
@@ -98,15 +92,14 @@
 			<p class="t-help" role="status"><span>{@html view.text}</span></p>
 		</div>
 	{/if}
-	{#if inset && !covered && !flush}
+	{#if inset && screen === undefined && !flush}
 		{@const Box = inset}
-		<Box>{#key turn}<Demo />{/key}</Box>
+		{#if drawn === undefined}<Box>{#key `${view.id} ${turn}`}<Demo />{/key}</Box>{:else}<Box drawn>{@render opened(drawn)}</Box>{/if}
 	{:else}
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the page; the keys of a link reach it as a click) -->
 		<div class="stage" class:screen={screen !== undefined} class:flush class:drawn={drawn !== undefined} style:height={screen === undefined ? undefined : `${screen}px`} data-stage bind:this={stage} onclick={stayInPlace}>
-			{#if heights}
-				<!-- Its window is as tall as the board says and as wide as the box: nothing of a phone is drawn around it -->
-				<iframe bind:this={frame} src={opensAt} title="Ejemplo de {title}" loading="lazy" style:--wide="{heights[0]}px" style:--narrow="{heights.at(-1)}px" data-file={view.demo.file} data-turn={turn} data-mode={theme.mode} {@attach whenDrawn}></iframe>
+			{#if drawn !== undefined}
+				{@render opened(drawn)}
 			{:else}
 				{#key `${view.id} ${turn}`}<Demo />{/key}
 			{/if}
@@ -188,16 +181,8 @@
 		padding: 0;
 		container-type: inline-size;
 	}
-	.stage.drawn > iframe {
-		display: block;
+	.stage.drawn > :global(iframe) {
 		max-width: none;
-		height: var(--narrow);
-		border: 0;
-	}
-	@container (min-width: 761px) {
-		.stage.drawn > iframe {
-			height: var(--wide);
-		}
 	}
 	/* The states of a screen: their pills and the sentence of the chosen one, over the stage */
 	.states {

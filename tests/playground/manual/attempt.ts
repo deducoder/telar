@@ -66,6 +66,8 @@ export interface Attempt {
 	tall?: number;
 	/** The height of the screen it draws, for a piece that is fixed to its screen: the box is that screen, from edge to edge. */
 	screen?: number;
+	/** The height of the window it is drawn open in, for a piece that opens over the page: with two, the first is for a box wider than 760. Its button opens it, and its controls go under it. */
+	drawn?: number | [wide: number, narrow: number];
 	/** The piece needs the whole width of its box: its controls go under it, not next to it. */
 	wide?: boolean;
 	picks: Pick[];
@@ -117,4 +119,15 @@ export function steady(before: Props, now: Props): Props {
 	for (const value of Object.values(steadied)) if (value && typeof value === 'object' && !said.has(value)) said.set(value, says(value));
 	return steadied;
 }
+/** Gives a piece that is already drawn only what is not the same: what a person did in it stays. */
+export function hand(live: Props, before: Props, now: Props): void {
+	for (const name of Object.keys(before)) if (!(name in now)) delete live[name];
+	for (const name of Object.keys(now)) if (!(name in before) || now[name] !== before[name]) live[name] = now[name];
+}
+
+/** The iframe of a piece that is drawn open, with the props its example takes: `given` in the window of the page, heard in its own. */
+export interface DrawnWindow extends HTMLElement {
+	given?: Props;
+}
+
 const said = new WeakMap<object, string>();

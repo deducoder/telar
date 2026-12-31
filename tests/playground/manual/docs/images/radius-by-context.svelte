@@ -1,4 +1,4 @@
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;align-items:start">
 	<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
 		<div class="t-row" style="min-height:64px">
 			<span class="ph t-img t-img--thumb"></span>

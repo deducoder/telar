@@ -43,13 +43,13 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives QR code its own page, with the rules of its two tiles and of how long its text is', () => {
-		expect(titles(qrCode)).toEqual(['QR code', 'With a caption', 'Size', 'Long texts']);
+		expect(titles(qrCode)).toEqual(['Try it', 'Examples', 'With a caption', 'In a grid', 'With a written code', 'States', 'Size', 'Long texts']);
 		const all = (docs: Docs) => [...(docs.rules ?? []), ...docs.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])))].join(' ');
 		for (const rule of ['teja clara de 200', 'la chica (<code>size="small"</code>)', 'Hasta 180 letras']) expect(all(qrCode)).toContain(rule);
 	});
 
 	it('gives Badge its own page, Badges, with its statuses and its three places, and takes them out of Feedback', () => {
-		expect(titles(badges)).toEqual(['Badge', 'Badge statuses', 'Badge in a list', 'Badge in a detail', 'Badge in a card']);
+		expect(titles(badges)).toEqual(['Try it', 'Examples', 'Badge in a list', 'Badge in a detail', 'Badge in a card', 'States', 'Badge statuses']);
 		expect(titles(feedback).filter((title) => title.startsWith('Badge'))).toEqual([]);
 		expect((badges.rules ?? []).join(' ')).toContain('Una forma por lista');
 		expect((feedback.rules ?? []).join(' ')).not.toContain('Una forma por lista');
@@ -70,8 +70,8 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Progress and Meter a page each, which tell one from the other, and leaves in Feedback only what a wait looks like', () => {
-		expect(titles(progress)).toEqual(['Progress', 'Without a value']);
-		expect(titles(meter)).toEqual(['Meter', 'Several together']);
+		expect(titles(progress)).toEqual(['Try it', 'Examples', 'With buttons', 'Without a value', 'When it ends', 'States']);
+		expect(titles(meter)).toEqual(['Try it', 'Examples', 'With buttons', 'Several together', 'In a card', 'States']);
 		expect((progress.rules ?? []).join(' ')).toContain('Siempre es una barra');
 		expect((meter.rules ?? []).join(' ')).toContain('Lleno es un límite');
 		for (const docs of [progress, meter]) expect(docs.which!.rows.map(([, use]) => use)).toEqual(expect.arrayContaining(['Progress', 'Meter']));
@@ -82,8 +82,7 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('says in the page of Progress and in its README that with less motion only its name explains a bar with no value', () => {
-		const section = progress.sections.find((one) => one.id === 'without-a-value')!;
-		expect(section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : [])).join(' ')).toContain('Para quien pidió menos movimiento la barra se queda quieta a la mitad, y el texto es lo único que lo explica.');
+		expect(progress.rules!.join(' ')).toContain('Para quien pidió menos movimiento la barra se queda quieta a la mitad, y el texto es lo único que lo explica.');
 		expect(readFileSync(new URL('../../components/Progress/README.md', import.meta.url), 'utf8')).toContain('Con menos movimiento la barra se queda quieta a la mitad, y el nombre es lo único que lo explica');
 	});
 
@@ -149,8 +148,8 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Figures its own page, which says to show up to four, to write a short value and to tell a change in words', () => {
-		expect(titles(figures)).toEqual(['Figures', 'Long values', 'Change']);
-		const rules = figures.sections.flatMap((section) => section.blocks.flatMap((block) => (block.type === 'rules' ? block.items : []))).join(' ');
+		expect(titles(figures)).toEqual(['Try it', 'Examples', 'Over a list', 'In a card', 'With a meter', 'States']);
+		const rules = figures.rules!.join(' ');
 		for (const rule of ['Pon hasta cuatro. Con más, ninguna destaca y se lee mejor una lista', 'El valor es corto', 'Dilo con palabras']) expect(rules).toContain(rule);
 	});
 });

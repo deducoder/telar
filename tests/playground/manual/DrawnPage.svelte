@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { flushSync, onMount, tick, type Component } from 'svelte';
 	import { focusable } from '../../../components/shared/focusable';
+	import { hand, type DrawnWindow, type Props } from './attempt';
 	import { demoOf } from './documents';
 	import { stayInPlace } from './place';
 
@@ -11,12 +12,20 @@
 	 */
 	let { file, theme }: { file: string; theme: 'light' | 'dark' } = $props();
 
-	const frame = window.frameElement as HTMLElement | null;
+	const frame = window.frameElement as DrawnWindow | null;
 	const asked = () => ({ file: frame?.dataset.file ?? file, turn: frame?.dataset.turn ?? '0', mode: frame?.dataset.mode ?? theme });
 
 	let root = $state<HTMLElement>();
 	let mode = $state(asked().mode);
-	let shown = $state<{ key: string; Example: Component }>();
+	let shown = $state<{ key: string; Example: Component<any> }>();
+	// What the controls of an example that a person tries give it
+	const live = $state<Props>({});
+	let had: Props = {};
+	function take() {
+		const now = frame?.given ?? {};
+		hand(live, had, now);
+		had = now;
+	}
 	// While the example opens nothing moves, takes the focus or scrolls: a person is reading the page around it
 	let opening = $state(true);
 	let latest = '';
@@ -36,6 +45,7 @@
 		if (latest !== key) return;
 		// A piece brings its first field into view, and Safari moves the page around this window to show it
 		Element.prototype.scrollIntoView = () => {};
+		take();
 		flushSync(() => (shown = { key, Example: demo.component }));
 		await tick();
 		press();
@@ -62,7 +72,13 @@
 			void draw();
 		});
 		watch.observe(frame, { attributes: true, attributeFilter: ['data-file', 'data-turn', 'data-mode'] });
-		return () => watch.disconnect();
+		// The open piece changes as it is; the one that is drawn again takes them as it is born
+		const given = () => shown?.key === `${asked().file} ${asked().turn}` && take();
+		frame.addEventListener('given', given);
+		return () => {
+			watch.disconnect();
+			frame.removeEventListener('given', given);
+		};
 	});
 
 	$effect(() => {
@@ -91,7 +107,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (it only keeps the links of the example from leaving the window) -->
 <div class="telar" class:opening data-theme={mode} inert={opening} bind:this={root} onclick={stayInPlace}>
 	<div class="behind" data-drawn={shown?.key}>
-		{#if shown}{#key shown.key}<shown.Example />{/key}{/if}
+		{#if shown}{#key shown.key}<shown.Example {...live} />{/key}{/if}
 	</div>
 </div>
 
@@ -104,7 +120,7 @@
 		min-height: 100dvh;
 		font: 400 16px/24px var(--font-text);
 	}
-	/* What is behind the open piece sits as in the stage of any other example */
+	/* What is behind the open piece sits as in the stage of any other example. A toast floats over it, as wide as its words */
 	.behind {
 		box-sizing: border-box;
 		display: flex;
@@ -113,10 +129,14 @@
 		min-height: 100dvh;
 		padding: 40px 48px;
 	}
-	.behind > :global(:not(:where(.t-veil, [aria-modal='true']))) {
+	.behind > :global(:not(:where(.t-veil, .t-toast, [aria-modal='true']))) {
 		max-width: 560px;
 		width: 100%;
 		align-self: safe center;
+	}
+	/* The button that opens it is as wide as its words, in the middle */
+	.behind > :global(.t-btn:not(.t-btn--block)) {
+		width: auto;
 	}
 	.opening {
 		--motion-fast: 0ms;
