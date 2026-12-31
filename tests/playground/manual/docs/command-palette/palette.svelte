@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import CommandPalette from '../../../../../components/CommandPalette/CommandPalette.svelte';
 
 	let open = $state(false);

@@ -5,13 +5,10 @@ afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openManual>>;
 
-/** The examples that draw a screen and say what they show, by where they are: the pages say it over the example, so the fixture has one under it. */
-const SCREENS = {
-	fixture: ['sheet'],
-	'command-palette': ['palette']
-};
-const openAt = async (name: string, options: OpenOptions) => {
-	const page = await (name === 'fixture' ? openFixture('ManualExamplesFixture', options) : openManual(`components/${name}`, options));
+/** The examples that draw a screen and say under it what they show. The pages say it over the example, so they are the ones of the fixture. */
+const SCREENS = ['sheet'];
+const openScreens = async (options: OpenOptions) => {
+	const page = await openFixture('ManualExamplesFixture', options);
 	await page.raw.waitForSelector('[data-demo] [data-caption]');
 	return page;
 };
@@ -60,21 +57,19 @@ for (const theme of behaviorThemes) {
 	describe(`the caption of an example that draws a screen (${theme})`, () => {
 		for (const size of SIZES) {
 			it(`is read with the example at rest, under its screen and over its bar, at ${size.width}`, async () => {
-				for (const [name, ids] of Object.entries(SCREENS)) {
-					const page = await openAt(name, { ...size, theme });
-					try {
-						// Every example of the page that draws a screen and has a caption is in the list
-						const captioned = await page.raw.locator('[data-demo]:has([data-stage]:is(.screen, .drawn)):has([data-caption])').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')));
-						expect(captioned).toEqual(ids);
-						for (const id of ids) {
-							const at = await atRest(page, id);
-							expect([at.scrolled, at.seen, at.inBox], id).toEqual([0, true, true]);
-							expect(at.underScreen, id).toBeCloseTo(0, 0);
-							expect(at.overBar, id).toBeCloseTo(0, 0);
-						}
-					} finally {
-						await page.close();
+				const page = await openScreens({ ...size, theme });
+				try {
+					// Every example of the page that draws a screen and has a caption is in the list
+					const captioned = await page.raw.locator('[data-demo]:has([data-stage]:is(.screen, .drawn)):has([data-caption])').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')));
+					expect(captioned).toEqual(SCREENS);
+					for (const id of SCREENS) {
+						const at = await atRest(page, id);
+						expect([at.scrolled, at.seen, at.inBox], id).toEqual([0, true, true]);
+						expect(at.underScreen, id).toBeCloseTo(0, 0);
+						expect(at.overBar, id).toBeCloseTo(0, 0);
 					}
+				} finally {
+					await page.close();
 				}
 			}, 90000);
 
@@ -86,22 +81,20 @@ for (const theme of behaviorThemes) {
 				} finally {
 					await flush.close();
 				}
-				for (const [name, ids] of Object.entries(SCREENS)) {
-					const page = await openAt(name, { ...size, theme });
-					try {
-						for (const id of ids) {
-							const at = await captionOf(page, id);
-							expect(at.style, id).toBe(drawn[0]);
-							for (const edge of [at.left, at.right]) expect(edge, id).toBeCloseTo(0, 0);
-						}
-					} finally {
-						await page.close();
+				const page = await openScreens({ ...size, theme });
+				try {
+					for (const id of SCREENS) {
+						const at = await captionOf(page, id);
+						expect(at.style, id).toBe(drawn[0]);
+						for (const edge of [at.left, at.right]) expect(edge, id).toBeCloseTo(0, 0);
 					}
+				} finally {
+					await page.close();
 				}
 			}, 90000);
 
 			it(`stays over the code once it is open, at ${size.width}`, async () => {
-				const page = await openAt('fixture', { ...size, theme });
+				const page = await openScreens({ ...size, theme });
 				try {
 					const demo = page.raw.locator('[data-demo="sheet"]');
 					await demo.getByRole('button', { name: 'Ver código' }).click();

@@ -17,6 +17,7 @@ const GIVEN: Record<string, unknown[]> = {
 	href: [[4]],
 	pageLabel: [[4]],
 	emptyLabel: ['', 'xyz'],
+	noResultsLabel: ['cobro'],
 	countLabel: [[0, 5], [1, 5], [4, 5]],
 	invalidText: ['format', 'decimals', 'min', 'max', 'step'],
 	prevLabel: ['month', 'year', 'years'],

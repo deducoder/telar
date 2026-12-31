@@ -105,6 +105,7 @@ describe('the examples of the pages of components', () => {
 		const gathered = blocks.flatMap(({ name, block }) => (block.type === 'states' ? [[`${name}/${block.id}`, block.states.map((one) => one.name)]] : []));
 		expect(Object.fromEntries(gathered)).toEqual({
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
+			'command-palette/palette-states': ['Sin escribir', 'Al escribir', 'Sin resultados'],
 			'dialog/dialog-states': ['Apiladas', 'Una respuesta', 'Con error'],
 			'menus-and-dialogs/menu-states': ['Una apagada', 'Hacia arriba', 'Junto al margen'],
 			'navigation/summary-bar-states': ['Normal', 'Apagada', 'Cifras grandes', 'En computadora'],

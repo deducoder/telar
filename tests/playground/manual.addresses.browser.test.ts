@@ -215,6 +215,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy', 'copy-button-props': '#props' },
 		demos: { 'copy-button': '#copy-and-paste', 'icon-only': '#demo-icon-only', 'when-it-cannot-copy': '#demo-when-it-cannot-copy' }
 	},
+	'components/command-palette': {
+		sections: { 'how-to-use': '#try-it', 'command-palette-props': '#props', 'command-palette-events': '#command-palette-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { palette: '#demo-palette' }
+	},
 	'components/dialog': {
 		sections: { question: '#question', task: '#task', detail: '#detail', 'dialog-props': '#props', 'dialog-snippets': '#dialog-snippets', 'dialog-events': '#dialog-events', 'which-one': '#which-one', rules: '#rules' },
 		demos: { dialog: '#demo-dialog', 'dialog-stacked': '#demo-dialog-stacked', 'dialog-one': '#demo-dialog-one', 'dialog-task': '#demo-dialog-task', 'dialog-detail': '#demo-dialog-detail' }
