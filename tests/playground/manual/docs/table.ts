@@ -38,6 +38,15 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "in-its-place",
+			level: 3,
+			title: "In a place of its own height",
+			blocks: [
+				{ type: 'text', text: "Si la tabla es toda la pantalla, con <code>fill</code> solo se desplaza la lista: el título, las acciones y los encabezados se quedan quietos. El lugar que la lleva necesita un alto." },
+				{ type: 'demo', id: "in-its-place", piece: "Table", flush: true },
+			]
+		},
+		{
 			id: "on-a-phone",
 			level: 3,
 			title: "On a phone",
@@ -62,6 +71,7 @@ export const docs: Docs = {
 		"<b>Los números a la derecha.</b> Con <code>type: 'number'</code> quedan uno bajo otro y se comparan. En un teléfono solo el último queda a la vista en su lugar.",
 		"<b>Una fila por renglón, sin rejilla.</b> Las cosas sueltas llevan su propia superficie; un grupo comparte una.",
 		"<b>Si llega arriba, todo es de la tabla.</b> En un teléfono <code>AppBar</code> le deja su lugar: nunca hay dos barras.",
+		"<b>Una sola cosa se desplaza.</b> <code>fill</code> es para una tabla que es toda la pantalla. Con más contenido debajo, la tabla va con la página.",
 		"<b>Vacía dice por qué.</b> En <code>empty</code> va la razón y qué hacer, no solo «Sin datos»."
 	]
 };

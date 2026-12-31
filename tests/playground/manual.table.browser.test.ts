@@ -61,6 +61,22 @@ describe('the page of Table in the manual', () => {
 		}
 	}, 60000);
 
+	it('has a place where only the list scrolls', async () => {
+		const page = await open();
+		try {
+			const place = box(page, 'in-its-place');
+			await place.scrollIntoViewIfNeeded();
+			const head = place.locator('thead');
+			await head.waitFor();
+			const top = (await head.boundingBox())!.y;
+			await place.locator('.t-table-box').evaluate((one) => one.scrollTo(0, 500));
+			await expect.poll(() => place.locator('.t-table.is-under').count()).toBe(1);
+			expect((await head.boundingBox())!.y).toBe(top);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('has a phone where the title of the table takes the place of AppBar', async () => {
 		const page = await open();
 		try {

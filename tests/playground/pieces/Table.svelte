@@ -2,7 +2,7 @@
 	export const piece = {
 		title: 'Table',
 		board: 'Table',
-		states: ['Default', 'Group', 'Opens', 'Hover', 'Pressed', 'Focus', 'Current', 'Group focus', 'Sorted', 'Chosen', 'Loading', 'Empty', 'Without a title', 'Long texts'],
+		states: ['Default', 'Group', 'Opens', 'Hover', 'Pressed', 'Focus', 'Current', 'Group focus', 'Sorted', 'Chosen', 'Loading', 'Empty', 'In its place', 'Without a title', 'Long texts'],
 		checks: {
 			'Default': '.t-table:not(.t-table--group) tbody > tr:nth-child(3):last-child',
 			'Group': '.t-table--group tfoot > tr > .t-table-key',
@@ -16,6 +16,7 @@
 			'Chosen': '.t-table.is-choosing tr.is-chosen .t-check:checked',
 			'Loading': 'table[aria-busy="true"] .t-skel',
 			'Empty': '.t-table--blank .t-table-empty > .t-empty',
+			'In its place': '.t-table--fill > .t-table-box thead',
 			'Without a title': 'table[aria-label="Productos"]',
 			'Long texts': '.t-table--opens td.t-table-name > small'
 		}
@@ -70,6 +71,7 @@
 		{#snippet empty()}<div class="t-empty"><h4>Aún no hay productos</h4><p>Los que agregues salen aquí.</p></div>{/snippet}
 	</Table>
 </State>
+<State name="In its place"><div style="height:240px"><Table title="Productos" count="3 en total" {columns} {rows} href={to} fill /></div></State>
 <State name="Without a title"><Table label="Productos" {columns} {rows} /></State>
 <State name="Long texts"><Table title="Un título que también es largo y no cabe en un renglón" count="2 en total" {columns} rows={long} href={to} /></State>
 
