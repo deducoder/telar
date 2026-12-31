@@ -12,35 +12,9 @@ afterAll(async () => {
 });
 
 describe('Switch in a form', () => {
-	it('is sent with its name while it is on, and nothing while it is off or cannot be touched', async () => {
-		const page = await openFixture('SwitchFormFixture');
-		try {
-			const sent = () => page.evaluate<string>(`JSON.stringify([...new FormData(document.getElementById('form'))])`);
-			expect(await sent()).toBe('[["avisos","on"]]');
-			await page.raw.getByText('Perfil visible').click();
-			await page.raw.getByText('Recibir avisos').click();
-			expect(await sent()).toBe('[["visible","on"]]');
-			expect(await page.raw.textContent('#value')).toBe('false true');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is touched and sent without JavaScript too', async () => {
 		const { body } = render(SwitchFormFixture);
 		expect(await sentWithoutScript(body, (page) => page.getByText('Perfil visible').click())).toEqual([['avisos', 'on'], ['visible', 'on']]);
-	});
-
-	it('goes back with its form to how the page came, and tells the product', async () => {
-		const page = await openFixture('SwitchFormFixture');
-		try {
-			await page.raw.getByText('Perfil visible').click();
-			await page.evaluate(`document.getElementById('form').reset()`);
-			await expect.poll(() => page.raw.locator('#visible').isChecked()).toBe(false);
-			expect((await page.raw.textContent('#value'))!.split(' ')[1]).toBe('false');
-		} finally {
-			await page.close();
-		}
 	});
 
 	it.each(['mounted', 'drawn by the server'])('goes back with its form to on when it came on, untouched and after each change, also when it is not bound (%s)', async (how) => {

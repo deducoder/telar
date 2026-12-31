@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Switch from '../Switch.svelte';
+import SwitchFormFixture from '../../../tests/browser/fixtures/SwitchFormFixture.svelte';
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -61,6 +62,39 @@ describe('Switch', () => {
 		flushSync();
 		expect(control().checked).toBe(false);
 		expect(control().name).toBe('avisos');
+	});
+});
+
+describe('Switch in a form', () => {
+	const form = () => document.querySelector<HTMLFormElement>('#form')!;
+	const value = () => document.querySelector('#value')!.textContent;
+	/** Three switches in the form of a product: the first came on and the last cannot be touched. */
+	const page = () => {
+		mounted = mount(SwitchFormFixture, { target: document.body });
+		flushSync();
+	};
+	const tap = (name: string) => {
+		[...document.querySelectorAll<HTMLElement>('label.t-line')].find((one) => one.textContent!.includes(name))!.click();
+		flushSync();
+	};
+
+	it('is sent with its name while it is on, and nothing while it is off or cannot be touched', () => {
+		page();
+		const sent = () => [...new FormData(form())];
+		expect(sent()).toEqual([['avisos', 'on']]);
+		tap('Perfil visible');
+		tap('Recibir avisos');
+		expect(sent()).toEqual([['visible', 'on']]);
+		expect(value()).toBe('false true');
+	});
+
+	it('goes back with its form to how the page came, and tells the product', async () => {
+		page();
+		tap('Perfil visible');
+		expect(value()).toBe('true true');
+		form().reset();
+		await vi.waitFor(() => expect(document.querySelector<HTMLInputElement>('#visible')!.checked).toBe(false));
+		await vi.waitFor(() => expect(value()).toBe('true false'));
 	});
 });
 

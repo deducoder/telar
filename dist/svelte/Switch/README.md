@@ -47,5 +47,5 @@ Además acepta los atributos de `<input>`, menos `type`, `role`, `class`, como `
 
 | File | Description |
 |---|---|
-| `tests/Switch.svelte.test.ts` | su nombre, su segunda línea, cuándo no se puede tocar y que cambia con un toque en toda su línea, y su error: dónde sale, cuándo se quita y cómo se lee (jsdom) |
-| `tests/Switch.browser.test.ts` | lo que su formulario envía, también sin JavaScript, y cómo regresa al reiniciarlo, apagado o encendido como llegó, también si lo dibujó el servidor; varios en un grupo, su segunda línea y el apagado; su error, que abre y cierra su lugar, también con menos movimiento y sin JavaScript, y que no le quita el clic a un interruptor |
+| `tests/Switch.svelte.test.ts` | su nombre, su segunda línea, cuándo no se puede tocar y que cambia con un toque en toda su línea, lo que su formulario envía y a qué regresa al reiniciarlo, y su error: dónde sale, cuándo se quita y cómo se lee (jsdom) |
+| `tests/Switch.browser.test.ts` | lo que su formulario envía sin JavaScript y cómo regresa a encendido al reiniciarlo cuando así llegó, también si lo dibujó el servidor; varios en un grupo, su segunda línea y el apagado; su error, que abre y cierra su lugar, también con menos movimiento y sin JavaScript, y que no le quita el clic a un interruptor |
