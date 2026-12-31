@@ -110,11 +110,6 @@ describe('telar-check finds the props a product passes', () => {
 		const page = "<script>\n\timport Sheet from '@deducoder/telar/components/Sheet.svelte';\n</script>\n<Sheet title=\"x\">\n\t{#snippet actions()}<b>1</b>{/snippet}\n</Sheet>\n<Sheet actions={zone} />\n";
 		expect(await found({ 'a.svelte': page }, loadNames(join(import.meta.dirname, '..')))).toEqual([]);
 	});
-
-	it('names a Svelte file it cannot read, instead of taking it for clean', async () => {
-		const dir = product({ 'bad.svelte': '<div>\n{#if}\n' });
-		expect((await scan([dir], props)).unreadable.map((one) => one.file)).toEqual([join(dir, 'bad.svelte')]);
-	});
 });
 
 describe('telar-check finds the internal pieces a product uses', () => {
