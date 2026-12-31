@@ -71,7 +71,7 @@ export const docs: Docs = {
 			components: ["HeadPill"],
 			blocks: [
 				{ type: 'text', text: "Si la lista de <code>actions</code> no alcanza, pasa tus botones en un snippet. Dos o más botones de ícono van en <code>HeadPill</code>, una sola pastilla sin línea en medio. Aquí la ⋮ abre desde abajo una <code>Sheet</code> en el teléfono, a la mano del pulgar, y un <code>Menu</code> en una pantalla ancha." },
-				{ type: 'demo', id: "your-own-buttons", piece: "PageHead", caption: "Toca ⋮." },
+				{ type: 'demo', id: "your-own-buttons", piece: "PageHead" },
 				{ type: 'rules', items: [
 					"<b>De más valor, a la izquierda.</b> Regla de hemisferios: a la izquierda, lo de más valor de la página, lo que más se repite o lo que crea; a la derecha, la alternativa: ⋮ con las opciones de la página, buscar o los ajustes de la página.",
 					"<b>Cada mitad responde sola.</b> Cada mitad es un botón de ícono sin fondo (<code>t-iconbtn t-iconbtn--plain</code>) y responde sola.",

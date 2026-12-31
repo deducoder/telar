@@ -34,7 +34,7 @@ Lo que es solo clases, como la fila bloqueada, se prueba igual: sus controles po
 
 El código se escribe con las mismas props con que se dibuja. `manual.attempt.test.ts` prueba cada opción, sola y con cada otra: que lo copiado dibuje lo mismo y que sus tipos existan.
 
-Las páginas anteriores a esta forma están en la lista de `manual.component-page.test.ts`, que solo se acorta.
+Toda página de un componente lleva esta forma: `manual.component-page.test.ts` falla si una no la tiene.
 
 ## Playground
 
