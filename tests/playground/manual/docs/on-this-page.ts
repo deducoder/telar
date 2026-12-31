@@ -113,7 +113,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Necesidad", "Uso"], rows: [["Una columna libre junto a la página", "El riel, sin más opciones"], ["Decir en qué sección va la página, en cualquier tamaño", "La barra: progress"], ["Una pantalla angosta donde la lista se consulta poco", "La fila: compact"], ["Un teléfono con una página larga de pocas secciones que se recorren de lado", "Las pastillas: pills"], ["Las páginas de todo el sitio, junto a la página", "La lista de contenido: Contents"]] },
+	which: { head: ["Need", "Use"], rows: [["Una columna libre junto a la página", "El riel, sin más opciones"], ["Decir en qué sección va la página, en cualquier tamaño", "La barra: progress"], ["Una pantalla angosta donde la lista se consulta poco", "La fila: compact"], ["Un teléfono con una página larga de pocas secciones que se recorren de lado", "Las pastillas: pills"], ["Las páginas de todo el sitio, junto a la página", "La lista de contenido: Contents"]] },
 	rules: [
 		"<b>Sale sola de la página.</b> La lista sale de los encabezados de la página, nunca se escribe a mano. Las subsecciones también cuentan en la posición y en el avance.",
 		"<b>La barra la pega el producto.</b> La barra no se queda fija por sí sola: el producto la pega bajo su barra superior con <code>position: sticky</code> y da a cada encabezado un <code>scroll-margin-top</code> que sume las dos alturas.",

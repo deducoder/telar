@@ -106,6 +106,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "By breakpoint",
 			blocks: [
+				{ type: 'text', text: "Sigue las medidas de Layout." },
 				{ type: 'table', head: ["Breakpoint", "Primary navigation", "Back and close"], rows: [["Mobile", "Tab bar abajo", "En el header, a la izquierda"], ["Tablet", "La misma tab bar flotante, centrada, con 480 de ancho máximo", "En el header"], ["Desktop", "Rail a la izquierda (detalle por diseñar) o top bar con enlaces", "En el header; un diálogo o hoja se cierra arriba a la derecha"]] },
 			]
 		},

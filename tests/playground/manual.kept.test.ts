@@ -39,3 +39,14 @@ it.each(Object.entries(HAD))('says every rule that %s had before it was tried wi
 	const text = JSON.stringify(pages[`./manual/docs/${name}.ts`]);
 	expect(rules.filter((rule) => !text.includes(`<b>${rule}</b>`))).toEqual([]);
 });
+
+/** What a page said in a caption or a sentence that left with an example, by the page that says it. */
+const SAID: [page: string, what: RegExp][] = [
+	['breadcrumbs', /Arriba de su título, desde 1024 de ancho/],
+	['navigation', /Sigue las medidas de Layout/],
+	['sheets', /de dónde viene, escribe tu cabecera/]
+];
+
+it.each(SAID)('says in %s what an example that left said: %s', (name, what) => {
+	expect(JSON.stringify(pages[`./manual/docs/${name}.ts`])).toMatch(what);
+});
