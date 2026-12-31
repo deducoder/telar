@@ -44,6 +44,35 @@ describe('the rows of a Table that are chosen', () => {
 			expect(await line.isVisible()).toBe(false);
 		}));
 
+	it('are counted also when a search leaves them out of view, since an action takes them too', () =>
+		using({ props: { choose: 'p1 p2', acts: '1' } }, async (page) => {
+			const only = (ids?: string) => page.raw.evaluate((ids) => (window as unknown as { only: (ids?: string) => void }).only(ids), ids);
+			await only('p3 p4 p5');
+			await page.settled();
+			await expect.poll(() => heard(page)).toBe('2 de 5 elegidos');
+			expect(await mark(page)).toBe('mixed');
+			await one(page, 'Libreta cosida').check();
+			await expect.poll(() => heard(page)).toBe('3 de 5 elegidos');
+			await button(page, 'Exportar').click();
+			expect(await page.attribute('.telar', 'data-said')).toBe('Exportar p1 p2 p3');
+			// «Elegir todo» is of the ones in view
+			await all(page).check();
+			await all(page).uncheck();
+			expect(await chosen(page)).toBe('p1 p2');
+			await only();
+			await expect.poll(() => heard(page)).toBe('2 de 5 elegidos');
+		}));
+
+	it('leave their line when none is chosen and there is room again', () =>
+		using({ width: 500, height: 800, props: { choose: '', acts: '1' } }, async (page) => {
+			await button(page, 'Elegir varias').click();
+			await page.raw.setViewportSize({ width: 800, height: 800 });
+			await expect.poll(() => page.raw.locator('.t-table-title').isVisible()).toBe(true);
+			await expect.poll(() => page.raw.locator('.t-table-chosen').isVisible()).toBe(false);
+			await page.raw.setViewportSize({ width: 500, height: 800 });
+			await expect.poll(() => button(page, 'Elegir varias').isVisible()).toBe(true);
+		}));
+
 	it('stop being chosen with the X, and the focus goes to «Elegir todo»', () =>
 		using({ props: { choose: 'p2 p4' } }, async (page) => {
 			await button(page, 'Dejar de elegir').click();

@@ -69,7 +69,7 @@ Sin `sort`, las filas salen en el orden del producto hasta que alguien toca un e
 
 ### Choosing rows
 
-Con `bind:selected` cada fila lleva su casilla y el producto recibe los `id` elegidos. Al elegir, la línea del título cambia por la cuenta, con una X para no dejar ninguna, y la casilla del encabezado elige o quita todas.
+Con `bind:selected` cada fila lleva su casilla y el producto recibe los `id` elegidos. Al elegir, la línea del título cambia por la cuenta, con una X para no dejar ninguna, y la casilla del encabezado elige o quita todas las que están a la vista. Si una búsqueda deja fuera filas elegidas, siguen elegidas y se cuentan, porque lo que hagas con `selected` también las toma. Cuando una fila deja de existir, quita su `id` de `selected`.
 
 ```svelte
 <script>

@@ -217,8 +217,13 @@
 
 	// On a phone choosing starts and ends with a button, so it goes on with none chosen. With room, it is only having some
 	let began = $state(false);
-	const chosen = $derived(rows.filter((row) => selected?.includes(row.id)).length);
-	const choosing = $derived(!!selected && !none && (began || chosen > 0));
+	const here = $derived(rows.filter((row) => selected?.includes(row.id)).length);
+	/** Also the ones that a search leaves out of `rows`: what is done with what is chosen takes them too. */
+	const chosen = $derived(selected?.length ?? 0);
+	const choosing = $derived(!!selected && !none && ((small && began) || chosen > 0));
+	$effect.pre(() => {
+		if (!small) began = false;
+	});
 	// The checkboxes come and go on a phone, and what is in the rows moves aside
 	const aside = $derived(root && asideOf(root));
 	let was = false;
@@ -241,13 +246,13 @@
 	function choose(ids: string[]) {
 		mine = true;
 		selected = ids;
-		began = ids.length > 0 || narrow();
+		began = narrow();
 	}
 	const toggle = (id: string) => choose(selected?.includes(id) ? selected.filter((one) => one !== id) : [...(selected ?? []), id]);
 	function toggleAll() {
-		const here = rows.map((row) => row.id);
-		const others = (selected ?? []).filter((id) => !here.includes(id));
-		choose(chosen === rows.length ? others : [...others, ...here]);
+		const all = rows.map((row) => row.id);
+		const others = (selected ?? []).filter((id) => !all.includes(id));
+		choose(here === rows.length ? others : [...others, ...all]);
 	}
 	const focusOn = (selector: string) => tick().then(() => root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
 	/** Where choosing starts. */
@@ -307,7 +312,7 @@
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
 {#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
-{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={chosen > 0 && chosen === rows.length} indeterminate={chosen > 0 && chosen < rows.length} onchange={toggleAll} />{/snippet}
+{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={here > 0 && here === rows.length} indeterminate={chosen > 0 && here < rows.length} onchange={toggleAll} />{/snippet}
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
@@ -340,7 +345,7 @@
 			</div>
 		</div>
 		{#if selected && !blank}
-			{@const counted = chosen ? say.chosen(chosen, rows.length) : ''}
+			{@const counted = chosen ? say.chosen(chosen, rows.length + chosen - here) : ''}
 			<div class="t-table-chosen" inert={!choosing}>
 				<label class="t-table-all">{@render ofAll()}<span>{counted || say.all}</span></label>
 				<span class="t-table-stop"><IconButton label={say.stop} variant="text" onclick={stop}>{@render drawing(X)}</IconButton></span>
@@ -381,17 +386,17 @@
 				{#each sorted as row (row.id)}
 					{@const to = href?.(row)}
 					{@const opened = to !== undefined || (!!onopen && !href)}
-					{@const here = row.id === current ? 'true' : undefined}
+					{@const now = row.id === current ? 'true' : undefined}
 					{@const on = !!selected?.includes(row.id)}
 					<!-- What is touched is its checkbox, which the keyboard and a screen reader have: the row only makes it bigger -->
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
-					<tr role="row" class={[opened && 't-table-row', here && 'is-current', on && 'is-chosen']} onclickcapture={(event) => touched(event, row)}>
+					<tr role="row" class={[opened && 't-table-row', now && 'is-current', on && 'is-chosen']} onclickcapture={(event) => touched(event, row)}>
 						{#if selected}<td role="cell" class="t-table-check"><input type="checkbox" class="t-check" aria-label={say.one(written(row, columns[0]))} checked={on} onchange={() => toggle(row.id)} /></td>{/if}
 						{#each columns as column, at (column.key)}
 							{#if !at && opened}
 								<td role="cell" class="t-table-name">
-									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={here} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
-									{:else}<button type="button" class="t-table-open" aria-current={here} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
+									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={now} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
+									{:else}<button type="button" class="t-table-open" aria-current={now} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
 									{@render more(row)}
 								</td>
 							{:else if column.type === 'status'}
@@ -431,4 +436,4 @@
 	</div>
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
-{#if selected && actions.length}<ActionBar {actions} open={small && chosen > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
+{#if selected && actions.length}<ActionBar {actions} open={small && choosing && chosen > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
