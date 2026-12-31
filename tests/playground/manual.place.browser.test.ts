@@ -102,6 +102,8 @@ describe('a tap on an element of an example of the manual', () => {
 					await ready();
 					// What is inert, as the states of a table or a button that is not in view, nobody can tap, and one that a tap takes out would not come back
 					const all = () => [...(drawn() ?? stage).querySelectorAll<HTMLElement>(tappable)].filter((one) => !one.closest('[inert]'));
+					// A button that waits says so with `aria-disabled` at once, and shows it a moment after
+					const busy = () => !!drawn()?.querySelector('.t-btn[aria-disabled="true"]');
 					const address = () => location.href + (own?.contentWindow!.location.href ?? '');
 					let elements = all();
 					for (let i = 0; i < elements.length; i++) {
@@ -124,10 +126,13 @@ describe('a tap on an element of an example of the manual', () => {
 						const y = at();
 						const href = location.href;
 						const both = address();
+						const wasBusy = busy();
 						element.click();
 						await frame();
 						if (at() !== y || address() !== both) found.push(`${demo}: ${element.outerHTML.slice(0, 80)} ${y} → ${at()} ${location.href.replace(href, '…')}`);
 						if (location.href !== href) history.replaceState(history.state, '', href);
+						// What the tap sent is answered here: an answer that comes later takes the page to its field, with another example in view
+						for (const since = performance.now(); !wasBusy && busy() && performance.now() - since < 5000; ) await frame();
 						// A layer the element opened is closed again before the next one
 						document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 						await frame();
