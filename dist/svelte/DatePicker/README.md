@@ -96,5 +96,5 @@ Un día fuera de `min` o `max` se ve y no se puede elegir. Si el producto da uno
 | `tests/DatePicker.changes.browser.test.ts` | lo que pasa con el calendario abierto cuando se teclea rápido, cambia el producto, cambia la ventana o se toca fuera |
 | `tests/DatePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
 | `tests/DatePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y cómo se nombra el botón que abre el calendario y qué pasa al tocar un día, qué dice cuando no lo puede tomar y cómo se deja vacío (jsdom) |
-| `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, también en una hoja, cómo se cierra y cómo se elige con el teclado; y cuándo su formulario no sale y a qué campo va el foco |
+| `tests/DatePicker.browser.test.ts` | qué calendario abre en cada dispositivo, dónde aparece, cómo se cierra y cómo se elige con el teclado; y cuándo su formulario no sale y a qué campo va el foco |
 | `tests/DatePicker.scroll.browser.test.ts` | que el calendario se cierre cuando una persona desplaza la página o lo que contiene el campo, sin cambiar de lado ni de fecha, y siga abierto con las teclas que mueven sus días |

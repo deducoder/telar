@@ -61,4 +61,4 @@ El cursor marca dónde cae el siguiente carácter: con el código completo ningu
 | File | Description |
 |---|---|
 | `tests/CodeInputForm.browser.test.ts` | dentro de un formulario, el código viaja una sola vez: sin JavaScript como se escribió, y con él ya filtrado |
-| `tests/CodeInput.svelte.test.ts` | la escritura, el filtro de caracteres, su nombre, su ayuda y sus respuestas como en `Field`, y el envío sin script (jsdom) |
+| `tests/CodeInput.svelte.test.ts` | la escritura, el filtro de caracteres, y su nombre, su ayuda y sus respuestas como en `Field` (jsdom) |

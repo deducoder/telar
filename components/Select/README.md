@@ -125,6 +125,6 @@ Además acepta los atributos de `<select>`, menos `value`, `multiple`, `size` y 
 | `tests/Select.list.browser.test.ts` | la lista de Telar: qué se ve de cada opción, cómo se elige, qué sale donde el navegador no la dibuja y que deje ver la página |
 | `tests/Select.scroll.browser.test.ts` | que la lista se cierre al desplazar lo que lleva su campo, y no al desplazarse dentro de ella |
 | `tests/Select.layer.browser.test.ts` | dentro de una hoja y de un diálogo: qué cierran Escape y un toque fuera, por dónde va Tab y cómo un dedo recorre la lista |
-| `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, su nombre, un valor largo, su error y de qué lado sale su lista |
+| `tests/Select.compact.browser.test.ts` | la forma suelta: su medida, su fondo, un valor largo, su error y de qué lado sale su lista |
 | `tests/Select.keyboard.browser.test.ts` | el teclado y lo que oye un lector de pantalla |
 | `tests/Select.motion.browser.test.ts` | cómo cambia de un valor a otro, también a medio camino y con menos movimiento |

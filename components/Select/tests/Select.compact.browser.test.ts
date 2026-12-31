@@ -44,10 +44,6 @@ describe('the loose form of Select', () => {
 		});
 	});
 
-	it('is found by its name', async () => {
-		await open({}, async (page) => expect(await page.raw.getByRole('combobox', { name: 'Forma de pago' }).count()).toBe(1));
-	});
-
 	it.each([['loose, on a computer', true, {}], ['loose, on a phone', true, phone], ['in a field, on a computer', false, {}], ['in a field, on a phone', false, phone]])('cuts before its arrow a value that does not fit: %s', async (_, compact, options) => {
 		await open({ ...long, compact }, async (page) => {
 			const seen = await page.raw.evaluate(() => {

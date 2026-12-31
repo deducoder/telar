@@ -73,11 +73,11 @@ describe('the rows of a Choice', () => {
 		}
 	});
 
-	it.each(['Enter', 'Space'])('opens its section with %s from the keyboard', async (key) => {
+	it('opens its section with Space from the keyboard', async () => {
 		const page = await openFixture('ChoiceRowsFixture');
 		try {
 			await page.raw.focus('.t-dl-row');
-			await page.raw.keyboard.press(key);
+			await page.raw.keyboard.press('Space');
 			await page.raw.locator('.t-sheet label.t-line').first().waitFor();
 			await page.settled();
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);

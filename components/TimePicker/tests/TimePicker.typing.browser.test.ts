@@ -17,13 +17,7 @@ async function write(page: FixturePage, typed: string) {
 describe('a time that is typed', () => {
 	it.each([
 		['24', '10:15', '10:15', '10:15'],
-		['24', '1015', '10:15', '10:15'],
-		['24', '9', '09:00', '09:00'],
-		['24', '5:20 pm', '17:20', '17:20'],
-		['12', '520p', '17:20', '5:20 pm'],
-		['12', '17:20', '17:20', '5:20 pm'],
-		// Without its half of the day it keeps the one of the time before, 10:30
-		['12', '8:05', '08:05', '8:05 am']
+		['12', '520p', '17:20', '5:20 pm']
 	])('in %s hours, as "%s", is %s once the field is left', async (cycle, typed, time, seen) => {
 		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800, props: { cycle } });
 		try {

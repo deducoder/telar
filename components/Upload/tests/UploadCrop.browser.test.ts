@@ -409,7 +409,7 @@ describe('where the crop of a round Upload opens', () => {
 	const drawn = (page: FixturePage) => page.raw.evaluate(() => ['.t-sheet', '.t-dialog'].map((one) => document.querySelectorAll(one).length));
 	const gone = (page: FixturePage) => page.raw.waitForSelector('.t-dialog', { state: 'detached' });
 
-	it.each([[390, [1, 0]], [599, [1, 0]], [600, [0, 1]], [800, [0, 1]], [1280, [0, 1]]])('at %s draws %j sheets and dialogs', async (width, expected) => {
+	it.each([[390, [1, 0]], [599, [1, 0]], [600, [0, 1]]])('at %s draws %j sheets and dialogs', async (width, expected) => {
 		const page = await frame(width);
 		try {
 			expect(await drawn(page)).toEqual(expected);

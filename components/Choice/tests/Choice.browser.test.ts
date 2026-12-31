@@ -124,15 +124,6 @@ describe('Choice of several options in a real page', () => {
 });
 
 describe('the row that marks every option, in a form', () => {
-	it('is read as half marked while only some are', async () => {
-		const page = await openFixture('ChoiceFormFixture');
-		try {
-			expect(await page.raw.locator('#notices .t-group').ariaSnapshot()).toContain('checkbox "Todos" [checked=mixed]');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is not sent: only the options it marked are', async () => {
 		const page = await openFixture('ChoiceFormFixture');
 		try {

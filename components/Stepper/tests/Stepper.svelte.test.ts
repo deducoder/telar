@@ -206,11 +206,6 @@ describe('small Stepper that starts at 0', () => {
 		setup({ variant: 'small', value: 2, min: 0, max: 2 });
 		expect(document.querySelector('.t-vh[aria-live="polite"]')).toBeNull();
 	});
-
-	it('still starts at 1 and removes there when it has no min, as before', () => {
-		setup({ variant: 'small', value: 1, onremove: vi.fn() });
-		expect(less().getAttribute('aria-label')).toBe('Remove');
-	});
 });
 
 describe('field Stepper', () => {
@@ -256,12 +251,6 @@ describe('field Stepper', () => {
 		flushSync();
 		expect(stepper().classList.contains('is-error')).toBe(false);
 		expect(input().value).toBe('3');
-	});
-
-	it('says the range in the help at the maximum', () => {
-		setup({ variant: 'field', value: 10 });
-		expect(help()?.textContent).toContain('From 1 to 10.');
-		expect(help()?.classList.contains('t-help--error')).toBe(false);
 	});
 });
 

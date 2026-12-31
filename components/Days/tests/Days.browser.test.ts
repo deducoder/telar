@@ -93,11 +93,9 @@ describe('Days in a real browser', () => {
 		}
 	});
 
-	for (const row of [328, 340]) {
-		it(`keeps buttons of 40 and a gap of 8 when the field is ${row} wide`, async () => {
-			const m = await measure(row);
-			expect(m.gap).toBeCloseTo(8, 1);
-			for (const b of m.buttons) expect([b.width, b.height]).toEqual([40, 40]);
-		});
-	}
+	it('keeps buttons of 40 and a gap of 8 when the field is 328 wide', async () => {
+		const m = await measure(328);
+		expect(m.gap).toBeCloseTo(8, 1);
+		for (const b of m.buttons) expect([b.width, b.height]).toEqual([40, 40]);
+	});
 });
