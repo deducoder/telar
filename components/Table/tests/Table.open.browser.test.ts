@@ -47,6 +47,11 @@ describe('a row of a Table that opens its detail', () => {
 		using({ props: { opens: '1', kind: 'group' } }, async (page) => {
 			const drawn = () => page.raw.evaluate(() => [...document.querySelectorAll('.t-table :is(tbody,tfoot) tr')].map((one) => getComputedStyle(one).backgroundImage !== 'none'));
 			expect(await drawn()).toEqual([true, true, true, true]);
+			// First, as Safari shows no focus given after a pointer
+			await page.raw.locator(`${row(1)} a`).focus();
+			await page.raw.keyboard.press('Shift');
+			expect(await drawn()).toEqual([false, false, true, true]);
+			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
 			await page.raw.locator(row(1)).hover();
 			expect(await drawn()).toEqual([false, false, true, true]);
 			// The last one hides the line of the total
@@ -55,14 +60,32 @@ describe('a row of a Table that opens its detail', () => {
 			await page.raw.mouse.down();
 			expect(await drawn()).toEqual([true, true, false, false]);
 			await page.raw.mouse.up();
-			await page.raw.mouse.move(0, 0);
-			await page.raw.locator(`${row(1)} a`).focus();
-			await page.raw.keyboard.press('Shift');
-			expect(await drawn()).toEqual([false, false, true, true]);
 			// One that opens nothing keeps its lines
-			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
 			await page.raw.locator(row(2)).hover();
 			expect(await drawn()).toEqual([true, true, true, true]);
+		}));
+
+	it('hides them with a finger too, which presses with nothing pointed at', () =>
+		using({ touch: true, props: { opens: '1', kind: 'group' } }, async (page) => {
+			const drawn = () => page.raw.evaluate(() => [...document.querySelectorAll('.t-table :is(tbody,tfoot) tr')].map((one) => getComputedStyle(one).backgroundImage !== 'none'));
+			await page.raw.locator(row(3)).hover();
+			expect(await drawn()).toEqual([true, true, true, true]);
+			await page.raw.mouse.down();
+			expect(await drawn()).toEqual([true, true, false, false]);
+			await page.raw.mouse.up();
+		}));
+
+	it('draws the lines of a group as the ones of a List', () =>
+		using({ props: { opens: '1', kind: 'group' } }, async (page) => {
+			const [mine, list] = await page.raw.evaluate(() => {
+				document.querySelector('.telar')!.insertAdjacentHTML('beforeend', '<div class="t-group"><div class="t-dl"><a class="t-dl-row" href="#a"><span>A</span></a><a class="t-dl-row" id="as" href="#b"><span>B</span></a></div></div>');
+				return ['.t-table tbody tr:nth-child(2)', '#as'].map((one) => {
+					const { backgroundImage, backgroundSize, backgroundPosition, backgroundRepeat } = getComputedStyle(document.querySelector(one)!);
+					return { backgroundImage, backgroundSize, backgroundPosition, backgroundRepeat };
+				});
+			});
+			expect(list.backgroundImage).not.toBe('none');
+			expect(mine).toEqual(list);
 		}));
 
 	it('shows the focus on the whole row', () =>
