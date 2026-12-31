@@ -86,6 +86,8 @@ declare function $$render<R extends {
         selected?: string[];
         /** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
         actions?: Action[];
+        /** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
+        loading?: boolean;
         /** Its own texts, each one apart. */
         texts?: Partial<Texts>;
     };

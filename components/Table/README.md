@@ -100,6 +100,12 @@ En un teléfono las casillas no están a la vista: las trae un símbolo junto al
 
 Hasta tres quedan a la vista. Con cuatro o más, las dos primeras, y «Más» abre las otras.
 
+### While its data arrives
+
+Con `loading` y sin filas, la tabla muestra su encabezado y cuatro filas de `Skeleton` con el lugar de lo que va a llegar: al llegar, nada se mueve. No se puede elegir todavía ni se ve la suma. Si ya tiene filas y las vuelves a pedir, se quedan.
+
+La tabla lleva `aria-busy`. Que está cargando lo dice tu producto, en una región que se anuncia, como en [`Skeleton`](../Skeleton/README.md#screen-readers).
+
 ### On a phone
 
 Con menos de 600 de ancho cada fila se acomoda en renglones y nada se desliza de lado: el nombre arriba, los demás datos debajo y la última columna de números a la vista. Lo decide el ancho de la tabla, no el de la ventana: en una columna angosta de una computadora se ve igual. Un lector de pantalla sigue oyendo cada dato con su encabezado.
@@ -128,6 +134,7 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 | `sort` | `{ by: string; down?: boolean }` | | por la `key` de cuál columna se ordena y, con `down`, de la última a la primera; enlazable |
 | `selected` | `string[]` | | los `id` de las filas elegidas; con él, cada fila lleva su casilla; enlazable |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; disabled?: boolean }[]` | `[]` | lo que se puede hacer con lo elegido, en el orden en que se ve |
+| `loading` | `boolean` | `false` | sus datos vienen en camino: sin filas todavía, muestra la forma de cuatro |
 | `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?, top?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más», y `top`, «Ir al inicio de» y el título |
 
 ## Events
@@ -139,6 +146,7 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 ## Internal pieces
 
 - `shared/hold`: hace que el iPhone muestre el estado presionado
+- `Skeleton`: las filas que vienen en camino
 - `shared/deprecated`: el aviso en desarrollo
 - `shared/scroller`: lo que se desplaza con la tabla dentro
 - `shared/top-line`: el lugar de `AppBar`, que la tabla toma
@@ -163,3 +171,4 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |
 | `tests/Table.appbar.browser.test.ts` | el lugar que le da `AppBar` en un teléfono: cuándo se va, sin foco ni voz, dónde quedan las pastillas y cuándo regresa |
+| `tests/Table.loading.browser.test.ts` | las filas que vienen en camino, en los dos anchos y las dos formas: que al llegar nada se mueve, que no se elige ni se suma todavía y lo que oye un lector de pantalla |

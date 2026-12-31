@@ -10,10 +10,13 @@
 	 * chosen, those it names from the start; `#empty` is a button of the product that leaves none.
 	 * `acts` is how many things can be done with them, of which the second is off, and `scrolls` puts the table in a box that scrolls. `above`
 	 * and `below` are the px of page over and under it. `bar` puts an `AppBar` that stays at the top over all of it.
+	 * With `loading` its data has not arrived, until the button `#arrive`; with `again` it is asked for once more while the rows are there.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string } = $props();
 
 	let said = $state('');
+	// svelte-ignore state_referenced_locally
+	let waiting = $state(!!loading);
 	// svelte-ignore state_referenced_locally
 	let sort = $state(by ? { by, down: !!down } : undefined);
 	// svelte-ignore state_referenced_locally
@@ -27,6 +30,7 @@
 		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
 		current: current || undefined,
 		actions,
+		loading: waiting || !!again,
 		texts: texts ? { sort: 'Sort' } : undefined
 	});
 	const money = (value?: number) => (value === undefined ? 'Sin precio' : `$${value.toLocaleString('en-US')}`);
@@ -71,11 +75,12 @@
 		{#if bar}<AppBar title="Inventario" sticky back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Buscar', icon: ICON }, { label: 'Agregar', icon: ICON }]} />{/if}
 		<div style="height:{above}px"></div>
 		{#if kind === 'group'}
-			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
+			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={waiting ? [] : [...sales]} total={{ label: 'Cobrado', value: '$420' }} />
 		{:else}
-			<Table {...open} bind:sort bind:selected={chosen} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
+			<Table {...open} bind:sort bind:selected={chosen} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={waiting ? [] : products} />
 		{/if}
 		<div style="height:{below}px"></div>
 	</div>
+	{#if loading}<button id="arrive" type="button" onclick={() => (waiting = false)}>Llegar</button>{/if}
 	{#if chosen}<button id="empty" type="button" onclick={() => (chosen = [])}>Ninguna</button>{/if}
 </div>

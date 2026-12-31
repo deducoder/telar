@@ -80,6 +80,7 @@
 	import Button from '../Button/Button.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { scrollerOf } from '../shared/scroller';
 	import { lineOf, takeLine } from '../shared/top-line.svelte';
@@ -113,6 +114,8 @@
 		selected?: string[];
 		/** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
 		actions?: Action[];
+		/** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
+		loading?: boolean;
 		/** Its own texts, each one apart. */
 		texts?: Partial<Texts>;
 	}
@@ -124,11 +127,16 @@
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, texts }: Props = $props();
+
+	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
+	const FORMS = [62, 48, 70, 54];
 
 	const uid = $props.id();
 	const say = $derived({ ...TEXTS, ...texts });
 	const group = $derived(kind === 'group');
+	/** There is nothing to choose, nor a total of it. */
+	const none = $derived(!rows.length);
 	/** Where the total goes. */
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
 	const opens = $derived(!!(href || onopen));
@@ -194,7 +202,7 @@
 	// On a phone choosing starts and ends with a button, so it goes on with none chosen. With room, it is only having some
 	let began = $state(false);
 	const chosen = $derived(rows.filter((row) => selected?.includes(row.id)).length);
-	const choosing = $derived(!!selected && (began || chosen > 0));
+	const choosing = $derived(!!selected && !none && (began || chosen > 0));
 	/** What is chosen was changed here, and not by the product. */
 	let mine = false;
 	$effect.pre(() => {
@@ -250,6 +258,8 @@
 			.map((column, at) => (!at || at === sum ? '' : column.type !== 'status' ? written(row, column) : opens ? '' : (valueOf(row, column)?.label ?? '')))
 			.filter(Boolean)
 			.join(' · ');
+	/** There is something to say under the name. */
+	const lined = $derived(columns.some((column, at) => at > 0 && at !== sum && (column.type !== 'status' || !opens)));
 	function written(row: R, column: Column<R>): string {
 		const value = valueOf(row, column);
 		if (column.format) return column.format(value, row);
@@ -273,7 +283,7 @@
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
 {#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
-{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} checked={chosen > 0 && chosen === rows.length} indeterminate={chosen > 0 && chosen < rows.length} onchange={toggleAll} />{/snippet}
+{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={chosen > 0 && chosen === rows.length} indeterminate={chosen > 0 && chosen < rows.length} onchange={toggleAll} />{/snippet}
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
@@ -300,7 +310,7 @@
 				<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
 					{#snippet trigger()}{@render drawing(SORT)}{/snippet}
 				</Menu>
-				{#if selected}<IconButton label={say.pick} variant="text" onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
+				{#if selected}<IconButton label={say.pick} variant="text" disabled={none} onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
 			</div>
 		</div>
 		{#if selected}
@@ -325,7 +335,7 @@
 		{/if}
 	</div>
 	<div class="t-table-box">
-		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label}>
+		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label} aria-busy={loading || undefined}>
 			<thead role="rowgroup">
 				<tr role="row">
 					{#if selected}<th role="columnheader" scope="col" class="t-table-check">{@render ofAll()}</th>{/if}
@@ -357,9 +367,23 @@
 							{/if}
 						{/each}
 					</tr>
+				{:else}
+					{#if loading}
+						{#each FORMS as wide (wide)}
+							<tr role="row" aria-hidden="true">
+								{#if selected}<td role="cell" class="t-table-check"><Skeleton width={20} height={20} style="border-radius:6px" /></td>{/if}
+								{#each columns as column, at (column.key)}
+									<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>
+										<Skeleton shape="line" width={column.type === 'number' ? 56 : column.type === 'status' ? 20 : `${wide}%`} />
+										{#if !at && lined}<small><Skeleton shape="line" width="38%" /></small>{/if}
+									</td>
+								{/each}
+							</tr>
+						{/each}
+					{/if}
 				{/each}
 			</tbody>
-			{#if total && group}
+			{#if total && group && !none}
 				<tfoot role="rowgroup">
 					<tr role="row">
 						{#if selected}<td role="cell" class="t-table-check"></td>{/if}

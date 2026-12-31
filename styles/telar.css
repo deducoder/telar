@@ -2582,6 +2582,9 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--group tbody{row-gap:0}
 .t-table--group :is(tbody,tfoot) tr{min-height:48px;border-radius:var(--radius-photo);background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-table tfoot td{font-weight:500}
+/* What has not arrived has the lines of its texts, and its number ends where the others will */
+.t-table-name>.t-skel{margin-block:6px}.t-table-name>.t-skel+small{padding-block:3px}
+.t-table .t-table-num>.t-skel{margin-left:auto}
 /* The name is what opens the row, and it is touched whole: its arrow takes a place that every row and the header leave at the right */
 .t-table--opens tr{padding-right:60px}
 .t-table--opens.t-table--group tr{padding-right:44px}
