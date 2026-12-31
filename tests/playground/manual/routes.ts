@@ -150,6 +150,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#3-section': '#section',
 		'#demo-3-section': '#demo-section'
 	},
+	'components/side-panel': { '#side-panel': '#try-it', '#side-panel-props': '#props' },
 	'components/surfaces': { '#card': '#try-it', '#demo-card': '#try-it', '#card-props': '#props' },
 	'components/time-picker': { '#time-picker': '#try-it', '#demo-time-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#time-picker-props': '#props' },
 	'foundations/detail-sheet': {

@@ -223,6 +223,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { menu: '#try-it', 'action-sheet': '#action-sheet', 'menu-props': '#props', 'menu-snippets': '#menu-snippets', 'menu-events': '#menu-events', 'which-one': '#which-one', rules: '#rules' },
 		demos: { menu: '#try-it', 'action-sheet': '#demo-action-sheet' }
 	},
+	'components/side-panel': {
+		sections: { 'side-panel': '#try-it', 'side-panel-props': '#props', 'side-panel-snippets': '#side-panel-snippets', 'which-one': '#which-one', rules: '#rules' },
+		demos: { 'side-panel': '#demo-side-panel' }
+	},
 	'components/disclosure': {
 		sections: { disclosure: '#try-it', closed: '#states', open: '#states', 'disclosure-props': '#props', 'disclosure-snippets': '#disclosure-snippets', rules: '#rules' },
 		demos: { closed: '#states', open: '#states' }
