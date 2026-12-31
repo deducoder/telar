@@ -14,11 +14,6 @@ const heard = (page: FixturePage) => page.raw.locator('.t-table [role=status]').
 const mark = (page: FixturePage) => all(page).evaluate((box: HTMLInputElement) => (box.indeterminate ? 'mixed' : box.checked));
 
 describe('the rows of a Table that are chosen', () => {
-	it('have no checkbox until the product asks for what is chosen', () =>
-		using({}, async (page) => {
-			expect(await page.raw.locator('.t-table input').count()).toBe(0);
-		}));
-
 	it('are counted in the line of the title, and «Elegir todo» takes them all or none', () =>
 		using({ props: { choose: '1' } }, async (page) => {
 			const line = page.raw.locator('.t-table-chosen');
@@ -42,25 +37,6 @@ describe('the rows of a Table that are chosen', () => {
 			await page.settled();
 			expect(await page.raw.locator('.t-table-title').isVisible()).toBe(true);
 			expect(await line.isVisible()).toBe(false);
-		}));
-
-	it('are counted also when a search leaves them out of view, since an action takes them too', () =>
-		using({ props: { choose: 'p1 p2', acts: '1' } }, async (page) => {
-			const only = (ids?: string) => page.raw.evaluate((ids) => (window as unknown as { only: (ids?: string) => void }).only(ids), ids);
-			await only('p3 p4 p5');
-			await page.settled();
-			await expect.poll(() => heard(page)).toBe('2 de 5 elegidos');
-			expect(await mark(page)).toBe('mixed');
-			await one(page, 'Libreta cosida').check();
-			await expect.poll(() => heard(page)).toBe('3 de 5 elegidos');
-			await button(page, 'Exportar').click();
-			expect(await page.attribute('.telar', 'data-said')).toBe('Exportar p1 p2 p3');
-			// «Elegir todo» is of the ones in view
-			await all(page).check();
-			await all(page).uncheck();
-			expect(await chosen(page)).toBe('p1 p2');
-			await only();
-			await expect.poll(() => heard(page)).toBe('2 de 5 elegidos');
 		}));
 
 	it('leave their line when none is chosen and there is room again', () =>

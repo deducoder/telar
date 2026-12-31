@@ -196,14 +196,15 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 
 | File | Description |
 |---|---|
+| `tests/Table.svelte.test.ts` | el orden al tocar un encabezado y al empezar, con lo que no tiene valor al final; sin casillas si el producto no las pide, y la cuenta con las filas que deja fuera una búsqueda; las filas que vienen en camino, que un lector de pantalla no cuenta, ni se suman, ni quitan las que ya están; y que el motivo de estar vacía espera a los datos (jsdom) |
 | `tests/Table.browser.test.ts` | sus dos formas, con cuántas hay o con su suma; el nombre primero y los números a la derecha; y que un lector de pantalla la oye como tabla |
 | `tests/Table.open.browser.test.ts` | la fila que se toca entera, su flecha, sus estados y la línea que se oculta junto a ella; `onopen`, la que está abierta y el estado como símbolo |
-| `tests/Table.sort.browser.test.ts` | el orden desde los encabezados y desde el título en un teléfono, en los dos sentidos y con el teclado; números, horas y estados en su orden, y lo que no tiene valor al final |
+| `tests/Table.sort.browser.test.ts` | el orden desde los encabezados y desde el título en un teléfono, en los dos sentidos y con el teclado; horas y estados en su orden |
 | `tests/Table.phone.browser.test.ts` | cada fila en renglones a 390 y 320, sin nada de lado; la suma bajo sus números, lo que oye un lector de pantalla y la forma según el ancho de la tabla |
 | `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |
 | `tests/Table.appbar.browser.test.ts` | el lugar que le da `AppBar` en un teléfono: cuándo se va, sin foco ni voz, dónde quedan las pastillas y cuándo regresa |
-| `tests/Table.loading.browser.test.ts` | las filas que vienen en camino, en los dos anchos y las dos formas: que al llegar nada se mueve, que no se elige ni se suma todavía y lo que oye un lector de pantalla |
+| `tests/Table.loading.browser.test.ts` | las filas que vienen en camino, en los dos anchos y las dos formas: que al llegar nada se mueve y que no se elige todavía |
 | `tests/Table.fill.browser.test.ts` | la lista que se desplaza en su propia caja: lo que se queda quieto, su alto, el teclado, un grupo y un lugar angosto; y que no parte sus palabras |
 | `tests/Table.empty.browser.test.ts` | la tabla sin filas: por qué está vacía, sin ordenar ni elegir, en los dos anchos y en un grupo, y a dónde va el foco |

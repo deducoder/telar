@@ -9,25 +9,6 @@ const sorted = (page: FixturePage) => page.raw.evaluate(() => [...document.query
 const turn = (page: FixturePage, name: string) => page.raw.getByRole('columnheader', { name }).getByRole('button').click();
 
 describe('a Table sorted from its headers', () => {
-	it('stays in the order of the product until a header is touched, sorts by it, and goes the other way with another touch', () =>
-		using({}, async (page) => {
-			expect(await column(page, 3)).toEqual(['$180', '$950', '$120', '$1,450', '$780']);
-			expect(await sorted(page)).toEqual([null, null, null, null]);
-			await turn(page, 'Precio');
-			// By what they are worth, not by how they are written
-			expect(await column(page, 3)).toEqual(['$120', '$180', '$780', '$950', '$1,450']);
-			expect(await sorted(page)).toEqual([null, null, null, 'ascending']);
-			expect(await page.attribute('.telar', 'data-sort')).toBe('price');
-			await turn(page, 'Precio');
-			expect(await column(page, 3)).toEqual(['$1,450', '$950', '$780', '$180', '$120']);
-			expect(await sorted(page)).toEqual([null, null, null, 'descending']);
-			expect(await page.attribute('.telar', 'data-sort')).toBe('price down');
-			// Another column starts from its first one
-			await turn(page, 'Producto');
-			expect(await column(page, 0)).toEqual(['Lámpara de palma', 'Libreta cosida', 'Mantel bordado', 'Rebozo de algodón', 'Taza de barro']);
-			expect(await sorted(page)).toEqual(['ascending', null, null, null]);
-		}));
-
 	it('sorts the hours by their time and the states by their name, and the total stays last', () =>
 		using({ props: { kind: 'group', status: '1' } }, async (page) => {
 			await turn(page, 'Hora');
@@ -38,13 +19,6 @@ describe('a Table sorted from its headers', () => {
 			expect((await column(page, 4))[0]).toBe('Rechazada');
 			const [total] = await boxes(page, 'tfoot tr');
 			for (const row of await boxes(page, 'tbody tr')) expect(row.bottom).toBeLessThanOrEqual(total.top);
-		}));
-
-	it('starts as the product says, and leaves a row with no value at the end both ways', () =>
-		using({ props: { by: 'price', down: '1', gap: '1' } }, async (page) => {
-			expect(await column(page, 3)).toEqual(['$1,450', '$780', '$180', '$120', 'Sin precio']);
-			await turn(page, 'Precio');
-			expect(await column(page, 3)).toEqual(['$120', '$180', '$780', '$1,450', 'Sin precio']);
 		}));
 
 	it('says which way with an arrow that takes no room from the names, and turns', () =>
@@ -116,10 +90,5 @@ describe('a Table sorted from its title, on a phone', () => {
 		using({ props: { kind: 'group', title: '' } }, async (page) => {
 			expect(await opener(page).count()).toBe(0);
 			expect((await boxes(page, '.t-table-box'))[0].top).toBe((await boxes(page, '.t-table'))[0].top);
-		}));
-
-	it('takes its text from the product', () =>
-		using({ ...PHONE, props: { texts: '1' } }, async (page) => {
-			expect(await page.raw.getByRole('button', { name: 'Sort' }).count()).toBe(1);
 		}));
 });

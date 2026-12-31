@@ -38,13 +38,6 @@ describe('a Table with no rows', () => {
 			expect(await page.raw.locator('tfoot').count()).toBe(0);
 		}));
 
-	it('says nothing while the data is on its way', () =>
-		using({ props: { ...EMPTY, loading: '1' } }, async (page) => {
-			expect(await page.raw.locator('.t-table-empty').count()).toBe(0);
-			await page.raw.locator('#arrive').click();
-			expect(await page.raw.locator('.t-table-empty').count()).toBe(1);
-		}));
-
 	it('stays where it is as the page goes', () =>
 		using({ ...PHONE, props: { ...EMPTY, below: '1200' } }, async (page) => {
 			const [rest] = await boxes(page, '.t-table-head');
