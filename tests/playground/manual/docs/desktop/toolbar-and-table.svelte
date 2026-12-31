@@ -16,23 +16,21 @@
 		{ id: 'cuatro', name: 'Elemento cuatro', section: 'Sección tres', price: 24, state: there }
 	];
 	let search = $state('');
-	let section = $state('Todas');
-	const found = $derived(items.filter((one) => (section === 'Todas' || one.section === section) && one.name.toLowerCase().includes(search.toLowerCase())));
+	let chosen = $state<Record<string, string | null>>({});
+	const filters = [
+		{ key: 'section', label: 'Sección', all: 'Todas las secciones', options: ['Sección uno', 'Sección dos', 'Sección tres'].map((one) => ({ value: one, label: one })) },
+		{ key: 'state', label: 'Estado', all: 'Todos los estados', options: [{ value: 'done', label: 'Disponible' }, { value: 'paused', label: 'En pausa' }] }
+	];
+	const found = $derived(items.filter((one) => (!chosen.section || one.section === chosen.section) && (!chosen.state || one.state.status === chosen.state) && one.name.toLowerCase().includes(search.trim().toLowerCase())));
 </script>
 
 <div class="screen">
-	<Toolbar searchLabel="Buscar" bind:search>
-		{#snippet pills()}
-			{#each ['Todas', 'Sección uno', 'Sección dos', 'Sección tres'] as one (one)}
-				<button type="button" class="t-pill" aria-pressed={section === one} onclick={() => (section = one)}>{one}</button>
-			{/each}
-		{/snippet}
-	</Toolbar>
+	<Toolbar searchLabel="Buscar" bind:search {filters} bind:chosen />
 	<Table label="Elementos" {columns} rows={found} href={(one) => `#${one.id}`}>
 		{#snippet empty()}
 			<div class="t-empty">
-				<h4>Nada con «{search}»</h4>
-				<p>Prueba con otra palabra u otra sección.</p>
+				<h4>{search.trim() ? `Nada con «${search.trim()}»` : 'Nada con estos filtros'}</h4>
+				<p>Prueba con otra palabra o quita algún filtro.</p>
 			</div>
 		{/snippet}
 	</Table>
