@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Fixture from '../../../tests/browser/fixtures/PageDotsFixture.svelte';
 
@@ -31,5 +31,13 @@ describe('PageDots', () => {
 		const said = [...target.querySelectorAll('.slides > *')].map((card) => target.querySelector(`[id="${card.getAttribute('aria-describedby')}"]`)?.textContent);
 		expect(said).toEqual(['1 de 3', '2 de 3', '3 de 3']);
 		done();
+	});
+
+	it('gives no warning of its own under a row of the product, in development', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { done } = show(3);
+		expect(warn).not.toHaveBeenCalled();
+		done();
+		warn.mockRestore();
 	});
 });

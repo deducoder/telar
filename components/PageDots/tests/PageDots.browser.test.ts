@@ -69,19 +69,3 @@ for (const theme of behaviorThemes) {
 		});
 	});
 }
-
-describe('PageDots gives no warning of its own', () => {
-	it('under a row of the product, in development', async () => {
-		const told: string[] = [];
-		const page = await openFixture('PageDotsFixture', { ...phone, prepare: async (raw) => void raw.on('console', (message) => message.type() === 'warning' && told.push(message.text())) });
-		try {
-			await page.raw.waitForSelector('.t-dots');
-			expect(told).toEqual([]);
-			// The same listener does hear a warning
-			await page.evaluate(() => console.warn('heard'));
-			await expect.poll(() => told).toEqual(['heard']);
-		} finally {
-			await page.close();
-		}
-	});
-});
