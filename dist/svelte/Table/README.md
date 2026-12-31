@@ -41,6 +41,18 @@ Solo hay una altura para cada una: no hay versión apretada ni filas de dos colo
 
 Un número va a la derecha con `type: "number"`. Un estado va con `type: "status"` y su valor es `{ status, label }`, con los estados de `Badge`. `format` escribe el valor, como «$1,450».
 
+### Rows that open their detail
+
+Con `href`, la fila entera se toca y lleva su flecha al final; el enlace se llama como la primera columna. Una fila para la que `href` no da nada no abre nada, no lleva flecha y no responde.
+
+```svelte
+<Table title="Productos" {columns} {rows} href={(row) => `/productos/${row.id}`} current={openId} />
+```
+
+`onopen` abre la fila sin salir de la pantalla, como en un `SidePanel`, y `current` marca cuál está abierta. Con las dos, el enlace sigue sirviendo para abrirla en otra pestaña.
+
+El estado de una fila que se abre es solo su símbolo, como en una lista, y su nombre se oye. En una tabla que solo se lee lleva su nombre a la vista.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -52,6 +64,14 @@ Un número va a la derecha con `type: "number"`. Un estado va con `type: "status
 | `label` | `string` | | cómo la llama un lector de pantalla si no lleva `title`; en desarrollo, la consola avisa si faltan los dos |
 | `count` | `string` | | cuántas hay, como «5 en total»; solo en `rows` |
 | `total` | `{ label: string; value: string }` | | el nombre de la suma y su valor, bajo la última columna de números; solo en `group` |
+| `href` | `(row) => string \| undefined` | | a dónde lleva cada fila |
+| `current` | `string` | | el `id` de la fila que está abierta |
+
+## Events
+
+| Event | Signature | Description |
+|---|---|---|
+| `onopen` | `(row) => void` | al tocar una fila, en lugar de seguir su enlace; sin `href`, cada fila es un botón |
 
 ## Internal pieces
 
@@ -65,3 +85,4 @@ Un número va a la derecha con `type: "number"`. Un estado va con `type: "status
 | File | Description |
 |---|---|
 | `tests/Table.browser.test.ts` | sus dos formas, con cuántas hay o con su suma; el nombre primero y los números a la derecha; y que un lector de pantalla la oye como tabla |
+| `tests/Table.open.browser.test.ts` | la fila que se toca entera, su flecha, sus estados y la línea que se oculta junto a ella; `onopen`, la que está abierta y el estado como símbolo |

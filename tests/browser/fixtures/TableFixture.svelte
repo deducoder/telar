@@ -3,10 +3,17 @@
 
 	/**
 	 * A table of products, or a group with the sales of a day (`kind`). `lines` is how many products there are, `status` adds the column of
-	 * the state, and `box` is how wide the place of the table is.
+	 * the state, and `box` is how wide the place of the table is. With `opens` each row is a link, all but the second one, which opens nothing; with
+	 * `heard` the product opens it by itself, with a link or, as `button`, without one.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string } = $props();
 
+	let said = $state('');
+	const open = $derived({
+		href: opens ? (row: { id: string }) => (row.id.endsWith('2') ? undefined : `#${row.id}`) : undefined,
+		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
+		current: current || undefined
+	});
 	const money = (value: number) => `$${value.toLocaleString('en-US')}`;
 	const NAMES = ['Taza de barro', 'Rebozo de algodón', 'Libreta cosida', 'Lámpara de palma', 'Mantel bordado'];
 	const KINDS = ['Cocina', 'Ropa', 'Papelería', 'Casa', 'Casa'];
@@ -44,12 +51,12 @@
 	]);
 </script>
 
-<div class="telar" data-theme={theme}>
+<div class="telar" data-theme={theme} data-said={said}>
 	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px` : ''}">
 		{#if kind === 'group'}
-			<Table {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
+			<Table {...open} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
 		{:else}
-			<Table title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
+			<Table {...open} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
 		{/if}
 	</div>
 </div>

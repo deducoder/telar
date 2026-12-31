@@ -39,15 +39,25 @@
 		count?: string;
 		/** The sum, as the last row, under the last column of numbers. Only in `group`. */
 		total?: { label: string; value: string };
+		/** Where the detail of a row is: the whole row is touched, and has an arrow at its end. A row without it opens nothing. */
+		href?: (row: R) => string | undefined;
+		/** When a row is touched, instead of following its link. Without `href`, each row is a button. */
+		onopen?: (row: R) => void;
+		/** The `id` of the row that is open now, as beside a `SidePanel`. */
+		current?: string;
 	}
 
-	let { columns, rows, kind = 'rows', title, label, count, total }: Props = $props();
+	const ARROW = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current }: Props = $props();
 
 	const uid = $props.id();
 	const group = $derived(kind === 'group');
 	/** Where the total goes. */
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
-	const TRACKS = { text: 'minmax(0,1fr)', number: 'minmax(104px,max-content)', status: 'minmax(0,1fr)' };
+	const opens = $derived(!!(href || onopen));
+	// The state of a row that opens is only its symbol, as in a list: its name is in the detail
+	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(104px,max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
 	const tracks = $derived(columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
 
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
@@ -57,14 +67,23 @@
 		return value === undefined || value === null ? '' : String(value);
 	}
 
+	/** A link that is opened in another tab, or saved, is the business of the browser. */
+	function open(event: MouseEvent, row: R) {
+		if (!onopen || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		onopen(row);
+	}
+
 	$effect(() => {
 		if (!title && !label) warnOnce('Table', 'it needs `title`, or `label` when its title is not seen: without one of them a screen reader does not say what the table is.');
 	});
 </script>
 
+{#snippet name(text: string)}{text}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/snippet}
+
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group']} style:--t-table-cols={tracks}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens']} style:--t-table-cols={tracks}>
 	{#if title || (count && !group)}
 		<div class="t-table-head">
 			{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
@@ -75,16 +94,24 @@
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label}>
 			<thead role="rowgroup">
 				<tr role="row">
-					{#each columns as column (column.key)}<th role="columnheader" scope="col" class:t-table-num={column.type === 'number'}>{column.label}</th>{/each}
+					{#each columns as column (column.key)}<th role="columnheader" scope="col" class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}>{column.label}</th>{/each}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">
 				{#each rows as row (row.id)}
-					<tr role="row">
+					{@const to = href?.(row)}
+					{@const touched = to !== undefined || (!!onopen && !href)}
+					{@const here = row.id === current ? 'true' : undefined}
+					<tr role="row" class={[touched && 't-table-row', here && 'is-current']}>
 						{#each columns as column, at (column.key)}
-							{#if column.type === 'status'}
+							{#if !at && touched}
+								<td role="cell" class="t-table-name">
+									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={here} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
+									{:else}<button type="button" class="t-table-open" aria-current={here} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
+								</td>
+							{:else if column.type === 'status'}
 								{@const state = valueOf(row, column) as CellStatus | undefined}
-								<td role="cell" class="t-table-state">{#if state}<Badge status={state.status} label={state.label} plain />{/if}</td>
+								<td role="cell" class="t-table-state">{#if state}<Badge status={state.status} label={state.label} plain={!opens} compact={opens} />{/if}</td>
 							{:else}
 								<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num']}>{written(row, column)}</td>
 							{/if}

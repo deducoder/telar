@@ -37,6 +37,12 @@ declare function $$render<R extends {
             label: string;
             value: string;
         };
+        /** Where the detail of a row is: the whole row is touched, and has an arrow at its end. A row without it opens nothing. */
+        href?: (row: R) => string | undefined;
+        /** When a row is touched, instead of following its link. Without `href`, each row is a button. */
+        onopen?: (row: R) => void;
+        /** The `id` of the row that is open now, as beside a `SidePanel`. */
+        current?: string;
     };
     exports: {};
     bindings: "";

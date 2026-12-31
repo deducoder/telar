@@ -130,7 +130,7 @@
 /* Any control that is touched selects no text when held: what has to be copied is offered with a button. Its menu is the one of
    the links of control further down, which keeps `data-hold`. What is typed inside a control or a label is selected as always. */
 :is(button,summary,select,[role="button"],[role="tab"],[role="menuitem"],[role="option"],[role="switch"],label:has(>input:is([type="checkbox"],[type="radio"]))),
-a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-card--photo,.t-notice--action,.t-menu>a,.t-palette-item){-webkit-user-select:none;user-select:none}
+a:is(.t-btn,.t-iconbtn,.t-tabbar>a,.t-sidenav a,.t-contents a,.t-pagination a,.t-header a,.t-topbar-brand,.t-toc a,.t-crumbs a,.t-dl-row,.t-row,.t-wrow,.t-table-open,.t-card--photo,.t-notice--action,.t-menu>a,.t-palette-item){-webkit-user-select:none;user-select:none}
 :is(button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="option"],label) :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text}
 .t-pill[aria-pressed="true"],.t-pill.is-on{background:color-mix(in srgb,var(--accent) var(--state-selected),transparent);color:var(--accent);font-weight:500}
 @media (forced-colors:active){.t-pill{border:1px solid}.t-pill[aria-pressed="true"],.t-pill.is-on{background:Highlight!important;border-color:Highlight;forced-color-adjust:none;color:HighlightText;outline-color:CanvasText!important}}
@@ -2544,6 +2544,25 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--group tbody{row-gap:0}
 .t-table--group :is(tbody,tfoot) tr{min-height:48px;border-radius:var(--radius-photo);background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-table tfoot td{font-weight:500}
+/* The name is what opens the row, and it is touched whole: its arrow takes a place that every row and the header leave at the right */
+.t-table--opens tr{padding-right:60px}
+.t-table--opens.t-table--group tr{padding-right:44px}
+.t-table--opens .t-table-state{justify-content:center;text-align:center}
+.t-table-open{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;text-decoration:none;cursor:pointer;outline:0}
+.t-table-open::after{content:"";position:absolute;inset:0;border-radius:var(--radius-card)}
+.t-table--group .t-table-open::after{border-radius:var(--radius-photo)}
+.t-table-open>.t-ico{position:absolute;top:50%;right:20px;width:20px;height:20px;margin-top:-10px;color:var(--text-muted)}
+.t-table--group .t-table-open>.t-ico{right:8px}
+.t-table tbody tr{transition:background-color var(--motion-fast) var(--ease-out)}
+.t-table tr.is-current{background-color:var(--accent-tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.t-table-row.is-hover:not(.is-current){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-table-row:not(.is-current):hover{background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
+.t-table .t-table-row:not(.is-current):is(.is-active,:has(.t-table-open:active)){background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
+.t-table-row.is-current.is-hover{background-color:color-mix(in srgb,var(--text) var(--state-hover),var(--accent-tint))}@media (hover:hover){.t-table-row.is-current:hover{background-color:color-mix(in srgb,var(--text) var(--state-hover),var(--accent-tint))}}
+.t-table .t-table-row.is-current:is(.is-active,:has(.t-table-open:active)){background-color:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}
+:is(.t-table-open:focus-visible:not([data-quiet]),.is-focus .t-table-open)::after{outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
+.t-table--group :is(.t-table-open:focus-visible:not([data-quiet]),.is-focus .t-table-open)::after{outline-offset:-1.5px}
+/* The touched one shows its whole shape: its own line hides, and the one of the row under it, which is the total under the last one */
+.t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current),.t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current)+tr,.t-table--group tbody:has(>tr:is(.is-hover,.is-active,.is-focus,.is-current):last-child)+tfoot>tr,.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet]))),.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet])))+tr,.t-table--group tbody:has(>tr:last-child .t-table-open:is(:active,:focus-visible:not([data-quiet])))+tfoot>tr{background-image:none}@media (hover:hover){.t-table--group tr.t-table-row:hover,.t-table--group tr.t-table-row:hover+tr,.t-table--group tbody:has(>tr.t-table-row:hover:last-child)+tfoot>tr{background-image:none}}
 @media (forced-colors:active){.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
 /* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
    calendar, which is filled, as a button in the accent */
