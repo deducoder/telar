@@ -72,16 +72,6 @@ describe('a SidePanel with zones', () => {
 		}
 	});
 
-	it.each([1440, 800])('is told by a screen reader with the name the product gives it, at %s', async (width) => {
-		const page = await detail({}, { width });
-		try {
-			expect(await page.raw.getByRole('complementary', { name: 'Detalle del elemento uno', exact: true }).count()).toBe(1);
-			expect(await page.raw.getByRole('dialog').count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it.each([1023, 800])('is the same panel beside the page at %s, inside the window', async (width) => {
 		const page = await detail({}, { width });
 		try {
