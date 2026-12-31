@@ -87,4 +87,25 @@ describe('a Table that fills its place', () => {
 			const [place] = await boxes(page, '#place');
 			expect((await boxes(page, 'tbody tr'))[29].bottom).toBeLessThanOrEqual(place.bottom - 16);
 		}));
+
+	it('does not cut its words in two when it is narrow', () =>
+		using({ props: { ...HIGH, box: '660', status: '1', opens: '1', choose: '' } }, async (page) => {
+			const cut = await page.raw.evaluate(() =>
+				[...document.querySelectorAll('.t-table td:not(.t-table-name), .t-table .t-table-sort')].flatMap((cell) => {
+					const words = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+					const out: string[] = [];
+					while (words.nextNode()) {
+						const text = words.currentNode as Text;
+						for (const word of text.data.matchAll(/\S+/g)) {
+							const range = document.createRange();
+							range.setStart(text, word.index);
+							range.setEnd(text, word.index + word[0].length);
+							if (new Set([...range.getClientRects()].map((one) => Math.round(one.top))).size > 1) out.push(word[0]);
+						}
+					}
+					return out;
+				})
+			);
+			expect(cut).toEqual([]);
+		}));
 });

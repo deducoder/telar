@@ -148,7 +148,7 @@
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
 	const opens = $derived(!!(href || onopen));
 	// The state of a row that opens is only its symbol, as in a list: its name is in the detail
-	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(104px,max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
+	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(min(104px,12cqi),max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
 	const tracks = $derived((selected && !blank ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
 
 	let root = $state<HTMLElement>();

@@ -205,5 +205,5 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |
 | `tests/Table.appbar.browser.test.ts` | el lugar que le da `AppBar` en un teléfono: cuándo se va, sin foco ni voz, dónde quedan las pastillas y cuándo regresa |
 | `tests/Table.loading.browser.test.ts` | las filas que vienen en camino, en los dos anchos y las dos formas: que al llegar nada se mueve, que no se elige ni se suma todavía y lo que oye un lector de pantalla |
-| `tests/Table.fill.browser.test.ts` | la lista que se desplaza en su propia caja: lo que se queda quieto, su alto, el teclado, un grupo y un lugar angosto |
+| `tests/Table.fill.browser.test.ts` | la lista que se desplaza en su propia caja: lo que se queda quieto, su alto, el teclado, un grupo y un lugar angosto; y que no parte sus palabras |
 | `tests/Table.empty.browser.test.ts` | la tabla sin filas: por qué está vacía, sin ordenar ni elegir, en los dos anchos y en un grupo, y a dónde va el foco |

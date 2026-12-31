@@ -2621,6 +2621,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 /* The touched one shows its whole shape: its own line hides, and the one of the row under it, which is the total under the last one */
 .t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current,.is-chosen),.t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current,.is-chosen)+tr,.t-table--group tbody:has(>tr:is(.is-hover,.is-active,.is-focus,.is-current,.is-chosen):last-child)+tfoot>tr,.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet]))),.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet])))+tr,.t-table--group tbody:has(>tr:last-child .t-table-open:is(:active,:focus-visible:not([data-quiet])))+tfoot>tr{background-image:none}@media (hover:hover){.t-table--group tr.t-table-row:hover,.t-table--group tr.t-table-row:hover+tr,.t-table--group tbody:has(>tr.t-table-row:hover:last-child)+tfoot>tr{background-image:none}}
 .t-table-name>small,.t-table-said{display:none}
+/* With little more, the columns are nearer, and the arrow of a text goes in the space after it: its name has the whole column */
+@container (max-width:759.98px){.t-table table{column-gap:16px}.t-table th:not(.t-table-num,.t-table-state)>.t-table-sort>.t-ico{margin-inline-end:-20px}}
 /* With less than 600 each row arranges itself in lines: the name and its last number, and the rest under the name. What is not drawn in its own place is still heard in its cell, and the headers too, whose buttons leave */
 @container (max-width:599.98px){.t-table-head,.t-table-pill{display:grid}.t-table-acts,.t-table-up{display:flex}.t-table-id{display:block;flex:1;min-width:0}.t-table-acts{flex:none}
 .t-table-count{display:block}
