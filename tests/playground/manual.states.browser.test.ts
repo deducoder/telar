@@ -108,19 +108,33 @@ describe('the page of the states', () => {
 	}, 180000);
 
 	it('draws the option of a Select as the browser draws the one of its open list', async () => {
-		const page = await openManual('components/select', { ...desk, theme: 'light' });
+		// WebKit keeps the focus in the field while its list is open: it has no option in focus to read
+		const page = await openManual('components/select', { ...desk, engine: 'chromium', theme: 'light' });
 		const look = (node: Element) => {
 			const { backgroundColor, color, fontSize, fontWeight, minHeight, borderRadius, paddingLeft, outlineColor, outlineStyle } = getComputedStyle(node);
 			return { backgroundColor, color, fontSize, fontWeight, minHeight, borderRadius, paddingLeft, ...(outlineStyle === 'none' ? {} : { outlineColor }) };
 		};
 		try {
 			const field = page.raw.locator('main .t-select > select').first();
-			await field.click();
-			await page.raw.keyboard.press('ArrowDown');
-			await page.raw.keyboard.press('Enter');
+			// From the keyboard and with the field in sight: a page that moves closes the list
+			await field.evaluate((one) => new Promise<void>((done) => {
+				one.scrollIntoView({ block: 'center', behavior: 'instant' });
+				requestAnimationFrame(() => requestAnimationFrame(() => done()));
+			}));
+			const list = async (open: boolean) => expect.poll(() => field.evaluate((one) => one.matches(':open'))).toBe(open);
+			const current = field.locator('option:focus');
 			await field.focus();
-			await page.raw.keyboard.press('Enter');
+			await page.raw.keyboard.press('Space');
+			await list(true);
+			await current.waitFor();
 			await page.raw.keyboard.press('ArrowDown');
+			await page.raw.keyboard.press('Enter');
+			await list(false);
+			await page.raw.keyboard.press('Space');
+			await list(true);
+			await field.locator('option:checked:focus').waitFor();
+			await page.raw.keyboard.press('ArrowDown');
+			await field.locator('option:focus:not(:checked)').waitFor();
 			const real = { chosen: await field.locator('option:checked').evaluate(look), focus: await field.locator('option:focus-visible').evaluate(look), mark: await field.locator('option:checked').evaluate((node) => getComputedStyle(node, '::checkmark').backgroundColor) };
 			await page.raw.goto(page.raw.url().replace(/doc=[^&#]*.*$/, 'doc=foundations/states'));
 			const section = await choose(page.raw, 'option');
