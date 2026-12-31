@@ -57,7 +57,8 @@ export function departs(): string[] {
 			});
 			return blue && adds;
 		},
-		Foco: () => inside('Foco').some((node) => { const now = getComputedStyle(node); return now.outlineStyle === 'solid' && now.outlineWidth !== '0px' && now.outlineOffset === '2px' && [names.accent, names.danger].includes(now.outlineColor); }),
+		// The ring is of the node, or of what makes its place bigger
+		Foco: () => inside('Foco').flatMap((node) => [getComputedStyle(node), getComputedStyle(node, '::after')]).some((now) => now.outlineStyle === 'solid' && now.outlineWidth !== '0px' && now.outlineOffset === '2px' && [names.accent, names.danger].includes(now.outlineColor)),
 		Esperando: () => !inside('Esperando').some((node) => getComputedStyle(node).opacity === '0.5'),
 		Apagado: () => inside('Apagado').some((node) => getComputedStyle(node).opacity === '0.5') || inside('Apagado').some((node, i) => (node.textContent || (node as HTMLInputElement).value) && getComputedStyle(node).color === color('var(--text-muted)') && inside('Reposo')[i] && getComputedStyle(inside('Reposo')[i]).color !== color('var(--text-muted)')),
 		Comprobado: () => inside('Comprobado').some((node) => lined(node).some((one) => one.includes(names.success))),

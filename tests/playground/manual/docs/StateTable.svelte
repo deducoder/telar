@@ -74,6 +74,10 @@
 		position: absolute;
 		clip-path: inset(50%);
 	}
+	/* Its rows are what answers, and not what is over them */
+	td :global(.t-table-head) {
+		display: none;
+	}
 	/* A swatch keeps its room for the rings of what is chosen and of the focus, which a column does not give to a line of five */
 	td :global(.t-swatches) {
 		grid-template-columns: repeat(auto-fill, 44px);

@@ -220,7 +220,7 @@ describe('the sections that taught to build a screen in a page of components', (
 		for (const [old, now] of Object.entries(moved).filter(([, now]) => !now.startsWith('#'))) {
 			expect(idsOf(page), old).not.toContain(old.slice(1));
 			const [path, id] = now.split('#');
-			expect(path, old).toMatch(page === 'components/buttons' && old.includes('link') ? /^components\/link$/ : /^#(demo-)?header-/.test(old) ? /^components\/app-bar$/ : /upload|crop/.test(old) ? /^components\/file-upload$/ : /^foundations\//);
+			expect(path, old).toMatch(page === 'components/buttons' && old.includes('link') ? /^components\/link$/ : /^#(demo-)?header-/.test(old) ? /^components\/app-bar$/ : /upload|crop/.test(old) ? /^components\/file-upload$/ : /wide-rows/.test(old) ? /^components\/table$/ : /^foundations\//);
 			expect(idsOf(path), old).toContain(id.replace('demo-', ''));
 		}
 	});

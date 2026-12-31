@@ -86,7 +86,7 @@ function build(source: string, body: string, file: string): Example {
 	if (own.length) imports.unshift(`import { ${own.join(', ')} } from 'svelte';`);
 	const code = kept.filter((one) => !one.import && !one.svelte).map((one) => dedent(one.text));
 	const lines = [...imports, ...(imports.length && code.length ? [''] : []), ...code.flatMap((text) => text.split('\n'))];
-	const typed = /\$state<|\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null|File|\w*Event)\b/.test(code.join('\n'));
+	const typed = /\$state<|^(?:const|let) \w+: |\bas\s+\w|:\s*(string|number|boolean|HTML\w*|Record|Array|null|File|\w*Event)\b/m.test(code.join('\n'));
 	const svelte = lines.length ? `<script${typed ? ' lang="ts"' : ''}>\n${lines.map((line) => (line ? `  ${line}` : '')).join('\n')}\n</script>\n\n${body}` : body;
 	const component = kept.find((one) => one.import && new RegExp(`<${one.import.name}\\b`).test(body))?.import?.name;
 	return { file, kind: component ? `Componente ${component}` : 'Solo clases', svelte, scripted: lines.length > 0 };

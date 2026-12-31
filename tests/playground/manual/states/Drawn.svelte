@@ -4,7 +4,6 @@
 	import Grip from '../../../../components/Grip/Grip.svelte';
 	import Notice from '../../../../components/Notice/Notice.svelte';
 	import Stepper from '../../../../components/Stepper/Stepper.svelte';
-	import WideRows from '../../../../components/WideRows/WideRows.svelte';
 	import { baseSet } from '../icons/icons';
 
 	/** The pieces whose page has no table of states, with the part that answers marked for the class of its state. */
@@ -25,14 +24,12 @@
 	<div class="t-cal-body"><button type="button" data-one class:is-on={chosen} aria-disabled={off || undefined}><span>14</span></button></div>
 {:else if piece === 'days'}
 	<div class="whole" {@attach answers('button:last-of-type')}><Days label="Días" days={[{ name: 'Lunes', short: 'L' }, { name: 'Martes', short: 'M' }]} value={chosen ? [1] : []} words={{ none: '', all: '', range: () => '', join: () => '' }} /></div>
-{:else if piece === 'wide-rows'}
-	<div class="whole" {@attach answers('.t-wrow')}><WideRows label="Pedidos" cols="1fr auto 24px" columns={[{ key: 'name', label: 'Nombre' }, { key: 'day', label: 'Día' }]} rows={[{ id: 'a', href: '#mural', cells: { name: 'Mural', day: 'Hoy' } }]} current={chosen ? 'a' : undefined} /></div>
 {:else if piece === 'grip'}
 	<div class="middle" {@attach answers('.t-grip')}><Grip label="Mover" /></div>
 {:else if piece === 'notice'}
 	<div class="whole" {@attach answers('.t-notice')}><Notice tone="info" title="Activa los avisos" text="Toca para recibirlos." busyLabel="Activando…" onactivate={() => {}} disabled={off} {...props} /></div>
 {:else if piece === 'menu-option' || piece === 'menu-removes'}
-	<div class="t-menu" role="menu" aria-label="Opciones"><button type="button" role="menuitem" data-one class:danger={piece === 'menu-removes'} class:is-off={off} aria-disabled={off || undefined}>{#if off}<span class="t-menu-two">{piece === 'menu-removes' ? 'Borrar' : 'Publicar'}<small>{piece === 'menu-removes' ? 'Tiene pedidos' : 'Falta una foto'}</small></span>{:else}{piece === 'menu-removes' ? 'Borrar' : 'Publicar'}{/if}</button></div>
+	<div class="t-menu" role="menu" aria-label="Opciones"><button type="button" role={chosen ? 'menuitemradio' : 'menuitem'} aria-checked={chosen || undefined} data-one class:danger={piece === 'menu-removes'} class:is-off={off} aria-disabled={off || undefined}>{#if off}<span class="t-menu-two">{piece === 'menu-removes' ? 'Borrar' : 'Publicar'}<small>{piece === 'menu-removes' ? 'Tiene pedidos' : 'Falta una foto'}</small></span>{:else}{piece === 'menu-removes' ? 'Borrar' : 'Publicar'}{#if chosen}<svg class="t-ico t-menu-mark" viewBox="0 -960 960 960" aria-hidden="true"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" /></svg>{/if}{/if}</button></div>
 {:else if piece === 'option'}
 	<div class="t-menu"><button type="button" class="option" data-one class:is-off={off} class:is-chosen={chosen}>{#if off}<span class="t-menu-two">Llamada<small>Primero agrega tu teléfono.</small></span>{:else}<span>Correo</span>{#if chosen}{@render icon('M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z')}{/if}{/if}</button></div>
 {:else if piece === 'option-found'}
@@ -57,8 +54,7 @@
 	.whole {
 		width: 100%;
 	}
-	/* The names of the columns and the days in words are not what answers */
-	.whole :global(.t-wrows-head),
+	/* The days in words are not what answers */
 	.whole > :global(.t-field > .t-days + .t-help) {
 		display: none;
 	}

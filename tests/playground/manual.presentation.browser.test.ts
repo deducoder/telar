@@ -41,7 +41,7 @@ describe('how the manual says the way to import a component', () => {
 		}
 		const desktop = await openManual('components/desktop', DESKTOP);
 		try {
-			expect((await lines(desktop)).filter(({ section }) => section === 'toolbar-and-wide-rows').map(({ says }) => says)).toEqual([importOf('Toolbar'), importOf('WideRows')]);
+			expect((await lines(desktop)).filter(({ section }) => section === 'toolbar').map(({ says }) => says)).toEqual([importOf('Toolbar')]);
 		} finally {
 			await desktop.close();
 		}
@@ -119,7 +119,7 @@ describe('the props of a component in the manual', () => {
 		const desktop = await openManual('components/desktop', DESKTOP);
 		try {
 			expect(Object.keys(await tablesOf(desktop, 'Toolbar'))).toEqual(['Toolbar props', 'Toolbar snippets', 'Toolbar events']);
-			expect(await tablesOf(desktop, 'WideRows')).toMatchObject({ 'WideRows props': written('WideRows', 'Props') });
+			expect(await tablesOf(desktop, 'Toolbar')).toMatchObject({ 'Toolbar props': written('Toolbar', 'Props') });
 		} finally {
 			await desktop.close();
 		}

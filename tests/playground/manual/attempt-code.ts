@@ -32,9 +32,9 @@ function drawnNow(source: string, props: Props): string {
  * The code of an example that a person tries, from the same props it is drawn with: they are written where its file has `{...props}`, so the
  * piece and its code never say different things. `names` are the values written with a name, as the strokes of the icons; a list or an object
  * goes in a `const` of its own. What the file takes by name (`value`) is written as the state it is in a product, but for the `parts`: of those
- * only what they choose is written.
+ * only what they choose is written. `types` are the ones that a list needs, by its prop.
  */
-export function codeOf(from: string, props: Props, names: Record<string, string> = {}, file: string, parts: string[] = []): Example {
+export function codeOf(from: string, props: Props, names: Record<string, string> = {}, file: string, parts: string[] = [], types: Record<string, string> = {}): Example {
 	const source = parts.length ? partOf(from, props, parts) : drawnNow(from, props);
 	const named = new Map(Object.entries(names).map(([name, value]) => [value, name]));
 	const used = new Set<string>();
@@ -52,8 +52,8 @@ export function codeOf(from: string, props: Props, names: Record<string, string>
 		return String(value);
 	};
 
-	const [, states = '', types = ''] = TAKES.exec(source)!;
-	const typeOf = Object.fromEntries(types.split('; ').map((one) => one.split(/\?: /)));
+	const [, states = '', kinds = ''] = TAKES.exec(source)!;
+	const typeOf = Object.fromEntries(kinds.split('; ').map((one) => one.split(/\?: /)));
 	const state = states.split(', ').filter(Boolean).map((one) => one.split(' = ')).filter(([name]) => !parts.includes(name));
 	const held = state.map(([name, start]) => `\tlet ${name} = $state<${typeOf[name]}>(${name in props ? written(props[name]) : start});`);
 
@@ -64,7 +64,7 @@ export function codeOf(from: string, props: Props, names: Record<string, string>
 		if (typeof value === 'string' && !named.has(value) && !/["{]/.test(value)) return [`${name}="${value}"`];
 		// An empty list goes in the tag: a `const` of its own would have no type
 		if (typeof value === 'object' && value && !(Array.isArray(value) && !value.length)) {
-			lists.push(`\tconst ${name} = ${written(value)};`);
+			lists.push(`\tconst ${name}${types[name] ? `: ${types[name]}` : ''} = ${written(value)};`);
 			return [`{${name}}`];
 		}
 		return [`${name}={${written(value)}}`];

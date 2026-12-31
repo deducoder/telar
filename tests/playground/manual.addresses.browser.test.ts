@@ -280,8 +280,8 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		demos: { 'tab-screen-no-tabs': '#demo-tab-screen-no-tabs' }
 	},
 	'components/desktop': {
-		sections: { 'side-navigation': '#side-navigation', 'view-dialog': '#view-dialog', 'toolbar-and-wide-rows': '#toolbar-and-wide-rows', 'week-view': '#week-view', 'side-nav-props': '#side-nav-props', 'toolbar-props': '#toolbar-props', 'wide-rows-props': '#wide-rows-props', 'week-view-props': '#week-view-props' },
-		demos: { 'side-navigation': '#demo-side-navigation', 'toolbar-and-wide-rows': '#demo-toolbar-and-wide-rows', 'week-view': '#demo-week-view', 'view-dialog': '#demo-view-dialog' }
+		sections: { 'side-navigation': '#side-navigation', 'view-dialog': '#view-dialog', 'toolbar-and-wide-rows': '#toolbar', 'week-view': '#week-view', 'side-nav-props': '#side-nav-props', 'toolbar-props': '#toolbar-props', 'wide-rows-props': 'components/table#props', 'demo-try-wide-rows': 'components/table#try-it', 'week-view-props': '#week-view-props' },
+		demos: { 'side-navigation': '#demo-side-navigation', 'toolbar-and-wide-rows': '#demo-toolbar-and-table', 'week-view': '#demo-week-view', 'view-dialog': '#demo-view-dialog' }
 	},
 	'components/footer': {
 		sections: { 'mini-footer': '#mini-footer', 'content-footer': '#content-footer', 'legal-text': '#legal-text' },

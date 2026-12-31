@@ -49,7 +49,7 @@
 		if (open) void load();
 	});
 	const file = $derived(`${piece}.svelte`);
-	const write = (from: string) => codeOf(from, props, attempt.names, file, attempt.parts);
+	const write = (from: string) => codeOf(from, props, attempt.names, file, attempt.parts, attempt.types);
 	const example = $derived(source === undefined ? undefined : write(source));
 	const text = () => example?.svelte ?? load().then((ready) => write(ready).svelte);
 
@@ -68,7 +68,7 @@
 		{#if attempt.drawn}
 			<Inset theme={mode.now} drawn><DrawnFrame file={loaded.file} turn={form} mode={mode.now ?? theme.mode} title={piece} drawn={attempt.drawn} given={sent} /></Inset>
 		{:else}
-			<Inset theme={mode.now} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...live} />{/key}</Inset>
+			<Inset theme={mode.now} wide={attempt.whole} tall={attempt.tall} screen={attempt.screen}>{#key form}<Drawn {...live} />{/key}</Inset>
 		{/if}
 		{#if controls}
 			<div class="panel" role="group" aria-label="Opciones de {piece}">

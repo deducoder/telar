@@ -74,7 +74,7 @@ describe('an example of the manual wider than the phone', () => {
 			}
 		}
 		// The list with its tools of Desktop is one of them; the states of Buttons are not, as their table fits
-		expect(wide).toContain('components/desktop toolbar-and-wide-rows');
+		expect(wide).toContain('components/desktop toolbar-and-table');
 		expect(wide).not.toContain('components/buttons the table of states');
 		expect(failures).toEqual({});
 	}, 300000);

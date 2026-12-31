@@ -84,7 +84,7 @@ describe('the Svelte of an example is read from the file of its piece', () => {
 				const example = exampleOf(source, state);
 				expect(example?.svelte.trim(), `${file} · ${state}`).toBeTruthy();
 				expect(example!.svelte, `${file} · ${state}`).not.toMatch(/\.\.\/|<State|State\.svelte/);
-				for (const line of example!.svelte.split('\n')) if (line.startsWith('  import ')) expect(line, `${file} · ${state}`).toMatch(/^  import \w+ from '@deducoder\/telar\/components\/\w+\.svelte';$/);
+				for (const line of example!.svelte.split('\n')) if (line.startsWith('  import ')) expect(line, `${file} · ${state}`).toMatch(/^  import \w+(, \{ type \w+ \})? from '@deducoder\/telar\/components\/\w+\.svelte';$/);
 			}
 		}
 	});

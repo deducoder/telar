@@ -35,8 +35,8 @@ export const docs: Docs = {
 			level: 3,
 			title: "A list with its tools",
 			blocks: [
-				{ type: 'text', text: "La búsqueda, las píldoras y las filas anchas juntas, como en una pantalla de computadora." },
-				{ type: 'demo', id: "toolbar-and-wide-rows", piece: "WeekView", flush: true },
+				{ type: 'text', text: "La búsqueda, las píldoras y una <code>Table</code> juntas, como en una pantalla de computadora." },
+				{ type: 'demo', id: "toolbar-and-table", piece: "Table", flush: true },
 			]
 		},
 		{
@@ -66,14 +66,13 @@ export const docs: Docs = {
 			]
 		},
 		{
-			id: "toolbar-and-wide-rows",
+			id: "toolbar",
 			level: 2,
-			title: "Toolbar and wide rows",
-			components: ["Toolbar", "WideRows"],
+			title: "Toolbar",
+			components: ["Toolbar"],
 			blocks: [
-				{ type: 'text', text: "Búsqueda y cambio de vista en una línea, píldoras debajo. Las filas anchas son las filas de una lista con columnas: encabezados arriba, números alineados a la derecha, una fila por renglón y nunca una tabla con líneas." },
+				{ type: 'text', text: "Búsqueda y cambio de vista en una línea, píldoras debajo. Va sobre una lista o una <code>Table</code>." },
 				{ type: 'try', id: "try-toolbar", piece: "Toolbar" },
-				{ type: 'try', id: "try-wide-rows", piece: "WideRows" },
 			]
 		},
 		{
@@ -101,7 +100,7 @@ export const docs: Docs = {
 			]
 		},
 	],
-	which: { head: ["Need", "Use"], rows: [["Ir a las secciones del producto en una computadora", "SideNav"], ["Ir a los lugares principales en un teléfono", "TabBar"], ["Buscar y cambiar de vista sobre una lista", "Toolbar"], ["Ver muchos elementos con sus datos en columnas", "WideRows"], ["Ver las citas de una semana", "WeekView"]] },
+	which: { head: ["Need", "Use"], rows: [["Ir a las secciones del producto en una computadora", "SideNav"], ["Ir a los lugares principales en un teléfono", "TabBar"], ["Buscar y cambiar de vista sobre una lista", "Toolbar"], ["Ver muchos elementos con sus datos en columnas", "Table"], ["Ver las citas de una semana", "WeekView"]] },
 	rules: [
 		"<b>Recogida dice lo mismo.</b> El nombre del grupo pasa a una línea, la cuenta pasa a una marca sobre el ícono y Tu cuenta se queda abajo.",
 		"<b>El ícono dice qué hará.</b> El botón de arriba usa left_panel_close y left_panel_open."

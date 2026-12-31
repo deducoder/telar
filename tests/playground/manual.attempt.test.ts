@@ -41,10 +41,10 @@ const html = (one: Component<any>, props = {}) => ends(render(one, { props }).bo
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
 /** The props that no control changes: the name of the piece, which is always there, and whether it is open, which its own button changes. Any other prop needs its control. */
-const UNCONTROLLED: Record<string, string[]> = { ActionBar: ['label', 'scroller'], AppBar: ['scroller', 'moreLabel', 'actionsLabel'], List: ['label'], Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], Sheet: ['open'], Dialog: ['open'], Menu: ['label', 'open'], SidePanel: ['label', 'open'], CommandPalette: ['open', 'storageKey'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'], LazyImage: ['alt'], SwipeRemove: ['removeName'], PageDots: ['position'], QrCode: ['label'], Breadcrumbs: ['label'], Pagination: ['label', 'href', 'pageLabel'], Tabs: ['label'], Steps: ['label', 'statusLabels'], OnThisPage: ['label', 'closeLabel', 'breadcrumbsLabel', 'address', 'current'], Contents: ['label', 'openLabel'], TabBar: ['label', 'scroller'], LinkSelector: ['label', 'scroller'], TabScreen: ['label', 'moreLabel', 'actionsLabel'], SideNav: ['label', 'collapseLabel', 'expandLabel', 'storageKey'], Toolbar: ['viewsLabel'], WideRows: ['label'], WeekView: ['label'] };
+const UNCONTROLLED: Record<string, string[]> = { Table: ['texts'], ActionBar: ['label', 'scroller'], AppBar: ['scroller', 'moreLabel', 'actionsLabel'], List: ['label'], Select: ['label'], IconButton: ['label'], Popover: ['label', 'open'], Sheet: ['open'], Dialog: ['open'], Menu: ['label', 'open'], SidePanel: ['label', 'open'], CommandPalette: ['open', 'storageKey'], BottomAction: ['label'], CopyButton: ['label'], Field: ['label'], TextArea: ['label'], Stepper: ['decreaseLabel', 'increaseLabel'], Slider: ['label', 'startLabel', 'endLabel', 'decreaseLabel', 'increaseLabel'], EditableList: ['nameLabel', 'moveLabel', 'removeLabel', 'addLabel', 'help', 'announce'], FileUpload: ['label'], CropFrame: ['label', 'zoomInLabel', 'zoomOutLabel', 'ready'], CodeInput: ['label'], Checkbox: ['label'], Switch: ['label'], Choice: ['label'], OptionGroup: ['label'], LazyImage: ['alt'], SwipeRemove: ['removeName'], PageDots: ['position'], QrCode: ['label'], Breadcrumbs: ['label'], Pagination: ['label', 'href', 'pageLabel'], Tabs: ['label'], Steps: ['label', 'statusLabels'], OnThisPage: ['label', 'closeLabel', 'breadcrumbsLabel', 'address', 'current'], Contents: ['label', 'openLabel'], TabBar: ['label', 'scroller'], LinkSelector: ['label', 'scroller'], TabScreen: ['label', 'moreLabel', 'actionsLabel'], SideNav: ['label', 'collapseLabel', 'expandLabel', 'storageKey'], Toolbar: ['viewsLabel'], WideRows: ['label'], WeekView: ['label'] };
 
 describe('the code of an example that a person tries', () => {
-	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'file-upload', 'copy-button', 'action-bar', 'link', 'field', 'slider', 'app-bar'])('is there for the page of %s', (page) => {
+	it.each(['select', 'icon-button', 'tooltip', 'popover', 'avatar', 'chip', 'file-upload', 'copy-button', 'action-bar', 'link', 'field', 'slider', 'app-bar', 'table'])('is there for the page of %s', (page) => {
 		expect(all.map(({ file }) => file)).toContain(`./manual/docs/${page}/try-${page}.svelte`);
 	});
 
@@ -64,7 +64,7 @@ describe('the code of an example that a person tries', () => {
 		const codes = new Set<string>();
 		for (const chosen of choices(attempt)) {
 			const props = propsOf(attempt, chosen);
-			const code = codeOf(sourceOf(file), props, attempt.names, 'Example.svelte', attempt.parts).svelte;
+			const code = codeOf(sourceOf(file), props, attempt.names, 'Example.svelte', attempt.parts, attempt.types).svelte;
 			expect(drawn(code), JSON.stringify(chosen)).toBe(html(drawings[file], props));
 			codes.add(code);
 		}
@@ -85,7 +85,7 @@ describe('the code of an example that a person tries', () => {
 	});
 
 	it.each(all)('uses only props that the published component has, with their types, in $file', ({ file, attempt }) => {
-		const codes = [...new Set(choices(attempt).map((chosen) => codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts).svelte))];
+		const codes = [...new Set(choices(attempt).map((chosen) => codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts, attempt.types).svelte))];
 		expect(codeErrors(codes).flat()).toEqual([]);
 	});
 
@@ -95,7 +95,7 @@ describe('the code of an example that a person tries', () => {
 
 	it.each(all)('declares nothing that it does not use, in $file', ({ file, attempt }) => {
 		for (const chosen of choices(attempt)) {
-			const { svelte } = codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts);
+			const { svelte } = codeOf(sourceOf(file), propsOf(attempt, chosen), attempt.names, 'Example.svelte', attempt.parts, attempt.types);
 			const said = svelte.replace(/[\w:-]+=(?=["{])/g, ' ');
 			for (const [, name] of svelte.matchAll(/^ {2}(?:let|const) (\w+)\b/gm)) expect(said.match(new RegExp(`\\b${name}\\b`, 'g'))!.length, `${name}: ${JSON.stringify(chosen)}`).toBeGreaterThan(1);
 		}

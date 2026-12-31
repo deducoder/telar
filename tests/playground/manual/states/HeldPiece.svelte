@@ -31,6 +31,10 @@
 	.held > :global(:is(.t-btn, .t-iconbtn, .t-chip, .t-link, .t-crumbs, .t-minifoot, .t-pagination-row, .t-swatches, .t-tipwrap, .t-tipped)) {
 		justify-self: center;
 	}
+	/* The rows of a table are what answers, and not what is over them */
+	.held :global(.t-table-head) {
+		display: none;
+	}
 	/* What surrounds the piece already names it */
 	/* Only as many swatches as there are, with room for the ring of the chosen one */
 	.held :global(.t-swatches) {

@@ -77,6 +77,7 @@ describe('what the page of the states tells', () => {
 		'chip-x': 'it is taken away, not chosen',
 		grip: 'its aria-pressed says that the row is lifted',
 		card: 'its aria-current only tells a screen reader that its detail is open',
+		'menu-removes': 'it deletes: what is chosen is an option',
 		breadcrumbs: 'the page where one is has no link',
 		autocomplete: 'the field holds what was written; what is chosen is an option',
 		'option-found': 'its aria-selected is where the keyboard is',
