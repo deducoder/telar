@@ -286,13 +286,14 @@ describe('the pieces the pages of the manual draw open', () => {
 					for (const id of ids) {
 						const { frame } = await openPieceOf(page.raw, id);
 						const found = await frame.evaluate(() => {
-							const piece = document.querySelector('[aria-modal="true"]')!;
+							const piece = document.querySelector('[aria-modal="true"], .t-menu-wrap:not(.is-closed) > .t-menu')!;
 							const { top, bottom } = piece.getBoundingClientRect();
-							const button = [...document.querySelectorAll('[data-drawn] button')].find((one) => !one.closest('[aria-modal="true"]'))!.getBoundingClientRect();
+							const button = [...document.querySelectorAll('[data-drawn] button, [data-drawn] [aria-haspopup]')].find((one) => !one.closest('[aria-modal="true"], .t-menu'))!.getBoundingClientRect();
 							return {
 								hidden: Math.max(0, ...[piece, ...piece.querySelectorAll('*')].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY)).map((one) => one.scrollHeight - one.clientHeight)),
 								inside: top >= 0 && bottom <= innerHeight + 0.5,
-								button: button.top >= 0 && button.bottom <= top
+								// A menu that opens upward is over its button
+								button: button.top >= 0 && button.bottom <= innerHeight && (button.bottom <= top || (piece.matches('.t-menu') && button.top >= bottom))
 							};
 						});
 						// The palette opens at the top of its window, over whatever is there, and a whole sheet leaves only 24 over it

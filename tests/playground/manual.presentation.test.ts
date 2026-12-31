@@ -106,6 +106,7 @@ describe('the examples of the pages of components', () => {
 		expect(Object.fromEntries(gathered)).toEqual({
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
 			'dialog/dialog-states': ['Apiladas', 'Una respuesta', 'Con error'],
+			'menus-and-dialogs/menu-states': ['Una apagada', 'Hacia arriba', 'Junto al margen'],
 			'navigation/summary-bar-states': ['Normal', 'Apagada', 'Cifras grandes', 'En computadora'],
 			'page-dots/position-dots-states': ['Primera', 'Última'],
 			'sheets/sheet-states': ['Media', 'Completa', 'Sección', 'Guardando', 'Rechazada'],
@@ -130,6 +131,6 @@ describe('the examples of the pages of components', () => {
 		);
 		expect(opened.length).toBeGreaterThan(15);
 		// These show something of their own, with a menu or a question in it: a list with its bar, a header, a card, or what is removed from a list
-		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['action-bar/ask-before-deleting', 'app-bar/your-own-buttons', 'lists/removed-place', 'surfaces/card-with-actions', 'surfaces/one-next-step']);
+		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['action-bar/ask-before-deleting', 'app-bar/your-own-buttons', 'lists/removed-place', 'menus-and-dialogs/in-a-list', 'surfaces/card-with-actions', 'surfaces/one-next-step']);
 	});
 });

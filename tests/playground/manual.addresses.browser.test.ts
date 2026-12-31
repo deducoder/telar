@@ -219,6 +219,10 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { question: '#question', task: '#task', detail: '#detail', 'dialog-props': '#props', 'dialog-snippets': '#dialog-snippets', 'dialog-events': '#dialog-events', 'which-one': '#which-one', rules: '#rules' },
 		demos: { dialog: '#demo-dialog', 'dialog-stacked': '#demo-dialog-stacked', 'dialog-one': '#demo-dialog-one', 'dialog-task': '#demo-dialog-task', 'dialog-detail': '#demo-dialog-detail' }
 	},
+	'components/menus-and-dialogs': {
+		sections: { menu: '#try-it', 'action-sheet': '#action-sheet', 'menu-props': '#props', 'menu-snippets': '#menu-snippets', 'menu-events': '#menu-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { menu: '#try-it', 'action-sheet': '#demo-action-sheet' }
+	},
 	'components/disclosure': {
 		sections: { disclosure: '#try-it', closed: '#states', open: '#states', 'disclosure-props': '#props', 'disclosure-snippets': '#disclosure-snippets', rules: '#rules' },
 		demos: { closed: '#states', open: '#states' }
