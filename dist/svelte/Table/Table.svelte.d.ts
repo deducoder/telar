@@ -1,0 +1,74 @@
+import type { Status } from '../shared/status';
+/** What a cell of a `status` column holds: its symbol and tone come from `status`, and `label` is its name. */
+export interface CellStatus {
+    status: Status;
+    label: string;
+}
+export interface Column<R = any> {
+    /** The property of each row that it shows. */
+    key: string;
+    /** Its header. */
+    label: string;
+    /** A `number` goes at the right. A `status` holds `{ status, label }`. */
+    type?: 'text' | 'number' | 'status';
+    /** How its value is written: `$1,450`. The rows are sorted by the value, not by this text. */
+    format?: (value: any, row: R) => string;
+}
+import '../shared/hold.js';
+declare function $$render<R extends {
+    id: string;
+    [key: string]: any;
+}>(): {
+    props: {
+        /** The first one is the name of each row. */
+        columns: Column<R>[];
+        /** The data of the product, each one with its `id`. */
+        rows: R[];
+        /** `rows` for what is on its own, as products or people. `group` for records of one same thing, as the sales of a day. */
+        kind?: "rows" | "group";
+        /** Over the table, which it also names for a screen reader. */
+        title?: string;
+        /** What a screen reader calls it when it has no `title`. */
+        label?: string;
+        /** How many there are: «5 en total». Only in `rows`. */
+        count?: string;
+        /** The sum, as the last row, under the last column of numbers. Only in `group`. */
+        total?: {
+            label: string;
+            value: string;
+        };
+    };
+    exports: {};
+    bindings: "";
+    slots: {};
+    events: {};
+};
+declare class __sveltets_Render<R extends {
+    id: string;
+    [key: string]: any;
+}> {
+    props(): ReturnType<typeof $$render<R>>['props'];
+    events(): ReturnType<typeof $$render<R>>['events'];
+    slots(): ReturnType<typeof $$render<R>>['slots'];
+    bindings(): "";
+    exports(): {};
+}
+interface $$IsomorphicComponent {
+    new <R extends {
+        id: string;
+        [key: string]: any;
+    }>(options: import('svelte').ComponentConstructorOptions<ReturnType<__sveltets_Render<R>['props']>>): import('svelte').SvelteComponent<ReturnType<__sveltets_Render<R>['props']>, ReturnType<__sveltets_Render<R>['events']>, ReturnType<__sveltets_Render<R>['slots']>> & {
+        $$bindings?: ReturnType<__sveltets_Render<R>['bindings']>;
+    } & ReturnType<__sveltets_Render<R>['exports']>;
+    <R extends {
+        id: string;
+        [key: string]: any;
+    }>(internal: unknown, props: ReturnType<__sveltets_Render<R>['props']> & {}): ReturnType<__sveltets_Render<R>['exports']>;
+    z_$$bindings?: ReturnType<__sveltets_Render<any>['bindings']>;
+}
+declare const Table: $$IsomorphicComponent;
+type Table<R extends {
+    id: string;
+    [key: string]: any;
+}> = InstanceType<typeof Table<R>>;
+export default Table;

@@ -1,0 +1,67 @@
+# Table
+
+Datos en filas y columnas, para comparar varios datos de cada cosa.
+
+## Import
+
+```js
+import Table from "@deducoder/telar/components/Table.svelte";
+```
+
+## Use
+
+```svelte
+<Table
+	title="Productos"
+	count="2 en total"
+	columns={[
+		{ key: "name", label: "Producto" },
+		{ key: "kind", label: "Categoría" },
+		{ key: "price", label: "Precio", type: "number", format: (value) => `$${value}` }
+	]}
+	rows={[
+		{ id: "taza", name: "Taza de barro", kind: "Cocina", price: 180 },
+		{ id: "libreta", name: "Libreta cosida", kind: "Papelería", price: 120 }
+	]}
+/>
+```
+
+El producto da sus datos como los tiene, cada uno con su `id`, y dice en `columns` cuáles se ven y en qué orden. La primera columna es el nombre de cada fila.
+
+### Two kinds
+
+`kind` se elige por lo que son los datos, no por cómo se ven:
+
+- `rows`: lo que existe por sí solo y buscarías por su nombre, como productos o personas. Cada fila va en su superficie y arriba dice cuántas hay (`count`).
+- `group`: registros de una misma cosa, como las ventas de un día. Comparten una superficie, en filas de 48 con una línea delgada en medio, y su suma es la última fila (`total`).
+
+Solo hay una altura para cada una: no hay versión apretada ni filas de dos colores.
+
+### Columns
+
+Un número va a la derecha con `type: "number"`. Un estado va con `type: "status"` y su valor es `{ status, label }`, con los estados de `Badge`. `format` escribe el valor, como «$1,450».
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `columns` | `{ key: string; label: string; type?: 'text' \| 'number' \| 'status'; format?: (value, row) => string }[]` | obligatorio | las columnas en su orden: `key`, el dato de cada fila; `label`, su encabezado; `type`, qué es, y `format`, cómo se escribe. La primera es el nombre |
+| `rows` | `{ id: string, … }[]` | obligatorio | los datos del producto, cada uno con su `id` |
+| `kind` | `'rows' \| 'group'` | `'rows'` | filas sueltas, o un grupo en una sola superficie |
+| `title` | `string` | | el título de arriba, que también nombra la tabla |
+| `label` | `string` | | cómo la llama un lector de pantalla si no lleva `title`; en desarrollo, la consola avisa si faltan los dos |
+| `count` | `string` | | cuántas hay, como «5 en total»; solo en `rows` |
+| `total` | `{ label: string; value: string }` | | el nombre de la suma y su valor, bajo la última columna de números; solo en `group` |
+
+## Internal pieces
+
+- `shared/hold`: hace que el iPhone muestre el estado presionado
+- `shared/deprecated`: el aviso en desarrollo
+- `shared/status`: los estados de una columna
+- `Badge`: el estado de una fila
+
+## Tests
+
+| File | Description |
+|---|---|
+| `tests/Table.browser.test.ts` | sus dos formas, con cuántas hay o con su suma; el nombre primero y los números a la derecha; y que un lector de pantalla la oye como tabla |
