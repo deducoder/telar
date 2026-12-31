@@ -21,7 +21,8 @@ describe('a component of the manual: its name and its description', () => {
 			expect(await page.raw.textContent('h1')).toBe('Footer');
 			expect(await page.raw.locator('[data-board]').count()).toBe(0);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-			expect(await page.raw.locator('.telar').getAttribute('data-theme')).toBe('dark');
+			// The first one is the manual itself: the boxes of its examples take its mode
+			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
 		} finally {
 			await page.close();
 		}

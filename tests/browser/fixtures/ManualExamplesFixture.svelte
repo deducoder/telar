@@ -10,10 +10,11 @@
 
 	type Example = Omit<ComponentProps<typeof DocDemo>, 'views'> & { states: { file: string; name?: string; text?: string }[] };
 	const examples: Example[] = [
-		{ id: 'sheet', title: 'Sheet', drawn: 560, states: [{ file: 'sheets/sheet' }], caption: 'Una hoja abierta.' },
+		{ id: 'sheet', title: 'Sheet', drawn: 560, states: [{ file: 'sheets/medium' }], caption: 'Una hoja abierta.' },
 		{ id: 'dialog', title: 'Dialog', drawn: 440, states: [{ file: 'dialog/dialog-task' }] },
 		{ id: 'menu', title: 'Menu', drawn: 440, states: [{ file: 'surfaces/card-with-actions' }] },
 		{ id: 'palette', title: 'Command palette', drawn: 560, states: [{ file: 'command-palette/palette' }] },
+		{ id: 'vertical', title: 'Steps', states: [{ file: 'steps/vertical' }] },
 		{
 			id: 'summary-bar-states',
 			title: 'Summary bar',

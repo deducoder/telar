@@ -9,27 +9,18 @@
 	/** A page of components written from its board: its lead, its sections with the import of the components each one presents and their examples, Which one and Rules. */
 	let { page, docs }: { page: ManualPage; docs: LoadedDocs } = $props();
 
-	/** Whether it presents its component with an example to try: the others go in the same box as that one. */
-	const tried = $derived(docs.sections.some((section) => section.blocks.some((block) => block.type === 'try')));
-
 	// Only a page that uses them brings them: the others do not pay for the controls
 	const { TryIt, StateTable } = $derived(docs.trying ?? {});
 
 	const toStates = [{ what: 'Qué significa cada estado y cuál gana', path: 'foundations/states', where: 'States' }];
 	const blocks = $derived(docs.sections.flatMap((section) => section.blocks));
 	/** The states of a piece that opens over the page do not fit in a table: each one is drawn in its window, and the same link goes under them. */
-	const drawsStates = (id: string, type: string) => type === 'state-table' || (tried && id === 'states' && type === 'states');
+	const drawsStates = (id: string, type: string) => type === 'state-table' || (id === 'states' && type === 'states');
 	/** Whether it names a state with no table that draws them, whose section already leads to the page of the states. */
 	const statesNamed = $derived(!docs.sections.some(({ id, blocks }) => blocks.some(({ type }) => drawsStates(id, type))) && namesAState(JSON.stringify([page.description, blocks, docs.which, docs.rules, docs.apis])));
 
 	const presented = $derived(docs.sections.flatMap(({ components }) => components ?? []));
 
-	/** The components whose section ends with the section at `index`: the subsections of a section are part of it, so its props go after the last one. */
-	const endingAt = (index: number) =>
-		docs.sections.flatMap(({ components, level }, at) => {
-			const next = docs.sections.findIndex((other, place) => place > at && other.level <= level);
-			return components && index === (next < 0 ? docs.sections.length : next) - 1 ? components.map((name) => ({ name, level, title: (part: string) => (components.length > 1 ? `${name} ${part.toLowerCase()}` : part) })) : [];
-		});
 	/** `RangeField` is `range-field`, as an address names it. */
 	const kebab = (name: string) => name.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
 </script>
@@ -42,19 +33,19 @@
 	<div class="scroll"><table><thead><tr>{#each head as cell}<th>{@html cell}</th>{/each}</tr></thead><tbody>{#each rows as row}<tr>{#each row as cell}<td>{@html cell}</td>{/each}</tr>{/each}</tbody></table></div>
 {/snippet}
 
-<!-- What its README says of its props. Its titles are h4 at any level, which «On this page» and the search leave out: they are not sections of the page -->
-{#snippet api(name: string, level: number, title: (part: string) => string | undefined)}
+<!-- What its README says of its props. Its titles are h4, which «On this page» and the search leave out: they are not sections of the page -->
+{#snippet api(name: string, title: (part: string) => string | undefined)}
 	{#each docs.apis[name] as { heading, blocks } (heading)}
 		{@const id = `${kebab(name)}-${heading.toLowerCase()}`}
 		{@const says = title(heading)}
-		{#if says}<h4 {id} class:sub={level === 3} aria-level={level + 1}>{says} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>{/if}
+		{#if says}<h4 {id} aria-level="3">{says} <a class="anchor" href="#{id}" aria-label="Enlace a {heading} de {name}">#</a></h4>{/if}
 		{#each blocks as block}
 			{#if 'rows' in block}{@render grid(block.head, block.rows)}{:else}<p class="text note">{@html block.text}</p>{/if}
 		{/each}
 	{/each}
 {/snippet}
 
-{#each docs.sections as section, index (section.id)}
+{#each docs.sections as section (section.id)}
 	<section data-section={section.id}>
 		<svelte:element this={`h${section.level}`} id={section.id}>
 			{section.title}
@@ -82,17 +73,14 @@
 			{#if drawsStates(section.id, block.type)}<See items={toStates} />{/if}
 		{/each}
 	</section>
-	{#each tried ? [] : endingAt(index) as { name, level, title } (name)}
-		<section data-api={name}>{@render api(name, level, title)}</section>
-	{/each}
 {/each}
 
-{#if tried && presented.some((name) => docs.apis[name].length)}
+{#if presented.some((name) => docs.apis[name].length)}
 	<!-- Its props are at the end of the page, as a section of it. The title of the section is the one of the props of a component alone -->
 	<section data-section="props">
 		<h2 id="props">Props<a class="anchor" href="#props" aria-label="Enlace a Props">#</a></h2>
 		{#each presented as name (name)}
-			<div data-api={name}>{@render api(name, 2, (part) => (presented.length > 1 ? `${name} ${part.toLowerCase()}` : part === 'Props' ? undefined : part))}</div>
+			<div data-api={name}>{@render api(name, (part) => (presented.length > 1 ? `${name} ${part.toLowerCase()}` : part === 'Props' ? undefined : part))}</div>
 		{/each}
 	</section>
 {/if}
@@ -155,9 +143,6 @@
 		gap: 8px;
 		margin: 40px 0 8px;
 		font: 400 22px/28px var(--font-title);
-	}
-	h4.sub {
-		font: 400 18px/24px var(--font-title);
 	}
 	.anchor {
 		color: var(--text-muted);

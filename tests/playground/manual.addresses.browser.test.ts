@@ -215,6 +215,26 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		sections: { 'copy-button': '#try-it', 'icon-only': '#icon-only', 'when-it-cannot-copy': '#when-it-cannot-copy', 'copy-button-props': '#props' },
 		demos: { 'copy-button': '#copy-and-paste', 'icon-only': '#demo-icon-only', 'when-it-cannot-copy': '#demo-when-it-cannot-copy' }
 	},
+	'components/command-palette': {
+		sections: { 'how-to-use': '#try-it', 'command-palette-props': '#props', 'command-palette-events': '#command-palette-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { palette: '#demo-palette' }
+	},
+	'components/dialog': {
+		sections: { question: '#question', task: '#task', detail: '#detail', 'dialog-props': '#props', 'dialog-snippets': '#dialog-snippets', 'dialog-events': '#dialog-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { dialog: '#demo-dialog', 'dialog-stacked': '#demo-dialog-stacked', 'dialog-one': '#demo-dialog-one', 'dialog-task': '#demo-dialog-task', 'dialog-detail': '#demo-dialog-detail' }
+	},
+	'components/menus-and-dialogs': {
+		sections: { menu: '#try-it', 'action-sheet': '#action-sheet', 'menu-props': '#props', 'menu-snippets': '#menu-snippets', 'menu-events': '#menu-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { menu: '#try-it', 'action-sheet': '#demo-action-sheet' }
+	},
+	'components/side-panel': {
+		sections: { 'side-panel': '#try-it', 'side-panel-props': '#props', 'side-panel-snippets': '#side-panel-snippets', 'which-one': '#which-one', rules: '#rules' },
+		demos: { 'side-panel': '#demo-side-panel' }
+	},
+	'components/disclosure': {
+		sections: { disclosure: '#try-it', closed: '#states', open: '#states', 'disclosure-props': '#props', 'disclosure-snippets': '#disclosure-snippets', rules: '#rules' },
+		demos: { closed: '#states', open: '#states' }
+	},
 	'components/field': {
 		sections: { field: '#try-it', types: '#types', 'start-and-end': '#start-and-end', numbers: '#numbers', answers: '#answers', 'password-and-search': '#password-and-search', 'field-props': '#props' },
 		demos: { field: '#in-a-form', types: '#types', 'start-and-end': '#demo-start-and-end', numbers: '#demo-numbers', answers: '#demo-answers', 'password-and-search': '#demo-password-and-search' }
@@ -222,6 +242,50 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 	'components/locked-row': {
 		sections: { 'locked-row': '#try-it', 'without-a-lock': '#without-a-lock' },
 		demos: { 'locked-row': '#try-it', 'without-a-lock': '#demo-without-a-lock' }
+	},
+	'components/sheets': {
+		sections: { sheet: '#try-it', task: '#task', 'list-of-actions': '#list-of-actions', detail: '#detail', 'sheet-states': '#states', medium: '#medium', expanded: '#expanded', section: '#section', 'delete-from-a-sheet': '#delete-from-a-sheet', movement: '#movement', 'sheet-rules': '#rules', 'sheet-props': '#props', 'which-one': '#which-one' },
+		demos: { sheet: '#try-it', 'sheet-task': '#demo-sheet-task', 'nothing-to-save': '#demo-nothing-to-save', 'save-photo-states': '#states', 'save-photo': '#demo-save-photo', 'save-photo-busy': '#demo-save-photo-busy', 'save-photo-rejected': '#demo-save-photo-rejected', 'sheet-actions': '#demo-sheet-actions', 'head-action': '#demo-head-action', medium: '#demo-medium', expanded: '#demo-expanded', section: '#demo-section', delete: '#demo-delete', 'delete-disabled': '#demo-delete-disabled', 'delete-confirm': '#demo-delete-confirm' }
+	},
+	'components/surfaces': {
+		sections: { card: '#try-it', 'opens-its-detail': '#opens-its-detail', 'card-with-actions': '#card-with-actions', 'card-props': '#props', 'card-snippets': '#card-snippets', 'card-events': '#card-events', 'which-one': '#which-one', rules: '#rules' },
+		demos: { card: '#try-it', 'opens-its-detail': '#demo-opens-its-detail', 'card-with-actions': '#demo-card-with-actions' }
+	},
+	'components/breadcrumbs': {
+		sections: { route: '#route', 'long-name': '#long-name', 'on-this-page': '#on-this-page', 'breadcrumbs-props': '#props' },
+		demos: { route: '#demo-route', 'long-name': '#demo-long-name' }
+	},
+	'components/pagination': {
+		sections: { pagination: '#try-it', 'in-a-narrow-place': '#in-a-narrow-place', 'pagination-props': '#props' },
+		demos: { pagination: '#demo-under-a-list', 'in-a-narrow-place': '#demo-in-a-narrow-place' }
+	},
+	'components/tabs': {
+		sections: { tabs: '#try-it', 'in-a-card': '#in-a-card', 'tabs-props': '#props' },
+		demos: { tabs: '#demo-in-a-detail', 'in-a-card': '#demo-in-a-card' }
+	},
+	'components/steps': {
+		sections: { vertical: '#vertical', 'when-it-stops': '#when-it-stops', horizontal: '#horizontal', compact: '#compact', 'one-step': '#one-step', 'steps-props': '#props' },
+		demos: { vertical: '#demo-vertical', horizontal: '#demo-horizontal', compact: '#demo-compact', 'one-step': '#demo-one-step' }
+	},
+	'components/on-this-page': {
+		sections: { 'progress-bar': '#progress-bar', pills: '#pills', contents: '#contents', 'rail-and-row': '#rail-and-row', 'on-this-page-props': '#on-this-page-props', 'contents-props': '#contents-props' },
+		demos: { bar: '#demo-bar', pills: '#demo-pills', contents: '#contents' }
+	},
+	'components/navigation': {
+		sections: { header: '#header', 'tab-bar': '#try-it', 'link-selector': '#link-selector', 'summary-bar': '#summary-bar', 'by-breakpoint': '#by-breakpoint', 'tab-bar-props': '#tab-bar-props', 'link-selector-props': '#link-selector-props', 'summary-bar-props': '#summary-bar-props', 'demo-summary-bar-states': '#demo-summary-bar-states' },
+		demos: { header: '#demo-header', 'tab-bar': '#demo-tab-bar', 'link-selector': '#link-selector' }
+	},
+	'components/tab-screen': {
+		sections: { 'tab-screen': '#try-it', 'demo-tab-screen-states': '#demo-tab-screen', 'tab-screen-props': '#props', 'tab-screen-snippets': '#tab-screen-snippets', 'tab-screen-events': '#tab-screen-events' },
+		demos: { 'tab-screen-no-tabs': '#demo-tab-screen-no-tabs' }
+	},
+	'components/desktop': {
+		sections: { 'side-navigation': '#side-navigation', 'view-dialog': '#view-dialog', 'toolbar-and-wide-rows': '#toolbar-and-wide-rows', 'week-view': '#week-view', 'side-nav-props': '#side-nav-props', 'toolbar-props': '#toolbar-props', 'wide-rows-props': '#wide-rows-props', 'week-view-props': '#week-view-props' },
+		demos: { 'side-navigation': '#demo-side-navigation', 'toolbar-and-wide-rows': '#demo-toolbar-and-wide-rows', 'week-view': '#demo-week-view', 'view-dialog': '#demo-view-dialog' }
+	},
+	'components/footer': {
+		sections: { 'mini-footer': '#mini-footer', 'content-footer': '#content-footer', 'legal-text': '#legal-text' },
+		demos: { 'mini-footer': '#demo-mini-footer', 'content-footer': '#demo-content-footer', 'legal-text': '#demo-legal-text' }
 	},
 	'components/inputs': {
 		sections: { 'text-area': '#try-it', 'number-range-and-upload': '#stepper', 'editable-list': '#editable-list', upload: 'components/file-upload#try-it', 'upload-menu': 'components/file-upload#profile-photo', 'upload-form': 'components/file-upload#in-a-form', 'upload-crop': 'components/file-upload#framing-a-round-photo', 'code-field': '#code-field' },

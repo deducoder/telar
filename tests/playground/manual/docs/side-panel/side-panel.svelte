@@ -27,18 +27,19 @@
 		{/each}
 	</div>
 	{#if item}
-		<SidePanel label="Detalle de {item.name}">
+		{@const { name, price, day } = item}
+		<SidePanel label="Detalle de {name}">
 			{#snippet header()}
 				<div class="head">
-					<h2>{item.name}</h2>
+					<h2>{name}</h2>
 					<button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Cerrar" onclick={close}>
 						<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" /></svg>
 					</button>
 				</div>
 			{/snippet}
 			<dl>
-				<dt>Precio</dt><dd>{item.price}</dd>
-				<dt>Disponible desde</dt><dd>{item.day}</dd>
+				<dt>Precio</dt><dd>{price}</dd>
+				<dt>Disponible desde</dt><dd>{day}</dd>
 				<dt>Descripción</dt><dd>Aquí va lo que el producto quiera contar del elemento: texto, una lista o una conversación.</dd>
 				<dt>Notas</dt><dd>Lo que no cabe se desplaza, y el nombre de arriba y los botones de abajo siguen a la vista.</dd>
 			</dl>

@@ -1,4 +1,4 @@
-<div style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:24px;padding:24px 16px">
 	<div style="display:flex;flex-direction:column;gap:8px">
 		<div class="t-header t-header--float" style="padding-left:8px">
 			<div style="display:flex;align-items:center;gap:8px;min-width:0">

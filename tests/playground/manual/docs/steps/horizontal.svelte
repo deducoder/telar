@@ -21,6 +21,7 @@
 </script>
 
 <div style="display:flex;flex-direction:column;gap:24px">
+	<h3 style="margin:0;font:400 22px/28px var(--font-title)">Solicitud 14</h3>
 	<Steps {steps} layout="horizontal" label="Pasos de la solicitud" />
 	<div style="display:flex;flex-wrap:wrap;gap:8px">
 		<Button small variant="tonal" onclick={next}>{ended ? 'Empezar de nuevo' : stop ? 'Resolver' : 'Siguiente paso'}</Button>

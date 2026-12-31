@@ -32,7 +32,7 @@ describe('the rules after an example', () => {
 	it.each([
 		['components/buttons', 1440],
 		['components/buttons', 390],
-		['components/steps', 1440],
+		['components/app-bar', 1440],
 		['components/lists', 1440],
 		['components/lists', 390]
 	])('sit 24 under it in %s at %i wide', async (path, width) => {

@@ -105,11 +105,14 @@ describe('the examples of the pages of components', () => {
 		const gathered = blocks.flatMap(({ name, block }) => (block.type === 'states' ? [[`${name}/${block.id}`, block.states.map((one) => one.name)]] : []));
 		expect(Object.fromEntries(gathered)).toEqual({
 			'buttons/bottom-action-fade': ['Al desplazar', 'Al final'],
+			'command-palette/palette-states': ['Sin escribir', 'Al escribir', 'Sin resultados'],
+			'dialog/dialog-states': ['Apiladas', 'Una respuesta', 'Con error'],
+			'menus-and-dialogs/menu-states': ['Una apagada', 'Hacia arriba', 'Junto al margen'],
 			'navigation/summary-bar-states': ['Normal', 'Apagada', 'Cifras grandes', 'En computadora'],
 			'page-dots/position-dots-states': ['Primera', 'Última'],
-			'sheets/save-photo-states': ['Lista', 'Guardando', 'Rechazada'],
-			'sheets/delete-states': ['Se puede', 'No se puede'],
-			'toast/tones': ['Listo', 'Info', 'Atención', 'Error'], 'tab-screen/tab-screen-states': ['Al desplazar', 'Con resumen', 'Al final']
+			'sheets/sheet-states': ['Media', 'Completa', 'Sección', 'Guardando', 'Rechazada'],
+			'sheets/delete-states': ['Se puede', 'Pregunta', 'No se puede'],
+			'toast/tones': ['Listo', 'Info', 'Atención', 'Error']
 		});
 		// Nor does a section draw the same example twice
 		for (const { name, docs } of pages) for (const section of docs.sections) {
@@ -129,6 +132,6 @@ describe('the examples of the pages of components', () => {
 		);
 		expect(opened.length).toBeGreaterThan(15);
 		// These show something of their own, with a menu or a question in it: a list with its bar, a header, a card, or what is removed from a list
-		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['action-bar/ask-before-deleting', 'app-bar/your-own-buttons', 'lists/removed-place', 'surfaces/card', 'surfaces/card-with-actions']);
+		expect(opened.filter((one) => !one.drawn).map((one) => one.at).sort()).toEqual(['action-bar/ask-before-deleting', 'app-bar/your-own-buttons', 'lists/removed-place', 'menus-and-dialogs/in-a-list', 'side-panel/ask-over-the-panel', 'surfaces/card-with-actions', 'surfaces/one-next-step']);
 	});
 });

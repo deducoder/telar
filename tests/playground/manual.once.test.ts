@@ -56,15 +56,15 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 	});
 
 	it('gives Breadcrumbs its own page, with a route to go through, a long name and how the bar of On this page takes it', () => {
-		expect(titles(breadcrumbs)).toEqual(['Route', 'Long name', 'On this page']);
-		expect(breadcrumbs.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['route', 'long-name']);
+		expect(titles(breadcrumbs)).toEqual(['Try it', 'Examples', 'Going down and up', 'Long name', 'Over tabs', 'States', 'On this page']);
+		expect(breadcrumbs.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['route', 'long-name', 'over-tabs']);
 		expect((breadcrumbs.rules ?? []).join(' ')).toContain('nunca el camino que siguió la persona');
 	});
 
 	it('gives Steps its own page, with an example of each drawing and its rules, and takes it out of Navigation and of Feedback', () => {
 		expect(titles(feedback)).not.toContain('Steps');
 		expect(titles(navigation)).not.toContain('Steps');
-		expect(titles(stepsPage)).toEqual(['Vertical', 'When it stops', 'Horizontal', 'Compact', 'One step']);
+		expect(titles(stepsPage)).toEqual(['Try it', 'Examples', 'On its process screen', 'With little height', 'Away from its process', 'One step', 'States', 'When it stops']);
 		expect(stepsPage.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['vertical', 'horizontal', 'compact', 'one-step']);
 		expect((stepsPage.rules ?? []).join(' ')).toContain('procesos de 3 a 5 pasos');
 	});
@@ -160,13 +160,13 @@ const pageFile = (path: string) => readFileSync(fileURLToPath(new URL(`./manual/
 describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 	it('keeps the address components/surfaces for Cards, with its cards', () => {
 		expect(pageFile('components/surfaces')).toContain("title: 'Cards'");
-		expect(titles(cards)).toEqual(['Card', 'Opens its detail', 'Card with actions']);
-		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card']);
+		expect(titles(cards)).toEqual(['Try it', 'Examples', 'Card with actions', 'One next step', 'Finished', 'Opens its detail', 'States', 'When it asks for something', 'When it opens its detail']);
+		expect(cards.which?.rows.map((row) => row[1])).toEqual(['Card', 'List', 'Sheet', 'Dialog']);
 	});
 
 	it('tells the menu and the action sheet on a page of their own, with their rules', () => {
 		expect(pageFile('components/menus-and-dialogs')).toContain("title: 'Menus'");
-		expect(titles(menus)).toEqual(['Menu', 'Action sheet']);
+		expect(titles(menus)).toEqual(['Try it', 'Examples', 'In a list', 'Before deleting', 'Contact', 'States', 'Action sheet']);
 		expect(menus.which?.rows.map((row) => row[1])).toEqual(['Menu', 'Sheet', 'Sheet', 'Dialog']);
 		const rules = (menus.rules ?? []).join(' ');
 		expect(rules).toContain('Nunca una hoja sobre otra hoja');
@@ -176,13 +176,13 @@ describe('the page Surfaces is split in Cards, Menus and Dialog', () => {
 
 	it('tells the side panel on a page of its own and no longer in the one of the desktop', () => {
 		expect(pageFile('components/side-panel')).toContain("title: 'Side panel'");
-		expect(titles(sidePanel)).toEqual(['Side panel']);
-		expect(titles(desktop)).toEqual(['Side navigation', 'View dialog', 'Toolbar and wide rows', 'Week view']);
+		expect(titles(sidePanel)).toEqual(['Try it', 'Examples', 'Beside a list', 'Ask over the panel', 'To read', 'States']);
+		expect(titles(desktop)).toEqual(['Try it', 'Examples', 'Open and collapsed', 'A list with its tools', 'A week with appointments', 'States', 'Side navigation', 'Toolbar and wide rows', 'Week view', 'View dialog']);
 	});
 
 	it('tells the dialog on a page of its own, with its rule', () => {
 		expect(pageFile('components/dialog')).toContain("title: 'Dialog'");
-		expect(titles(dialog)).toEqual(['Question', 'Task', 'Detail']);
+		expect(titles(dialog)).toEqual(['Try it', 'Examples', 'Question', 'Task', 'Detail', 'States', 'Save from a dialog']);
 		expect(dialog.which?.rows.map((row) => row[1])).toEqual(['Sheet', 'Dialog', 'Dialog', 'Sheet', 'Dialog', 'Side panel', 'Dialog']);
 		expect((dialog.rules ?? []).join(' ')).toContain('título en pregunta');
 		expect((menus.rules ?? []).join(' ')).not.toContain('título en pregunta');

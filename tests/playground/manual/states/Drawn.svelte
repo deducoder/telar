@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Card from '../../../../components/Card/Card.svelte';
 	import CodeInput from '../../../../components/CodeInput/CodeInput.svelte';
 	import Days from '../../../../components/Days/Days.svelte';
 	import Grip from '../../../../components/Grip/Grip.svelte';
@@ -26,8 +25,6 @@
 	<div class="t-cal-body"><button type="button" data-one class:is-on={chosen} aria-disabled={off || undefined}><span>14</span></button></div>
 {:else if piece === 'days'}
 	<div class="whole" {@attach answers('button:last-of-type')}><Days label="Días" days={[{ name: 'Lunes', short: 'L' }, { name: 'Martes', short: 'M' }]} value={chosen ? [1] : []} words={{ none: '', all: '', range: () => '', join: () => '' }} /></div>
-{:else if piece === 'card'}
-	<div class="whole" {@attach answers('.t-card')}><Card title="Mural del centro" detail="Hoy" href="#mural" /></div>
 {:else if piece === 'wide-rows'}
 	<div class="whole" {@attach answers('.t-wrow')}><WideRows label="Pedidos" cols="1fr auto 24px" columns={[{ key: 'name', label: 'Nombre' }, { key: 'day', label: 'Día' }]} rows={[{ id: 'a', href: '#mural', cells: { name: 'Mural', day: 'Hoy' } }]} current={chosen ? 'a' : undefined} /></div>
 {:else if piece === 'grip'}
@@ -40,8 +37,6 @@
 	<div class="t-menu"><button type="button" class="option" data-one class:is-off={off} class:is-chosen={chosen}>{#if off}<span class="t-menu-two">Llamada<small>Primero agrega tu teléfono.</small></span>{:else}<span>Correo</span>{#if chosen}{@render icon('M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z')}{/if}{/if}</button></div>
 {:else if piece === 'option-found'}
 	<div class="t-menu"><div class="t-autocomplete-list" role="listbox" aria-label="Ciudades"><button type="button" role="option" data-one aria-selected={chosen}><span>Mérida</span></button></div></div>
-{:else if piece === 'disclosure'}
-	<section class="t-disc-s"><button type="button" class="t-disc" data-one aria-expanded="false"><span class="t-disc-t">Notas <i>3</i></span><span class="t-disc-i">{@render icon('M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z')}</span></button></section>
 {:else if piece === 'swipe-remove'}
 	<div class="t-swipe whole"><button type="button" class="t-swipe-act" data-one aria-label="Quitar" style="position:relative;width:100%;height:64px;clip-path:none"><span class="t-swipe-in">{@render icon('M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360Z')}</span></button></div>
 {:else if piece === 'side-nav'}

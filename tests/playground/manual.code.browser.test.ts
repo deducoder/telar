@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, type FixturePage, behaviorThemes } from '../browser/harness';
+import { closeHarness, openFixture, openManual, type FixturePage, behaviorThemes } from '../browser/harness';
 
 afterAll(closeHarness);
 
@@ -22,14 +22,16 @@ for (const theme of behaviorThemes) {
 			const press = (target: ReturnType<FixturePage['raw']['locator']>) => (phone ? target.tap() : target.click());
 
 			it('gives every example of the page a closed "Ver código" button, with no code drawn until it is opened', async () => {
-				const page = await openManual('components/dialog', { theme, ...size });
+				const page = await openManual('components/sheets', { theme, ...size });
 				try {
-					const examples = await page.raw.locator('[data-demo]').count();
+					// The one to try shows its code from the start on a computer: it changes with its controls
+					const others = '[data-demo]:not([data-try])';
+					const examples = await page.raw.locator(others).count();
 					expect(examples).toBeGreaterThan(4);
-					const buttons = page.raw.locator('[data-demo] button[aria-expanded]', { hasText: 'Ver código' });
+					const buttons = page.raw.locator(`${others} button[aria-expanded]`, { hasText: 'Ver código' });
 					expect(await buttons.count()).toBe(examples);
-					expect(await page.raw.locator('[data-demo] button[aria-expanded="true"]').count()).toBe(0);
-					expect(await page.raw.locator('.t-codeblock').count()).toBe(0);
+					expect(await page.raw.locator(`${others} button[aria-expanded="true"]`).count()).toBe(0);
+					expect(await page.raw.locator(`${others} .t-codeblock`).count()).toBe(0);
 				} finally {
 					await page.close();
 				}
@@ -57,7 +59,7 @@ for (const theme of behaviorThemes) {
 			});
 
 			it('shows the Svelte of an example with a component, and its HTML in the other tab, read from what the page draws', async () => {
-				const page = await openManual('components/steps', { theme, ...size });
+				const page = await openFixture('ManualExamplesFixture', { theme, ...size });
 				try {
 					const steps = demo(page, 'vertical');
 					await press(steps.getByRole('button', { name: 'Ver código' }));
@@ -81,7 +83,7 @@ for (const theme of behaviorThemes) {
 			});
 
 			it('copies the code of the chosen tab of an example and says "Copiado"', async () => {
-				const page = await openManual('components/steps', { theme, ...size });
+				const page = await openFixture('ManualExamplesFixture', { theme, ...size });
 				try {
 					const copied = await recordClipboard(page);
 					const steps = demo(page, 'vertical');
@@ -100,7 +102,7 @@ for (const theme of behaviorThemes) {
 			});
 
 			it(phone ? 'draws the code compact on the phone: the whole width with 16 of margin, no kind' : 'draws the code in its full width, with its kind', async () => {
-				const page = await openManual('components/steps', { theme, ...size });
+				const page = await openFixture('ManualExamplesFixture', { theme, ...size });
 				try {
 					const steps = demo(page, 'vertical');
 					await press(steps.getByRole('button', { name: 'Ver código' }));

@@ -61,17 +61,10 @@ describe('the page of a component with an example to try', () => {
 	});
 });
 
-describe('a component that is new', () => {
-	/** The pages from before this presentation. TELAR-647, 648 and 649 take them out of here one by one: none is added. */
-	const before = [
-		'breadcrumbs', 'command-palette', 'desktop', 'dialog', 'disclosure', 'footer', 'menus-and-dialogs', 'navigation', 'on-this-page', 'pagination', 'sheets', 'side-panel', 'steps', 'surfaces', 'tab-screen', 'tabs',
-	];
-
+describe('every page of a component', () => {
 	it('is presented with its example to try, which has the rest of its page', () => {
-		const without = pages.filter((page) => !presented.includes(page)).map(({ name }) => name).sort();
-		expect(without.filter((name) => !before.includes(name)), 'Present it with an example to try: tests/playground/README.md says how').toEqual([]);
-		// A page that already has it leaves the list, which only gets shorter
-		expect(before.filter((name) => !without.includes(name)), 'Take it out of the list').toEqual([]);
+		const without = pages.filter((page) => !presented.includes(page)).map(({ name }) => name);
+		expect(without, 'Present it with an example to try: tests/playground/README.md says how').toEqual([]);
 	});
 
 	it('says which one to use and its rules', () => {

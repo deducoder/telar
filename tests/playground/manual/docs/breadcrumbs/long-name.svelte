@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import Breadcrumbs from '../../../../../components/Breadcrumbs/Breadcrumbs.svelte';
 
 	const items = [
@@ -9,4 +9,7 @@
 	];
 </script>
 
-<Breadcrumbs {items} label="Dónde estás" />
+<div style="display:flex;flex-direction:column;gap:4px">
+	<Breadcrumbs {items} label="Dónde estás" />
+	<h3 style="margin:0;font:400 28px/36px var(--font-title)">{items[3].label}</h3>
+</div>

@@ -97,7 +97,7 @@ for (const theme of behaviorThemes) {
 		it('shows the answers of a dialog side by side, stacked and alone, and says that every dialog of Telar answers so', async () => {
 			const page = await openManual('components/dialog', { width: 390, height: 844, touch: true, theme });
 			try {
-				const text = await page.raw.locator('[data-demo="dialog"]').evaluate((demo) => demo.previousElementSibling?.textContent ?? '');
+				const text = await page.raw.locator('[data-section="try-it"]').innerText();
 				expect(text).toContain('todo diálogo de Telar');
 				const found: Record<string, string> = {};
 				for (const id of ['dialog', 'dialog-stacked', 'dialog-one']) {
@@ -141,7 +141,10 @@ for (const theme of behaviorThemes) {
 				await off.locator('.t-sheet button').first().focus();
 				await page.raw.keyboard.press('Escape');
 				await off.locator('.t-sheet').waitFor({ state: 'detached' });
-				expect(await page.raw.locator('[data-demo="delete-confirm"] .t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');
+				// And already asked, over its sheet
+				const { frame: both } = await openPieceOf(page.raw, 'delete-confirm');
+				expect(await both.locator('[aria-modal="true"]').count()).toBe(2);
+				expect(await both.locator('.t-dialog .t-decide > .t-btn--destructive').textContent()).toBe('Eliminar');
 			} finally {
 				await page.close();
 			}
@@ -164,7 +167,7 @@ for (const theme of behaviorThemes) {
 		it.runIf(nativeTouch())('draws its whole window under a sheet, also when a finger takes it up', async () => {
 			const page = await openManual('components/sheets', { width: 390, height: 750, touch: true, theme });
 			try {
-				const { demo, frame } = await openPieceOf(page.raw, 'sheet');
+				const { demo, frame } = await openPieceOf(page.raw, 'try-sheet');
 				expect(await overTheLayer(frame)).toEqual([]);
 				await takenUp(page, frame, (await demo.locator('iframe').boundingBox())!);
 				await frame.getByRole('button', { name: 'Cerrar' }).click();
@@ -194,10 +197,11 @@ for (const theme of behaviorThemes) {
 			it(`closes a sheet when its veil is touched in its window at ${width}`, async () => {
 				const page = await openManual('components/sheets', { width, height: 750, touch: width === 390, theme });
 				try {
-					const { demo, frame } = await openPieceOf(page.raw, 'sheet');
+					const { demo, frame } = await openPieceOf(page.raw, 'try-sheet');
 					expect(await overTheLayer(frame)).toEqual([]);
 					const { x, y } = (await demo.locator('iframe').boundingBox())!;
-					await page.raw.mouse.click(x + 30, y + 20);
+					// Under the bars of the page, which may cover the top of the window
+					await page.raw.mouse.click(x + 30, y + 80);
 					await frame.locator('.t-sheet').waitFor({ state: 'detached', timeout: 5000 });
 				} finally {
 					await page.close();

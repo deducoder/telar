@@ -120,6 +120,6 @@
 </div>
 
 <style>
-	.cv-spec{ display:flex;gap:16px;align-items:stretch;height:700px}
+	.cv-spec{ display:flex;gap:16px;align-items:stretch;justify-content:center;height:700px;padding:16px 8px;box-sizing:content-box}
 	.cv-spec .t-sidenav{ height:100%}
 </style>

@@ -52,6 +52,10 @@
 		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
 	}
+	/* What opens downward starts at the top of its room: its title stays under the finger that touches it */
+	.inset > div.tall:has(> :global(.t-disc-s:only-child)) {
+		align-items: start;
+	}
 	.inset > div > :global(.t-imgwrap:only-child) {
 		margin-inline: auto;
 	}

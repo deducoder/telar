@@ -21,5 +21,6 @@
 
 <div style="display:flex;flex-direction:column;align-items:stretch;gap:12px" {@attach router}>
 	<Breadcrumbs items={levels.slice(0, at)} label="Dónde estás" />
+	<h3 style="margin:0;font:400 28px/36px var(--font-title)">{levels[at - 1].label}</h3>
 	<div><Button small variant="secondary" disabled={!next} onclick={() => at++}>{next ? `Entrar a «${next.label}»` : 'Es el último nivel'}</Button></div>
 </div>

@@ -32,10 +32,9 @@ describe('the fade under the bars at the bottom in the manual', () => {
 			expect(await fade(page, 'tab-screen')).toBe(1);
 			expect(await fade(page, 'tab-screen-summary')).toBe(1);
 			expect(await fade(page, 'tab-screen-end')).toBeCloseTo(0, 3);
-			// The sentence of each state is in sight while it is chosen
-			expect(await said(page, 'tab-screen')).toContain('el desvanecido se apaga');
-			await exampleBox(page.raw, 'tab-screen');
-			expect(await said(page, 'tab-screen')).toContain('se desvanece hacia el fondo de la página');
+			// The sentence of each example is over it
+			expect(await page.raw.locator('#at-the-end').evaluate((heading) => heading.closest('section, body')!.textContent)).toContain('el desvanecido se apaga');
+			expect(await page.raw.locator('body').textContent()).toContain('se desvanece hacia el fondo de la página');
 		} finally {
 			await page.close();
 		}

@@ -12,7 +12,7 @@ const pages = readdirSync(fileURLToPath(new URL('./manual/docs/', import.meta.ur
 /** The examples that draw a screen, by the page of components that shows them. */
 const SCREENS: Record<string, string[]> = {
 	navigation: ['tab-bar'],
-	sheets: ['medium', 'expanded', 'section', 'delete-confirm'],
+	buttons: ['decision-pair-in-a-sheet'],
 	'on-this-page': ['bar', 'pills']
 };
 /** What a screen draws over its content. */
@@ -113,12 +113,12 @@ describe('the boxes of the examples of the manual', () => {
 	}
 
 	it('keeps the frame of an example on its screen of its own, as it was', async () => {
-		const page = await openManual('components/sheets', { width: 1280, height: 844 });
+		const page = await openManual('components/buttons', { width: 1280, height: 844 });
 		try {
 			const address = new URL(page.raw.url());
-			address.search = '?screen=components/sheets/delete-confirm';
+			address.search = '?screen=components/buttons/bottom-action-end';
 			await page.raw.goto(address.href);
-			const box = page.raw.locator('[data-screen="delete-confirm"] .box');
+			const box = page.raw.locator('[data-screen="bottom-action-end"] .box');
 			await box.waitFor();
 			// There it fills the screen but for the padding of 16 at each side, with its own frame
 			expect(await box.evaluate((el) => [Math.round(el.getBoundingClientRect().width), getComputedStyle(el).boxShadow.includes('0px 0px 0px 1px')])).toEqual([1280 - 32, true]);

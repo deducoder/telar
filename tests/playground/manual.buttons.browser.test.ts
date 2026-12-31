@@ -130,8 +130,7 @@ describe('the button and the add button that are tried in Buttons of the manual'
 
 /** The drawn screens that have no bottom action, by page: a layer over its box, or a screen of its own at the width of the piece. */
 const LAYERS = {
-	buttons: ['decision-pair-in-a-sheet'],
-	sheets: ['medium', 'expanded', 'section']
+	buttons: ['decision-pair-in-a-sheet']
 };
 const SCREENS = {
 	'tab-screen': ['tab-screen', 'tab-screen-summary', 'tab-screen-end', 'tab-screen-no-tabs']

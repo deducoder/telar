@@ -1,33 +1,17 @@
 <script lang="ts">
-	import List from '../../../../../components/List/List.svelte';
-	import ListItem from '../../../../../components/ListItem/ListItem.svelte';
+	import Button from '../../../../../components/Button/Button.svelte';
+	import Sheet from '../../../../../components/Sheet/Sheet.svelte';
+
+	let open = $state(false);
 </script>
 
-<div class="t-veil"></div>
-<div class="t-sheet">
-	<span class="grab"></span>
-	<div class="t-sheet-head">
-		<button class="t-iconbtn" aria-label="Cerrar">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-				<path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
-			</svg>
-		</button>
-		<div>
-			<h4>Título de hoja</h4>
-			<span>Subtítulo</span>
+<button type="button" class="t-btn t-btn--secondary" onclick={() => (open = true)}>Abrir hoja</button>
+<Sheet bind:open title="Elemento uno" closeLabel="Cerrar">
+	<form id="hoja" onsubmit={(event) => (event.preventDefault(), (open = false))}>
+		<div class="t-field">
+			<label class="t-label" for="sheet-name">Nombre</label>
+			<input id="sheet-name" class="t-input" value="Elemento uno" />
 		</div>
-		<button class="t-iconbtn t-iconbtn--primary" aria-label="Guardar">
-			<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true">
-				<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
-			</svg>
-		</button>
-	</div>
-	<div class="t-field">
-		<label class="t-label">Nombre</label>
-		<input class="t-input" value="Elemento uno" />
-	</div>
-	<List label="Más" plain>
-		<ListItem label="Opciones" value="3" href="#" />
-		<ListItem label="Detalles" href="#" />
-	</List>
-</div>
+	</form>
+	{#snippet footer()}<Button block type="submit" form="hoja">Guardar</Button>{/snippet}
+</Sheet>

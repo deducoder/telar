@@ -23,6 +23,7 @@
 </script>
 
 <div style="display:flex;flex-direction:column;gap:24px">
+	<h3 style="margin:0;font:400 28px/36px var(--font-title)">{ended ? 'Tu solicitud está lista' : stop ? 'Tu solicitud se detuvo' : 'Tu solicitud va en camino'}</h3>
 	<Steps {steps} label="Pasos de la solicitud" />
 	<div style="display:flex;flex-wrap:wrap;gap:8px">
 		<Button small variant="tonal" onclick={next}>{ended ? 'Empezar de nuevo' : stop ? 'Resolver' : 'Siguiente paso'}</Button>

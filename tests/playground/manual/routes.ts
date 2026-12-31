@@ -42,6 +42,12 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#demo-link-held': 'components/link#demo-when-it-is-held'
 	},
 	'components/copy-button': { '#copy-button': '#try-it', '#demo-copy-button': '#copy-and-paste', '#copy-button-props': '#props' },
+	'components/disclosure': { '#disclosure': '#try-it', '#closed': '#states', '#demo-closed': '#states', '#open': '#states', '#demo-open': '#states', '#disclosure-props': '#props' },
+	'components/breadcrumbs': { '#breadcrumbs-props': '#props' },
+	'components/on-this-page': { '#demo-contents': '#contents' },
+	'components/pagination': { '#pagination': '#try-it', '#demo-pagination': '#demo-under-a-list', '#pagination-props': '#props' },
+	'components/tabs': { '#tabs': '#try-it', '#demo-tabs': '#demo-in-a-detail', '#tabs-props': '#props' },
+	'components/steps': { '#steps-props': '#props' },
 	'components/field': { '#field': '#try-it', '#demo-field': '#in-a-form', '#demo-types': '#types', '#field-props': '#props' },
 	'components/inputs': {
 		'#text-area': '#try-it',
@@ -97,7 +103,14 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#in-settings': 'foundations/screens-and-order#locked-row-in-a-screen'
 	},
 	// The Summary bar drew each of its states in an example of its own; without `demo-`, the address of one on a screen of its own
+	'components/tab-screen': {
+		'#tab-screen': '#try-it',
+		'#demo-tab-screen-states': '#demo-tab-screen',
+		'#tab-screen-props': '#props'
+	},
 	'components/navigation': {
+		'#tab-bar': '#try-it',
+		'#demo-link-selector': '#link-selector',
 		// The head of a screen has a page of its own
 		'#header-actions': 'components/app-bar#your-own-buttons',
 		'#demo-header-pill': 'components/app-bar#try-it',
@@ -115,8 +128,18 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#summary-bar-3': '#demo-summary-bar-states',
 		'#summary-bar-4': '#demo-summary-bar-desktop'
 	},
+	'components/command-palette': { '#how-to-use': '#try-it', '#command-palette-props': '#props' },
+	'components/dialog': { '#dialog-props': '#props' },
+	'components/menus-and-dialogs': { '#menu': '#try-it', '#demo-menu': '#try-it', '#menu-props': '#props' },
 	'components/range-field': { '#range-field': '#try-it', '#demo-range-field': '#try-it', '#range-field-props': '#props' },
 	'components/sheets': {
+		'#sheet': '#try-it',
+		'#demo-sheet': '#try-it',
+		'#sheet-states': '#states',
+		'#demo-save-photo-states': '#states',
+		'#save-photo-states': '#states',
+		'#sheet-rules': '#rules',
+		'#sheet-props': '#props',
 		'#a-row-opens-a-sheet': 'foundations/screens-and-order#a-row-opens-a-sheet',
 		'#4-options-live-in-the-row': 'foundations/screens-and-order#options-live-in-the-row',
 		'#where-each-action-goes': 'foundations/screens-and-order#where-each-action-goes',
@@ -128,6 +151,8 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#3-section': '#section',
 		'#demo-3-section': '#demo-section'
 	},
+	'components/side-panel': { '#side-panel': '#try-it', '#side-panel-props': '#props' },
+	'components/surfaces': { '#card': '#try-it', '#demo-card': '#try-it', '#card-props': '#props' },
 	'components/time-picker': { '#time-picker': '#try-it', '#demo-time-picker': '#try-it', '#error-and-optional': '#states', '#demo-error-and-optional': '#states', '#time-picker-props': '#props' },
 	'foundations/detail-sheet': {
 		'#1-medium': '#states',
