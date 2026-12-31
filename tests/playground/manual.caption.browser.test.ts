@@ -1,14 +1,19 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
+import { closeHarness, openFixture, openManual, behaviorThemes, type OpenOptions } from '../browser/harness';
 
 afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openManual>>;
 
-/** The examples that draw a screen and say what they show, by page. */
+/** The examples that draw a screen and say what they show, by where they are: the pages say it over the example, so the fixture has one under it. */
 const SCREENS = {
-	dialog: ['dialog', 'dialog-task'],
+	fixture: ['sheet'],
 	'command-palette': ['palette']
+};
+const openAt = async (name: string, options: OpenOptions) => {
+	const page = await (name === 'fixture' ? openFixture('ManualExamplesFixture', options) : openManual(`components/${name}`, options));
+	await page.raw.waitForSelector('[data-demo] [data-caption]');
+	return page;
 };
 
 const SIZES = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
@@ -56,7 +61,7 @@ for (const theme of behaviorThemes) {
 		for (const size of SIZES) {
 			it(`is read with the example at rest, under its screen and over its bar, at ${size.width}`, async () => {
 				for (const [name, ids] of Object.entries(SCREENS)) {
-					const page = await openManual(`components/${name}`, { ...size, theme });
+					const page = await openAt(name, { ...size, theme });
 					try {
 						// Every example of the page that draws a screen and has a caption is in the list
 						const captioned = await page.raw.locator('[data-demo]:has([data-stage]:is(.screen, .drawn)):has([data-caption])').evaluateAll((all) => all.map((one) => one.getAttribute('data-demo')));
@@ -82,7 +87,7 @@ for (const theme of behaviorThemes) {
 					await flush.close();
 				}
 				for (const [name, ids] of Object.entries(SCREENS)) {
-					const page = await openManual(`components/${name}`, { ...size, theme });
+					const page = await openAt(name, { ...size, theme });
 					try {
 						for (const id of ids) {
 							const at = await captionOf(page, id);
@@ -96,9 +101,9 @@ for (const theme of behaviorThemes) {
 			}, 90000);
 
 			it(`stays over the code once it is open, at ${size.width}`, async () => {
-				const page = await openManual('components/dialog', { ...size, theme });
+				const page = await openAt('fixture', { ...size, theme });
 				try {
-					const demo = page.raw.locator('[data-demo="dialog"]');
+					const demo = page.raw.locator('[data-demo="sheet"]');
 					await demo.getByRole('button', { name: 'Ver código' }).click();
 					await demo.locator('[data-code] code').first().waitFor();
 					const bottom = async (part: string) => (await demo.locator(part).boundingBox())!;

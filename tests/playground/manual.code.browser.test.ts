@@ -22,14 +22,16 @@ for (const theme of behaviorThemes) {
 			const press = (target: ReturnType<FixturePage['raw']['locator']>) => (phone ? target.tap() : target.click());
 
 			it('gives every example of the page a closed "Ver código" button, with no code drawn until it is opened', async () => {
-				const page = await openManual('components/dialog', { theme, ...size });
+				const page = await openManual('components/sheets', { theme, ...size });
 				try {
-					const examples = await page.raw.locator('[data-demo]').count();
+					// The one to try shows its code from the start on a computer: it changes with its controls
+					const others = '[data-demo]:not([data-try])';
+					const examples = await page.raw.locator(others).count();
 					expect(examples).toBeGreaterThan(4);
-					const buttons = page.raw.locator('[data-demo] button[aria-expanded]', { hasText: 'Ver código' });
+					const buttons = page.raw.locator(`${others} button[aria-expanded]`, { hasText: 'Ver código' });
 					expect(await buttons.count()).toBe(examples);
-					expect(await page.raw.locator('[data-demo] button[aria-expanded="true"]').count()).toBe(0);
-					expect(await page.raw.locator('.t-codeblock').count()).toBe(0);
+					expect(await page.raw.locator(`${others} button[aria-expanded="true"]`).count()).toBe(0);
+					expect(await page.raw.locator(`${others} .t-codeblock`).count()).toBe(0);
 				} finally {
 					await page.close();
 				}

@@ -128,6 +128,7 @@ export const renamedSections: Record<string, Record<string, string>> = {
 		'#summary-bar-3': '#demo-summary-bar-states',
 		'#summary-bar-4': '#demo-summary-bar-desktop'
 	},
+	'components/dialog': { '#dialog-props': '#props' },
 	'components/range-field': { '#range-field': '#try-it', '#demo-range-field': '#try-it', '#range-field-props': '#props' },
 	'components/sheets': {
 		'#sheet': '#try-it',

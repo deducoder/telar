@@ -97,7 +97,7 @@ for (const theme of behaviorThemes) {
 		it('shows the answers of a dialog side by side, stacked and alone, and says that every dialog of Telar answers so', async () => {
 			const page = await openManual('components/dialog', { width: 390, height: 844, touch: true, theme });
 			try {
-				const text = await page.raw.locator('[data-demo="dialog"]').evaluate((demo) => demo.previousElementSibling?.textContent ?? '');
+				const text = await page.raw.locator('[data-section="try-it"]').innerText();
 				expect(text).toContain('todo diálogo de Telar');
 				const found: Record<string, string> = {};
 				for (const id of ['dialog', 'dialog-stacked', 'dialog-one']) {
