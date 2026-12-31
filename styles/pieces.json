@@ -515,6 +515,7 @@
 	"t-tocrow": "public",
 	"t-toolbar": "public",
 	"t-toolbar-end": "public",
+	"t-toolbar-filters": "public",
 	"t-toolbar-pills": "public",
 	"t-topbar": "public",
 	"t-topbar--compact": "public",

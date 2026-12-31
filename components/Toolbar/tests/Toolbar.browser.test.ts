@@ -1,7 +1,15 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browser/harness';
+import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
+
+/** Where the bar, its search, its filters and its views are. */
+const places = (page: FixturePage) =>
+	page.evaluate(() => {
+		const at = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
+		const one = (selector: string) => at(document.querySelector(selector)!);
+		return { bar: one('.t-toolbar'), search: one('.t-affix'), seg: one('.t-seg--icons'), filters: Array.from(document.querySelectorAll('.t-toolbar-filters select'), at) };
+	});
 
 for (const theme of behaviorThemes) {
 	describe(`Toolbar and WideRows (${theme})`, () => {
@@ -27,6 +35,20 @@ for (const theme of behaviorThemes) {
 				const first = await page.rect('.t-toolbar');
 				const pills = await page.rect('.t-toolbar-pills');
 				expect(pills.top).toBeGreaterThanOrEqual(first.bottom);
+			} finally {
+				await page.close();
+			}
+		});
+
+		it('puts the filters in the line of the search, at 32, with the views at its end', async () => {
+			const page = await openFixture('ToolbarFixture', { theme, width: 1200, height: 800 });
+			try {
+				const { bar, search, filters, seg } = await places(page);
+				expect(filters.map((f) => f.height)).toEqual([32, 32, 32]);
+				for (const f of filters) expect(Math.abs(f.top + f.height / 2 - (search.top + search.height / 2))).toBeLessThan(2);
+				expect(filters[0].left).toBeGreaterThanOrEqual(search.right + 12);
+				expect(filters[2].right).toBeLessThan(seg.left);
+				expect(Math.round(seg.right)).toBe(Math.round(bar.right));
 			} finally {
 				await page.close();
 			}
