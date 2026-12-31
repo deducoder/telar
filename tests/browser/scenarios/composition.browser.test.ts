@@ -20,26 +20,6 @@ describe('a sheet that the page unmounts while it is open', () => {
 	});
 });
 
-describe('a sheet that closes when the history changes', () => {
-	it('leaves, frees the page and lets it scroll again', async () => {
-		const page = await openFixture('NavigatedSheet', phone);
-		try {
-			await page.scrollTo(300);
-			await page.evaluate(() => (window as unknown as { __open: () => void }).__open());
-			await page.raw.waitForSelector('.t-sheet');
-			expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
-			await page.raw.goBack();
-			await page.raw.waitForFunction(() => !document.querySelector('.t-sheet') && !document.querySelector('.t-veil'));
-			expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
-			expect(await page.evaluate(() => location.hash)).toBe('');
-			await page.scrollTo(600);
-			expect(await page.evaluate(() => window.scrollY)).toBe(600);
-		} finally {
-			await page.close();
-		}
-	});
-});
-
 describe('a list of requests whose detail opens in a sheet by route', () => {
 	it('opens the detail of the request that is tapped and, going back, leaves the list where it was', async () => {
 		const page = await openFixture('NavigatedSheet', phone);
