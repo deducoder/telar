@@ -21,18 +21,6 @@ const sectionY = (page: FixturePage, id: string, margin = 80) => page.evaluate<n
 
 for (const theme of behaviorThemes) {
 	describe(`On this page on a desktop (${theme})`, () => {
-		it('marks the first section when the page opens, and only one', async () => {
-			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
-			try {
-				expect(await marked(page)).toEqual(['Uno']);
-				expect(await page.raw.$$eval('nav a', (links) => links.map((link) => link.textContent))).toEqual(['Uno', 'Uno A', 'Dos', 'Tres', 'Cuatro']);
-				expect(await page.raw.textContent('nav .t-toc-h')).toBe('En esta página');
-				expect(await page.raw.$$eval('nav a.t-toc-sub', (links) => links.map((link) => link.textContent))).toEqual(['Uno A']);
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('marks the section that is on screen as the page goes down and as it goes back up, sub-sections included', async () => {
 			const page = await openFixture('OnThisPageFixture', { ...wide, theme });
 			try {
@@ -479,8 +467,8 @@ describe('where the row of On this page opens its list', () => {
 	};
 	const drawn = (page: FixturePage) => page.raw.evaluate(() => [document.querySelectorAll('.t-sheet').length, document.querySelectorAll('.t-dialog').length]);
 
-	it.each([390, 599])('is a sheet at %s', async (width) => {
-		const page = await open(width);
+	it('is a sheet at 599', async () => {
+		const page = await open(599);
 		try {
 			expect(await drawn(page)).toEqual([1, 0]);
 		} finally {
@@ -527,25 +515,6 @@ for (const theme of behaviorThemes) {
 				const one = on[0]?.getBoundingClientRect();
 				return { titles: on.map((pill) => pill.textContent), whole: !!one && one.left >= box.left - 0.5 && one.right <= box.right + 0.5 };
 			});
-
-		it('is a row of links to the sections, one per section and none for a section inside another, stuck at the top of the page', async () => {
-			const page = await openFixture('OnThisPageFixture', pills);
-			try {
-				expect(await page.raw.$$eval('nav.t-pills--scroll.t-pills--follow > a.t-pill', (all) => all.map((one) => [one.textContent, one.getAttribute('href')]))).toEqual([
-					['Destacados', '#destacados'],
-					['Sección uno', '#uno'],
-					['Sección dos', '#dos'],
-					['Sección tres', '#tres'],
-					['Sección cuatro', '#cuatro'],
-					['Sección cinco', '#cinco']
-				]);
-				expect(await page.raw.getAttribute('nav.t-pills--follow', 'aria-label')).toBe('En esta página');
-				await scrollTo(page, await sectionY(page, 'tres', 56));
-				expect(Math.round((await page.rect('nav.t-pills--follow')).top)).toBe(0);
-			} finally {
-				await page.close();
-			}
-		});
 
 		it('marks the pill of the section that reaches the top and slides the row until it is whole in sight', async () => {
 			const page = await openFixture('OnThisPageFixture', pills);

@@ -93,5 +93,5 @@ El ancho que tenía se mide justo antes de cambiar y no al montar, porque Safari
 | File | Description |
 |---|---|
 | `tests/SideNav.svelte.test.ts` | su estructura, la opción actual, las cuentas, el plegado y su memoria (jsdom) |
-| `tests/SideNav.browser.test.ts` | las medidas abierta y plegada |
+| `tests/SideNav.browser.test.ts` | que al plegarla los íconos y la cuenta de la persona no cambian de lugar, los textos se ocultan y el número queda como una marca sobre su ícono |
 | `tests/SideNav.motion.browser.test.ts` | el movimiento al plegar y abrir |

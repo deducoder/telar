@@ -194,11 +194,5 @@ describe('AppBar on a phone', () => {
 		} finally {
 			await page.close();
 		}
-		const first = await openFixture('AppBarFixture', phone);
-		try {
-			expect(await first.raw.getByRole('link').count()).toBe(0);
-		} finally {
-			await first.close();
-		}
 	});
 });

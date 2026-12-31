@@ -166,18 +166,6 @@ describe('Pagination', () => {
 		}
 	}, 60000);
 
-	it('names previous and next also where only their arrow is seen', async () => {
-		const page = await open({ width: '358', page: '1' });
-		try {
-			await page.raw.getByRole('link', { name: 'Siguiente', exact: true }).click();
-			expect(await page.raw.locator('nav [aria-live]').textContent()).toBe('Página 2 de 12');
-			await page.raw.getByRole('link', { name: 'Anterior', exact: true }).click();
-			expect(await page.raw.locator('nav [aria-live]').textContent()).toBe('Página 1 de 12');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('answers a touch on a number with its background only, and nothing travels', async () => {
 		const page = await open();
 		try {

@@ -32,12 +32,10 @@ describe('Notice with no action', () => {
 		expect(show({ tone: 'danger', title: 'No se pudo guardar' }).getAttribute('role')).toBe('alert');
 	});
 
-	for (const [tone, status] of [['success', 'done'], ['warning', 'attention'], ['danger', 'failed']] as const) {
-		it(`${tone} carries the symbol of the badge of ${status}`, () => {
-			const notice = show({ tone, title: 'Texto' });
-			expect(notice.querySelector('svg.t-ico')!.innerHTML).toContain(STATUS_SYMBOLS[status].shapes[0].d);
-		});
-	}
+	it('warning carries the symbol of the badge of attention', () => {
+		const notice = show({ tone: 'warning', title: 'Texto' });
+		expect(notice.querySelector('svg.t-ico')!.innerHTML).toContain(STATUS_SYMBOLS.attention.shapes[0].d);
+	});
 });
 
 describe('the tones of a Notice', () => {

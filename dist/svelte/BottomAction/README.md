@@ -50,4 +50,4 @@ Nunca va a 16 del fondo ni sobre una franja que llega al borde: tiñe la barra d
 |---|---|
 | `tests/BottomAction.svelte.test.ts` | la primaria de bloque y su acción, el enlace con `href`, quieto que responde, la espera de 300 ms que no acepta otro toque, deshabilitado aun con `href`, también mientras espera, y su ícono (jsdom) |
 | `tests/BottomAction.server.test.ts` | el enlace que dibuja el servidor, que lleva a su destino sin JavaScript |
-| `tests/BottomAction.browser.test.ts` | el mismo tamaño, el mismo apoyo y el mismo aire al final de la lista que las clases solas, y la espera sin girar con movimiento reducido |
+| `tests/BottomAction.browser.test.ts` | el mismo tamaño, el mismo apoyo y el mismo aire al final de la lista que las clases solas |

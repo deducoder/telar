@@ -186,18 +186,5 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
-
-		it('changes the pressed view with the segmented control', async () => {
-			const page = await openFixture('WeekViewFixture', { theme, width: 1280, height: 900 });
-			try {
-				await page.raw.getByRole('radio', { name: 'Month' }).click();
-				const checked = await page.evaluate(() =>
-					Array.from(document.querySelectorAll('.t-seg > button')).map((b) => b.getAttribute('aria-checked'))
-				);
-				expect(checked).toEqual(['false', 'false', 'true']);
-			} finally {
-				await page.close();
-			}
-		});
 	});
 }

@@ -67,4 +67,4 @@ Al copiar, el icono pasa a check y la cabecera dice `copiedLabel` por 2 s, anunc
 |---|---|
 | `tests/CodeBlock.svelte.test.ts` | la cabecera, las pestañas, el teclado y copiar (jsdom) |
 | `tests/code-highlight.test.ts` | los tokens de sintaxis que salen del código |
-| `tests/CodeBlock.browser.test.ts` | su dibujo en claro y oscuro, también con una sola versión |
+| `tests/CodeBlock.browser.test.ts` | su dibujo en claro y oscuro |

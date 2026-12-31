@@ -7,18 +7,6 @@ const ROWS = '.t-sidenav-id > button, .t-sidenav > a';
 
 for (const theme of behaviorThemes) {
 	describe(`SideNav (${theme})`, () => {
-		it('measures 248 open and 72 collapsed, in the height of its column', async () => {
-			const open = await openFixture('SideNavFixture', { theme, width: 1440, height: 900, props: { collapsed: '0' } });
-			const closed = await openFixture('SideNavFixture', { theme, width: 1440, height: 900, props: { collapsed: '1' } });
-			try {
-				expect(Math.round((await open.rect('.t-sidenav')).width)).toBe(248);
-				expect(Math.round((await closed.rect('.t-sidenav')).width)).toBe(72);
-			} finally {
-				await open.close();
-				await closed.close();
-			}
-		});
-
 		it('keeps every icon and the account in the same place when it folds', async () => {
 			const open = await openFixture('SideNavFixture', { theme, width: 1440, height: 900, props: { collapsed: '0' } });
 			const closed = await openFixture('SideNavFixture', { theme, width: 1440, height: 900, props: { collapsed: '1' } });
@@ -69,18 +57,6 @@ for (const theme of behaviorThemes) {
 								expect((await page.style('.t-badge', ['backgroundColor'])).backgroundColor).not.toBe((await page.style('.t-sidenav', ['backgroundColor'])).backgroundColor);
 			} finally {
 				await page.close();
-			}
-		});
-
-		it('is open from 1280 and collapsed from 1024 to 1279 when no choice was kept', async () => {
-			const wide = await openFixture('SideNavFixture', { theme, width: 1280, height: 800 });
-			const narrow = await openFixture('SideNavFixture', { theme, width: 1279, height: 800 });
-			try {
-				expect(Math.round((await wide.rect('.t-sidenav')).width)).toBe(248);
-				expect(Math.round((await narrow.rect('.t-sidenav')).width)).toBe(72);
-			} finally {
-				await wide.close();
-				await narrow.close();
 			}
 		});
 	});

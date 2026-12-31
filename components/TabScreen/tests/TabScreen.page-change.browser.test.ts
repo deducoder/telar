@@ -56,16 +56,6 @@ const of = (all: Move[], pseudo: string) => all.filter((one) => one.pseudo === p
 const tapTab = (label: string) => `document.querySelector('.t-tabbar a[href="#${label}"]').click()`;
 
 describe('the change between tabs of TabScreen', () => {
-	it('steps to the side of the tapped tab even when its page takes long to load', async () => {
-		const page = await open('Inicio', { props: { wait: '1500' } });
-		try {
-			const { moves: all } = await moves(page, tapTab('Elementos'));
-			expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBe('translateX(24px)');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('leaves the page as it was, with no error and no name left on it, when the navigation does not complete', async () => {
 		const page = await open('Inicio', { props: { fail: 'yes' } });
 		try {

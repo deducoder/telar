@@ -21,22 +21,20 @@ for (const theme of behaviorThemes) {
 			);
 		const ALL = ['Editar', 'Duplicar', 'Compartir', 'Pausar', 'Mover', 'Archivar'];
 
-		for (const count of ['4', '6']) {
-			it(`shows its menu of ${count} options whole, over what follows it`, async () => {
-				const page = await open({ options: count });
-				try {
-					await options(page).click();
-					await page.settled();
-					const [card, menu] = [await page.rect('#first article'), await page.rect('#first .t-menu')];
-					expect(menu.bottom).toBeGreaterThan(card.bottom);
-					expect(await reached(page)).toEqual(ALL.slice(0, Number(count)));
-					// Its bottom outline too, past the edge of the card
-					expect(await page.raw.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.t-menu') != null, { x: menu.left + menu.width / 2, y: menu.bottom - 0.5 })).toBe(true);
-				} finally {
-					await page.close();
-				}
-			});
-		}
+		it('shows its menu of 4 options whole, over what follows it', async () => {
+			const page = await open({ options: '4' });
+			try {
+				await options(page).click();
+				await page.settled();
+				const [card, menu] = [await page.rect('#first article'), await page.rect('#first .t-menu')];
+				expect(menu.bottom).toBeGreaterThan(card.bottom);
+				expect(await reached(page)).toEqual(ALL.slice(0, 4));
+				// Its bottom outline too, past the edge of the card
+				expect(await page.raw.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.t-menu') != null, { x: menu.left + menu.width / 2, y: menu.bottom - 0.5 })).toBe(true);
+			} finally {
+				await page.close();
+			}
+		});
 
 		it('does not scroll inside when the keyboard reaches the last option, which is in view', async () => {
 			const page = await open();

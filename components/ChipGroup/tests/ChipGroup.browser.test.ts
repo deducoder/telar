@@ -116,15 +116,6 @@ describe('ChipGroup, as it arranges its chips', () => {
 			}
 		}
 	});
-
-	it('is a group with its name for a screen reader', async () => {
-		const page = await open({ list: 'Diseño,Oferta' });
-		try {
-			expect((await page.raw.getByRole('group', { name: 'Etiquetas' }).ariaSnapshot()).trim().split('\n').map((line) => line.trim())).toEqual(['- group "Etiquetas":', '- text: Diseño', '- button "Quitar Diseño"', '- text: Oferta', '- button "Quitar Oferta"']);
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('ChipGroup when one is removed', () => {

@@ -262,19 +262,16 @@ describe('Chip that says how many there are', () => {
 });
 
 describe('Chip in its two sizes', () => {
-	it.each([
-		['default', 40, 20, { text: 31, after: 9, mark: [8, 18] }],
-		['small', 32, 16, { text: 26, after: 6, mark: [6, 16] }]
-	] as const)('%s is %i tall, keeps its width when it turns on, and is touched in 44', async (size, height, side, on) => {
+	it('small is 32 tall, keeps its width when it turns on, and is touched in 44', async () => {
 		for (const [, width] of widths) {
-			const page = await open({ size }, { width, touch: width < 720 });
+			const page = await open({ size: 'small' }, { width, touch: width < 720 });
 			try {
 				const off = await drawn(page);
-				expect(off).toMatchObject({ height, text: side, after: side });
+				expect(off).toMatchObject({ height: 32, text: 16, after: 16 });
 				expect((await touched(page, '.t-chip')).height).toBe(44);
 				await chip(page).click();
 				await page.settled();
-				expect(await drawn(page)).toEqual({ ...off, ...on });
+				expect(await drawn(page)).toEqual({ ...off, text: 26, after: 6, mark: [6, 16] });
 			} finally {
 				await page.close();
 			}

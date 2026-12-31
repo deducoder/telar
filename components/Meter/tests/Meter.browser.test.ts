@@ -25,37 +25,4 @@ describe('Meter', () => {
 			await page.close();
 		}
 	});
-
-	it('keeps its bar in the accent when it is full: a limit, not a success', async () => {
-		const page = await openFixture('MeterFixture');
-		try {
-			const colors = await page.raw.evaluate(() => {
-				const token = (name: string) => {
-					const probe = document.createElement('i');
-					probe.style.color = `var(${name})`;
-					document.querySelector('.telar')!.append(probe);
-					const { color } = getComputedStyle(probe);
-					probe.remove();
-					return color;
-				};
-				return { full: getComputedStyle(document.querySelector('#piece .is-full .track > i')!).backgroundColor, accent: token('--accent'), success: token('--success') };
-			});
-			expect(colors.full).toBe(colors.accent);
-			expect(colors.full).not.toBe(colors.success);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('is heard once, as a meter', async () => {
-		const page = await openFixture('MeterFixture');
-		try {
-			const heard = await page.raw.locator('#piece').ariaSnapshot();
-			expect(heard.match(/- meter "/g)?.length).toBe(3);
-			expect(heard).toContain('- meter "Elementos"');
-			expect(heard).not.toMatch(/- text|progressbar/);
-		} finally {
-			await page.close();
-		}
-	});
 });

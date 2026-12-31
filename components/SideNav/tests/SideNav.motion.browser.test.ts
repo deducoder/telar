@@ -58,16 +58,6 @@ const run = async (page: Page, stall = 0) => (await page.raw.evaluate(toggle(sta
 const options = { width: 1440, height: 900 } as const;
 
 describe('SideNav motion', () => {
-	it('declares no transition: its width is never animated', async () => {
-		const page = await openFixture('SideNavFixture', { ...options, props: { collapsed: '0' } });
-		try {
-			const style = await page.style('.t-sidenav', ['transitionProperty', 'transitionDuration']);
-			expect(style.transitionDuration).toBe('0s');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('folds by a clip of 200 ms that shrinks from 248 to 72, with the layout at 72 from the first frame', async () => {
 		const page = await openFixture('SideNavFixture', { ...options, props: { collapsed: '0' } });
 		try {

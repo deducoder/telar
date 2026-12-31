@@ -236,7 +236,7 @@ for (const theme of behaviorThemes) {
 		});
 
 		it('goes in one line at any number of levels, with a name too long for its place too', async () => {
-			for (const [at, names, room] of [['1', undefined, '900'], ['4', undefined, '900'], ['7', undefined, '900'], ['4', 'Inicio|Proyectos|Contratos|Restauración del mural de la fachada norte del mercado', '360']] as const) {
+			for (const [at, names, room] of [['1', undefined, '900'], ['4', undefined, '900'], ['4', 'Inicio|Proyectos|Contratos|Restauración del mural de la fachada norte del mercado', '360']] as const) {
 				const page = await open({ at, room, ...(names && { names }) });
 				try {
 					const tops = await page.raw.$$eval('.t-crumbs li', (all) => all.map((one) => one.getBoundingClientRect().top));

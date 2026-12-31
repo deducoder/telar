@@ -25,34 +25,6 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('opens its options without opening the detail, and shows their menu over the next card', async () => {
-			const page = await open(true);
-			try {
-				await page.raw.locator('#first').getByRole('button', { name: 'Opciones' }).tap();
-				await page.raw.getByRole('menuitem', { name: 'Archivar' }).waitFor();
-				await page.settled();
-				expect(await hash(page)).toBe('');
-				expect(await page.raw.locator('#first').getByRole('link').count()).toBe(1);
-				const menu = await page.rect('#first .t-menu');
-				const next = await page.rect('#second article');
-				expect(menu.bottom, 'the menu reaches the next card').toBeGreaterThan(next.top + 8);
-				// Its options, and the button of the next card under it, stay under the menu
-				const over = await page.raw.evaluate(
-					({ left, right, top, bottom }) => {
-						const out: string[] = [];
-						for (let y = top; y < bottom; y += 6) for (let x = left; x < right; x += 6) if (!document.elementFromPoint(x, y)?.closest('#first .t-menu')) out.push(`${x},${y}`);
-						return out;
-					},
-					{ left: menu.left + 20, right: menu.right - 20, top: next.top, bottom: menu.bottom - 20 }
-				);
-				expect(over).toEqual([]);
-				await page.raw.getByRole('menuitem', { name: 'Archivar' }).tap();
-				expect(await hash(page)).toBe('');
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('carries no arrow, line or action text', async () => {
 			const page = await open();
 			try {

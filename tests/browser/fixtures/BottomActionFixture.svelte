@@ -1,7 +1,7 @@
 <script lang="ts">
 	import BottomAction from '../../../components/BottomAction/BottomAction.svelte';
 
-	let { theme = 'light', lines = '30', busy = '' }: { theme?: string; lines?: string; busy?: string } = $props();
+	let { theme = 'light', lines = '30' }: { theme?: string; lines?: string } = $props();
 	const rows = $derived(Array.from({ length: Number(lines) }, (_, at) => at + 1));
 </script>
 
@@ -14,10 +14,6 @@
 				{#each rows as row (row)}<a class="t-row" href="#{row}">Elemento {row}</a>{/each}
 			</div>
 		</div>
-		{#if busy}
-			<BottomAction label="Continuar" busy busyLabel="Enviando" />
-		{:else}
-			<BottomAction label="Ver selección" href="#seleccion" />
-		{/if}
+		<BottomAction label="Ver selección" href="#seleccion" />
 	</div>
 </div>

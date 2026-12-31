@@ -86,7 +86,7 @@ El estado con relleno, al final de la cabecera de una tarjeta escrita a mano (`t
 |---|---|
 | `tests/Card.svelte.test.ts` | sus tres partes y que cada una sale solo si trae algo, sus textos, el estado en la línea de detalle, cómo se abre su detalle, que con `href` no dibuja `actions` y sin `title` no dibuja el enlace y que `current` lo dice al lector de pantalla (jsdom) |
 | `tests/Card.browser.test.ts` | el título a todo el ancho con el estado bajo él, la letra del título y los botones de 40 que se tocan en 44 |
-| `tests/CardOpen.browser.test.ts` | con `href`, que se abre al tocarla en cualquier parte, que sus opciones se tocan aparte y su menú queda sobre la tarjeta siguiente, que no lleva flecha, línea ni texto de acción, y que es un solo enlace con su título, para el teclado y el lector de pantalla |
+| `tests/CardOpen.browser.test.ts` | con `href`, que se abre al tocarla en cualquier parte, que no lleva flecha, línea ni texto de acción, y que es un solo enlace con su título, para el teclado y el lector de pantalla |
 | `tests/CardOptions.browser.test.ts` | las opciones solas o dentro de una caja, un `IconButton`, un `Button` o un `Menu`: actúan sin abrir el detalle, se ven de 40 y se tocan en 44, y su menú queda sobre la tarjeta siguiente |
 | `tests/CardParts.browser.test.ts` | la letra del título, de la línea de detalle y de la ayuda, que mide lo que su contenido, el orden de sus partes y que un contenido vacío no deja hueco |
 | `tests/CardMenu.browser.test.ts` | el menú de sus opciones: se ve completo sobre lo que sigue, también al recorrerlo con el teclado, al cerrarse y con `href`, y los anillos de foco quedan enteros |
