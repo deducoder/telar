@@ -163,6 +163,19 @@ describe('Toolbar', () => {
 		expect(document.activeElement).toBe(holder());
 	});
 
+	it('goes back with its form, in the filters and in what the product receives', async () => {
+		const form = document.body.appendChild(document.createElement('form'));
+		const onfilter = vi.fn();
+		mounted = mount(Toolbar, { target: form, props: { searchLabel: 'Search', filters, onfilter } });
+		flushSync();
+		pick(0, 'two');
+		form.reset();
+		await vi.waitFor(() => expect(onfilter).toHaveBeenLastCalledWith({ section: null }));
+		flushSync();
+		expect(says()).toEqual(['All the sections', 'All the states']);
+		expect(document.querySelector('.t-toolbar-filters > .t-btn')).toBeNull();
+	});
+
 	it('has no filters without them, also with pills', () => {
 		setup({ filters: [], pills });
 		expect(document.querySelector('.t-toolbar-filters')).toBeNull();

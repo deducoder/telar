@@ -66,6 +66,11 @@
 		onfilter?.(next);
 	}
 
+	/** Also when its form is reset, which `Select` does not tell in `onchange`. */
+	function change(key: string, value: string | null) {
+		if (value !== (chosen[key] ?? null)) filter({ ...chosen, [key]: value });
+	}
+
 	function clear() {
 		// The button goes, so the first filter that can be used takes the focus it had
 		if (group?.querySelector(':scope > button') === document.activeElement) (group?.querySelector<HTMLElement>('select:enabled') ?? field)?.focus();
@@ -96,7 +101,7 @@
 		<div class="t-toolbar-tools">
 			<div bind:this={group} class="t-toolbar-filters" role="group" aria-label={filtersLabel}>
 				{#each filters as one (one.key)}
-					<Select compact small label={one.label} placeholder={one.all} optional={one.all} options={one.options} value={chosen[one.key] ?? null} onchange={(value) => filter({ ...chosen, [one.key]: value })} />
+					<Select compact small label={one.label} placeholder={one.all} optional={one.all} options={one.options} bind:value={() => chosen[one.key] ?? null, (value) => change(one.key, value ?? null)} />
 				{/each}
 				{#if filtered}<Button variant="text" small onclick={clear}>{clearLabel}</Button>{/if}
 			</div>
