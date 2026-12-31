@@ -28,8 +28,18 @@ describe('an AppBar over a Table on a phone', () => {
 			expect(await line(page)).toMatchObject({ ...HERE, name: false, pills: 0 });
 			await past(page, -90);
 			expect(await line(page)).toMatchObject({ ...HERE, name: true, pills: 0 });
-			// Before one is over the other
-			await past(page, -40);
+			// It is pushed as far as the finger goes, and the title is never over it
+			const at = async () => ({ bar: (await boxes(page, '.t-appbar-back'))[0], title: (await boxes(page, '.t-table-title'))[0], seen: Number((await page.style('.t-appbar-back', ['opacity'])).opacity) });
+			const rest = (await at()).bar.top;
+			for (const [by, seen] of [[-43, 0.75], [-32, 0.5], [-21, 0.25]]) {
+				await past(page, by);
+				const now = await at();
+				expect(now.bar.top - rest, `${by}`).toBeCloseTo(-54 - by, 0);
+				expect(now.seen, `${by}`).toBeCloseTo(seen, 1);
+				expect(now.title.top, `${by}`).toBeGreaterThan(now.bar.bottom);
+				expect((await line(page)).heard, `${by}`).toBe(true);
+			}
+			await past(page, -8);
 			expect(await line(page)).toEqual({ ...GONE, pills: 0 });
 			await past(page, 200);
 			expect(await line(page)).toEqual({ ...GONE, pills: 1 });
@@ -37,6 +47,15 @@ describe('an AppBar over a Table on a phone', () => {
 			expect(await page.raw.evaluate(() => [...document.querySelectorAll<HTMLElement>('.t-appbar-row :is(a,button)')].some((one) => (one.focus(), document.activeElement === one)))).toBe(false);
 			await past(page, -90);
 			expect(await line(page)).toMatchObject({ ...HERE, name: true, pills: 0 });
+		}));
+
+	it('does not move with less motion, and only fades', () =>
+		using({ ...WITH_BAR, reducedMotion: true }, async (page) => {
+			await past(page, -90);
+			const [rest] = await boxes(page, '.t-appbar-back');
+			await past(page, -32);
+			expect((await boxes(page, '.t-appbar-back'))[0].top).toBe(rest.top);
+			expect(Number((await page.style('.t-appbar-back', ['opacity'])).opacity)).toBeCloseTo(0.5, 1);
 		}));
 
 	it('is under what takes its place: the title as it arrives, and then the pills', () =>

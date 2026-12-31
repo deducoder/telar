@@ -179,11 +179,12 @@
 	/** The title has gone under the list, and its place is taken by a way back to it. */
 	let over = $state(false);
 	let near = $state(false);
+	let has = $state(false);
 	let following: ReturnType<typeof follow> | undefined;
 	$effect(() => {
 		void scroller;
 		if (!small || blank || !root || !head) return;
-		const mine = (following = follow(root, head, (now) => ({ over, near } = now)));
+		const mine = (following = follow(root, head, (now) => ({ over, near, has } = now)));
 		return () => {
 			mine.stop();
 			following = undefined;
@@ -198,7 +199,7 @@
 	const barred = $derived(!!page && !!lineOf(page));
 	// An `AppBar` gives its place to the title that arrives, and to what is being chosen
 	$effect(() => {
-		if (page && (near || choosing)) return takeLine(page);
+		if (page && (has || choosing)) return takeLine(page);
 	});
 	function toStart() {
 		root?.querySelector<HTMLElement>('.t-table-acts .t-iconbtn')?.focus({ preventScroll: true });

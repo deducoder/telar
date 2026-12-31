@@ -131,9 +131,9 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 
 ### While the list scrolls
 
-En un teléfono el título se va con la lista. Cuando ya no está, su lugar arriba lo toman dos pastillas: «↑ Productos», que regresa al inicio de la tabla, y los símbolos para ordenar y elegir. Se van antes de que el título regrese, y con la última fila. También dentro de una caja que se desplaza.
+En un teléfono el título se va con la lista. Conforme se va, su lugar arriba lo toman dos pastillas: «↑ Productos», que regresa al inicio de la tabla, y los símbolos para ordenar y elegir. Siguen al dedo en los dos sentidos, y se van con la última fila. También dentro de una caja que se desplaza.
 
-Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mientras la tabla está arriba o se eligen filas, y regresa después.
+Si la pantalla lleva un `AppBar` con `sticky`, el título lo empuja hacia arriba al llegar y toma su lugar completo mientras la tabla está arriba o se eligen filas. Regresa después.
 
 ### In a place of its own height
 

@@ -1,15 +1,20 @@
-import { lineOf } from '../shared/top-line.svelte';
+import { lineOf, pushLine } from '../shared/top-line.svelte';
 import { scrollerOf } from '../shared/scroller';
 
-/** How far the list goes under the title before it is gone, in px, and how much less it takes to come back: at the edge it does not blink. */
+/** In how many px of the list under it the title fades, and the ones in which the pills take its place, right after: one name is never over the other. */
+const FADES = 10;
+const COMES = [8, 20];
+/** How far the title goes up as it fades, in px. */
 const GONE = 16;
-const LESS = 2;
-/** In how many px the title fades. */
-const FADES = 12;
+/** In how many px before its last row leaves the pills fade. */
+const LEAVES = 24;
 /** What is left over the title when the list is back at its start: the room of the pills. */
 const OVER = 60;
-/** How near the title is to the line of the page when that one leaves: before one is over the other. */
-const NEAR = 52;
+/** How near the title is to the line of the page when it starts to push it, in px, and how far it takes it. */
+const NEAR = 54;
+const PUSH = 44;
+/** How near it is when it has to be over the fade under that line. */
+const ABOVE = 90;
 /** How far the page goes before its line has something under it, as in `AppBar`. */
 const FEW = 8;
 
@@ -18,38 +23,47 @@ export interface Place {
 	over: boolean;
 	/** The title is arriving to the line at the top, or is in it. */
 	near: boolean;
+	/** It has that line whole. */
+	has: boolean;
 }
 
 /**
  * Follows the line of the title of a table, `head`, as the list goes under it. The title goes up with the list and fades with the finger
- * (`--t-table-y` and `--t-table-o`). `change` hears when it is gone, which is when what takes its place comes, when it is back, and when it is near the line at the top.
+ * (`--t-table-y` and `--t-table-o`), and the pills come after it (`--t-table-p`). `change` hears when it is gone, which is when what takes its place comes, when it is back, and when it is near the line at the top, which it pushes out as it arrives.
  */
 export function follow(root: HTMLElement, head: HTMLElement, change: (place: Place) => void) {
 	const box = scrollerOf(root);
-	let [over, near] = [false, false];
+	const page = box ?? document.documentElement;
+	let [over, near, has] = [false, false, false];
+	const part = (value: number) => Math.min(1, Math.max(0, value));
 	/** Where the line stays, from the top of the window. */
 	const stays = () => (box ? box.getBoundingClientRect().top + box.clientTop + parseFloat(getComputedStyle(box).paddingTop) : 0) + parseFloat(getComputedStyle(head).top);
 	/** Where the table is with nothing scrolled: one that is nearer to the top than its line stays there. */
 	function rest(top: number) {
 		const from = box ? box.getBoundingClientRect().top + box.clientTop + parseFloat(getComputedStyle(box).paddingTop) - box.scrollTop : -window.scrollY;
-		root.style.setProperty('--t-table-rest', `${top - from}px`);
+		head.style.setProperty('--t-table-rest', `${top - from}px`);
 		// With a line of the page it is in the same place
-		const line = lineOf(box ?? document.documentElement);
-		if (line) root.style.setProperty('--t-table-pin', getComputedStyle(line).top);
-		else root.style.removeProperty('--t-table-pin');
+		const line = lineOf(page);
+		if (line) head.style.setProperty('--t-table-pin', getComputedStyle(line).top);
+		else head.style.removeProperty('--t-table-pin');
 	}
 	function look() {
 		const { top, bottom } = root.getBoundingClientRect();
 		rest(top);
 		const line = stays();
 		const past = line - top;
-		root.style.setProperty('--t-table-y', `${-Math.min(GONE, Math.max(0, past))}px`);
-		root.style.setProperty('--t-table-o', `${Math.max(0, 1 - Math.max(0, past) / FADES)}`);
+		head.style.setProperty('--t-table-y', `${-Math.min(GONE, Math.max(0, past))}px`);
+		head.style.setProperty('--t-table-o', `${1 - part(past / FADES)}`);
 		// With its last row it leaves its place, and what is under the table is not its own
-		const here = bottom > line + head.offsetHeight;
-		const now = { over: here && past > (over ? GONE - LESS : GONE), near: here && past > -NEAR && (box ? box.scrollTop : window.scrollY) > FEW };
-		if (now.over === over && now.near === near) return;
-		({ over, near } = now);
+		const left = bottom - line - head.offsetHeight;
+		const comes = Math.min(part((past - COMES[0]) / (COMES[1] - COMES[0])), part(left / LEAVES));
+		head.style.setProperty('--t-table-p', `${comes}`);
+		const gone = (box ? box.scrollTop : window.scrollY) - FEW;
+		const push = left > 0 ? Math.min(part((past + NEAR) / PUSH), part(gone / PUSH)) : 0;
+		pushLine(page, push);
+		const now = { over: comes > 0.5, near: left > 0 && gone > 0 && past > -ABOVE, has: push === 1 };
+		if (now.over === over && now.near === near && now.has === has) return;
+		({ over, near, has } = now);
 		change(now);
 	}
 	// Heard on its way down: a box that scrolls tells nobody around it
@@ -64,8 +78,9 @@ export function follow(root: HTMLElement, head: HTMLElement, change: (place: Pla
 		},
 		stop() {
 			window.removeEventListener('scroll', look, { capture: true });
-			for (const one of ['--t-table-rest', '--t-table-pin', '--t-table-y', '--t-table-o']) root.style.removeProperty(one);
-			change({ over: false, near: false });
+			for (const one of ['--t-table-rest', '--t-table-pin', '--t-table-y', '--t-table-o', '--t-table-p']) head.style.removeProperty(one);
+			pushLine(page, 0);
+			change({ over: false, near: false, has: false });
 		}
 	};
 }

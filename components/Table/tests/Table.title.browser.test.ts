@@ -29,18 +29,20 @@ describe('the title of a Table while its list scrolls on a phone', () => {
 			expect((await drawn(page)).title.seen).toBe(1);
 		}));
 
-	it('goes with the list and fades with the finger, and only once it is gone both pills come, together', () =>
+	it('goes with the list and fades with the finger, and both pills take shape with it once it is gone, together', () =>
 		using(LONG, async (page) => {
 			const rest = await drawn(page);
 			expect([rest.title.seen, rest.up.seen, rest.start.seen, rest.end.seen]).toEqual([1, 0, 0, 0]);
 			expect(await asleep(page)).toBe(true);
-			await past(page, 6);
+			await past(page, 5);
 			const half = await drawn(page);
 			expect(half.title.seen).toBeCloseTo(0.5, 1);
 			expect([half.up.seen, half.start.seen, half.end.seen]).toEqual([0, 0, 0]);
+			// Right after it, with no moment without a name and never one over the other
 			await past(page, 14);
-			const gone = await drawn(page);
-			expect([gone.title.seen, gone.up.seen, gone.start.seen, gone.end.seen]).toEqual([0, 0, 0, 0]);
+			const coming = await drawn(page);
+			expect(coming.title.seen).toBe(0);
+			for (const one of ['up', 'start', 'end'] as const) expect(coming[one].seen, one).toBeCloseTo(0.5, 1);
 			await past(page, 300);
 			const over = await drawn(page);
 			expect([over.title.seen, over.up.seen, over.start.seen, over.end.seen]).toEqual([0, 1, 1, 1]);
@@ -55,17 +57,15 @@ describe('the title of a Table while its list scrolls on a phone', () => {
 			expect(over.start.right).toBeCloseTo(over.up.right, 0);
 		}));
 
-	it('comes back when the list does, after the pills, which leave faster', () =>
+	it('comes back when the list does, as far as the finger takes it', () =>
 		using(LONG, async (page) => {
-			const lasts = async () => (await page.style('.t-table-pill--end', ['transition-duration']))['transition-duration'].split(',')[0];
 			await past(page, 300);
-			const coming = await lasts();
+			await past(page, 14);
+			expect((await drawn(page)).end.seen).toBeCloseTo(0.5, 1);
 			await page.scrollTo(0);
 			await page.settled();
 			expect((await drawn(page)).title.seen).toBe(1);
 			expect((await drawn(page)).end.seen).toBe(0);
-			const leaving = await lasts();
-			expect([coming, leaving]).toEqual(['0.15s', '0.08s']);
 		}));
 
 	it('goes back to the start of the table with «↑ Productos», with the focus on what sorts', () =>

@@ -7,7 +7,7 @@
 	import '../shared/hold.js';
 	import { milliseconds, token } from '../shared/motion';
 	import { scrollerOf } from '../shared/scroller';
-	import { lineTaken, ownLine } from '../shared/top-line.svelte';
+	import { linePushed, lineTaken, ownLine } from '../shared/top-line.svelte';
 
 	const ARROW = 'm313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z';
 	const MORE =
@@ -399,6 +399,8 @@
 	let page = $state<Element>();
 	/** The title of a list that has arrived here has its place now, with its own buttons. */
 	const given = $derived(!!page && lineTaken(page));
+	/** How far what arrives has pushed it. */
+	const push = $derived(page ? linePushed(page) : 0);
 	$effect(() => {
 		if (!sticky || !head || !row) return;
 		const box = (page = scroller ?? scrollerOf(head) ?? document.documentElement);
@@ -447,7 +449,8 @@
 
 <header
 	bind:this={head}
-	class={['t-appbar', back && 't-appbar--back', under && 't-appbar--under', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away', given && 'is-given']}
+	class={['t-appbar', back && 't-appbar--back', under && 't-appbar--under', sticky && 't-appbar--sticky', sticky && (scroller || place?.boxed) && 't-appbar--boxed', place && 'is-set', over && 'is-over', away && 'is-away', given && 'is-given', push > 0 && 'is-pushed']}
+	style:--t-appbar-push={push || undefined}
 	style:--t-appbar-rest={place && `${place.rest}px`}
 	style:--t-appbar-pad={place && `${place.pad}px`}
 	style:--t-appbar-clear={place?.boxed ? `${place.clear}px` : undefined}

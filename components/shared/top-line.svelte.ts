@@ -5,6 +5,7 @@ import { SvelteMap } from 'svelte/reactivity';
 // after. Each box that scrolls has its own, and the page is `<html>`.
 const bars = new SvelteMap<Element, HTMLElement>();
 const taken = new SvelteMap<Element, number>();
+const pushed = new SvelteMap<Element, number>();
 
 /** `line` is the one at the top of `box`, until what it returns is called. */
 export function ownLine(box: Element, line: HTMLElement): () => void {
@@ -27,3 +28,12 @@ export function takeLine(box: Element): () => void {
 
 /** Whether something has its place now. */
 export const lineTaken = (box: Element): boolean => !!taken.get(box);
+
+/** Pushes that line out as something arrives to its place, from 0, at rest, to 1, out of it: it goes with the finger. */
+export function pushLine(box: Element, by: number): void {
+	if (by) pushed.set(box, by);
+	else pushed.delete(box);
+}
+
+/** How far it has been pushed. */
+export const linePushed = (box: Element): number => pushed.get(box) ?? 0;

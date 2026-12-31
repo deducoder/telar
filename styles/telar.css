@@ -1169,7 +1169,7 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
    the line, or as the buttons of the product when they are taller, is left of it, and the line, which stays in the head, goes down to that tail: so it needs nothing of the page around, which may
    have any gap. The tail takes no room. --t-appbar-pin is how far from the top the line stays: where it rests, 24 at the most, and never
    under the clock. Until its script has measured it (`is-set`) it goes with the page */
-.t-appbar--sticky{--t-appbar-rest:0px;--t-appbar-pad:0px;--t-appbar-h:0px;--t-appbar-l:0px;--t-appbar-r:0px;--t-appbar-side:0px;--t-appbar-away:0px;--t-appbar-pin:0px;--t-appbar-clear:calc(76px + env(safe-area-inset-top,0px));--t-appbar-tail:var(--t-appbar-line);--t-appbar-safe:env(safe-area-inset-top,0px);--t-appbar-least:var(--t-appbar-safe);grid-template-rows:minmax(var(--t-appbar-tail),auto) auto var(--t-appbar-tail);margin-bottom:calc(-1*var(--t-appbar-tail));pointer-events:none}
+.t-appbar--sticky{--t-appbar-push:0;--t-appbar-rest:0px;--t-appbar-pad:0px;--t-appbar-h:0px;--t-appbar-l:0px;--t-appbar-r:0px;--t-appbar-side:0px;--t-appbar-away:0px;--t-appbar-pin:0px;--t-appbar-clear:calc(76px + env(safe-area-inset-top,0px));--t-appbar-tail:var(--t-appbar-line);--t-appbar-safe:env(safe-area-inset-top,0px);--t-appbar-least:var(--t-appbar-safe);grid-template-rows:minmax(var(--t-appbar-tail),auto) auto var(--t-appbar-tail);margin-bottom:calc(-1*var(--t-appbar-tail));pointer-events:none}
 .t-appbar--boxed{--t-appbar-least:-9999px}
 .t-appbar--sticky.is-set{--t-appbar-pin:max(var(--t-appbar-least),min(var(--t-appbar-rest),calc(24px + var(--t-appbar-safe) - var(--t-appbar-pad))));position:sticky;top:calc(var(--t-appbar-pin) - var(--t-appbar-h));z-index:var(--z-bar)}
 .t-appbar--sticky:has(.t-menu-wrap:not(.is-closed)){z-index:4}
@@ -1201,6 +1201,10 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar-row>*{transition:opacity var(--motion-fast) var(--ease-out),visibility 0s}
 .t-appbar.is-given>.t-appbar-row{pointer-events:none}
 .t-appbar.is-given>.t-appbar-row>*,.t-appbar.is-given>.t-appbar-row>.t-appbar-now>*{opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
+/* As it arrives it pushes the line up, as fast as the finger */
+.t-appbar.is-pushed>.t-appbar-row>*{translate:0 calc(var(--t-appbar-push)*-44px)}
+.t-appbar.is-pushed:not(.is-given)>.t-appbar-row>*{opacity:calc(1 - var(--t-appbar-push));transition:none}
+@media (prefers-reduced-motion:reduce){.t-appbar.is-pushed>.t-appbar-row>*{translate:none}}
 /* The buttons take the surface and the line of the tab bar, and answer over them as one that floats */
 .t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:background-color var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-appbar.is-over :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){background:var(--t-appbar-on);box-shadow:0 0 0 1px var(--t-appbar-ring)}
@@ -2648,9 +2652,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-all{transition:transform var(--motion-slide) var(--ease-out)}[inert]>.t-table-all{transform:translateX(-16px)}
 /* The line stays while the list goes under it, where the one of AppBar stays: the list fades, the title goes with it, and what can be touched takes a pill */
 .t-table-head{position:sticky;top:min(var(--t-table-rest,9999px),calc(var(--t-table-pin,24px + env(safe-area-inset-top,0px) - var(--t-table-pad)) - (48px - var(--t-table-line))/2));z-index:2}
-.t-table-head::before{content:"";position:absolute;inset:calc(-24px - env(safe-area-inset-top,0px)) calc(-1*var(--t-table-r)) auto calc(-1*var(--t-table-l));height:calc(60px + env(safe-area-inset-top,0px) + var(--t-table-line));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-table-head::before{content:"";position:absolute;inset:calc(-24px - env(safe-area-inset-top,0px)) calc(-1*var(--t-table-r)) auto calc(-1*var(--t-table-l));height:calc(60px + env(safe-area-inset-top,0px) + var(--t-table-line));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:var(--t-table-p,0);pointer-events:none}
 .t-table--blank>.t-table-head{position:relative;top:auto}
-.t-table.is-over>.t-table-head::before{opacity:1}
 .t-table-head>:is(.t-table-line,.t-table-chosen){z-index:1}
 .t-table-line{align-items:flex-start;position:relative}.t-table-acts{padding-top:calc((48px - var(--t-table-line))/2)}
 .t-table-id{align-self:center;transform:translateY(var(--t-table-y,0px));opacity:var(--t-table-o,1);pointer-events:none}
@@ -2665,10 +2668,9 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-up.is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-table-up:hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-table-up:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-table-up:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
-/* On the way back they leave faster than they came, before the title is there */
-.t-table-up{opacity:0;transition:opacity 80ms var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
-.t-table-pill{opacity:0;transition:opacity 80ms var(--ease-out),clip-path var(--motion-slide) var(--ease-out)}.t-table-pill::before{transition:clip-path var(--motion-slide) var(--ease-out)}
-.is-over .t-table-up{opacity:1;transition-duration:var(--motion-fast)}.is-over .t-table-pill{opacity:1;transition-duration:var(--motion-fast),var(--motion-slide)}
+/* They take shape with the finger as the title goes, and leave with it on the way back */
+.t-table-up{opacity:var(--t-table-p,0);transition:background-color var(--motion-fast) var(--ease-out)}
+.t-table-pill{opacity:var(--t-table-p,0);transition:clip-path var(--motion-slide) var(--ease-out)}.t-table-pill::before{transition:clip-path var(--motion-slide) var(--ease-out)}
 html:not(:has(.t-appbar--sticky)) .t-table :is(tbody,tfoot) :is(a,button,input){scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
 /* The checkboxes come from the left as the arrows leave by the right, and what is between them moves aside */
 .t-table td.t-table-check{display:flex;width:20px;margin-right:-32px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:transform var(--motion-slide) var(--ease-out),opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
@@ -2679,7 +2681,7 @@ html:not(:has(.t-appbar--sticky)) .t-table :is(tbody,tfoot) :is(a,button,input){
 .t-table--opens.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table--opens.t-table--group.is-choosing tr{padding-right:8px}
 .t-table.is-choosing tbody tr{cursor:pointer}
 .t-table.is-choosing tbody tr:active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}.t-table.is-choosing tbody tr.is-chosen:active{background-color:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}}
-@media (prefers-reduced-motion:reduce){.t-table-head::before,.t-table thead::after,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.t-table thead::after,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}
 @media (forced-colors:active){.t-table--fill thead::after{background:CanvasText}.t-table-pill{background:CanvasText}.t-table-pill::before{background:Canvas}.t-table-pill,.t-table-pill::before{forced-color-adjust:none}.t-table-head::before{background:Canvas}.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
 /* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
    calendar, which is filled, as a button in the accent */

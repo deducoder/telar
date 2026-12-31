@@ -6,3 +6,7 @@ export declare const lineOf: (box: Element) => HTMLElement | undefined;
 export declare function takeLine(box: Element): () => void;
 /** Whether something has its place now. */
 export declare const lineTaken: (box: Element) => boolean;
+/** Pushes that line out as something arrives to its place, from 0, at rest, to 1, out of it: it goes with the finger. */
+export declare function pushLine(box: Element, by: number): void;
+/** How far it has been pushed. */
+export declare const linePushed: (box: Element) => number;
