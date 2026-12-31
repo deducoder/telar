@@ -1197,6 +1197,10 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar-now>.t-appbar-mark:not(:has(.t-ico)){display:none}
 @media (forced-colors:active){.t-appbar-now .t-badge{outline:0}}
 .is-away .t-appbar-now>*{opacity:1;visibility:visible;transition:opacity var(--motion-fast) var(--ease-out)}
+/* The title of a list that arrives has the line now: all of it leaves but the surface that fades what goes under it */
+.t-appbar-row>*{transition:opacity var(--motion-fast) var(--ease-out),visibility 0s}
+.t-appbar.is-given>.t-appbar-row{pointer-events:none}
+.t-appbar.is-given>.t-appbar-row>*,.t-appbar.is-given>.t-appbar-row>.t-appbar-now>*{opacity:0;visibility:hidden;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 /* The buttons take the surface and the line of the tab bar, and answer over them as one that floats */
 .t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:background-color var(--motion-fast) var(--ease-out),box-shadow var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .t-appbar.is-over :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain,.t-iconbtn--primary,.t-iconbtn--secondary,.t-iconbtn--float)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){background:var(--t-appbar-on);box-shadow:0 0 0 1px var(--t-appbar-ring)}
@@ -1230,7 +1234,7 @@ html:has(.t-appbar--sticky:not(.t-appbar--boxed)){scroll-padding-top:calc(76px +
 .t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)).is-away .t-appbar-now::before{opacity:1}
 }
 @media (min-width:1024px) and (prefers-reduced-motion:reduce){.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)).t-appbar--back .t-appbar-now::before,.t-appbar:not(:where(.t-screen:not(.t-app)>.t-screen-body>.t-appbar)) .t-appbar-from{transition:none}}
-@media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar-now>*,.is-away .t-appbar-now>*,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:none}}
+@media (prefers-reduced-motion:reduce){.t-appbar--sticky>.t-appbar-row::before,.t-appbar .t-appbar-row>*,.t-appbar-now>*,.is-away .t-appbar-now>*,.t-appbar--sticky :is(.t-headpill,.t-iconbtn:not(.t-iconbtn--plain)):where(:not(:is(.t-menu-wrap,.t-sheet,.t-dialog,.t-sidepanel) *)){transition:none}}
 /* A browser moves the page first and tells it later: the surface, and the line of a computer, follow the scroll itself, so nothing is seen through them
    meanwhile. On a phone the name waits for the buttons, which leave it room.
    Never `animation` here: a build joins it with its timeline in one declaration, which Chromium does not read */
@@ -2543,6 +2547,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-count{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-table-id{display:contents}
 .t-table-head--bare,.t-table-acts,.t-table-up,.t-table-pill{display:none}
+/* The title that takes the line of the page goes over the fade of that one */
+.t-table.is-near{z-index:var(--z-bar)}
 /* Its menu is over whatever comes after the table */
 .t-table:has(.t-menu-wrap:not(.is-closed)){z-index:4}
 .t-table table{display:grid;grid-template-columns:var(--t-table-cols);column-gap:24px;font:400 15px/22px var(--font-text)}
@@ -2621,7 +2627,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-done{display:flex;flex:none}.t-table-done>.t-btn{min-height:var(--t-table-line);font-weight:500}.t-table-stop,.t-table-many,.t-table-do,.t-table thead .t-check{display:none}
 .t-table-all{transition:transform var(--motion-slide) var(--ease-out)}[inert]>.t-table-all{transform:translateX(-16px)}
 /* The line stays while the list goes under it, where the one of AppBar stays: the list fades, the title goes with it, and what can be touched takes a pill */
-.t-table-head{position:sticky;top:min(var(--t-table-rest,9999px),calc(24px + env(safe-area-inset-top,0px) - (48px - var(--t-table-line))/2 - var(--t-table-pad)));z-index:2}
+.t-table-head{position:sticky;top:min(var(--t-table-rest,9999px),calc(var(--t-table-pin,24px + env(safe-area-inset-top,0px) - var(--t-table-pad)) - (48px - var(--t-table-line))/2));z-index:2}
 .t-table-head::before{content:"";position:absolute;inset:calc(-24px - env(safe-area-inset-top,0px)) calc(-1*var(--t-table-r)) auto calc(-1*var(--t-table-l));height:calc(60px + env(safe-area-inset-top,0px) + var(--t-table-line));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 .t-table.is-over>.t-table-head::before{opacity:1}
 .t-table-head>:is(.t-table-line,.t-table-chosen){z-index:1}

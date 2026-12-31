@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AppBar from '../../../components/AppBar/AppBar.svelte';
 	import Table from '../../../components/Table/Table.svelte';
 
 	/**
@@ -8,9 +9,9 @@
 	 * the second product with no price. `texts` writes its own in English. With `choose` its rows are
 	 * chosen, those it names from the start; `#empty` is a button of the product that leaves none.
 	 * `acts` is how many things can be done with them, of which the second is off, and `scrolls` puts the table in a box that scrolls. `above`
-	 * and `below` are the px of page over and under it.
+	 * and `below` are the px of page over and under it. `bar` puts an `AppBar` that stays at the top over all of it.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
@@ -67,6 +68,7 @@
 
 <div class="telar" data-theme={theme} data-said={said} data-chosen={chosen?.join(' ')} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
 	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px;` : ''}{scrolls ? 'height:400px;overflow-y:auto' : ''}">
+		{#if bar}<AppBar title="Inventario" sticky back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Buscar', icon: ICON }, { label: 'Agregar', icon: ICON }]} />{/if}
 		<div style="height:{above}px"></div>
 		{#if kind === 'group'}
 			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />

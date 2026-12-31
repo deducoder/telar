@@ -19,3 +19,20 @@ export const cells = (page: FixturePage) =>
 /** The boxes of what a selector finds, in the order of the page. */
 export const boxes = (page: FixturePage, selector: string) =>
 	page.raw.evaluate((selector) => [...document.querySelectorAll(selector)].map((one) => { const { left, right, top, bottom, width, height } = one.getBoundingClientRect(); return { left, right, top, bottom, width, height }; }), selector);
+
+/** The table hears the scroll in the frame after it, and changes in the next one. */
+export const frames = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+/** Scrolls to where the line of the title is `past` px over the place where it stays. */
+export async function past(page: FixturePage, past: number, box = false): Promise<void> {
+	await page.raw.evaluate(
+		([past, box]) => {
+			const place = document.querySelector<HTMLElement>('#place')!;
+			const from = box ? place : document.scrollingElement!;
+			const stays = parseFloat(getComputedStyle(document.querySelector('.t-table-head')!).top) + (box ? place.getBoundingClientRect().top + parseFloat(getComputedStyle(place).paddingTop) : 0);
+			from.scrollTo(0, from.scrollTop + document.querySelector('.t-table')!.getBoundingClientRect().top - stays + (past as number));
+		},
+		[past, box] as const
+	);
+	await frames(page);
+	await page.settled();
+}

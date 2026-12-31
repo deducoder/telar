@@ -110,6 +110,8 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 
 En un teléfono el título se va con la lista. Cuando ya no está, su lugar arriba lo toman dos pastillas: «↑ Productos», que regresa al inicio de la tabla, y los símbolos para ordenar y elegir. Se van antes de que el título regrese, y con la última fila. También dentro de una caja que se desplaza.
 
+Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mientras la tabla está arriba o se eligen filas, y regresa después.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -139,6 +141,7 @@ En un teléfono el título se va con la lista. Cuando ya no está, su lugar arri
 - `shared/hold`: hace que el iPhone muestre el estado presionado
 - `shared/deprecated`: el aviso en desarrollo
 - `shared/scroller`: lo que se desplaza con la tabla dentro
+- `shared/top-line`: el lugar de `AppBar`, que la tabla toma
 - `shared/status`: los estados de una columna
 - `ActionBar`: las acciones de lo elegido, en un teléfono
 - `Badge`: el estado de una fila
@@ -159,3 +162,4 @@ En un teléfono el título se va con la lista. Cuando ya no está, su lugar arri
 | `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |
+| `tests/Table.appbar.browser.test.ts` | el lugar que le da `AppBar` en un teléfono: cuándo se va, sin foco ni voz, dónde quedan las pastillas y cuándo regresa |

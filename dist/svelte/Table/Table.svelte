@@ -82,6 +82,7 @@
 	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { scrollerOf } from '../shared/scroller';
+	import { lineOf, takeLine } from '../shared/top-line.svelte';
 	import { follow } from './follow';
 	import { ordered } from './order';
 
@@ -160,19 +161,27 @@
 	let head = $state<HTMLElement>();
 	/** The title has gone under the list, and its place is taken by a way back to it. */
 	let over = $state(false);
+	let near = $state(false);
 	let following: ReturnType<typeof follow> | undefined;
 	$effect(() => {
 		void scroller;
 		if (!small || !root || !head) return;
-		const mine = (following = follow(root, head, (now) => (over = now)));
+		const mine = (following = follow(root, head, (now) => ({ over, near } = now)));
 		return () => {
 			mine.stop();
 			following = undefined;
 		};
 	});
 	$effect(() => {
-		void [sorted.length, widths.pad];
+		void [sorted.length, widths.pad, barred];
 		following?.look();
+	});
+	/** What the line at the top belongs to: the box that scrolls, or the page. */
+	const page = $derived(small ? (scroller ?? document.documentElement) : undefined);
+	const barred = $derived(!!page && !!lineOf(page));
+	// An `AppBar` gives its place to the title that arrives, and to what is being chosen
+	$effect(() => {
+		if (page && (near || choosing)) return takeLine(page);
 	});
 	function toStart() {
 		root?.querySelector<HTMLElement>('.t-table-acts .t-iconbtn')?.focus({ preventScroll: true });
@@ -268,7 +277,7 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', choosing && 'is-choosing', over && 'is-over']} bind:this={root} style:--t-table-cols={tracks}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
 	<div
 		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
 		bind:this={head}
@@ -362,4 +371,4 @@
 	</div>
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
-{#if selected && actions.length}<ActionBar {actions} open={small && chosen > 0} label={say.actions} moreLabel={say.more} {scroller} />{/if}
+{#if selected && actions.length}<ActionBar {actions} open={small && chosen > 0} label={say.actions} moreLabel={say.more} scroller={scroller && getComputedStyle(scroller).overflowY !== 'hidden' ? scroller : undefined} />{/if}

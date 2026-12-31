@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { PHONE, boxes, using } from '../../../tests/browser/table';
+import { PHONE, boxes, past, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -8,22 +8,6 @@ const LONG = { ...PHONE, props: { lines: '20', opens: '1', choose: '', below: '1
 const up = (page: FixturePage) => page.raw.getByRole('button', { name: 'Ir al inicio de Productos' });
 /** The way back is out of the keyboard and of a screen reader. */
 const asleep = (page: FixturePage) => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-table-up')!.inert);
-/** The table hears the scroll in the frame after it, and changes in the next one. */
-const frames = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-/** Scrolls to where the line of the title is `past` px over the place where it stays. */
-async function past(page: FixturePage, past: number, box = false): Promise<void> {
-	await page.raw.evaluate(
-		([past, box]) => {
-			const place = document.querySelector<HTMLElement>('#place')!;
-			const from = box ? place : document.scrollingElement!;
-			const stays = parseFloat(getComputedStyle(document.querySelector('.t-table-head')!).top) + (box ? place.getBoundingClientRect().top + parseFloat(getComputedStyle(place).paddingTop) : 0);
-			from.scrollTo(0, from.scrollTop + document.querySelector('.t-table')!.getBoundingClientRect().top - stays + (past as number));
-		},
-		[past, box] as const
-	);
-	await frames(page);
-	await page.settled();
-}
 /** How much is drawn of the title and of each pill, and where they are. */
 const drawn = (page: FixturePage) =>
 	page.raw.evaluate(() => {
