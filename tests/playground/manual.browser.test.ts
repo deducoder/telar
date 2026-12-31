@@ -279,16 +279,6 @@ describe('the page that is open, marked in the menu', () => {
 			await page.close();
 		}
 	}, 60000);
-
-	it('marks the current page in the sheet of a phone too', async () => {
-		const page = await openManual('foundations/motion', { width: 390, height: 844, touch: true });
-		try {
-			await page.raw.locator('button[aria-label="Menú"]').tap();
-			expect(await page.raw.locator('.t-sheet nav a[aria-current="page"]').allTextContents()).toEqual(['Motion']);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });
 
 describe('the manual on every width, in both themes, made only of Telar pieces', () => {

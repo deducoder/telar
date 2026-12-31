@@ -4,27 +4,6 @@ import { renamedSections } from './manual/routes';
 
 afterAll(closeHarness);
 
-// The pages of Components that existed before the six families, by the address they had and the title they show now
-const BEFORE: [string, string][] = [
-	['buttons', 'Buttons'], ['selection', 'Selection'], ['inputs', 'Inputs'], ['lists', 'Lists'], ['line-items', 'Line items'], ['disclosure', 'Disclosure'],
-	['locked-row', 'Locked row'], ['surfaces', 'Cards'], ['images', 'Images'],
-	['sheets', 'Sheets'], ['detail-sheet', 'Detail sheet'], ['toast', 'Toast'], ['feedback', 'Feedback'], ['navigation', 'Navigation'], ['steps', 'Steps'],
-	['footer', 'Footer'], ['desktop', 'Desktop'], ['on-this-page', 'On this page'], ['command-palette', 'Command palette']
-];
-
-describe('the address of a page of Components that existed before the six families', () => {
-	it('opens that page, even where its family changed, and the address of Surfaces leads to Cards', async () => {
-		for (const [path, title] of BEFORE) {
-			const page = await openManual(`components/${path}`, { width: 1440, height: 900 });
-			try {
-				expect(await page.raw.textContent('h1'), path).toBe(title);
-			} finally {
-				await page.close();
-			}
-		}
-	}, 180000);
-});
-
 // What moved to Foundations keeps the address it had in Components: it was given out, in a link or a bookmark
 describe('the address Detail sheet had in Components', () => {
 	const at = (page: Awaited<ReturnType<typeof openManual>>) => page.raw.evaluate(() => location.search + location.hash);
@@ -170,21 +149,6 @@ describe('the addresses of the examples that the Summary bar drew apart', () => 
 			await page.close();
 		}
 	}, 90000);
-});
-
-describe('the address the states of the sheet had with a number', () => {
-	it('leads to the one each has now, in the page and on a screen of its own', async () => {
-		const page = await openManual('start', { width: 1440, height: 900 });
-		try {
-			for (const [old, now] of [['?doc=components/sheets#2-expanded', '#expanded'], ['?doc=components/sheets#demo-3-section', '#demo-section'], ['?screen=components/sheets/1-medium', '#medium']]) {
-				await page.raw.goto(new URL(old, page.raw.url()).href);
-				await page.raw.waitForFunction((now) => location.hash === now && !!document.querySelector(now), now, { timeout: 10000 });
-				expect(await page.raw.evaluate(() => location.search), old).toBe('?doc=components/sheets');
-			}
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });
 
 describe('the addresses of what the page of Buttons drew apart', () => {

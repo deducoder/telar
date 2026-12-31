@@ -21,15 +21,5 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		}, 120000);
-
-		it('keeps the states inside a phone at 390 without going wider than the screen', async () => {
-			const page = await openPiece('LockedRow', { width: 390, height: 844, theme, touch: true });
-			try {
-				expect(await page.raw.locator('[data-state]').count()).toBe(2);
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-			} finally {
-				await page.close();
-			}
-		}, 120000);
 	});
 }

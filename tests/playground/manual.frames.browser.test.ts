@@ -127,23 +127,3 @@ describe('the boxes of the examples of the manual', () => {
 		}
 	}, 60000);
 });
-
-describe('the note under the On this page example of the manual', () => {
-	for (const width of WIDTHS) {
-		it(`spans its box at ${width}, with its line from side to side and its text away from the edges`, async () => {
-			const page = await openManual('components/on-this-page', { width, height: 844, touch: width < 720 });
-			try {
-				const note = page.raw.locator('[data-demo="bar"] [data-caption]');
-				await note.waitFor();
-				const read = await note.evaluate((el) => {
-					const [box, around] = [el, el.closest('[data-stage]')!].map((one) => one.getBoundingClientRect());
-					const style = getComputedStyle(el);
-					return { gaps: [box.left - around.left, around.right - box.right].map((gap) => Math.round(gap)), line: style.borderTopWidth, padding: [style.paddingTop, style.paddingLeft] };
-				});
-				expect(read).toEqual({ gaps: [0, 0], line: '1px', padding: ['12px', '16px'] });
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
-});

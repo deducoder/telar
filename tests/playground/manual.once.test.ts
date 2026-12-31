@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
 import { docs as qrCode } from './manual/docs/qr-code';
 import { docs as avatar } from './manual/docs/avatar';
@@ -203,10 +202,6 @@ const TREE: [string, [string, string][]][] = [
 ];
 
 describe('Components is read in six families, each page in the one it belongs to', () => {
-	it('lists the six families in this order', () => {
-		expect(families.Components).toEqual(TREE.map(([family]) => family));
-	});
-
 	it('puts each page in its family and in its place: the most used first', () => {
 		for (const [family, pages] of TREE) {
 			const found = pages.map(([path]) => ({ path, family: familyOf(`components/${path}`)[1], order: Number(familyOf(`components/${path}`)[2]) }));

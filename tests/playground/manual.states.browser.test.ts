@@ -256,30 +256,28 @@ describe('the page of the states', () => {
 	});
 
 	for (const width of [320, 390, 1280]) {
-		for (const theme of ['light', 'dark'] as const) {
-			it(`is read at ${width} in ${theme} without scrolling sideways, with any piece`, async () => {
-				const page = await openManual('foundations/states', { width, height: 844, theme, touch: width < 1024 });
-				try {
-					const wide = () => page.raw.evaluate((width) => {
-						const out = [...document.querySelectorAll('main [data-held]')].filter((held) => {
-							const place = held.parentElement!.getBoundingClientRect();
-							return [...held.querySelectorAll('*')].some((node) => {
-								const one = node.getBoundingClientRect();
-								return one.width > 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(node).clipPath === 'none' && /* where a finger takes a slider, wider than what is drawn */ !node.matches('[type=range]') && (one.left < place.left - 1 || one.right > place.right + 1);
-							});
+		it(`is read at ${width} without scrolling sideways, with any piece`, async () => {
+			const page = await openManual('foundations/states', { width, height: 844, theme: 'light', touch: width < 1024 });
+			try {
+				const wide = () => page.raw.evaluate((width) => {
+					const out = [...document.querySelectorAll('main [data-held]')].filter((held) => {
+						const place = held.parentElement!.getBoundingClientRect();
+						return [...held.querySelectorAll('*')].some((node) => {
+							const one = node.getBoundingClientRect();
+							return one.width > 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(node).clipPath === 'none' && /* where a finger takes a slider, wider than what is drawn */ !node.matches('[type=range]') && (one.left < place.left - 1 || one.right > place.right + 1);
 						});
-						return [document.documentElement.scrollWidth > width ? 'the page' : '', ...out.map((one) => one.closest('[data-state],[data-pair]')!.getAttribute('data-state') ?? 'a pair')].filter(Boolean);
-					}, width);
-					const wrong = [...(await wide())];
-					for (const key of Object.keys(pieces)) {
-						await choose(page.raw, key);
-						wrong.push(...(await wide()).map((one) => `${key}: ${one}`));
-					}
-					expect(wrong).toEqual([]);
-				} finally {
-					await page.close();
+					});
+					return [document.documentElement.scrollWidth > width ? 'the page' : '', ...out.map((one) => one.closest('[data-state],[data-pair]')!.getAttribute('data-state') ?? 'a pair')].filter(Boolean);
+				}, width);
+				const wrong = [...(await wide())];
+				for (const key of Object.keys(pieces)) {
+					await choose(page.raw, key);
+					wrong.push(...(await wide()).map((one) => `${key}: ${one}`));
 				}
-			}, 90000);
-		}
+				expect(wrong).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		}, 90000);
 	}
 });

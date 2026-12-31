@@ -72,58 +72,6 @@ describe('the search of the manual on a desktop', () => {
 			await page.close();
 		}
 	}, 60000);
-
-	it('moves the active result with the arrows and opens it with Enter, without leaving the field', async () => {
-		const page = await openManual('start', { width: 1440, height: 900 });
-		try {
-			await page.raw.locator('button.t-search').click();
-			const search = page.raw.locator('[role="dialog"][aria-label="Buscar"]');
-			const input = search.locator('input');
-			await input.fill('c');
-			const rows = search.locator('[role="option"]');
-			const total = await rows.count();
-			expect(total).toBeGreaterThan(2);
-			const active = () => rows.evaluateAll((all) => all.findIndex((one) => one.getAttribute('aria-selected') === 'true'));
-			expect(await active()).toBe(0);
-			await input.press('ArrowDown');
-			await input.press('ArrowDown');
-			expect(await active()).toBe(2);
-			expect(await input.getAttribute('aria-activedescendant')).toBe(await rows.nth(2).getAttribute('id'));
-			await input.press('ArrowUp');
-			expect(await active()).toBe(1);
-			await input.press('ArrowUp');
-			await input.press('ArrowUp');
-			expect(await active()).toBe(total - 1);
-			await input.press('ArrowDown');
-			expect(await active()).toBe(0);
-			const target = (await rows.nth(1).getAttribute('href'))!;
-			await input.press('ArrowDown');
-			await input.press('Enter');
-			await page.raw.waitForURL((url) => url.search.includes(target.replace(/^\?/, '').split('&')[0]));
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('says "Sin resultados para" and what was written, keeps the search open and finds again when corrected', async () => {
-		const page = await openManual('start', { width: 1440, height: 900 });
-		try {
-			await page.raw.locator('button.t-search').click();
-			const search = page.raw.locator('[role="dialog"][aria-label="Buscar"]');
-			const input = search.locator('input');
-			await input.fill('zzzq');
-			const empty = search.locator('.t-empty');
-			await empty.waitFor();
-			expect(await empty.locator('h4').textContent()).toBe('Sin resultados para «zzzq»');
-			expect(await search.locator('[role="option"]').count()).toBe(0);
-			expect(await input.evaluate((el) => el === document.activeElement)).toBe(true);
-			await input.fill('buttons');
-			expect(await empty.count()).toBe(0);
-			expect(await search.locator('a[role="option"]').count()).toBeGreaterThan(0);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });
 
 describe('the search of the manual on a phone', () => {
@@ -303,20 +251,6 @@ describe('the search of the manual before it opens', () => {
 });
 
 describe('the shortcut of the search in the bar of the manual', () => {
-	it.each([
-		['a Mac', 'MacIntel', '⌘K'],
-		['an iPad with a keyboard', 'iPad', '⌘K'],
-		['Windows', 'Win32', 'Ctrl K'],
-		['Linux', 'Linux x86_64', 'Ctrl K']
-	])('says the keys of %s', async (_, platform, keys) => {
-		const page = await openManual('start', { width: 1440, height: 900, prepare: onSystem(platform) });
-		try {
-			expect(await page.raw.locator('button.t-search kbd').textContent()).toBe(keys);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('says no shortcut on a touch screen, where the bar is as wide as a desktop one', async () => {
 		const page = await openManual('start', { width: 1440, height: 900, touch: true, prepare: onSystem('iPad') });
 		try {

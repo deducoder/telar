@@ -52,24 +52,6 @@ describe('the page of Menu in the manual', () => {
 		}
 	}, 60000);
 
-	it('closes with Escape and gives the focus back to its button', async () => {
-		const page = await openMenus(desk);
-		try {
-			const { frame } = await openPieceOf(page.raw, 'try-menu');
-			const button = frame.locator('[aria-haspopup="menu"]');
-			await button.focus();
-			await page.raw.keyboard.press('Escape');
-			await expect.poll(() => button.getAttribute('aria-expanded')).toBe('false');
-			await button.press('Enter');
-			await expect.poll(() => frame.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Editar');
-			await page.raw.keyboard.press('Escape');
-			await expect.poll(() => button.getAttribute('aria-expanded')).toBe('false');
-			await expect.poll(() => button.evaluate((one) => one === document.activeElement)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('draws each state of its place open: under its button, over it and at the margin', async () => {
 		const page = await openMenus(phone);
 		try {

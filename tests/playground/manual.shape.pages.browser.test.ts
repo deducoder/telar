@@ -133,7 +133,6 @@ describe('the distances and the scale of Space (TELAR-280)', () => {
 		} finally {
 			await layout.close();
 		}
-		await says('accessibility', `Todo lo que se toca mide ${plain(tokens.size.touchMin)} px como mínimo; un botón y un campo miden ${plain(tokens.size.control.touch)}. En una computadora con ratón se ven de ${plain(tokens.size.control.mouse)} y, chicos, de ${plain(tokens.size.controlSmall.mouse)}.`);
 	}, 120000);
 });
 

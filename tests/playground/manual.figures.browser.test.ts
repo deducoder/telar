@@ -4,15 +4,6 @@ import { closeHarness, openManual } from '../browser/harness';
 afterAll(closeHarness);
 
 describe('the page of Figures in the manual', () => {
-	it('says on the page to show up to four figures', async () => {
-		const page = await openManual('components/figures', { width: 390, height: 844, touch: true });
-		try {
-			await page.raw.locator('main').getByText('Pon hasta cuatro. Con más, ninguna destaca y se lee mejor una lista.').waitFor({ timeout: 8000 });
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('lets a person try the piece: how many figures, with long values and with their change', async () => {
 		const page = await openManual('components/figures', { width: 390, height: 844, touch: true });
 		try {

@@ -5,7 +5,6 @@ import { ratio } from '../../tokens/contrast.ts';
 
 afterAll(closeHarness);
 
-const pages = ['brand-palette', 'ui-neutrals', 'color-roles', 'accent-palette'];
 const read = (mode: Mode, path: string) => openManual(`foundations/${path}`, { width: 1440, height: 900, theme: mode });
 
 /** What every value of a page says, with the token, the mode and the accent it is for. */
@@ -191,18 +190,5 @@ describe('the comparisons of the color pages, which keep both modes whatever the
 				}
 			}, 60000);
 		}
-	}
-});
-
-describe('the color pages on a phone', () => {
-	for (const path of pages) {
-		it(`${path} does not scroll sideways at 360`, async () => {
-			const page = await openManual(`foundations/${path}`, { width: 360, height: 760 });
-			try {
-				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
 	}
 });

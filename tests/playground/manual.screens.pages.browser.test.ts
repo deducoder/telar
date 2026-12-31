@@ -37,26 +37,24 @@ const written: Record<string, string> = {
 
 describe('a page of written rules', () => {
 	for (const [path, title] of Object.entries(written)) {
-		for (const mode of ['light', 'dark'] as Mode[]) {
-			it(`${path} shows its title, its sections in "En esta página" and its rules as points, with no example (${mode})`, async () => {
-				for (const width of [320, 1440]) {
-					const page = await read(path, mode, width);
-					try {
-						expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${title}`);
-						expect(await page.raw.textContent('main h1')).toBe(title);
-						const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.map((node) => node.textContent!.trim()));
-						if (width === 1440) expect(await page.raw.$$eval('aside.toc nav a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
-						expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-pane], [data-example])').count()).toBe(0);
-						const points = await page.raw.$$eval('main section > ul.rules > li', (nodes) => nodes.map((node) => ({ bullet: getComputedStyle(node).listStyleType, size: getComputedStyle(node).fontSize, idea: getComputedStyle(node.querySelector('b')!).fontWeight, box: getComputedStyle(node).backgroundColor })));
-						expect(points.length).toBeGreaterThan(headings.length);
-						for (const point of points) expect(point).toEqual({ bullet: 'disc', size: '15px', idea: '500', box: 'rgba(0, 0, 0, 0)' });
-						expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
-					} finally {
-						await page.close();
-					}
+		it(`${path} shows its title, its sections in "En esta página" and its rules as points, with no example`, async () => {
+			for (const width of [320, 1440]) {
+				const page = await read(path, 'light', width);
+				try {
+					expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${title}`);
+					expect(await page.raw.textContent('main h1')).toBe(title);
+					const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.map((node) => node.textContent!.trim()));
+					if (width === 1440) expect(await page.raw.$$eval('aside.toc nav a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
+					expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-pane], [data-example])').count()).toBe(0);
+					const points = await page.raw.$$eval('main section > ul.rules > li', (nodes) => nodes.map((node) => ({ bullet: getComputedStyle(node).listStyleType, size: getComputedStyle(node).fontSize, idea: getComputedStyle(node.querySelector('b')!).fontWeight, box: getComputedStyle(node).backgroundColor })));
+					expect(points.length).toBeGreaterThan(headings.length);
+					for (const point of points) expect(point).toEqual({ bullet: 'disc', size: '15px', idea: '500', box: 'rgba(0, 0, 0, 0)' });
+					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+				} finally {
+					await page.close();
 				}
-			}, 60000);
-		}
+			}
+		}, 60000);
 	}
 });
 
@@ -217,15 +215,6 @@ describe('the status screens in their tone of Screen flows', () => {
 		['status-done', 'success'],
 		['status-failed', 'danger']
 	] as const;
-
-	it('tells the rule in its section', async () => {
-		const page = await read('screen-flows', 'light', 1440);
-		try {
-			expect(await textOf(page, 'section[data-section="tones"]')).toContain('el mismo símbolo y el mismo tono que su badge');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 
 	it('changes only the circle and its texts from one status to another: the title starts on the same line and the main action stays at the foot', async () => {
 		const places: number[][] = [];

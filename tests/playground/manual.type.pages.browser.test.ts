@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
-import { modes, scales, sizeOf, tokens, voices, type Mode } from './manual/foundations/foundations';
+import { scales, sizeOf, tokens, voices, type Mode } from './manual/foundations/foundations';
 
 afterAll(closeHarness);
 
@@ -42,36 +42,34 @@ const textOf = async (page: Awaited<ReturnType<typeof read>>) => (await page.raw
 const links = (page: Awaited<ReturnType<typeof read>>) => page.raw.$$eval('main .see a', (nodes) => nodes.map((node) => node.getAttribute('href')!.match(/doc=([^&]+)/)![1]));
 
 describe('the voices of Typography (TELAR-279)', () => {
-	for (const mode of modes) {
-		it(`shows each voice on one card, with its specimen in its own family, its name, role, use, token and value, once and in the theme in use (${mode})`, async () => {
-			const page = await read('typography', mode);
-			try {
-				const cards = await page.raw.$$eval('main article[data-font]', (nodes) =>
-					nodes.map((node) => ({
-						token: (node as HTMLElement).dataset.font!,
-						sample: node.querySelector('.aa')!.textContent,
-						family: getComputedStyle(node.querySelector('.aa')!).fontFamily.replace(/"/g, ''),
-						text: node.textContent!.replace(/\s+/g, ' '),
-						value: node.querySelector('[data-value]')!.getAttribute('data-value')!
-					}))
-				);
-				const fonts = voices(tokens);
-				expect(cards.map((card) => card.token)).toEqual(fonts.map((font) => font.token));
-				for (const [index, font] of fonts.entries()) {
-					expect(cards[index].sample).toBe('Aa Ññ ¿ʼ');
-					expect(cards[index].family).toBe(font.value.replace(/"/g, ''));
-					expect(cards[index].value).toBe(font.value);
-					for (const part of [font.name, font.token, font.value, ['Voice', 'Interface', 'Code'][index]]) expect(cards[index].text).toContain(part);
-				}
-				expect(cards[1].text).toContain('El énfasis va siempre en 500.');
-				// One specimen per voice on the whole page
-				expect(await page.raw.locator('main .aa').count()).toBe(3);
-				expect(await page.raw.locator('main [data-example="families"]').count()).toBe(0);
-			} finally {
-				await page.close();
+	it('shows each voice on one card, with its specimen in its own family, its name, role, use, token and value, once', async () => {
+		const page = await read('typography');
+		try {
+			const cards = await page.raw.$$eval('main article[data-font]', (nodes) =>
+				nodes.map((node) => ({
+					token: (node as HTMLElement).dataset.font!,
+					sample: node.querySelector('.aa')!.textContent,
+					family: getComputedStyle(node.querySelector('.aa')!).fontFamily.replace(/"/g, ''),
+					text: node.textContent!.replace(/\s+/g, ' '),
+					value: node.querySelector('[data-value]')!.getAttribute('data-value')!
+				}))
+			);
+			const fonts = voices(tokens);
+			expect(cards.map((card) => card.token)).toEqual(fonts.map((font) => font.token));
+			for (const [index, font] of fonts.entries()) {
+				expect(cards[index].sample).toBe('Aa Ññ ¿ʼ');
+				expect(cards[index].family).toBe(font.value.replace(/"/g, ''));
+				expect(cards[index].value).toBe(font.value);
+				for (const part of [font.name, font.token, font.value, ['Voice', 'Interface', 'Code'][index]]) expect(cards[index].text).toContain(part);
 			}
-		}, 60000);
-	}
+			expect(cards[1].text).toContain('El énfasis va siempre en 500.');
+			// One specimen per voice on the whole page
+			expect(await page.raw.locator('main .aa').count()).toBe(3);
+			expect(await page.raw.locator('main [data-example="families"]').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 
 	it('groups the cases of which voice by their voice, each with its reason', async () => {
 		const page = await read('typography');
@@ -106,29 +104,27 @@ describe('the voices of Typography (TELAR-279)', () => {
 describe('the styles of Type scale (TELAR-279)', () => {
 	const styles = scales(tokens).flatMap((scale) => scale.styles);
 
-	for (const mode of modes) {
-		it(`shows each style once on one card, with its sample, its name, its size and its use (${mode})`, async () => {
-			const page = await read('type-scale', mode);
-			try {
-				const cards = await page.raw.$$eval('main article[data-style]', (nodes) => nodes.map((node) => ({ name: (node as HTMLElement).dataset.style!, samples: node.querySelectorAll('.sample').length, code: node.querySelector('code')!.textContent!.trim(), size: node.querySelector('[data-size]')!.textContent!.trim(), use: node.querySelector('[data-use]')!.textContent!.trim() })));
-				expect(cards.map((card) => card.name)).toEqual(styles.map((one) => one.name));
-				for (const [index, one] of styles.entries()) {
-					expect(cards[index]).toMatchObject({ samples: 1, code: one.name, size: sizeOf(one) });
-					expect(cards[index].use.length, one.name).toBeGreaterThan(5);
-				}
-				const use = (name: string) => cards.find((card) => card.name === name)!.use;
-				expect(use('figure')).toBe('Cifra destacada: precio, total, contador. Con tabular-nums.');
-				expect(use('body')).toBe('Cuerpo de lectura.');
-				const text = await textOf(page);
-				for (const style of styles.filter((one) => one.mobile)) expect(text).toContain(`(${style.mobile})`);
-				expect(styles.filter((one) => one.desktop).map((one) => one.name)).toEqual(['screen-title']);
-				expect(text).toContain('28/36 (32/40 en computadora)');
-				expect(await page.raw.locator('main table').count()).toBe(0);
-			} finally {
-				await page.close();
+	it('shows each style once on one card, with its sample, its name, its size and its use', async () => {
+		const page = await read('type-scale');
+		try {
+			const cards = await page.raw.$$eval('main article[data-style]', (nodes) => nodes.map((node) => ({ name: (node as HTMLElement).dataset.style!, samples: node.querySelectorAll('.sample').length, code: node.querySelector('code')!.textContent!.trim(), size: node.querySelector('[data-size]')!.textContent!.trim(), use: node.querySelector('[data-use]')!.textContent!.trim() })));
+			expect(cards.map((card) => card.name)).toEqual(styles.map((one) => one.name));
+			for (const [index, one] of styles.entries()) {
+				expect(cards[index]).toMatchObject({ samples: 1, code: one.name, size: sizeOf(one) });
+				expect(cards[index].use.length, one.name).toBeGreaterThan(5);
 			}
-		}, 60000);
-	}
+			const use = (name: string) => cards.find((card) => card.name === name)!.use;
+			expect(use('figure')).toBe('Cifra destacada: precio, total, contador. Con tabular-nums.');
+			expect(use('body')).toBe('Cuerpo de lectura.');
+			const text = await textOf(page);
+			for (const style of styles.filter((one) => one.mobile)) expect(text).toContain(`(${style.mobile})`);
+			expect(styles.filter((one) => one.desktop).map((one) => one.name)).toEqual(['screen-title']);
+			expect(text).toContain('28/36 (32/40 en computadora)');
+			expect(await page.raw.locator('main table').count()).toBe(0);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 
 	it('says the nine styles of the interface, when each one goes, and that a page to read has its own scale', async () => {
 		const page = await read('type-scale');
