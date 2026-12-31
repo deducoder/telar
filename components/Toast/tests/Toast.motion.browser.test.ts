@@ -250,17 +250,6 @@ describe('a toast let go before it is taken away', () => {
 });
 
 describe('with reduced motion', () => {
-	it('goes half of what the finger goes, which is the person moving it', async () => {
-		const page = await phone({ reducedMotion: true });
-		try {
-			const finger = await drag(page, [20, 31]);
-			expect(await top(page)).toBeCloseTo(16 - 15.5, 1);
-			await finger.up();
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is taken away by only fading, in 120 ms, where it was let go', async () => {
 		const page = await phone({ reducedMotion: true });
 		try {

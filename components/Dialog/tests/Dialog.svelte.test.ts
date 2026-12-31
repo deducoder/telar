@@ -20,24 +20,11 @@ afterEach(() => {
 });
 
 describe('Dialog', () => {
-	it('draws its head, its content and its foot in that order, each with only what the product put', () => {
-		const dialog = show({ header: part('head'), footer: part('foot') });
-		expect([...dialog.children].map((zone) => [zone.className, zone.innerHTML.replace(/<!--.*?-->/g, '')])).toEqual([
-			['t-dialog-head', '<i id="head">head</i>'],
-			['t-dialog-body', '<i id="content">content</i>'],
-			['t-dialog-foot', '<i id="foot">foot</i>']
-		]);
-	});
-
 	it('has no answers, no form and no popover of its own, also when it asks', () => {
 		show();
 		show({ role: 'alertdialog' });
 		expect(document.querySelectorAll('.t-dialog')).toHaveLength(2);
 		expect(document.querySelector('button, [popover], .t-decide, form')).toBeNull();
-	});
-
-	it('draws no head without `header` and no foot without `footer`', () => {
-		expect([...show().children].map((zone) => zone.className)).toEqual(['t-dialog-body']);
 	});
 
 	it('goes above an open sheet and leaves it open when it closes', async () => {

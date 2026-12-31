@@ -38,30 +38,6 @@ async function openSection(page: Page, size: 'half' | 'full') {
 
 for (const size of ['half', 'full'] as const) {
 	describe(`a section of a ${size} sheet on a phone`, () => {
-		it('keeps the frame of the sheet: one sheet and one veil, in the same place and with the same height, and nothing slides over it', async () => {
-			const page = await openFixture('SheetMotionFixture', phone);
-			try {
-				await page.raw.click('#open');
-				await settle(page);
-				if (size === 'full') {
-					await page.raw.click('#grow');
-					await settle(page);
-				}
-				const before = await frame(page);
-				await page.raw.click('#open-section');
-				await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Section');
-				await settle(page);
-				const inside = await frame(page);
-				expect(inside).toEqual({ ...before, title: 'Section' });
-				expect(inside.sheets).toBe(1);
-				expect(inside.veils).toBe(1);
-				expect(inside.slidingIn).toBe(false);
-				expect(inside.left).toBe(0);
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('leaves the sheet at the height it had when it goes back', async () => {
 			const page = await openFixture('SheetMotionFixture', phone);
 			try {

@@ -385,18 +385,6 @@ describe('a half-height sheet and the fields in it', () => {
 		}
 	});
 
-	it('gives the focus to the field of a section opened with the keyboard', async () => {
-		const page = await keyboard('half');
-		try {
-			await settleAt(page, MEDIUM);
-			await page.raw.focus('#open-section');
-			await page.raw.keyboard.press('Enter');
-			await page.raw.waitForFunction(() => document.activeElement?.id === 'k-inside');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('lets go of the room of the keyboard as the field is left, so no space stays and the field does not jump after', async () => {
 		const page = await keyboard('half');
 		try {

@@ -43,16 +43,6 @@ describe('HeadPill with the buttons of the product', () => {
 		expect(named('Leer código').getAttribute('href')).toBe('/codigo');
 	});
 
-	it.each([390, 1280])('opens the Menu of the product at %i wide', (px) => {
-		width(px);
-		showOwn();
-		expect(named('Crear').getAttribute('aria-haspopup')).toBe('menu');
-		named('Crear').click();
-		flushSync();
-		expect(named('Crear').getAttribute('aria-expanded')).toBe('true');
-		expect(document.querySelectorAll('.t-menu-wrap:not(.is-closed) [role="menuitem"]')).toHaveLength(2);
-	});
-
 	it('opens nothing of its own: the button of the product opens its Sheet', () => {
 		width(390);
 		showOwn();

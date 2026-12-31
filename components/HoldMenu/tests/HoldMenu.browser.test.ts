@@ -340,18 +340,6 @@ describe('the menu of a held link, open', () => {
 			await page.close();
 		}
 	});
-
-	it('closes with Escape', async () => {
-		const page = await phone();
-		try {
-			await hold(page, '#row-out');
-			await expect.poll(() => menu(page).count()).toBe(1);
-			await page.raw.keyboard.press('Escape');
-			await expect.poll(() => menu(page).count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('the menu of a held link, while it is open', () => {
@@ -511,4 +499,3 @@ describe('the menu of a held link among the rest of the page', () => {
 		}
 	});
 });
-

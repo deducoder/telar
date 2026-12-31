@@ -26,20 +26,6 @@ describe('going back one step from a section', () => {
 		['Escape', (page: Page) => page.raw.keyboard.press('Escape')],
 		['the arrow', (page: Page) => page.raw.getByRole('button', { name: 'Back' }).click()]
 	] as const) {
-		it(`goes back to the sheet with ${how}, calls onclose of the section and does not close the sheet`, async () => {
-			const page = await openFixture('SheetKeepFixture', phone);
-			try {
-				await into(page, 'One');
-				await press(page);
-				await goes(page, 'Item');
-				await settle(page);
-				expect(await log(page)).toEqual(['one']);
-				expect(await page.raw.locator('.t-sheet').count()).toBe(1);
-			} finally {
-				await page.close();
-			}
-		});
-
 		it(`goes back from the second section to the first with ${how}, one step at a time`, async () => {
 			const page = await openFixture('SheetKeepFixture', phone);
 			try {

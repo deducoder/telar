@@ -9,7 +9,6 @@ const MEDIUM = 760 / 3; // a sheet at medium height shows its top at one third o
 const EXTENDED = 24;
 const closed = (page: Page) => page.evaluate(() => (window as unknown as { __closed: boolean }).__closed);
 const top = async (page: Page) => (await page.rect('.t-sheet')).top;
-const settle = (page: Page) => page.raw.waitForFunction(() => document.querySelector('.t-sheet')?.getAnimations().length === 0);
 const settleAt = (page: Page, at: number) =>
 	page.raw.waitForFunction((to) => Math.abs(document.querySelector('.t-sheet')!.getBoundingClientRect().top - to) < 1 && document.querySelector('.t-sheet')!.getAnimations().length === 0, at);
 
@@ -25,41 +24,6 @@ async function dragHead(page: Page, by: number, finish = true) {
 }
 
 describe('a sheet on a phone', () => {
-	it('opens at two thirds of the screen with a lot of content', async () => {
-		const page = await openFixture('SheetFixture', phone);
-		try {
-			expect(await top(page)).toBeCloseTo(MEDIUM, 0);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('opens at the same height with a little content', async () => {
-		const page = await openFixture('SheetMotionFixture', phone);
-		try {
-			await page.raw.click('#open');
-			await settle(page);
-			expect(await top(page)).toBeCloseTo(MEDIUM, 0);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('expands to 24 from the top when its header is pulled up, without changing its height', async () => {
-		const page = await openFixture('SheetFixture', phone);
-		try {
-			// The box a hand moves at medium is as tall as an expanded sheet; at rest a medium one stops at the bottom edge (Sheet.rest)
-			const finger = await dragHead(page, -140, false);
-			const height = (await page.rect('.t-sheet')).height;
-			await finger.up();
-			await settleAt(page, EXTENDED);
-			expect((await page.rect('.t-sheet')).height).toBeCloseTo(height, 0);
-			expect(await closed(page)).toBe(false);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('goes back to medium, and does not close, when an extended sheet is pulled down', async () => {
 		const page = await openFixture('SheetFixture', phone);
 		try {

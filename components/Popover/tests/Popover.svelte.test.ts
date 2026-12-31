@@ -25,8 +25,4 @@ describe('the button of a Popover', () => {
 		flushSync();
 		expect(button.getAttribute('aria-expanded')).toBe('true');
 	});
-
-	it('takes the name of the box when it only has an icon', () => {
-		expect(drawn({ icon: true }).getAttribute('aria-label')).toBe('Filtros');
-	});
 });

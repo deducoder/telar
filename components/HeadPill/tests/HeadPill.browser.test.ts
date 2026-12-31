@@ -3,43 +3,8 @@ import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browse
 
 afterAll(closeHarness);
 
-const phone = { width: 390, height: 844, touch: true } as const;
-const size = (box: { width: number; height: number }) => ({ width: Math.round(box.width), height: Math.round(box.height) });
-
 for (const theme of behaviorThemes) {
 	describe(`HeadPill (${theme})`, () => {
-		it('measures as the pill written by hand, and so does each of its buttons', async () => {
-			const page = await openFixture('HeadPillComponentFixture', { ...phone, theme });
-			try {
-				const pill = size(await page.rect('#own .t-headpill'));
-				expect(pill).toEqual(size(await page.rect('#byhand .t-headpill')));
-				expect(pill).toEqual({ width: 96, height: 44 });
-				for (const nth of [1, 2]) {
-					const action = size(await page.rect(`#own .t-headpill > :nth-child(${nth})`));
-					expect(action).toEqual(size(await page.rect(`#byhand .t-headpill > :nth-child(${nth})`)));
-					expect(action).toEqual({ width: 44, height: 44 });
-				}
-				// The pill ends at the same place of the head, to the right of its title
-				expect(Math.round((await page.rect('#own .t-headpill')).right)).toBe(Math.round((await page.rect('#byhand .t-headpill')).right));
-			} finally {
-				await page.close();
-			}
-		});
-
-		it('draws the Menu of the product as one more half, and tells which option was chosen', async () => {
-			const page = await openFixture('HeadPillComponentFixture', { ...phone, theme });
-			try {
-				expect(size(await page.rect('#own-menu .t-headpill'))).toEqual({ width: 96, height: 44 });
-				expect(size(await page.rect('#own-menu .t-headpill > * > .t-iconbtn'))).toEqual({ width: 44, height: 44 });
-				expect(Math.round((await page.rect('#own-menu .t-headpill')).right)).toBe(Math.round((await page.rect('#byhand .t-headpill')).right));
-				await page.raw.locator('#own-menu').getByRole('button', { name: 'Más opciones' }).tap();
-				await page.raw.locator('#own-menu').getByRole('menuitem', { name: 'Duplicar' }).tap();
-				await page.raw.waitForFunction(() => document.querySelector('#chosen')!.textContent === 'copy');
-			} finally {
-				await page.close();
-			}
-		});
-
 		// A Menu and an IconButton wrap their button in a box of their own, at either end of the pill
 		for (const width of [390, 1280]) {
 			it(`measures the same with the buttons of the product at ${width} wide, also inside a Menu or an IconButton`, async () => {

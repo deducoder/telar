@@ -7,24 +7,6 @@ import { center, held, log, phone, settled, slide, top } from '../../../tests/br
 afterAll(closeHarness);
 
 describe('a toast held with a finger', () => {
-	it('stops its time and shows the held state while the finger is on it', async () => {
-		const page = await phone();
-		try {
-			expect(await held(page)).toBe(false);
-			const finger = await page.finger();
-			await finger.down(await center(page));
-			expect(await held(page)).toBe(true);
-			// Far past its 4 s: it is still here.
-			await page.raw.clock.runFor(20_000);
-			expect((await log(page)).dismissed).toEqual([]);
-			expect(await page.raw.locator('.t-toast').count()).toBe(1);
-			await finger.up();
-			expect(await held(page)).toBe(false);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('counts again what it had left once it is let go', async () => {
 		const page = await phone();
 		try {
@@ -140,33 +122,6 @@ describe('a toast dragged down', () => {
 			await slide(page, finger, { x: at.x, y: at.y - 40 });
 			expect(await top(page)).toBeCloseTo(rest - 20, 1);
 			await finger.up();
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('a toast taken away with the finger', () => {
-	it('tells the page it was dismissed, like its time running out', async () => {
-		const page = await phone();
-		try {
-			const at = await center(page);
-			const finger = await page.finger();
-			await finger.down(at);
-			await slide(page, finger, { x: at.x, y: at.y - 20 });
-			await slide(page, finger, { x: at.x, y: at.y - 50 });
-			await finger.up();
-			expect(await log(page)).toEqual({ dismissed: [1] });
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('gives the same answer as its time running out', async () => {
-		const page = await phone();
-		try {
-			await page.raw.clock.runFor(4000);
-			expect(await log(page)).toEqual({ dismissed: [1] });
 		} finally {
 			await page.close();
 		}

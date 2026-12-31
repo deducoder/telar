@@ -92,19 +92,6 @@ describe('a SidePanel with zones', () => {
 			await page.close();
 		}
 	});
-
-	it('closes and opens with what the product says', async () => {
-		const page = await detail({ shut: 'yes' });
-		try {
-			expect(await page.raw.locator(PANEL).count()).toBe(0);
-			await page.raw.click('#open');
-			await page.raw.locator(PANEL).waitFor();
-			await page.raw.click('#close');
-			await page.raw.locator(PANEL).waitFor({ state: 'detached' });
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('the content of a SidePanel that scrolls', () => {

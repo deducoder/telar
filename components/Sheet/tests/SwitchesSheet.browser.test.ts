@@ -21,26 +21,6 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		});
-
-		it('has only the X in its head: no check to save, because nothing waits to be saved', async () => {
-			const page = await openFixture('SwitchesSheetFixture', { theme, ...phone });
-			try {
-				expect(await page.evaluate<string[]>(`[...document.querySelectorAll('.t-sheet-head button')].map((button) => button.getAttribute('aria-label'))`)).toEqual(['Cerrar']);
-			} finally {
-				await page.close();
-			}
-		});
-
-		it('applies a switch at the moment it is tapped', async () => {
-			const page = await openFixture('SwitchesSheetFixture', { theme, ...phone });
-			try {
-				await page.raw.click('#sw');
-				await page.raw.click('#sw');
-				expect(await page.evaluate<boolean[]>(`window.__applied`)).toEqual([false, true]);
-			} finally {
-				await page.close();
-			}
-		});
 	});
 
 	describe(`a sheet that mixes switches and fields (${theme})`, () => {

@@ -78,9 +78,9 @@ El gesto es un atajo: el lector de pantalla lo anuncia con `role="status"` (`ale
 
 | File | Description |
 |---|---|
-| `tests/Toast.svelte.test.ts` | los tonos, el aviso de los nombres que se quitan, que no tiene botón y dura 4 s siempre, la pausa y el reemplazo (jsdom) |
+| `tests/Toast.svelte.test.ts` | los tonos, el aviso de los nombres que se quitan, que no tiene botón y dura 4 s siempre, y el reemplazo (jsdom) |
 | `tests/toast-drag.test.ts` | cuándo se va un toast arrastrado, cómo se cierra hacia su ícono y cuánto se aclara |
-| `tests/Toast.browser.test.ts` | su ancho, el de su texto y centrado, hasta la pantalla menos 16 de cada lado (432 en escritorio), su lugar en reposo (a 40 del área segura en una app instalada y a 16 en el navegador), su línea de 1 px sin nada que suba hacia la barra de estado (en sus cuatro tonos y en claro y oscuro) y su nivel entre las capas |
+| `tests/Toast.browser.test.ts` | su ancho, el de su texto y centrado, hasta la pantalla menos 16 de cada lado (432 en escritorio), y su lugar en reposo (a 40 del área segura en una app instalada y a 16 en el navegador) |
 | `tests/Toast.motion.browser.test.ts` | que nace de su ícono, se cierra en él al irse, se aclara sin encogerse al deslizarlo hacia arriba, su movimiento al soltarlo y que nada alrededor se mueve |
 | `tests/Toast.touch.browser.test.ts` | los gestos con el dedo |
 | `tests/Toast.drag.browser.test.ts` | que no sea fijo mientras el dedo lo tiene, en el mismo punto de la pantalla |

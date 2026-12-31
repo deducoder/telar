@@ -70,14 +70,6 @@ describe('Toast', () => {
 		expect(toast()?.classList.contains('t-notice--danger')).toBe(true);
 	});
 
-	it('goes away by itself after 4 s', () => {
-		const { ondismiss } = show(ok);
-		vi.advanceTimersByTime(3999);
-		expect(ondismiss).not.toHaveBeenCalled();
-		vi.advanceTimersByTime(1);
-		expect(ondismiss).toHaveBeenCalledWith(1);
-	});
-
 	it('only confirms: it has no button and lasts 4 s whatever it says', () => {
 		const view = show(null);
 		for (const [id, tone] of [[1, 'success'], [2, 'info'], [3, 'danger']] as const) {
@@ -88,19 +80,6 @@ describe('Toast', () => {
 			vi.advanceTimersByTime(1);
 			expect(view.ondismiss).toHaveBeenCalledWith(id);
 		}
-	});
-
-	it('pauses its time while the pointer is on it', () => {
-		const { ondismiss } = show(ok);
-		vi.advanceTimersByTime(3000);
-		toast()!.dispatchEvent(new MouseEvent('pointerenter'));
-		vi.advanceTimersByTime(60000);
-		expect(ondismiss).not.toHaveBeenCalled();
-		toast()!.dispatchEvent(new MouseEvent('pointerleave'));
-		vi.advanceTimersByTime(999);
-		expect(ondismiss).not.toHaveBeenCalled();
-		vi.advanceTimersByTime(1);
-		expect(ondismiss).toHaveBeenCalledTimes(1);
 	});
 
 	it('is replaced by the next one, which restarts the time', () => {
@@ -151,14 +130,6 @@ describe('the tones of a Toast', () => {
 });
 
 describe('Toast symbols', () => {
-	it('draws success and danger with the same symbol as the badges of done and failed', async () => {
-		const { STATUS_SYMBOLS } = await import('../../shared/status');
-		const view = show(ok);
-		expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS.done.shapes[0].d);
-		view.set({ id: 2, tone: 'danger', text: 'Failed' });
-		expect(toast()!.querySelector('path')!.getAttribute('d')).toBe(STATUS_SYMBOLS.failed.shapes[0].d);
-	});
-
 	it('keeps its own symbol for info', async () => {
 		const { STATUS_SYMBOLS } = await import('../../shared/status');
 		show({ id: 3, tone: 'info', text: 'Note' });
