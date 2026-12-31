@@ -292,47 +292,47 @@ const HAD: Record<string, { sections: Record<string, string>; demos: Record<stri
 		}
 	},
 	'components/badges': {
-		sections: { badge: '#try-it', 'badge-statuses': '#badge-statuses', 'badge-in-a-list': '#badge-in-a-list', 'badge-in-a-detail': '#badge-in-a-detail', 'badge-in-a-card': '#badge-in-a-card' },
+		sections: { badge: '#try-it', 'badge-statuses': '#badge-statuses', 'badge-in-a-list': '#badge-in-a-list', 'badge-in-a-detail': '#badge-in-a-detail', 'badge-in-a-card': '#badge-in-a-card', 'badge-props': '#props' },
 		demos: { badge: '#try-it', 'badge-statuses': '#demo-badge-statuses', 'badge-in-a-list': '#demo-badge-in-a-list', 'badge-in-a-detail': '#demo-badge-in-a-detail', 'badge-in-a-card': '#demo-badge-in-a-card' }
 	},
 	'components/figures': {
-		sections: { figures: '#try-it', 'long-values': '#in-a-card', change: '#over-a-list' },
+		sections: { figures: '#try-it', 'long-values': '#in-a-card', change: '#over-a-list', 'figures-props': '#props' },
 		demos: { figures: '#try-it', 'long-values': '#demo-in-a-card', change: '#demo-over-a-list' }
 	},
 	'components/images': {
-		sections: { ratios: '#ratios', 'radius-by-context': '#radius-by-context', 'on-and-without-an-image': '#on-and-without-an-image', 'loading-and-error': '#loading-and-error' },
+		sections: { ratios: '#ratios', 'radius-by-context': '#radius-by-context', 'on-and-without-an-image': '#on-and-without-an-image', 'loading-and-error': '#loading-and-error', 'lazy-image-props': '#props' },
 		demos: { ratios: '#ratios', 'radius-by-context': '#demo-radius-by-context', 'on-and-without-an-image': '#demo-on-and-without-an-image', 'loading-and-error': '#demo-loading-and-error' }
 	},
 	'components/line-items': {
-		sections: { 'line-items': '#try-it', read: '#read', edit: '#edit', 'not-available': '#not-available', 'slide-to-remove': '#slide-to-remove', 'line-items-rules': '#rules' },
+		sections: { 'line-items': '#try-it', read: '#read', edit: '#edit', 'not-available': '#not-available', 'slide-to-remove': '#slide-to-remove', 'line-items-rules': '#rules', 'swipe-remove-props': '#props' },
 		demos: { read: '#demo-read', edit: '#demo-edit', 'not-available': '#demo-not-available', 'slide-to-remove': '#demo-slide-to-remove', 'removed-line': '#demo-removed-line' }
 	},
 	'components/meter': {
-		sections: { meter: '#try-it', 'several-together': '#several-together' },
+		sections: { meter: '#try-it', 'several-together': '#several-together', 'meter-props': '#props' },
 		demos: { meter: '#demo-meter', 'several-together': '#demo-several-together' }
 	},
 	'components/page-dots': {
-		sections: { 'position-dots': '#try-it' },
+		sections: { 'position-dots': '#try-it', 'page-dots-props': '#props' },
 		demos: { 'position-dots-first': '#demo-position-dots-first', 'position-dots-last': '#demo-position-dots-last' }
 	},
 	'components/qr-code': {
-		sections: { 'qr-code': '#try-it', 'with-a-caption': '#with-a-caption', size: '#size', 'long-texts': '#long-texts' },
+		sections: { 'qr-code': '#try-it', 'with-a-caption': '#with-a-caption', size: '#size', 'long-texts': '#long-texts', 'qr-code-props': '#props' },
 		demos: { 'qr-code': '#demo-qr-code', 'with-a-caption': '#demo-with-a-caption', size: '#size' }
 	},
 	'components/time-left': {
-		sections: { 'time-left': '#try-it' },
+		sections: { 'time-left': '#try-it', 'time-left-props': '#props' },
 		demos: { 'time-left': '#demo-time-left' }
 	},
 	'components/feedback': {
-		sections: { notice: '#try-it', 'empty-state': '#empty-state', 'state-head': '#state-head', 'loading-and-progress': '#loading-and-progress' },
+		sections: { notice: '#try-it', 'empty-state': '#empty-state', 'state-head': '#state-head', 'loading-and-progress': '#loading-and-progress', 'notice-props': '#props' },
 		demos: { notice: '#demo-notice', 'empty-state': '#empty-state', 'state-head': '#state-head' }
 	},
 	'components/progress': {
-		sections: { progress: '#try-it', 'without-a-value': '#without-a-value' },
+		sections: { progress: '#try-it', 'without-a-value': '#without-a-value', 'progress-props': '#props' },
 		demos: { progress: '#demo-progress', 'without-a-value': '#demo-without-a-value' }
 	},
 	'components/toast': {
-		sections: { toast: '#try-it', motion: '#motion', gestures: '#gestures', resting: '#resting', 'touch-and-hold': '#touch-and-hold', 'drag-up': '#drag-up', 'released-before-32': '#released-before-32' },
+		sections: { toast: '#try-it', motion: '#motion', gestures: '#gestures', resting: '#resting', 'touch-and-hold': '#touch-and-hold', 'drag-up': '#drag-up', 'released-before-32': '#released-before-32', 'toast-props': '#props' },
 		demos: { toast: '#states', motion: '#demo-motion', resting: '#demo-resting' }
 	}
 };

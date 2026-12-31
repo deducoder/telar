@@ -51,6 +51,7 @@ export const docs: Docs = {
 			level: 2,
 			title: "States",
 			blocks: [
+				{ type: 'text', text: "Cuatro tonos, según lo que pasó." },
 				{ type: 'states', id: "tones", piece: "Toast", drawn: 200, states: [
 					{ id: "state-success", name: "Listo", text: "Algo salió bien." },
 					{ id: "state-info", name: "Info", text: "Algo que conviene saber." },

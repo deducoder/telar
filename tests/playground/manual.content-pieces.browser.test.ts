@@ -200,6 +200,10 @@ describe('the page of Progress in the manual', () => {
 			await pick(page, 'try-progress', 'Cuánto lleva', 'No se sabe');
 			await expect.poll(() => bar.getAttribute('aria-valuenow')).toBeNull();
 			await expect.poll(() => code(page, 'try-progress')).not.toContain('value=');
+			// What a control added to the bar goes away with Reiniciar, as in its code
+			await box(page, 'try-progress').getByRole('button', { name: 'Reiniciar ejemplo' }).click();
+			await expect.poll(() => bar.getAttribute('class')).not.toContain('t-progress--danger');
+			await expect.poll(() => code(page, 'try-progress')).not.toContain('error=');
 		} finally {
 			await page.close();
 		}
