@@ -27,6 +27,7 @@ export const attempt: Attempt = {
 	parts: ['chosen'],
 	screen: 420,
 	wide: true,
+	shape: 'Pestañas',
 	picks: [
 		{ name: 'Título', prop: 'title', options: [['Corto', {}], ['Largo', { title: 'Elementos por entregar en el centro' }]] },
 		{ name: 'Pestañas', prop: 'tabs', options: [['Cuatro', {}], ['Tres', { $places: 3 }], ['Sin pestañas', { $places: 0 }]] },

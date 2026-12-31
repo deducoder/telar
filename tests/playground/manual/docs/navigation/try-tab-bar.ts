@@ -25,6 +25,7 @@ export const attempt: Attempt = {
 	parts: ['bare'],
 	screen: 120,
 	wide: true,
+	shape: 'Lugares',
 	picks: [
 		{ name: 'Lugares', prop: 'tabs', options: [['Cuatro', {}], ['Tres', { $many: 3 }], ['Cinco', { $many: 5 }]] },
 		{ name: 'Conteo', prop: 'tabs', options: [['Sin conteo', {}], ['Tres', { $count: 3 }], ['Más de nueve', { $count: 12 }]] },

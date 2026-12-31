@@ -105,6 +105,12 @@ describe('the examples to try of the pieces to move around', () => {
 			await places.nth(1).click();
 			await expect.poll(() => places.nth(1).getAttribute('aria-current')).toBe('page');
 			await expect.poll(() => code(page, 'try-tab-bar')).toContain("label: 'Inicio'");
+			// The place a person was in may not be among fewer ones: the bar is born again in one it has
+			await places.nth(4).click();
+			await expect.poll(() => places.nth(4).getAttribute('aria-current')).toBe('page');
+			await pick(page, 'try-tab-bar', 'Lugares', 'Tres');
+			await expect.poll(() => places.count()).toBe(3);
+			await expect.poll(() => box(page, 'try-tab-bar').locator('[data-stage] .t-tabbar > a[aria-current="page"]').count()).toBe(1);
 			const links = box(page, 'try-link-selector').locator('[data-stage] a');
 			await pick(page, 'try-link-selector', 'Marcado', 'El segundo');
 			await expect.poll(() => links.nth(1).getAttribute('aria-current')).toBe('page');
@@ -124,6 +130,11 @@ describe('the examples to try of the pieces to move around', () => {
 		try {
 			const screen = box(page, 'try-tab-screen').locator('[data-stage] .t-screen');
 			await screen.waitFor();
+			const places = screen.locator('.t-tabbar > a');
+			await places.nth(3).click();
+			await expect.poll(() => places.nth(3).getAttribute('aria-current')).toBe('page');
+			await pick(page, 'try-tab-screen', 'Pestañas', 'Tres');
+			await expect.poll(() => screen.locator('.t-tabbar > a[aria-current="page"]').count()).toBe(1);
 			await pick(page, 'try-tab-screen', 'Pestañas', 'Sin pestañas');
 			await expect.poll(() => screen.locator('.t-tabbar-wrap').count()).toBe(0);
 			await box(page, 'try-tab-screen').getByRole('switch', { name: 'Con algo elegido' }).click();
