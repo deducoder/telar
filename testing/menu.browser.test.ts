@@ -28,6 +28,15 @@ describe('the menu helper of @deducoder/telar/testing', () => {
 		await page.close();
 	});
 
+	it('chooses an option of a menu that marks the one it has', async () => {
+		const page = await openFixture('TableFixture', { width: 390, height: 800 });
+		const sort = menu(page.raw, 'Ordenar', { timeout: 1500 });
+		await sort.choose('Precio');
+		await sort.closed();
+		expect(await page.attribute('.telar', 'data-sort')).toBe('price');
+		await page.close();
+	});
+
 	it('finds an unavailable option by its text, with the reason it shows', async () => {
 		const page = await openFixture('MenuFixture', { props: { off: '1' } });
 		const more = menu(page.raw, 'More', { timeout: 1500 });
