@@ -54,6 +54,8 @@
 	const text = () => example?.svelte ?? load().then((ready) => write(ready).svelte);
 
 	function reset() {
+		// What a control added goes too: the piece is given all its props again
+		for (const name of Object.keys(live)) delete live[name];
 		given = {};
 		chosen = fresh(attempt);
 		mode.reset();
