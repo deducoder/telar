@@ -263,6 +263,7 @@
 	"t-lock": "public",
 	"t-menu": "public",
 	"t-menu-fill": "public",
+	"t-menu-mark": "internal",
 	"t-menu-shadow": "public",
 	"t-menu-two": "internal",
 	"t-menu-wrap": "public",

@@ -958,6 +958,9 @@ div.t-dl-row:has(>.t-iconbtn,>:where(.t-tipwrap,.t-tipped)>.t-iconbtn){backgroun
 .t-menu :is(button,a){display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-photo);background:none;color:var(--text);font:400 15px/22px var(--font-text);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
 .t-menu :is(button,a).is-hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}@media (hover:hover){.t-menu :is(button,a):hover{background:color-mix(in srgb,var(--text) var(--state-hover),transparent)}}
 .t-menu :is(button,a) .t-ico{color:var(--text-muted)}
+/* The chosen one of a menu that is one choice, with its mark at the end */
+.t-menu [aria-checked="true"]{color:var(--accent);font-weight:500}
+.t-menu :is(button,a) .t-menu-mark{width:20px;height:20px;margin-left:auto;color:inherit}
 .t-menu :is(button,a).danger,.t-menu :is(button,a).danger .t-ico{color:var(--danger)}
 .t-menu :is(button,a).danger.is-hover:not(.is-off){background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}@media (hover:hover){.t-menu :is(button,a).danger:not(.is-off):hover{background:color-mix(in srgb,var(--danger) var(--state-danger-hover),transparent)}}
 .t-menu :is(button,a):is(:focus-visible:not([data-quiet]),.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:-1.5px}

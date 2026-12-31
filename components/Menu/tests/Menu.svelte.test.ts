@@ -376,3 +376,24 @@ describe('Menu with a link trigger', () => {
 		expect(document.activeElement).toBe(link());
 	});
 });
+
+describe('a Menu whose options are one choice', () => {
+	const by = [
+		{ value: 'name', label: 'Name', checked: false },
+		{ value: 'price', label: 'Price', checked: true, mark: 'M1 1Z' },
+		{ value: 'day', label: 'Day', checked: true }
+	];
+
+	it('says which one is chosen, with its mark at the end, and is moved through as any other', async () => {
+		const { onselect } = setup({ items: by });
+		await openMenu();
+		const all = Array.from(menu()!.querySelectorAll<HTMLElement>('[role="menuitemradio"]'));
+		expect(all.map((one) => one.getAttribute('aria-checked'))).toEqual(['false', 'true', 'true']);
+		expect(all.map((one) => one.querySelector('svg.t-menu-mark path')?.getAttribute('d'))).toEqual([undefined, 'M1 1Z', 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z']);
+		expect(all[1].lastElementChild?.matches('.t-menu-mark')).toBe(true);
+		expect(document.activeElement).toBe(all[0]);
+		press('ArrowDown');
+		press('Enter');
+		expect(onselect).toHaveBeenCalledWith('price');
+	});
+});

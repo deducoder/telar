@@ -38,6 +38,10 @@ Cada elemento lleva `value` y `label`, y si hace falta:
 
 Una opción que nunca aplica a ese elemento no se muestra.
 
+### One choice
+
+Un menú que es una elección, como por qué columna ordenar, lleva `checked` en todas sus opciones: la elegida va en color de acento con su marca al final, y un lector de pantalla dice cuál es. `mark` es el trazo de esa marca; sin él, una palomita.
+
 ### Links
 
 `href` y `target` hacen del elemento un enlace (`<a role="menuitem">`): tocarlo o Enter lo sigue y cierra el menú. Con `target="_blank"` lleva `rel="noopener noreferrer"`, y un enlace `off` se queda como opción deshabilitada. `hold` dice qué hace al mantenerlo presionado, igual que `triggerHold` en el botón.
@@ -119,7 +123,7 @@ Está siempre en la página: `t-menu-wrap` con su sombra `t-menu-shadow` y el me
 
 | File | Description |
 |---|---|
-| `tests/Menu.svelte.test.ts` | la apertura, los iconos, las opciones que no aplican, los enlaces y el disparador enlace (jsdom) |
+| `tests/Menu.svelte.test.ts` | la apertura, los iconos, la opción elegida, las opciones que no aplican, los enlaces y el disparador enlace (jsdom) |
 | `tests/Menu.browser.test.ts` | dónde se coloca, la opción que no aplica y Escape dentro de una hoja |
 | `tests/Menu.boxes.browser.test.ts` | que se vea entero dentro de lo que se desplaza, en el lugar que ya tenía, que siga a su botón, que uno más alto que la ventana se desplace por dentro y que la capa de abajo no cambie |
 | `tests/Menu.scroll.browser.test.ts` | que se cierre cuando una persona desplaza la página o lo que contiene su botón, sin cambiar de lado ni mover nada, y siga abierto cuando se desplazan sus opciones |
