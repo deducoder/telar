@@ -129,7 +129,7 @@ describe('what the README of each component says', () => {
 			Steps: ['statusLabels', 'countLabel'],
 			TabScreen: ['moreLabel', 'actionsLabel'],
 			TimePicker: ['placeholder', 'clearLabel', 'hourLabel', 'minuteLabel'],
-			Toolbar: ['filtersLabel']
+			Toolbar: ['filtersLabel', 'clearLabel']
 		});
 		for (const arrow of ['prevLabel', 'nextLabel']) expect(row('RangeField', arrow)).toContain('como en `DatePicker`');
 		expect(row('TimePicker', 'invalidText')).toContain('Sin él lo dice Telar');

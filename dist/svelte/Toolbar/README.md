@@ -41,6 +41,8 @@ Con `filters`, cada filtro es un `Select` suelto y chico, después de la búsque
 />
 ```
 
+Mientras hay alguno puesto, un botón los quita todos a la vez (`clearLabel`) sin tocar la búsqueda.
+
 Si no caben junto a la búsqueda, bajan todos juntos a su propio renglón, con las vistas al final.
 
 `all` nombra lo que filtra, como «Todas las categorías» y no «Todas», porque nada más lo dice a la vista. Para una sola cosa con pocas opciones también sirven las píldoras.
@@ -57,6 +59,7 @@ Si no caben junto a la búsqueda, bajan todos juntos a su propio renglón, con l
 | `filters` | `Filter[]` | | por qué se filtra, cada uno con su `key`, su `label` (el nombre, que solo se oye), su `all` (lo que dice sin elegir) y sus `options`, como las de `Select`; sin `filters` no hay ninguno |
 | `chosen` | `Record<string, string \| null>` | `{}` | enlazable; el `value` elegido en cada filtro, por su `key`; `null`, o sin ella, no filtra |
 | `filtersLabel` | `string` | `'Filtros'` | el nombre del grupo de filtros para un lector de pantalla |
+| `clearLabel` | `string` | `'Quitar filtros'` | el botón que quita todos los filtros; solo se ve mientras hay alguno puesto |
 
 ## Snippets
 
@@ -76,6 +79,7 @@ Si no caben junto a la búsqueda, bajan todos juntos a su propio renglón, con l
 
 - `shared/hold`: detiene el menú de Android al mantener presionado un enlace de control y hace que el iPhone muestre el estado presionado
 - `Select`: cada filtro, en su forma suelta y chica
+- `Button`: el que quita los filtros
 
 ## Tests
 

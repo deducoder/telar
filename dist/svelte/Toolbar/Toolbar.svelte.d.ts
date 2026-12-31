@@ -33,6 +33,8 @@ interface Props {
     chosen?: Record<string, string | null>;
     /** What the filters are for a screen reader. */
     filtersLabel?: string;
+    /** The button that takes every filter off, seen while one is on. */
+    clearLabel?: string;
     /** The pills, in their own row under the search. */
     pills?: Snippet;
     onsearch?: (value: string) => void;

@@ -116,6 +116,53 @@ describe('Toolbar', () => {
 		expect(says()).toEqual(['All the sections', 'Paused']);
 	});
 
+	it('takes every filter off at once, only while one is on, and leaves the search as it is', () => {
+		const onfilter = vi.fn(), onsearch = vi.fn();
+		setup({ filters, search: 'cup', onfilter, onsearch });
+		const clear = () => document.querySelector<HTMLButtonElement>('.t-toolbar-filters > .t-btn--text.t-btn--small');
+		expect(clear()).toBeNull();
+		pick(0, 'two');
+		expect(clear()!.textContent!.trim()).toBe('Quitar filtros');
+		pick(1, 'on');
+		// The button goes with the focus on it, so the first filter takes it
+		clear()!.focus();
+		clear()!.click();
+		flushSync();
+		expect(says()).toEqual(['All the sections', 'All the states']);
+		expect(onfilter).toHaveBeenLastCalledWith({ section: null, state: null });
+		expect(document.querySelector<HTMLInputElement>('.t-affix input')!.value).toBe('cup');
+		expect(onsearch).not.toHaveBeenCalled();
+		expect(clear()).toBeNull();
+		expect(document.activeElement).toBe(selects()[0]);
+	});
+
+	it('goes without the button when the only filter that was on is taken off, and says it in the words of the product', () => {
+		setup({ filters, chosen: { state: 'off' }, clearLabel: 'See all' });
+		expect(document.querySelector('.t-toolbar-filters > .t-btn')!.textContent!.trim()).toBe('See all');
+		pick(1, '');
+		expect(document.querySelector('.t-toolbar-filters > .t-btn')).toBeNull();
+	});
+
+	it('leaves what the product keeps in `chosen` that is no filter of now when it takes them off', () => {
+		const onfilter = vi.fn();
+		setup({ filters, chosen: { section: 'one', branch: 'north' }, onfilter });
+		document.querySelector<HTMLButtonElement>('.t-toolbar-filters > .t-btn')!.click();
+		flushSync();
+		expect(onfilter).toHaveBeenLastCalledWith({ section: null, state: null, branch: 'north' });
+	});
+
+	it.each([
+		['the first filter that can be used', [{ ...filters[0], options: [] }, filters[1]], () => selects()[1]],
+		['the search when none can', [{ ...filters[1], options: [] }], () => document.querySelector('.t-affix input')]
+	])('gives the focus of the button that goes to %s', (_, some, holder) => {
+		setup({ filters: some, chosen: { state: 'on' } });
+		const button = document.querySelector<HTMLButtonElement>('.t-toolbar-filters > .t-btn')!;
+		button.focus();
+		button.click();
+		flushSync();
+		expect(document.activeElement).toBe(holder());
+	});
+
 	it('has no filters without them, also with pills', () => {
 		setup({ filters: [], pills });
 		expect(document.querySelector('.t-toolbar-filters')).toBeNull();
