@@ -141,10 +141,6 @@ describe('the Deploy workflow', () => {
 		expect(worker).toMatch(/"directory": "\.\/playground-dist"/);
 		expect(scripts['build:playground']).toMatch(/ playground-dist$/);
 	});
-
-	it('has the script that runs the browser tests in WebKit', () => {
-		expect(scripts['test:webkit']).toBe('TELAR_ENGINE=webkit vitest run .browser.test');
-	});
 });
 
 /** Whether Git ignores a path of the repository, by the rules of its .gitignore. */

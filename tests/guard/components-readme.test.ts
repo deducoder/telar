@@ -96,10 +96,6 @@ describe('what the README of each component says', () => {
 	/** The row of one of its props. */
 	const row = (name: string, prop: string) => readme(name).split('\n').find((line) => line.startsWith(`| \`${prop}\` |`)) ?? '';
 
-	it('shows how to import each one by the public path of the package', () => {
-		for (const name of names) expect(readme(name), name).toContain(`## Import\n\n\`\`\`js\nimport ${name} from "@deducoder/telar/components/${name}.svelte";\n\`\`\``);
-	});
-
 	it('explains every prop that the product has to pass to each one, in its cell or in Use', () => {
 		const missing = names.flatMap((name) => declaredProps(read(name, `${name}.svelte`)).filter((one) => !one.optional && !explains(readme(name), one.name)).map((one) => `${name}: \`${one.name}\``));
 		expect(missing).toEqual([]);

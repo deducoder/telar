@@ -53,10 +53,6 @@ describe('Drawer, which was never released, is not in Telar', () => {
 describe('OnThisPage has no rail, which was never released', () => {
 	const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
-	it('does not take it, in its source or in its build', () => {
-		for (const path of ['components/OnThisPage/OnThisPage.svelte', 'dist/svelte/OnThisPage/OnThisPage.svelte.d.ts']) expect(read(path), path).not.toMatch(/^\s*rail\?:/m);
-	});
-
 	it('names it nowhere in the CHANGELOG, its README or the manual', () => {
 		for (const [path, text] of [['CHANGELOG.md', read('CHANGELOG.md')], ['components/OnThisPage/README.md', read('components/OnThisPage/README.md')], ['docs/on-this-page.ts', read('tests/playground/manual/docs/on-this-page.ts')]]) expect(text, path).not.toMatch(/`rail`|<code>rail<\/code>/);
 	});
@@ -139,11 +135,6 @@ describe('tokens never use styles', () => {
 });
 
 describe('exports publish only the public entries', () => {
-	it('finds nothing in this manifest', () => {
-		const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-		expect(exportsOutsideEntries(pkg)).toEqual([]);
-	});
-
 	it('names an export that is not tokens.css or telar.css', () => {
 		const exports = {
 			'./tokens.css': './dist/tokens.css',

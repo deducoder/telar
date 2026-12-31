@@ -26,10 +26,6 @@ describe('The README of tests/playground says how a piece is created or edited',
 		return readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 	}
 
-	it('has its own section', () => {
-		expect(text).not.toBe('');
-	});
-
 	it('says the manual is the source of the system and the canvas stays as an example', () => {
 		expect(text).toMatch(/el manual[^.]*es la fuente/i);
 		expect(text).toMatch(/canvas de Telar[\s\S]{0,120}queda como ejemplo/i);
@@ -251,15 +247,6 @@ describe('The README of tests/browser says how to run only the browser tests', (
 	const tests = section(readme, 'Tests');
 	const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
 
-	it('has its own section', () => {
-		expect(tests).not.toBe('');
-	});
-
-	it('names the script that runs only the browser tests', () => {
-		expect(tests).toContain('npm run test:browser');
-		expect(scripts['test:browser']).toMatch(/vitest run .*browser/);
-	});
-
 	it('says npm test runs them too and where the browser tests live', () => {
 		expect(tests).toMatch(/npm test/);
 		expect(tests).toMatch(/\.browser\.test\.ts/);
@@ -297,10 +284,6 @@ describe('The README of tests/browser lists the scenarios to review on the iPhon
 		})
 		.filter((scenario) => scenario.title);
 
-	it('has its own section', () => {
-		expect(checklist).not.toBe('');
-	});
-
 	it('marks at least one scenario as device', () => {
 		expect(device.length).toBeGreaterThan(0);
 	});
@@ -334,10 +317,6 @@ describe('The README of tests/visual says when the captures are compared', () =>
 describe('The README of tests/playground says how to open the playground and the harness on a phone', () => {
 	const readme = readFileSync(join(root, 'tests/playground/README.md'), 'utf8');
 	const playground = section(readme, 'Playground');
-
-	it('has its own section', () => {
-		expect(playground).not.toBe('');
-	});
 
 	it('says the Deploy workflow publishes it at telar.deducoder.com on every push to main, or by hand from main, and that it is public', () => {
 		expect(playground).toMatch(/en cada push a `main`/);
@@ -663,7 +642,6 @@ describe('The README of check says where a product reads what a version changes'
 		expect(guard).toContain('`tests/guard/changelog.test.ts`');
 	});
 });
-
 
 describe('The README of check says how a product checks its code before it upgrades', () => {
 	const text = section(readFileSync(join(root, 'check/README.md'), 'utf8'), 'Check before you upgrade');

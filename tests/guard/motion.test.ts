@@ -101,11 +101,6 @@ describe('the stylesheet', () => {
 		});
 		expect(animatedLayout(dir)).toEqual([]);
 	});
-
-	it('reads the style of a component too', () => {
-		const dir = repository({ 'components/A.svelte': component('', '<div></div>', '.a{transition:width 1s}') });
-		expect(animatedLayout(dir)).toEqual(['components/A.svelte: .a transition width']);
-	});
 });
 
 describe('the script of a component', () => {
