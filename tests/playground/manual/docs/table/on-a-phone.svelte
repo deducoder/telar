@@ -39,22 +39,29 @@
 	];
 </script>
 
-<div class="box">
-	<div class="scroll">
-		<div class="t-screen">
-			<div class="t-screen-body">
-				<AppBar title="Inventario" back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Agregar producto', icon: ADD, href: '#agregar' }]} sticky />
-				<p class="t-help">Lo que vendes, con lo que queda de cada cosa.</p>
-				<Table title="Productos" count="{products.length} en total" {columns} rows={products} href={(row) => `#${row.id}`} bind:selected {actions} />
+<div class="place">
+	<div class="box">
+		<div class="scroll">
+			<div class="t-screen">
+				<div class="t-screen-body">
+					<AppBar title="Inventario" back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Agregar producto', icon: ADD, href: '#agregar' }]} sticky />
+					<p class="t-help">Lo que vendes, con lo que queda de cada cosa.</p>
+					<Table title="Productos" count="{products.length} en total" {columns} rows={products} href={(row) => `#${row.id}`} bind:selected {actions} />
+				</div>
 			</div>
 		</div>
 	</div>
 </div>
 
 <style>
-	/* The box is the screen: what is fixed is fixed to it, and what scrolls is inside. */
+	/* The box is the screen: what is fixed is fixed to it, and what scrolls is inside. On a phone it is as wide as its place, which already has a frame. */
+	.place{ padding:24px}
 	.box{ transform:translateZ(0);position:relative;width:100%;max-width:390px;height:600px;margin:0 auto;border-radius:var(--radius-block);overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--text)}
 	.scroll{ height:100%;overflow:auto}
 	.scroll>.t-screen{ min-height:100%;padding-bottom:72px}
 	p{ margin:0}
+	@media (max-width:719px){
+		.place{ padding:0}
+		.box{ max-width:none;border-radius:0;box-shadow:none}
+	}
 </style>

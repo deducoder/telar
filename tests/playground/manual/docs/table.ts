@@ -9,7 +9,7 @@ export const docs: Docs = {
 			title: "Try it",
 			components: ["Table"],
 			blocks: [
-				{ type: 'text', text: "Las mismas columnas para muchas cosas. Se ordena desde sus encabezados y, con menos de 600 de ancho, cada fila se acomoda en renglones." },
+				{ type: 'text', text: "Las mismas columnas para muchas cosas. Se ordena desde sus encabezados y, en un lugar angosto, cada fila se acomoda en renglones." },
 				{ type: 'try', id: "try-table", piece: "Table" },
 			]
 		},
@@ -52,7 +52,7 @@ export const docs: Docs = {
 			title: "On a phone",
 			blocks: [
 				{ type: 'text', text: "Desplaza la lista: el título de la tabla toma el lugar de <code>AppBar</code> y lo regresa al volver. El símbolo de la derecha trae las casillas." },
-				{ type: 'demo', id: "on-a-phone", piece: "Table" },
+				{ type: 'demo', id: "on-a-phone", piece: "Table", flush: true },
 			]
 		},
 		{
@@ -70,7 +70,7 @@ export const docs: Docs = {
 		"<b>La primera columna es el nombre.</b> En un teléfono va arriba, y los demás textos van debajo.",
 		"<b>Los números a la derecha.</b> Con <code>type: 'number'</code> quedan uno bajo otro y se comparan. En un teléfono solo el último queda a la vista en su lugar.",
 		"<b>Una fila por renglón, sin rejilla.</b> Las cosas sueltas llevan su propia superficie; un grupo comparte una.",
-		"<b>Si llega arriba, todo es de la tabla.</b> En un teléfono <code>AppBar</code> le deja su lugar: nunca hay dos barras.",
+		"<b>Arriba, el lugar es suyo.</b> En un teléfono <code>AppBar</code> le deja su lugar: nunca hay dos barras.",
 		"<b>Una sola cosa se desplaza.</b> <code>fill</code> es para una tabla que es toda la pantalla. Con más contenido debajo, la tabla va con la página.",
 		"<b>Vacía dice por qué.</b> En <code>empty</code> va la razón y qué hacer, no solo «Sin datos»."
 	]

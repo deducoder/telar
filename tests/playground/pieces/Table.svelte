@@ -17,7 +17,7 @@
 			'Loading': 'table[aria-busy="true"] .t-skel',
 			'Empty': '.t-table--blank .t-table-empty > .t-empty',
 			'In its place': '.t-table--fill > .t-table-box thead',
-			'Without a title': 'table[aria-label="Productos"]',
+			'Without a title': 'table[aria-label="Elementos"]',
 			'Long texts': '.t-table--opens td.t-table-name > small'
 		}
 	};
@@ -31,48 +31,48 @@
 	const PAUSE = 'M520-200v-560h240v560H520Zm-320 0v-560h240v560H200Zm400-80h80v-400h-80v400Zm-320 0h80v-400h-80v400Zm0-400v400-400Zm320 0v400-400Z';
 
 	const columns: Column[] = [
-		{ key: 'name', label: 'Producto' },
-		{ key: 'kind', label: 'Categoría' },
-		{ key: 'price', label: 'Precio', type: 'number', format: (value: number) => `$${value}` },
+		{ key: 'name', label: 'Elemento' },
+		{ key: 'kind', label: 'Grupo' },
+		{ key: 'amount', label: 'Monto', type: 'number', format: (value: number) => `$${value}` },
 		{ key: 'state', label: 'Estado', type: 'status' }
 	];
-	const there = { status: 'done', label: 'Disponible' };
+	const there = { status: 'done', label: 'Hecho' };
 	const rows = [
-		{ id: 'taza', name: 'Taza de barro', kind: 'Cocina', price: 180, state: there },
-		{ id: 'rebozo', name: 'Rebozo de algodón', kind: 'Ropa', price: 950, state: { status: 'attention', label: 'Quedan pocas' } },
-		{ id: 'mantel', name: 'Mantel bordado', kind: 'Casa', price: 780, state: { status: 'paused', label: 'En pausa' } }
+		{ id: 'uno', name: 'Elemento uno', kind: 'Primero', amount: 180, state: there },
+		{ id: 'dos', name: 'Elemento dos', kind: 'Segundo', amount: 950, state: { status: 'attention', label: 'Por revisar' } },
+		{ id: 'tres', name: 'Elemento tres', kind: 'Tercero', amount: 780, state: { status: 'paused', label: 'En pausa' } }
 	];
 	const long = [
-		{ id: 'uno', name: 'Un nombre tan largo que no cabe en un renglón y baja al siguiente', kind: 'Una categoría que también es larga y sigue', price: 1234567, state: there },
-		{ id: 'dos', name: 'Contrato_final_revisado_con_todos_los_cambios_de_enero_version_definitiva', kind: 'Casa', price: 780, state: there }
+		{ id: 'uno', name: 'Un nombre tan largo que no cabe en un renglón y baja al siguiente', kind: 'Un grupo que también es largo y sigue', amount: 1234567, state: there },
+		{ id: 'dos', name: 'Contrato_final_revisado_con_todos_los_cambios_de_enero_version_definitiva', kind: 'Tercero', amount: 780, state: there }
 	];
 	const to = (row: { id: string }) => `#${row.id}`;
 	const total = { label: 'Total', value: '$1910' };
-	let chosen = $state(['rebozo']);
+	let chosen = $state(['dos']);
 
 	/** The row in the middle held in a state of the pointer or the keyboard. */
 	const held = (name: string) => (place: HTMLElement) => place.querySelectorAll('.t-table-row')[1].classList.add(name);
 </script>
 
-<State name="Default"><Table title="Productos" count="3 en total" {columns} {rows} /></State>
-<State name="Group"><Table kind="group" title="Ventas de hoy" {columns} {rows} {total} /></State>
-<State name="Opens"><Table title="Productos" {columns} {rows} href={to} /></State>
-<State name="Hover"><div {@attach held('is-hover')}><Table title="Productos" {columns} {rows} href={to} /></div></State>
-<State name="Pressed"><div {@attach held('is-active')}><Table title="Productos" {columns} {rows} href={to} /></div></State>
-<State name="Focus"><div {@attach held('is-focus')}><Table title="Productos" {columns} {rows} href={to} /></div></State>
-<State name="Current"><Table title="Productos" {columns} {rows} href={to} current="rebozo" /></State>
-<State name="Group focus"><div {@attach held('is-focus')}><Table kind="group" title="Ventas de hoy" {columns} {rows} {total} href={to} /></div></State>
-<State name="Sorted"><Table title="Productos" {columns} {rows} sort={{ by: 'price', down: true }} /></State>
+<State name="Default"><Table title="Elementos" count="3 en total" {columns} {rows} /></State>
+<State name="Group"><Table kind="group" title="Registros de hoy" {columns} {rows} {total} /></State>
+<State name="Opens"><Table title="Elementos" {columns} {rows} href={to} /></State>
+<State name="Hover"><div {@attach held('is-hover')}><Table title="Elementos" {columns} {rows} href={to} /></div></State>
+<State name="Pressed"><div {@attach held('is-active')}><Table title="Elementos" {columns} {rows} href={to} /></div></State>
+<State name="Focus"><div {@attach held('is-focus')}><Table title="Elementos" {columns} {rows} href={to} /></div></State>
+<State name="Current"><Table title="Elementos" {columns} {rows} href={to} current="dos" /></State>
+<State name="Group focus"><div {@attach held('is-focus')}><Table kind="group" title="Registros de hoy" {columns} {rows} {total} href={to} /></div></State>
+<State name="Sorted"><Table title="Elementos" {columns} {rows} sort={{ by: 'amount', down: true }} /></State>
 <!-- Over a box of its own, so its bar on a phone does not go to the foot of the gallery -->
-<State name="Chosen"><div class="frame"><Table title="Productos" {columns} {rows} href={to} bind:selected={chosen} actions={[{ label: 'Exportar', icon: EXPORT }, { label: 'Pausar', icon: PAUSE }]} /></div></State>
-<State name="Loading"><Table title="Productos" {columns} rows={[]} loading /></State>
+<State name="Chosen"><div class="frame"><Table title="Elementos" {columns} {rows} href={to} bind:selected={chosen} actions={[{ label: 'Exportar', icon: EXPORT }, { label: 'Pausar', icon: PAUSE }]} /></div></State>
+<State name="Loading"><Table title="Elementos" {columns} rows={[]} loading /></State>
 <State name="Empty">
-	<Table title="Productos" {columns} rows={[]}>
-		{#snippet empty()}<div class="t-empty"><h4>Aún no hay productos</h4><p>Los que agregues salen aquí.</p></div>{/snippet}
+	<Table title="Elementos" {columns} rows={[]}>
+		{#snippet empty()}<div class="t-empty"><h4>Aún no hay elementos</h4><p>Los que agregues salen aquí.</p></div>{/snippet}
 	</Table>
 </State>
-<State name="In its place"><div style="height:240px"><Table title="Productos" count="3 en total" {columns} {rows} href={to} fill /></div></State>
-<State name="Without a title"><Table label="Productos" {columns} {rows} /></State>
+<State name="In its place"><div style="height:240px"><Table title="Elementos" count="3 en total" {columns} {rows} href={to} fill /></div></State>
+<State name="Without a title"><Table label="Elementos" {columns} {rows} /></State>
 <State name="Long texts"><Table title="Un título que también es largo y no cabe en un renglón" count="2 en total" {columns} rows={long} href={to} /></State>
 
 <style>

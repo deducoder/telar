@@ -91,9 +91,9 @@ describe('the boxes of the examples of the manual', () => {
 						[...document.querySelectorAll<HTMLElement>('[data-demo]')].flatMap((demo) => {
 							const outer = demo.getBoundingClientRect().width;
 							const stage = demo.querySelector('[data-stage]')!;
-							// A box that fills most of its example, with a line or a ring of 1 around it
+							// A box that fills most of its example, with a line or a ring of 1 around it. The one of a Table that fills its place is of the piece: it says what scrolls
 							// The inner box of the examples of a component with one to try is of the manual, and there on purpose: only what is in it is read
-							const second = [...(stage.classList.contains('inset') ? [] : [stage]), ...stage.querySelectorAll('*')].some((el) => {
+							const second = [...(stage.classList.contains('inset') ? [] : [stage]), ...stage.querySelectorAll('*:not(.t-table--fill > .t-table-box)')].some((el) => {
 								const style = getComputedStyle(el);
 								const box = el.getBoundingClientRect();
 								// A line that is not seen, as the one a field keeps for its focus, frames nothing
