@@ -24,16 +24,22 @@ async function choose(page: Page, key: string) {
 
 /** How everything inside a box looks: what it changes from one state to another. */
 const looks = (page: Page, selector: string) =>
-	page.locator(selector).evaluate((box) =>
-		[box, ...box.querySelectorAll('*')]
+	page.locator(selector).evaluate((box) => {
+		// What turns without end is read where it starts: two readings would find it in two places
+		for (const one of box.getAnimations({ subtree: true })) {
+			if (one.effect?.getTiming().iterations !== Infinity) continue;
+			one.pause();
+			one.currentTime = 0;
+		}
+		return [box, ...box.querySelectorAll('*')]
 			.map((node) => {
 				const now = getComputedStyle(node);
 				const after = getComputedStyle(node, '::after');
 				const ring = now.outlineStyle === 'none' || now.outlineWidth === '0px' ? '' : [now.outlineColor, now.outlineOffset];
 				return [now.backgroundColor, now.color, now.opacity, now.boxShadow, now.transform, now.scale, now.filter, now.borderColor, now.textDecorationColor, ring, after.transform, after.borderColor, after.boxShadow, after.outlineStyle === 'none' ? '' : after.outlineColor, node.childElementCount ? '' : node.textContent].join(' ');
 			})
-			.join('\n')
-	);
+			.join('\n');
+	});
 
 /** The ten states as a page says them, written here apart from what puts the link. */
 const SAID = /(?<!mantener |manteniendo )(señalad|al señalar|presionad|al presionar|elegid[oa]|(?<!\p{L})foco(?!\p{L})|esperando|mientras espera|apagad|desactivad|deshabilitad|revisando|comprobad[oa]|(?<!\p{L})error(es)?(?!\p{L}))/iu;
