@@ -43,6 +43,20 @@ describe('a Table that fills its place', () => {
 			expect(await page.raw.locator('.t-table-many').innerText()).toBe('1 de 30 elegidos');
 		}));
 
+	it('leaves room for the bar of what is chosen in its own box, also when more rows come while it is there', () =>
+		using({ ...PHONE, props: { ...HIGH, choose: '', acts: '2' } }, async (page) => {
+			const only = (ids?: string) => page.raw.evaluate((ids) => (window as unknown as { only: (ids?: string) => void }).only(ids), ids);
+			const room = async (part: string) => parseFloat((await page.style(part, ['padding-bottom']))['padding-bottom']);
+			await only('p1 p2');
+			await page.settled();
+			await page.raw.getByRole('button', { name: 'Elegir varias' }).click();
+			await page.raw.locator('tbody .t-check').first().check();
+			await page.settled();
+			await only();
+			await expect.poll(() => room('.t-table-box')).toBeGreaterThan(60);
+			expect(await room('#place')).toBe(16);
+		}));
+
 	it('is as high as its rows when they fit', () =>
 		using({ props: { ...HIGH, lines: '2' } }, async (page) => {
 			const [box] = await boxes(page, '.t-table-box');

@@ -208,9 +208,18 @@
 	/** The box of the list scrolls by itself, and its rows are under the headers. */
 	let box = $state<HTMLElement>();
 	let passed = $state(false);
+	/** Its rows do not fit in its place, which changes as they come and go. */
+	let spills = $state(false);
+	$effect(() => {
+		if (!fill || !box || typeof ResizeObserver === 'undefined') return;
+		const list = box;
+		const watch = new ResizeObserver(() => (spills = list.scrollHeight > list.clientHeight));
+		for (const one of [list, ...list.children]) watch.observe(one);
+		return () => watch.disconnect();
+	});
 	const content = reach();
 	/** What an `ActionBar` covers the end of: the box of the list when it is what scrolls. */
-	const covered = $derived(fill && small && box && box.scrollHeight > box.clientHeight ? box : scroller);
+	const covered = $derived(fill && small && box && spills ? box : scroller);
 	// As in `ActionBar`: up to three are in view. With more, the first two, and a menu has the others
 	const seen = $derived(actions.length > 3 ? actions.slice(0, 2) : actions);
 	const rest = $derived(actions.slice(seen.length));
