@@ -19,6 +19,11 @@ export interface Sort {
     by: string;
     down?: boolean;
 }
+/** What it says by itself. */
+export interface Texts {
+    /** The button that sorts, on a phone. */
+    sort: string;
+}
 import '../shared/hold.js';
 declare function $$render<R extends {
     id: string;
@@ -50,6 +55,8 @@ declare function $$render<R extends {
         current?: string;
         /** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
         sort?: Sort;
+        /** Its own texts, each one apart. */
+        texts?: Partial<Texts>;
     };
     exports: {};
     bindings: "sort";

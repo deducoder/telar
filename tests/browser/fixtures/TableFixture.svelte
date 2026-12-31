@@ -5,9 +5,9 @@
 	 * A table of products, or a group with the sales of a day (`kind`). `lines` is how many products there are, `status` adds the column of
 	 * the state, and `box` is how wide the place of the table is. With `opens` each row is a link, all but the second one, which opens nothing; with
 	 * `heard` the product opens it by itself, with a link or without one. `by` and `down` are how it starts sorted, and `gap` leaves
-	 * the second product with no price.
+	 * the second product with no price. `texts` writes its own in English.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
@@ -15,7 +15,8 @@
 	const open = $derived({
 		href: opens ? (row: { id: string }) => (row.id.endsWith('2') ? undefined : `#${row.id}`) : undefined,
 		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
-		current: current || undefined
+		current: current || undefined,
+		texts: texts ? { sort: 'Sort' } : undefined
 	});
 	const money = (value?: number) => (value === undefined ? 'Sin precio' : `$${value.toLocaleString('en-US')}`);
 	const NAMES = ['Taza de barro', 'Rebozo de algodón', 'Libreta cosida', 'Lámpara de palma', 'Mantel bordado'];

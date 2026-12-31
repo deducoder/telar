@@ -23,11 +23,20 @@
 		by: string;
 		down?: boolean;
 	}
+
+	/** What it says by itself. */
+	export interface Texts {
+		/** The button that sorts, on a phone. */
+		sort: string;
+	}
+
+	const TEXTS: Texts = { sort: 'Ordenar' };
 </script>
 
 <script lang="ts" generics="R extends { id: string; [key: string]: any }">
 	import '../shared/hold.js';
 	import Badge from '../Badge/Badge.svelte';
+	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { ordered } from './order';
 
@@ -54,14 +63,19 @@
 		current?: string;
 		/** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
 		sort?: Sort;
+		/** Its own texts, each one apart. */
+		texts?: Partial<Texts>;
 	}
 
 	const ARROW = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+	const DOWN = 'M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z';
+	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable() }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), texts }: Props = $props();
 
 	const uid = $props.id();
+	const say = $derived({ ...TEXTS, ...texts });
 	const group = $derived(kind === 'group');
 	/** Where the total goes. */
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
@@ -71,9 +85,10 @@
 	const tracks = $derived(columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
 
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
+	const orders = $derived(columns.map((column) => ({ value: column.key, label: column.label, checked: column.key === sort?.by, mark: sort?.down ? DOWN : UP })));
 	const by = $derived(columns.find((column) => column.key === sort?.by));
 	const sorted = $derived(by ? ordered(rows, (row) => (by.type === 'status' ? valueOf(row, by)?.label : valueOf(row, by)), sort?.down) : rows);
-	function turn({ key }: Column<R>) {
+	function turn(key: string) {
 		sort = { by: key, down: sort?.by === key && !sort.down };
 	}
 	/** What a phone says under the name: the rest of the texts, and the state when its symbol is not in view. */
@@ -107,17 +122,22 @@
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
 <div class={['t-table', group && 't-table--group', opens && 't-table--opens']} style:--t-table-cols={tracks}>
-	{#if title || (count && !group)}
-		<div class="t-table-head">
+	<div class={['t-table-head', !title && (!count || group) && 't-table-head--bare']}>
+		<div class="t-table-id">
 			{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
 			{#if count && !group}<span class="t-table-count">{count}</span>{/if}
 		</div>
-	{/if}
+		<div class="t-table-acts">
+			<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
+				{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SORT} /></svg>{/snippet}
+			</Menu>
+		</div>
+	</div>
 	<div class="t-table-box">
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label}>
 			<thead role="rowgroup">
 				<tr role="row">
-					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button><span class="t-table-said">{column.label}</span></th>{/each}
+					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column.key)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button><span class="t-table-said">{column.label}</span></th>{/each}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">

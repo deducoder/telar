@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { boxes, cells, using } from '../../../tests/browser/table';
+import { PHONE, boxes, cells, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -75,5 +75,51 @@ describe('a Table sorted from its headers', () => {
 			expect(await sorted(page)).toEqual(['descending', null, null, null]);
 			expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Producto');
 			for (const { height } of await boxes(page, '.t-table-sort')) expect(height).toBe(44);
+		}));
+});
+
+describe('a Table sorted from its title, on a phone', () => {
+	const opener = (page: FixturePage) => page.raw.getByRole('button', { name: 'Ordenar' });
+	const option = (page: FixturePage, name: string) => page.raw.getByRole('menuitemradio', { name });
+
+	it('has a symbol that opens a menu with its columns, sorts by the one that is chosen and marks it', () =>
+		using({ ...PHONE, props: { status: '1' } }, async (page) => {
+			await opener(page).click();
+			expect(await page.raw.getByRole('menuitemradio').allInnerTexts()).toEqual(['Producto', 'Categoría', 'Existencias', 'Precio', 'Estado']);
+			expect(await page.raw.locator('[role=menuitemradio][aria-checked=true]').count()).toBe(0);
+			await option(page, 'Precio').click();
+			expect(await column(page, 3)).toEqual(['$120', '$180', '$780', '$950', '$1,450']);
+			await opener(page).click();
+			expect(await page.raw.locator('[role=menuitemradio][aria-checked=true]').innerText()).toBe('Precio');
+			const up = await page.attribute('.t-menu-mark path', 'd');
+			// The same one again goes the other way, and its arrow too
+			await option(page, 'Precio').click();
+			expect(await column(page, 3)).toEqual(['$1,450', '$950', '$780', '$180', '$120']);
+			await opener(page).click();
+			expect(await page.attribute('.t-menu-mark path', 'd')).not.toBe(up);
+		}));
+
+	it('is in the line of the title, at the right, with the count under it, and is touched in 44', () =>
+		using({ ...PHONE }, async (page) => {
+			const [button] = await boxes(page, '.t-table-acts button');
+			const [title] = await boxes(page, '.t-table-title');
+			const [count] = await boxes(page, '.t-table-count');
+			expect([button.width, button.height]).toEqual([44, 44]);
+			expect(count.top).toBeGreaterThanOrEqual(title.bottom - 1);
+			expect(count.left).toBe(title.left);
+			expect(button.left).toBeGreaterThan(title.right);
+			// What is pressed ends where the rows do
+			expect(button.right).toBe((await boxes(page, 'tbody tr'))[0].right);
+		}));
+
+	it('leaves when the table has room for its headers, with no empty line when it has no title', () =>
+		using({ props: { kind: 'group', title: '' } }, async (page) => {
+			expect(await opener(page).count()).toBe(0);
+			expect((await boxes(page, '.t-table-box'))[0].top).toBe((await boxes(page, '.t-table'))[0].top);
+		}));
+
+	it('takes its text from the product', () =>
+		using({ ...PHONE, props: { texts: '1' } }, async (page) => {
+			expect(await page.raw.getByRole('button', { name: 'Sort' }).count()).toBe(1);
 		}));
 });
