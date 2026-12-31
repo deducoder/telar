@@ -98,7 +98,8 @@ Al aparecer no mueve el foco. Si se va con el foco en ella, porque su acción de
 | File | Description |
 |---|---|
 | `tests/ActionBar.browser.test.ts` | que llega y se va con lo elegido y cerrada no se alcanza; su movimiento, y sin él con menos movimiento; una, dos y tres acciones a la vista, con nombres largos a 320 y una apagada; hasta 432 al centro; su nombre y a dónde va el foco |
-| `tests/ActionBar.more.browser.test.ts` | que con cuatro o más quedan dos y «Más», cómo abre las demás, una apagada adentro, el foco y el aviso de `moreLabel` |
+| `tests/ActionBar.more.browser.test.ts` | que con cuatro o más quedan dos y «Más», cómo abre las demás, una apagada adentro y el foco |
 | `tests/ActionBar.place.browser.test.ts` | que nunca se ve junto a la barra de pestañas, ni a media animación; el desvanecido, la barra de resumen y un menú de la lista; que va al centro de la lista y se mueve con el menú lateral; que la última fila queda a la vista en cada marco, en la página y con `scroller` |
 | `tests/ActionBar.small.browser.test.ts` | que al bajar mide 52 con todos los nombres completos y al subir regresa, de 320 a 1280; su movimiento, y sin él con menos movimiento; el rebote del iPhone, una página corta, `scroller`, su menú y un `Dialog` |
+| `tests/ActionBar.svelte.test.ts` | el aviso de que falta `moreLabel`, una vez y solo con cuatro acciones o más (jsdom) |
 | `tests/ActionBar.server.test.ts` | cómo la dibuja el servidor, abierta y cerrada, y que despierta en su lugar |
