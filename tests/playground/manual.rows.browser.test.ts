@@ -20,7 +20,7 @@ const ROOMS = `[...document.querySelectorAll('[data-stage] .t-group')].filter((g
 })`;
 
 /** The pages whose examples draw link rows. */
-const drawing = ['components/badges', 'components/figures', 'components/lists'];
+const drawing = ['components/badges', 'components/disclosure', 'components/figures', 'components/lists', 'components/navigation', 'components/steps', 'components/tab-screen'];
 
 describe('link rows in the examples of the manual', () => {
 	// One case for each page: each one opens a page and waits for it, and all of them in one case do not fit in its time limit
@@ -31,7 +31,7 @@ describe('link rows in the examples of the manual', () => {
 				await page.raw.waitForSelector('[data-stage]');
 				await page.raw.waitForTimeout(500);
 				const found = await page.raw.evaluate<Room[]>(ROOMS);
-				// Badges, Figures and Lists draw them, and no other page does: the ones of Sheets have no box of their own
+				// These pages draw them, and no other one does: the ones of Sheets have no box of their own
 				expect(found.length > 0).toBe(drawing.includes(path));
 				expect(found.filter((room) => new Set([room.top, room.bottom, room.left, room.right]).size > 1)).toEqual([]);
 			} finally {
