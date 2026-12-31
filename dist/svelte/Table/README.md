@@ -67,6 +67,20 @@ Sin `sort`, las filas salen en el orden del producto hasta que alguien toca un e
 <Table title="Productos" {columns} {rows} bind:sort />
 ```
 
+### Choosing rows
+
+Con `bind:selected` cada fila lleva su casilla y el producto recibe los `id` elegidos. Al elegir, la línea del título cambia por la cuenta, con una X para no dejar ninguna, y la casilla del encabezado elige o quita todas.
+
+```svelte
+<script>
+	let selected = $state([]);
+</script>
+
+<Table title="Productos" {columns} {rows} bind:selected />
+```
+
+En un teléfono las casillas no están a la vista: las trae un símbolo junto al título. Mientras se elige, tocar una fila la elige en lugar de abrirla, y «Listo» termina. Si el producto deja `selected` vacío, el título regresa.
+
 ### On a phone
 
 Con menos de 600 de ancho cada fila se acomoda en renglones y nada se desliza de lado: el nombre arriba, los demás datos debajo y la última columna de números a la vista. Lo decide el ancho de la tabla, no el de la ventana: en una columna angosta de una computadora se ve igual. Un lector de pantalla sigue oyendo cada dato con su encabezado.
@@ -87,7 +101,8 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 | `href` | `(row) => string \| undefined` | | a dónde lleva cada fila |
 | `current` | `string` | | el `id` de la fila que está abierta |
 | `sort` | `{ by: string; down?: boolean }` | | por la `key` de cuál columna se ordena y, con `down`, de la última a la primera; enlazable |
-| `texts` | `{ sort?: string }` | `{ sort: 'Ordenar' }` | sus propios textos: `sort`, el botón que ordena en un teléfono |
+| `selected` | `string[]` | | los `id` de las filas elegidas; con él, cada fila lleva su casilla; enlazable |
+| `texts` | `{ sort?, pick?, all?, done?, stop?: string; one?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo», y `stop`, «Dejar de elegir» |
 
 ## Events
 
@@ -101,6 +116,8 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 - `shared/deprecated`: el aviso en desarrollo
 - `shared/status`: los estados de una columna
 - `Badge`: el estado de una fila
+- `Button`: «Listo»
+- `IconButton`: el símbolo que trae las casillas y la X que no deja ninguna elegida
 - `Menu`: las columnas por las que se ordena en un teléfono
 - `order`: el orden de las filas por una de sus columnas
 
@@ -112,3 +129,4 @@ Ahí no hay encabezados que tocar: un símbolo junto al título abre un menú co
 | `tests/Table.open.browser.test.ts` | la fila que se toca entera, su flecha, sus estados y la línea que se oculta junto a ella; `onopen`, la que está abierta y el estado como símbolo |
 | `tests/Table.sort.browser.test.ts` | el orden desde los encabezados y desde el título en un teléfono, en los dos sentidos y con el teclado; números, horas y estados en su orden, y lo que no tiene valor al final |
 | `tests/Table.phone.browser.test.ts` | cada fila en renglones a 390 y 320, sin nada de lado; la suma bajo sus números, lo que oye un lector de pantalla y la forma según el ancho de la tabla |
+| `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |

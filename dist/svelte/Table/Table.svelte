@@ -28,14 +28,37 @@
 	export interface Texts {
 		/** The button that sorts, on a phone. */
 		sort: string;
+		/** The button that starts choosing, on a phone. */
+		pick: string;
+		/** The checkbox of all, seen on a phone while none is chosen. */
+		all: string;
+		/** The checkbox of a row, by its name. */
+		one: (name: string) => string;
+		/** How many are chosen of how many there are. */
+		chosen: (count: number, of: number) => string;
+		/** The button that ends choosing, on a phone. */
+		done: string;
+		/** The X that leaves none chosen. */
+		stop: string;
 	}
 
-	const TEXTS: Texts = { sort: 'Ordenar' };
+	const TEXTS: Texts = {
+		sort: 'Ordenar',
+		pick: 'Elegir varias',
+		all: 'Elegir todo',
+		one: (name) => `Elegir ${name}`,
+		chosen: (count, of) => `${count} de ${of} elegidos`,
+		done: 'Listo',
+		stop: 'Dejar de elegir'
+	};
 </script>
 
 <script lang="ts" generics="R extends { id: string; [key: string]: any }">
+	import { tick } from 'svelte';
 	import '../shared/hold.js';
 	import Badge from '../Badge/Badge.svelte';
+	import Button from '../Button/Button.svelte';
+	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { ordered } from './order';
@@ -63,16 +86,20 @@
 		current?: string;
 		/** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
 		sort?: Sort;
+		/** The `id` of the rows that are chosen. With it, each row has its checkbox. */
+		selected?: string[];
 		/** Its own texts, each one apart. */
 		texts?: Partial<Texts>;
 	}
 
 	const ARROW = 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z';
+	const PICK = 'M222-200 80-342l56-56 85 85 170-170 56 57-225 226Zm0-320L80-662l56-56 85 85 170-170 56 57-225 226Zm298 240v-80h360v80H520Zm0-320v-80h360v80H520Z';
+	const X = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 	const DOWN = 'M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z';
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), texts }: Props = $props();
 
 	const uid = $props.id();
 	const say = $derived({ ...TEXTS, ...texts });
@@ -82,7 +109,51 @@
 	const opens = $derived(!!(href || onopen));
 	// The state of a row that opens is only its symbol, as in a list: its name is in the detail
 	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(104px,max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
-	const tracks = $derived(columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
+	const tracks = $derived((selected ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
+
+	let root = $state<HTMLElement>();
+	/** The table is laid out as on a phone, the same width as in telar.css. */
+	const narrow = () => !!root && root.getBoundingClientRect().width < 600;
+
+	// On a phone choosing starts and ends with a button, so it goes on with none chosen. With room, it is only having some
+	let began = $state(false);
+	const chosen = $derived(rows.filter((row) => selected?.includes(row.id)).length);
+	const choosing = $derived(!!selected && (began || chosen > 0));
+	/** What is chosen was changed here, and not by the product. */
+	let mine = false;
+	$effect.pre(() => {
+		const none = !selected?.length;
+		if (!mine && none) began = false;
+		mine = false;
+	});
+	function choose(ids: string[]) {
+		mine = true;
+		selected = ids;
+		began = ids.length > 0 || narrow();
+	}
+	const toggle = (id: string) => choose(selected?.includes(id) ? selected.filter((one) => one !== id) : [...(selected ?? []), id]);
+	function toggleAll() {
+		const here = rows.map((row) => row.id);
+		const others = (selected ?? []).filter((id) => !here.includes(id));
+		choose(chosen === rows.length ? others : [...others, ...here]);
+	}
+	const focusOn = (selector: string) => tick().then(() => root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
+	function start() {
+		began = true;
+		focusOn('.t-table-all .t-check');
+	}
+	function stop() {
+		choose([]);
+		began = false;
+		focusOn(narrow() ? '.t-table-acts .t-iconbtn:not([aria-haspopup])' : 'thead .t-check');
+	}
+	/** While rows are chosen on a phone, a touch anywhere in one chooses it, also over its link. */
+	function touched(event: MouseEvent, row: R) {
+		if (!choosing || !narrow() || (event.target as Element).closest('.t-check')) return;
+		event.preventDefault();
+		event.stopPropagation();
+		toggle(row.id);
+	}
 
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
 	const orders = $derived(columns.map((column) => ({ value: column.key, label: column.label, checked: column.key === sort?.by, mark: sort?.down ? DOWN : UP })));
@@ -119,35 +190,56 @@
 <!-- Seen on a phone, where the cells it is made of are only heard -->
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
+{#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
+{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} checked={chosen > 0 && chosen === rows.length} indeterminate={chosen > 0 && chosen < rows.length} onchange={toggleAll} />{/snippet}
+
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens']} style:--t-table-cols={tracks}>
-	<div class={['t-table-head', !title && (!count || group) && 't-table-head--bare']}>
-		<div class="t-table-id">
-			{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
-			{#if count && !group}<span class="t-table-count">{count}</span>{/if}
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', choosing && 'is-choosing']} bind:this={root} style:--t-table-cols={tracks}>
+	<div class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}>
+		<div class="t-table-line" inert={choosing}>
+			<div class="t-table-id">
+				{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
+				{#if count && !group}<span class="t-table-count">{count}</span>{/if}
+			</div>
+			<div class="t-table-acts">
+				<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
+					{#snippet trigger()}{@render drawing(SORT)}{/snippet}
+				</Menu>
+				{#if selected}<IconButton label={say.pick} variant="text" onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
+			</div>
 		</div>
-		<div class="t-table-acts">
-			<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
-				{#snippet trigger()}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={SORT} /></svg>{/snippet}
-			</Menu>
-		</div>
+		{#if selected}
+			{@const counted = chosen ? say.chosen(chosen, rows.length) : ''}
+			<div class="t-table-chosen" inert={!choosing}>
+				<label class="t-table-all">{@render ofAll()}<span>{counted || say.all}</span></label>
+				<span class="t-table-stop"><IconButton label={say.stop} variant="text" onclick={stop}>{@render drawing(X)}</IconButton></span>
+				<span class="t-table-many">{counted}</span>
+				<span class="t-table-done"><Button variant="text" small onclick={stop}>{say.done}</Button></span>
+			</div>
+			<span class="t-vh" role="status">{counted}</span>
+		{/if}
 	</div>
 	<div class="t-table-box">
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label}>
 			<thead role="rowgroup">
 				<tr role="row">
+					{#if selected}<th role="columnheader" scope="col" class="t-table-check">{@render ofAll()}</th>{/if}
 					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column.key)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button><span class="t-table-said">{column.label}</span></th>{/each}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">
 				{#each sorted as row (row.id)}
 					{@const to = href?.(row)}
-					{@const touched = to !== undefined || (!!onopen && !href)}
+					{@const opened = to !== undefined || (!!onopen && !href)}
 					{@const here = row.id === current ? 'true' : undefined}
-					<tr role="row" class={[touched && 't-table-row', here && 'is-current']}>
+					{@const on = !!selected?.includes(row.id)}
+					<!-- What is touched is its checkbox, which the keyboard and a screen reader have: the row only makes it bigger -->
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
+					<tr role="row" class={[opened && 't-table-row', here && 'is-current', on && 'is-chosen']} onclickcapture={(event) => touched(event, row)}>
+						{#if selected}<td role="cell" class="t-table-check"><input type="checkbox" class="t-check" aria-label={say.one(written(row, columns[0]))} checked={on} onchange={() => toggle(row.id)} /></td>{/if}
 						{#each columns as column, at (column.key)}
-							{#if !at && touched}
+							{#if !at && opened}
 								<td role="cell" class="t-table-name">
 									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={here} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
 									{:else}<button type="button" class="t-table-open" aria-current={here} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
@@ -166,6 +258,7 @@
 			{#if total && group}
 				<tfoot role="rowgroup">
 					<tr role="row">
+						{#if selected}<td role="cell" class="t-table-check"></td>{/if}
 						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>{at === 0 ? total.label : at === sum ? total.value : ''}</td>{/each}
 					</tr>
 				</tfoot>

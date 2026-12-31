@@ -5,13 +5,16 @@
 	 * A table of products, or a group with the sales of a day (`kind`). `lines` is how many products there are, `status` adds the column of
 	 * the state, and `box` is how wide the place of the table is. With `opens` each row is a link, all but the second one, which opens nothing; with
 	 * `heard` the product opens it by itself, with a link or without one. `by` and `down` are how it starts sorted, and `gap` leaves
-	 * the second product with no price. `texts` writes its own in English.
+	 * the second product with no price. `texts` writes its own in English. With `choose` its rows are
+	 * chosen, those it names from the start; `#empty` is a button of the product that leaves none.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
 	let sort = $state(by ? { by, down: !!down } : undefined);
+	// svelte-ignore state_referenced_locally
+	let chosen = $state(choose === undefined ? undefined : choose.split(' ').filter((id) => id.startsWith('p') || id.startsWith('v')));
 	const open = $derived({
 		href: opens ? (row: { id: string }) => (row.id.endsWith('2') ? undefined : `#${row.id}`) : undefined,
 		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
@@ -55,12 +58,13 @@
 	]);
 </script>
 
-<div class="telar" data-theme={theme} data-said={said} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
+<div class="telar" data-theme={theme} data-said={said} data-chosen={chosen?.join(' ')} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
 	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px` : ''}">
 		{#if kind === 'group'}
-			<Table {...open} bind:sort {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
+			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={[...sales]} total={{ label: 'Cobrado', value: '$420' }} />
 		{:else}
-			<Table {...open} bind:sort title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
+			<Table {...open} bind:sort bind:selected={chosen} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={products} />
 		{/if}
 	</div>
+	{#if chosen}<button id="empty" type="button" onclick={() => (chosen = [])}>Ninguna</button>{/if}
 </div>

@@ -23,6 +23,18 @@ export interface Sort {
 export interface Texts {
     /** The button that sorts, on a phone. */
     sort: string;
+    /** The button that starts choosing, on a phone. */
+    pick: string;
+    /** The checkbox of all, seen on a phone while none is chosen. */
+    all: string;
+    /** The checkbox of a row, by its name. */
+    one: (name: string) => string;
+    /** How many are chosen of how many there are. */
+    chosen: (count: number, of: number) => string;
+    /** The button that ends choosing, on a phone. */
+    done: string;
+    /** The X that leaves none chosen. */
+    stop: string;
 }
 import '../shared/hold.js';
 declare function $$render<R extends {
@@ -55,11 +67,13 @@ declare function $$render<R extends {
         current?: string;
         /** How it is sorted. Without it, the rows are in the order of the product until a header is touched. */
         sort?: Sort;
+        /** The `id` of the rows that are chosen. With it, each row has its checkbox. */
+        selected?: string[];
         /** Its own texts, each one apart. */
         texts?: Partial<Texts>;
     };
     exports: {};
-    bindings: "sort";
+    bindings: "sort" | "selected";
     slots: {};
     events: {};
 };
@@ -70,7 +84,7 @@ declare class __sveltets_Render<R extends {
     props(): ReturnType<typeof $$render<R>>['props'];
     events(): ReturnType<typeof $$render<R>>['events'];
     slots(): ReturnType<typeof $$render<R>>['slots'];
-    bindings(): "sort";
+    bindings(): "sort" | "selected";
     exports(): {};
 }
 interface $$IsomorphicComponent {
