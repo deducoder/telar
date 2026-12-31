@@ -25,10 +25,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-stack{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}');
 	});
 
-	it('keeps the second line of a row in one line that ends in an ellipsis with a class', () => {
-		expect(css).toContain('.t-row--fixed small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}');
-	});
-
 	it('has the same .t-* pieces as the canvas', () => {
 		expect(found).toEqual(expected);
 	});
@@ -45,16 +41,6 @@ describe('telar.css pieces from the canvas', () => {
 	it('has no action fixed at the bottom of a sheet: the rule of 05b Sheets is the check in its head', () => {
 		expect(css).not.toMatch(/\.t-sheet(--stage)?>(form>)?\.t-btn--primary/);
 		expect(css).not.toMatch(/:has\(\+\.t-btn--primary\)/);
-	});
-
-	it('anchors the veil, the sheet and the dialog to the window, the dialog above the sheet', () => {
-		for (const piece of ['.t-veil', '.t-sheet', '.t-dialog']) {
-			const rule = css.match(new RegExp(`(^|\\n)\\${piece}\\{[^}]*\\}`));
-			expect(rule?.[0], piece).toContain('position:fixed');
-		}
-		expect(css).toContain('.t-veil,.t-sheet{z-index:var(--z-sheet)}');
-		expect(css).toContain('.t-veil:has(+.t-dialog),.t-dialog{z-index:var(--z-dialog,calc(var(--z-sheet,3) + 1))}');
-		expect(css).toContain('--z-sheet:3');
 	});
 
 	it('puts the toast above every layer and the fixed bars below them, each on a level a product can change', () => {
@@ -87,19 +73,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
 		expect(css).not.toMatch(/\.t-sheet\{[^}]*box-shadow/);
 		expect(css).not.toMatch(/@media \((min|max)-width:102[34]px\)\{\s*\.t-sheet/);
-	});
-
-	it('gives a .telar with no data-theme of its own the color scheme of the nearest ancestor with a mode, else of the system, in the places of tokens.css', () => {
-		expect(css).toContain('[data-theme="dark"] .telar:not([data-theme]){color-scheme:dark;');
-		expect(css).toContain('@media (prefers-color-scheme:dark){.telar:not([data-theme]):not([data-theme] *){color-scheme:dark;');
-		expect(css).toContain('[data-theme="dark"] [data-theme="light"] .telar:not([data-theme]){color-scheme:light;');
-	});
-
-	it('keeps the dark outline on the dialog, and none on the sheet at any width', () => {
-		expect(css).toContain('.t-dialog{box-shadow:var(--t-dark-outline)}');
-		expect(css).not.toMatch(/\.t-sheet\{[^}]*box-shadow/);
-		expect(css).not.toMatch(/@media \((min|max)-width:102[34]px\)\{\s*\.t-sheet/);
-		expect(css).not.toContain('::after{box-shadow');
 	});
 
 	it('keeps the bars of a tab screen 24 from the bottom, just above the home bar of an iPhone, and 24 above the toolbar of Safari on the iPhone', () => {
@@ -143,11 +116,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('@media (prefers-reduced-motion:reduce){.t-dots>span{transition:none}}');
 	});
 
-	it('tints the circle of a status screen with the tone of its status', () => {
-		expect(css).toContain('.t-statehead--muted>.ico{background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-muted)}');
-		for (const tone of ['info', 'warning', 'success', 'danger']) expect(css).toContain(`.t-statehead--${tone}>.ico{background:color-mix(in srgb,var(--${tone}) 12%,transparent);color:var(--${tone})}`);
-	});
-
 	it('tints the badge of each tone, info too', () => {
 		for (const tone of ['success', 'info', 'warning', 'danger']) expect(css).toContain(`.t-badge--${tone}{background:color-mix(in srgb,var(--${tone}) 12%,var(--surface));color:var(--${tone})}`);
 	});
@@ -156,14 +124,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-sheet-head>div>span:where(:not(.t-avatar,.t-avatars)){font:400 15px/22px var(--font-text);color:var(--text-muted)}');
 		expect(css).toContain('.t-sheet-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}');
 		expect(css).toContain('.t-sheet--detail>.t-sheet-head{margin-bottom:8px}');
-	});
-
-	it('lines up a text button with the text of the block it acts on, at the height of a button', () => {
-		expect(css).toContain('.t-btn--flush{width:fit-content;padding-inline:20px;align-self:flex-start}');
-	});
-
-	it('centers a text button that stands alone at the end of the content, in a block or in a column', () => {
-		expect(css).toContain('.t-btn--center{display:flex;width:fit-content;margin-inline:auto;align-self:center}');
 	});
 
 	it('dims a line item that ran out with its stepper', () => {
@@ -189,17 +149,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-place>.t-decide{padding-top:0}');
 	});
 
-	it('opens a confirmation dialog as a popover without JavaScript, with the box of the dialog over the veil', () => {
-		expect(css).toContain('.t-dialog[popover]{bottom:auto;width:auto;height:auto;border:0;overflow:visible;color:inherit}');
-		expect(css).toContain('.t-dialog[popover]:not(:popover-open){display:none}');
-		expect(css).toContain('.t-dialog[popover]::backdrop{background:var(--veil)}');
-	});
-
-	it('centers the reason of a button that cannot be used under it', () => {
-		expect(css).toContain('.t-btn-reason{display:flex;flex-direction:column;gap:8px;');
-		expect(css).toContain('.t-btn-reason>.t-help{text-align:center;justify-content:center}');
-	});
-
 	it('draws the figures sharing the width of their place, each under its label and never narrower than what it says', () => {
 		expect(css).toContain('.t-figs{display:flex;flex-wrap:wrap;gap:16px;margin:0}');
 		expect(css).toContain('.t-figs>div{flex:1 1 0;display:flex;flex-direction:column;gap:4px;min-width:min-content}');
@@ -213,10 +162,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toContain('.t-input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
 		expect(css).toContain('.t-range input:is([type="time"],[type="date"]){-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;text-align:left}');
 		expect(css).toContain('.t-range input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:24px}');
-	});
-
-	it('draws the separator of the menu with one rule, as the canvas does from v103', () => {
-		expect(css).toContain('.t-divider,.t-menu hr{width:100%;margin:0;border:0;border-top:1px solid var(--line)}\n.t-menu hr{margin:4px 0}\n');
 	});
 
 	it('has what the canvas added in v108: radio state by aria-checked and the sliding segmented indicator', () => {

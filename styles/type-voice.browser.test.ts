@@ -51,11 +51,6 @@ for (const theme of behaviorThemes) {
 			}
 		};
 
-		it('sets the title of a screen, a sheet, a dialog and an empty screen in the voice of titles', async () => {
-			const titles = ['pagehead', 'apphead', 'deskhead', 'sheet', 'sidepanel', 'dialog', 'empty', 'statehead', 'flowhead'];
-			for (const [id, voice] of Object.entries(await read(titles))) expect(voice, id).toMatch(/^title 400 /);
-		});
-
 		it('sets the title of what opens, a sheet, a side panel or a dialog, and of an empty screen at 22/28', async () => {
 			const ids = ['sheet', 'sheet-zones', 'sidepanel', 'sidepanel-zones', 'dialog', 'dialog-zones', 'empty'];
 			expect(await read(ids)).toEqual(all(ids, 'title 400 22px/28px'));

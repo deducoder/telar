@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/browser/harness';
+import { behaviorThemes, closeHarness, openFixture } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -58,7 +58,11 @@ for (const theme of ['light', 'dark'] as const) {
 				await page.close();
 			}
 		});
+	});
+}
 
+for (const theme of behaviorThemes) {
+	describe(`the place of a line removed from an order that is adjusted (${theme})`, () => {
 		it('leaves in the place of a removed line its same height, with Deshacer at the right and its text cut to the lines it had', async () => {
 			const page = await openFixture('LineCardsFixture', { ...phone, theme });
 			try {

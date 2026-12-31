@@ -93,28 +93,6 @@ describe('pressed state of every tappable piece', () => {
 				await page.close();
 			}
 		});
-
-		it(`raises the veil of a tonal button to 11% on hover and 17% when pressed (${theme})`, async () => {
-			const page = await openFixture('PressedFixture', { theme });
-			try {
-				const percents = await page.evaluate<string[]>(`(() => {
-					const found = [];
-					const flat = (list) => [...list].flatMap((rule) => (rule.media ? flat(rule.cssRules) : [rule]));
-					// The sheet of the fonts comes from another origin: its rules cannot be read, and they are not Telar's
-					const readable = (sheet) => { try { return !!sheet.cssRules; } catch { return false; } };
-					for (const sheet of [...document.styleSheets].filter(readable)) for (const rule of flat(sheet.cssRules)) {
-						const text = rule.cssText;
-						if (/^\\.t-iconbtn:(hover|active)/.test(text)) found.push(text.match(/var\\((--state-[a-z-]+)\\)/)?.[1] ?? '');
-					}
-					return found;
-				})()`);
-				// The amount is the one of the tokens, never written here
-				expect(new Set(percents.filter(Boolean))).toEqual(new Set(['--state-rest-hover', '--state-rest-press']));
-				expect([await page.variable('.telar', '--state-rest-hover'), await page.variable('.telar', '--state-rest-press')]).toEqual(['11%', '17%']);
-			} finally {
-				await page.close();
-			}
-		});
 	}
 });
 

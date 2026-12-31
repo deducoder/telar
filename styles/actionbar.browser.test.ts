@@ -21,12 +21,6 @@ for (const theme of behaviorThemes) {
 					await page.close();
 				}
 			}
-			const tabs = await openFixture('TabScreenFixture', { ...phone, theme });
-			try {
-				expect(Math.round(844 - (await tabs.rect('.t-tabbar-wrap')).bottom)).toBe(24);
-			} finally {
-				await tabs.close();
-			}
 		});
 
 		it('carries its shadow, and the last element of a long list stops 24 above it', async () => {

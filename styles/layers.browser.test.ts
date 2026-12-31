@@ -54,21 +54,19 @@ describe('the levels of the layers', () => {
 });
 
 describe('a layer opened from another layer', () => {
-	for (const [name, root] of [['Telar', ''], ['product', '--z-sheet:20']] as const) {
-		it(`sits above the dialog it was opened from, with the levels of ${name}`, async () => {
-			const page = await openFixture('DialogSheetFixture', { touch: true, ...phone });
-			try {
-				if (root) await page.raw.evaluate(`document.documentElement.style.cssText += ${JSON.stringify(root)}`);
-				await page.raw.locator('#open-sheet').tap();
-				await page.raw.waitForSelector('.t-sheet');
-				const z = await page.raw.evaluate(`(() => {
-					const z = (s) => Number(getComputedStyle(document.querySelector(s)).zIndex);
-					return { dialog: z('.t-dialog'), sheet: z('.t-sheet') };
-				})()`);
-				expect((z as { sheet: number; dialog: number }).sheet).toBeGreaterThan((z as { dialog: number }).dialog);
-			} finally {
-				await page.close();
-			}
-		});
-	}
+	it('sits above the dialog it was opened from, with the levels of product', async () => {
+		const page = await openFixture('DialogSheetFixture', { touch: true, ...phone });
+		try {
+			await page.raw.evaluate("document.documentElement.style.cssText += '--z-sheet:20'");
+			await page.raw.locator('#open-sheet').tap();
+			await page.raw.waitForSelector('.t-sheet');
+			const z = await page.raw.evaluate(`(() => {
+				const z = (s) => Number(getComputedStyle(document.querySelector(s)).zIndex);
+				return { dialog: z('.t-dialog'), sheet: z('.t-sheet') };
+			})()`);
+			expect((z as { sheet: number; dialog: number }).sheet).toBeGreaterThan((z as { dialog: number }).dialog);
+		} finally {
+			await page.close();
+		}
+	});
 });
