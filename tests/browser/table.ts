@@ -36,3 +36,15 @@ export async function past(page: FixturePage, past: number, box = false): Promis
 	await frames(page);
 	await page.settled();
 }
+
+/** Where the surface of each pill of the title is seen: its box is as wide as the head, and is cut to what the pill holds. */
+export const pills = (page: FixturePage) =>
+	page.raw.evaluate(() => {
+		const of = (side: string) => {
+			const { left, right, top, bottom } = document.querySelector(`.t-table-pill--${side}`)!.getBoundingClientRect();
+			// inset(<top> <right> <bottom> <left> round …), and the side that is cut is calc(100% - <width>)
+			const wide = parseFloat(/calc\(100% - ([\d.]+)px\)/.exec(getComputedStyle(document.querySelector(`.t-table-pill--${side}`)!, '::before').clipPath)![1]);
+			return side === 'start' ? { left: left + 1, right: left + 1 + wide, top: top + 1, bottom: bottom - 1, width: wide } : { left: right - 1 - wide, right: right - 1, top: top + 1, bottom: bottom - 1, width: wide };
+		};
+		return { start: of('start'), end: of('end') };
+	});

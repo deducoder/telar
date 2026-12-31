@@ -174,6 +174,7 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 - `Button`: «Listo» y las acciones de lo elegido, cuando hay lugar
 - `IconButton`: el símbolo que trae las casillas y la X que no deja ninguna elegida
 - `Menu`: las columnas por las que se ordena en un teléfono, y las acciones que no están a la vista
+- `aside`: mueve a un lado lo que hay en las filas cuando llegan las casillas
 - `follow`: sigue el título mientras la lista se desplaza
 - `order`: el orden de las filas por una de sus columnas
 

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { PHONE, boxes, past, using } from '../../../tests/browser/table';
+import { PHONE, boxes, past, pills, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -9,8 +9,9 @@ const up = (page: FixturePage) => page.raw.getByRole('button', { name: 'Ir al in
 /** The way back is out of the keyboard and of a screen reader. */
 const asleep = (page: FixturePage) => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-table-up')!.inert);
 /** How much is drawn of the title and of each pill, and where they are. */
-const drawn = (page: FixturePage) =>
-	page.raw.evaluate(() => {
+const drawn = async (page: FixturePage) => {
+	const at = await pills(page);
+	const now = await page.raw.evaluate(() => {
 		const of = (selector: string) => {
 			const one = document.querySelector(selector)!;
 			const { left, right, top } = one.getBoundingClientRect();
@@ -18,6 +19,8 @@ const drawn = (page: FixturePage) =>
 		};
 		return { title: of('.t-table-id'), up: of('.t-table-up'), start: of('.t-table-pill--start'), end: of('.t-table-pill--end'), sort: of('.t-table-acts button') };
 	});
+	return { ...now, start: { ...now.start, ...at.start }, end: { ...now.end, ...at.end } };
+};
 
 describe('the title of a Table while its list scrolls on a phone', () => {
 	it('rests where it is, also when the table is nearer to the top than its pills', () =>
@@ -48,7 +51,7 @@ describe('the title of a Table while its list scrolls on a phone', () => {
 			expect(over.up.left).toBe(rest.title.left);
 			// Each pill is as wide as what it holds
 			const [acts] = await boxes(page, '.t-table-acts');
-			expect([over.end.left, over.end.right]).toEqual([acts.left, acts.right]);
+			expect([over.end.left, over.end.right]).toEqual([acts.left, acts.right].map((one) => expect.closeTo(one, 0)));
 			expect(over.start.right).toBeCloseTo(over.up.right, 0);
 		}));
 

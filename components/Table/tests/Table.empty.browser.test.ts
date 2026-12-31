@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness } from '../../../tests/browser/harness';
-import { PHONE, boxes, past, using } from '../../../tests/browser/table';
+import { PHONE, boxes, past, pills, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -60,7 +60,7 @@ describe('a Table with no rows', () => {
 			await page.raw.evaluate(() => (window as unknown as { empty: (now: boolean) => void }).empty(false));
 			await page.raw.locator('.t-table-acts .t-iconbtn').first().waitFor();
 			await past(page, 300);
-			const [[pill], [acts]] = [await boxes(page, '.t-table-pill--end'), await boxes(page, '.t-table-acts')];
+			const [{ end: pill }, [acts]] = [await pills(page), await boxes(page, '.t-table-acts')];
 			expect(acts.width).toBeGreaterThan(80);
 			expect(pill.width).toBeCloseTo(acts.width, 0);
 		}));

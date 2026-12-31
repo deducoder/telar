@@ -128,6 +128,35 @@ describe('the rows of a Table that are chosen on a phone', () => {
 			await expect.poll(() => new URL(page.raw.url()).hash).toBe('#p1');
 		}));
 
+	it('move aside from where they were, without a jump', () =>
+		using(PRODUCTS, async (page) => {
+			/** Where the name, what is under it and the number of a row are drawn. */
+			const places = () => page.raw.evaluate(() => ['.t-table-name :is(a,button)>span', '.t-table-name>small', '.t-table-key'].map((one) => document.querySelector(`tbody ${one}`)!.getBoundingClientRect().left));
+			/** The same in the first instant of the movement, and once it ends. */
+			const moved = async (name: string) => {
+				const first = await page.raw.evaluate(async (name) => {
+					[...document.querySelectorAll<HTMLElement>('.t-table button')].find((one) => (one.getAttribute('aria-label') ?? one.textContent!.trim()) === name)!.click();
+					await Promise.resolve();
+					await new Promise((ready) => setTimeout(ready));
+					const moving = document.getAnimations();
+					for (const one of moving) one.pause(), (one.currentTime = 0);
+					const places = ['.t-table-name :is(a,button)>span', '.t-table-name>small', '.t-table-key'].map((one) => document.querySelector(`tbody ${one}`)!.getBoundingClientRect().left);
+					for (const one of moving) one.play();
+					return places;
+				}, name);
+				await page.settled();
+				return [first, await places()];
+			};
+			const rest = await places();
+			const [starts, there] = await moved('Elegir varias');
+			expect(starts).toEqual(rest.map((one) => expect.closeTo(one, 0)));
+			// The checkbox and its space, at the left; the arrow that left, at the right
+			expect(there).toEqual([rest[0] + 32, rest[1] + 32, rest[2] + 32].map((one) => expect.closeTo(one, 0)));
+			const [leaves, back] = await moved('Listo');
+			expect(leaves).toEqual(there.map((one) => expect.closeTo(one, 0)));
+			expect(back).toEqual(rest);
+		}));
+
 	it('take their place at once with less motion', () =>
 		using({ ...PRODUCTS, reducedMotion: true }, async (page) => {
 			await button(page, 'Elegir varias').click();

@@ -84,6 +84,7 @@
 	import { warnOnce } from '../shared/deprecated';
 	import { scrollerOf } from '../shared/scroller';
 	import { lineOf, takeLine } from '../shared/top-line.svelte';
+	import { asideOf } from './aside';
 	import { follow } from './follow';
 	import { ordered } from './order';
 
@@ -208,6 +209,14 @@
 	let began = $state(false);
 	const chosen = $derived(rows.filter((row) => selected?.includes(row.id)).length);
 	const choosing = $derived(!!selected && !none && (began || chosen > 0));
+	// The checkboxes come and go on a phone, and what is in the rows moves aside
+	const aside = $derived(root && asideOf(root));
+	let was = false;
+	$effect.pre(() => {
+		if (choosing === was) return;
+		was = choosing;
+		if (small && aside) tick().then(aside());
+	});
 	/** What is chosen was changed here, and not by the product. */
 	let mine = false;
 	$effect.pre(() => {
@@ -283,7 +292,7 @@
 	});
 </script>
 
-{#snippet name(text: string)}{text}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/snippet}
+{#snippet name(text: string)}<span>{text}</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/snippet}
 <!-- Seen on a phone, where the cells it is made of are only heard -->
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 

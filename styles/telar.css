@@ -2640,8 +2640,11 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-head>:is(.t-table-line,.t-table-chosen){z-index:1}
 .t-table-line{align-items:flex-start;position:relative}.t-table-acts{padding-top:calc((48px - var(--t-table-line))/2)}
 .t-table-id{align-self:center;transform:translateY(var(--t-table-y,0px));opacity:var(--t-table-o,1);pointer-events:none}
-.t-table-pill{position:absolute;top:calc((48px - var(--t-table-line))/2);height:var(--t-table-line);border-radius:var(--radius-pill);background:var(--surface-raised);box-shadow:0 0 0 1px var(--line)}
-.t-table-pill--start{left:0;width:var(--t-table-start)}.t-table-pill--end{right:0;width:var(--t-table-end)}
+/* Each pill is a line and, over it, its surface. Both are as wide as the head and cut to what the pill holds, so its width changes without changing any size */
+.t-table-pill{position:absolute;inset:calc((48px - var(--t-table-line))/2 - 1px) -1px auto;height:calc(var(--t-table-line) + 2px);background:var(--line)}
+.t-table-pill::before{content:"";position:absolute;inset:1px;background:var(--surface-raised)}
+.t-table-pill--start{clip-path:inset(0 calc(100% - var(--t-table-start) - 2px) 0 0 round 999px)}.t-table-pill--start::before{clip-path:inset(0 calc(100% - var(--t-table-start)) 0 0 round 999px)}
+.t-table-pill--end{clip-path:inset(0 0 0 calc(100% - var(--t-table-end) - 2px) round 999px)}.t-table-pill--end::before{clip-path:inset(0 0 0 calc(100% - var(--t-table-end)) round 999px)}
 .t-table-up{position:absolute;z-index:1;left:0;top:calc((48px - var(--t-table-line))/2);align-items:center;gap:6px;box-sizing:border-box;height:var(--t-table-line);min-width:var(--t-table-line);max-width:calc(100% - var(--t-table-end) - 8px);margin:0;padding:0 16px 0 14px;border:0;border-radius:var(--radius-pill);background:none;color:var(--text);font:500 16px/24px var(--font-text);cursor:pointer;outline:0}
 .t-table-up:not(:has(>span)){justify-content:center;padding:0}
 .t-table-up>.t-ico{flex:none;width:22px;height:22px}.t-table-up>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2649,20 +2652,21 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-up:is(:active,.is-active){background:color-mix(in srgb,var(--text) var(--state-press),transparent)}
 .t-table-up:is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 /* On the way back they leave faster than they came, before the title is there */
-:is(.t-table-up,.t-table-pill){opacity:0;transition:opacity 80ms var(--ease-out),width var(--motion-slide) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
-.is-over :is(.t-table-up,.t-table-pill){opacity:1;transition-duration:var(--motion-fast),var(--motion-slide),var(--motion-fast)}
+.t-table-up{opacity:0;transition:opacity 80ms var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
+.t-table-pill{opacity:0;transition:opacity 80ms var(--ease-out),clip-path var(--motion-slide) var(--ease-out)}.t-table-pill::before{transition:clip-path var(--motion-slide) var(--ease-out)}
+.is-over .t-table-up{opacity:1;transition-duration:var(--motion-fast)}.is-over .t-table-pill{opacity:1;transition-duration:var(--motion-fast),var(--motion-slide)}
 html:not(:has(.t-appbar--sticky)) .t-table :is(tbody,tfoot) :is(a,button,input){scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
 /* The checkboxes come from the left as the arrows leave by the right, and what is between them moves aside */
-.t-table td.t-table-check{display:flex;width:20px;margin-right:-32px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:margin var(--motion-slide) var(--ease-out),transform var(--motion-slide) var(--ease-out),opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
+.t-table td.t-table-check{display:flex;width:20px;margin-right:-32px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:transform var(--motion-slide) var(--ease-out),opacity var(--motion-fast) var(--ease-out),visibility 0s linear var(--motion-fast)}
 .t-table.is-choosing td.t-table-check{margin-right:0;opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.t-table--opens :is(tbody,tfoot) tr{transition:padding var(--motion-slide) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
+.t-table-open>span{display:block}
 .t-table-open>.t-ico{transition:opacity var(--motion-fast) var(--ease-out)}
 .is-choosing .t-table-open>.t-ico{opacity:0}
 .t-table--opens.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table--opens.t-table--group.is-choosing tr{padding-right:8px}
 .t-table.is-choosing tbody tr{cursor:pointer}
 .t-table.is-choosing tbody tr:active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}.t-table.is-choosing tbody tr.is-chosen:active{background-color:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}}
-@media (prefers-reduced-motion:reduce){.t-table-head::before,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill){transition:none!important}.t-table-id{transform:none!important}}
-@media (forced-colors:active){.t-table-pill{outline:1px solid CanvasText}.t-table-head::before{background:Canvas}.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
+@media (prefers-reduced-motion:reduce){.t-table-head::before,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}
+@media (forced-colors:active){.t-table-pill{background:CanvasText}.t-table-pill::before{background:Canvas}.t-table-pill,.t-table-pill::before{forced-color-adjust:none}.t-table-head::before{background:Canvas}.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
 /* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
    calendar, which is filled, as a button in the accent */
 :is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]).is-hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}@media (hover:hover){:is(.t-pill:is([aria-pressed="true"],.is-on),.t-seg:not(:has(>.t-seg-ind))>:is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-selected="true"],a[aria-current="page"]),.t-days>button[aria-pressed="true"],.t-header nav a[aria-current],.t-pagination-row>a[aria-current]):hover:where(:not(:disabled,.is-disabled,[aria-disabled="true"],:has(>input:disabled))){background:color-mix(in srgb,var(--text) var(--state-hover),color-mix(in srgb,var(--accent) var(--state-selected),transparent))}}

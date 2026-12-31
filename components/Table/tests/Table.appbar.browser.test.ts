@@ -1,7 +1,7 @@
 import { PNG } from 'pngjs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { PHONE, boxes, frames, past, using } from '../../../tests/browser/table';
+import { PHONE, boxes, frames, past, pills, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -55,7 +55,7 @@ describe('an AppBar over a Table on a phone', () => {
 			await past(page, -90);
 			const [bar] = await boxes(page, '.t-appbar-row');
 			await past(page, 200);
-			const [pill] = await boxes(page, '.t-table-pill--end');
+			const { end: pill } = await pills(page);
 			expect([pill.top, pill.bottom, pill.right]).toEqual([bar.top, bar.bottom, bar.right]);
 		}));
 
