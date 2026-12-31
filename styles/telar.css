@@ -2575,6 +2575,24 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--group :is(.t-table-open:focus-visible:not([data-quiet]),.is-focus .t-table-open)::after{outline-offset:-1.5px}
 /* The touched one shows its whole shape: its own line hides, and the one of the row under it, which is the total under the last one */
 .t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current),.t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current)+tr,.t-table--group tbody:has(>tr:is(.is-hover,.is-active,.is-focus,.is-current):last-child)+tfoot>tr,.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet]))),.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet])))+tr,.t-table--group tbody:has(>tr:last-child .t-table-open:is(:active,:focus-visible:not([data-quiet])))+tfoot>tr{background-image:none}@media (hover:hover){.t-table--group tr.t-table-row:hover,.t-table--group tr.t-table-row:hover+tr,.t-table--group tbody:has(>tr.t-table-row:hover:last-child)+tfoot>tr{background-image:none}}
+.t-table-name>small,.t-table-said{display:none}
+/* With less than 600 each row arranges itself in lines: the name and its last number, and the rest under the name. What is not drawn in its own place is still heard in its cell, and the headers too, whose buttons leave */
+@container (max-width:599.98px){.t-table table{display:block}
+.t-table :is(tbody,tfoot){grid-template-columns:minmax(0,1fr)}
+.t-table :is(tbody,tfoot) tr{display:flex;gap:12px;min-height:72px;padding-inline:16px}
+.t-table--opens :is(tbody,tfoot) tr{padding-right:48px}
+.t-table--group :is(tbody,tfoot) tr{padding-inline:8px}
+.t-table--opens.t-table--group tr{padding-right:40px}
+.t-table--group>.t-table-box{padding-top:8px}
+.t-table--group tbody tr:first-child{background-image:none}
+.t-table.t-table--group tfoot tr{min-height:56px}
+.t-table td{flex:none}.t-table .t-table-name{flex:1}
+.t-table :is(thead,td:not(.t-table-name,.t-table-key,.t-table-state)),.t-table:not(.t-table--opens) .t-table-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t-table .t-table-sort{display:none}.t-table-said{display:inline}
+.t-table--opens .t-table-state{min-width:24px}
+.t-table tbody .t-table-key{font-weight:500}
+.t-table-name>small{display:block;font:400 13px/18px var(--font-text);color:var(--text-muted)}
+.t-table-open>.t-ico{right:16px}}
 @media (forced-colors:active){.t-table:not(.t-table--group) tbody tr,.t-table--group>.t-table-box{outline:1px solid CanvasText;outline-offset:-1px}.t-table--group :is(tbody,tfoot) tr{border-top:1px solid CanvasText;border-radius:0}}
 /* What is chosen answers too, over its blue, so it still reads as chosen: over its own; over the one of the shape that slides behind it; and the day of a
    calendar, which is filled, as a button in the accent */

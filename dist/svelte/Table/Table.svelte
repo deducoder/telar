@@ -76,6 +76,12 @@
 	function turn({ key }: Column<R>) {
 		sort = { by: key, down: sort?.by === key && !sort.down };
 	}
+	/** What a phone says under the name: the rest of the texts, and the state when its symbol is not in view. */
+	const under = (row: R) =>
+		columns
+			.map((column, at) => (!at || at === sum ? '' : column.type !== 'status' ? written(row, column) : opens ? '' : (valueOf(row, column)?.label ?? '')))
+			.filter(Boolean)
+			.join(' · ');
 	function written(row: R, column: Column<R>): string {
 		const value = valueOf(row, column);
 		if (column.format) return column.format(value, row);
@@ -95,6 +101,8 @@
 </script>
 
 {#snippet name(text: string)}{text}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/snippet}
+<!-- Seen on a phone, where the cells it is made of are only heard -->
+{#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
@@ -109,7 +117,7 @@
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label}>
 			<thead role="rowgroup">
 				<tr role="row">
-					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button></th>{/each}
+					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button><span class="t-table-said">{column.label}</span></th>{/each}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">
@@ -123,12 +131,13 @@
 								<td role="cell" class="t-table-name">
 									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={here} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
 									{:else}<button type="button" class="t-table-open" aria-current={here} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
+									{@render more(row)}
 								</td>
 							{:else if column.type === 'status'}
 								{@const state = valueOf(row, column) as CellStatus | undefined}
 								<td role="cell" class="t-table-state">{#if state}<Badge status={state.status} label={state.label} plain={!opens} compact={opens} />{/if}</td>
 							{:else}
-								<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num']}>{written(row, column)}</td>
+								<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key']}>{written(row, column)}{#if !at}{@render more(row)}{/if}</td>
 							{/if}
 						{/each}
 					</tr>
@@ -137,7 +146,7 @@
 			{#if total && group}
 				<tfoot role="rowgroup">
 					<tr role="row">
-						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num']}>{at === 0 ? total.label : at === sum ? total.value : ''}</td>{/each}
+						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>{at === 0 ? total.label : at === sum ? total.value : ''}</td>{/each}
 					</tr>
 				</tfoot>
 			{/if}
