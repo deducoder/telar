@@ -86,5 +86,6 @@ Filtra o se quita, nunca las dos: con las dos, sus tipos no lo aceptan.
 
 | File | Description |
 |---|---|
-| `tests/Chip.browser.test.ts` | en el que filtra, que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita, sola o en el lugar del símbolo o del `Avatar`; que sigue al producto; cuántos hay, al final; sus dos tamaños y los 44 que toca el dedo; el teclado y su anillo; que no envía su formulario; el que se quita: que solo se toca su X, cómo responde y qué se oye, y que sigue completo si el producto no lo quita; colores forzados; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |
+| `tests/Chip.svelte.test.ts` | que el que filtra sigue al producto, que lo enciende, lo apaga o cambia su texto (jsdom) |
+| `tests/Chip.browser.test.ts` | en el que filtra, que un toque lo enciende y lo apaga sin cambiar su ancho ni mover lo de al lado; su palomita, sola o en el lugar del símbolo o del `Avatar`; cuántos hay, al final; sus dos tamaños y los 44 que toca el dedo; el teclado y su anillo; que no envía su formulario; el que se quita: que solo se toca su X, cómo responde y qué se oye, y que sigue completo si el producto no lo quita; colores forzados; un texto largo; desactivado, y que en un teléfono actúa con el primer toque |
 | `tests/Chip.places.browser.test.ts` | que se ve igual en filas, líneas, tarjetas, opciones, cabeceras y barras, solo o en un grupo, y que en una fila o una tarjeta que se abre responde por su cuenta |

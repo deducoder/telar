@@ -99,19 +99,6 @@ describe('Chip that filters', () => {
 		}
 	});
 
-	it('follows the product, that turns it on, off or changes its text', async () => {
-		const page = await open({});
-		try {
-			const change = (next: object) => page.raw.evaluate((next) => (window as unknown as { change: (next: object) => void }).change(next), next);
-			await change({ pressed: true });
-			expect(await chip(page).getAttribute('aria-pressed')).toBe('true');
-			await change({ pressed: false, label: 'En pausa' });
-			expect(await page.raw.getByRole('button', { name: 'En pausa', pressed: false }).count()).toBe(1);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('answers the keyboard, with its ring outside, and never sends the form it is in', async () => {
 		const page = await open({});
 		try {
