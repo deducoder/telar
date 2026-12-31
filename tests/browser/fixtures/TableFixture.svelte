@@ -11,19 +11,23 @@
 	 * `acts` is how many things can be done with them, of which the second is off, and `scrolls` puts the table in a box that scrolls. `above`
 	 * and `below` are the px of page over and under it. `bar` puts an `AppBar` that stays at the top over all of it.
 	 * With `loading` its data has not arrived, until the button `#arrive`; with `again` it is asked for once more while the rows are there.
+	 * `why` says why it is empty when it has no rows, which `lines` at 0 gives, and the third action leaves it with none.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
 	let waiting = $state(!!loading);
+	let gone = $state(false);
+	// What a product changes while the page is open
+	$effect(() => void Object.assign(window, { empty: (now: boolean) => void (gone = now) }));
 	// svelte-ignore state_referenced_locally
 	let sort = $state(by ? { by, down: !!down } : undefined);
 	// svelte-ignore state_referenced_locally
 	let chosen = $state(choose === undefined ? undefined : choose.split(' ').filter((id) => id.startsWith('p') || id.startsWith('v')));
 	const ICON = 'M200-200v-560h560v560H200Z';
 	const actions = $derived(
-		['Exportar', 'Pausar', 'Cambiar precio', 'Duplicar', 'Archivar'].slice(0, Number(acts)).map((label, at) => ({ label, icon: ICON, disabled: at === 1, onclick: () => ((said = `${label} ${chosen?.join(' ')}`), at === 2 && (chosen = [])) }))
+		['Exportar', 'Pausar', 'Cambiar precio', 'Duplicar', 'Archivar'].slice(0, Number(acts)).map((label, at) => ({ label, icon: ICON, disabled: at === 1, onclick: () => ((said = `${label} ${chosen?.join(' ')}`), at === 2 && ((chosen = []), (gone = !!why))) }))
 	);
 	const open = $derived({
 		href: opens ? (row: { id: string }) => (row.id.endsWith('2') ? undefined : `#${row.id}`) : undefined,
@@ -31,6 +35,7 @@
 		current: current || undefined,
 		actions,
 		loading: waiting || !!again,
+		empty: why ? nothing : undefined,
 		texts: texts ? { sort: 'Sort' } : undefined
 	});
 	const money = (value?: number) => (value === undefined ? 'Sin precio' : `$${value.toLocaleString('en-US')}`);
@@ -70,14 +75,22 @@
 	]);
 </script>
 
+{#snippet nothing()}
+	<div class="t-empty">
+		<h4>Aún no hay productos</h4>
+		<p>Agrega el primero para empezar a vender.</p>
+		<button type="button" class="t-btn t-btn--secondary t-btn--small">Agregar producto</button>
+	</div>
+{/snippet}
+
 <div class="telar" data-theme={theme} data-said={said} data-chosen={chosen?.join(' ')} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
 	<div id="place" style="padding:16px;box-sizing:border-box;{box ? `width:${box}px;` : ''}{scrolls ? 'height:400px;overflow-y:auto' : ''}">
 		{#if bar}<AppBar title="Inventario" sticky back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Buscar', icon: ICON }, { label: 'Agregar', icon: ICON }]} />{/if}
 		<div style="height:{above}px"></div>
 		{#if kind === 'group'}
-			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={waiting ? [] : [...sales]} total={{ label: 'Cobrado', value: '$420' }} />
+			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={waiting || gone || lines === '0' ? [] : [...sales]} total={{ label: 'Cobrado', value: '$420' }} />
 		{:else}
-			<Table {...open} bind:sort bind:selected={chosen} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={waiting ? [] : products} />
+			<Table {...open} bind:sort bind:selected={chosen} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={waiting || gone ? [] : products} />
 		{/if}
 		<div style="height:{below}px"></div>
 	</div>

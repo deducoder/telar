@@ -2582,6 +2582,9 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--group tbody{row-gap:0}
 .t-table--group :is(tbody,tfoot) tr{min-height:48px;border-radius:var(--radius-photo);background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 .t-table tfoot td{font-weight:500}
+/* With no rows its headers are only names, and why there are none takes the place of the rows */
+.t-table--blank .t-table-said{display:inline}.t-table-empty{border-radius:var(--radius-card);background:var(--surface-alt);outline:0}
+.t-table--group .t-table-empty{border-radius:0;background:linear-gradient(var(--line),var(--line)) 8px 0/calc(100% - 16px) 1px no-repeat}
 /* What has not arrived has the lines of its texts, and its number ends where the others will */
 .t-table-name>.t-skel{margin-block:6px}.t-table-name>.t-skel+small{padding-block:3px}
 .t-table .t-table-num>.t-skel{margin-left:auto}
@@ -2616,7 +2619,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--group :is(tbody,tfoot) tr{padding-inline:8px}
 .t-table--opens.t-table--group tr{padding-right:40px}
 .t-table--group>.t-table-box{padding-top:8px}
-.t-table--group tbody tr:first-child{background-image:none}
+.t-table--group tbody tr:first-child,.t-table--group .t-table-empty{background-image:none}
 .t-table.t-table--group tfoot tr{min-height:56px}
 .t-table td{flex:none}.t-table .t-table-name{flex:1}
 .t-table :is(thead,td:not(.t-table-name,.t-table-key,.t-table-state,.t-table-check)),.t-table:not(.t-table--opens) .t-table-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -2632,6 +2635,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 /* The line stays while the list goes under it, where the one of AppBar stays: the list fades, the title goes with it, and what can be touched takes a pill */
 .t-table-head{position:sticky;top:min(var(--t-table-rest,9999px),calc(var(--t-table-pin,24px + env(safe-area-inset-top,0px) - var(--t-table-pad)) - (48px - var(--t-table-line))/2));z-index:2}
 .t-table-head::before{content:"";position:absolute;inset:calc(-24px - env(safe-area-inset-top,0px)) calc(-1*var(--t-table-r)) auto calc(-1*var(--t-table-l));height:calc(60px + env(safe-area-inset-top,0px) + var(--t-table-line));background:linear-gradient(var(--surface) calc(100% - 32px),transparent);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-table--blank>.t-table-head{position:relative;top:auto}
 .t-table.is-over>.t-table-head::before{opacity:1}
 .t-table-head>:is(.t-table-line,.t-table-chosen){z-index:1}
 .t-table-line{align-items:flex-start;position:relative}.t-table-acts{padding-top:calc((48px - var(--t-table-line))/2)}

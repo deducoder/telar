@@ -51,6 +51,7 @@ export interface Action {
     /** It does not apply to what is chosen: it is drawn off in its place. */
     disabled?: boolean;
 }
+import { type Snippet } from 'svelte';
 import '../shared/hold.js';
 declare function $$render<R extends {
     id: string;
@@ -88,6 +89,8 @@ declare function $$render<R extends {
         actions?: Action[];
         /** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
         loading?: boolean;
+        /** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
+        empty?: Snippet;
         /** Its own texts, each one apart. */
         texts?: Partial<Texts>;
     };

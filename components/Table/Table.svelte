@@ -73,7 +73,7 @@
 </script>
 
 <script lang="ts" generics="R extends { id: string; [key: string]: any }">
-	import { tick } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import '../shared/hold.js';
 	import ActionBar from '../ActionBar/ActionBar.svelte';
 	import Badge from '../Badge/Badge.svelte';
@@ -116,6 +116,8 @@
 		actions?: Action[];
 		/** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
 		loading?: boolean;
+		/** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
+		empty?: Snippet;
 		/** Its own texts, each one apart. */
 		texts?: Partial<Texts>;
 	}
@@ -127,7 +129,7 @@
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, texts }: Props = $props();
 
 	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
 	const FORMS = [62, 48, 70, 54];
@@ -137,12 +139,13 @@
 	const group = $derived(kind === 'group');
 	/** There is nothing to choose, nor a total of it. */
 	const none = $derived(!rows.length);
+	const blank = $derived(none && !loading);
 	/** Where the total goes. */
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
 	const opens = $derived(!!(href || onopen));
 	// The state of a row that opens is only its symbol, as in a list: its name is in the detail
 	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(104px,max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
-	const tracks = $derived((selected ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
+	const tracks = $derived((selected && !blank ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
 
 	let root = $state<HTMLElement>();
 	/** The table is laid out as on a phone, the same width as in telar.css. */
@@ -160,6 +163,8 @@
 		widths = { up: wide('up'), acts: wide('acts'), all: wide('all'), done: wide('done'), left: here.left - around.left, right: around.right - here.right, pad: scroller ? parseFloat(getComputedStyle(scroller).paddingTop) : 0 };
 	}
 	$effect(() => {
+		// The parts it measures come and go with the rows and with what can be chosen
+		void [blank, !selected];
 		if (!root || !head || typeof ResizeObserver === 'undefined') return;
 		const watch = new ResizeObserver(measure);
 		for (const one of [root, ...head.querySelectorAll('.t-table-up,.t-table-acts,.t-table-all,.t-table-done')]) watch.observe(one);
@@ -173,7 +178,7 @@
 	let following: ReturnType<typeof follow> | undefined;
 	$effect(() => {
 		void scroller;
-		if (!small || !root || !head) return;
+		if (!small || blank || !root || !head) return;
 		const mine = (following = follow(root, head, (now) => ({ over, near } = now)));
 		return () => {
 			mine.stop();
@@ -206,8 +211,8 @@
 	/** What is chosen was changed here, and not by the product. */
 	let mine = false;
 	$effect.pre(() => {
-		const none = !selected?.length;
-		if (!mine && none) {
+		const left = none || !selected?.length;
+		if (!mine && left) {
 			began = false;
 			// An action left nothing chosen, and it goes with the line it was in
 			if (root?.querySelector('.t-table-chosen')?.contains(document.activeElement)) focusOn(back());
@@ -227,7 +232,7 @@
 	}
 	const focusOn = (selector: string) => tick().then(() => root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
 	/** Where choosing starts. */
-	const back = () => (narrow() ? '.t-table-acts .t-iconbtn:not([aria-haspopup])' : 'thead .t-check');
+	const back = () => (blank ? '.t-table-empty' : narrow() ? '.t-table-acts .t-iconbtn:not([aria-haspopup])' : 'thead .t-check');
 	function start() {
 		began = true;
 		focusOn('.t-table-all .t-check');
@@ -287,7 +292,7 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
 	<div
 		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
 		bind:this={head}
@@ -301,19 +306,21 @@
 		<span class="t-table-pill t-table-pill--start" aria-hidden="true"></span>
 		<span class="t-table-pill t-table-pill--end" aria-hidden="true"></span>
 		<div class="t-table-line" inert={choosing}>
-			<button type="button" class="t-table-up" inert={!over} aria-label={say.top(title ?? label ?? '')} onclick={toStart}>{@render drawing(UP)}{#if title}<span>{title}</span>{/if}</button>
+			{#if !blank}<button type="button" class="t-table-up" inert={!over} aria-label={say.top(title ?? label ?? '')} onclick={toStart}>{@render drawing(UP)}{#if title}<span>{title}</span>{/if}</button>{/if}
 			<div class="t-table-id">
 				{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
 				{#if count && !group}<span class="t-table-count">{count}</span>{/if}
 			</div>
 			<div class="t-table-acts">
-				<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
-					{#snippet trigger()}{@render drawing(SORT)}{/snippet}
-				</Menu>
-				{#if selected}<IconButton label={say.pick} variant="text" disabled={none} onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
+				{#if !blank}
+					<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
+						{#snippet trigger()}{@render drawing(SORT)}{/snippet}
+					</Menu>
+					{#if selected}<IconButton label={say.pick} variant="text" disabled={none} onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
+				{/if}
 			</div>
 		</div>
-		{#if selected}
+		{#if selected && !blank}
 			{@const counted = chosen ? say.chosen(chosen, rows.length) : ''}
 			<div class="t-table-chosen" inert={!choosing}>
 				<label class="t-table-all">{@render ofAll()}<span>{counted || say.all}</span></label>
@@ -338,8 +345,8 @@
 		<table role="table" aria-labelledby={title ? `${uid}-title` : undefined} aria-label={title ? undefined : label} aria-busy={loading || undefined}>
 			<thead role="rowgroup">
 				<tr role="row">
-					{#if selected}<th role="columnheader" scope="col" class="t-table-check">{@render ofAll()}</th>{/if}
-					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}><button type="button" class="t-table-sort" onclick={() => turn(column.key)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button><span class="t-table-said">{column.label}</span></th>{/each}
+					{#if selected && !blank}<th role="columnheader" scope="col" class="t-table-check">{@render ofAll()}</th>{/if}
+					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by || blank ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}>{#if !blank}<button type="button" class="t-table-sort" onclick={() => turn(column.key)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button>{/if}<span class="t-table-said">{column.label}</span></th>{/each}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">
@@ -392,6 +399,7 @@
 				</tfoot>
 			{/if}
 		</table>
+		{#if blank && empty}<div class="t-table-empty" tabindex="-1">{@render empty()}</div>{/if}
 	</div>
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->

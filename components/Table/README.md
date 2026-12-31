@@ -106,6 +106,23 @@ Con `loading` y sin filas, la tabla muestra su encabezado y cuatro filas de `Ske
 
 La tabla lleva `aria-busy`. Que está cargando lo dice tu producto, en una región que se anuncia, como en [`Skeleton`](../Skeleton/README.md#screen-readers).
 
+### With no rows
+
+Sin filas y sin `loading`, los encabezados son solo nombres: no se ordena ni se elige. En `empty` di por qué está vacía y qué hacer, con la clase `t-empty`:
+
+```svelte
+<Table title="Productos" {columns} rows={[]}>
+	{#snippet empty()}
+		<div class="t-empty">
+			<h4>Aún no hay productos</h4>
+			<p>Agrega el primero para empezar a vender.</p>
+		</div>
+	{/snippet}
+</Table>
+```
+
+Va en la superficie que tendrían las filas y recibe el foco si se quita lo último que estaba elegido.
+
 ### On a phone
 
 Con menos de 600 de ancho cada fila se acomoda en renglones y nada se desliza de lado: el nombre arriba, los demás datos debajo y la última columna de números a la vista. Lo decide el ancho de la tabla, no el de la ventana: en una columna angosta de una computadora se ve igual. Un lector de pantalla sigue oyendo cada dato con su encabezado.
@@ -135,6 +152,7 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 | `selected` | `string[]` | | los `id` de las filas elegidas; con él, cada fila lleva su casilla; enlazable |
 | `actions` | `{ label: string; icon: string; onclick?: () => void; disabled?: boolean }[]` | `[]` | lo que se puede hacer con lo elegido, en el orden en que se ve |
 | `loading` | `boolean` | `false` | sus datos vienen en camino: sin filas todavía, muestra la forma de cuatro |
+| `empty` | `Snippet` | | lo que se ve cuando no hay filas |
 | `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?, top?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más», y `top`, «Ir al inicio de» y el título |
 
 ## Events
@@ -172,3 +190,4 @@ Si la pantalla lleva un `AppBar` con `sticky`, él les da su lugar completo mien
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |
 | `tests/Table.appbar.browser.test.ts` | el lugar que le da `AppBar` en un teléfono: cuándo se va, sin foco ni voz, dónde quedan las pastillas y cuándo regresa |
 | `tests/Table.loading.browser.test.ts` | las filas que vienen en camino, en los dos anchos y las dos formas: que al llegar nada se mueve, que no se elige ni se suma todavía y lo que oye un lector de pantalla |
+| `tests/Table.empty.browser.test.ts` | la tabla sin filas: por qué está vacía, sin ordenar ni elegir, en los dos anchos y en un grupo, y a dónde va el foco |
