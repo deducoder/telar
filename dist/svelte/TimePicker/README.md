@@ -100,7 +100,7 @@ La flecha hacia abajo abre el panel desde el campo. Dentro, las flechas de arrib
 | File | Description |
 |---|---|
 | `tests/TimePicker.server.test.ts` | lo que dibuja el servidor, que funciona sin JavaScript |
-| `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, y qué dice de una hora del producto que no se ofrece (jsdom) |
+| `tests/TimePicker.svelte.test.ts` | el nombre, la ayuda, lo opcional y el error, iguales a los de `Field`, qué dice de una hora que no se ofrece, del producto o escrita, que se vacíe al borrarla y cuándo tiene el botón de vaciar (jsdom) |
 | `tests/TimePicker.browser.test.ts` | que en un teléfono el toque llegue entero al reloj del dispositivo, y lo que mide el campo |
 | `tests/TimePicker.panel.browser.test.ts` | dónde aparece el panel, también sobre una hoja, un panel lateral y un diálogo, cómo se abre y se cierra, y que el campo cambie con sus columnas |
 | `tests/TimePicker.typing.browser.test.ts` | qué horas escritas toma, cómo quedan, cómo las sigue el panel y qué dice de las que no toma |
