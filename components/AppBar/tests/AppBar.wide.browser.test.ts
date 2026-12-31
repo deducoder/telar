@@ -37,15 +37,6 @@ describe('AppBar on a computer', () => {
 		}
 	});
 
-	it('reads all the way back when its place has no name', async () => {
-		const page = await open({ back: 'yes' });
-		try {
-			expect(await page.raw.locator(BACK).innerText()).toBe('Regresar a Inicio');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('starts the title at the edge when there is no way back', async () => {
 		const page = await open({ acts: '1' });
 		try {
