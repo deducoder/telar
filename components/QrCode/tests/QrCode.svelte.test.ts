@@ -31,6 +31,14 @@ describe('QrCode', () => {
 		expect(document.querySelector('button')).toBeNull();
 	});
 
+	it('is an image with its name for a screen reader, and nothing else', () => {
+		setup({ label: 'Código QR que abre ejemplo.com' });
+		const said = [...document.body.querySelectorAll('[role], [aria-label]')].map((one) => [one.tagName, one.getAttribute('role'), one.getAttribute('aria-label')]);
+		expect(said).toEqual([['svg', 'img', 'Código QR que abre ejemplo.com']]);
+		expect(document.querySelector('[aria-hidden]')).toBeNull();
+		expect(document.body.textContent!.trim()).toBe('');
+	});
+
 	// The QR the library draws for a value at a level of correction, as a product would print it
 	const printed = (value: string, level: 'L' | 'M' | 'Q' | 'H') => {
 		const code = qrcode(0, level);

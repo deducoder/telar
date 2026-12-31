@@ -39,5 +39,5 @@ Un `value` que no cabe avisa una vez en la consola, solo en desarrollo, y qué d
 
 | File | Description |
 |---|---|
-| `tests/QrCode.svelte.test.ts` | que solo dibuja el QR, y con la corrección que se le da; nada con un valor vacío o que no cabe, y su aviso (jsdom) |
-| `tests/QrCode.browser.test.ts` | que la pantalla se lee como su valor, con acentos y otras escrituras; el QR oscuro sobre blanco en los dos modos y en alto contraste, sus dos tamaños y su nombre para un lector de pantalla |
+| `tests/QrCode.svelte.test.ts` | que solo dibuja el QR, con su nombre para un lector de pantalla y con la corrección que se le da; nada con un valor vacío o que no cabe, y su aviso (jsdom) |
+| `tests/QrCode.browser.test.ts` | que la pantalla se lee como su valor, con acentos y otras escrituras; el QR oscuro sobre blanco en los dos modos y en alto contraste, y sus dos tamaños |
