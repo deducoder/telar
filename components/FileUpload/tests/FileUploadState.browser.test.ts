@@ -20,11 +20,6 @@ describe('a file that goes up in a FileUpload', () => {
 			expect(await heard(page)).toBe('remove: B.pdf');
 		}));
 
-	it('goes from 0 to 100, whatever the product says', () =>
-		using({ given: MANY, start: [{ ...three[0], progress: -3 }, { ...three[1], progress: 140.4 }, { ...three[2], progress: 33.333 }] }, async (page) => {
-			expect(await page.raw.locator('small').allInnerTexts()).toEqual(['0 %', '100 %', '33 %']);
-		}));
-
 	it('keeps the focus on its X as it advances and ends', () =>
 		using({ given: MANY, start: [{ ...three[0], progress: 0 }, three[1]] }, async (page) => {
 			await page.raw.getByRole('button', { name: 'Cancelar la subida de A.pdf' }).focus();

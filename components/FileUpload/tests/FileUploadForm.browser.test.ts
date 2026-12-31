@@ -3,7 +3,7 @@ import { chromium, type Browser } from 'playwright';
 import { render } from 'svelte/server';
 import { afterAll, describe, expect, it } from 'vitest';
 import FileUploadFixture from '../../../tests/browser/fixtures/FileUploadFixture.svelte';
-import { focused, item, says, using } from '../../../tests/browser/file-upload';
+import { focused, item, using } from '../../../tests/browser/file-upload';
 import { choose, drag, file, picture } from '../../../tests/browser/files';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
 
@@ -207,13 +207,6 @@ describe('a FileUpload that is off', () => {
 			await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 			expect([opened, page.raw.url(), await page.attribute('.telar', 'data-heard')]).toEqual([false, address, '']);
 			expect((await page.style(touched, ['opacity', 'cursor']))).toEqual({ opacity: '0.5', cursor: 'not-allowed' });
-		}));
-
-	it('lets nothing be taken off nor tried again', () =>
-		using({ given: { ...NAMED, disabled: true }, props: { retries: '1' }, start: [{ name: 'A.pdf' }, { name: 'B.pdf', error: 'No se subió.' }] }, async (page) => {
-			expect(await page.raw.locator('.t-file-off:disabled').count()).toBe(2);
-			expect(await page.raw.locator('.t-file-again').count()).toBe(0);
-			expect(await says(page)).toBe('PDF o foto, hasta 5 MB cada uno.');
 		}));
 
 	it('shows a photo that is there and opens no menu', () =>

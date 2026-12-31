@@ -80,16 +80,6 @@ describe('what was chosen in a FileUpload with a grid', () => {
 			}
 		}));
 
-	it('is tried again on its square when it fails, and which one it was and what happened go under them', () =>
-		using({ given: GRID, props: { retries: '1' }, start: photos }, async (page) => {
-			await item(page, 1, { error: 'No se subió.' });
-			await page.raw.getByRole('button', { name: 'Reintentar Café de olla.jpg' }).click();
-			expect(await heard(page)).toBe('retry: Café de olla.jpg');
-			expect(await page.raw.locator('.t-file-failed').innerText()).toBe('Café de olla.jpg: no se subió.');
-			expect(await page.raw.locator('.t-file-failed .t-ico').count()).toBe(1);
-			expect(await page.raw.getByRole('button', { name: 'Quitar Café de olla.jpg' }).count()).toBe(1);
-		}));
-
 	it.each(['326', '320', '290', '240'])('does not lay its X over what tries again in a narrow square, in %s of width', (wide) =>
 		using({ given: GRID, props: { retries: '1', wide }, start: photos.map((one) => ({ ...one, error: 'No se subió.' })) }, async (page) => {
 			const [off, again, cell] = [await page.rect('.t-file-off'), await page.rect('.t-file-retry'), (await cells(page))[0]];

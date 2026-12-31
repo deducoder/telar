@@ -40,20 +40,10 @@ describe('one photo in a FileUpload', () => {
 			expect(await page.raw.locator('.t-file-zone').count()).toBe(0);
 		}));
 
-	it('carries the symbol of the product when it is empty', () =>
-		using({ given: { ...PHOTO, icon: 'M0-960h960v960H0Z' } }, async (page) => {
-			expect(await page.raw.locator('.t-upload path').getAttribute('d')).toBe('M0-960h960v960H0Z');
-		}));
-
 	it('is one that already is in the server, without a size', () =>
 		using({ given: PHOTO, start: plate }, async (page) => {
 			expect(await page.attribute('.t-upload img', 'src')).toBe('/ana.jpg');
 			expect(await page.raw.locator('input[type=file]').isVisible()).toBe(false);
-		}));
-
-	it('is any image when the product says no types', () =>
-		using({ given: { photo: true, label: 'Foto', accept: null } }, async (page) => {
-			expect(await page.attribute('input[type=file]', 'accept')).toBe('image/*');
 		}));
 
 	it('is changed for another one from its menu, which takes its place', () =>

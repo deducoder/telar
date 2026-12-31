@@ -174,6 +174,7 @@ Un nombre que no cabe se corta en medio, y su final queda a la vista: ahí van l
 | File | Description |
 |---|---|
 | `tests/describe.test.ts` | dónde se corta un nombre, cuánto pesa y de qué tipo es |
+| `tests/FileUpload.svelte.test.ts` | el ícono y los tipos de una foto, el avance de 0 a 100, que deshabilitado no deja quitar ni reintentar, y reintentar en la cuadrícula (jsdom) |
 | `tests/FileUploadGrid.browser.test.ts` | la cuadrícula con sus fotos, su anillo, lo que falló y la zona como un cuadro más, también angosta |
 | `tests/FileUploadPhoto.browser.test.ts` | una foto en grande: sus formas y medidas, elegir otra, quitarla, su anillo, reintentar, el foco y que lo de abajo no se mueve |
 | `tests/FileUploadCrop.browser.test.ts` | el encuadre de una foto redonda: la hoja en un teléfono y el diálogo desde 600, lo que recibe el producto, cerrar sin confirmar y una que no se puede dibujar |
