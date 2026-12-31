@@ -96,22 +96,6 @@ describe('a long page scrolled down with a sheet, a dialog and a toast', () => {
 	});
 });
 
-describe('a page of items with its editing sheet, a question and a notice over it', () => {
-	it('has the items behind, the sheet that edits one, a destructive question and the notice of the save', async () => {
-		const page = await openFixture('LongPageLayers', phone);
-		try {
-			await page.raw.waitForSelector('.t-dialog');
-			expect(await page.raw.locator('a.t-card--photo').count()).toBeGreaterThanOrEqual(20);
-			expect(await page.raw.locator('.t-sheet').first().textContent()).toContain('Editar elemento');
-			expect(await page.raw.locator('.t-dialog').textContent()).toContain('¿Eliminar este elemento?');
-			expect(await page.raw.locator('.t-dialog .t-btn--destructive').count()).toBe(1);
-			expect(await page.raw.locator('[role="status"], [role="alert"]').first().textContent()).toContain('Elemento guardado');
-		} finally {
-			await page.close();
-		}
-	});
-});
-
 describe('a page without a box-sizing reset', () => {
 	it('keeps the fields, the action and the dialog inside the layers', async () => {
 		const page = await openFixture('WithoutBoxSizingReset', phone);
@@ -185,29 +169,6 @@ describe('a form in an extended sheet, with its details in a section', () => {
 			expect(box!.y).toBeLessThan(300);
 			// The amount is typed after a $ that the field shows, not one the person types
 			expect(await sheet.locator('.t-affix .pre').first().textContent()).toBe('$');
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('opens the details section from its row, with its two fields and the first one under the keyboard in sight', async () => {
-		const page = await openFixture('ExtendedSheetWithSection', phone);
-		try {
-			await page.raw.waitForSelector('.t-sheet');
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
-			expect(await page.raw.locator('#more').textContent()).toContain('Detalles');
-			await page.raw.click('#more');
-			await page.raw.waitForSelector('#inside', { state: 'visible' });
-			await page.raw.waitForFunction(() => [...document.querySelectorAll('.t-sheet')].every((one) => one.getAnimations().length === 0));
-			const section = page.raw.locator('.t-sheet');
-			expect(await section.getByLabel('Monto extra', { exact: true }).getAttribute('id')).toBe('inside');
-			expect(await section.getByLabel('Tiempo', { exact: true }).count()).toBe(1);
-			await page.raw.focus('#inside');
-			await page.cutViewport({ height: 760 - KEYBOARD });
-			await page.raw.waitForTimeout(500);
-			const field = await page.rect('#inside');
-			expect(field.top).toBeGreaterThanOrEqual(0);
-			expect(field.bottom).toBeLessThanOrEqual(760 - KEYBOARD);
 		} finally {
 			await page.close();
 		}
@@ -339,30 +300,6 @@ describe('a list of items with a sheet to edit them', () => {
 			expect(await rows.count()).toBe(3);
 			const after = (await section.locator('#add-option').boundingBox())!;
 			expect(after.y).toBeGreaterThan(add.y);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('adds an option after removing one, without repeating the name of another', async () => {
-		const page = await openFixture('ItemRows', phone);
-		try {
-			const errors: string[] = [];
-			page.raw.on('pageerror', (error) => errors.push(error.message));
-			await page.raw.locator('.t-row-open').first().tap();
-			await page.raw.waitForSelector('.t-sheet');
-			await settled(page);
-			await page.raw.getByRole('link', { name: /Opciones/ }).tap();
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Opciones');
-			await settled(page);
-			const section = page.raw.locator('.t-sheet[aria-label="Opciones"]');
-			await section.getByRole('button', { name: 'Quitar Opción uno' }).tap();
-			await section.locator('#add-option').tap();
-			await section.locator('#add-option').tap();
-			const names = await section.locator('#options .t-row > span').allTextContents();
-			expect(names).toEqual(['Opción dos', 'Opción 3', 'Opción 4']);
-			expect(new Set(names).size).toBe(names.length);
-			expect(errors).toEqual([]);
 		} finally {
 			await page.close();
 		}

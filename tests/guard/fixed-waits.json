@@ -323,7 +323,6 @@
 		"const frame = () => this.raw.waitForTimeout(16);"
 	],
 	"tests/browser/scenarios/composition.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);",
 		"await page.raw.waitForTimeout(500);"
 	],
 	"tests/browser/scenarios/detail-sheet.browser.test.ts": [
