@@ -409,7 +409,8 @@ describe('Chip that is removed', () => {
 			await page.raw.locator('.t-chip-x').tap();
 			await page.settled();
 			expect(await page.attribute('.telar', 'data-asked')).toBe('1');
-			expect(await page.style('.t-chip-mark', ['backgroundColor', 'color'])).toEqual(rest);
+			// Chromium keeps a control pressed a moment after a tap, by the clock and not by the frames of the page
+			await expect.poll(() => page.style('.t-chip-mark', ['backgroundColor', 'color'])).toEqual(rest);
 		} finally {
 			await page.close();
 		}
@@ -569,8 +570,7 @@ describe('Chip on a phone', () => {
 			expect(await page.attribute('.telar', 'data-pressed')).toBe('true');
 			await chip(page).tap();
 			expect(await page.attribute('.telar', 'data-pressed')).toBe('false');
-			await page.settled();
-			expect(await page.style('.t-chip', ['backgroundColor'])).toEqual(rest);
+			await expect.poll(() => page.style('.t-chip', ['backgroundColor'])).toEqual(rest);
 		} finally {
 			await page.close();
 		}
