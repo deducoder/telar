@@ -456,12 +456,30 @@ export class FixturePage {
 }
 
 /**
+ * WebKit scrolls to what takes the focus a moment after it takes it, and by then it shows what has it: on a slow machine, something else that
+ * took it meanwhile, even one that asked not to be shown. A person takes longer than that between one key and the next. This comes back once it
+ * is shown.
+ */
+const focusShown = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))));
+
+/** `focus` comes back once the browser has shown what took the focus. */
+function focusWhole(page: Page): void {
+	const focus = page.focus.bind(page);
+	page.focus = async (...given) => {
+		await focus(...given);
+		await focusShown(page);
+	};
+}
+
+/**
  * A window that changes size tells its page a moment later, more so in WebKit and on a slow machine: `setViewportSize` comes back once
  * the page has the new size and has drawn with it. A phone of WebKit keeps the old width until its second change, so the wait ends by itself.
+ * What took the focus before is shown in the window it had.
  */
 function resizeWhole(page: Page): void {
 	const resize = page.setViewportSize.bind(page);
 	page.setViewportSize = async (size) => {
+		await focusShown(page);
 		await resize(size);
 		await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, size, { timeout: 1000 }).catch(() => {});
 		await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -500,6 +518,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	const fixture = new FixturePage(page, context, touch, engine);
 	await fixture.fontsDrawn();
 	resizeWhole(page);
+	focusWhole(page);
 	return fixture;
 }
 

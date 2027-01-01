@@ -401,6 +401,32 @@ describe('the keyboard the harness simulates', () => {
 	}
 });
 
+describe('what takes the focus in a page the harness hands over', () => {
+	it('has been shown by the browser before the test goes on, so nothing else is shown in its place', async () => {
+		// Busy, as a slow machine: there WebKit takes longer to show it, though not every time
+		const TIMES = 10;
+		const page = await openFixture('Probe', { width: 320, height: 300, busy: 100 });
+		try {
+			// A button that gives the focus to another one, out of sight, which is not to be shown
+			await page.raw.evaluate(() => {
+				document.body.insertAdjacentHTML('beforeend', '<div id="layer" style="position:fixed;inset:20px;overflow:auto"><button id="opener">Open</button><p style="height:600px"></p><button id="low">Low</button></div>');
+				document.querySelector('#opener')!.addEventListener('click', () => document.querySelector<HTMLElement>('#low')!.focus({ preventScroll: true }));
+			});
+			const moved: number[] = [];
+			for (let time = 0; time < TIMES; time++) {
+				await page.raw.evaluate(() => (document.querySelector('#layer')!.scrollTop = 0));
+				await page.raw.focus('#opener');
+				await page.raw.evaluate(() => document.querySelector<HTMLElement>('#opener')!.click());
+				await page.quiet();
+				moved.push(await page.raw.evaluate(() => document.querySelector('#layer')!.scrollTop));
+			}
+			expect(moved).toEqual(Array(TIMES).fill(0));
+		} finally {
+			await page.close();
+		}
+	});
+});
+
 describe('the files the harness serves', () => {
 	it('come whole and are not kept by the browser, the second time a page is opened too', async () => {
 		const page = await openManual('components/buttons');
