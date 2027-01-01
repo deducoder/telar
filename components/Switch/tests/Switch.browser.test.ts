@@ -83,6 +83,19 @@ describe('a Switch that is pressed while an error comes in or goes away', () => 
 	type Page = Awaited<ReturnType<typeof openFixture>>;
 	const say = (page: Page, error?: string) => page.raw.evaluate((error) => void window.dispatchEvent(new CustomEvent('wrong', { detail: error })), error);
 	const line = async (page: Page) => (await page.rect('.t-line')).height;
+	/** Says it, and leaves its line as it is `ms` later, almost still: on a slow machine the press would land when the line has already moved the control from under it. */
+	const sayBefore = (page: Page, ms: number, error?: string) =>
+		page.raw.evaluate(async ([ms, error]) => {
+			window.dispatchEvent(new CustomEvent('wrong', { detail: error }));
+			await Promise.resolve();
+			const moving = document.querySelector('.t-line-error')!.getAnimations({ subtree: true });
+			if (!moving.length) throw new Error('the line does not move');
+			for (const one of moving) {
+				one.currentTime = ms;
+				one.playbackRate = 0.0001;
+			}
+			(window as unknown as { __go: () => void }).__go = () => moving.forEach((one) => (one.playbackRate = 1));
+		}, [ms, error] as const);
 
 	// An error of two lines moves the switch of its line 19 and the one under it 38. When the error changes against the press, and how long the press lasts, in ms
 	it.each([
@@ -99,10 +112,7 @@ describe('a Switch that is pressed while an error comes in or goes away', () => 
 			const box = await page.rect(control);
 			const before = await line(page);
 			await page.raw.mouse.move((box.left + box.right) / 2, box.top + down);
-			if (at <= 0) {
-				await say(page, next);
-				await page.raw.waitForTimeout(-at);
-			}
+			if (at <= 0) await sayBefore(page, -at, next);
 			// Where it was when it was pressed: from there on it stays, until the release
 			await page.raw.evaluate((control) => {
 				const place = () => document.querySelector(control)!.getBoundingClientRect().top;
@@ -121,7 +131,8 @@ describe('a Switch that is pressed while an error comes in or goes away', () => 
 				});
 			}, control);
 			await page.raw.mouse.down();
-			if (at > 0) {
+			if (at <= 0) await page.raw.evaluate(() => (window as unknown as { __go: () => void }).__go());
+			else {
 				await page.raw.waitForTimeout(at);
 				await say(page, next);
 			}
