@@ -73,8 +73,10 @@ describe('Copiar código in the bar of an example, pressed before its file arriv
 		const page = await openManual('components/selection', DESKTOP);
 		try {
 			// The file of the example takes long to come, as on a phone that touches Copiar without passing the pointer over it first
+			let arrive = () => {};
+			const arrived = new Promise<void>((resolve) => (arrive = resolve));
 			await page.raw.route(/\.svelte\?.*raw/, async (route) => {
-				await new Promise((done) => setTimeout(done, 1500));
+				await arrived;
 				await route.continue();
 			});
 			await page.raw.evaluate(() => {
@@ -104,6 +106,9 @@ describe('Copiar código in the bar of an example, pressed before its file arriv
 			});
 			const demo = page.raw.locator('[data-demo]').nth(1);
 			await demo.locator('[data-bar]').getByRole('button', { name: 'Copiar código' }).click();
+			// The file comes once the press is over
+			await page.raw.waitForFunction(() => (window as unknown as { __pressing?: boolean }).__pressing === false);
+			arrive();
 			await page.raw.waitForFunction(() => document.querySelectorAll('[data-demo]')[1].querySelector('[data-bar] [role="status"]')!.textContent === 'Copiado', undefined, { timeout: 8000 });
 			const copied = await page.raw.evaluate(() => (window as unknown as { __copied?: string }).__copied ?? '');
 			await demo.getByRole('button', { name: 'Ver código' }).click();
@@ -130,7 +135,7 @@ describe('Reiniciar ejemplo in the bar of an example', () => {
 				await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
 				const opened = await stateOf(demo);
 				await use(demo);
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 				expect(await stateOf(demo)).not.toEqual(opened);
 				const reset = demo.locator('[data-bar]').getByRole('button', { name: 'Reiniciar ejemplo' });
 				// The page stays where it was and the box of the example with it; the example takes again the height it opened with
@@ -139,7 +144,7 @@ describe('Reiniciar ejemplo in the bar of an example', () => {
 				await reset.scrollIntoViewIfNeeded();
 				const before = await place();
 				await reset.click();
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 				expect(await stateOf(demo)).toEqual(opened);
 				expect(await place()).toEqual(before);
 				expect(await reset.evaluate((node) => node === document.activeElement)).toBe(true);

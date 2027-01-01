@@ -1,13 +1,13 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, behaviorThemes } from '../browser/harness';
-import { openPieceOf } from './drawn';
+import { countLongTimers, longTimersOver, openPieceOf, quietIn } from './drawn';
 
 afterAll(closeHarness);
 
 for (const theme of behaviorThemes) {
 	describe(`an example of the manual is the loose component (${theme})`, () => {
 		it('shows the toast in a loop inside its box and lets the person pause it', async () => {
-			const page = await openManual('components/toast', { width: 390, height: 844, touch: true, theme });
+			const page = await openManual('components/toast', { width: 390, height: 844, touch: true, theme, prepare: countLongTimers(3000) });
 			try {
 				const demo = page.raw.locator('[data-demo="resting"]');
 				await demo.scrollIntoViewIfNeeded();
@@ -23,7 +23,7 @@ for (const theme of behaviorThemes) {
 				// A button pauses the loop: once it leaves it does not come back
 				await demo.getByRole('button', { name: 'Pausar ciclo' }).click();
 				await toast.first().waitFor({ state: 'detached', timeout: 15000 });
-				await page.raw.waitForTimeout(2500);
+				await longTimersOver(page);
 				expect(await toast.count()).toBe(0);
 				await demo.getByRole('button', { name: 'Reanudar ciclo' }).click();
 				await toast.first().waitFor({ state: 'visible', timeout: 15000 });
@@ -43,7 +43,7 @@ for (const theme of behaviorThemes) {
 				await layer.waitFor({ state: 'detached' });
 				await frame.locator('[data-drawn] button').first().click();
 				await layer.waitFor({ state: 'visible' });
-				await page.raw.waitForTimeout(500);
+				await quietIn(page, frame);
 				// A real layer covers its window as in a product, and neither the window nor the page goes sideways
 				for (const one of [page.raw, frame]) expect(await one.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
 				await page.raw.keyboard.press('Escape');
@@ -83,8 +83,10 @@ for (const theme of behaviorThemes) {
 				await demo.scrollIntoViewIfNeeded();
 				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 				await demo.locator('.t-sheet').waitFor({ state: 'visible' });
-				await page.raw.waitForTimeout(500);
-				expect(await page.raw.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Pausar solicitudes');
+				const focused = () => page.raw.evaluate(() => document.activeElement?.textContent?.trim());
+				await expect.poll(focused).toBe('Pausar solicitudes');
+				await page.quiet();
+				expect(await focused()).toBe('Pausar solicitudes');
 			} finally {
 				await page.close();
 			}

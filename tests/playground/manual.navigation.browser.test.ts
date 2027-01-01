@@ -308,7 +308,7 @@ describe('the focus when a link goes to a section of the same page', () => {
 			});
 			await page.raw.locator('#to-section').click();
 			await page.raw.waitForFunction((hash) => location.hash === hash, hash);
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.raw.evaluate(() => document.activeElement?.id)).not.toBe('page-title');
 		} finally {
 			await page.close();

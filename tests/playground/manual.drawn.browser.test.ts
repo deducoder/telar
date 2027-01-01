@@ -1,7 +1,7 @@
 import type { FrameLocator, Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, nativeTouch, openFixture, openManual, type FixturePage, type OpenOptions } from '../browser/harness';
-import { examplesOf, openPieceOf } from './drawn';
+import { examplesOf, openPieceOf, quietIn } from './drawn';
 import { docs as dialog } from './manual/docs/dialog';
 import { docs as menus } from './manual/docs/menus-and-dialogs';
 import { docs as palette } from './manual/docs/command-palette';
@@ -81,7 +81,8 @@ describe('an example that only opened a piece draws it open', () => {
 			expect(at).toBeGreaterThan(0);
 			await settled(page.raw, 'palette');
 			await inside(page.raw, 'palette').locator('[role="option"]').first().waitFor();
-			await page.raw.waitForTimeout(700);
+			await quietIn(page, (await (await box(page.raw, 'palette').locator('iframe').elementHandle())!.contentFrame())!);
+			await page.quiet();
 			expect(await page.raw.evaluate(() => [scrollY, document.activeElement?.tagName, document.body.style.position])).toEqual([at, 'BODY', '']);
 		} finally {
 			await page.close();

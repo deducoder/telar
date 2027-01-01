@@ -1,17 +1,17 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, openManual, behaviorThemes } from '../browser/harness';
+import { closeHarness, nativeTouch, openManual, behaviorThemes, still, type FixturePage } from '../browser/harness';
 import type { Frame, Page } from 'playwright';
 import { openPieceOf } from './drawn';
 
 afterAll(closeHarness);
 
 /** Opens, over the page, the sheet with the options of a page: the only example that still opens its layer there and not in a window of its own. */
-async function openOverThePage(page: Page) {
-	const demo = page.locator('[data-demo="your-own-buttons"]');
+async function openOverThePage(page: FixturePage) {
+	const demo = page.raw.locator('[data-demo="your-own-buttons"]');
 	await demo.evaluate((node) => node.scrollIntoView({ block: 'center' }));
 	await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 	await demo.locator('[aria-modal="true"]').waitFor({ state: 'visible' });
-	await page.waitForTimeout(600);
+	await page.quiet();
 	return demo;
 }
 /** What is drawn over the open layer of an example, of the page and the bars of the manual or of its own window: over a grid of all of it, every point is its veil or its panel. */
@@ -34,11 +34,11 @@ async function takenUp(page: Awaited<ReturnType<typeof openManual>>, where: Page
 	const finger = await page.finger();
 	await finger.down({ x, y: at.y + grab.top + grab.height / 2 });
 	for (let y = grab.top - 30; y > 20; y -= 30) await finger.move({ x, y: at.y + y });
-	await page.raw.waitForTimeout(300);
+	await still(where as Page, '.t-sheet[aria-modal="true"]');
 	expect((await box('.t-sheet[aria-modal="true"]')).top, 'the finger took it up').toBeLessThan(rest - 60);
 	expect(await overTheLayer(where), 'held up').toEqual([]);
 	await finger.up();
-	await page.raw.waitForTimeout(800);
+	await still(where as Page, '.t-sheet[aria-modal="true"]');
 	expect(await overTheLayer(where), 'released').toEqual([]);
 }
 
@@ -153,7 +153,7 @@ for (const theme of behaviorThemes) {
 		it('draws the whole page and its bars under a sheet that opens over it, also when a finger takes it up', async () => {
 			const page = await openManual('components/app-bar', { width: 390, height: 750, touch: true, theme });
 			try {
-				const demo = await openOverThePage(page.raw);
+				const demo = await openOverThePage(page);
 				expect(await overTheLayer(page.raw)).toEqual([]);
 				await takenUp(page, page.raw, { x: 0, y: 0 });
 				await demo.getByRole('button', { name: 'Cerrar' }).click();
@@ -181,7 +181,7 @@ for (const theme of behaviorThemes) {
 			it(`closes a sheet that opens over the page when its veil is touched over the top bar at ${width}`, async () => {
 				const page = await openManual('components/app-bar', { width, height: 750, touch: width === 390, theme });
 				try {
-					const demo = await openOverThePage(page.raw);
+					const demo = await openOverThePage(page);
 					expect(await overTheLayer(page.raw)).toEqual([]);
 					await page.raw.mouse.click(30, 20);
 					await demo.locator('.t-sheet').waitFor({ state: 'detached', timeout: 5000 });
@@ -229,7 +229,7 @@ for (const theme of behaviorThemes) {
 				await demo.getByRole('button', { name: 'Más opciones de solicitudes' }).click();
 				const menu = demo.locator('.t-menu-wrap:not(.is-closed) > .t-menu');
 				await menu.waitFor({ state: 'visible' });
-				await page.raw.waitForTimeout(600);
+				await page.quiet();
 				const options = await menu.locator('[role="menuitem"]').evaluateAll((items) => items.map((item) => {
 					const box = item.getBoundingClientRect();
 					return [item.textContent!.trim(), item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))];

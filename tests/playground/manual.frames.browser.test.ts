@@ -66,7 +66,7 @@ describe('an example of the manual that draws a screen', () => {
 				const page = await openManual(`components/${name}`, { width, height: 844, touch: width < 720 });
 				try {
 					await page.raw.waitForSelector('[data-stage]');
-					await page.raw.waitForTimeout(500);
+					await page.quiet();
 					expect(await read(page, ids), name).toEqual(
 						ids.map((id) => ({ id, frame: ['0px', '0px', 'none', '0px'], gaps: [0, 0, 0], cuts: 'hidden', outside: [], apart: true, line: '1px', covered: 0 }))
 					);
@@ -86,7 +86,7 @@ describe('the boxes of the examples of the manual', () => {
 				const page = await openManual(`components/${name}`, { width, height: 844, touch: width < 720 });
 				try {
 					await page.raw.waitForSelector('[data-stage]');
-					await page.raw.waitForTimeout(500);
+					await page.quiet();
 					const found = await page.raw.evaluate(() =>
 						[...document.querySelectorAll<HTMLElement>('[data-demo]')].flatMap((demo) => {
 							const outer = demo.getBoundingClientRect().width;

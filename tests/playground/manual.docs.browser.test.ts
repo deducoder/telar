@@ -164,10 +164,16 @@ describe('the import line of a page of components', () => {
 				};
 			}, old);
 			const button = page.raw.locator('[data-section="try-it"] [data-import] button');
+			if (old) await page.stopClock();
 			await button.click();
 			await page.raw.waitForFunction(() => (window as unknown as { __asked: number }).__asked === 1);
-			await page.raw.waitForTimeout(200);
-			expect([await button.getAttribute('aria-label'), await page.raw.evaluate(() => (window as unknown as { __copied: string }).__copied)]).toEqual([says, text]);
+			const answer = async () => [await button.getAttribute('aria-label'), await page.raw.evaluate(() => (window as unknown as { __copied: string }).__copied)];
+			if (old) {
+				await expect.poll(answer).toEqual([says, text]);
+				// It says it for a while: a second of its own clock, so a slow machine does not take it past the end
+				await page.raw.clock.runFor(1000);
+			} else await page.quiet();
+			expect(await answer()).toEqual([says, text]);
 		} finally {
 			await page.close();
 		}
