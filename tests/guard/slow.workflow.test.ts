@@ -31,4 +31,8 @@ describe('the Slow workflow', () => {
 		expect(workflow()).toMatch(/^ {4}timeout-minutes: 90$/m);
 		expect(workflow()).not.toMatch(/secrets\.|wrangler|npm publish/i);
 	});
+
+	it('is in the release plan of the project, before the day of the release', () => {
+		expect(read('CLAUDE.md')).toMatch(/^- Slow machine: `npm run test:slow`, or `\.github\/workflows\/slow\.yml` by hand, before the release day\.$/m);
+	});
 });
