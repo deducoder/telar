@@ -1,3 +1,4 @@
+import type { Page } from 'playwright';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual, type FixturePage } from '../browser/harness';
 
@@ -16,7 +17,20 @@ describe('a link of the manual opened with command or control', () => {
 			const before = page.raw.url();
 			await unfold(page, 'click');
 			const link = page.raw.locator('.menu a', { hasText: 'Typography' });
-			const [tab] = await Promise.all([page.raw.context().waitForEvent('page'), link.click({ modifiers: ['ControlOrMeta'] })]);
+			// Chromium loses a few of these tabs on a loaded machine, on a page with only a link too: the person would press again. A page that
+			// kept the click for itself would open none, however many times it is pressed
+			await page.raw.evaluate(() => {
+				const left: boolean[] = ((window as unknown as { __left: boolean[] }).__left = []);
+				// Last, after everything of the page that could keep it
+				addEventListener('click', (event) => left.push(!event.defaultPrevented && (event.ctrlKey || event.metaKey) && !!(event.target as Element).closest('a[href*="foundations/typography"]')));
+			});
+			let tab: Page | undefined;
+			for (let tries = 1; !tab && tries <= 5; tries++) {
+				[tab] = await Promise.all([page.raw.context().waitForEvent('page', { timeout: 5000 }).catch(() => undefined), link.click({ modifiers: ['ControlOrMeta'] })]);
+				// Every press is left to the browser, the one whose tab was lost too: only the browser can lose it
+				expect(await page.raw.evaluate(() => (window as unknown as { __left: boolean[] }).__left)).toEqual(Array(tries).fill(true));
+			}
+			if (!tab) throw new Error('no tab opens');
 			await tab.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 			expect(await tab.textContent('h1')).toBe('Typography');
 			expect(page.raw.url()).toBe(before);
