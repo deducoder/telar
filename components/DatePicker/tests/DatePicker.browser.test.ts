@@ -25,7 +25,7 @@ describe('DatePicker on a phone', () => {
 			await page.raw.waitForFunction(() => (window as unknown as { heard: string[] }).heard.some((one) => one.startsWith('click')));
 			expect(await page.raw.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual(['pointerdown date false', 'touchstart date false', 'touchend date false', 'click date false']);
 			expect(await page.raw.evaluate(() => (document.activeElement as HTMLInputElement).type)).toBe('date');
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
 		} finally {
 			await page.close();
@@ -183,7 +183,7 @@ describe('a press inside the calendar of a DatePicker', () => {
 			await shown(page);
 			const week = await page.rect('.t-cal-week');
 			await page.raw.mouse.click(week.left + 20, week.top + 10);
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.attribute('button#day', 'aria-expanded')).toBe('true');
 			await page.raw.keyboard.press('Escape');
 			await page.raw.waitForSelector('button#day[aria-expanded="false"]');

@@ -111,7 +111,7 @@ describe('a Calendar that changes between days, years and months', () => {
 				title.click();
 			});
 			expect((await page.raw.textContent('.t-cal-title'))!.trim()).toBe('Diciembre 2026');
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			expect(await page.raw.evaluate(() => [document.querySelectorAll('[role="gridcell"]').length, getComputedStyle(document.querySelector('.t-cal-body')!).opacity])).toEqual([42, '1']);
 		} finally {
 			await page.close();
@@ -178,7 +178,7 @@ describe('a Calendar whose arrows are touched', () => {
 			// Pressed again before the month arrives: it goes on from the day it was going to
 			await page.raw.keyboard.press('PageDown');
 			await page.raw.keyboard.press('PageDown');
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			expect(await focused()).toBe('2027-02-06');
 			expect((await moves(page, 4))[0]).toMatchObject({ part: 't-cal-body', to: `0 translateX(${-(await tokens(page)).reach}px)` });
 		} finally {

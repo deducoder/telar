@@ -82,8 +82,9 @@ describe('Autocomplete drawn by the server', () => {
 		const { body } = render(Autocomplete, { props: { ...props, value: 'comitán' } });
 		const page = await openFixture('AutocompleteHydrateFixture');
 		try {
-			const said = await page.raw.evaluate(async (body) => (window as unknown as { hydrated: (body: string) => Promise<unknown> }).hydrated(body), body);
-			expect(said).toEqual({ same: true, warned: [], selects: 0, sent: [['city', 'comitán']] });
+			await page.raw.evaluate((body) => (window as unknown as { hydrated: (body: string) => void }).hydrated(body), body);
+			await page.quiet();
+			expect(await page.raw.evaluate(() => (window as unknown as { says: () => unknown }).says())).toEqual({ same: true, warned: [], selects: 0, sent: [['city', 'comitán']] });
 		} finally {
 			await page.close();
 		}

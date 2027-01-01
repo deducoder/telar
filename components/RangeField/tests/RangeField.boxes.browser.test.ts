@@ -92,7 +92,8 @@ describe('what each box of a day or a time brings', () => {
 				});
 				expect(under).toBe(`input ${type}`);
 				await boxes(page).nth(at).locator('.t-affix').tap();
-				await page.raw.waitForTimeout(200);
+				await expect.poll(() => focused(page)).toBe(at);
+				await page.quiet();
 				expect(await focused(page)).toBe(at);
 				expect(await page.raw.locator('[role="dialog"], [role="combobox"], .t-menu-wrap, .t-date').count()).toBe(0);
 			}
@@ -226,7 +227,8 @@ describe('a required range', () => {
 		for (const [props, first] of [[{ start: '', end: '' }, 0], [{ end: '' }, 1]] as [Record<string, string>, number][])
 			await draw(place, type, { required: '1', ...props }, async (page) => {
 				await press(page, '#send', place === 'phone');
-				await page.raw.waitForTimeout(200);
+				await expect.poll(() => focused(page)).toBe(first);
+				await page.quiet();
 				expect([await sent(page), await focused(page)]).toEqual(['', first]);
 				// The panel of Telar covers what the browser would say, so the range says it once; any other field is of the browser
 				const own = place === 'computer' && (type === 'date' || type === 'time');
@@ -257,13 +259,19 @@ describe('a range that is off', () => {
 	it.each(OFF)('cannot be opened, reached or sent: a %s on a %s', async (type, place) => {
 		await draw(place, type, { off: '1' }, async (page) => {
 			const touch = place === 'phone';
+			await page.raw.evaluate(() => {
+				const heard = ((window as unknown as { __heard: number[][] }).__heard = []) as number[][];
+				addEventListener('mousemove', (event) => heard.push([event.clientX, event.clientY]), true);
+			});
 			for (const at of [0, 1]) {
 				const spot = (await boxes(page).nth(at).boundingBox())!;
 				const [x, y] = [spot.x + spot.width / 2, spot.y + spot.height / 2];
 				if (touch) await page.raw.touchscreen.tap(x, y);
 				else await page.raw.mouse.click(x, y);
+				// A box that is off hears no click: the last thing the browser says of a tap on it is a mouse that moves there
+				await page.raw.waitForFunction(([x, y]) => (window as unknown as { __heard: number[][] }).__heard.some((one) => Math.abs(one[0] - x) < 2 && Math.abs(one[1] - y) < 2), [x, y]);
 			}
-			await page.raw.waitForTimeout(150);
+			await page.quiet();
 			expect(await page.raw.locator('.t-menu-wrap').count()).toBe(0);
 			expect(await focused(page)).toBe(-1);
 			// Nor with the keyboard

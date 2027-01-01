@@ -293,7 +293,7 @@ describe('Field in the form of a product', () => {
 			await page.raw.click('#two button');
 			await page.raw.waitForFunction(() => document.activeElement!.id === 'first');
 			// It stays there: the browser goes to its own field after the ones that stopped its bubble
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await focused(page)).toBe('first');
 			expect(await read(page, '#refused')).toBe('first true|second true|note false');
 			expect(await page.raw.locator('#two .t-input.is-error').count()).toBe(2);
@@ -430,6 +430,7 @@ describe('a form that the product asks about while a person writes', () => {
 			await page.raw.click('#typed');
 			await page.raw.keyboard.type('5');
 			await page.raw.click('#other');
+			// fixed wait: how fast the person writes
 			await page.raw.keyboard.type('abc', { delay: 20 });
 			expect([await active(page), await page.raw.inputValue('#other'), await page.raw.inputValue('#typed')]).toEqual(['other', 'abc', '5']);
 		} finally {

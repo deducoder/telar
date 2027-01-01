@@ -18,8 +18,6 @@ const look = (page: FixturePage) =>
 	});
 
 type Cut = { height: number; offsetTop?: number; innerHeight?: number };
-/** Long enough for a list that closes to be gone. */
-const settled = (page: FixturePage) => page.raw.waitForTimeout(400);
 
 /** A phone whose keyboard leaves `height` in view, `offsetTop` down the page: it comes once the list is open, as with the first tap on a field, or it was there before, as with another field. */
 async function typing(size: { width: number; height: number }, props: Record<string, string>, cut: Cut, before = false) {
@@ -29,7 +27,7 @@ async function typing(size: { width: number; height: number }, props: Record<str
 	await page.raw.tap(field);
 	await shown(page);
 	if (!before) await page.cutViewport(cut);
-	await settled(page);
+	await page.quiet();
 	return page;
 }
 
@@ -74,7 +72,8 @@ describe('the list of an Autocomplete with the keyboard of a phone', () => {
 			await page.settled();
 			await page.cutViewport({ height: 508, innerHeight: 508 });
 			await page.raw.tap(field);
-			await page.raw.waitForTimeout(700);
+			await shown(page);
+			await page.quiet();
 			expect(await look(page)).toMatchObject({ gap: 8, whole: true, rows: expect.toSatisfy((rows: number) => Number.isInteger(rows) && rows >= 1) });
 		} finally {
 			await page.close();
@@ -103,7 +102,7 @@ describe('the list of an Autocomplete with the keyboard of a phone', () => {
 			await page.raw.tap(field);
 			await shown(page);
 			await page.cutViewport({ height: 300 });
-			await settled(page);
+			await page.quiet();
 			expect(await look(page)).toMatchObject({ side: 'under', rows: 5 });
 		} finally {
 			await page.close();
@@ -118,7 +117,7 @@ describe('the list of an Autocomplete with the keyboard of a phone', () => {
 			await page.raw.tap(field);
 			await shown(page);
 			await page.cutViewport({ height: 508 });
-			await page.raw.waitForTimeout(700);
+			await page.quiet();
 			expect(await look(page)).toMatchObject({ gap: 8, whole: true, rows: expect.toSatisfy((rows: number) => Number.isInteger(rows) && rows >= 1) });
 			const sheet = (await page.rect('.t-sheet')).top;
 			const list = await page.rect('.t-autocomplete-list');
@@ -154,7 +153,7 @@ describe('the side of the list of an Autocomplete near the end of the screen', (
 		try {
 			expect(await look(page)).toEqual({ side: 'over', gap: 8, whole: true, rows: 2 });
 			await give(page, many);
-			await settled(page);
+			await page.quiet();
 			expect(await look(page)).toEqual({ side: 'over', gap: 8, whole: true, rows: 5 });
 		} finally {
 			await page.close();

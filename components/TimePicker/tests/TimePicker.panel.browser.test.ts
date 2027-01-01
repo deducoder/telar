@@ -132,7 +132,7 @@ describe('the panel of a TimePicker', () => {
 			await shown(page);
 			await page.raw.click(field);
 			await page.raw.click('label');
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.attribute(field, 'aria-expanded')).toBe('true');
 			await page.raw.mouse.click(900, 700);
 			await closed(page);
@@ -158,7 +158,7 @@ describe('the panel of a TimePicker', () => {
 			await shown(page);
 			const box = await page.rect(panel);
 			await page.raw.mouse.click(box.left + 40, box.top + 20);
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.attribute(field, 'aria-expanded')).toBe('true');
 			await page.raw.keyboard.press('Escape');
 			await closed(page);
@@ -303,7 +303,7 @@ describe('the columns of a TimePicker with the keyboard of a tablet', () => {
 			await page.raw.tap(field);
 			await shown(page);
 			if (!before) await page.cutViewport({ height: 600 });
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.raw.locator(`.t-menu-wrap:not(.is-closed) ${panel}`).count()).toBe(1);
 			const [box, columns] = [await page.rect(field), await page.rect(panel)];
 			expect(box.top - columns.bottom).toBeCloseTo(8, 0);

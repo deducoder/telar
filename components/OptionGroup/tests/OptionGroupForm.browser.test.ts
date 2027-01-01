@@ -36,8 +36,8 @@ describe('a segmented control in a form without JavaScript', () => {
 			expect(await shown()).toBe('2');
 			const motion = await page.locator('#seg .t-seg-ind').evaluate((one) => getComputedStyle(one).transitionDuration);
 			expect(motion.split(', ').every((one) => one === '0s')).toBe(true);
-			await page.click('#send');
-			await page.waitForTimeout(200);
+			// The page that answers the form is the last thing that comes of it
+			await Promise.all([page.waitForEvent('load'), page.click('#send')]);
 			expect(posts).toHaveLength(1);
 			expect(new URLSearchParams(posts[0]).get('plan')).toBe('c');
 		} finally {
@@ -117,8 +117,8 @@ describe('swatches and tiles in a form without JavaScript', () => {
 			const size = await page.locator(swatch('blue')).evaluate((one) => [one.getBoundingClientRect().width, one.getBoundingClientRect().height]);
 			expect(size).toEqual([44, 44]);
 			expect(await page.locator(tile('mono')).evaluate((one) => one.getBoundingClientRect().height)).toBe(88);
-			await page.click('#send');
-			await page.waitForTimeout(200);
+			// The page that answers the form is the last thing that comes of it
+			await Promise.all([page.waitForEvent('load'), page.click('#send')]);
 			expect(posts).toHaveLength(1);
 			expect(new URLSearchParams(posts[0]).get('color')).toBe('blue');
 			expect(new URLSearchParams(posts[0]).get('font')).toBe('mono');

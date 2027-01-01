@@ -25,7 +25,7 @@ describe('Switch in a form', () => {
 			const held = async () => JSON.parse((await page.raw.textContent('#value'))!)[1];
 			const reset = async () => {
 				await page.evaluate(`document.getElementById('form').reset()`);
-				await page.raw.waitForTimeout(50);
+				await page.quiet();
 			};
 			await reset();
 			expect([await sent(), await held()]).toEqual([['interruptor', 'interruptor-suelto'], true]);
@@ -133,9 +133,11 @@ describe('a Switch that is pressed while an error comes in or goes away', () => 
 			await page.raw.mouse.down();
 			if (at <= 0) await page.raw.evaluate(() => (window as unknown as { __go: () => void }).__go());
 			else {
+				// fixed wait: how long the person has been pressing when the error changes
 				await page.raw.waitForTimeout(at);
 				await say(page, next);
 			}
+			// fixed wait: how long the person keeps pressing
 			await page.raw.waitForTimeout(lasts - Math.max(at, 0));
 			await page.raw.mouse.up();
 			expect({ clicked: await page.raw.locator(control).isChecked(), moved: await page.evaluate(() => (window as unknown as { __moved: number }).__moved) }).toEqual({ clicked: true, moved: 0 });

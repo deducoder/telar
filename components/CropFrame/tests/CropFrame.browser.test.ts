@@ -40,7 +40,7 @@ const zoomOut = '.t-crop-zoom button[aria-label="Alejar"]';
 /** A tap on a button and the end of its transition. */
 async function tap(page: FixturePage, selector: string) {
 	await page.raw.click(selector);
-	await page.raw.waitForTimeout(350);
+	await page.settled();
 }
 
 /** Drags the image by `dx`, `dy` without letting it go. */
@@ -275,7 +275,7 @@ describe('CropFrame', () => {
 			expect([round(at.top), round(at.bottom)]).toEqual([0, 0]);
 			await page.raw.focus(zoomIn);
 			await page.raw.keyboard.press('Enter');
-			await page.raw.waitForTimeout(350);
+			await page.settled();
 			expect(round((await page.rect('.t-crop-img')).height / 280)).toBe(1.5);
 		} finally {
 			await page.close();
@@ -288,7 +288,7 @@ describe('CropFrame', () => {
 			expect((await page.style('.t-crop-img', ['transitionDuration'])).transitionDuration).toBe('0s');
 			await page.raw.click(zoomIn);
 			expect((await page.style('.t-crop-img', ['transitionProperty', 'transitionDuration']))).toEqual({ transitionProperty: 'transform', transitionDuration: '0.2s' });
-			await page.raw.waitForTimeout(350);
+			await page.settled();
 			await hold(page, 10, 0);
 			expect((await page.style('.t-crop-img', ['transitionDuration'])).transitionDuration).toBe('0s');
 			await page.raw.mouse.up();
@@ -370,9 +370,12 @@ describe('CropFrame', () => {
 			expect([round(at.left), round(at.right)]).toEqual([0, 280]);
 			await page.raw.evaluate(() => ((document.querySelector('#stage') as HTMLElement).style.width = '280px'));
 			await page.raw.waitForFunction(() => document.querySelector('.t-crop-ring')!.getBoundingClientRect().width === 200);
-			await page.raw.waitForTimeout(100);
-			at = await over(page);
-			expect([round(at.left), round(at.right), round(at.top), round(at.bottom)]).toEqual([0, 200, 0, 0]);
+			await expect
+				.poll(async () => {
+					at = await over(page);
+					return [round(at.left), round(at.right), round(at.top), round(at.bottom)];
+				})
+				.toEqual([0, 200, 0, 0]);
 			expect(near((await read(page)).colors, [RED, RED, BLUE, BLUE])).toEqual(ALL);
 		} finally {
 			await page.close();

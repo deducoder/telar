@@ -30,6 +30,23 @@ describe('Select drawn by the server', () => {
 		});
 	});
 
+	type Hydrated = { hydrated: (body: string, given: string, chosen?: string) => void; goesOn: (after: object) => void; says: () => unknown };
+	/** What it is once the page has nothing left to do, drawn by the server and taken over. With `after` the person goes on and it is drawn in its other form. */
+	const hydrated = async (drawn: object, given: object, chosen?: string, after?: object) => {
+		const page = await openFixture('SelectHydrateFixture');
+		try {
+			await page.raw.evaluate(([body, given, chosen]) => (window as unknown as Hydrated).hydrated(body!, given!, chosen), [draw(drawn), JSON.stringify(given), chosen] as const);
+			await page.quiet();
+			if (after) {
+				await page.raw.evaluate((after) => (window as unknown as Hydrated).goesOn(after), after);
+				await page.quiet();
+			}
+			return await page.raw.evaluate(() => (window as unknown as Hydrated).says());
+		} finally {
+			await page.close();
+		}
+	};
+
 	it.each([
 		['what was chosen before the page ran', {}, 'transfer', { shown: 'transfer', value: '"transfer"', heard: '["transfer"]' }],
 		['another option than the one it came with', { value: 'card' }, 'cash', { shown: 'cash', value: '"cash"', heard: '["cash"]' }],
@@ -37,23 +54,8 @@ describe('Select drawn by the server', () => {
 		['what it came with when nobody chose', { value: 'card' }, undefined, { shown: 'card', value: '"card"', heard: '[]' }],
 		['nothing when nobody chose and it came empty', {}, undefined, { shown: '', value: 'null', heard: '[]' }]
 	])('keeps %s', async (_, given, chosen, said) => {
-		const page = await openFixture('SelectHydrateFixture');
-		try {
-			const at = await page.raw.evaluate(([body, given, chosen]) => (window as unknown as { hydrated: (body: string, given: string, chosen?: string) => Promise<unknown> }).hydrated(body!, given!, chosen), [draw(given), JSON.stringify(given), chosen] as const);
-			expect(at).toEqual({ same: true, ...said });
-		} finally {
-			await page.close();
-		}
+		expect(await hydrated(given, given, chosen)).toEqual({ same: true, ...said });
 	});
-
-	const hydrated = async (drawn: object, given: object, chosen: string, after?: object) => {
-		const page = await openFixture('SelectHydrateFixture');
-		try {
-			return await page.raw.evaluate(([body, given, chosen, after]) => (window as unknown as { hydrated: (...all: unknown[]) => Promise<unknown> }).hydrated(body, given, chosen, after), [draw(drawn), JSON.stringify(given), chosen, after] as const);
-		} finally {
-			await page.close();
-		}
-	};
 
 	it('takes what was chosen before the page ran only once, also when it is drawn again in its other form', async () => {
 		expect(await hydrated({}, {}, 'transfer', { compact: true })).toMatchObject({ shown: 'cash', value: '"cash"', heard: '["transfer","cash"]' });

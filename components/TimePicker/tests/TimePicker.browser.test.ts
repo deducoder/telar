@@ -28,7 +28,7 @@ describe('TimePicker on a phone', () => {
 			await page.raw.waitForFunction(() => (window as unknown as { heard: string[] }).heard.some((one) => one.startsWith('click')));
 			expect(await page.raw.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual(['pointerdown time false', 'touchstart time false', 'touchend time false', 'click time false']);
 			expect(await page.raw.evaluate(() => (document.activeElement as HTMLInputElement).type)).toBe('time');
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(0);
 		} finally {
 			await page.close();
@@ -64,7 +64,7 @@ describe('what a TimePicker opens by the size of what is touched', () => {
 			await page.raw.waitForSelector(`#time[type="${type}"]`);
 			await page.raw.tap('.t-affix');
 			await page.raw.waitForFunction((type) => (document.activeElement as HTMLInputElement).type === type, type);
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.raw.locator('[role="dialog"]').count()).toBe(type === 'text' ? 1 : 0);
 		} finally {
 			await page.close();

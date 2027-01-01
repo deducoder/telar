@@ -76,7 +76,7 @@ describe('Choice of one option in a form', () => {
 			await expect.poll(async () => [(await held(page))[0], await sent(page, 'entrega')]).toEqual(['pickup', ['pickup']]);
 			// Also when nothing had changed
 			await reset();
-			await page.raw.waitForTimeout(50);
+			await page.quiet();
 			expect([(await held(page))[0], await sent(page, 'entrega')]).toEqual(['pickup', ['pickup']]);
 		} finally {
 			await page.close();
@@ -395,7 +395,7 @@ describe('the fields of an option of a Choice in a real page', () => {
 			await page.raw.getByText('Guardar la tarjeta').click();
 			expect(await saves.isChecked()).toBe(true);
 			await reset(page);
-			await page.raw.waitForTimeout(50);
+			await page.quiet();
 			expect(await saves.isChecked()).toBe(false);
 		} finally {
 			await page.close();
@@ -436,12 +436,12 @@ describe('the fields of an option of a Choice in a real page', () => {
 		try {
 			const now = async () => [(await held(page)).slice(2), (await Promise.all(names.map((name) => sent(page, name)))).flat()];
 			await reset(page);
-			await page.raw.waitForTimeout(50);
+			await page.quiet();
 			expect(await now()).toEqual([[true, true], ['on', 'on']]);
 			for (const name of names) await page.raw.click(`[name="${name}"]`);
 			await page.raw.getByText('Efectivo').click();
 			await reset(page);
-			await page.raw.waitForTimeout(50);
+			await page.quiet();
 			expect(await now()).toEqual([[true, true], ['on', 'on']]);
 		} finally {
 			await page.close();

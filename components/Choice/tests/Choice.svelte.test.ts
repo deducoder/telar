@@ -133,7 +133,7 @@ describe('Choice of several options whose form is reset', () => {
 		const list = () => state.value as string[];
 		const reset = async () => {
 			form.reset();
-			await new Promise((done) => setTimeout(done, 5));
+			await new Promise((done) => setTimeout(done));
 			flushSync();
 		};
 		for (const time of ['first', 'second']) {
@@ -154,7 +154,7 @@ describe('Choice of several options whose form is reset', () => {
 		for (const time of ['first', 'second']) {
 			list.push('b');
 			form.reset();
-			await new Promise((done) => setTimeout(done, 5));
+			await new Promise((done) => setTimeout(done));
 			expect(list, time).toEqual(['a']);
 		}
 	});

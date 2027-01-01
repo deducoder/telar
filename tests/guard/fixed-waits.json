@@ -1,55 +1,9 @@
 {
-	"components/Autocomplete/tests/Autocomplete.browser.test.ts": [
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(100);"
-	],
-	"components/Autocomplete/tests/Autocomplete.keyboard.browser.test.ts": [
-		"const settled = (page: FixturePage) => page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(700);",
-		"await page.raw.waitForTimeout(700);"
-	],
 	"components/BottomAction/tests/BottomAction.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);"
 	],
-	"components/Calendar/tests/Calendar.motion.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(500);"
-	],
-	"components/Checkbox/tests/Checkbox.browser.test.ts": [
-		"await page.raw.waitForTimeout(50);"
-	],
-	"components/Choice/tests/Choice.browser.test.ts": [
-		"await page.raw.waitForTimeout(50);",
-		"await page.raw.waitForTimeout(50);",
-		"await page.raw.waitForTimeout(50);",
-		"await page.raw.waitForTimeout(50);"
-	],
-	"components/Choice/tests/Choice.svelte.test.ts": [
-		"await new Promise((done) => setTimeout(done, 5));",
-		"await new Promise((done) => setTimeout(done, 5));"
-	],
 	"components/CommandPalette/tests/CommandPalette.browser.test.ts": [
 		"const settle = (page: FixturePage) => page.raw.waitForTimeout(600);"
-	],
-	"components/CropFrame/tests/CropFrame.browser.test.ts": [
-		"await page.raw.waitForTimeout(350);",
-		"await page.raw.waitForTimeout(350);",
-		"await page.raw.waitForTimeout(350);",
-		"await page.raw.waitForTimeout(100);"
-	],
-	"components/DatePicker/tests/DatePicker.browser.test.ts": [
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(400);"
-	],
-	"components/DatePicker/tests/DatePicker.changes.browser.test.ts": [
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(300);"
-	],
-	"components/DatePicker/tests/DatePicker.edge.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(200);",
-		"await page.raw.waitForTimeout(400);"
 	],
 	"components/Dialog/tests/Dialog.browser.test.ts": [
 		"await page.raw.waitForTimeout(400);"
@@ -88,13 +42,6 @@
 	],
 	"components/EditableList/tests/EditableList.browser.test.ts": [
 		"await page.raw.waitForTimeout(50);"
-	],
-	"components/Field/tests/Field.browser.test.ts": [
-		"await page.raw.waitForTimeout(100);"
-	],
-	"components/Field/tests/Field.svelte.test.ts": [
-		"await new Promise((done) => setTimeout(done, 5));",
-		"await new Promise((done) => setTimeout(done, 5));"
 	],
 	"components/HoldMenu/tests/HoldMenu.browser.test.ts": [
 		"await page.raw.waitForTimeout(ms);",
@@ -148,10 +95,6 @@
 		"await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));",
 		"await page.raw.waitForTimeout(400);"
 	],
-	"components/OptionGroup/tests/OptionGroupForm.browser.test.ts": [
-		"await page.waitForTimeout(200);",
-		"await page.waitForTimeout(200);"
-	],
 	"components/OptionalList/tests/OptionalList.browser.test.ts": [
 		"await page.raw.waitForTimeout(260);"
 	],
@@ -160,14 +103,6 @@
 	],
 	"components/Pagination/tests/Pagination.browser.test.ts": [
 		"await page.raw.waitForTimeout(400);"
-	],
-	"components/RangeField/tests/RangeField.boxes.browser.test.ts": [
-		"await page.raw.waitForTimeout(200);",
-		"await page.raw.waitForTimeout(200);",
-		"await page.raw.waitForTimeout(150);"
-	],
-	"components/RangeField/tests/RangeField.svelte.test.ts": [
-		"const turn = () => new Promise((done) => setTimeout(done, 5)).then(() => flushSync());"
 	],
 	"components/RemovedPlace/tests/RemovedPlace.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);"
@@ -242,11 +177,6 @@
 		"const breathe = (page: FixturePage) => page.raw.waitForTimeout(300);",
 		"await page.raw.waitForTimeout(80);"
 	],
-	"components/Switch/tests/Switch.browser.test.ts": [
-		"await page.raw.waitForTimeout(50);",
-		"await page.raw.waitForTimeout(at);",
-		"await page.raw.waitForTimeout(lasts - Math.max(at, 0));"
-	],
 	"components/TabScreen/tests/TabScreen.browser.test.ts": [
 		"await page.raw.waitForTimeout(100);",
 		"await page.raw.waitForTimeout(200);",
@@ -262,27 +192,6 @@
 		"else await new Promise((done) => setTimeout(done, 10));",
 		"while (html.hasAttribute('data-t-theme')) await new Promise((done) => setTimeout(done, 20));",
 		"await new Promise((done) => setTimeout(done, 100));"
-	],
-	"components/TimePicker/tests/TimePicker.browser.test.ts": [
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(400);"
-	],
-	"components/TimePicker/tests/TimePicker.panel.browser.test.ts": [
-		"await page.raw.waitForTimeout(300);",
-		"await page.raw.waitForTimeout(400);",
-		"await page.raw.waitForTimeout(400);"
-	],
-	"components/Upload/tests/UploadCrop.browser.test.ts": [
-		"await page.raw.waitForTimeout(200);",
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(500);",
-		"await page.raw.waitForTimeout(300);"
-	],
-	"components/Upload/tests/UploadForm.browser.test.ts": [
-		"await page.waitForTimeout(200);",
-		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(300);"
 	],
 	"components/shared/tests/anchored.boxes.browser.test.ts": [
 		"await page.raw.waitForTimeout(400);",

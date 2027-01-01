@@ -124,7 +124,7 @@ describe('a press out of the calendar of a DatePicker', () => {
 		try {
 			await open(page);
 			await page.raw.click('label[for="day"]');
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.attribute('button#day', 'aria-expanded')).toBe('false');
 			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('day');
 			await page.raw.click('label[for="day"]');
@@ -162,7 +162,7 @@ describe('a DatePicker whose window changes while its calendar is open', () => {
 			expect(await page.raw.locator('.t-cal').count()).toBe(0);
 			await page.raw.setViewportSize({ width: 768, height: 1024 });
 			await page.raw.waitForSelector('button#day');
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.attribute('button#day', 'aria-expanded')).toBe('false');
 			expect(await page.raw.locator('.t-cal').count()).toBe(0);
 		} finally {
