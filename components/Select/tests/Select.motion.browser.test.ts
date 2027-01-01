@@ -104,12 +104,20 @@ describe('what Select does when its value changes', () => {
 				await page.raw.click('#pick');
 				await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('#pick')!, '::picker(select)').opacity === '1');
 			}
-			// Every frame that is painted from before the choice: the width, and how much of each text is seen
+			// Every frame from before the choice: the width, and how much of each text is seen. What moves goes 16 ms of its own time at each
+			// one, so a slow machine sees the whole way, and not only the few frames it could draw
 			await page.raw.evaluate(() => {
 				const frames: { width: number; seen: Record<string, number> }[] = [];
 				Object.assign(window, { frames });
 				const box = document.querySelector('.t-select')!;
+				const at = new Map<Animation, number>();
 				const read = () => {
+					for (const one of box.getAnimations({ subtree: true })) {
+						one.pause();
+						at.set(one, (at.get(one) ?? 0) + 16);
+						if (at.get(one)! < Number(one.effect!.getComputedTiming().endTime)) one.currentTime = at.get(one)!;
+						else one.finish();
+					}
 					frames.push({ width: box.getBoundingClientRect().width, seen: Object.fromEntries([...box.querySelectorAll('.t-select-says')].map((one) => [one.textContent, Number(getComputedStyle(one).opacity)])) });
 					requestAnimationFrame(read);
 				};
