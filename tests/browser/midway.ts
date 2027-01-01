@@ -14,12 +14,17 @@ export async function midway(page: Page, within: string, ms: number, act: () => 
 		async ({ within, ms }) => {
 			const win = window as unknown as { __before: Set<Animation>; __midway: Animation[] };
 			const until = performance.now() + 5000;
+			const started = () => document.querySelector(within)!.getAnimations({ subtree: true }).filter((one) => !win.__before.has(one));
+			// Stopped as soon as the page changes: on a slow one the next frame may come with the movement over
+			const changes = new MutationObserver(() => started().forEach((one) => one.pause()));
+			changes.observe(document, { subtree: true, childList: true, attributes: true });
 			let moving: Animation[] = [];
 			while (!moving.length) {
 				if (performance.now() > until) throw new Error('nothing moves');
 				await new Promise((resolve) => requestAnimationFrame(resolve));
-				moving = document.querySelector(within)!.getAnimations({ subtree: true }).filter((one) => !win.__before.has(one));
+				moving = started();
 			}
+			changes.disconnect();
 			for (const one of moving) {
 				one.pause();
 				one.currentTime = ms;
