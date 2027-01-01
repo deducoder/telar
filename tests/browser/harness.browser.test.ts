@@ -4,6 +4,7 @@ import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { atRest, closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
+import { during } from './during';
 import { midway } from './midway';
 import { allSent } from './sent';
 import { startHarnessServer } from './server';
@@ -198,6 +199,45 @@ describe('the real browser harness', () => {
 			await page.settled();
 			expect(await opacity()).toBe(0);
 			await expect(midway(page.raw, '.telar', 200, fade(100, '1'))).rejects.toThrow('the movement is over at 200 ms');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([0, 150])('looks at every frame from before something is done until nothing is left to do (page busy %i ms)', async (busy) => {
+		const page = await openFixture('Probe', { busy });
+		try {
+			// fixed wait: what the page still has to do
+			const act = `() => setTimeout(() => { document.body.dataset.at = 'one'; setTimeout(() => (document.body.dataset.at = 'two'), 400); }, 300)`;
+			const seen = await during<string>(page, act, `() => document.body.dataset.at ?? 'none'`);
+			expect(seen.filter((one, at) => one !== seen[at - 1])).toEqual(['none', 'one', 'two']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('looks at each frame as it was drawn, the first one too, when it is asked to', async () => {
+		const page = await openFixture('Probe');
+		try {
+			// The first frame is drawn with what its layout sets off, and the second one changes it before anything else
+			const act = `() => {
+				const say = (at) => (document.body.dataset.at = at);
+				say('started');
+				new ResizeObserver(() => say('drawn')).observe(document.getElementById('probe-button'));
+				requestAnimationFrame(() => requestAnimationFrame(() => say('next')));
+			}`;
+			const seen = await during<string>(page, act, `() => document.body.dataset.at ?? 'none'`, { drawn: true });
+			expect([...new Set(seen)]).toEqual(['none', 'drawn', 'next']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says it when a frame cannot be looked at, and not only what it saw before it', async () => {
+		const page = await openFixture('Probe');
+		try {
+			const act = `() => { const one = document.getElementById('probe-button'); const from = one.parentElement; requestAnimationFrame(() => { one.remove(); requestAnimationFrame(() => from.append(one)); }); }`;
+			await expect(during(page, act, `() => document.getElementById('probe-button').id`)).rejects.toThrow(/null/);
 		} finally {
 			await page.close();
 		}

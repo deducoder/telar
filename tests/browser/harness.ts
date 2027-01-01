@@ -426,7 +426,8 @@ export class FixturePage {
 	/**
 	 * Comes back when the page has nothing left to do: no timer of a second or less still to run, no transition going on, and nothing
 	 * that changed, moved or took the focus in three turns of two frames. It is what a test waits for before it checks that something
-	 * did not happen: after a fixed time, a slow page may not have got to do it yet, and the test passes without having looked.
+	 * did not happen: after a fixed time, a slow page may not have got to do it yet, and the test passes without having looked. It does not know of a timer of more than a second, of one that repeats, of
+	 * a request on its way, of what an iframe does nor of what the browser does by itself, as its long press: a test of one of those waits for it.
 	 */
 	async quiet(timeout = 20000): Promise<void> {
 		const left = await this.raw.evaluate<string>(`(async () => {
