@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, currentEngine, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -200,31 +201,26 @@ describe('a popover when its room changes', () => {
 		const page = await start({ box, inside: 'lines', y: '100' });
 		try {
 			await open(page);
-			const { seen, errors } = await page.raw.evaluate(
-				async ([button, wrap]) => {
-					const errors: string[] = [];
-					addEventListener('error', (event) => errors.push(event.message));
-					const seen: { gap: number; over: number; height: number }[] = [];
-					for (const lines of [60, 2, 5, 60, 61]) {
-						(window as unknown as { __lines: (lines: number) => void }).__lines(lines);
-						for (let frame = 0; frame < 4; frame++) {
-							await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
-							const [piece, panel] = [button, `${wrap} .t-popover`].map((one) => document.querySelector(one)!.getBoundingClientRect());
-							seen.push({ gap: panel.top < piece.top ? piece.top - panel.bottom : panel.top - piece.bottom, over: Math.max(0, panel.bottom - innerHeight, -panel.top), height: Math.round(panel.height) });
-						}
-					}
-					return { seen, errors };
-				},
-				[BUTTON, WRAP]
-			);
+			await page.raw.evaluate(() => {
+				const errors: string[] = ((window as unknown as { __errors: string[] }).__errors = []);
+				addEventListener('error', (event) => errors.push(event.message));
+			});
+			const look = `() => {
+				const [piece, panel] = ['${BUTTON}', '${WRAP} .t-popover'].map((one) => document.querySelector(one).getBoundingClientRect());
+				return { gap: panel.top < piece.top ? piece.top - panel.bottom : panel.top - piece.bottom, over: Math.max(0, panel.bottom - innerHeight, -panel.top), height: Math.round(panel.height) };
+			}`;
+			// Every frame that is drawn with each content, and not the one it had before
+			const seen: { gap: number; over: number; height: number }[][] = [];
+			for (const lines of [60, 2, 5, 60, 61]) seen.push((await during<{ gap: number; over: number; height: number }>(page, `() => window.__lines(${lines})`, look, { drawn: true })).slice(1));
+			const errors = await page.raw.evaluate(() => (window as unknown as { __errors: string[] }).__errors);
 			expect(errors).toEqual([]);
-			for (const one of seen) {
+			for (const one of seen.flat()) {
 				expect(one.gap).toBeCloseTo(8, 1);
 				expect(one.over).toBe(0);
 			}
 			// Each content has one height from its first frame
-			for (let from = 0; from < seen.length; from += 4) expect(new Set(seen.slice(from, from + 4).map((one) => one.height)).size).toBe(1);
-			expect(seen[0].height).toBeGreaterThan(seen[4].height);
+			for (const all of seen) expect(new Set(all.map((one) => one.height)).size).toBe(1);
+			expect(seen[0][0].height).toBeGreaterThan(seen[1][0].height);
 		} finally {
 			await page.close();
 		}
@@ -542,7 +538,7 @@ describe('a popover and a finger', () => {
 		const finger = await page.finger();
 		await finger.down({ x, y });
 		for (let step = 1; step <= 10; step++) await finger.move({ x, y: y + (by * step) / 10 });
-		// It stops before it lifts, so the page does not go on
+		// fixed wait: how long the finger rests before it lifts, so the page does not go on
 		for (let step = 0; step < 20; step++) {
 			await finger.move({ x, y: y + by + (step % 2) });
 			await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(done)));

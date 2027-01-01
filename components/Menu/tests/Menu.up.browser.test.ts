@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -77,17 +78,15 @@ describe('menu going back the way it came', () => {
 	it('rises from below its place the first time it opens upward, never passing over its button', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom' } });
 		try {
-			const ys = await page.raw.evaluate(() => new Promise<number[]>((resolve) => {
-				const wrap = document.querySelector<HTMLElement>('.t-menu-wrap')!;
-				const seen: number[] = [];
-				document.querySelector<HTMLElement>('button[aria-haspopup="menu"]')!.click();
-				const frame = () => {
-					if (!wrap.classList.contains('is-closed')) seen.push(Number(getComputedStyle(wrap).translate.split(' ')[1]?.replace('px', '') ?? 0));
-					if (seen.length < 6) requestAnimationFrame(frame);
-					else resolve(seen);
-				};
-				requestAnimationFrame(frame);
-			}));
+			const seen = await during<number | null>(
+				page,
+				`() => document.querySelector('button[aria-haspopup="menu"]').click()`,
+				`() => {
+					const wrap = document.querySelector('.t-menu-wrap');
+					return wrap.classList.contains('is-closed') ? null : Number(getComputedStyle(wrap).translate.split(' ')[1]?.replace('px', '') ?? 0);
+				}`
+			);
+			const ys = seen.filter((one) => one !== null);
 			expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
 			expect(Math.max(...ys)).toBeGreaterThan(0);
 		} finally {

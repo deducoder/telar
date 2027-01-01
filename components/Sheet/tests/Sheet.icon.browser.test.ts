@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import tokens from '../../../tokens/tokens.json';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -10,22 +11,11 @@ const icon = (name: string) => (tokens.icons.base as { name: string; path: strin
 const CLOSE = icon('close');
 const BACK = icon('arrow_back');
 
-/** Runs `act` in the page and writes down, every frame for `ms`, the path of the icon of the first button of the head. */
-const paths = (page: Page, act: string, ms = 700) =>
-	page.raw.evaluate(
-		async ({ act, ms }) => {
-			const seen: string[] = [];
-			const start = performance.now();
-			(0, eval)(`(${act})()`);
-			while (performance.now() - start < ms) {
-				const now = document.querySelector('.t-sheet-head > button:first-child path')?.getAttribute('d');
-				if (now && seen[seen.length - 1] !== now) seen.push(now);
-				await new Promise((resolve) => requestAnimationFrame(resolve));
-			}
-			return seen;
-		},
-		{ act, ms }
-	);
+/** Runs `act` in the page and writes down, in every frame until it is quiet, the path of the icon of the first button of the head. */
+const paths = async (page: Page, act: string) => {
+	const all = await during<string | null>(page, act, `() => document.querySelector('.t-sheet-head > button:first-child path')?.getAttribute('d') ?? null`);
+	return all.filter((one, at) => one && one !== all[at - 1]);
+};
 
 /**
  * The same as `paths`, on a stopped clock moved 16 ms at a time: a slow machine sees every frame of the turn, as a person does,
@@ -76,7 +66,7 @@ describe('the close of a sheet that turns into back', () => {
 	it('is the close itself when the sheet opens, and nothing plays', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
-			expect(await paths(page, `() => document.querySelector('#open').click()`, 500)).toEqual([CLOSE]);
+			expect(await paths(page, `() => document.querySelector('#open').click()`)).toEqual([CLOSE]);
 		} finally {
 			await page.close();
 		}
@@ -118,7 +108,7 @@ describe('the close of a sheet that turns into back', () => {
 			await opened(page);
 			await page.raw.evaluate(`(${enter})()`);
 			await page.quiet();
-			expect(await paths(page, `() => document.querySelector('#open-second').click()`, 600)).toEqual([BACK]);
+			expect(await paths(page, `() => document.querySelector('#open-second').click()`)).toEqual([BACK]);
 		} finally {
 			await page.close();
 		}

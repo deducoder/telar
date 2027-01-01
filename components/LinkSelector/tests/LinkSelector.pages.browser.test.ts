@@ -98,12 +98,13 @@ describe('a link selector between pages', () => {
 						const at = marked.getBoundingClientRect();
 						lefts.push(at.left >= box.left - 1 && at.right <= box.right + 1);
 					}
-					if (lefts.length < 40) requestAnimationFrame(frame);
+					requestAnimationFrame(frame);
 				};
 				requestAnimationFrame(frame);
 			});
 			await goSlowly(page, '.t-seg > a:nth-child(5)');
-			await page.raw.waitForFunction(() => (window as unknown as { __lefts: boolean[] }).__lefts.length >= 40);
+			await page.raw.waitForFunction(() => (window as unknown as { __lefts: boolean[] }).__lefts.length);
+			await page.quiet();
 			const inView = await page.raw.evaluate(() => (window as unknown as { __lefts: boolean[] }).__lefts);
 			expect(inView.filter((whole) => !whole)).toEqual([]);
 		} finally {

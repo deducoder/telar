@@ -51,9 +51,10 @@ describe('a popover and its button', () => {
 	it('does not open with a pointer over it', async () => {
 		const page = await start();
 		try {
+			await page.stopClock();
 			await page.raw.hover(BUTTON);
-			await page.raw.waitForTimeout(1000); // fixed wait: over a second with the pointer on it opens nothing
-			await page.quiet();
+			// Two seconds of the clock of the page with the pointer on it
+			await page.raw.clock.runFor(2000);
 			expect(await page.raw.isVisible(BOX)).toBe(false);
 		} finally {
 			await page.close();

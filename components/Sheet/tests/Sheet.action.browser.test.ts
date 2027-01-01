@@ -39,14 +39,14 @@ const onAction = (page: Page, act: string) =>
 		const start = performance.now();
 		try {
 			(0, eval)(`(${act})()`);
-			// Until nothing in the sheet moves for two frames in a row: the second one catches what the script chains when an animation ends
+			// Until nothing in the sheet moves for two frames in a row, with no timer left: the second one catches what the script chains when an animation ends
 			let still = 0;
 			while (still < 2) {
 				if (performance.now() - start > 10000) throw new Error('The sheet did not settle in 10 s');
 				for (const animation of document.getAnimations()) note(animation);
 				await new Promise((resolve) => requestAnimationFrame(resolve));
 				const moving = document.getAnimations().some((one) => one.playState === 'running' && (one.effect as KeyframeEffect | null)?.target?.closest('.t-sheet, .t-veil'));
-				still = moving ? 0 : still + 1;
+				still = moving || (window as unknown as { __pending: Set<number> }).__pending.size ? 0 : still + 1;
 			}
 		} finally {
 			Element.prototype.animate = animate;

@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture } from '../../../tests/browser/harness';
 import { ALLOWED_KEYFRAME } from '../../../tests/guard/motion';
 
 afterAll(closeHarness);
@@ -108,15 +108,19 @@ describe('SideNav motion', () => {
 		const page = await openFixture('SideNavFixture', { ...options, props: { collapsed: '0' } });
 		try {
 			// A stylesheet of the head is held back. WebKit runs the module meanwhile and mounts the navigation with no style
-			// applied; Chromium waits for the sheet to run it, so there the wait for the navigation runs out and it is let go.
+			// applied; Chromium waits for the sheet to run it, so there it is let go once it is asked for.
 			let release = () => {};
+			let ask = () => {};
+			const asked = new Promise<void>((resolve) => (ask = resolve));
 			const held = new Promise<void>((resolve) => (release = resolve));
 			await page.raw.route(/fonts\.googleapis\.com\/css2/, async (route) => {
+				ask();
 				await held;
 				await route.fulfill({ contentType: 'text/css', body: '' });
 			});
 			await page.raw.reload({ waitUntil: 'commit' });
-			await page.raw.waitForSelector('.t-sidenav', { state: 'attached', timeout: 2000 }).catch(() => {});
+			await asked;
+			if (currentEngine() === 'webkit') await page.raw.waitForSelector('.t-sidenav', { state: 'attached' });
 			release();
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			await page.raw.waitForLoadState('load');

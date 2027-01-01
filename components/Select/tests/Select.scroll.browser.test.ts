@@ -25,7 +25,6 @@ async function wheel(page: FixturePage, by: number, at: [number, number] = [20, 
 	await page.raw.mouse.move(...at);
 	await page.raw.mouse.wheel(0, by);
 }
-const frames = (page: FixturePage) => page.raw.evaluate(() => new Promise<void>((done) => { let left = 6; requestAnimationFrame(function next() { if (left--) requestAnimationFrame(next); else done(); }); }));
 
 describe('the open list of Select when something scrolls', () => {
 	it.each([['a field', {}], ['a compact one', { compact: true }]])('closes with the page, which goes on without a jump, and chooses nothing: %s', async (_, more) => {
@@ -34,7 +33,7 @@ describe('the open list of Select when something scrolls', () => {
 			await wheel(page, 120);
 			await expect.poll(() => isOpen(page)).toBe(false);
 			await expect.poll(() => page.raw.evaluate(() => scrollY)).toBe(120);
-			await frames(page);
+			await page.quiet();
 			expect(await page.raw.evaluate(() => [scrollY, document.activeElement?.id, document.querySelectorAll('[popover]').length])).toEqual([120, 'pick', 0]);
 			expect([await page.raw.textContent('#value'), await page.raw.textContent('#heard')]).toEqual(['"card"', '[]']);
 		});
@@ -60,9 +59,9 @@ describe('the open list of Select when something scrolls', () => {
 			await wheel(page, 200, [x, y]);
 			await expect.poll(first).toBeLessThan(from - 100);
 			await wheel(page, 5000, [x, y]);
-			await frames(page);
+			await page.quiet();
 			await wheel(page, 400, [x, y]);
-			await frames(page);
+			await page.quiet();
 			expect([await isOpen(page), await page.raw.evaluate(() => scrollY)]).toEqual([true, 0]);
 		});
 	});
@@ -72,7 +71,7 @@ describe('the open list of Select when something scrolls', () => {
 			await page.raw.evaluate(() => { const box = Object.assign(document.createElement('div'), { id: 'other', innerHTML: '<div style="height:900px"></div>' }); box.style.cssText = 'height:100px;overflow:auto'; document.body.append(box); });
 			await unfold(page);
 			await page.raw.$eval('#other', (box) => box.scrollBy(0, 80));
-			await frames(page);
+			await page.quiet();
 			expect(await isOpen(page)).toBe(true);
 		});
 	});

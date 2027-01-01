@@ -83,7 +83,7 @@ describe('an open calendar over the box of its DatePicker', () => {
 			// There is more room over its field now, but it is still whole under it
 			await page.raw.setViewportSize({ width: 1280, height: 1250 });
 			await page.raw.waitForFunction(() => window.innerHeight === 1250);
-			await still(page.raw, '.t-cal', 200);
+			await still(page.raw, '.t-cal');
 			expect((await between(page)).under).toBeCloseTo(8, 1);
 			await page.raw.setViewportSize({ width: 1280, height: 900 });
 			await expect.poll(async () => (await between(page)).over, { timeout: 5000 }).toBeCloseTo(8, 1);

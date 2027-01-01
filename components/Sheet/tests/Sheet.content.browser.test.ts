@@ -20,12 +20,12 @@ interface Seen {
 }
 
 /**
- * Runs `act` in the page until the sheet is still, and for `ms` at least: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
+ * Runs `act` in the page until the sheet is still and no timer is left that could move it: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
  * is made, with whatever was still running at that moment. Waiting for a frame to show it, a slow machine misses the short ones.
  */
-const watch = (page: Page, act: string, ms = 0) =>
+const watch = (page: Page, act: string) =>
 	page.raw.evaluate(
-		async ({ act, ms }) => {
+		async (act) => {
 			const label = (node: Element) =>
 				node.matches('.t-sheet-head h4')
 					? 'title'
@@ -67,15 +67,15 @@ const watch = (page: Page, act: string, ms = 0) =>
 			const zero = Number(document.timeline.currentTime);
 			try {
 				(0, eval)(`(${act})()`);
-				// Until nothing in the sheet moves for two frames in a row, at least `ms`: the second frame catches what the
+				// Until nothing in the sheet moves for two frames in a row, with no timer left: the second frame catches what the
 				// script chains when an animation ends, and a machine that paints few frames still sees the whole change
 				let still = 0;
-				while (still < 2 || performance.now() - start < ms) {
+				while (still < 2) {
 					if (performance.now() - start > 10000) throw new Error('The sheet did not settle in 10 s');
 					for (const animation of document.getAnimations()) note(animation);
 					await new Promise((resolve) => requestAnimationFrame(resolve));
 					const moving = document.getAnimations().some((one) => one.playState === 'running' && (one.effect as KeyframeEffect | null)?.target?.closest('.t-sheet, .t-veil'));
-					still = moving ? 0 : still + 1;
+					still = moving || (window as unknown as { __pending: Set<number> }).__pending.size ? 0 : still + 1;
 				}
 			} finally {
 				Element.prototype.animate = animate;
@@ -83,7 +83,7 @@ const watch = (page: Page, act: string, ms = 0) =>
 			for (const [animation, one] of seen) one.start = Number(animation.startTime) - zero;
 			return [...seen.values()].map(({ name: _name, ...rest }) => rest);
 		},
-		{ act, ms }
+		act
 	);
 
 const text = (page: Page, selector: string) => page.raw.locator(selector).first().textContent();
@@ -97,7 +97,7 @@ describe('the content of a sheet that changes with a section', () => {
 	it('plays nothing inside the sheet when it opens', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
-			const all = await watch(page, `() => document.querySelector('#open').click()`, 600);
+			const all = await watch(page, `() => document.querySelector('#open').click()`);
 			expect(all).toEqual([]);
 		} finally {
 			await page.close();
@@ -331,7 +331,7 @@ describe('the way in and out of a third section (TELAR-530)', () => {
 			const page = await openFixture('SheetKeepFixture', phone);
 			try {
 				await opened(page);
-				if (size === 'full') await watch(page, press('#grow'), 600);
+				if (size === 'full') await watch(page, press('#grow'));
 				const rest = await box(page);
 				await watch(page, press('#open-one'));
 				expect(await box(page)).toEqual(rest);

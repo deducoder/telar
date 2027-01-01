@@ -17,13 +17,13 @@ async function choose(page: FixturePage) {
 	await page.raw.waitForSelector('.t-sheet .t-crop-img');
 	await page.raw.waitForFunction(() => !document.querySelector('.t-sheet button[aria-label="Alejar"]')!.hasAttribute('disabled') || (document.querySelector('.t-crop-img') as HTMLImageElement).naturalWidth > 0);
 	await page.raw.waitForFunction(atRest);
-	await still(page.raw, '.t-crop-view', 300);
+	await still(page.raw, '.t-crop-view');
 }
 
 /** Waits until the image has no transition running and stays in the same box: a zoom with the buttons and the clamp after a drag ease it. */
 async function settled(page: FixturePage) {
 	await page.raw.waitForFunction(atRest);
-	await still(page.raw, '.t-crop-img', 200);
+	await still(page.raw, '.t-crop-img');
 }
 
 const selected = (page: FixturePage) => page.attribute('#stage', 'data-selected');

@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -317,16 +318,8 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 			const open = await titles();
 			expect(open).toHaveLength(4);
 			// Every frame is read: a fourth that opened and went away at once would be seen
-			const most = await page.raw.evaluate(async () => {
-				document.querySelector<HTMLElement>('#too-deep')!.click();
-				let seen = 0;
-				for (let i = 0; i < 20; i++) {
-					await new Promise(requestAnimationFrame);
-					seen = Math.max(seen, document.querySelectorAll('.t-sheet').length);
-				}
-				return seen;
-			});
-			expect(most).toBe(4);
+			const seen = await during<number>(page, `() => document.querySelector('#too-deep').click()`, `() => document.querySelectorAll('.t-sheet').length`);
+			expect(Math.max(...seen)).toBe(4);
 			expect(await titles()).toEqual(open);
 		} finally {
 			await page.close();

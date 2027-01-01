@@ -30,7 +30,7 @@ async function opened(one: Piece, props: Record<string, string>, { width = 1024,
 /** Open and still there once it had time to look at its boxes, with its middle in sight, and how far it is from what opens it. */
 const seen = async (page: FixturePage, one: Piece) => {
 	await page.quiet();
-	if (await page.raw.locator(one.panel).count()) await still(page.raw, one.panel, 100);
+	if (await page.raw.locator(one.panel).count()) await still(page.raw, one.panel);
 	return page.raw.evaluate(
 		([opener, panel]) => {
 			const wrap = document.querySelector(panel);

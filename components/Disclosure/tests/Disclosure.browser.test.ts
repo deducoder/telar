@@ -1,71 +1,41 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { midway } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
 interface Frame {
-	at: number;
+	/** Where what follows is. */
 	after: number;
-	second: number;
-	clip: string;
-	opacity: string;
-	top: number;
-	bottom: number;
-	inset: number;
 }
 interface Run {
 	frames: Frame[];
 	animations: { target: string; duration: number; easing: string; properties: string[] }[];
 }
 
-/** Clicks the head, then reads every frame for `ms`: where what follows is, what the body shows and what runs. */
-const sample = (clicks: number[], ms: number) => `(async () => {
-	const head = document.querySelector('.t-disc');
+/** Where what follows is, what the body shows and what runs that no look before this one saw. */
+const LOOK = `() => {
 	const body = document.querySelector('.t-disc-body');
 	const after = document.querySelector('#after-one');
 	const second = document.querySelector('#after-two');
-	const start = performance.now();
-	const frames = [];
+	const known = (window.__known ??= new Set());
 	const animations = [];
-	const seen = new Set();
-	const read = () => {
-		for (const node of [body, after, second]) {
-			for (const animation of node.getAnimations()) {
-				if (seen.has(animation)) continue;
-				seen.add(animation);
-				const timing = animation.effect.getTiming();
-				const properties = new Set();
-				for (const frame of animation.effect.getKeyframes()) {
-					for (const key of Object.keys(frame)) if (!['offset', 'computedOffset', 'easing', 'composite'].includes(key)) properties.add(key);
-				}
-				animations.push({ target: node === body ? 'body' : node.id, duration: timing.duration, easing: timing.easing, properties: [...properties] });
+	for (const node of [body, after, second]) {
+		for (const animation of node.getAnimations()) {
+			if (known.has(animation)) continue;
+			known.add(animation);
+			const timing = animation.effect.getTiming();
+			const properties = new Set();
+			for (const frame of animation.effect.getKeyframes()) {
+				for (const key of Object.keys(frame)) if (!['offset', 'computedOffset', 'easing', 'composite'].includes(key)) properties.add(key);
 			}
+			animations.push({ target: node === body ? 'body' : node.id, duration: timing.duration, easing: timing.easing, properties: [...properties] });
 		}
-		frames.push({
-			at: performance.now() - start,
-			after: after.getBoundingClientRect().top,
-			second: second.getBoundingClientRect().top,
-			clip: getComputedStyle(body).clipPath,
-			opacity: getComputedStyle(body).opacity,
-			top: body.getBoundingClientRect().top,
-			bottom: body.getBoundingClientRect().bottom,
-			inset: getComputedStyle(body).clipPath === 'none' ? 0 : parseFloat(getComputedStyle(body).clipPath.split(' ')[2])
-		});
-	};
-	const clicks = ${JSON.stringify(clicks)};
-	let next = 0;
-	head.click();
-	await new Promise((resolve) => {
-		const step = () => {
-			read();
-			const now = performance.now() - start;
-			if (next < clicks.length && now >= clicks[next]) { next++; head.click(); }
-			if (now < ${ms}) requestAnimationFrame(step); else resolve();
-		};
-		requestAnimationFrame(step);
-	});
-	return { frames, animations };
-})()`;
+	}
+	return { after: after.getBoundingClientRect().top, animations };
+}`;
+const PRESS = `() => document.querySelector('.t-disc').click()`;
 
 const tops = (page: FixturePage) =>
 	page.raw.evaluate(() => ({
@@ -73,7 +43,19 @@ const tops = (page: FixturePage) =>
 		second: document.querySelector('#after-two')!.getBoundingClientRect().top,
 		outside: document.querySelector('#outside')!.getBoundingClientRect().top
 	}));
-const run = (page: FixturePage, clicks: number[] = [], ms = 400) => page.raw.evaluate(sample(clicks, ms)) as Promise<Run>;
+/** Clicks the head and looks at it in every frame until the page is quiet. */
+const run = async (page: FixturePage): Promise<Run> => {
+	const frames = (await during<Frame & Pick<Run, 'animations'>>(page, PRESS, LOOK)).slice(1);
+	return { frames, animations: frames.flatMap((one) => one.animations) };
+};
+/** Clicks the head and, 90 ms into its fold, once more. */
+const turnBack = async (page: FixturePage) => {
+	const press = () => page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-disc')!.click());
+	const letGo = await midway(page.raw, 'body', 90, press);
+	await press();
+	await letGo();
+	await page.quiet();
+};
 const allowed = new Set(['transform', 'clipPath', 'opacity']);
 /** A curve as the token writes it: no spaces and no leading zeros. */
 const curveOf = (easing: string) => easing.replace(/\s/g, '').replaceAll('0.', '.');
@@ -278,8 +260,8 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 	it.each([0, 250])('animates no height, margin or grid rows and leaves nothing behind when it ends, busy %i ms a frame', async (busy) => {
 		const page = await openFixture('DisclosureFixture', { busy });
 		try {
-			for (const clicks of [[], []]) {
-				await run(page, clicks, 400);
+			for (let turn = 0; turn < 2; turn++) {
+				await run(page);
 				await page.raw.waitForFunction(() => document.getAnimations().length === 0);
 				const left = await page.raw.evaluate(() =>
 					['.t-disc-body', '#after-one', '#after-two', '#group'].map((selector) => {
@@ -315,14 +297,14 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 		const page = await openFixture('DisclosureFixture');
 		try {
 			const before = await tops(page);
-			await run(page, [90], 500);
+			await turnBack(page);
 			expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('false');
 			const end = await tops(page);
 			expect(Math.abs(end.after - before.after)).toBeLessThan(1);
 			expect(await page.raw.evaluate(() => document.querySelectorAll('#group *').length && [...document.querySelectorAll('#group *')].every((node) => node.getAnimations().length === 0 && getComputedStyle(node).transform === 'none'))).toBe(true);
 			// And the other way: closed then opened again during the fold
-			await run(page, [], 400);
-			await run(page, [90], 500);
+			await run(page);
+			await turnBack(page);
 			expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('true');
 			const open = await tops(page);
 			expect(open.after - before.after).toBeCloseTo(196, 0);
