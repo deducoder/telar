@@ -1,22 +1,18 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 
-/** The waits there already were, by file, each one as its line is written: a line that moves is still the same wait. */
-export type Waits = Record<string, string[]>;
 type Wait = { line: number; text: string };
 
-export const LIST = 'tests/guard/fixed-waits.json';
 const FOLDERS = ['components', 'styles', 'tokens', 'tests', 'check', 'testing'];
 const INSTEAD =
 	'Wait for the result instead: expect.poll, page.waitForFunction, locator.waitFor or vi.waitFor; for a movement, set the currentTime of its animation. If the test checks the time itself, say why: // fixed wait: <reason>';
 /** What lets a wait in: a comment in its line, or in the one above, with a reason after the colon. */
 const REASON = /\/\/ fixed wait: *\S/;
 
-/** A test, or what helps one. The files of this rule are not: they write waits as examples. Nor is the code of the manual, which lives in tests/playground. */
+/** A test, or what helps one, the pages it opens too. The files of this rule are not: they write waits as examples. Nor is what a person tries: the code of the manual, in tests/playground, and the screens of tests/browser/scenarios. */
 function isTest(path: string): boolean {
-	if (!/\.[jt]s$/.test(path) || path.startsWith('tests/guard/fixed-waits')) return false;
-	return /\.test\.[jt]s$/.test(path) || (/(^|\/)tests\//.test(path) && !path.startsWith('tests/playground/'));
+	if (!/\.([jt]s|svelte)$/.test(path) || path.startsWith('tests/guard/fixed-waits')) return false;
+	return /\.test\.[jt]s$/.test(path) || (/(^|\/)tests\//.test(path) && !path.startsWith('tests/playground/') && !/^tests\/browser\/scenarios\/.*\.svelte$/.test(path));
 }
 
 /** Where what opens at `at` ends: a comment, a string, or a template with the values inside it. Anything else ends where it is. */
@@ -80,7 +76,7 @@ function waitsOf(source: string): Wait[] {
 }
 
 /** The waits of every test under `root`, by file. */
-export function waitsIn(root: string): Record<string, Wait[]> {
+function waitsIn(root: string): Record<string, Wait[]> {
 	const paths = FOLDERS.filter((folder) => existsSync(join(root, folder))).flatMap((folder) =>
 		readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' }).map((name) => `${folder}/${name.split(sep).join('/')}`)
 	);
@@ -88,46 +84,12 @@ export function waitsIn(root: string): Record<string, Wait[]> {
 	return Object.fromEntries(found.map((path) => [path, waitsOf(readFileSync(join(root, path), 'utf8'))] as const).filter(([, waits]) => waits.length));
 }
 
-export const listed = (root: string): Waits => JSON.parse(readFileSync(join(root, LIST), 'utf8'));
-
-const count = (texts: string[], text: string) => texts.filter((one) => one === text).length;
-
-/** The waits of a fixed time that are not in the list, each one with its place and what to use instead. */
+/** The waits of a fixed time that do not say their reason, each one with its place and what to use instead. */
 export function fixedWaits(root: string): string[] {
-	const list = listed(root);
-	return Object.entries(waitsIn(root)).flatMap(([path, waits]) => {
-		const texts = waits.map((wait) => wait.text);
-		const added = [...new Set(texts)].filter((text) => count(texts, text) > count(list[path] ?? [], text));
-		return added.map((text) => {
+	return Object.entries(waitsIn(root)).flatMap(([path, waits]) =>
+		[...new Set(waits.map((wait) => wait.text))].map((text) => {
 			const places = [...new Set(waits.filter((wait) => wait.text === text).map((wait) => wait.line))];
 			return `${path}:${places.join(', ')} waits a fixed time: ${text}\n${INSTEAD}`;
-		});
-	});
-}
-
-/** The waits of the list that no test writes any more: they leave it, so nobody can write them again. */
-export function leftover(root: string): string[] {
-	const now = waitsIn(root);
-	return Object.entries(listed(root)).flatMap(([path, texts]) => {
-		const written = (now[path] ?? []).map((wait) => wait.text);
-		return [...new Set(texts)].filter((text) => count(texts, text) > count(written, text)).map((text) => `Remove from ${LIST}, in ${path}: ${text}`);
-	});
-}
-
-/** What a list has that the one before did not. It is counted over every file, so a wait can go with its test to another one. */
-export function grown(now: Waits, before: Waits | undefined): string[] {
-	if (!before) return [];
-	const had = Object.values(before).flat();
-	const has = Object.values(now).flat();
-	return [...new Set(has)].filter((text) => count(has, text) > count(had, text)).map((text) => `${LIST} can only get shorter, and it takes one more: ${text}`);
-}
-
-/** The list as develop had it where this branch left it. There is none without develop, as in the Deploy workflow, or before the list existed. */
-export function listedInDevelop(root: string): Waits | undefined {
-	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-	try {
-		return JSON.parse(git('show', `${git('merge-base', 'HEAD', 'develop')}:${LIST}`));
-	} catch {
-		return undefined;
-	}
+		})
+	);
 }

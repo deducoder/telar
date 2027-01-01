@@ -227,7 +227,7 @@ describe('Pagination', () => {
 				const before = await page.raw.locator('nav a[aria-current]').textContent();
 				await page.raw.click(selector);
 				await expect.poll(() => page.raw.locator('nav a[aria-current]').textContent()).toBe(at);
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 				const seen = await page.raw.evaluate(() => (window as unknown as { stopLooking: () => { open: string; parts: string[]; row: string[]; moving: string[]; others: string[] }[] }).stopLooking());
 				const after = seen.filter((one) => one.open === at);
 				expect(after.length, at).toBeGreaterThan(5);

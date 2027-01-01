@@ -49,8 +49,7 @@ for (const theme of behaviorThemes) {
 				try {
 					const copied = await watchClipboard(page);
 					// The clock stops: the 2 s pass only when the test says so
-					await page.raw.clock.install({ time: 0 });
-					await page.raw.clock.pauseAt(1000);
+					await page.stopClock();
 					const head = await page.rect('.t-codeblock-head');
 					const before = await icon(page);
 					await tap(page, '[aria-label="Copiar código"]');
@@ -101,8 +100,7 @@ describe('the code block with tabs, file name and note in its head on a 390 phon
 		const page = await openFixture('CodeBlockComponentFixture', { width: 390, height: 844, touch: true });
 		try {
 			await watchClipboard(page);
-			await page.raw.clock.install({ time: 0 });
-			await page.raw.clock.pauseAt(1000);
+			await page.stopClock();
 			const inside = async (words: string[]) => {
 				const [block, head, button] = await Promise.all(['.t-codeblock', '.t-codeblock-head', '[aria-label="Copiar código"]'].map((selector) => page.rect(selector)));
 				expect(button.left).toBeGreaterThanOrEqual(block.left);

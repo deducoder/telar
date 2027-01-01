@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SheetTaskHead from './SheetTaskHead.svelte';
+	import { product } from '../product';
 
 	let { theme = 'light', slow = false }: { theme?: string; slow?: boolean } = $props();
 	let busy = $state(false);
@@ -16,7 +17,7 @@
 		w.__done++;
 		if (slow) {
 			busy = true;
-			await new Promise((over) => setTimeout(over, 600));
+			await product();
 			busy = false;
 		}
 		section = false;

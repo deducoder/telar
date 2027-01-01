@@ -151,7 +151,7 @@ for (const theme of behaviorThemes) {
 				expect(await page.raw.locator('.tocrow .t-tocbar small').innerText()).toBe(`${crumb} · 1 de ${headings.length}`);
 				expect(await page.raw.locator('.tocrow .t-tocbar a:visible').count()).toBe(0);
 				await page.raw.locator('.tocrow .t-tocbar-name').tap();
-				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+				await page.quiet();
 				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 			} finally {
 				await page.close();
@@ -228,7 +228,7 @@ describe('On this page between the phone and the wide screen', () => {
 				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 				expect(await page.raw.locator('.t-tocbar button, .t-tocbar a').count()).toBe(0);
 				await page.raw.locator('.t-tocbar-name').click();
-				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+				await page.quiet();
 				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 				const target = (await own(page))[3];
 				await scrollTo(page, await yOf(page, target.id, 144));

@@ -170,7 +170,7 @@ describe('the wait for a navigation that folds', () => {
 		const { page, nav, fold, finish } = await open();
 		try {
 			const read = nav.evaluate(collapsedWidth);
-			await page.raw.waitForTimeout(200);
+			await page.quiet();
 			await fold();
 			await finish();
 			expect(await read).toBe(72);

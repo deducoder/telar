@@ -47,7 +47,7 @@ const keep = async (page: Page) => {
 	await page.raw.getByRole('button', { name: 'Seguir editando' }).click();
 	await page.raw.getByRole('alertdialog').waitFor({ state: 'detached' });
 	// The layer gives the focus back to what opened it after a tick: what is checked is what stays.
-	await page.raw.waitForTimeout(100);
+	await page.quiet();
 };
 
 describe('keeping on editing, in the question the product asks, goes back to where the focus was: the field being typed in or, after a tap on the arrow, the arrow', () => {

@@ -1,5 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { atRest, closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { ANSWER } from '../../../tests/browser/product';
+import { during } from '../../../tests/browser/during';
 import { curve, sameCurve } from '../../../tests/browser/motion';
 
 afterAll(closeHarness);
@@ -45,9 +47,9 @@ const moves = (page: FixturePage, act: string) =>
 					from: getComputedStyle(document.documentElement, '::view-transition-old(t-page)').translate,
 					tokens: Object.fromEntries(['--ease-in', '--ease-out', '--spring'].map((name) => [name, getComputedStyle(document.documentElement).getPropertyValue(name).trim()]))
 				};
-			await new Promise((done) => setTimeout(done, 10));
+			await new Promise((done) => requestAnimationFrame(done));
 		}
-		return { moves: [] as Move[], from: '', tokens: {} as Record<string, string> };
+		throw new Error('the change never starts');
 	}, act);
 
 /** The animations of one pseudo-element, without the blending the browser adds to every image. */
@@ -59,15 +61,18 @@ describe('the change between tabs of TabScreen', () => {
 	it('leaves the page as it was, with no error and no name left on it, when the navigation does not complete', async () => {
 		const page = await open('Inicio', { props: { fail: 'yes' } });
 		try {
-			const left = await page.raw.evaluate(async () => {
-				const errors: string[] = [];
+			await page.raw.evaluate(async () => {
+				const errors: string[] = ((window as unknown as { __errors: string[] }).__errors = []);
 				addEventListener('unhandledrejection', (event) => errors.push(String(event.reason)));
+				const html = document.documentElement;
+				const ended = new Promise<void>((done) => new MutationObserver(() => html.hasAttribute('data-t-change') || done()).observe(html, { attributes: true, attributeFilter: ['data-t-change'] }));
 				document.querySelector<HTMLElement>('.t-tabbar a[href="#Elementos"]')!.click();
-				await new Promise((done) => setTimeout(done, 100));
-				while (document.documentElement.hasAttribute('data-t-change')) await new Promise((done) => setTimeout(done, 20));
-				await new Promise((done) => setTimeout(done, 100));
+				await ended;
+			});
+			await page.quiet();
+			const left = await page.raw.evaluate(() => {
 				const named = [...document.querySelectorAll<HTMLElement | SVGElement>('*')].filter((one) => one.style?.getPropertyValue('view-transition-name'));
-				return { errors, named: named.length, here: document.querySelector('#here')!.textContent, style: document.documentElement.getAttribute('style') };
+				return { errors: (window as unknown as { __errors: string[] }).__errors, named: named.length, here: document.querySelector('#here')!.textContent, style: document.documentElement.getAttribute('style') };
 			});
 			expect(left).toEqual({ errors: [], named: 0, here: 'Estás en Inicio.', style: '' });
 		} finally {
@@ -308,9 +313,14 @@ describe('the change between tabs of TabScreen', () => {
 	}
 
 	it('keeps the step when something else is tapped while the page of the tab takes long to load', async () => {
-		const page = await open('Inicio', { props: { wait: '1500' } });
+		const page = await open('Inicio', { props: { held: 'yes' } });
 		try {
-			const { moves: all } = await moves(page, `${tapTab('Elementos')}; document.querySelector('#here').click()`);
+			await page.raw.evaluate((tap) => {
+				new Function(tap)();
+				document.querySelector<HTMLElement>('#here')!.click();
+			}, tapTab('Elementos'));
+			await page.quiet();
+			const { moves: all } = await moves(page, ANSWER);
 			expect(of(all, '::view-transition-new(t-page)')[0].frames[0].transform).toBe('translateX(24px)');
 		} finally {
 			await page.close();
@@ -354,8 +364,8 @@ describe('the change between tabs of TabScreen', () => {
 	it('changes the page with no animation in a browser without view transitions', async () => {
 		const page = await open('Inicio', { props: { novt: 'yes' } });
 		try {
-			const { moves: all } = await moves(page, tapTab('Elementos'));
-			expect(all).toEqual([]);
+			const all = await during<string[]>(page, `() => { ${tapTab('Elementos')}; }`, `() => document.getAnimations().map((one) => one.effect.pseudoElement).filter((pseudo) => pseudo?.startsWith('::view-transition'))`);
+			expect(all.flat()).toEqual([]);
 			expect(await page.raw.evaluate(() => [document.querySelector('#here')!.textContent, document.documentElement.hasAttribute('data-t-change'), document.documentElement.getAttribute('style')])).toEqual(['Estás en Elementos.', false, null]);
 		} finally {
 			await page.close();

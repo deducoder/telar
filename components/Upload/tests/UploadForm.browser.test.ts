@@ -34,8 +34,8 @@ describe('Upload in a form without JavaScript', () => {
 			await page.goto('http://telar.test/dish');
 			const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('.t-upload')]);
 			await chooser.setFiles(photo);
-			await page.click('#send');
-			await page.waitForTimeout(200);
+			// The page that answers the form is the last thing that comes of it
+			await Promise.all([page.waitForEvent('load'), page.click('#send')]);
 			expect(posts).toHaveLength(1);
 			expect(posts[0].toString('latin1')).toMatch(/name="foto"; filename="platillo\.png"/);
 		} finally {
@@ -96,7 +96,7 @@ describe('Upload in a form with JavaScript', () => {
 		const page = await openFixture('UploadFormFixture', { props: { error: 'No se pudo subir.' } });
 		try {
 			await page.raw.setInputFiles('input[type="file"][name="foto"]', photo);
-			await page.raw.waitForTimeout(100);
+			await page.raw.waitForSelector('.t-help--error');
 			expect(await page.evaluate<number>(`document.querySelector('input[name="foto"]').files.length`)).toBe(0);
 		} finally {
 			await page.close();
@@ -151,11 +151,14 @@ describe('Upload disabled in a form', () => {
 		const page = await openFixture('UploadFormFixture', { props: { disabled: '1' } });
 		try {
 			expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).opacity)).toBe('0.5');
-			let opened = false;
-			page.raw.on('filechooser', () => (opened = true));
+			const opened: Promise<string>[] = [];
+			page.raw.on('filechooser', (chooser) => opened.push(chooser.element().evaluate((one) => one.id)));
 			await page.raw.click('#form .t-upload', { force: true });
-			await page.raw.waitForTimeout(300);
-			expect(opened).toBe(false);
+			await page.quiet();
+			// A picker is opened by the browser, in its own time: the one of another field, asked for afterwards, is the only one that comes
+			await page.raw.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<input type="file" id="other">'));
+			await Promise.all([page.raw.waitForEvent('filechooser'), page.raw.click('#other')]);
+			expect(await Promise.all(opened)).toEqual(['other']);
 			expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).cursor)).toBe('not-allowed');
 		} finally {
 			await page.close();

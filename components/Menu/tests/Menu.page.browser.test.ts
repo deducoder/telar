@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, nativeTouch, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 import { PANEL, drag, frames, isOpen, middle, open, put, scrolled, wheel } from '../../../tests/browser/scrolls';
@@ -50,8 +51,15 @@ async function rests(page: FixturePage, at: number): Promise<void> {
 }
 const press = (page: FixturePage) => page.raw.evaluate((opener) => document.querySelector<HTMLElement>(opener)!.click(), opener);
 const opens = (page: FixturePage, which: string) => page.raw.evaluate((which) => (window as unknown as { __which: (value: string) => void }).__which(which), which);
-/** As long as the whole way takes, and more. */
-const longer = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => { let left = 60; requestAnimationFrame(function next() { if (left--) requestAnimationFrame(next); else done(null); }); }));
+/** For how many frames the page has to be still before an open menu measures its room again, as the piece says it. */
+const LOOKS = Number(/^const QUIET = (\d+);$/m.exec(readFileSync(new URL('../../shared/anchored.svelte.ts', import.meta.url), 'utf8'))![1]);
+/** The page has nothing left to do and the menu, which looks at it once a frame, has looked at it still as many times as it needs. */
+async function looked(page: FixturePage): Promise<void> {
+	await page.quiet();
+	// fixed wait: the time itself is what is checked, what the menu does once its own count of still frames is over, and not before
+	await page.raw.evaluate((looks) => new Promise<void>((done) => requestAnimationFrame(function next() { if (looks--) requestAnimationFrame(next); else done(); })), LOOKS);
+	await page.quiet();
+}
 const seen = async (page: FixturePage) => {
 	const [button, menu] = [await page.rect(opener), await page.rect(MENU)];
 	return { button, menu, tall: await page.raw.$eval(MENU, (one) => one.classList.contains('is-tall')) };
@@ -167,13 +175,13 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await start(PORTRAIT, `${short(20)}; const app = document.querySelector('.telar'); app.style.overflowX = 'hidden'; app.insertAdjacentHTML('afterend', '<div style="height:${after}px"></div>')`);
 		try {
 			await open(page, one);
-			await longer(page);
+			await looked(page);
 			const { button, menu, tall } = await seen(page);
 			expect(menu.top).toBeGreaterThanOrEqual(0);
 			expect(menu.bottom).toBeLessThanOrEqual(664);
 			expect(button.top).toBeGreaterThanOrEqual(0);
 			if (tall) await wheel(page, 3000, await middle(page, MENU));
-			await longer(page);
+			await looked(page);
 			const last = await page.raw.evaluate(() => (({ top, bottom }) => ({ top, bottom }))([...document.querySelectorAll('[role="menuitem"]')].at(-1)!.getBoundingClientRect()));
 			expect(last.bottom).toBeLessThanOrEqual((await page.rect(MENU)).bottom + 1);
 		} finally {
@@ -242,7 +250,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await start({ ...LANDSCAPE, height: 220, count: 8, top: 88 }, `document.querySelector('#zone').style.cssText = 'position:fixed;top:88px;left:0;right:0;height:44px'`);
 		try {
 			await open(page, one);
-			await longer(page);
+			await looked(page);
 			const { menu, tall } = await seen(page);
 			// The middle of the second option
 			expect([tall, menu.bottom - menu.top]).toEqual([true, 75]);
@@ -273,7 +281,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await start(PORTRAIT, `document.${which}.style.overflow = 'hidden'`);
 		try {
 			await open(page, one);
-			await longer(page);
+			await looked(page);
 			const { button, menu, tall } = await seen(page);
 			expect([await scrolled(page, null), button.top, menu.top, tall]).toEqual([0, 310, 362, true]);
 			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);
@@ -314,7 +322,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			}`);
 		try {
 			await open(page, one);
-			await longer(page);
+			await looked(page);
 			await rests(page, 0);
 			const { button, menu, tall } = await seen(page);
 			expect([button.top, menu.top, tall]).toEqual([310, 362, true]);
@@ -334,7 +342,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await press(page);
 			await wait(page);
 			await page.raw.evaluate(() => scrollTo({ top: 30, behavior: 'instant' }));
-			await longer(page);
+			await looked(page);
 			await rests(page, 30);
 			const { button, menu, tall } = await seen(page);
 			expect([button.top, menu.top, tall, await isOpen(page)]).toEqual([280, 332, true, true]);
@@ -366,7 +374,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await page.raw.waitForFunction(() => scrollY > 2);
 			await page.raw.mouse.wheel(0, -400);
 			await expect.poll(() => isOpen(page)).toBe(false);
-			await longer(page);
+			await looked(page);
 			expect(await scrolled(page, null)).toBeLessThan(needed(PORTRAIT));
 			// And the wheel goes on from there
 			await wheel(page, -400, { x: 20, y: 600 });
@@ -386,7 +394,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await press(page);
 			await page.raw.waitForFunction(() => scrollY > 1);
 			for (const [x, y] of by) await page.raw.mouse.wheel(x, y);
-			await longer(page);
+			await looked(page);
 			await page.settled();
 			// What it sends once the page has arrived does move the page
 			const late = by.reduce((sum, [, y]) => sum + y, 0);
@@ -411,7 +419,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await page.raw.waitForFunction(() => scrollY > 1);
 			await finger.down(ON);
 			await finger.move({ x: ON.x + 1, y: ON.y + 1 });
-			await longer(page);
+			await looked(page);
 			await rests(page, needed(PORTRAIT));
 			expect(await isOpen(page)).toBe(true);
 			await finger.up();
@@ -468,7 +476,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 			await expect.poll(() => isOpen(page)).toBe(false);
 			const at = await scrolled(page, null);
 			expect(at).toBeLessThan(needed(PORTRAIT));
-			await longer(page);
+			await looked(page);
 			expect(await scrolled(page, null)).toBe(at);
 		} finally {
 			await page.close();
@@ -500,7 +508,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await start({ ...LANDSCAPE, count: 10 }, `document.querySelector('#zone').style.cssText = 'position:fixed;${place}:0;left:0;right:0;height:60px'`);
 		try {
 			await open(page, one);
-			await longer(page);
+			await looked(page);
 			const now = await seen(page);
 			expect([gap(now), now.tall, await scrolled(page, null)]).toEqual([8, true, 0]);
 			expect(now.menu.top).toBeGreaterThanOrEqual(16);
@@ -588,7 +596,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 				which(first);
 			}, [first, second]);
 			await expect.poll(async () => (await page.rect(`button[aria-label="${second}"]`)).top).toBeLessThanOrEqual(226);
-			await longer(page);
+			await looked(page);
 			const [button, menu] = [await page.rect(`button[aria-label="${second}"]`), await page.rect(MENU)];
 			expect([menu.top - button.bottom, menu.bottom]).toEqual([8, Math.min(664 - 16, at + 44 + 8 + tall(8) - (await scrolled(page, null)))]);
 			expect(menu.bottom).toBeLessThanOrEqual(664 - 16);

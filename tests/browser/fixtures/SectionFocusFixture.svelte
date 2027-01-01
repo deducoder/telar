@@ -1,14 +1,15 @@
 <script lang="ts">
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
+	import { product } from '../product';
 
-	// `load`: the sheet and its section open from code once the page loads, as an address of the page opens them.
+	// `load`: the sheet opens from code once the page loads, and its section once the test answers, as an address of the page opens them.
 	let { load = false }: { load?: boolean } = $props();
 	let open = $state(false);
 	let section = $state(false);
 	$effect(() => {
 		if (!load) return;
 		open = true;
-		setTimeout(() => (section = true), 400);
+		product().then(() => (section = true));
 	});
 </script>
 

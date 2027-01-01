@@ -13,11 +13,12 @@ const record = (page: Page) =>
 		(window as unknown as { __runs: string[] }).__runs = runs;
 		addEventListener('transitionrun', (event) => (event.target as Element).classList?.contains('t-seg-ind') && runs.push(event.propertyName), true);
 	});
-// A page over a slow network, as through a tunnel: every module of the fixture arrives late
+// A page over a slow network, as through a tunnel: every module of the fixture of the page a click opens waits for `goSlowly` to let it come
+let arrived: Promise<void> | undefined;
 const slow = async (page: Page) => {
 	await record(page);
 	await page.route(/\.svelte(\?|$)/, async (route) => {
-		await new Promise((done) => setTimeout(done, 700));
+		await arrived;
 		await route.continue();
 	});
 };
@@ -38,13 +39,33 @@ const go = async (page: Fixture, selector: string) => {
 	await Promise.all([page.raw.waitForEvent('load'), page.raw.click(selector)]);
 	await page.raw.waitForSelector('html[data-ready="1"]');
 };
+/** As `go`, and the page that opens is there with nothing in it before its modules come. */
+const goSlowly = async (page: Fixture, selector: string) => {
+	let come = () => {};
+	arrived = new Promise<void>((resolve) => (come = resolve));
+	try {
+		await page.raw.evaluate(() => void Object.assign(window, { __leaving: true }));
+		const asked = page.raw.waitForRequest(/\.svelte(\?|$)/);
+		const opened = go(page, selector);
+		opened.catch(() => {});
+		await asked;
+		// The page that opens, and not the one it leaves, is read whole. WebKit gives no frame to a page with nothing to draw
+		await page.raw.waitForFunction(() => !('__leaving' in window) && document.readyState !== 'loading', undefined, { polling: 20 });
+		expect(await page.raw.locator('.t-seg').count()).toBe(0);
+		come();
+		await opened;
+	} finally {
+		come();
+		arrived = undefined;
+	}
+};
 
 describe('a link selector between pages', () => {
 	it('slides its indicator from the link of the page before to the new one, although each page makes its own selector', async () => {
 		const page = await openFixture('LinkSelectorFixture', { props: { pages: '1', current: '0' }, prepare: slowAndHeld, touch: true });
 		try {
 			await settled(page);
-			await go(page, '.t-seg > a:nth-child(4)');
+			await goSlowly(page, '.t-seg > a:nth-child(4)');
 			// Where the leading edge is, as a share of the selector, at eleven even times of its slide, from its start to its end
 			const seen = await heldAt(page.raw, Array.from({ length: 11 }, (_, i) => i / 10));
 			// Drawn first on the link it left (the first of three), then it travels to the third without going back until it gets
@@ -77,12 +98,13 @@ describe('a link selector between pages', () => {
 						const at = marked.getBoundingClientRect();
 						lefts.push(at.left >= box.left - 1 && at.right <= box.right + 1);
 					}
-					if (lefts.length < 40) requestAnimationFrame(frame);
+					requestAnimationFrame(frame);
 				};
 				requestAnimationFrame(frame);
 			});
-			await go(page, '.t-seg > a:nth-child(5)');
-			await page.raw.waitForFunction(() => (window as unknown as { __lefts: boolean[] }).__lefts.length >= 40);
+			await goSlowly(page, '.t-seg > a:nth-child(5)');
+			await page.raw.waitForFunction(() => (window as unknown as { __lefts: boolean[] }).__lefts.length);
+			await page.quiet();
 			const inView = await page.raw.evaluate(() => (window as unknown as { __lefts: boolean[] }).__lefts);
 			expect(inView.filter((whole) => !whole)).toEqual([]);
 		} finally {

@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { answers } from '../../../tests/browser/product';
 
 afterAll(closeHarness);
 
@@ -60,6 +61,11 @@ describe('a Dialog that asks before it closes, with another one', () => {
 					await expect.poll(() => focused(page)).toBe('stay');
 					await page.raw.keyboard.press('Tab');
 					await page.raw.keyboard.press('Enter');
+					if (order === 'later') {
+						// Written inside the task, the question leaves with it
+						await still(page, place === 'inside' ? 0 : 1);
+						await answers(page);
+					}
 					await still(page, 0);
 					expect(await focused(page)).toBe('open');
 				} finally {
@@ -112,6 +118,7 @@ describe('a tap out of a Dialog that stays open', () => {
 			const page = await typing({ asks });
 			try {
 				await out(page);
+				if (asks === 'late') await answers(page);
 				await still(page, 2);
 				await expect.poll(() => focused(page)).toBe('stay');
 				// A phone would show its keyboard again under the question
@@ -128,7 +135,7 @@ describe('a tap out of a Dialog that stays open', () => {
 			const page = await typing({ asks: 'no' });
 			try {
 				await out(page);
-				await page.raw.waitForTimeout(100);
+				await page.quiet();
 				expect(await focused(page)).toBe('note');
 				await page.raw.keyboard.type('Hola');
 				expect(await page.raw.inputValue('#note')).toBe('Hola');
@@ -208,7 +215,7 @@ describe('the content of a Dialog that scrolls', () => {
 			await page.raw.keyboard.press('Tab');
 			expect(await focused(page)).toBe('t-dialog-body');
 			await press('late');
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await focused(page)).toBe('t-dialog-body');
 			await page.raw.keyboard.press('Tab');
 			expect(await focused(page)).toBe('h');
@@ -252,7 +259,7 @@ describe('the content of a Dialog that scrolls', () => {
 			await expect.poll(() => stop(page), { timeout: 5000 }).toBeNull();
 			await page.raw.setViewportSize({ width: 1280, height: 600 });
 			await expect.poll(() => stop(page), { timeout: 5000 }).toBe('0');
-			await page.raw.waitForTimeout(200);
+			await page.quiet();
 			expect(errors).toEqual([]);
 		} finally {
 			await page.close();

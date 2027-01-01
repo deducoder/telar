@@ -29,7 +29,7 @@ describe('a tap on an element of an example of the manual', () => {
 				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));
 				expect(before.y).toBeGreaterThan(0);
 				await links.nth(i).tap();
-				await page.raw.waitForTimeout(300);
+				await page.quiet();
 				expect(await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }))).toEqual(before);
 			}
 			// The buttons of the Header are tapped too: they stay where they are
@@ -38,7 +38,7 @@ describe('a tap on an element of an example of the manual', () => {
 				await button.scrollIntoViewIfNeeded();
 				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));
 				await button.tap();
-				await page.raw.waitForTimeout(300);
+				await page.quiet();
 				expect(await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }))).toEqual(before);
 			}
 		} finally {
@@ -56,7 +56,7 @@ describe('a tap on an element of an example of the manual', () => {
 				await link.scrollIntoViewIfNeeded();
 				const before = await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }));
 				await link.tap();
-				await page.raw.waitForTimeout(300);
+				await page.quiet();
 				expect(await page.raw.evaluate(() => ({ y: Math.round(scrollY), href: location.href }))).toEqual(before);
 			}
 			// Its own way back still goes back
@@ -95,8 +95,8 @@ describe('a tap on an element of an example of the manual', () => {
 						if (!own) return;
 						own.scrollIntoView({ block: 'center' });
 						for (let tries = 0; drawn()?.dataset.drawn !== `${own.dataset.file} ${own.dataset.turn}`; tries++) {
-							if (tries > 200) throw new Error(`${demo} is not drawn open`);
-							await new Promise((done) => setTimeout(done, 50));
+							if (tries > 300) throw new Error(`${demo} is not drawn open`);
+							await frame();
 						}
 					};
 					await ready();

@@ -143,7 +143,7 @@ for (const theme of behaviorThemes) {
 					const box = await page.rect(part);
 					await page.raw.touchscreen.tap(box.left + box.width / 2, box.top + box.height / 2);
 				}
-				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+				await page.quiet();
 				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 				expect(await page.raw.evaluate(() => window.scrollY)).toBe(before);
 			} finally {
@@ -235,20 +235,22 @@ for (const theme of behaviorThemes) {
 			try {
 				// A browser that keeps what is read in its place when something over it grows hides it, and not every one does
 				await page.raw.addStyleTag({ content: 'html{overflow-anchor:none}' });
-				const walk = (from: number, by: number) => page.raw.evaluate(async ([from, by]) => {
-					const frame = () => new Promise((done) => requestAnimationFrame(done));
-					window.scrollTo({ top: from, behavior: 'instant' });
-					for (let i = 0; i < 3; i++) await frame();
+				const walk = async (from: number, by: number) => {
+					await page.raw.evaluate((from) => window.scrollTo({ top: from, behavior: 'instant' }), from);
+					await page.quiet();
+					return page.raw.evaluate(walked, by);
+				};
+				/** The names the bar says on the way, 40 moves of `by`, each one once it is drawn. */
+				const walked = async (by: number) => {
 					const seen = [document.querySelector('.t-tocbar b')!.textContent];
 					for (let i = 0; i < 40; i++) {
 						window.scrollBy({ top: by, behavior: 'instant' });
-						await frame();
-						await frame();
+						await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 						const now = document.querySelector('.t-tocbar b')!.textContent;
 						if (now !== seen.at(-1)) seen.push(now);
 					}
 					return seen;
-				}, [from, by]);
+				};
 				const dos = await sectionY(page, 'dos', 144);
 				expect(await walk(dos - 30, 2)).toEqual(['Uno A', twoLines]);
 				expect(await walk(dos + 45, -2)).toEqual([twoLines, 'Uno A']);
@@ -538,24 +540,23 @@ for (const theme of behaviorThemes) {
 
 		/** Taps a pill and gathers every pill marked, frame by frame, until the page stands still. */
 		const tapAndWatch = async (page: FixturePage, title: string) => {
-			const seen = page.raw.evaluate(
-				() =>
-					new Promise<string[]>((done) => {
-						const found: string[] = [];
-						let [last, still] = [window.scrollY, 0];
-						const look = () => {
-							const on = document.querySelector('nav.t-pills--follow a.is-on')?.textContent ?? '';
-							if (found.at(-1) !== on) found.push(on);
-							still = window.scrollY === last ? still + 1 : 0;
-							last = window.scrollY;
-							if (still > 20 && found.length > 1) done(found);
-							else requestAnimationFrame(look);
-						};
-						requestAnimationFrame(look);
-					})
-			);
+			await page.raw.evaluate(() => {
+				const watch = ((window as unknown as { __marked: { on: boolean; found: string[] } }).__marked = { on: true, found: [] as string[] });
+				requestAnimationFrame(function look() {
+					const on = document.querySelector('nav.t-pills--follow a.is-on')?.textContent ?? '';
+					if (watch.found.at(-1) !== on) watch.found.push(on);
+					if (watch.on) requestAnimationFrame(look);
+				});
+			});
+			await page.raw.waitForFunction(() => (window as unknown as { __marked: { found: string[] } }).__marked.found.length);
 			await page.raw.locator('nav.t-pills--follow a', { hasText: title }).tap();
-			return seen;
+			await page.raw.waitForFunction(() => (window as unknown as { __marked: { found: string[] } }).__marked.found.length > 1);
+			await page.quiet();
+			return page.raw.evaluate(() => {
+				const watch = (window as unknown as { __marked: { on: boolean; found: string[] } }).__marked;
+				watch.on = false;
+				return watch.found;
+			});
 		};
 
 		it('keeps the tapped pill marked while the page goes to its section, through the sections on the way', async () => {
@@ -575,7 +576,7 @@ for (const theme of behaviorThemes) {
 				await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.dispatchEvent(new Event('touchstart', { bubbles: true })));
 				await scrollTo(page, await sectionY(page, 'cinco', 56));
 				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección cinco');
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 				expect(await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.scrollLeft)).toBe(0);
 			} finally {
 				await page.close();

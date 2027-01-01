@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os';
 import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
+import { atRest, closeHarness, currentEngine, nativeTouch, openFixture, still, openManual, serverCacheDir } from './harness';
+import { during } from './during';
+import { midway } from './midway';
+import { allSent } from './sent';
 import { startHarnessServer } from './server';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -80,7 +83,8 @@ describe('the real browser harness', () => {
 		try {
 			const gaps = await page.raw.evaluate(async () => {
 				const times: number[] = [];
-				for (let at = 0; at < 4; at++) times.push(await new Promise<number>((resolve) => requestAnimationFrame(resolve)));
+				// The clock, and not the time the frame is given, which is the one of the screen: it can say up to a frame less than what went by
+				for (let at = 0; at < 4; at++) times.push(await new Promise<number>((resolve) => requestAnimationFrame(() => resolve(performance.now()))));
 				return times.slice(1).map((one, at) => one - times[at]);
 			});
 			for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(190);
@@ -101,6 +105,175 @@ describe('the real browser harness', () => {
 			await page.settled();
 			const seen = await page.raw.evaluate(() => [document.getAnimations().length, getComputedStyle(document.getElementById('probe-button')!).opacity]);
 			expect(seen).toEqual([0, '0.25']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not at rest when the time of a movement is over and its end is not drawn yet', async () => {
+		const page = await openFixture('Probe');
+		try {
+			const seen = await page.raw.evaluate<[boolean, string][]>(`(async () => {
+				const atRest = ${atRest};
+				const probe = document.getElementById('probe-button');
+				const frame = () => new Promise((done) => requestAnimationFrame(done));
+				const look = () => [atRest(), getComputedStyle(probe).opacity];
+				probe.style.transition = 'opacity 200ms';
+				probe.style.opacity = '0.25';
+				await new Promise((done) => probe.addEventListener('transitionstart', done, { once: true }));
+				await frame();
+				// A machine that draws nothing until the movement should be over
+				for (const until = performance.now() + 300; performance.now() < until; );
+				await new Promise((done) => setTimeout(done));
+				const late = look();
+				await frame();
+				await frame();
+				return [late, look()];
+			})()`);
+			for (const [rest, opacity] of seen) expect(rest && opacity !== '0.25', `at rest at ${opacity}`).toBe(false);
+			expect(seen[1]).toEqual([true, '0.25']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([0, 250])('is quiet once it has done all it had left, one timer after another, and waits for no long one (page busy %i ms)', async (busy) => {
+		const page = await openFixture('Probe', { busy });
+		try {
+			await page.evaluate(() => {
+				const { dataset } = document.body;
+				setTimeout(() => (dataset.long = 'yes'), 30000); // fixed wait: one that lasts
+				clearTimeout(setTimeout(() => (dataset.cleared = 'yes'), 900)); // fixed wait: one that never runs
+				// fixed wait: what the wait under test has to wait for
+				setTimeout(() => {
+					dataset.first = 'yes';
+					requestAnimationFrame(() => setTimeout((said: string) => (dataset.second = said), 400, 'yes')); // fixed wait: and one that comes from it
+				}, 300);
+			});
+			await page.quiet();
+			expect(await page.evaluate(() => ({ ...document.body.dataset }))).toEqual({ first: 'yes', second: 'yes' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says what goes on in a page that is never quiet', async () => {
+		const page = await openFixture('Probe');
+		try {
+			await page.evaluate(() => void setInterval(() => (document.body.dataset.at = String(performance.now())), 20));
+			await expect(page.quiet(1000)).rejects.toThrow('the page is never quiet: it goes on changing');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('stops the clock of a page, also when a slow machine lets it run for a while first', async () => {
+		const page = await openFixture('Probe');
+		const now = () => page.evaluate(() => Date.now());
+		try {
+			const { clock } = page.raw;
+			const install = clock.install.bind(clock);
+			clock.install = async (options) => {
+				await install(options);
+				await clock.runFor(60000);
+			};
+			await page.stopClock();
+			const stopped = await now();
+			await clock.runFor(80);
+			expect(await now()).toBe(stopped + 80);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('holds a movement midway until the test lets it go, and says when there is none to hold', async () => {
+		const page = await openFixture('Probe');
+		const fade = (ms: number, to: string) => () => page.raw.evaluate(([ms, to]) => void Object.assign(document.getElementById('probe-button')!.style, { transition: `opacity ${ms}ms linear`, opacity: to }), [ms, to] as const);
+		const opacity = () => page.raw.evaluate(() => Number(getComputedStyle(document.getElementById('probe-button')!).opacity));
+		try {
+			const letGo = await midway(page.raw, '.telar', 50, fade(200, '0'));
+			// Held, and not only slow: it is drawn again and is where it was
+			expect(await page.raw.evaluate(() => document.getAnimations().map((one) => one.playState))).toEqual(['paused']);
+			await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+			expect(await opacity()).toBeCloseTo(0.75, 2);
+			await letGo();
+			await page.settled();
+			expect(await opacity()).toBe(0);
+			await expect(midway(page.raw, '.telar', 200, fade(100, '1'))).rejects.toThrow('the movement is over at 200 ms');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes an element as still only when no timer is left that could move it', async () => {
+		const page = await openFixture('Probe');
+		try {
+			await page.raw.evaluate(() => {
+				// fixed wait: what the page still has to do
+				setTimeout(() => (document.getElementById('probe-button')!.style.marginTop = '40px'), 900);
+			});
+			await still(page.raw, '#probe-button');
+			expect(await page.raw.evaluate(() => document.getElementById('probe-button')!.style.marginTop)).toBe('40px');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it.each([0, 150])('looks at every frame from before something is done until nothing is left to do (page busy %i ms)', async (busy) => {
+		const page = await openFixture('Probe', { busy });
+		try {
+			// fixed wait: what the page still has to do
+			const act = `() => setTimeout(() => { document.body.dataset.at = 'one'; setTimeout(() => (document.body.dataset.at = 'two'), 400); }, 300)`;
+			const seen = await during<string>(page, act, `() => document.body.dataset.at ?? 'none'`);
+			expect(seen.filter((one, at) => one !== seen[at - 1])).toEqual(['none', 'one', 'two']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('looks at each frame as it was drawn, the first one too, when it is asked to', async () => {
+		const page = await openFixture('Probe');
+		try {
+			// The first frame is drawn with what its layout sets off, and the second one changes it before anything else
+			const act = `() => {
+				const say = (at) => (document.body.dataset.at = at);
+				say('started');
+				new ResizeObserver(() => say('drawn')).observe(document.getElementById('probe-button'));
+				requestAnimationFrame(() => requestAnimationFrame(() => say('next')));
+			}`;
+			const seen = await during<string>(page, act, `() => document.body.dataset.at ?? 'none'`, { drawn: true });
+			expect([...new Set(seen)]).toEqual(['none', 'drawn', 'next']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says it when a frame cannot be looked at, and not only what it saw before it', async () => {
+		const page = await openFixture('Probe');
+		try {
+			const act = `() => { const one = document.getElementById('probe-button'); const from = one.parentElement; requestAnimationFrame(() => { one.remove(); requestAnimationFrame(() => from.append(one)); }); }`;
+			await expect(during(page, act, `() => document.getElementById('probe-button').id`)).rejects.toThrow(/null/);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('comes back once the last form that was sent, and one more after it, have reached the test', async () => {
+		const page = await openFixture('Probe');
+		const posts: string[] = [];
+		try {
+			page.raw.on('request', (request) => request.method() === 'POST' && posts.push(new URL(request.url()).pathname));
+			await page.raw.route('**/probe-form', (route) => route.fulfill({ status: 204 }));
+			for (let turn = 1; turn <= 5; turn++) {
+				await page.raw.evaluate(() => {
+					const frame = Object.assign(document.createElement('iframe'), { name: 'probe', hidden: true });
+					const form = Object.assign(document.createElement('form'), { method: 'post', action: '/probe-form', target: 'probe' });
+					document.body.append(frame, form);
+					form.submit();
+				});
+				await allSent(page.raw);
+				expect(posts.splice(0)).toEqual(['/probe-form', '/last-form']);
+			}
 		} finally {
 			await page.close();
 		}

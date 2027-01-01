@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openManual } from '../browser/harness';
+import { countLongTimers, longTimersOver } from './drawn';
 
 afterAll(closeHarness);
 
@@ -72,7 +73,7 @@ describe('the page of Field in the manual', () => {
 	}, 60000);
 
 	it('says nothing about a code that is still being written, and says again that one is right once it is checked again', async () => {
-		const page = await openManual('components/field', { width: 390, height: 844, touch: true });
+		const page = await openManual('components/field', { width: 390, height: 844, touch: true, prepare: countLongTimers(2000) });
 		try {
 			const demo = page.raw.locator('[data-demo="answers"]');
 			const field = demo.getByLabel('Código de descuento');
@@ -83,7 +84,7 @@ describe('the page of Field in the manual', () => {
 			await field.press('End');
 			await page.raw.keyboard.type('8');
 			// The example answers after 1200
-			await page.raw.waitForTimeout(1500);
+			await longTimersOver(page);
 			expect(await demo.locator('.t-help--error').count()).toBe(0);
 			await field.fill('MURAL-27');
 			for (const again of [false, true]) {

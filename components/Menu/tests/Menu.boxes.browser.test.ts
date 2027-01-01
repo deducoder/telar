@@ -105,7 +105,7 @@ describe('a menu inside what scrolls, where it was already whole', () => {
 		});
 		try {
 			await page.raw.waitForSelector(TRIGGER);
-			await page.raw.waitForTimeout(700);
+			await page.quiet();
 			await open(page);
 			const { top, left, width, height } = await page.rect(MENU);
 			return { at: { top, left, width, height }, whole: await whole(page), over: (await page.attribute(WRAP, 'popover')) !== null };
@@ -329,7 +329,7 @@ describe('a menu taller than the window', () => {
 		const page = await openFixture('MenuBoxFixture', { width, height, props: { ...props, count: '10' } });
 		try {
 			await page.raw.waitForSelector(TRIGGER);
-			await page.raw.waitForTimeout(700);
+			await page.quiet();
 			await page.raw.locator(TRIGGER).scrollIntoViewIfNeeded();
 			await open(page);
 			const { all, top, bottom } = await reachable(page);
@@ -366,7 +366,7 @@ describe('a menu taller than the window', () => {
 					await frames(page);
 				}
 				await finger.up();
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 			};
 			await drag(250, 90);
 			const [down, after] = await now();
@@ -403,12 +403,12 @@ describe('an open menu when the window or its box changes', () => {
 			await open(page);
 			const before = await between(page);
 			await page.raw.setViewportSize({ width: 844, height: 320 });
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			const { all, top, bottom } = await reachable(page);
 			expect(all).toEqual(every(8));
 			expect([top, bottom]).toEqual([expect.closeTo(16, 0), expect.closeTo(304, 0)]);
 			await page.raw.setViewportSize({ width: 390, height: 844 });
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			const after = await between(page);
 			expect([after.menu.top, after.menu.left, after.menu.width, after.menu.height]).toEqual([before.menu.top, before.menu.left, before.menu.width, before.menu.height].map((one) => expect.closeTo(one, 0)));
 			expect(await whole(page)).toBe(true);

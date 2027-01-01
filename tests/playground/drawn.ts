@@ -1,4 +1,5 @@
 import type { Frame, Locator, Page } from 'playwright';
+import type { FixturePage } from '../browser/harness';
 import { examplesOf } from './manual/documents';
 import type { Block } from './manual/docs/types';
 
@@ -6,6 +7,33 @@ import type { Block } from './manual/docs/types';
 export { examplesOf };
 /** What a block says to read: its paragraph, or the sentence of each of its states. */
 export const textsOf = (block: Block): string[] => (block.type === 'text' ? [block.text] : block.type === 'states' ? block.states.map((one) => one.text) : []);
+
+/** `quiet` of the harness in the window of an example, which has its own timers and its own movements. It has to be in sight: out of it a window draws no frames. */
+export const quietIn = (page: FixturePage, frame: Frame): Promise<void> => page.quiet.call({ raw: frame } as unknown as FixturePage);
+
+/** For `prepare`: counts the timers of a page that last longer than a second, which `quiet` takes for something that lasts, and up to `longest` ms. */
+export const countLongTimers = (longest: number) => async (page: Page) =>
+	void (await page.addInitScript((longest) => {
+		const win = window as unknown as { setTimeout: (run: unknown, ms?: number, ...given: unknown[]) => number; clearTimeout: (id?: number) => void; __long: Set<number> };
+		const long = (win.__long = new Set<number>());
+		const [set, clear] = [win.setTimeout, win.clearTimeout];
+		win.setTimeout = (run, ms = 0, ...given) => {
+			if (typeof run !== 'function' || ms <= 1000 || ms > longest) return set.call(window, run, ms, ...given);
+			const id = set.call(window, () => (long.delete(id), run(...given)), ms);
+			long.add(id);
+			return id;
+		};
+		win.clearTimeout = (id) => {
+			if (id !== undefined) long.delete(id);
+			clear.call(window, id);
+		};
+	}, longest));
+
+/** Comes back when none of the timers of `countLongTimers` is left, and the page has done what they set off. */
+export async function longTimersOver(page: FixturePage): Promise<void> {
+	await page.raw.waitForFunction(() => (window as unknown as { __long: Set<number> }).__long.size === 0);
+	await page.quiet();
+}
 
 /** The box of an example, or the one that shows a state once its pill is chosen. */
 export async function exampleBox(page: Page, id: string): Promise<Locator> {

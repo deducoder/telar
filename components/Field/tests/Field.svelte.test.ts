@@ -718,7 +718,7 @@ describe('Field of a form that is drawn after it', () => {
 		expect([input().type, text(document.querySelector('.t-help--error'))]).toEqual(['password', 'Usa 8 caracteres.']);
 		form.dispatchEvent(new Event('reset', { bubbles: true }));
 		// It waits to know that nobody stopped it
-		await new Promise((done) => setTimeout(done, 5));
+		await new Promise((done) => setTimeout(done));
 		flushSync();
 		expect(document.querySelector('.t-help--error')).toBeNull();
 	});
@@ -873,7 +873,7 @@ describe('Field in a form whose reset the product stops', () => {
 		leave();
 		form.addEventListener('reset', (event) => event.preventDefault());
 		form.reset();
-		await new Promise((done) => setTimeout(done, 5));
+		await new Promise((done) => setTimeout(done));
 		flushSync();
 		expect([input().value, text(document.querySelector('.t-help--error'))]).toEqual(['11', 'Lo más es 10.']);
 	});

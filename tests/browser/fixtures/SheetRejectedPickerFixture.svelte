@@ -2,6 +2,7 @@
 	import DatePicker from '../../../components/DatePicker/DatePicker.svelte';
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SheetTaskHead from './SheetTaskHead.svelte';
+	import { product } from '../product';
 	import TimePicker from '../../../components/TimePicker/TimePicker.svelte';
 
 	// A save that the server rejects for a day or for a time
@@ -10,14 +11,13 @@
 	let busy = $state(false);
 	let error = $state<string>();
 	/** The product shows the error and takes the person to its field. */
-	function save(event: SubmitEvent) {
+	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		busy = true;
-		setTimeout(() => {
-			busy = false;
-			error = 'Ya está ocupado';
-			document.getElementById(of)!.focus({ preventScroll: true });
-		}, 50);
+		await product();
+		busy = false;
+		error = 'Ya está ocupado';
+		document.getElementById(of)!.focus({ preventScroll: true });
 	}
 </script>
 

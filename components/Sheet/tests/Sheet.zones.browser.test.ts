@@ -4,8 +4,6 @@ import { closeHarness, nativeTouch, openFixture } from '../../../tests/browser/h
 afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
-const settle = (page: Page) => page.raw.waitForFunction(() => [...document.querySelectorAll('.t-sheet, .t-sheet *')].every((one) => one.getAnimations().length === 0));
-const frames = (page: Page) => page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 async function open(props: Record<string, string> = {}, width = 390, height = 800, keyboard = false): Promise<Page> {
 	const page = await openFixture('SheetZonesFixture', { width, height, touch: width < 1024, props });
@@ -15,15 +13,8 @@ async function open(props: Record<string, string> = {}, width = 390, height = 80
 		await page.raw.keyboard.press('Enter');
 	} else await page.raw.click('#open');
 	await page.raw.waitForSelector('.t-sheet');
-	await rest(page);
+	await page.quiet();
 	return page;
-}
-/** Nothing moves, and a sheet at medium height has settled in its box. */
-async function rest(page: Page) {
-	await settle(page);
-	await frames(page);
-	await frames(page);
-	await settle(page);
 }
 /** The zones a person sees, from top to bottom, and where. */
 const seen = (page: Page) =>
@@ -178,10 +169,10 @@ describe('the zones of a Sheet with a content that does not fit', () => {
 			});
 			const { head } = await seen(page);
 			await page.swipe({ x: 100, y: head.top + 10 }, { x: 100, y: head.top - 160 });
-			await rest(page);
+			await page.quiet();
 			expect((await seen(page)).sheet.top).toBe(24);
 			await page.swipe({ x: 100, y: 60 }, { x: 100, y: 220 });
-			await rest(page);
+			await page.quiet();
 			expect((await seen(page)).sheet.top).toBeGreaterThan(200);
 			const feet = await page.raw.evaluate(() => (window as unknown as { __feet: number[] }).__feet);
 			expect(Math.max(...feet.map((one) => Math.abs(one - 800)))).toBeLessThanOrEqual(1.5);
@@ -224,17 +215,17 @@ describe('the drag of a Sheet from its own head', () => {
 			const from = async () => ({ x: 60, y: (await seen(page)).head.top + 10 });
 			let at = await from();
 			await page.swipe(at, { ...at, y: at.y - 160 });
-			await rest(page);
+			await page.quiet();
 			expect((await seen(page)).sheet.top).toBe(24);
 			at = await from();
 			await page.swipe(at, { ...at, y: at.y + 160 });
-			await rest(page);
+			await page.quiet();
 			const { sheet } = await seen(page);
 			expect(sheet.top).toBeGreaterThan(200);
 			// From the button too: a drag is not a tap
 			const act = await page.rect('#head-act');
 			await page.swipe({ x: act.left + 20, y: act.top + 20 }, { x: act.left + 20, y: act.top + 40 });
-			await rest(page);
+			await page.quiet();
 			expect((await seen(page)).sheet).toEqual(sheet);
 			at = await from();
 			await page.swipe(at, { ...at, y: at.y + 400 });
@@ -266,7 +257,7 @@ describe('a gesture on a Sheet that the browser takes away', () => {
 				try {
 					if (props.one) {
 						await page.raw.click('#to-one');
-						await rest(page);
+						await page.quiet();
 					}
 					await page.raw.evaluate((to) => {
 						const chips = Object.assign(document.createElement('div'), { id: 'chips', innerHTML: '<div style="width:1200px;height:48px"></div>' });
@@ -275,7 +266,7 @@ describe('a gesture on a Sheet that the browser takes away', () => {
 						(window as unknown as { __cancels: number }).__cancels = 0;
 						document.addEventListener('pointercancel', () => (window as unknown as { __cancels: number }).__cancels++);
 					}, row);
-					await rest(page);
+					await page.quiet();
 					const { sheet } = await seen(page);
 					const chips = await page.rect('#chips');
 					const from = { x: 300, y: chips.top + 20 };
@@ -284,7 +275,7 @@ describe('a gesture on a Sheet that the browser takes away', () => {
 					// Askew: it starts to pull the sheet before the browser takes it for the row
 					for (const [x, y] of [[-4, 6], [-8, 8], [-40, 14], [-80, 24], [-150, 40]]) await finger.move({ x: from.x + x, y: from.y + y });
 					await finger.up();
-					await rest(page);
+					await page.quiet();
 					expect(await page.raw.evaluate(() => (window as unknown as { __cancels: number }).__cancels), size).toBeGreaterThan(0);
 					expect((await seen(page)).sheet, size).toEqual(sheet);
 				} finally {
@@ -308,7 +299,7 @@ describe('a gesture on a Sheet that the browser takes away', () => {
 					say('pointermove', 460);
 					say('pointercancel', 0);
 				}, place);
-				await rest(page);
+				await page.quiet();
 				expect((await seen(page)).sheet, place).toEqual(sheet);
 			}
 			// A finger that pulls the content down, 400 of it, enough to close
@@ -320,7 +311,7 @@ describe('a gesture on a Sheet that the browser takes away', () => {
 				say('touchmove', 700);
 				say('touchcancel', 0);
 			});
-			await rest(page);
+			await page.quiet();
 			expect((await seen(page)).sheet, 'a finger on the content').toEqual(sheet);
 		} finally {
 			await page.close();
@@ -340,7 +331,7 @@ describe('the sections of a Sheet with zones', () => {
 			try {
 				const counts = (kind: string, foot: boolean) => [kind.includes('free') ? 0 : 1, kind.includes('free') ? 1 : 0, 1, foot ? 1 : 0];
 				const screen = async (kind: string, foot: boolean, name: string) => {
-					await rest(page);
+					await page.quiet();
 					const now = await seen(page);
 					expect(now.counts, name).toEqual(counts(kind, foot));
 					expect(await label(page)).toBe(name);
@@ -381,10 +372,10 @@ describe('the sections of a Sheet with zones', () => {
 		const page = await open({ one: 'free' });
 		try {
 			await page.raw.click('#to-one');
-			await rest(page);
+			await page.quiet();
 			const { head } = await seen(page);
 			await page.swipe({ x: 40, y: head.top + 10 }, { x: 40, y: head.top - 150 });
-			await rest(page);
+			await page.quiet();
 			expect((await seen(page)).sheet.top).toBe(24);
 		} finally {
 			await page.close();
@@ -401,7 +392,7 @@ describe('the zones of a Sheet with the keyboard of a phone open', () => {
 				const before = await seen(page);
 				await page.raw.evaluate(() => document.querySelector<HTMLElement>('#last')!.focus({ preventScroll: true }));
 				await page.cutViewport({ height: 800 - KEYS });
-				await rest(page);
+				await page.quiet();
 				await expect.poll(async () => { const { bottom } = await page.rect('#last'); return bottom <= 800 - KEYS; }, { message: size }).toBe(true);
 				const typing = await seen(page);
 				expect((await page.rect('#last')).top).toBeGreaterThanOrEqual(typing.head.bottom);
@@ -411,7 +402,7 @@ describe('the zones of a Sheet with the keyboard of a phone open', () => {
 				expect((await seen(page)).last.bottom).toBeLessThanOrEqual(800 - KEYS);
 				await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
 				await page.cutViewport();
-				await rest(page);
+				await page.quiet();
 				const after = await seen(page);
 				expect([after.sheet, after.head, after.foot]).toEqual([before.sheet, before.head, before.foot]);
 			} finally {
@@ -438,7 +429,7 @@ describe('the zones of a Sheet with the keyboard of a phone open', () => {
 				return !field.dispatchEvent(event('touchend', []));
 			});
 			expect(prevented).toBe(true);
-			await rest(page);
+			await page.quiet();
 			expect(await focused(page)).toBe('find');
 			expect((await seen(page)).head).toEqual(before);
 		} finally {

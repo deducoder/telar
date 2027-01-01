@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, currentEngine, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -119,21 +120,32 @@ describe('ChipGroup, as it arranges its chips', () => {
 });
 
 describe('ChipGroup when one is removed', () => {
-	/** Follows the chips frame by frame from the touch until they rest: where each one is, by its text, and how much of it is seen. */
-	const film = (page: FixturePage, label: string) =>
-		page.raw.evaluate(async (label) => {
-			const read = () => Object.fromEntries([...document.querySelectorAll<HTMLElement>('.t-chip')].map((one) => [one.querySelector('.t-chip-label')!.textContent!, { left: one.getBoundingClientRect().left, top: one.getBoundingClientRect().top, seen: Number(getComputedStyle(one).opacity) }]));
+	/**
+	 * Follows the chips from the touch until they rest: where each one is, by its text, and how much of it is seen. What moves goes
+	 * 16 ms of its own time at each frame, so a slow machine sees the whole way, and not only the few frames it could draw.
+	 */
+	type Shot = Record<string, { left: number; top: number; seen: number }>;
+	const film = async (page: FixturePage, label: string) => {
+		const frames = await page.raw.evaluate(async (label) => {
+			const read = ((window as unknown as { __read: () => Shot }).__read = () => Object.fromEntries([...document.querySelectorAll<HTMLElement>('.t-chip')].map((one) => [one.querySelector('.t-chip-label')!.textContent!, { left: one.getBoundingClientRect().left, top: one.getBoundingClientRect().top, seen: Number(getComputedStyle(one).opacity) }])));
 			const frames = [read()];
 			document.querySelector<HTMLElement>(`[aria-label="Quitar ${label}"]`)!.click();
-			let quiet = 0;
-			while (quiet < 10) {
+			do {
 				await new Promise((done) => requestAnimationFrame(done));
-				const now = read();
-				quiet = JSON.stringify(now) === JSON.stringify(frames.at(-1)) ? quiet + 1 : 0;
-				frames.push(now);
-			}
+				for (const one of document.querySelector('.t-chips')!.getAnimations({ subtree: true })) {
+					one.pause();
+					const next = Number(one.currentTime) + 16;
+					if (next < Number(one.effect!.getComputedTiming().endTime)) one.currentTime = next;
+					else one.finish();
+				}
+				frames.push(read());
+			} while (document.querySelector('.t-chip[inert]') || document.querySelector('.t-chips')!.getAnimations({ subtree: true }).length);
 			return frames;
 		}, label);
+		// And once nothing is left that could move them
+		await page.quiet();
+		return [...frames, await page.raw.evaluate(() => (window as unknown as { __read: () => Shot }).__read())];
+	};
 
 	it.each(widths)('fades it in its place, and then the rest slide to theirs from where they were, on %s', async (_, width) => {
 		const page = await open({ list: 'Uno,Dos,Tres,Cuatro,Cinco,Seis,Siete' }, { width, touch: width < 720 });
@@ -170,6 +182,7 @@ describe('ChipGroup when one is removed', () => {
 			const middle = await page.raw.evaluate(async () => {
 				const click = (name: string) => document.querySelector<HTMLElement>(`[aria-label="Quitar ${name}"]`)!.click();
 				const wait = (time: number) => new Promise<void>((done) => { const start = performance.now(); const look = () => (performance.now() - start >= time ? done() : requestAnimationFrame(look)); look(); });
+				// fixed wait: how fast the person removes one after another, while the ones before still move
 				click('Dos');
 				await wait(60);
 				click('Cuatro');
@@ -180,12 +193,12 @@ describe('ChipGroup when one is removed', () => {
 				const at = () => [...document.querySelectorAll<HTMLElement>('.t-chip:not([inert])')].map((one) => [one.innerText, one.getBoundingClientRect().left, one.getBoundingClientRect().top] as const);
 				const steps: number[] = [];
 				let last = new Map(at().map(([name, left, top]) => [name, [left, top]]));
-				for (let frame = 0; frame < 60; frame++) {
+				do {
 					await new Promise((done) => requestAnimationFrame(done));
 					const now = at();
 					for (const [name, left, top] of now) if (last.has(name)) steps.push(Math.hypot(left - last.get(name)![0], top - last.get(name)![1]));
 					last = new Map(now.map(([name, left, top]) => [name, [left, top]]));
-				}
+				} while (document.querySelector('.t-chip[inert]') || document.querySelector('.t-chips')!.getAnimations({ subtree: true }).length);
 				return Math.max(...steps);
 			});
 			await gone(page);
@@ -597,24 +610,15 @@ describe('ChipGroup that changes as a whole', () => {
 	it.each([['another chip', false], ['the same one', true]])('goes from tags to filters and back with only one set in the page: %s', async (_, prop) => {
 		const page = await open();
 		try {
-			const heights = (next: boolean) =>
-				page.raw.evaluate(
-					async ([next, prop]) => {
-						const seen = [];
-						(window as unknown as { edit: (next: boolean, prop: boolean) => void }).edit(next, prop);
-						for (let at = 0; at < 20; at++) {
-							await new Promise((done) => requestAnimationFrame(done));
-							seen.push(document.querySelectorAll('.t-chip').length);
-						}
-						return [...new Set(seen)];
-					},
-					[next, prop] as const
-				);
+			const counts = async (next: boolean) => {
+				const seen = await during<number>(page, `() => window.edit(${next}, ${prop})`, `() => document.querySelectorAll('.t-chip').length`);
+				return [...new Set(seen.slice(1))];
+			};
 			await call(page, 'edit', true, prop);
 			await gone(page);
-			expect(await heights(false)).toEqual([4]);
+			expect(await counts(false)).toEqual([4]);
 			expect(await page.raw.locator('.t-chip[aria-pressed]').count()).toBe(4);
-			expect(await heights(true)).toEqual([4]);
+			expect(await counts(true)).toEqual([4]);
 		} finally {
 			await page.close();
 		}

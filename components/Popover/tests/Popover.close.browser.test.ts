@@ -147,7 +147,7 @@ describe('a popover that is open', () => {
 			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
 			const at = await page.rect('#empty');
 			await page.raw.touchscreen.tap(at.left + 20, at.top + 10);
-			await page.raw.waitForTimeout(100); // fixed wait: a focus that must not move
+			await page.quiet();
 			expect(await focused(page, 'body')).toBe(true);
 		} finally {
 			await page.close();
@@ -173,7 +173,8 @@ describe('a popover that is open', () => {
 			await (touch ? page.raw.tap('#far') : page.raw.click('#far'));
 			await until(page, false);
 			await expect.poll(() => focused(page, '#far')).toBe(true);
-			await page.raw.waitForTimeout(100); // fixed wait: the button must not take the focus back later
+			// The button does not take the focus back later
+			await page.quiet();
 			expect(await focused(page, '#far')).toBe(true);
 		} finally {
 			await page.close();
@@ -241,7 +242,8 @@ describe('a popover in a layer', () => {
 			await until(page, true);
 			await page.raw.evaluate(() => (document.activeElement as HTMLElement).blur());
 			await page.raw.tap('#name');
-			await page.raw.waitForTimeout(300); // fixed wait: the sheet takes its body away for a frame, and the box must not close after it
+			// The sheet takes its body away for a frame, and the box does not close after it
+			await page.quiet();
 			expect([await shown(page), await focused(page, '#name')]).toEqual([true, true]);
 			await page.raw.keyboard.type('!');
 			expect(await page.raw.inputValue('#name')).toContain('!');
@@ -284,8 +286,7 @@ describe('what opens inside a popover', () => {
 			await open(page);
 			await page.raw.click(opens);
 			await page.raw.locator(there).first().waitFor();
-			await page.settled();
-			await page.raw.waitForTimeout(100); // fixed wait: the box must not close after the other one opened
+			await page.quiet();
 			expect(await shown(page)).toBe(true);
 			// It is over the box, where it can be pressed
 			expect(await page.raw.locator(there).first().evaluate((one) => {

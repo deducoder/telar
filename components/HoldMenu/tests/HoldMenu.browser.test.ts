@@ -30,14 +30,35 @@ const middle = async (page: Page, selector: string) => {
 		y: box.top + box.height / 2
 	};
 };
-/** One finger kept on a piece for a while and lifted. */
-const hold = async (page: Page, selector: string, ms = 700, drift = 0) => {
+/** One finger kept on a piece until its menu opens, and lifted. */
+const hold = async (page: Page, selector: string) => {
+	const finger = await page.finger();
+	await finger.down(await middle(page, selector));
+	await menu(page).waitFor();
+	await finger.up();
+};
+/** One finger kept on a piece, or `drift` px away from where it touched it, for longer than any hold takes, and lifted. */
+const holdForNothing = async (page: Page, selector: string, drift = 0) => {
 	const at = await middle(page, selector);
 	const finger = await page.finger();
 	await finger.down(at);
 	if (drift) await finger.move({ x: at.x, y: at.y + drift });
-	await page.raw.waitForTimeout(ms);
+	// fixed wait: how long the finger stays, past the long press of the browser, which no timer of the page tells of
+	await page.raw.waitForTimeout(700);
+	await page.quiet();
+	expect(await menu(page).count(), selector).toBe(0);
 	await finger.up();
+};
+/** One finger that touches a piece for 80 ms and lifts, and the time a hold takes after it. The test moves the clock: on a slow machine a short touch would last as long as a hold. */
+const touch = async (page: Page, selector: string) => {
+	const finger = await page.finger();
+	const at = await middle(page, selector);
+	await page.stopClock();
+	await finger.down(at);
+	await page.raw.clock.runFor(80);
+	await finger.up();
+	await page.raw.clock.runFor(1000);
+	await page.raw.clock.resume();
 };
 const fill = (page: Page, selector: string) => page.evaluate<string>(`getComputedStyle(document.querySelector('${selector}')).backgroundColor`);
 
@@ -94,8 +115,7 @@ describe('a link that leaves the app held with a finger', () => {
 	it('goes where it leads on a short touch, and opens nothing', async () => {
 		const page = await phone();
 		try {
-			await hold(page, '#row-out', 80);
-			await page.raw.waitForTimeout(600);
+			await touch(page, '#row-out');
 			expect(await menu(page).count()).toBe(0);
 		} finally {
 			await page.close();
@@ -105,7 +125,7 @@ describe('a link that leaves the app held with a finger', () => {
 	it('opens nothing when the finger moves to scroll', async () => {
 		const page = await phone();
 		try {
-			await hold(page, '#row-out', 700, 24);
+			await holdForNothing(page, '#row-out', 24);
 			expect(await menu(page).count()).toBe(0);
 		} finally {
 			await page.close();
@@ -116,7 +136,7 @@ describe('a link that leaves the app held with a finger', () => {
 		const page = await phone();
 		try {
 			for (const piece of ['#row-app', '#row-app-full', '#kept']) {
-				await hold(page, piece);
+				await holdForNothing(page, piece);
 				expect(await menu(page).count(), piece).toBe(0);
 			}
 		} finally {
@@ -130,7 +150,9 @@ describe('a link that leaves the app held with a finger', () => {
 			height: 800
 		});
 		try {
+			// fixed wait: how long the person keeps the button pressed
 			await page.raw.click('#row-out', { button: 'right', delay: 700 });
+			await page.quiet();
 			expect(await menu(page).count()).toBe(0);
 		} finally {
 			await page.close();
@@ -187,7 +209,7 @@ describe('the options of the menu of a held link', () => {
 			const at = await middle(page, '#row-out');
 			const finger = await page.finger();
 			await finger.down(at);
-			await page.raw.waitForTimeout(700);
+			await menu(page).waitFor();
 			await page.evaluate(`window.__lifted = false`);
 			await finger.up();
 			// Only the click of that lift is taken away, where there is one (the finger of WebKit sends none)
@@ -362,7 +384,6 @@ describe('the menu of a held link, while it is open', () => {
 			const at = await middle(page, '#text-out');
 			const finger = await page.finger();
 			await finger.down(at);
-			await page.raw.waitForTimeout(700);
 			await expect.poll(() => menu(page).count()).toBe(1);
 			await page.evaluate(`document.querySelector('#text-out').dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }))`);
 			const started = await page.evaluate<boolean>(`document.querySelector('#text-out').dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))`);
@@ -392,7 +413,6 @@ describe('the menu of a held link, while it is open', () => {
 			const at = await middle(page, '#text-out');
 			const finger = await page.finger();
 			await finger.down(at);
-			await page.raw.waitForTimeout(700);
 			await expect.poll(() => menu(page).count()).toBe(1);
 			// The phone starts its selection a moment after: with the finger still down, it is stopped
 			const started = await page.evaluate<boolean>(`document.querySelector('#text-out').dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))`);
@@ -417,7 +437,7 @@ describe('the gestures of the phone over an open menu of a held link', () => {
 			await arrived(page);
 			const box = await page.rect('.t-holdmenu');
 			await page.swipe({ x: box.left + 40, y: box.bottom - 12 }, { x: box.left + 40, y: box.top + 4 }, 8);
-			await page.raw.waitForTimeout(200);
+			await page.quiet();
 			expect(await page.evaluate<number>('scrollY')).toBe(before);
 			expect(await menu(page).count()).toBe(1);
 		} finally {
@@ -431,7 +451,6 @@ describe('the gestures of the phone over an open menu of a held link', () => {
 			const at = await middle(page, '#text-out');
 			const finger = await page.finger();
 			await finger.down(at);
-			await page.raw.waitForTimeout(700);
 			await expect.poll(() => menu(page).count()).toBe(1);
 			const looks = await page.evaluate<string[][]>(`['#text-out', '.t-holdmenu-catch'].map((one) => { const c = getComputedStyle(document.querySelector(one)); return [one, c.webkitUserSelect || c.userSelect, c.webkitTouchCallout]; })`);
 			await finger.up();
@@ -453,14 +472,14 @@ describe('the menu of a held link among the rest of the page', () => {
 			const at = await middle(page, '#row-out');
 			const finger = await page.finger();
 			await finger.down(at);
-			await page.raw.waitForTimeout(700);
+			await menu(page).waitFor();
 			await page.evaluate(`window.__lifted = false`);
 			await finger.up();
 			await page.evaluate(`window.__lifted = true`);
 			await expect.poll(() => menu(page).count()).toBe(1);
 			await page.raw.keyboard.press('Escape');
 			await expect.poll(() => menu(page).count()).toBe(0);
-			await hold(page, '#row-out', 80);
+			await touch(page, '#row-out');
 			// The finger of WebKit here sends no click: the one an iPhone sends after a short touch comes after it
 			if (!nativeTouch()) await page.evaluate(`document.querySelector('#row-out').click()`);
 			expect(await went(page)).toEqual(['https://example.com/item']);

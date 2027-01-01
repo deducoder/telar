@@ -51,8 +51,10 @@ describe('a popover and its button', () => {
 	it('does not open with a pointer over it', async () => {
 		const page = await start();
 		try {
+			await page.stopClock();
 			await page.raw.hover(BUTTON);
-			await page.raw.waitForTimeout(1000); // fixed wait: over a second with the pointer on it opens nothing
+			// Two seconds of the clock of the page with the pointer on it
+			await page.raw.clock.runFor(2000);
 			expect(await page.raw.isVisible(BOX)).toBe(false);
 		} finally {
 			await page.close();
@@ -217,7 +219,9 @@ describe('the size of a popover', () => {
 			const { box } = await places(page);
 			await page.raw.mouse.move(box.left + 40, box.top + 80);
 			for (let step = 0; step < 12; step++) await page.raw.mouse.wheel(0, 400);
-			await page.raw.waitForTimeout(300); // fixed wait: the page must not move after the wheel either
+			await expect.poll(() => page.raw.evaluate(() => document.querySelector('.t-popover-body')!.scrollTop > 300)).toBe(true);
+			// Nor does the page move after the wheel
+			await page.quiet();
 			expect(await page.raw.evaluate(() => [scrollY, document.querySelector('.t-popover-body')!.scrollTop > 300])).toEqual([0, true]);
 		} finally {
 			await page.close();

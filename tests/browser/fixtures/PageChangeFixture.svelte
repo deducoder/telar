@@ -3,13 +3,14 @@
 	import TabScreen from '../../../components/TabScreen/TabScreen.svelte';
 	import HeadPill from '../../../components/HeadPill/HeadPill.svelte';
 	import { changePage } from '../../../components/shared/page-change';
+	import { product } from '../product';
 
 	/**
-	 * `start` is the tab it opens on; `novt` takes view transitions away from the browser, as one that has none; `wait` is how long a page
-	 * takes to load, in milliseconds; `fail` makes every navigation stop before it completes; `long` makes the page taller than the screen;
+	 * `start` is the tab it opens on; `novt` takes view transitions away from the browser, as one that has none; with `held` a page
+	 * loads once the test answers; `fail` makes every navigation stop before it completes; `long` makes the page taller than the screen;
 	 * `list` gives the actions as a list, and Elementos three, so one that Inicio has in view is in its menu.
 	 */
-	let { theme = 'light', start = 'Inicio', novt = '', wait = '0', fail = '', long = '', list = '' }: { theme?: string; start?: string; novt?: string; wait?: string; fail?: string; long?: string; list?: string } = $props();
+	let { theme = 'light', start = 'Inicio', novt = '', held = '', fail = '', long = '', list = '' }: { theme?: string; start?: string; novt?: string; held?: string; fail?: string; long?: string; list?: string } = $props();
 	history.replaceState(null, '', `#${start}`);
 	if (novt) Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true });
 
@@ -31,7 +32,7 @@
 	// and the new page opens at its top
 	async function go() {
 		const to = { url: new URL(location.href) };
-		await new Promise((done) => setTimeout(done, Number(wait)));
+		await (held ? product() : new Promise((done) => setTimeout(done)));
 		let done!: () => void, stop!: (reason: Error) => void;
 		const complete = new Promise<void>((resolve, reject) => ((done = resolve), (stop = reject)));
 		await changePage({ complete, to });

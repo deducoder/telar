@@ -345,7 +345,7 @@ describe('Sortable when its list goes away during a drag', () => {
 			await finger.move({ x: at.x, y: at.y + 30 });
 			await finger.move({ x: at.x, y: at.y + 50 });
 			await finger.up();
-			await page.raw.waitForTimeout(50);
+			await page.quiet();
 			expect(errors).toEqual([]);
 		} finally {
 			await page.close();

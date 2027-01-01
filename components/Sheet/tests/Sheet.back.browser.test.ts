@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { answers } from '../../../tests/browser/product';
 
 afterAll(closeHarness);
 
@@ -133,8 +134,10 @@ describe('going back one step from a section', () => {
 			await page.raw.getByRole('button', { name: 'Done' }).click();
 			await page.raw.keyboard.press('Escape');
 			await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-veil')!.click());
-			await page.raw.waitForTimeout(150);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Options');
+			// The saving ends when the test says so
+			await answers(page);
 			await goes(page, 'Item');
 		} finally {
 			await page.close();

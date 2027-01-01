@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -63,7 +64,7 @@ describe('menu direction', () => {
 			await open(page);
 			expect(await classes(page)).toContain('t-menu-wrap--up');
 			await page.raw.setViewportSize({ width: 360, height: 1600 });
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await classes(page)).toContain('t-menu-wrap--up');
 		} finally {
 			await page.close();
@@ -77,17 +78,15 @@ describe('menu going back the way it came', () => {
 	it('rises from below its place the first time it opens upward, never passing over its button', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom' } });
 		try {
-			const ys = await page.raw.evaluate(() => new Promise<number[]>((resolve) => {
-				const wrap = document.querySelector<HTMLElement>('.t-menu-wrap')!;
-				const seen: number[] = [];
-				document.querySelector<HTMLElement>('button[aria-haspopup="menu"]')!.click();
-				const frame = () => {
-					if (!wrap.classList.contains('is-closed')) seen.push(Number(getComputedStyle(wrap).translate.split(' ')[1]?.replace('px', '') ?? 0));
-					if (seen.length < 6) requestAnimationFrame(frame);
-					else resolve(seen);
-				};
-				requestAnimationFrame(frame);
-			}));
+			const seen = await during<number | null>(
+				page,
+				`() => document.querySelector('button[aria-haspopup="menu"]').click()`,
+				`() => {
+					const wrap = document.querySelector('.t-menu-wrap');
+					return wrap.classList.contains('is-closed') ? null : Number(getComputedStyle(wrap).translate.split(' ')[1]?.replace('px', '') ?? 0);
+				}`
+			);
+			const ys = seen.filter((one) => one !== null);
 			expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
 			expect(Math.max(...ys)).toBeGreaterThan(0);
 		} finally {
@@ -137,14 +136,14 @@ describe.each(behaviorThemes)('menu trigger while the menu is open (%s)', (theme
 			await open(page);
 			await page.raw.mouse.move(0, 0);
 			expect(await page.attribute('button[aria-haspopup="menu"]', 'aria-expanded')).toBe('true');
-			await page.raw.waitForTimeout(250);
+			await page.settled();
 			const pressed = await fill();
 			expect(pressed).not.toBe(normal);
 			await close(page);
-			await page.raw.waitForTimeout(250);
+			await page.settled();
 			expect(await fill()).toBe(normal);
 			await page.raw.evaluate(`document.querySelector('button[aria-haspopup="menu"]').classList.add('is-active')`);
-			await page.raw.waitForTimeout(250);
+			await page.settled();
 			expect(await fill()).toBe(pressed);
 		} finally {
 			await page.close();

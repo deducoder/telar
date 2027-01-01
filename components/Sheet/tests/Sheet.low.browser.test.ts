@@ -5,20 +5,12 @@ afterAll(closeHarness);
 
 type Page = Awaited<ReturnType<typeof openFixture>>;
 type Size = { width: number; height: number };
-const frames = (page: Page) => page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-async function rest(page: Page) {
-	for (let look = 0; look < 2; look++) {
-		await page.raw.waitForFunction(() => [...document.querySelectorAll('.t-sheet, .t-sheet *')].every((one) => one.getAnimations().length === 0));
-		await frames(page);
-		await frames(page);
-	}
-}
 async function open(size: Size, props: Record<string, string> = {}): Promise<Page> {
 	const page = await openFixture('SheetZonesFixture', { ...size, touch: true, props: { lines: '30', ...props } });
 	page.raw.setDefaultTimeout(5000);
 	await page.raw.click('#open');
 	await page.raw.waitForSelector('.t-sheet');
-	await rest(page);
+	await page.quiet();
 	return page;
 }
 const top = async (page: Page) => Math.round((await page.rect('.t-sheet')).top);
@@ -51,7 +43,7 @@ describe('a Sheet with zones in a low window', () => {
 		const page = await open(LOW[0]);
 		try {
 			await pull(page, 30);
-			await rest(page);
+			await page.quiet();
 			expect(await top(page)).toBe(24);
 			await pull(page, 200);
 			await page.raw.locator('.t-sheet').waitFor({ state: 'detached' });
@@ -67,11 +59,11 @@ describe('a Sheet with zones in a low window', () => {
 				expect(await top(page), JSON.stringify(props)).toBe(before);
 				await page.raw.evaluate(() => document.querySelector<HTMLElement>('#to-one')!.click());
 				await page.raw.waitForSelector('#note', { state: 'visible' });
-				await rest(page);
+				await page.quiet();
 				expect(await top(page), JSON.stringify(props)).toBe(24);
 				await page.raw.keyboard.press('Escape');
 				await page.raw.waitForSelector('#name', { state: 'visible' });
-				await rest(page);
+				await page.quiet();
 				expect(await top(page), JSON.stringify(props)).toBe(before);
 			} finally {
 				await page.close();
@@ -85,7 +77,7 @@ describe('a Sheet with zones in a low window', () => {
 			const medium = await top(page);
 			expect(medium).toBeGreaterThan(200);
 			await page.raw.setViewportSize({ width: 800, height: 390 });
-			await rest(page);
+			await page.quiet();
 			await expect.poll(() => top(page)).toBe(24);
 			await page.raw.setViewportSize({ width: 390, height: 800 });
 			await expect.poll(() => top(page)).toBe(medium);

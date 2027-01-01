@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import tokens from '../../../tokens/tokens.json';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -10,31 +11,22 @@ const icon = (name: string) => (tokens.icons.base as { name: string; path: strin
 const CLOSE = icon('close');
 const BACK = icon('arrow_back');
 
-/** Runs `act` in the page and writes down, every frame for `ms`, the path of the icon of the first button of the head. */
-const paths = (page: Page, act: string, ms = 700) =>
-	page.raw.evaluate(
-		async ({ act, ms }) => {
-			const seen: string[] = [];
-			const start = performance.now();
-			(0, eval)(`(${act})()`);
-			while (performance.now() - start < ms) {
-				const now = document.querySelector('.t-sheet-head > button:first-child path')?.getAttribute('d');
-				if (now && seen[seen.length - 1] !== now) seen.push(now);
-				await new Promise((resolve) => requestAnimationFrame(resolve));
-			}
-			return seen;
-		},
-		{ act, ms }
-	);
+/** Runs `act` in the page and writes down, in every frame until it is quiet, the path of the icon of the first button of the head. */
+const paths = async (page: Page, act: string) => {
+	const all = await during<string | null>(page, act, `() => document.querySelector('.t-sheet-head > button:first-child path')?.getAttribute('d') ?? null`);
+	return all.filter((one, at) => one && one !== all[at - 1]);
+};
 
 /**
  * The same as `paths`, on a stopped clock moved 16 ms at a time: a slow machine sees every frame of the turn, as a person does,
  * and not only the few it could draw.
  */
 const steps = async (page: Page, act: string, ms = 700) => {
-	// Installed, the clock still runs on its own: it is stopped before the turn starts, and only the loop below moves it
-	await page.raw.clock.install({ time: 0 });
-	await page.raw.clock.pauseAt(1000);
+	await page.stopClock();
+	return turn(page, act, ms);
+};
+/** What the icon draws as the clock of the page, already stopped, moves. */
+const turn = async (page: Page, act: string, ms: number) => {
 	await page.raw.evaluate((act) => (0, eval)(`(${act})()`), act);
 	const seen: string[] = [];
 	for (let time = 0; time <= ms; time += 16) {
@@ -74,7 +66,7 @@ describe('the close of a sheet that turns into back', () => {
 	it('is the close itself when the sheet opens, and nothing plays', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
-			expect(await paths(page, `() => document.querySelector('#open').click()`, 500)).toEqual([CLOSE]);
+			expect(await paths(page, `() => document.querySelector('#open').click()`)).toEqual([CLOSE]);
 		} finally {
 			await page.close();
 		}
@@ -115,8 +107,8 @@ describe('the close of a sheet that turns into back', () => {
 		try {
 			await opened(page);
 			await page.raw.evaluate(`(${enter})()`);
-			await page.raw.waitForTimeout(700);
-			expect(await paths(page, `() => document.querySelector('#open-second').click()`, 600)).toEqual([BACK]);
+			await page.quiet();
+			expect(await paths(page, `() => document.querySelector('#open-second').click()`)).toEqual([BACK]);
 		} finally {
 			await page.close();
 		}
@@ -126,10 +118,13 @@ describe('the close of a sheet that turns into back', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			await page.raw.evaluate(`(${enter})()`);
-			await page.raw.waitForTimeout(150);
-			const seen = await paths(page, back, 900);
+			await page.stopClock();
+			const going = await turn(page, enter, 150);
+			expect([CLOSE, BACK]).not.toContain(going[going.length - 1]);
+			const seen = await turn(page, back, 900);
 			expect(seen[seen.length - 1]).toBe(CLOSE);
+			await page.raw.clock.resume();
+			await page.settled();
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('Root');
 		} finally {
 			await page.close();

@@ -29,7 +29,7 @@ describe('link rows in the examples of the manual', () => {
 			const page = await openManual(path, { width: 390, height: 844, touch: true });
 			try {
 				await page.raw.waitForSelector('[data-stage]');
-				await page.raw.waitForTimeout(500);
+				await page.quiet();
 				const found = await page.raw.evaluate<Room[]>(ROOMS);
 				// These pages draw them, and no other one does: the ones of Sheets have no box of their own
 				expect(found.length > 0).toBe(drawing.includes(path));

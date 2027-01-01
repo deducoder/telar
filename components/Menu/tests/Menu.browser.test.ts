@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes } from '../../../tests/browser/harness';
+import { midway } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
@@ -180,12 +181,10 @@ describe('menu that opens from its trigger', () => {
 	it('never scales its text: nothing in it is transformed while it opens or closes', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
 		try {
-			await page.raw.click('button[aria-haspopup="menu"]');
-			await page.raw.waitForTimeout(60);
+			await midway(page.raw, '.t-menu-wrap', 60, () => page.raw.click('button[aria-haspopup="menu"]'));
 			const open = await page.raw.evaluate(`[...document.querySelectorAll('.t-menu, .t-menu *')].map((node) => getComputedStyle(node).transform)`);
 			expect(new Set(open as string[])).toEqual(new Set(['none']));
-			await page.raw.keyboard.press('Escape');
-			await page.raw.waitForTimeout(60);
+			await midway(page.raw, '.t-menu-wrap', 60, () => page.raw.keyboard.press('Escape'));
 			const closing = await page.raw.evaluate(`[...document.querySelectorAll('.t-menu, .t-menu *')].map((node) => getComputedStyle(node).transform)`);
 			expect(new Set(closing as string[])).toEqual(new Set(['none']));
 		} finally {
@@ -197,9 +196,8 @@ describe('menu that opens from its trigger', () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 760, props: { side: 'right' } });
 		try {
 			await page.raw.click('button[aria-haspopup="menu"]');
-			await page.raw.waitForTimeout(450);
-			await page.raw.keyboard.press('Escape');
-			await page.raw.waitForTimeout(20);
+			await page.settled();
+			const letGo = await midway(page.raw, '.t-menu-wrap', 20, () => page.raw.keyboard.press('Escape'));
 			const wrap = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
 			expect(wrap.property).toBe('opacity, translate, visibility, transform');
 			expect(wrap.duration).toBe('0.15s, 0.15s, 0s, 0s');
@@ -207,7 +205,8 @@ describe('menu that opens from its trigger', () => {
 			expect(wrap.delay.split(', ')[3]).toBe(wrap.delay.split(', ')[2]);
 			expect(first(wrap.timing)).toBe(await curve(page, '--ease-in'));
 			await whole(page);
-			await page.raw.waitForTimeout(400);
+			await letGo();
+			await page.settled();
 			const gone = (await page.raw.evaluate(read('.t-menu-wrap'))) as Read;
 			expect(gone.visibility).toBe('hidden');
 			expect(gone.translate).toBe('0px -8px');
@@ -224,8 +223,7 @@ describe('menu on a phone that asks for less motion', () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 760, reducedMotion: true });
 		try {
 			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s, 0s, 0s' });
-			await page.raw.click('button[aria-haspopup="menu"]');
-			await page.raw.waitForTimeout(20);
+			await midway(page.raw, '.t-menu-wrap', 20, () => page.raw.click('button[aria-haspopup="menu"]'));
 			expect(await page.raw.evaluate(read)).toEqual({ translate: 'none', duration: '0.12s, 0.12s' });
 		} finally {
 			await page.close();

@@ -91,7 +91,7 @@ describe('the calendar of a DatePicker with room at neither side', () => {
 		const page = await openFixture(fixture, { width: 683, height: 325, props });
 		try {
 			await page.raw.waitForSelector('button#day');
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			await open(page);
 			const calendar = await page.rect('.t-cal');
 			expect([calendar.top, calendar.bottom].map(round)).toEqual([8, 317]);
@@ -114,9 +114,13 @@ describe('the calendar of a DatePicker with room at neither side', () => {
 			await still(page.raw, '.t-dialog');
 			await open(page);
 			await page.raw.setViewportSize({ width: 1366, height: 650 });
-			await page.raw.waitForTimeout(200);
-			const calendar = await page.rect('.t-cal');
-			expect([calendar.top >= 8, calendar.bottom <= 642]).toEqual([true, true]);
+			const inside = async () => {
+				const calendar = await page.rect('.t-cal');
+				return [calendar.top >= 8, calendar.bottom <= 642];
+			};
+			await expect.poll(inside).toEqual([true, true]);
+			await page.quiet();
+			expect(await inside()).toEqual([true, true]);
 		} finally {
 			await page.close();
 		}
@@ -145,7 +149,7 @@ describe('the calendar of a DatePicker with the keyboard of a tablet', () => {
 			if (before) await page.cutViewport({ height: 700 });
 			await open(page);
 			if (!before) await page.cutViewport({ height: 700 });
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			expect(await page.raw.locator('.t-menu-wrap:not(.is-closed) .t-cal').count()).toBe(1);
 			const [field, calendar] = [await page.rect('button#day'), await page.rect('.t-cal')];
 			expect(field.top - calendar.bottom).toBeCloseTo(8, 0);

@@ -8,18 +8,18 @@
 
 	// What the server drew arrives here, and the piece takes it over
 	onMount(() => {
-		(window as unknown as { hydrated: unknown }).hydrated = async (body: string) => {
-			const warned: string[] = [];
-			const warn = console.warn;
-			console.warn = (...said) => void warned.push(said.join(' '));
-			form!.innerHTML = body;
-			const input = form!.querySelector('#city');
-			hydrate(Autocomplete, { target: form!, props });
-			flushSync();
-			await new Promise((done) => setTimeout(done, 50));
-			console.warn = warn;
-			return { same: input === form!.querySelector('#city'), warned, selects: form!.querySelectorAll('select').length, sent: [...new FormData(form!)] };
-		};
+		const warned: string[] = [];
+		let input: Element | null;
+		Object.assign(window, {
+			hydrated(body: string) {
+				console.warn = (...said) => void warned.push(said.join(' '));
+				form!.innerHTML = body;
+				input = form!.querySelector('#city');
+				hydrate(Autocomplete, { target: form!, props });
+				flushSync();
+			},
+			says: () => ({ same: input === form!.querySelector('#city'), warned, selects: form!.querySelectorAll('select').length, sent: [...new FormData(form!)] })
+		});
 	});
 </script>
 

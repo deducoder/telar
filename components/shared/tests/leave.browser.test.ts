@@ -5,7 +5,7 @@ afterAll(closeHarness);
 
 const sent = (page: FixturePage) => page.raw.textContent('#sent');
 const wrong = (page: FixturePage, id: string) => page.raw.locator(`${id} .t-help--error`).count();
-const settle = (page: FixturePage) => page.raw.evaluate(() => new Promise((done) => setTimeout(done, 50)));
+const settle = (page: FixturePage) => page.quiet();
 
 /** Takes the pointer to the middle of something, and presses it. */
 async function press(page: FixturePage, selector: string) {

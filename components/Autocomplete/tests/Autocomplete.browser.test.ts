@@ -115,7 +115,7 @@ describe('the list of an Autocomplete', () => {
 			else await page.raw.tap(field);
 			await shown(page);
 			await expect.poll(async () => (await page.rect(menu)).top - (await page.rect(field)).bottom).toBe(8);
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			const seen = await page.raw.locator('[role="option"]').evaluateAll((all) => all.slice(0, 5).every((one) => {
 				const { left, top, width, height } = one.getBoundingClientRect();
 				return one.contains(document.elementFromPoint(left + width / 2, top + height / 2));
@@ -194,8 +194,12 @@ describe('the option of an Autocomplete that Enter would choose', () => {
 			await page.raw.mouse.move(left + 40, top + 100);
 			await page.raw.mouse.move(left + 42, top + 102);
 			expect((await row(page)).name).toBe('Comitán');
-			await page.raw.keyboard.type('san');
-			await page.raw.waitForTimeout(100);
+			await page.raw.evaluate(() => addEventListener('pointerover', () => (document.body.dataset.over = '1'), { capture: true, once: true }));
+			// All at once: a letter written after the mouse is heard would take its mark away
+			await page.raw.keyboard.insertText('san');
+			// The browser says by itself that another option came under the mouse, WebKit a while later
+			await page.raw.waitForFunction(() => document.body.dataset.over);
+			await page.quiet();
 			expect((await row(page)).name).toBe('San Cristóbal de las Casas');
 		} finally {
 			await page.close();
@@ -344,7 +348,7 @@ describe('an Autocomplete in the form of a product', () => {
 			await page.raw.click(field);
 			await page.raw.keyboard.type('xyz');
 			await page.raw.click('#send');
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect([await page.raw.textContent('#sent'), await page.raw.inputValue(field), await page.raw.evaluate(() => document.activeElement!.id)]).toEqual(['', '', 'city']);
 			await page.raw.keyboard.type('comitan');
 			await page.raw.click('#send');

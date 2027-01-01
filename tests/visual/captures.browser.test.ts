@@ -103,11 +103,12 @@ inChromium('the states a gallery opens with a tap', () => {
 
 	it('are captured as they opened, however long the photo takes: what a timer would take away stays', async () => {
 		const capture = captures.find((one) => one.name === 'CodeBlock.copied.light.1280.png')!;
-		/** A slow machine: the photo is taken after the two seconds that CodeBlock says it copied. */
+		/** A slow machine: the photo is taken after the two seconds that CodeBlock says it copied, by the clock of the page. */
 		const slow = async (page: Page) => {
+			await page.clock.install();
 			const photograph = page.screenshot.bind(page);
 			page.screenshot = async (options) => {
-				await page.waitForTimeout(2500);
+				await page.clock.runFor(2500);
 				return photograph(options);
 			};
 		};

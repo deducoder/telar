@@ -60,7 +60,7 @@ for (const theme of behaviorThemes) {
 			try {
 				await page.raw.waitForSelector('.t-dots');
 				await page.raw.locator('.t-dots > span:not([id])').nth(2).tap({ force: true });
-				await page.raw.waitForTimeout(300);
+				await page.quiet();
 				expect(await page.evaluate<number>(`document.querySelector('.slides').scrollLeft`)).toBe(0);
 				expect(await page.evaluate(current)).toBe(0);
 			} finally {

@@ -9,8 +9,7 @@ const phone = { width: 390, height: 844, touch: true } as const;
 const measure = async (fixture: string, width: number) => {
 	const page = await openFixture(fixture, { ...phone, width });
 	try {
-		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-		await page.raw.waitForTimeout(100);
+		await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
 		const action = await page.rect('.t-actionbar > .t-btn');
 		const last = await page.rect('#list > :last-child');
 		const look = await page.style('.t-actionbar > .t-btn', ['boxShadow']);

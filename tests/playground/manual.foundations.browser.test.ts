@@ -586,14 +586,14 @@ const caught = (page: Awaited<ReturnType<typeof read>>, kind: string, piece: str
 			card.scrollIntoView({ block: 'center' });
 			const node = card.querySelector(`[data-s="${piece}"]`)!;
 			const ease = (token: string) => getComputedStyle(card).getPropertyValue(token).trim();
-			for (let tries = 0; tries < 200; tries++) {
+			for (let tries = 0; tries < 600; tries++) {
 				const found = node.getAnimations().find((one) => (one.effect as KeyframeEffect).getTiming().duration === duration);
 				if (found) {
 					const effect = found.effect as KeyframeEffect;
 					const frames = effect.getKeyframes();
 					return { easing: String(effect.getTiming().easing), from: String(frames[0].transform), to: String(frames.at(-1)!.transform), tokens: { out: ease('--ease-out'), in: ease('--ease-in'), spring: ease('--spring') } };
 				}
-				await new Promise((done) => setTimeout(done, 25));
+				await new Promise((done) => requestAnimationFrame(done));
 			}
 			return undefined;
 		},
@@ -662,7 +662,7 @@ describe('Motion families', () => {
 	it('keeps every figure still and whole with less motion', async () => {
 		const page = await openManual('foundations/motion', { width: 1440, height: 900, theme: 'light', reducedMotion: true });
 		try {
-			await page.raw.waitForTimeout(1200);
+			await page.quiet();
 			const still = await page.raw.$$eval('main [data-figure]', (nodes) => nodes.map((node) => node.getAnimations({ subtree: true }).length));
 			expect(still).toEqual([0, 0, 0, 0, 0, 0, 0]);
 			// The toast is open with its text, as its piece rests
@@ -696,7 +696,7 @@ describe('Motion families', () => {
 				const card = document.querySelector('main [data-figure="points"]')!;
 				card.scrollIntoView({ block: 'center' });
 				const node = card.querySelector('[data-s="a"]')!;
-				for (let tries = 0; tries < 200; tries++) {
+				for (let tries = 0; tries < 600; tries++) {
 					const playing = node.getAnimations().map((one) => one.effect as KeyframeEffect);
 					if (playing.length === 2)
 						return {
@@ -704,7 +704,7 @@ describe('Motion families', () => {
 							out: getComputedStyle(card).getPropertyValue('--ease-out').trim(),
 							edges: Object.fromEntries(playing.map((one) => [Object.keys(one.getKeyframes()[0]).find((key) => key.startsWith('--'))!, { delay: one.getTiming().delay, duration: one.getTiming().duration, easing: String(one.getTiming().easing), to: String(Object.values(one.getKeyframes().at(-1)!).find((value) => String(value).endsWith('%'))) }]))
 						};
-					await new Promise((done) => setTimeout(done, 25));
+					await new Promise((done) => requestAnimationFrame(done));
 				}
 				return undefined;
 			});

@@ -76,9 +76,15 @@ describe('copying with the old command', () => {
 			block.replaceWith(box);
 			box.append(block);
 		});
+		// From the end of the page, so that what takes the focus has to be brought into view. WebKit does it a moment later, with or without
+		// a copy: it ends before the page is moved
+		await page.raw.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
 		await page.raw.evaluate(prepare);
-		// WebKit brings what took the focus into view a moment later, with or without a copy: it ends before the page is moved
-		await page.raw.waitForTimeout(400);
+		await page.raw.waitForFunction(() => {
+			const { top, bottom } = document.activeElement!.getBoundingClientRect();
+			return document.activeElement === document.body || (bottom > 0 && top < innerHeight);
+		});
+		await page.quiet();
 		const places = () => page.raw.evaluate(() => ({ y: scrollY, top: document.querySelector('.t-codeblock')!.getBoundingClientRect().top }));
 		await page.raw.evaluate(() => document.querySelector('.t-codeblock')!.scrollIntoView({ block: 'center' }));
 		const before = await places();

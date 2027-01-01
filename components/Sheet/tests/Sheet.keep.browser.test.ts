@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { answers } from '../../../tests/browser/product';
 
 afterAll(closeHarness);
 
@@ -91,6 +92,8 @@ describe('the focus of a section opened without the keyboard (TELAR-460)', () =>
 	it('focuses the first row of a section opened from code with no ring, and the ring shows with the first key', async () => {
 		const page = await openFixture('SectionFocusFixture', { ...phone, props: { load: 'yes' } });
 		try {
+			await settle(page);
+			await answers(page);
 			await goes(page, 'Avisos');
 			await settle(page);
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'first');

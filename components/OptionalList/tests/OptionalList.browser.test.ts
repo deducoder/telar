@@ -16,7 +16,7 @@ describe('OptionalList in a real browser', () => {
 				// A tap on the far left of the head, over the title, opens it
 				await page.raw.mouse.click(head.left + 4, head.top + head.height / 2);
 				expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('true');
-				await page.raw.waitForTimeout(260);
+				await page.settled();
 				expect(await page.style('.t-disc-i svg', ['transform'])).toEqual({ transform: 'matrix(-1, 0, 0, -1, 0, 0)' });
 				await page.raw.mouse.click(head.left + head.width - 4, head.top + head.height / 2);
 				expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('false');

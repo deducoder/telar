@@ -1,26 +1,25 @@
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LIST, fixedWaits, grown, leftover, listed, listedInDevelop } from './fixed-waits';
+import { fixedWaits } from './fixed-waits';
 import { scratchDir } from './scratch';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary: string[] = [];
 const PROBE = 'components/Probe/tests/Probe.browser.test.ts';
 
-/** A repository with these files and this list of the waits it already had. */
-function repository(files: Record<string, string>, list: Record<string, string[]> = {}): string {
+/** A repository with these files. */
+function repository(files: Record<string, string>): string {
 	const dir = scratchDir('fixed-waits');
 	temporary.push(dir);
-	for (const [path, content] of Object.entries({ 'tests/guard/fixed-waits.json': JSON.stringify(list), ...files })) {
+	for (const [path, content] of Object.entries(files)) {
 		mkdirSync(dirname(join(dir, path)), { recursive: true });
 		writeFileSync(join(dir, path), content);
 	}
 	return dir;
 }
-/** Where the waits that are not in the list are: `file:line`. */
+/** Where the waits that do not say their reason are: `file:line`. */
 const places = (dir: string) => fixedWaits(dir).map((one) => one.split(' ')[0]);
 
 afterEach(() => {
@@ -28,13 +27,8 @@ afterEach(() => {
 });
 
 describe('the tests of Telar', () => {
-	it('add no wait of a fixed time to the ones they already had', () => {
+	it('wait no fixed time without saying why', () => {
 		expect(fixedWaits(root)).toEqual([]);
-	});
-
-	it('keep in the list only the waits that are still there, and none that develop did not have', () => {
-		expect(leftover(root)).toEqual([]);
-		expect(grown(listed(root), listedInDevelop(root))).toEqual([]);
 	});
 });
 
@@ -91,7 +85,12 @@ describe('a wait of a fixed time', () => {
 		expect(places(dir)).toEqual([`${PROBE}:1`]);
 	});
 
-	it('is looked for in the tests and in what helps them, not in the pieces nor in the manual', () => {
+	it('is told once with every line that writes it the same', () => {
+		const wait = 'await page.waitForTimeout(600);';
+		expect(fixedWaits(repository({ [PROBE]: `${wait}\n${wait}` }))).toEqual([expect.stringContaining(`${PROBE}:1, 2 waits`)]);
+	});
+
+	it('is looked for in the tests and in what helps them, not in the pieces nor in what a person tries', () => {
 		const wait = 'await page.waitForTimeout(600);';
 		const dir = repository({
 			'components/Probe/Probe.svelte': 'setTimeout(close, 600);',
@@ -99,64 +98,21 @@ describe('a wait of a fixed time', () => {
 			'components/Probe/tests/helper.ts': wait,
 			'styles/probe.browser.test.ts': wait,
 			'testing/probe.test.ts': wait,
+			'tests/browser/fixtures/Probe.svelte': 'setTimeout(done, 50);',
+			'tests/browser/scenarios/Probe.svelte': 'setTimeout(saved, 900);',
 			'tests/browser/helper.ts': wait,
 			'tests/playground/manual/scroll.ts': 'setTimeout(go, 600);',
+			'tests/playground/manual/Page.svelte': 'setTimeout(go, 600);',
 			'tests/playground/manual.test.ts': wait
 		});
-		expect(places(dir)).toEqual(['components/Probe/tests/helper.ts:1', 'styles/probe.browser.test.ts:1', 'testing/probe.test.ts:1', 'tests/browser/helper.ts:1', 'tests/playground/manual.test.ts:1']);
-	});
-});
-
-describe('the list of the waits there already were', () => {
-	const old = 'await page.waitForTimeout(600);';
-
-	it('lets each one be where it was, even when its line moves', () => {
-		expect(fixedWaits(repository({ [PROBE]: `\n\n\t${old}\n` }, { [PROBE]: [old] }))).toEqual([]);
-	});
-
-	it('does not let another one in, in the same file or in another', () => {
-		const other = 'styles/probe.browser.test.ts';
-		const dir = repository({ [PROBE]: `${old}\nawait page.waitForTimeout(700);`, [other]: old }, { [PROBE]: [old] });
-		expect(places(dir)).toEqual([`${PROBE}:2`, `${other}:1`]);
-	});
-
-	it('names every line it can be when the new one is written as one of the list', () => {
-		expect(fixedWaits(repository({ [PROBE]: `${old}\n${old}` }, { [PROBE]: [old] }))).toEqual([expect.stringContaining(`${PROBE}:1, 2 waits`)]);
-	});
-
-	it('has to lose a wait when its test loses it, so it cannot come back', () => {
-		const dir = repository({ [PROBE]: old }, { [PROBE]: [old, old], 'styles/gone.test.ts': [old] });
-		expect(leftover(dir)).toEqual([`Remove from ${LIST}, in ${PROBE}: ${old}`, `Remove from ${LIST}, in styles/gone.test.ts: ${old}`]);
-	});
-
-	it('cannot take a wait it did not have, but one can go with its test to another file', () => {
-		const before = { [PROBE]: [old, old] };
-		expect(grown({ [PROBE]: [old] }, before)).toEqual([]);
-		expect(grown({ [PROBE]: [old], 'styles/moved.test.ts': [old] }, before)).toEqual([]);
-		expect(grown({ [PROBE]: [old, old, old] }, before)).toEqual([`${LIST} can only get shorter, and it takes one more: ${old}`]);
-		expect(grown({ [PROBE]: ['await page.waitForTimeout(5);'] }, before)).toHaveLength(1);
-	});
-
-	it('is compared with the one of develop where the branch left it, not with what develop did later', () => {
-		const dir = repository({}, { [PROBE]: [old, old] });
-		const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=telar', '-c', 'user.email=telar@example.com', ...args], { cwd: dir, stdio: 'pipe' });
-		expect(listedInDevelop(dir)).toBeUndefined();
-		git('init', '--quiet', '--initial-branch=develop');
-		git('add', '.');
-		git('commit', '--quiet', '-m', 'one');
-		git('switch', '--quiet', '-c', 'branch');
-		git('switch', '--quiet', 'develop');
-		writeFileSync(join(dir, LIST), '{}');
-		git('commit', '--quiet', '-am', 'two');
-		git('switch', '--quiet', 'branch');
-		expect(listedInDevelop(dir)).toEqual({ [PROBE]: [old, old] });
+		expect(places(dir)).toEqual(['components/Probe/tests/helper.ts:1', 'styles/probe.browser.test.ts:1', 'testing/probe.test.ts:1', 'tests/browser/fixtures/Probe.svelte:1', 'tests/browser/helper.ts:1', 'tests/playground/manual.test.ts:1']);
 	});
 });
 
 describe('a wait that says its reason', () => {
 	const wait = 'await page.waitForTimeout(600);';
 
-	it('is allowed, with the reason in its line or in the one above, and out of the list', () => {
+	it('is allowed, with the reason in its line or in the one above', () => {
 		const dir = repository({ [PROBE]: `${wait} // fixed wait: the help comes after half a second\n// fixed wait: a hold is a hold only after its time\n${wait}` });
 		expect(fixedWaits(dir)).toEqual([]);
 	});

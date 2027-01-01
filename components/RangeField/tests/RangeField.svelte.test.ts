@@ -50,7 +50,7 @@ function render(props: Record<string, unknown> = {}) {
 const inputs = () => [...document.querySelectorAll('.t-range > div')].map((box) => box.querySelector<HTMLInputElement>('input:not([type="hidden"], [aria-hidden]), button.t-date')!);
 const help = () => document.querySelectorAll('.t-help--error');
 /** What a picker opens gives the focus back in another turn, so a box waits one to know that it was left. */
-const turn = () => new Promise((done) => setTimeout(done, 5)).then(() => flushSync());
+const turn = () => new Promise((done) => setTimeout(done)).then(() => flushSync());
 const leave = async (i: number) => {
 	inputs()[i].focus();
 	inputs()[i].blur();

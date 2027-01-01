@@ -298,11 +298,12 @@ const go = (page: FixturePage, statuses: string, details?: string) =>
 	}, { statuses, details });
 
 /** Lets what was held end. */
-const finish = (page: FixturePage) =>
-	page.raw.evaluate(async () => {
+const finish = async (page: FixturePage) => {
+	await page.raw.evaluate(() => {
 		for (const animation of document.getAnimations()) if (animation.effect!.getTiming().iterations !== Infinity) animation.finish();
-		await new Promise((done) => setTimeout(done, 50));
 	});
+	await page.quiet();
+};
 
 /** A motion token, in milliseconds. */
 const motion = (page: FixturePage, name: string) => page.raw.evaluate((name) => { const value = getComputedStyle(document.querySelector('.telar')!).getPropertyValue(name).trim(); return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000); }, name);

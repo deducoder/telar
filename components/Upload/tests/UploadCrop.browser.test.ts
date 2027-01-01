@@ -17,13 +17,13 @@ async function choose(page: FixturePage) {
 	await page.raw.waitForSelector('.t-sheet .t-crop-img');
 	await page.raw.waitForFunction(() => !document.querySelector('.t-sheet button[aria-label="Alejar"]')!.hasAttribute('disabled') || (document.querySelector('.t-crop-img') as HTMLImageElement).naturalWidth > 0);
 	await page.raw.waitForFunction(atRest);
-	await still(page.raw, '.t-crop-view', 300);
+	await still(page.raw, '.t-crop-view');
 }
 
 /** Waits until the image has no transition running and stays in the same box: a zoom with the buttons and the clamp after a drag ease it. */
 async function settled(page: FixturePage) {
 	await page.raw.waitForFunction(atRest);
-	await still(page.raw, '.t-crop-img', 200);
+	await still(page.raw, '.t-crop-img');
 }
 
 const selected = (page: FixturePage) => page.attribute('#stage', 'data-selected');
@@ -187,12 +187,21 @@ describe('a round Upload with crop', () => {
 		try {
 			await choose(page);
 			await page.raw.evaluate(() => {
+				const win = window as unknown as { __making: number };
+				win.__making = 0;
+				const make = HTMLCanvasElement.prototype.toBlob;
+				HTMLCanvasElement.prototype.toBlob = function (done, ...rest) {
+					win.__making++;
+					make.call(this, (blob) => (win.__making--, done(blob)), ...rest);
+				};
 				const check = document.querySelector('.t-sheet-head button[aria-label="Usar foto"]') as HTMLButtonElement;
 				check.click();
 				check.click();
 			});
 			await closed(page);
-			await page.raw.waitForTimeout(200);
+			// The browser makes each file at its own pace: a second one would come after the sheet has gone
+			await page.raw.waitForFunction(() => (window as unknown as { __making: number }).__making === 0);
+			await page.quiet();
 			expect(await selected(page)).toBe('foto.jpg|image/jpeg');
 		} finally {
 			await page.close();
@@ -291,7 +300,7 @@ describe('a round Upload with crop', () => {
 			await page.raw.setInputFiles('input[type="file"]', photo);
 			await page.raw.waitForSelector('.t-crop-img');
 			await page.raw.waitForFunction(atRest);
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			await page.raw.focus('.t-crop-view');
 			const view = await page.rect('.t-crop-view');
 			const body = await page.raw.evaluate(() => document.querySelector('.t-crop-view')!.closest('.body')!.getBoundingClientRect().top);
@@ -311,7 +320,7 @@ describe('a round Upload with crop', () => {
 			await page.raw.setInputFiles('input[type="file"]', photo);
 			await page.raw.waitForSelector('.t-crop-img');
 			await page.raw.waitForFunction(atRest);
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4').first().textContent()).toBe('Encuadra la foto');
 			expect(await page.raw.locator('.t-sheet-head button[aria-label="Regresar"]').count()).toBe(1);
 			expect(await page.raw.locator('.t-dialog').count()).toBe(0);
@@ -341,7 +350,7 @@ describe('a round Upload with crop', () => {
 				await page.raw.setInputFiles('input[type="file"]', photo);
 				await page.raw.waitForSelector('.t-crop-img');
 				await page.raw.waitForFunction(atRest);
-				await page.raw.waitForTimeout(500);
+				await page.quiet();
 				const seen = await page.raw.evaluate(() => {
 					const view = document.querySelector('.t-crop-view')!.getBoundingClientRect();
 					const check = document.querySelector('.t-sheet-head button[aria-label="Usar foto"]')!.getBoundingClientRect();
@@ -354,7 +363,7 @@ describe('a round Upload with crop', () => {
 				await page.raw.locator(`.t-sheet-head button[aria-label="${button}"]`).last().click();
 				await page.raw.waitForFunction(() => !document.querySelector('.t-crop-img'));
 				await page.raw.waitForFunction(atRest);
-				await page.raw.waitForTimeout(300);
+				await page.quiet();
 				expect(await page.raw.locator('.t-sheet-head h4').last().textContent()).toBe('Perfil');
 				expect(await selected(page)).toBe(end === 'confirms' ? 'foto.jpg|image/jpeg' : '');
 				expect(await page.raw.locator('#profile .t-upload .img').count()).toBe(end === 'confirms' ? 1 : 0);

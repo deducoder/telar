@@ -24,7 +24,7 @@ describe('a layer opened inside another layer', () => {
 		try {
 			await page.raw.locator('#open-sheet').tap();
 			await page.raw.waitForSelector('.t-sheet');
-			await page.raw.waitForTimeout(600);
+			await page.settled();
 			const close = page.raw.getByRole('button', { name: 'Cerrar hoja' });
 			const at = (await close.boundingBox())!;
 			const hit = await page.raw.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[role="dialog"],[role="alertdialog"]')?.getAttribute('aria-label'), [at.x + at.width / 2, at.y + at.height / 2]);
@@ -42,7 +42,7 @@ describe('a layer opened inside another layer', () => {
 		try {
 			await page.raw.locator('.t-dl-row').tap();
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Categories');
-			await page.raw.waitForTimeout(600);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			const box = (await page.raw.locator('.t-sheet').boundingBox())!;
 			expect(box.x).toBe(0);

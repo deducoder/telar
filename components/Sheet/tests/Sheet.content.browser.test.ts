@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { midway } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
@@ -19,12 +20,12 @@ interface Seen {
 }
 
 /**
- * Runs `act` in the page until the sheet is still, and for `ms` at least: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
+ * Runs `act` in the page until the sheet is still and no timer is left that could move it: each animation on the inside of a sheet (never the sheet or its veil) is written down as it
  * is made, with whatever was still running at that moment. Waiting for a frame to show it, a slow machine misses the short ones.
  */
-const watch = (page: Page, act: string, ms = 0) =>
+const watch = (page: Page, act: string) =>
 	page.raw.evaluate(
-		async ({ act, ms }) => {
+		async (act) => {
 			const label = (node: Element) =>
 				node.matches('.t-sheet-head h4')
 					? 'title'
@@ -66,15 +67,15 @@ const watch = (page: Page, act: string, ms = 0) =>
 			const zero = Number(document.timeline.currentTime);
 			try {
 				(0, eval)(`(${act})()`);
-				// Until nothing in the sheet moves for two frames in a row, at least `ms`: the second frame catches what the
+				// Until nothing in the sheet moves for two frames in a row, with no timer left: the second frame catches what the
 				// script chains when an animation ends, and a machine that paints few frames still sees the whole change
 				let still = 0;
-				while (still < 2 || performance.now() - start < ms) {
+				while (still < 2) {
 					if (performance.now() - start > 10000) throw new Error('The sheet did not settle in 10 s');
 					for (const animation of document.getAnimations()) note(animation);
 					await new Promise((resolve) => requestAnimationFrame(resolve));
 					const moving = document.getAnimations().some((one) => one.playState === 'running' && (one.effect as KeyframeEffect | null)?.target?.closest('.t-sheet, .t-veil'));
-					still = moving ? 0 : still + 1;
+					still = moving || (window as unknown as { __pending: Set<number> }).__pending.size ? 0 : still + 1;
 				}
 			} finally {
 				Element.prototype.animate = animate;
@@ -82,7 +83,7 @@ const watch = (page: Page, act: string, ms = 0) =>
 			for (const [animation, one] of seen) one.start = Number(animation.startTime) - zero;
 			return [...seen.values()].map(({ name: _name, ...rest }) => rest);
 		},
-		{ act, ms }
+		act
 	);
 
 const text = (page: Page, selector: string) => page.raw.locator(selector).first().textContent();
@@ -96,7 +97,7 @@ describe('the content of a sheet that changes with a section', () => {
 	it('plays nothing inside the sheet when it opens', async () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
-			const all = await watch(page, `() => document.querySelector('#open').click()`, 600);
+			const all = await watch(page, `() => document.querySelector('#open').click()`);
 			expect(all).toEqual([]);
 		} finally {
 			await page.close();
@@ -245,12 +246,12 @@ describe('the content of a sheet that changes with a section', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			await page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click());
-			await page.raw.waitForTimeout(40);
+			const letGo = await midway(page.raw, '.t-sheet', 40, () => page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click()));
 			// The arrow, tapped while the content is still leaving, goes back: no wait.
 			await page.raw.evaluate(() => (document.querySelector('.t-sheet-head button') as HTMLElement).click());
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Root');
-			await page.raw.waitForTimeout(500);
+			await letGo();
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('Root');
 			const body = await page.raw.evaluate(() => {
@@ -279,11 +280,11 @@ describe('the content of a sheet that changes with a section', () => {
 			await opened(page);
 			await page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click());
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'First');
-			await page.raw.waitForTimeout(450);
-			await page.raw.evaluate(() => (document.querySelector('#open-second') as HTMLElement).click());
-			await page.raw.waitForTimeout(40);
+			await page.quiet();
+			const letGo = await midway(page.raw, '.t-sheet', 40, () => page.raw.evaluate(() => (document.querySelector('#open-second') as HTMLElement).click()));
 			await page.raw.evaluate(() => (document.querySelector('.t-sheet-head button') as HTMLElement).click());
-			await page.raw.waitForTimeout(700);
+			await letGo();
+			await page.quiet();
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('First');
 			const shown = await page.raw.evaluate(() =>
 				[...document.querySelectorAll('.t-sheet .body')]
@@ -330,7 +331,7 @@ describe('the way in and out of a third section (TELAR-530)', () => {
 			const page = await openFixture('SheetKeepFixture', phone);
 			try {
 				await opened(page);
-				if (size === 'full') await watch(page, press('#grow'), 600);
+				if (size === 'full') await watch(page, press('#grow'));
 				const rest = await box(page);
 				await watch(page, press('#open-one'));
 				expect(await box(page)).toEqual(rest);

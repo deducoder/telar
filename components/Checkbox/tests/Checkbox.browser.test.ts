@@ -50,7 +50,7 @@ describe('Checkbox in a form', () => {
 			const held = async () => JSON.parse((await page.raw.textContent('#value'))!)[0];
 			const reset = async () => {
 				await page.evaluate(`document.getElementById('form').reset()`);
-				await page.raw.waitForTimeout(50);
+				await page.quiet();
 			};
 			await reset();
 			expect([await sent(), await held()]).toEqual([['casilla', 'casilla-suelta'], true]);

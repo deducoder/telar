@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture, still, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
@@ -31,22 +32,17 @@ const seen = (page: FixturePage, box: string, scrolls: string, id = 'day') =>
 	);
 
 /** What is drawn in each frame from when `button` is pressed as the product does: whether `selector` is there, and its calendar. */
-const leaving = (page: FixturePage, button: string, selector: string) =>
-	page.raw.evaluate(
-		([button, selector]) =>
-			new Promise<{ layer: boolean; calendar: 'whole' | 'leaving' | undefined }[]>((done) => {
-				const all: { layer: boolean; calendar: 'whole' | 'leaving' | undefined }[] = [];
-				const start = performance.now();
-				document.querySelector<HTMLElement>(button)!.click();
-				requestAnimationFrame(function look() {
-					const calendar = document.querySelector('.t-cal');
-					all.push({ layer: !!document.querySelector(selector), calendar: calendar ? (calendar.parentElement!.classList.contains('is-closed') ? 'leaving' : 'whole') : undefined });
-					if (performance.now() - start < 900) requestAnimationFrame(look);
-					else done(all);
-				});
-			}),
-		[button, selector]
+const leaving = async (page: FixturePage, button: string, selector: string) => {
+	const all = await during<{ layer: boolean; calendar: 'whole' | 'leaving' | undefined }>(
+		page,
+		`() => document.querySelector(${JSON.stringify(button)}).click()`,
+		`() => {
+			const calendar = document.querySelector('.t-cal');
+			return { layer: !!document.querySelector(${JSON.stringify(selector)}), calendar: calendar ? (calendar.parentElement.classList.contains('is-closed') ? 'leaving' : 'whole') : undefined };
+		}`
 	);
+	return all.slice(1);
+};
 
 describe('the calendar of a DatePicker in a short sheet', () => {
 	it.each([

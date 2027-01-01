@@ -6,6 +6,7 @@ import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer as createViteServer } from 'vite';
 import { buildPlayground } from './build';
+import { atRest } from '../browser/harness';
 import { scratchDir } from '../guard/scratch';
 
 const here = fileURLToPath(new URL('../browser/', import.meta.url));
@@ -364,7 +365,8 @@ describe('the pieces of the playground, with every state named', () => {
 					expect(await found.count(), `${name} · ${state}: ${info.checks![state]}`).toBeGreaterThan(0);
 					if (opener) {
 						await page.keyboard.press('Escape');
-						await page.waitForTimeout(450);
+						await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+						await page.waitForFunction(atRest);
 					}
 				}
 			} finally {

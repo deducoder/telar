@@ -114,6 +114,7 @@ export async function drag(page: FixturePage, from: Point, by: number): Promise<
 		await finger.move({ x: from.x, y: from.y + (by * step) / 10 });
 		await frames(page);
 	}
+	// fixed wait: how long the finger rests before it lifts
 	for (let step = 0; step < 10; step++) {
 		await finger.move({ x: from.x, y: from.y + by + (step % 2) });
 		await frames(page);

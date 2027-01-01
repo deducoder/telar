@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { closeHarness, currentEngine, openFixture } from '../../../tests/browser/harness';
 import { ALLOWED_KEYFRAME } from '../../../tests/guard/motion';
 
 afterAll(closeHarness);
@@ -26,7 +26,11 @@ const toggle = (stall: number) => `(async () => {
 	document.querySelector('.t-sidenav-id > button').click();
 	// The clip is held as soon as the navigation makes it, before any frame: a late frame cannot find it already ended
 	for (let turn = 0; turn < 200 && !folding().length; turn++) await Promise.resolve();
-	if (!folding().length) await new Promise((resolve) => setTimeout(resolve, 20));
+	// Nothing to hold, as with less motion: no timer is left that could still start it
+	if (!folding().length) {
+		do await frame();
+		while (!folding().length && window.__pending.size);
+	}
 	const running = folding();
 	const animations = [];
 	for (const animation of running) {
@@ -37,7 +41,10 @@ const toggle = (stall: number) => `(async () => {
 		const timing = animation.effect.getTiming();
 		animations.push({ duration: timing.duration, easing: timing.easing, properties: [...keys] });
 	}
-	if (${stall}) await new Promise((resolve) => setTimeout(resolve, ${stall}));
+	// The machine is busy all that time, and what was due in it runs before the frame
+	const until = performance.now() + ${stall};
+	while (performance.now() < until);
+	await new Promise((resolve) => setTimeout(resolve));
 	await frame();
 	const first = read();
 	for (const animation of running) animation.currentTime = animation.effect.getTiming().duration;
@@ -101,15 +108,19 @@ describe('SideNav motion', () => {
 		const page = await openFixture('SideNavFixture', { ...options, props: { collapsed: '0' } });
 		try {
 			// A stylesheet of the head is held back. WebKit runs the module meanwhile and mounts the navigation with no style
-			// applied; Chromium waits for the sheet to run it, so there the wait for the navigation runs out and it is let go.
+			// applied; Chromium waits for the sheet to run it, so there it is let go once it is asked for.
 			let release = () => {};
+			let ask = () => {};
+			const asked = new Promise<void>((resolve) => (ask = resolve));
 			const held = new Promise<void>((resolve) => (release = resolve));
 			await page.raw.route(/fonts\.googleapis\.com\/css2/, async (route) => {
+				ask();
 				await held;
 				await route.fulfill({ contentType: 'text/css', body: '' });
 			});
 			await page.raw.reload({ waitUntil: 'commit' });
-			await page.raw.waitForSelector('.t-sidenav', { state: 'attached', timeout: 2000 }).catch(() => {});
+			await asked;
+			if (currentEngine() === 'webkit') await page.raw.waitForSelector('.t-sidenav', { state: 'attached' });
 			release();
 			await page.raw.waitForSelector('html[data-ready="1"]');
 			await page.raw.waitForLoadState('load');
