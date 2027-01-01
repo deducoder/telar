@@ -41,9 +41,15 @@ export const chromiumWithout: string[] = [];
 /**
  * Whether the animations that end, those of a layer that enters among them, have ended. It runs in the page. One that follows the scroll
  * instead of the clock, as the fade under the bars at the bottom, runs as long as its page and is at rest whenever the page does not move.
+ * WebKit says that one is finished as soon as its time is over, and goes on showing what it drew last: it leaves with the next frame,
+ * unless it keeps its end (`fill`).
  */
 export const atRest = () =>
-	document.getAnimations().every((one) => one.timeline !== document.timeline || one.effect?.getTiming().iterations === Infinity || one.playState !== 'running');
+	document.getAnimations().every((one) => {
+		if (one.timeline !== document.timeline || one.effect?.getTiming().iterations === Infinity) return true;
+		const drawn = ['forwards', 'both'].includes(one.effect?.getComputedTiming().fill ?? '');
+		return one.playState !== 'running' && (one.playState !== 'finished' || drawn);
+	});
 
 function startBrowser(engine: Engine): Promise<Browser> {
 	browsers[engine] ??=
@@ -413,6 +419,8 @@ export class FixturePage {
 	async settled(): Promise<void> {
 		await this.raw.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 		await this.raw.waitForFunction(atRest);
+		// One that keeps its end is over before that end is drawn
+		await this.raw.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 	}
 
 	/**

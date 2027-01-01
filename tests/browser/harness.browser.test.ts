@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
+import { atRest, closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
 import { midway } from './midway';
 import { allSent } from './sent';
 import { startHarnessServer } from './server';
@@ -103,6 +103,33 @@ describe('the real browser harness', () => {
 			await page.settled();
 			const seen = await page.raw.evaluate(() => [document.getAnimations().length, getComputedStyle(document.getElementById('probe-button')!).opacity]);
 			expect(seen).toEqual([0, '0.25']);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('is not at rest when the time of a movement is over and its end is not drawn yet', async () => {
+		const page = await openFixture('Probe');
+		try {
+			const seen = await page.raw.evaluate<[boolean, string][]>(`(async () => {
+				const atRest = ${atRest};
+				const probe = document.getElementById('probe-button');
+				const frame = () => new Promise((done) => requestAnimationFrame(done));
+				const look = () => [atRest(), getComputedStyle(probe).opacity];
+				probe.style.transition = 'opacity 200ms';
+				probe.style.opacity = '0.25';
+				await new Promise((done) => probe.addEventListener('transitionstart', done, { once: true }));
+				await frame();
+				// A machine that draws nothing until the movement should be over
+				for (const until = performance.now() + 300; performance.now() < until; );
+				await new Promise((done) => setTimeout(done));
+				const late = look();
+				await frame();
+				await frame();
+				return [late, look()];
+			})()`);
+			for (const [rest, opacity] of seen) expect(rest && opacity !== '0.25', `at rest at ${opacity}`).toBe(false);
+			expect(seen[1]).toEqual([true, '0.25']);
 		} finally {
 			await page.close();
 		}
