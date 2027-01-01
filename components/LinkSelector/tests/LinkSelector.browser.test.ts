@@ -95,7 +95,7 @@ describe('a link selector straight in the body of a sheet whose content does not
 			await page.raw.waitForSelector('.t-sheet nav.t-seg-scroll', { state: 'attached' });
 			// The body of the sheet scrolls to the selector, the way a finger would bring it into view
 			await page.raw.evaluate(() => document.querySelector('.t-sheet nav')!.scrollIntoView({ block: 'center' }));
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
 			const seen = await page.raw.evaluate(() => {
 				const nav = document.querySelector('.t-sheet nav')!;
 				const links = [...nav.querySelectorAll<HTMLAnchorElement>('.t-seg > a')];

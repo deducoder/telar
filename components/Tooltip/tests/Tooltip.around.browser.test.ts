@@ -72,7 +72,7 @@ describe('a Tooltip around a control', () => {
 			await page.raw.getByRole('menuitem', { name: 'Duplicar' }).waitFor();
 			await shows(page);
 			await page.raw.getByRole('menuitem', { name: 'Duplicar' }).hover();
-			await page.raw.waitForTimeout(700); // fixed wait: the text would show at 500, and nothing says that it will not
+			await page.quiet();
 			expect(await seen(page)).toEqual([]);
 		} finally {
 			await page.close();
@@ -231,11 +231,12 @@ describe('the name of an IconButton', () => {
 });
 
 describe('held with a finger', () => {
+	/** One finger kept there until the page has nothing left to do, past any long press. */
 	const hold = async (page: FixturePage, selector: string) => {
 		const at = await point(page, selector);
 		const finger = await page.finger();
 		await finger.down(at);
-		await page.raw.waitForTimeout(700); // fixed wait: how long the finger stays, past the 500 of a long press
+		await page.quiet();
 		return finger;
 	};
 	const phone = { width: 390, height: 700, touch: true };
@@ -301,7 +302,7 @@ describe('held with a finger', () => {
 			const { x, y } = await point(page, '#button button');
 			await page.raw.touchscreen.tap(x, y);
 			await expect.poll(() => page.raw.textContent('#done')).toBe('1');
-			await page.raw.waitForTimeout(700); // fixed wait: the text would show at 500, and nothing says that it will not
+			await page.quiet();
 			expect(await seen(page)).toEqual([]);
 		} finally {
 			await page.close();

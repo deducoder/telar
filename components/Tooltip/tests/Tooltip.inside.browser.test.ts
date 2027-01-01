@@ -18,7 +18,7 @@ const byKeyboard = async (page: FixturePage, selector: string) => {
 	await page.raw.keyboard.press('Shift');
 	await page.raw.focus(selector);
 };
-const settled = (page: FixturePage) => page.raw.waitForTimeout(700); // fixed wait: another text would show at 500, and nothing says that it will not
+const settled = (page: FixturePage) => page.quiet();
 /** The texts of the tooltips that describe an element. */
 const told = (page: FixturePage, selector: string) =>
 	page.raw.evaluate((selector) => {

@@ -29,9 +29,7 @@ async function opened(one: Piece, props: Record<string, string>, { width = 1024,
 
 /** Open and still there once it had time to look at its boxes, with its middle in sight, and how far it is from what opens it. */
 const seen = async (page: FixturePage, one: Piece) => {
-	await page.raw.waitForTimeout(400);
-	// A slow machine is still moving it by then
-	await page.raw.waitForFunction((panel) => !document.querySelector(panel)?.getAnimations({ subtree: true }).length, one.panel, { timeout: 5000 });
+	await page.quiet();
 	if (await page.raw.locator(one.panel).count()) await still(page.raw, one.panel, 100);
 	return page.raw.evaluate(
 		([opener, panel]) => {
@@ -163,7 +161,7 @@ describe('the side of a menu in an app with a zoom', () => {
 		for (const props of [{ after: '600' }, { after: '0' }]) {
 			const page = await opened(pieces[0], { side, zoom: '1.25', ...props });
 			try {
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 				const [button, menu] = [await page.rect(pieces[0].opener), await page.rect(pieces[0].panel)];
 				if (left === undefined) expect(menu.right).toBeCloseTo(button.right, 0);
 				else expect(menu.left).toBeCloseTo(left, 0);

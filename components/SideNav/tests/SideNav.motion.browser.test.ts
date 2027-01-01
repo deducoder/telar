@@ -26,7 +26,11 @@ const toggle = (stall: number) => `(async () => {
 	document.querySelector('.t-sidenav-id > button').click();
 	// The clip is held as soon as the navigation makes it, before any frame: a late frame cannot find it already ended
 	for (let turn = 0; turn < 200 && !folding().length; turn++) await Promise.resolve();
-	if (!folding().length) await new Promise((resolve) => setTimeout(resolve, 20));
+	// Nothing to hold, as with less motion: no timer is left that could still start it
+	if (!folding().length) {
+		do await frame();
+		while (!folding().length && window.__pending.size);
+	}
 	const running = folding();
 	const animations = [];
 	for (const animation of running) {
@@ -37,7 +41,10 @@ const toggle = (stall: number) => `(async () => {
 		const timing = animation.effect.getTiming();
 		animations.push({ duration: timing.duration, easing: timing.easing, properties: [...keys] });
 	}
-	if (${stall}) await new Promise((resolve) => setTimeout(resolve, ${stall}));
+	// The machine is busy all that time, and what was due in it runs before the frame
+	const until = performance.now() + ${stall};
+	while (performance.now() < until);
+	await new Promise((resolve) => setTimeout(resolve));
 	await frame();
 	const first = read();
 	for (const animation of running) animation.currentTime = animation.effect.getTiming().duration;

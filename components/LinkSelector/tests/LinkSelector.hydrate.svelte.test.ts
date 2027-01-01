@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from 'svelte/compiler';
@@ -19,6 +19,7 @@ let cmp: ReturnType<typeof hydrate> | undefined;
 let built: string | undefined;
 
 afterEach(() => {
+	vi.useRealTimers();
 	if (cmp) unmount(cmp);
 	cmp = undefined;
 	if (built) rmSync(built, { force: true });
@@ -44,14 +45,17 @@ describe('a link selector drawn by the server', () => {
 		const props = { label: 'Sections', links, current: 2 };
 		document.body.innerHTML = await drawnByServer(props);
 		sessionStorage.setItem(KEY, JSON.stringify({ links: links.map((link) => link.href).join('\n'), from: 0, at: Date.now() }));
+		vi.useFakeTimers();
 		const seen: string[] = [];
 		const seg = document.querySelector<HTMLElement>('.t-seg')!;
 		const watch = new MutationObserver(() => seen.push(seg.style.getPropertyValue('--shown')));
 		watch.observe(seg, { attributes: true, attributeFilter: ['style'] });
 		cmp = hydrate(LinkSelector, { target: document.body, props });
 		flushSync();
-		await new Promise((done) => setTimeout(done, 100));
+		// The indicator of a page that is opened moves two frames after it is made: a second of the clock of the page, with its frames
+		await vi.advanceTimersByTimeAsync(1000);
 		flushSync();
+		await Promise.resolve();
 		watch.disconnect();
 		expect(seen.filter((shown) => shown !== '2')).toEqual([]);
 		expect(document.querySelector('.t-seg')!.getAttribute('style')).toContain('--shown:2');

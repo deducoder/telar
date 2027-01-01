@@ -79,7 +79,7 @@ const leaveOf = (page: FixturePage) => page.raw.waitForFunction(() => (window as
 const gone = (page: FixturePage, count = 1) => page.raw.waitForFunction((count) => (window as unknown as { __removed: string[] }).__removed.length >= count, count, { polling: 20 });
 
 /** Lets what follows the finger in a short slide of its own reach it. */
-const breathe = (page: FixturePage) => page.raw.waitForTimeout(300);
+const breathe = (page: FixturePage) => page.settled();
 
 /** A finger put down on a line, on the side it has room, taken `dx` to the side and `dy` down in small steps, and lifted unless told not to. */
 async function slide(page: FixturePage, id: string, dx: number, { dy = 0, lift = true } = {}) {
@@ -346,6 +346,7 @@ describe('a line of an order slid aside to remove it', () => {
 			await finger.down(from);
 			for (let i = 1; i <= 3; i++) await finger.move({ x: from.x, y: from.y - 40 * i });
 			for (let i = 2; i >= 0; i--) await finger.move({ x: from.x, y: from.y - 40 * i });
+			// fixed wait: how long the finger rests, since the browser reads the speed of a finger from the time and throws the page with it
 			await page.raw.waitForTimeout(80);
 			await finger.up();
 			const outside = await page.rect('#outside');

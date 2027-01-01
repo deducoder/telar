@@ -247,7 +247,7 @@ describe('RemovedPlace', () => {
 			await page.raw.waitForFunction(() => document.activeElement?.classList.contains('t-removed-undo'));
 			await page.raw.click('#leave');
 			await page.raw.click('#rm-row-tres');
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await page.raw.evaluate(() => document.activeElement === document.body)).toBe(true);
 		} finally {
 			await page.close();

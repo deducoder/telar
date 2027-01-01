@@ -143,7 +143,7 @@ for (const theme of behaviorThemes) {
 					const box = await page.rect(part);
 					await page.raw.touchscreen.tap(box.left + box.width / 2, box.top + box.height / 2);
 				}
-				await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+				await page.quiet();
 				expect(await page.raw.locator('.t-sheet').count()).toBe(0);
 				expect(await page.raw.evaluate(() => window.scrollY)).toBe(before);
 			} finally {
@@ -575,7 +575,7 @@ for (const theme of behaviorThemes) {
 				await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.dispatchEvent(new Event('touchstart', { bubbles: true })));
 				await scrollTo(page, await sectionY(page, 'cinco', 56));
 				await page.raw.waitForFunction(() => document.querySelector('nav.t-pills--follow a.is-on')?.textContent === 'Sección cinco');
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
 				expect(await page.raw.locator('nav.t-pills--follow').evaluate((row) => row.scrollLeft)).toBe(0);
 			} finally {
 				await page.close();

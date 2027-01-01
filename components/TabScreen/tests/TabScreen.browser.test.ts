@@ -20,8 +20,7 @@ async function frame(props: Record<string, string>, width: number) {
 				return { screen: box('.t-screen'), head: box('.t-screen-body > header'), bar: box('.t-tabbar-wrap'), summary: box('.t-sumbar-wrap'), last: box('#list > :last-child, #only'), height: document.documentElement.scrollHeight };
 			});
 		const top = await read();
-		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-		await page.raw.waitForTimeout(100);
+		await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
 		return { top, end: await read() };
 	} finally {
 		await page.close();
@@ -155,9 +154,9 @@ describe('the focus at the foot of a tab screen (TELAR-465)', () => {
 					await page.evaluate(() => document.querySelector<HTMLElement>('#list > :last-child')!.focus({ preventScroll: true }));
 					await page.raw.keyboard.press('Tab');
 					await page.raw.waitForFunction(() => document.activeElement?.id === 'foot');
-					// What the browser scrolls to bring it into view has stopped
-					await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === at))); }));
-					await page.raw.waitForTimeout(200);
+					// The browser brings it into view, and the screen takes it above its bar
+					await page.raw.waitForFunction((bar) => Math.round(document.querySelector('#foot-error')!.getBoundingClientRect().bottom) <= Math.round(document.querySelector(bar)!.getBoundingClientRect().top), over, { timeout: 5000 }).catch(() => {});
+					await page.quiet();
 					const seen = await page.raw.evaluate((bar) => ({
 						error: Math.round(document.querySelector('#foot-error')!.getBoundingClientRect().bottom),
 						bar: Math.round(document.querySelector(bar)!.getBoundingClientRect().top)
@@ -178,8 +177,8 @@ describe('the focus at the foot of a tab screen (TELAR-465)', () => {
 					await page.evaluate(() => document.querySelector<HTMLElement>('#list > :nth-last-child(2)')!.focus({ preventScroll: true }));
 					await page.raw.keyboard.press('Tab');
 					await page.raw.waitForFunction(() => document.activeElement === document.querySelector('#list > :last-child'));
-					await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === at))); }));
-					await page.raw.waitForTimeout(200);
+					await page.raw.waitForFunction(() => Math.round(document.querySelector('#above')!.getBoundingClientRect().top - document.querySelector('#list > :last-child')!.getBoundingClientRect().bottom) >= 4, undefined, { timeout: 5000 }).catch(() => {});
+					await page.quiet();
 					const row = await page.rect('#list > :last-child');
 					const above = await page.rect('#above');
 					// The ring of the focus goes around the row, so it needs air too

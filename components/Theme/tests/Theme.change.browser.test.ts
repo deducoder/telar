@@ -46,9 +46,9 @@ const change = (page: Awaited<ReturnType<typeof open>>) =>
 					stagger: html.style.getPropertyValue('--motion-stagger').trim(),
 					theme: document.querySelector('.telar')!.getAttribute('data-theme')
 				};
-			else await new Promise((done) => setTimeout(done, 10));
+			else await new Promise((done) => requestAnimationFrame(done));
 		}
-		while (html.hasAttribute('data-t-theme')) await new Promise((done) => setTimeout(done, 20));
+		while (html.hasAttribute('data-t-theme')) await new Promise((done) => requestAnimationFrame(done));
 		return {
 			during,
 			after: { named: [...document.querySelectorAll<SVGElement>('svg')].filter((icon) => icon.style.getPropertyValue('view-transition-name')).length, style: html.getAttribute('style') ?? '', theme: document.querySelector('.telar')!.getAttribute('data-theme'), applied: document.querySelector('#here')!.getAttribute('data-applied'), saved: localStorage.getItem('theme-change-fixture') }
@@ -92,13 +92,21 @@ describe('the change of mode with changeTheme', () => {
 	it('changes the mode at once, with no transition, when the person asked for less motion', async () => {
 		const page = await open({}, { reducedMotion: true });
 		try {
-			const changed = await page.raw.evaluate(async () => {
+			const changed = await page.raw.evaluate(() => {
 				document.querySelector<HTMLElement>('#mode')!.click();
 				const now = { theme: document.querySelector('.telar')!.getAttribute('data-theme'), attribute: document.documentElement.hasAttribute('data-t-theme'), applied: document.querySelector('#here')!.getAttribute('data-applied') };
-				await new Promise((done) => setTimeout(done, 100));
-				return { now, moving: document.getAnimations().filter((one) => (one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition')).length };
+				// Looked at in every frame: a transition can also end before the page is quiet
+				const seen = ((window as unknown as { __moving: Set<Animation> }).__moving = new Set());
+				const look = () => {
+					for (const one of document.getAnimations()) if ((one.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition')) seen.add(one);
+					requestAnimationFrame(look);
+				};
+				look();
+				return now;
 			});
-			expect(changed).toEqual({ now: { theme: 'dark', attribute: false, applied: '1' }, moving: 0 });
+			await page.quiet();
+			const moving = await page.raw.evaluate(() => (window as unknown as { __moving: Set<Animation> }).__moving.size);
+			expect({ now: changed, moving }).toEqual({ now: { theme: 'dark', attribute: false, applied: '1' }, moving: 0 });
 			await page.raw.waitForFunction(() => localStorage.getItem('theme-change-fixture') === 'dark');
 		} finally {
 			await page.close();

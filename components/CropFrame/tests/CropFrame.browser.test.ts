@@ -370,12 +370,13 @@ describe('CropFrame', () => {
 			expect([round(at.left), round(at.right)]).toEqual([0, 280]);
 			await page.raw.evaluate(() => ((document.querySelector('#stage') as HTMLElement).style.width = '280px'));
 			await page.raw.waitForFunction(() => document.querySelector('.t-crop-ring')!.getBoundingClientRect().width === 200);
-			await expect
-				.poll(async () => {
-					at = await over(page);
-					return [round(at.left), round(at.right), round(at.top), round(at.bottom)];
-				})
-				.toEqual([0, 200, 0, 0]);
+			const sides = async () => {
+				at = await over(page);
+				return [round(at.left), round(at.right), round(at.top), round(at.bottom)];
+			};
+			await expect.poll(sides).toEqual([0, 200, 0, 0]);
+			await page.quiet();
+			expect(await sides()).toEqual([0, 200, 0, 0]);
 			expect(near((await read(page)).colors, [RED, RED, BLUE, BLUE])).toEqual(ALL);
 		} finally {
 			await page.close();

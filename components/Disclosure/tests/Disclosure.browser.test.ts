@@ -104,7 +104,7 @@ const LAB = `window.lab = (() => {
 			head.click();
 			if (stall) setTimeout(() => { const until = performance.now() + stall; while (performance.now() < until); }, 0);
 			for (let turn = 0; turn < 200 && !folding().some((animation) => !previous.has(animation)); turn++) await Promise.resolve();
-			if (!folding().some((animation) => !previous.has(animation))) await new Promise((resolve) => setTimeout(resolve, 20));
+			for (let turn = 0; turn < 200 && !folding().some((animation) => !previous.has(animation)); turn++) await new Promise((resolve) => requestAnimationFrame(resolve));
 			return lab.hold(0);
 		},
 		/** Holds every running fold at \`ms\`. */
@@ -374,7 +374,7 @@ describe('Disclosure folds with transform and clip in a real browser', () => {
 		try {
 			expect(await page.style('.t-disc-i svg', ['transitionDuration'])).toEqual({ transitionDuration: '0.2s' });
 			await page.raw.click('.t-disc');
-			await page.raw.waitForTimeout(300);
+			await page.settled();
 			expect(await page.style('.t-disc-i svg', ['transform'])).toEqual({ transform: 'matrix(-1, 0, 0, -1, 0, 0)' });
 		} finally {
 			await page.close();
@@ -464,11 +464,11 @@ describe('Disclosure fold geometry and robustness', () => {
 		const page = await openFixture('DisclosureFixture', { props: { tokens: 'none' } });
 		try {
 			await page.raw.click('.t-disc');
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('true');
 			expect((await page.style('.t-disc-body', ['display'])).display).not.toBe('none');
 			await page.raw.click('.t-disc');
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			expect((await page.style('.t-disc-body', ['display'])).display).toBe('none');
 			expect(await page.raw.evaluate(() => document.querySelector('.t-disc-body')!.getAnimations().length)).toBe(0);
 		} finally {
