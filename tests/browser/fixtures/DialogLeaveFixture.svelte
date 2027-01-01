@@ -1,9 +1,10 @@
 <script lang="ts">
 	import Dialog from '../../../components/Dialog/Dialog.svelte';
+	import { product } from '../product';
 
 	// A task that asks before it closes, with a second Dialog. `place`: where the question is written, `before`, `after` or `inside` the task.
-	// `order`: which of the two the product closes first, `question` or `task`, or `later` for the question once the task is gone. `asks`: `no` keeps the task open and
-	// asks nothing, `late` asks a moment after
+	// `order`: which of the two the product closes first, `question` or `task`, or `later` for the question once the test answers. `asks`: `no` keeps the task open and
+	// asks nothing, `late` asks once the test answers
 	let { theme = 'light', place = 'after', order = 'question', asks = 'yes' }: { theme?: string; place?: string; order?: string; asks?: string } = $props();
 	let task = $state(false);
 	let question = $state(false);
@@ -14,8 +15,7 @@
 			task = false;
 		} else {
 			task = false;
-			// fixed wait: how long the product takes
-			if (order === 'later') setTimeout(() => (question = false), 600);
+			if (order === 'later') product().then(() => (question = false));
 			else question = false;
 		}
 	}
@@ -39,8 +39,7 @@
 		label="Editar"
 		beforeclose={() => {
 			if (asks === 'yes') question = true;
-			// fixed wait: how long the product takes
-			if (asks === 'late') setTimeout(() => (question = true), 100);
+			if (asks === 'late') product().then(() => (question = true));
 			return false;
 		}}
 	>

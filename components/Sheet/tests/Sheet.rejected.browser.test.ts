@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { answers } from '../../../tests/browser/product';
 
 afterAll(closeHarness);
 
@@ -9,8 +10,10 @@ describe('a save the server rejects, whose field the product gives the focus to'
 		try {
 			await page.raw.locator(`#${of}`).waitFor();
 			await page.raw.getByRole('button', { name: 'Guardar' }).click();
+			await answers(page);
 			await page.raw.getByText('Ya está ocupado').waitFor();
-			await expect.poll(() => page.raw.evaluate(() => document.activeElement!.id)).toBe(of);
+			await page.quiet();
+			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe(of);
 		} finally {
 			await page.close();
 		}

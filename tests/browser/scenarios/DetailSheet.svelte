@@ -26,10 +26,12 @@
 	import Sheet from '../../../components/Sheet/Sheet.svelte';
 	import SideNav from '../../../components/SideNav/SideNav.svelte';
 	import SidePanel from '../../../components/SidePanel/SidePanel.svelte';
+	import { product } from '../product';
 	import Toast from '../../../components/Toast/Toast.svelte';
 
 	// A list of elements as a product composes it (09b Detail sheet): the card opens its detail, in the piece the product chooses for
 	// each window: a Sheet on a phone, a Dialog on a tablet and a SidePanel on a computer. It ends with its decisions, the options live in the menu of the card, what is decided leaves its column and a toast says so.
+	// `wait` is how long a decision takes, in milliseconds, for a person who tries it; with `held` it takes until the test answers
 	let { theme = 'light', wait = '900' }: { theme?: string; wait?: string } = $props();
 
 	interface Item {
@@ -87,7 +89,6 @@
 		{ value: 'cancel', label: 'Cancelar solicitud', icon: CANCEL, danger: true, separated: true }
 	];
 
-	// fixed wait: how long the product takes
 	const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	/** The detail of the element that was decided closes with its exit; the detail of another element is left alone. */
@@ -96,7 +97,6 @@
 		leaving = items.find((item) => item.id === id);
 		detailOpen = false;
 		selected = undefined;
-		// fixed wait: how long the product takes
 		setTimeout(() => (leaving = undefined), 400);
 	}
 
@@ -123,7 +123,7 @@
 	async function accept(item: Item) {
 		if (busy(item.id)) return;
 		running.push(item.id);
-		await pause(Number(wait));
+		await (wait === 'held' ? product() : pause(Number(wait)));
 		running = running.filter((id) => id !== item.id);
 		// The element may have gone while it waited.
 		if (!items.includes(item)) return;

@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes } from '../harness';
+import { answers } from '../product';
 
 afterAll(closeHarness);
 
@@ -63,7 +64,7 @@ for (const theme of behaviorThemes) {
 		});
 
 		it('shows a running decision as busy, leaves the other decision, the X and Escape without answer, and then closes, takes the card out of its column and confirms with a toast', async () => {
-			const page = await openFixture('DetailSheet', { ...phone, theme, props: { wait: '3000' } });
+			const page = await openFixture('DetailSheet', { ...phone, theme, props: { wait: 'held' } });
 			try {
 				await card(page, '7F3K').locator('h4').tap();
 				await page.raw.waitForSelector('.t-sheet .t-decide');
@@ -81,6 +82,7 @@ for (const theme of behaviorThemes) {
 				const head = await page.rect('.t-sheet .t-sheet-header h2');
 				await page.swipe({ x: head.left + head.width / 2, y: head.top + 4 }, { x: head.left + head.width / 2, y: head.top + 320 });
 				expect(await page.evaluate(() => !!document.querySelector('.t-sheet') && !document.querySelector('[role="alertdialog"]'))).toBe(true);
+				await answers(page);
 				await gone(page, '.t-sheet');
 				await page.raw.waitForSelector('.t-toast');
 				expect(await page.evaluate(() => document.querySelector('.t-toast')!.textContent)).toContain('Aceptaste la solicitud 7F3K');
@@ -190,7 +192,7 @@ for (const theme of behaviorThemes) {
 
 	describe(`the detail of an element on a tablet (${theme})`, () => {
 		it('is a dialog of 560 with the same head and its decisions in sight, that waits while one runs', async () => {
-			const page = await openFixture('DetailSheet', { ...tablet, theme, props: { wait: '1500' } });
+			const page = await openFixture('DetailSheet', { ...tablet, theme, props: { wait: 'held' } });
 			try {
 				await card(page, '7F3K').locator('h4').tap();
 				await page.raw.waitForSelector('.t-dialog');
@@ -205,6 +207,7 @@ for (const theme of behaviorThemes) {
 				await page.raw.locator('.t-dialog [aria-label="Cerrar"]').tap({ force: true });
 				await page.raw.keyboard.press('Escape');
 				expect(await page.evaluate(() => !!document.querySelector('.t-dialog:not([inert])') && !document.querySelector('.t-toast'))).toBe(true);
+				await answers(page);
 				await page.raw.waitForSelector('.t-toast');
 				await gone(page, '.t-dialog');
 			} finally {
@@ -247,7 +250,7 @@ describe('a list of elements with a detail open beside it', () => {
 	});
 
 	it('locks only the element that is deciding: the detail of another one still answers', async () => {
-		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '5000' } });
+		const page = await openFixture('DetailSheet', { ...desk, props: { wait: 'held' } });
 		try {
 			await card(page, '7F3K').locator('.t-btn--primary').click();
 			await card(page, '2HC5').locator('h4').click();
@@ -262,8 +265,7 @@ describe('a list of elements with a detail open beside it', () => {
 	});
 
 	it('does not cancel an element whose decision is running, and the decision ends once with one toast', async () => {
-		// The decision lasts long enough for a loaded runner to open the menu and choose while it runs
-		const page = await openFixture('DetailSheet', { ...desk, props: { wait: '5000' } });
+		const page = await openFixture('DetailSheet', { ...desk, props: { wait: 'held' } });
 		try {
 			const cancel = async (id: string) => {
 				await card(page, id).locator('button[aria-label^="Opciones"]').click();
@@ -281,6 +283,7 @@ describe('a list of elements with a detail open beside it', () => {
 			// What was chosen came while the decision ran, not after it ended
 			expect(await accept.getAttribute('aria-disabled')).toBe('true');
 			expect(await page.evaluate(() => !!document.querySelector('[role="alertdialog"]'))).toBe(false);
+			await answers(page);
 			await page.raw.waitForSelector('.t-toast');
 			expect(await page.evaluate(() => document.querySelector('.t-toast')!.textContent)).toContain('Aceptaste la solicitud 7F3K');
 		} finally {

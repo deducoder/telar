@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { during } from '../../../tests/browser/during';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { answers } from '../../../tests/browser/product';
 
 afterAll(closeHarness);
 
@@ -114,15 +115,11 @@ describe('the button of a section that ends it', () => {
 			await page.raw.click('#more');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Options');
 			await settled(page);
-			// The saving ends when the test says so
-			await page.evaluate(() => {
-				const set = window.setTimeout;
-				window.setTimeout = ((run: () => void, ms?: number) => (ms === 600 ? ((window as unknown as { __over: () => void }).__over = run, 0) : set(run, ms))) as typeof window.setTimeout;
-			});
 			await page.raw.getByRole('button', { name: 'Done' }).click();
 			await page.quiet();
 			expect(await title(page)).toBe('Options');
-			await page.evaluate(() => (window as unknown as { __over: () => void }).__over());
+			// The saving ends when the test says so
+			await answers(page);
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Item', undefined, { timeout: 3000 });
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 		} finally {

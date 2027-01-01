@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { answers } from '../../../tests/browser/product';
 
 afterAll(closeHarness);
 
@@ -60,6 +61,11 @@ describe('a Dialog that asks before it closes, with another one', () => {
 					await expect.poll(() => focused(page)).toBe('stay');
 					await page.raw.keyboard.press('Tab');
 					await page.raw.keyboard.press('Enter');
+					if (order === 'later') {
+						// Written inside the task, the question leaves with it
+						await still(page, place === 'inside' ? 0 : 1);
+						await answers(page);
+					}
 					await still(page, 0);
 					expect(await focused(page)).toBe('open');
 				} finally {
@@ -112,6 +118,7 @@ describe('a tap out of a Dialog that stays open', () => {
 			const page = await typing({ asks });
 			try {
 				await out(page);
+				if (asks === 'late') await answers(page);
 				await still(page, 2);
 				await expect.poll(() => focused(page)).toBe('stay');
 				// A phone would show its keyboard again under the question
