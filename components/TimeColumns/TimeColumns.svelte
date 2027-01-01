@@ -114,7 +114,8 @@
 		if (held) return;
 		const moving = [HOUR, MINUTE].some((which) => {
 			const top = lists[which]?.scrollTop ?? 0;
-			return Math.abs(top - Math.round(top / ROW) * ROW) > 1 || (goals[which] && goals[which].row !== placeOf(which));
+			// One that is going to a row goes on until its scroll is told, a moment after it arrives: what is in the band is not chosen before
+			return Math.abs(top - Math.round(top / ROW) * ROW) > 1 || goals[which];
 		});
 		// A page with much to do draws nothing for a while in the middle of a slide
 		if (moving && waited++ < 10) return wait();

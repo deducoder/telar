@@ -149,6 +149,31 @@ describe('a number of the columns that is touched', () => {
 		}
 	});
 
+	it.each([
+		['an hour', hour, '12:30', false],
+		['a minute', minute, '10:32', false],
+		['an hour, with less motion', hour, '12:30', true],
+		['a minute, with less motion', minute, '10:32', true]
+	])('stays in the band though its column had just stopped: %s', async (_, column, wanted, reducedMotion) => {
+		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, reducedMotion });
+		try {
+			await chosen(page);
+			await page.raw.locator(column).evaluate((list) => {
+				// What the columns do once nothing moves comes here after the touch and before the scroll is told, as in a page with much to do
+				const later = window.setTimeout;
+				let stopped: (() => void) | undefined;
+				window.setTimeout = ((then: () => void, time: number) => later((stopped = then), time)) as typeof window.setTimeout;
+				list.dispatchEvent(new Event('scroll'));
+				window.setTimeout = later;
+				list.querySelectorAll<HTMLElement>('.t-times-rows > *')[Math.round(list.scrollTop / 44) + 2].click();
+				stopped!();
+			});
+			expect([await chosen(page), await page.raw.textContent('#value')]).toEqual([wanted, wanted]);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('is chosen where it is when it was already in the band and nothing was chosen', async () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 1280, height: 800, props: { value: '' } });
 		try {
