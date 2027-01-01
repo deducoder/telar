@@ -8,6 +8,7 @@
 	$effect(() => {
 		if (!load) return;
 		open = true;
+		// fixed wait: how long the product takes
 		setTimeout(() => (section = true), 400);
 	});
 </script>

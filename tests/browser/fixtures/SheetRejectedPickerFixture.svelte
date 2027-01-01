@@ -13,6 +13,7 @@
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		busy = true;
+		// fixed wait: how long the product takes
 		setTimeout(() => {
 			busy = false;
 			error = 'Ya está ocupado';

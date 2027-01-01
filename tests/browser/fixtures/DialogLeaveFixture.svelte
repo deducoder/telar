@@ -14,6 +14,7 @@
 			task = false;
 		} else {
 			task = false;
+			// fixed wait: how long the product takes
 			if (order === 'later') setTimeout(() => (question = false), 600);
 			else question = false;
 		}
@@ -38,6 +39,7 @@
 		label="Editar"
 		beforeclose={() => {
 			if (asks === 'yes') question = true;
+			// fixed wait: how long the product takes
 			if (asks === 'late') setTimeout(() => (question = true), 100);
 			return false;
 		}}

@@ -87,6 +87,7 @@
 		{ value: 'cancel', label: 'Cancelar solicitud', icon: CANCEL, danger: true, separated: true }
 	];
 
+	// fixed wait: how long the product takes
 	const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	/** The detail of the element that was decided closes with its exit; the detail of another element is left alone. */
@@ -95,6 +96,7 @@
 		leaving = items.find((item) => item.id === id);
 		detailOpen = false;
 		selected = undefined;
+		// fixed wait: how long the product takes
 		setTimeout(() => (leaving = undefined), 400);
 	}
 

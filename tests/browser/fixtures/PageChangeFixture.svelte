@@ -31,6 +31,7 @@
 	// and the new page opens at its top
 	async function go() {
 		const to = { url: new URL(location.href) };
+		// fixed wait: how long the product takes
 		await new Promise((done) => setTimeout(done, Number(wait)));
 		let done!: () => void, stop!: (reason: Error) => void;
 		const complete = new Promise<void>((resolve, reject) => ((done = resolve), (stop = reject)));

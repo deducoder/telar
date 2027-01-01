@@ -16,6 +16,7 @@
 		w.__done++;
 		if (slow) {
 			busy = true;
+			// fixed wait: how long the product takes
 			await new Promise((over) => setTimeout(over, 600));
 			busy = false;
 		}
