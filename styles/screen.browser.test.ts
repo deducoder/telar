@@ -5,10 +5,9 @@ afterAll(closeHarness);
 
 const phone = { width: 390, height: 844, touch: true } as const;
 
-/** Scrolls the page to its end and lets it settle. */
+/** Scrolls the page to its end. */
 const toEnd = async (page: Awaited<ReturnType<typeof openFixture>>) => {
-	await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-	await page.raw.waitForTimeout(100);
+	await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
 };
 
 for (const theme of behaviorThemes) {
@@ -91,8 +90,8 @@ for (const theme of behaviorThemes) {
 				await page.evaluate(() => document.querySelector<HTMLElement>('#list > :last-child')!.focus({ preventScroll: true }));
 				await page.raw.keyboard.press('Tab');
 				await page.raw.waitForFunction(() => document.activeElement?.id === 'foot');
-				await page.raw.waitForFunction(() => new Promise((done) => { const at = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === at))); }));
-				await page.raw.waitForTimeout(200);
+				await page.raw.waitForFunction(() => Math.round(document.querySelector('#foot-error')!.getBoundingClientRect().bottom) <= Math.round(document.querySelector('.t-sumbar-wrap')!.getBoundingClientRect().top), undefined, { timeout: 5000 }).catch(() => {});
+				await page.quiet();
 				const error = await page.rect('#foot-error');
 				const summary = await page.rect('.t-sumbar-wrap');
 				expect(Math.round(error.bottom)).toBeLessThanOrEqual(Math.round(summary.top));

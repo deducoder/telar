@@ -1,16 +1,4 @@
 {
-	"styles/actionbar.browser.test.ts": [
-		"await page.raw.waitForTimeout(100);"
-	],
-	"styles/screen.browser.test.ts": [
-		"await page.raw.waitForTimeout(100);",
-		"await page.raw.waitForTimeout(200);"
-	],
-	"styles/switch.browser.test.ts": [
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(450);"
-	],
 	"testing/menu.browser.test.ts": [
 		"await page.raw.waitForTimeout(700);"
 	],

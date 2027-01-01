@@ -28,8 +28,7 @@ for (const theme of behaviorThemes) {
 			try {
 				const look = await page.style('#action', ['boxShadow']);
 				if (theme === 'light') expect(look.boxShadow).not.toBe('none');
-				await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-				await page.raw.waitForTimeout(100);
+				await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
 				const last = await page.rect('#list > :last-child');
 				const action = await page.rect('#action');
 				expect(Math.round(action.top - last.bottom)).toBe(24);

@@ -53,7 +53,7 @@ describe('switch thumb', () => {
 		const page = await openFixture('SwitchFixture', { width: 360, height: 200 });
 		try {
 			await press(page, 'blocked');
-			await page.raw.waitForTimeout(450);
+			await page.quiet();
 			expect((await read(page, 'blocked')).transform).toBe('none');
 		} finally {
 			await page.close();
@@ -64,12 +64,12 @@ describe('switch thumb', () => {
 		const page = await openFixture('SwitchFixture', { width: 360, height: 200, reducedMotion: true });
 		try {
 			await press(page, 'off');
-			await page.raw.waitForTimeout(450);
+			await page.quiet();
 			expect((await read(page, 'off')).transform).toBe('none');
 			await page.raw.mouse.up();
 			await page.raw.mouse.move(0, 0);
 			await press(page, 'on');
-			await page.raw.waitForTimeout(450);
+			await page.quiet();
 			expect((await read(page, 'on')).transform).toBe('matrix(1, 0, 0, 1, 20, 0)');
 		} finally {
 			await page.close();
