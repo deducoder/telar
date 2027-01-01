@@ -4,6 +4,8 @@ import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
+import { midway } from './midway';
+import { allSent } from './sent';
 import { startHarnessServer } from './server';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -131,6 +133,46 @@ describe('the real browser harness', () => {
 		try {
 			await page.evaluate(() => void setInterval(() => (document.body.dataset.at = String(performance.now())), 20));
 			await expect(page.quiet(1000)).rejects.toThrow('the page is never quiet: it goes on changing');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('holds a movement midway until the test lets it go, and says when there is none to hold', async () => {
+		const page = await openFixture('Probe');
+		const fade = (ms: number, to: string) => () => page.raw.evaluate(([ms, to]) => void Object.assign(document.getElementById('probe-button')!.style, { transition: `opacity ${ms}ms linear`, opacity: to }), [ms, to] as const);
+		const opacity = () => page.raw.evaluate(() => Number(getComputedStyle(document.getElementById('probe-button')!).opacity));
+		try {
+			const letGo = await midway(page.raw, '.telar', 50, fade(200, '0'));
+			// Held, and not only slow: it is drawn again and is where it was
+			expect(await page.raw.evaluate(() => document.getAnimations().map((one) => one.playState))).toEqual(['paused']);
+			await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+			expect(await opacity()).toBeCloseTo(0.75, 2);
+			await letGo();
+			await page.settled();
+			expect(await opacity()).toBe(0);
+			await expect(midway(page.raw, '.telar', 200, fade(100, '1'))).rejects.toThrow('the movement is over at 200 ms');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('comes back once the last form that was sent, and one more after it, have reached the test', async () => {
+		const page = await openFixture('Probe');
+		const posts: string[] = [];
+		try {
+			page.raw.on('request', (request) => request.method() === 'POST' && posts.push(new URL(request.url()).pathname));
+			await page.raw.route('**/probe-form', (route) => route.fulfill({ status: 204 }));
+			for (let turn = 1; turn <= 5; turn++) {
+				await page.raw.evaluate(() => {
+					const frame = Object.assign(document.createElement('iframe'), { name: 'probe', hidden: true });
+					const form = Object.assign(document.createElement('form'), { method: 'post', action: '/probe-form', target: 'probe' });
+					document.body.append(frame, form);
+					form.submit();
+				});
+				await allSent(page.raw);
+				expect(posts.splice(0)).toEqual(['/probe-form', '/last-form']);
+			}
 		} finally {
 			await page.close();
 		}
