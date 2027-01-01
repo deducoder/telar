@@ -53,8 +53,7 @@ const holdForNothing = async (page: Page, selector: string, drift = 0) => {
 const touch = async (page: Page, selector: string) => {
 	const finger = await page.finger();
 	const at = await middle(page, selector);
-	await page.raw.clock.install({ time: 0 });
-	await page.raw.clock.pauseAt(1000);
+	await page.stopClock();
 	await finger.down(at);
 	await page.raw.clock.runFor(80);
 	await finger.up();

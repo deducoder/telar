@@ -32,14 +32,10 @@ const paths = (page: Page, act: string, ms = 700) =>
  * and not only the few it could draw.
  */
 const steps = async (page: Page, act: string, ms = 700) => {
-	await stopClock(page);
+	await page.stopClock();
 	return turn(page, act, ms);
 };
-/** Installed, the clock still runs on its own: it is stopped before a turn starts, and only `turn` moves it. */
-const stopClock = async (page: Page) => {
-	await page.raw.clock.install({ time: 0 });
-	await page.raw.clock.pauseAt(1000);
-};
+/** What the icon draws as the clock of the page, already stopped, moves. */
 const turn = async (page: Page, act: string, ms: number) => {
 	await page.raw.evaluate((act) => (0, eval)(`(${act})()`), act);
 	const seen: string[] = [];
@@ -132,7 +128,7 @@ describe('the close of a sheet that turns into back', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			await stopClock(page);
+			await page.stopClock();
 			const going = await turn(page, enter, 150);
 			expect([CLOSE, BACK]).not.toContain(going[going.length - 1]);
 			const seen = await turn(page, back, 900);

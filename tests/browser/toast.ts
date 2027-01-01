@@ -4,8 +4,7 @@ import { openFixture, type Finger, type FixturePage } from './harness';
 export async function phone(options: { tone?: string; reducedMotion?: boolean; theme?: 'light' | 'dark'; touch?: boolean; width?: number; tall?: boolean; keep?: boolean; frame?: boolean; sheet?: boolean; entering?: boolean; bare?: boolean } = {}) {
 	const { tone, tall, keep, frame, sheet, entering, bare, ...rest } = options;
 	const page = await openFixture('ToastGestureFixture', { touch: true, width: 360, height: 640, ...rest, props: { ...(tone && { tone }), ...(tall && { tall: '1' }), ...(keep && { keep: '1' }), ...(frame && { frame: '1' }), ...(sheet && { sheet: '1' }) } });
-	await page.raw.clock.install({ time: 0 });
-	await page.raw.clock.pauseAt(1000);
+	await page.stopClock();
 	// The browser hands a touch to the page with the next frame, which the page clock holds back: the page counts what it gets.
 	// `bare`: the tokens of motion of Telar are not there, as on a page whose styles have not loaded yet.
 	if (bare) {

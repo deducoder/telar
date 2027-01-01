@@ -10,12 +10,6 @@ const isShown = (page: FixturePage, selector: string) =>
 		return tip.style.visibility === 'visible' && tip.style.opacity === '1';
 	}, selector);
 
-/** Takes the timers of the page into the test's hands: nothing waits for real time, `runFor` moves it. */
-async function controlTime(page: FixturePage) {
-	await page.raw.clock.install({ time: 0 });
-	await page.raw.clock.pauseAt(1000);
-}
-
 describe('tooltip delay', () => {
 	it('keeps the CSS rule of the form without the component, with its own wait', async () => {
 		const page = await openFixture('TooltipFixture');
@@ -42,7 +36,7 @@ describe('tooltip delay', () => {
 	it('shows at 500 ms when held with a finger', async () => {
 		const page = await openFixture('TooltipFixture', { touch: true });
 		try {
-			await controlTime(page);
+			await page.stopClock();
 			const box = await page.rect('#component button');
 			const finger = await page.finger();
 			await finger.down({ x: box.left + box.width / 2, y: box.top + box.height / 2 });

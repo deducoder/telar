@@ -153,8 +153,7 @@ describe('the sheet helper of @deducoder/telar/testing', () => {
 	it('comes back or fails on its own while the clock of the test is stopped', async () => {
 		const page = await openFixture('SheetFormFixture');
 		await sheet(page.raw, 'Title').opened();
-		await page.raw.clock.install({ time: 0 });
-		await page.raw.clock.pauseAt(1000);
+		await page.stopClock();
 		await sheet(page.raw, 'Title', { timeout: 2000 }).opened();
 		await page.close();
 	}, 15000);

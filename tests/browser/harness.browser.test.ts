@@ -138,6 +138,25 @@ describe('the real browser harness', () => {
 		}
 	});
 
+	it('stops the clock of a page, also when a slow machine lets it run for a while first', async () => {
+		const page = await openFixture('Probe');
+		const now = () => page.evaluate(() => Date.now());
+		try {
+			const { clock } = page.raw;
+			const install = clock.install.bind(clock);
+			clock.install = async (options) => {
+				await install(options);
+				await clock.runFor(60000);
+			};
+			await page.stopClock();
+			const stopped = await now();
+			await clock.runFor(80);
+			expect(await now()).toBe(stopped + 80);
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('holds a movement midway until the test lets it go, and says when there is none to hold', async () => {
 		const page = await openFixture('Probe');
 		const fade = (ms: number, to: string) => () => page.raw.evaluate(([ms, to]) => void Object.assign(document.getElementById('probe-button')!.style, { transition: `opacity ${ms}ms linear`, opacity: to }), [ms, to] as const);

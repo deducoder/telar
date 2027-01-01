@@ -345,6 +345,13 @@ export class FixturePage {
 		};
 	}
 
+	/** Takes the clock of the page: from here on only `raw.clock.runFor` moves it, until `raw.clock.resume`. */
+	async stopClock(): Promise<void> {
+		await this.raw.clock.install({ time: 0 });
+		// Installed, it still runs until it is paused, and it cannot be paused at a time that went by: no machine takes an hour
+		await this.raw.clock.pauseAt(3_600_000);
+	}
+
 	/** One finger down at `from`, dragged to `to` in steps and lifted. It needs `touch: true`. */
 	async swipe(from: Point, to: Point, steps = 10): Promise<void> {
 		const finger = await this.finger();
