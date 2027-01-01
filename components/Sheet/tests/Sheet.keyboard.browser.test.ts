@@ -154,7 +154,7 @@ describe('the body of a sheet with the keyboard open', () => {
 			// The view moves with the same keyboard: nothing to bring
 			await page.cutViewport({ height: 760 - KEYS });
 			await frame(page);
-			await new Promise((resolve) => setTimeout(resolve, 600));
+			await page.quiet();
 			expect(await page.evaluate(() => document.querySelector('.t-sheet .body')!.scrollTop)).toBe(0);
 		} finally {
 			await page.close();

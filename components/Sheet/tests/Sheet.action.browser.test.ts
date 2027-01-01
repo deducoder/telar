@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { midway } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
@@ -69,7 +70,7 @@ async function inFirst(page: Page) {
 	await opened(page);
 	await page.raw.evaluate(`(${first})()`);
 	await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'First');
-	await page.raw.waitForTimeout(500);
+	await page.quiet();
 }
 
 const first = `() => document.querySelector('#open-first').click()`;
@@ -86,7 +87,7 @@ describe('the action at the top right of a sheet', () => {
 			expect(all[0]).toMatchObject({ duration: 150 });
 			expect(all[0].keyframes.map((frame) => frame.opacity)).toEqual(['1', '0']);
 			expect(all[0].keyframes.map((frame) => frame.transform)).toEqual(['none', expect.stringMatching(/^scale\(/)]);
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head')!.lastElementChild!.tagName)).toBe('SPAN');
 		} finally {
 			await page.close();
@@ -131,7 +132,7 @@ describe('the action at the top right of a sheet', () => {
 			expect(going).toHaveLength(1);
 			expect(going[0].keyframes.map((frame) => frame.opacity)).toEqual(['0.5', '0']);
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'First');
-			await page.raw.waitForTimeout(500);
+			await page.quiet();
 			const all = await onAction(page, back);
 			const entering = all.find((one) => one.keyframes[0].opacity === '0')!;
 			expect(entering.keyframes.map((frame) => frame.opacity)).toEqual(['0', '0.5']);
@@ -145,10 +146,10 @@ describe('the action at the top right of a sheet', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			await page.raw.evaluate(`(${first})()`);
-			await page.raw.waitForTimeout(60);
+			const letGo = await midway(page.raw, '.t-sheet', 60, () => page.raw.evaluate(`(${first})()`));
 			await page.raw.evaluate(`(${back})()`);
-			await page.raw.waitForTimeout(600);
+			await letGo();
+			await page.quiet();
 			expect(await action(page)).toMatchObject({ label: 'Share', shown: '1' });
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('Root');
 		} finally {

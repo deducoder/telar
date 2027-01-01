@@ -19,7 +19,7 @@ async function open(props: Record<string, string> = {}, sections = 0): Promise<P
 		await settle(page);
 	}
 	await page.raw.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-	await page.raw.waitForTimeout(100);
+	await page.quiet();
 	await settle(page);
 	return page;
 }
@@ -55,7 +55,7 @@ describe('what the product hears before a sheet closes', () => {
 			try {
 				const { top } = await page.rect('.t-sheet');
 				await go(page);
-				await page.raw.waitForTimeout(100);
+				await page.quiet();
 				await settle(page);
 				expect([await text(page, 'heard'), await text(page, 'closed')]).toEqual([`sheet:${by}`, '0']);
 				expect(await page.raw.inputValue('#name')).toBe('Escrito');
@@ -71,7 +71,7 @@ describe('what the product hears before a sheet closes', () => {
 			const page = await open(props);
 			try {
 				await (props.saving ? ways.escape(page) : ways.drag(page));
-				await page.raw.waitForTimeout(100);
+				await page.quiet();
 				await settle(page);
 				expect([await page.raw.locator('.t-sheet').count(), await text(page, 'heard')]).toEqual([1, '']);
 			} finally {
@@ -126,7 +126,7 @@ describe('keeping on writing after the question of the product', () => {
 	const stay = async (page: Page) => {
 		await page.raw.locator('#stay').tap();
 		await page.raw.locator('.t-dialog').waitFor({ state: 'detached' });
-		await page.raw.waitForTimeout(100);
+		await page.quiet();
 		await settle(page);
 	};
 
@@ -137,6 +137,7 @@ describe('keeping on writing after the question of the product', () => {
 			'a click out of it that takes its time': async (page: Page) => {
 				await page.raw.mouse.move(195, 10);
 				await page.raw.mouse.down();
+				// fixed wait: how long the person keeps the mouse pressed
 				await page.raw.waitForTimeout(150);
 				await page.raw.mouse.up();
 			}
@@ -219,7 +220,7 @@ describe('what the product hears before a person leaves a section', () => {
 			const page = await open({ stays: 'one' }, 2);
 			try {
 				await ways[by](page);
-				await page.raw.waitForTimeout(100);
+				await page.quiet();
 				await settle(page);
 				expect(await text(page, 'heard')).toBe(`two:${by},one:${by}`);
 				expect(await page.raw.textContent('.t-sheet-head h4')).toBe('Más');

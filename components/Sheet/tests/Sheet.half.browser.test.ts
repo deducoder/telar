@@ -320,8 +320,7 @@ describe('a half-height sheet and the fields in it', () => {
 			});
 			expect(await page.evaluate(() => document.activeElement?.id)).toBe('k-layer');
 			await page.cutViewport({ height: 760 - 320 });
-			// The sheet hears the keyboard on the resize of the view, a moment later
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			await settle(page);
 			expect(await page.evaluate(() => (window as unknown as { __grew: boolean }).__grew)).toBe(false);
 			expect(await full(page)).toBe(false);

@@ -113,9 +113,15 @@ describe('the button of a section that ends it', () => {
 			await page.raw.click('#more');
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Options');
 			await settled(page);
+			// The saving ends when the test says so
+			await page.evaluate(() => {
+				const set = window.setTimeout;
+				window.setTimeout = ((run: () => void, ms?: number) => (ms === 600 ? ((window as unknown as { __over: () => void }).__over = run, 0) : set(run, ms))) as typeof window.setTimeout;
+			});
 			await page.raw.getByRole('button', { name: 'Done' }).click();
-			await page.raw.waitForTimeout(200);
+			await page.quiet();
 			expect(await title(page)).toBe('Options');
+			await page.evaluate(() => (window as unknown as { __over: () => void }).__over());
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Item', undefined, { timeout: 3000 });
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 		} finally {
@@ -215,7 +221,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 			await deep(page);
 			await page.raw.fill('#deepest', 'Hola');
 			await press(page, '#open-four');
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Three');
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.inputValue('#deepest')).toBe('Hola');
@@ -239,7 +245,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 				await goes(page, name);
 			}
 			await page.raw.click('#too-deep');
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Encuadre');
 			await page.raw.click('.t-sheet-head button[aria-label="Regresar"]');
 			await goes(page, 'Foto');
@@ -272,7 +278,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 				await goes(page, name);
 				await settle(page);
 			}
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('B');
 			await page.raw.keyboard.press('Escape');
 			await goes(page, 'Two');
@@ -286,7 +292,7 @@ describe('three sections open under a sheet (TELAR-530)', () => {
 		try {
 			await page.raw.waitForSelector('#all');
 			await page.raw.click('#all');
-			await page.raw.waitForTimeout(600);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Encuadre');
 			for (const name of ['Foto', 'Detalle', 'Perfil']) {
 				await page.raw.keyboard.press('Escape');
@@ -337,7 +343,7 @@ describe('sections written in a sheet that opens with them, as at their address 
 				.map((one) => one.querySelector('h4')!.textContent)
 		);
 	const rest = async (page: Page) => {
-		await page.raw.waitForTimeout(500);
+		await page.quiet();
 		await settle(page);
 	};
 

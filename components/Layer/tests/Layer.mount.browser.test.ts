@@ -65,8 +65,9 @@ describe('layers written one in the other and mounted open together', () => {
 		const top = () => page.raw.evaluate(() => document.elementFromPoint(180, 380)?.closest('[role="dialog"]')?.getAttribute('aria-label'));
 		try {
 			await page.raw.reload();
+			await page.raw.waitForSelector('html[data-ready="1"]', { state: 'attached' });
 			await page.raw.waitForFunction(() => Array.from(document.querySelectorAll('.t-dialog')).every((one) => one.getAnimations().length === 0));
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(errors).toEqual([]);
 			expect(await page.raw.locator('.t-dialog').count()).toBe(names.length);
 			for (let left = names.length; left > 0; left--) {
@@ -74,7 +75,7 @@ describe('layers written one in the other and mounted open together', () => {
 				expect(await page.raw.evaluate(() => document.activeElement?.textContent)).toBe(`In ${names[left - 1].toLowerCase()}`);
 				await page.raw.keyboard.press('Escape');
 				await page.raw.waitForFunction((count) => document.querySelectorAll('.t-dialog').length === count, left - 1);
-				await page.raw.waitForTimeout(100);
+				await page.quiet();
 			}
 		} finally {
 			await page.close();

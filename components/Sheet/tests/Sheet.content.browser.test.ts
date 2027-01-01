@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { midway } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
@@ -245,12 +246,12 @@ describe('the content of a sheet that changes with a section', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			await page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click());
-			await page.raw.waitForTimeout(40);
+			const letGo = await midway(page.raw, '.t-sheet', 40, () => page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click()));
 			// The arrow, tapped while the content is still leaving, goes back: no wait.
 			await page.raw.evaluate(() => (document.querySelector('.t-sheet-head button') as HTMLElement).click());
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'Root');
-			await page.raw.waitForTimeout(500);
+			await letGo();
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('Root');
 			const body = await page.raw.evaluate(() => {
@@ -279,11 +280,11 @@ describe('the content of a sheet that changes with a section', () => {
 			await opened(page);
 			await page.raw.evaluate(() => (document.querySelector('#open-first') as HTMLElement).click());
 			await page.raw.waitForFunction(() => document.querySelector('.t-sheet-head h4')?.textContent === 'First');
-			await page.raw.waitForTimeout(450);
-			await page.raw.evaluate(() => (document.querySelector('#open-second') as HTMLElement).click());
-			await page.raw.waitForTimeout(40);
+			await page.quiet();
+			const letGo = await midway(page.raw, '.t-sheet', 40, () => page.raw.evaluate(() => (document.querySelector('#open-second') as HTMLElement).click()));
 			await page.raw.evaluate(() => (document.querySelector('.t-sheet-head button') as HTMLElement).click());
-			await page.raw.waitForTimeout(700);
+			await letGo();
+			await page.quiet();
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('First');
 			const shown = await page.raw.evaluate(() =>
 				[...document.querySelectorAll('.t-sheet .body')]

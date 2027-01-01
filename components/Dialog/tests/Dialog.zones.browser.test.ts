@@ -184,7 +184,7 @@ describe('leaving a Dialog with zones', () => {
 			await page.raw.fill('#note', 'Algo escrito');
 			await leave(page, by);
 			await expect.poll(() => page.raw.textContent('#asked')).toBe(by);
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			expect(await page.raw.locator(DIALOG).count()).toBe(1);
 			expect(await page.raw.inputValue('#note')).toBe('Algo escrito');
 		} finally {

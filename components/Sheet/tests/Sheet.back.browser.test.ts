@@ -130,11 +130,17 @@ describe('going back one step from a section', () => {
 			await page.raw.click('#more');
 			await goes(page, 'Options');
 			await settle(page);
+			// The saving ends when the test says so
+			await page.evaluate(() => {
+				const set = window.setTimeout;
+				window.setTimeout = ((run: () => void, ms?: number) => (ms === 600 ? ((window as unknown as { __over: () => void }).__over = run, 0) : set(run, ms))) as typeof window.setTimeout;
+			});
 			await page.raw.getByRole('button', { name: 'Done' }).click();
 			await page.raw.keyboard.press('Escape');
 			await page.raw.evaluate(() => document.querySelector<HTMLElement>('.t-veil')!.click());
-			await page.raw.waitForTimeout(150);
+			await page.quiet();
 			expect(await page.raw.locator('.t-sheet-head h4:visible').textContent()).toBe('Options');
+			await page.evaluate(() => (window as unknown as { __over: () => void }).__over());
 			await goes(page, 'Item');
 		} finally {
 			await page.close();

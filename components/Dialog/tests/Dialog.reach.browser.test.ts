@@ -128,7 +128,7 @@ describe('a tap out of a Dialog that stays open', () => {
 			const page = await typing({ asks: 'no' });
 			try {
 				await out(page);
-				await page.raw.waitForTimeout(100);
+				await page.quiet();
 				expect(await focused(page)).toBe('note');
 				await page.raw.keyboard.type('Hola');
 				expect(await page.raw.inputValue('#note')).toBe('Hola');
@@ -208,7 +208,7 @@ describe('the content of a Dialog that scrolls', () => {
 			await page.raw.keyboard.press('Tab');
 			expect(await focused(page)).toBe('t-dialog-body');
 			await press('late');
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await focused(page)).toBe('t-dialog-body');
 			await page.raw.keyboard.press('Tab');
 			expect(await focused(page)).toBe('h');
@@ -252,7 +252,7 @@ describe('the content of a Dialog that scrolls', () => {
 			await expect.poll(() => stop(page), { timeout: 5000 }).toBeNull();
 			await page.raw.setViewportSize({ width: 1280, height: 600 });
 			await expect.poll(() => stop(page), { timeout: 5000 }).toBe('0');
-			await page.raw.waitForTimeout(200);
+			await page.quiet();
 			expect(errors).toEqual([]);
 		} finally {
 			await page.close();

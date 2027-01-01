@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { behaviorThemes, closeHarness, currentEngine, openFixture } from '../../../tests/browser/harness';
+import { allSent } from '../../../tests/browser/sent';
 
 afterAll(closeHarness);
 
@@ -20,7 +21,7 @@ async function open(props: Record<string, string> = {}): Promise<{ page: Page; p
 const ask = async (page: Page) => {
 	await page.raw.click('#ask');
 	await page.raw.locator(LAYER).waitFor();
-	await page.raw.waitForTimeout(400);
+	await page.settled();
 };
 
 describe('a question over a sheet whose answer sends the form of the sheet to an address of its own', () => {
@@ -69,7 +70,7 @@ describe('a question over a sheet whose answer sends the form of the sheet to an
 		if (section === 'from') {
 			await page.raw.click('#open-section');
 			await page.raw.locator('#name').waitFor();
-			await page.raw.waitForTimeout(600);
+			await page.quiet();
 		}
 		// A section opened from its sheet is shown in the frame of that sheet; one open with it draws a layer of its own.
 		if (section) expect(await page.raw.locator('.t-sheet').count()).toBe(section === 'from' ? 1 : 2);
@@ -79,7 +80,8 @@ describe('a question over a sheet whose answer sends the form of the sheet to an
 	const tryToSave = async (page: Page) => {
 		await check(page).click({ force: true });
 		await page.raw.press('#name', 'Enter');
-		await page.raw.waitForTimeout(400);
+		await page.quiet();
+		await allSent(page.raw);
 	};
 	const confirm = async (page: Page, answer = '.t-btn--destructive') => {
 		await ask(page);
@@ -133,14 +135,19 @@ describe('a question over a sheet whose answer sends the form of the sheet to an
 				await check(page).click();
 				await expect.poll(() => saves.length).toBe(1);
 				await expect.poll(() => check(page).isDisabled()).toBe(true);
+				const answered = page.raw.waitForResponse('**/sections/1/delete');
 				await confirm(page);
 				await expect.poll(() => posts.length).toBe(1);
+				await answered;
 				expect(posts[0]).toContain('Uno');
 				expect(posts[0]).toContain('price');
 				// What the native send of the deletion does to the save in flight is the browser's: WebKit cancels it, so the request
 				// of the product fails; Chromium, on an answer that leaves the page where it is, goes on waiting.
-				await page.raw.waitForTimeout(400);
-				expect(await page.raw.textContent('#request')).toBe(currentEngine() === 'webkit' ? 'failed' : 'pending');
+				await page.quiet();
+				const ends = currentEngine() === 'webkit' ? 'failed' : 'pending';
+				await expect.poll(() => page.raw.textContent('#request')).toBe(ends);
+				await allSent(page.raw);
+				expect(await page.raw.textContent('#request')).toBe(ends);
 				expect(saves).toHaveLength(1);
 			} finally {
 				await page.close();
@@ -218,15 +225,16 @@ describe('a question over a sheet whose answer sends the form of the sheet to an
 						await page.raw.keyboard.press('Enter');
 					} else await page.raw.click('#ask');
 					await page.raw.locator(LAYER).waitFor();
-					await page.raw.waitForTimeout(400);
+					await page.settled();
 					if (leaves === 'Escape') await page.raw.keyboard.press('Escape');
 					else await page.raw.click(`${LAYER} .t-btn--secondary`);
 					await page.raw.locator(LAYER).waitFor({ state: 'detached' });
-					await page.raw.waitForTimeout(400);
+					await page.quiet();
 					expect(await page.raw.locator('.t-sheet').count()).toBe(1);
 					expect(await state()).toEqual(before);
 					expect(await page.raw.evaluate(() => document.activeElement?.id)).toBe('ask');
 					expect(await page.raw.textContent('#cancelled')).toBe('1');
+					await allSent(page.raw);
 					expect(posts).toEqual([]);
 				} finally {
 					await page.close();
@@ -243,7 +251,8 @@ describe('a question over a sheet whose answer sends the form of the sheet to an
 				await page.raw.fill('#name', 'Uno');
 				await page.raw.press('#name', 'Enter');
 				await page.raw.waitForFunction(() => document.querySelector('#saved')?.textContent === '1');
-				await page.raw.waitForTimeout(400);
+				await page.quiet();
+				await allSent(page.raw);
 				expect(await page.raw.locator(LAYER).count()).toBe(0);
 				expect(posts).toEqual([]);
 				expect(await page.raw.textContent('#saved')).toBe('1');
@@ -265,7 +274,8 @@ describe('a question over a sheet whose answer sends the form of the sheet to an
 			await page.raw.fill('#name', 'Uno');
 			await page.raw.press('#name', 'Enter');
 			await expect.poll(() => saves).toEqual(['POST']);
-			await page.raw.waitForTimeout(400);
+			await page.quiet();
+			await allSent(page.raw);
 			expect(await page.raw.locator(LAYER).count()).toBe(0);
 			expect(posts).toEqual([]);
 		} finally {

@@ -63,7 +63,7 @@ describe('menu direction', () => {
 			await open(page);
 			expect(await classes(page)).toContain('t-menu-wrap--up');
 			await page.raw.setViewportSize({ width: 360, height: 1600 });
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await classes(page)).toContain('t-menu-wrap--up');
 		} finally {
 			await page.close();
@@ -137,14 +137,14 @@ describe.each(behaviorThemes)('menu trigger while the menu is open (%s)', (theme
 			await open(page);
 			await page.raw.mouse.move(0, 0);
 			expect(await page.attribute('button[aria-haspopup="menu"]', 'aria-expanded')).toBe('true');
-			await page.raw.waitForTimeout(250);
+			await page.settled();
 			const pressed = await fill();
 			expect(pressed).not.toBe(normal);
 			await close(page);
-			await page.raw.waitForTimeout(250);
+			await page.settled();
 			expect(await fill()).toBe(normal);
 			await page.raw.evaluate(`document.querySelector('button[aria-haspopup="menu"]').classList.add('is-active')`);
-			await page.raw.waitForTimeout(250);
+			await page.settled();
 			expect(await fill()).toBe(pressed);
 		} finally {
 			await page.close();

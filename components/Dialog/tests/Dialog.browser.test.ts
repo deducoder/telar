@@ -8,7 +8,7 @@ async function read() {
 	const page = await openFixture('DialogFixture', { width: 390, height: 844, theme: behaviorThemes[0] });
 	try {
 		await page.raw.waitForSelector('.t-dialog');
-		await page.raw.waitForTimeout(400);
+		await page.settled();
 		return await page.raw.evaluate(() => {
 			const dialog = document.querySelector<HTMLElement>('.t-dialog')!;
 			const style = getComputedStyle(dialog);

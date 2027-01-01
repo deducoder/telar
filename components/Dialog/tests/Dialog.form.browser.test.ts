@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { chromium, webkit, type Browser } from 'playwright';
 import { closeHarness, currentEngine, openFixture } from '../../../tests/browser/harness';
+import { allSent } from '../../../tests/browser/sent';
 import DialogTaskFixture from '../../../tests/browser/fixtures/DialogTaskFixture.svelte';
 
 let bare: Browser | undefined;
@@ -43,10 +44,11 @@ describe('a form of the product in the content of a Dialog, sent with a button o
 			await save(page).click();
 			await page.raw.locator(DIALOG).getByText('Escribe un nombre').waitFor();
 			await expect.poll(() => page.raw.evaluate(() => document.activeElement!.id)).toBe('name');
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			const [field, body] = [await page.rect('#name'), await page.rect('.t-dialog-body')];
 			expect([field.top >= body.top, field.bottom <= body.bottom]).toEqual([true, true]);
 			expect(await page.raw.locator(DIALOG).count()).toBe(1);
+			await allSent(page.raw);
 			expect([await page.raw.textContent('#saved'), posts]).toEqual(['0', []]);
 		} finally {
 			await page.close();

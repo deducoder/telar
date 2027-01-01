@@ -195,8 +195,8 @@ describe.each(sizes)('what comes after choosing in a CommandPalette on $name', (
 		await page.raw.locator('.t-palette input').waitFor();
 		return page;
 	};
-	// Long enough for the exit of a layer and for the focus that is given back after it
-	const settle = (page: FixturePage) => page.raw.waitForTimeout(600);
+	// The exit of a layer and the focus that is given back after it
+	const settle = (page: FixturePage) => page.quiet();
 
 	it('gives the focus back to where it was when the layer an action opened is closed', async () => {
 		const page = await flow();

@@ -71,6 +71,7 @@ describe('Sheet movement of the canvas', () => {
 			await finger.down({ x: grab.left + grab.width / 2, y: grab.top + 2 });
 			await finger.move({ x: grab.left + grab.width / 2, y: grab.top + 12 });
 			await finger.move({ x: grab.left + grab.width / 2, y: grab.top + 22 });
+			// fixed wait: the finger rests before it lifts; lifted at once it is a flick, which closes the sheet
 			await page.raw.waitForTimeout(200);
 			const dragging = await page.evaluate(() => getComputedStyle(document.querySelector('.t-sheet')!).transitionDuration);
 			await finger.up();
@@ -96,6 +97,7 @@ describe('Sheet movement of the canvas', () => {
 			await finger.down({ x, y: grab.top + 2 });
 			await finger.move({ x, y: grab.top + 20 });
 			await finger.move({ x, y: grab.top + 40 });
+			// fixed wait: the finger rests before it lifts; lifted at once it is a flick, which closes the sheet
 			await page.raw.waitForTimeout(400);
 			await finger.up();
 			const after = await page.evaluate(() => {

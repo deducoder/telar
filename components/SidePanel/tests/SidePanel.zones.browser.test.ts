@@ -128,7 +128,7 @@ describe('the content of a SidePanel that scrolls', () => {
 			await expect.poll(() => stop(page)).toBeNull();
 			await page.raw.setViewportSize({ width: 1440, height: 800 });
 			await expect.poll(() => stop(page)).toBe('0');
-			await page.raw.waitForTimeout(200);
+			await page.quiet();
 			expect(errors).toEqual([]);
 		} finally {
 			await page.close();

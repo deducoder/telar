@@ -144,7 +144,7 @@ describe('where a Dialog opens', () => {
 		try {
 			await expect.poll(() => page.raw.locator(first).evaluate((one) => one === document.activeElement)).toBe(true);
 			// Safari scrolls to what takes the focus a frame later
-			await page.raw.waitForTimeout(100);
+			await page.quiet();
 			expect(await at(page)).toEqual([0, 0]);
 			expect(await seen(page, '.t-dialog h4')).toBe(true);
 			expect(await seen(page, first)).toBe(false);
@@ -177,7 +177,7 @@ describe('a Dialog whose window gets low or gets room again', () => {
 	const readTo = async (page: Page, query: string) => {
 		const box = await scroller(page);
 		await page.raw.locator(query).evaluate((one, box) => (document.querySelector(box)!.scrollTop += one.getBoundingClientRect().top - document.querySelector(box)!.getBoundingClientRect().top + 4), box);
-		await page.raw.waitForTimeout(100);
+		await page.quiet();
 	};
 	/** The line of text at the top of what is seen. */
 	const line = async (page: Page) => {
@@ -186,7 +186,7 @@ describe('a Dialog whose window gets low or gets room again', () => {
 	};
 	const resize = async (page: Page, size: Size) => {
 		await page.raw.setViewportSize(size);
-		await page.raw.waitForTimeout(150);
+		await page.quiet();
 	};
 
 	it.each(TURNS)('keeps in sight the field the person is in: %s and back', async (_, low) => {

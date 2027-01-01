@@ -32,9 +32,15 @@ const paths = (page: Page, act: string, ms = 700) =>
  * and not only the few it could draw.
  */
 const steps = async (page: Page, act: string, ms = 700) => {
-	// Installed, the clock still runs on its own: it is stopped before the turn starts, and only the loop below moves it
+	await stopClock(page);
+	return turn(page, act, ms);
+};
+/** Installed, the clock still runs on its own: it is stopped before a turn starts, and only `turn` moves it. */
+const stopClock = async (page: Page) => {
 	await page.raw.clock.install({ time: 0 });
 	await page.raw.clock.pauseAt(1000);
+};
+const turn = async (page: Page, act: string, ms: number) => {
 	await page.raw.evaluate((act) => (0, eval)(`(${act})()`), act);
 	const seen: string[] = [];
 	for (let time = 0; time <= ms; time += 16) {
@@ -115,7 +121,7 @@ describe('the close of a sheet that turns into back', () => {
 		try {
 			await opened(page);
 			await page.raw.evaluate(`(${enter})()`);
-			await page.raw.waitForTimeout(700);
+			await page.quiet();
 			expect(await paths(page, `() => document.querySelector('#open-second').click()`, 600)).toEqual([BACK]);
 		} finally {
 			await page.close();
@@ -126,10 +132,13 @@ describe('the close of a sheet that turns into back', () => {
 		const page = await openFixture('SheetContentFixture', phone);
 		try {
 			await opened(page);
-			await page.raw.evaluate(`(${enter})()`);
-			await page.raw.waitForTimeout(150);
-			const seen = await paths(page, back, 900);
+			await stopClock(page);
+			const going = await turn(page, enter, 150);
+			expect([CLOSE, BACK]).not.toContain(going[going.length - 1]);
+			const seen = await turn(page, back, 900);
 			expect(seen[seen.length - 1]).toBe(CLOSE);
+			await page.raw.clock.resume();
+			await page.settled();
 			expect(await page.raw.evaluate(() => document.querySelector('.t-sheet-head h4')!.textContent)).toBe('Root');
 		} finally {
 			await page.close();
