@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, nativeTouch, type FixturePage } from '../../../tests/browser/harness';
+import { closeHarness, nativeTouch, still, type FixturePage } from '../../../tests/browser/harness';
 import { drag, open, places, said, spot } from '../../../tests/browser/slider';
 
 afterAll(closeHarness);
@@ -164,6 +164,8 @@ describe('Slider with a range, under a finger', () => {
 			await page.raw.evaluate(() => (document.querySelector<HTMLElement>('.telar')!.style.minHeight = '3000px'));
 			const from = await spot(page, 0.8);
 			await page.swipe({ x: from.x, y: from.y + 100 }, { x: from.x, y: from.y - 40 });
+			// The page goes on a while after the finger, also over a scroll of the test
+			await still(page.raw, '.t-slider');
 			await page.scrollTo(0);
 			await page.swipe(from, { x: from.x + 4, y: from.y - 60 });
 			await page.settled();
