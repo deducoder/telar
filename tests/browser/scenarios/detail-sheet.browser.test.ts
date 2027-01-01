@@ -104,7 +104,7 @@ for (const theme of behaviorThemes) {
 				expect(await page.evaluate(() => !!document.querySelector('.t-sheet'))).toBe(true);
 				await page.raw.locator('[role="alertdialog"] >> text=Volver').tap();
 				await gone(page, '[role="alertdialog"]');
-				await page.raw.waitForTimeout(450);
+				await page.quiet();
 				expect(await page.rect('.t-sheet')).toEqual(before);
 				expect(await page.evaluate(() => document.activeElement!.textContent!.trim())).toBe('Rechazar');
 				await page.raw.locator('.t-sheet .t-decide .t-btn--secondary').tap();
@@ -277,7 +277,7 @@ describe('a list of elements with a detail open beside it', () => {
 			const accept = card(page, '7F3K').locator('.t-btn--primary');
 			await accept.click();
 			await cancel('7F3K');
-			await page.raw.waitForTimeout(300);
+			await page.quiet();
 			// What was chosen came while the decision ran, not after it ended
 			expect(await accept.getAttribute('aria-disabled')).toBe('true');
 			expect(await page.evaluate(() => !!document.querySelector('[role="alertdialog"]'))).toBe(false);

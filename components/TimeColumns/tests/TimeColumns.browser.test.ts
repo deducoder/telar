@@ -107,7 +107,6 @@ describe('a column that slides', () => {
 	it('starts at the time it is when none is chosen, and chooses only once it moves', async () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true, props: { value: '', step: '15' }, prepare: (page) => page.clock.setFixedTime(new Date(2026, 11, 24, 13, 5)) });
 		try {
-			// `chosen` counts its time with the clock of the page, which goes on
 			expect(await chosen(page)).toBe('13:15');
 			expect(await page.raw.textContent('#value')).toBe('');
 			await slide(page, minute, 44);

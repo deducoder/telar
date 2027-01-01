@@ -315,19 +315,6 @@
 		"await page.raw.waitForTimeout(700);",
 		"setTimeout(() => leaving.remove(), 100);"
 	],
-	"tests/browser/columns.ts": [
-		"await new Promise((done) => setTimeout(done, 250));"
-	],
-	"tests/browser/harness.ts": [
-		"const frame = () => this.raw.waitForTimeout(16);"
-	],
-	"tests/browser/scenarios/composition.browser.test.ts": [
-		"await page.raw.waitForTimeout(500);"
-	],
-	"tests/browser/scenarios/detail-sheet.browser.test.ts": [
-		"await page.raw.waitForTimeout(450);",
-		"await page.raw.waitForTimeout(300);"
-	],
 	"tests/playground/manual.contents.browser.test.ts": [
 		"await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));",
 		"await page.raw.evaluate(() => new Promise((done) => setTimeout(done, 300)));"

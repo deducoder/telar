@@ -168,6 +168,31 @@ function keepBusy(ms: number) {
 	requestAnimationFrame(spin);
 }
 
+/** The longest timer of a piece that `quiet` waits for: one that takes longer is not what an event set off, but something that lasts, as a notice. */
+const LONGEST = 1000;
+
+/** Runs in the page before anything else: keeps the timers that have not run yet, so `quiet` knows that something is still to come. */
+function countTimers(longest: number) {
+	type Timers = { setTimeout: (run: unknown, ms?: number, ...given: unknown[]) => number; clearTimeout: (id?: number) => void; __pending: Set<number> };
+	const win = window as unknown as Timers;
+	const pending = (win.__pending = new Set<number>());
+	const [set, clear] = [win.setTimeout, win.clearTimeout];
+	win.setTimeout = (run, ms = 0, ...given) => {
+		if (typeof run !== 'function' || ms > longest) return set.call(window, run, ms, ...given);
+		const ended = () => {
+			pending.delete(id);
+			run(...given);
+		};
+		const id = set.call(window, ended, ms);
+		pending.add(id);
+		return id;
+	};
+	win.clearTimeout = (id) => {
+		if (id !== undefined) pending.delete(id);
+		clear.call(window, id);
+	};
+}
+
 export interface OpenOptions {
 	/** `chromium` or `webkit`. Defaults to the engine of the run (`TELAR_ENGINE`). WebKit opens as an iPhone 13. */
 	engine?: Engine;
@@ -308,7 +333,7 @@ export class FixturePage {
 				},
 				{ phase, point }
 			);
-		// A finger takes time to move: a sheet reads the speed of the drag to know a flick from a drag, so each move waits a frame.
+		// fixed wait: a finger takes time to move, and a sheet reads the speed of the drag to know a flick from a drag
 		const frame = () => this.raw.waitForTimeout(16);
 		return {
 			down: (at) => send('down', at),
@@ -383,6 +408,37 @@ export class FixturePage {
 		await this.raw.waitForFunction(atRest);
 	}
 
+	/**
+	 * Comes back when the page has nothing left to do: no timer of a second or less still to run, no transition going on, and nothing
+	 * that changed, moved or took the focus in three turns of two frames. It is what a test waits for before it checks that something
+	 * did not happen: after a fixed time, a slow page may not have got to do it yet, and the test passes without having looked.
+	 */
+	async quiet(timeout = 20000): Promise<void> {
+		const left = await this.raw.evaluate<string>(`(async () => {
+			const atRest = ${atRest};
+			const until = performance.now() + ${timeout};
+			let changed = false;
+			const change = () => (changed = true);
+			const watch = new MutationObserver(change);
+			watch.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+			for (const type of ['scroll', 'focusin', 'focusout']) addEventListener(type, change, true);
+			try {
+				for (let calm = 0; calm < 3; ) {
+					changed = false;
+					await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
+					const left = window.__pending.size ? 'a timer is still to run' : !atRest() ? 'something still moves' : changed ? 'it goes on changing' : '';
+					calm = left ? 0 : calm + 1;
+					if (left && performance.now() > until) return left;
+				}
+				return '';
+			} finally {
+				watch.disconnect();
+				for (const type of ['scroll', 'focusin', 'focusout']) removeEventListener(type, change, true);
+			}
+		})()`);
+		if (left) throw new Error(`the page is never quiet: ${left}`);
+	}
+
 	close(): Promise<void> {
 		return this.context.close();
 	}
@@ -420,6 +476,8 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	if (busy) await context.addInitScript(keepBusy, busy);
 	const page = await context.newPage();
 	await options.prepare?.(page);
+	// After `prepare`: a clock it sets has timers of its own that never end, and only the ones of the page count
+	await page.addInitScript(countTimers, LONGEST);
 	const base = vite.url;
 	const params = new URLSearchParams({ ...props, ...query, ...(askTheme ? { theme } : {}) });
 	await page.goto(`${base}?${params}`);

@@ -106,6 +106,36 @@ describe('the real browser harness', () => {
 		}
 	});
 
+	it.each([0, 250])('is quiet once it has done all it had left, one timer after another, and waits for no long one (page busy %i ms)', async (busy) => {
+		const page = await openFixture('Probe', { busy });
+		try {
+			await page.evaluate(() => {
+				const { dataset } = document.body;
+				setTimeout(() => (dataset.long = 'yes'), 30000); // fixed wait: one that lasts
+				clearTimeout(setTimeout(() => (dataset.cleared = 'yes'), 900)); // fixed wait: one that never runs
+				// fixed wait: what the wait under test has to wait for
+				setTimeout(() => {
+					dataset.first = 'yes';
+					requestAnimationFrame(() => setTimeout((said: string) => (dataset.second = said), 400, 'yes')); // fixed wait: and one that comes from it
+				}, 300);
+			});
+			await page.quiet();
+			expect(await page.evaluate(() => ({ ...document.body.dataset }))).toEqual({ first: 'yes', second: 'yes' });
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('says what goes on in a page that is never quiet', async () => {
+		const page = await openFixture('Probe');
+		try {
+			await page.evaluate(() => void setInterval(() => (document.body.dataset.at = String(performance.now())), 20));
+			await expect(page.quiet(1000)).rejects.toThrow('the page is never quiet: it goes on changing');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('sends the pointer events of a finger', async () => {
 		const page = await openFixture('Probe', { width: 360, height: 760, touch: true });
 		try {
