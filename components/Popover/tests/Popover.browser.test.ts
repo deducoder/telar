@@ -91,6 +91,28 @@ describe('where a popover goes', () => {
 		}
 	});
 
+	it.each(sides.flatMap((side) => aligns.map((align) => ({ side, align }))))('queda en el mismo lugar si se abre mientras su botón regresa de la presión ($side, $align)', async ({ side, align }) => {
+		/** Where the box and its arrow are from the button, opened with the button at `size` and seen once it is whole again. */
+		const from = async (size: string) => {
+			const page = await start({ side, align, x: '400', y: '400' });
+			try {
+				await page.raw.$eval(BUTTON, (one, size) => Object.assign((one as HTMLElement).style, { transition: 'none', scale: size }), size);
+				await page.raw.$eval(BUTTON, (one) => (one as HTMLElement).click());
+				await rest(page);
+				await page.raw.$eval(BUTTON, (one) => ((one as HTMLElement).style.scale = ''));
+				await page.quiet();
+				const { button, box, tip } = await places(page);
+				return { gap: side === 'top' ? button.top - box.bottom : box.top - button.bottom, left: box.left - button.left, tip: tip.x - button.left };
+			} finally {
+				await page.close();
+			}
+		};
+		const still = await from('1');
+		// The last of its way back: less than half a px is left
+		const back = await from('.998');
+		for (const key of ['gap', 'left', 'tip'] as const) expect(Math.abs(back[key] - still[key]), key).toBeLessThan(0.02);
+	});
+
 	it.each([
 		{ side: 'bottom', y: '700', goes: 'top' },
 		{ side: 'top', y: '10', goes: 'bottom' }
