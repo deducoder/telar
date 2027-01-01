@@ -20,7 +20,7 @@ describe('the sheet helper of @deducoder/telar/testing', () => {
 			await page.raw.click('#open');
 			await panel.opened();
 			const at = await drawn(page);
-			await page.raw.waitForTimeout(700);
+			await page.quiet();
 			expect(await drawn(page)).toEqual(at);
 			await page.close();
 		});
@@ -38,7 +38,7 @@ describe('the sheet helper of @deducoder/telar/testing', () => {
 			await page.raw.click(button);
 			await sheet(page.raw, title).opened();
 			const at = await drawn(page);
-			await page.raw.waitForTimeout(700);
+			await page.quiet();
 			expect(await drawn(page), title).toEqual(at);
 		}
 		await page.close();
@@ -56,7 +56,7 @@ describe('the sheet helper of @deducoder/telar/testing', () => {
 		await panel.opened();
 		const at = await drawn(page);
 		expect(at.height, 'it grew before the helper came back').toBeGreaterThan(before.height);
-		await page.raw.waitForTimeout(700);
+		await page.quiet();
 		expect(await drawn(page)).toEqual(at);
 		await page.close();
 	});
@@ -139,7 +139,12 @@ describe('the sheet helper of @deducoder/telar/testing', () => {
 			leaving.id = 'leaving';
 			leaving.textContent = 'bye';
 			leaving.animate({ opacity: [1, 0] }, { duration: 5000 });
-			setTimeout(() => leaving.remove(), 100);
+			// It goes once the helper has looked at it
+			const looked = leaving.getAnimations.bind(leaving);
+			leaving.getAnimations = (options) => {
+				requestAnimationFrame(() => leaving.remove());
+				return looked(options);
+			};
 		});
 		await expect(still(page.raw.locator('#leaving'), { timeout: 800, what: 'the piece' })).rejects.toThrow();
 		await page.close();

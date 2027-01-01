@@ -10,7 +10,7 @@ describe('the menu helper of @deducoder/telar/testing', () => {
 		const more = menu(page.raw, 'More');
 		await more.open();
 		const at = await page.rect('.t-menu');
-		await page.raw.waitForTimeout(700);
+		await page.quiet();
 		expect(await page.rect('.t-menu')).toEqual(at);
 		expect(await more.item('Share').isVisible()).toBe(true);
 		// Opening an open one leaves it open
