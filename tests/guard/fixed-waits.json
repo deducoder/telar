@@ -1,5 +1,1 @@
-{
-	"tests/visual/captures.browser.test.ts": [
-		"await page.waitForTimeout(2500);"
-	]
-}
+{}
