@@ -1,3 +1,5 @@
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harness';
 
@@ -32,12 +34,13 @@ describe('a date or time field with its own icon', () => {
 	it('shows no picker icon of the browser, and a field without its own icon keeps it', async () => {
 		const page = await openFixture('DateFixture', { engine: 'chromium', width: 360, height: 760 });
 		try {
-			const shot = async (selector: string) => (await page.raw.locator(selector).screenshot()).toString('base64');
-			// The field as drawn, and the same field once the picker icon of the browser is taken away: equal when it was not drawn.
+			const shot = async (selector: string) => PNG.sync.read(await page.raw.locator(selector).screenshot());
+			// The field as drawn, and the same field once the picker icon of the browser is taken away: equal when it was not drawn,
+			// but for the corners, where the browser may draw a pixel one level of color apart from one time to the next.
 			const drawsPicker = async (selector: string) => {
 				const drawn = await shot(selector);
 				await page.raw.addStyleTag({ content: `${selector}::-webkit-calendar-picker-indicator{display:none}` });
-				return drawn !== (await shot(selector));
+				return pixelmatch(drawn.data, (await shot(selector)).data, undefined, drawn.width, drawn.height) > 0;
 			};
 			for (const selector of ['#idate', '#ifrom', '#ito']) {
 				expect(await drawsPicker(selector), selector).toBe(false);
