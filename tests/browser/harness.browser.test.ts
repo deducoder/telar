@@ -83,7 +83,8 @@ describe('the real browser harness', () => {
 		try {
 			const gaps = await page.raw.evaluate(async () => {
 				const times: number[] = [];
-				for (let at = 0; at < 4; at++) times.push(await new Promise<number>((resolve) => requestAnimationFrame(resolve)));
+				// The clock, and not the time the frame is given, which is the one of the screen: it can say up to a frame less than what went by
+				for (let at = 0; at < 4; at++) times.push(await new Promise<number>((resolve) => requestAnimationFrame(() => resolve(performance.now()))));
 				return times.slice(1).map((one, at) => one - times[at]);
 			});
 			for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(190);
