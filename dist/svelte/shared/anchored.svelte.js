@@ -50,6 +50,8 @@ const QUIET = 6;
 const SPACE = 8;
 /** How long a window takes to be still after it changes: a keyboard that arrives moves what is seen too. */
 const STILL = 300;
+/** How much, in px, the width of what opens a `steady` panel changes before the panel is placed anew: the last of its way back from a press is less than half of one. */
+const GROWS = 0.01;
 /** Where the page ends in the window. Safari shortens `innerHeight` with its keyboard and scrolls the view over the page, which keeps its size. */
 const lowest = () => Math.max(window.innerHeight, document.documentElement.clientHeight, view().end);
 // How far, in px, a scroll goes before it counts: a finger that rests on the page moves it 1 or 2
@@ -550,7 +552,7 @@ export function anchored(piece) {
         if (!chosen || otherRoom(chosen.room, roomNow(chosen.room.bars)) || performance.now() < chosen.until)
             return choose();
         const trigger = piece.trigger.getBoundingClientRect();
-        if (Math.abs(trigger.width - chosen.width) > 0.5)
+        if (Math.abs(trigger.width - chosen.width) > GROWS)
             return choose();
         put(trigger.left + chosen.along, (up ? trigger.top : trigger.bottom) + chosen.down, 0.1);
     }
