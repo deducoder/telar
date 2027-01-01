@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { atRest, closeHarness, currentEngine, nativeTouch, openFixture, openManual, serverCacheDir } from './harness';
+import { atRest, closeHarness, currentEngine, nativeTouch, openFixture, still, openManual, serverCacheDir } from './harness';
 import { during } from './during';
 import { midway } from './midway';
 import { allSent } from './sent';
@@ -199,6 +199,20 @@ describe('the real browser harness', () => {
 			await page.settled();
 			expect(await opacity()).toBe(0);
 			await expect(midway(page.raw, '.telar', 200, fade(100, '1'))).rejects.toThrow('the movement is over at 200 ms');
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('takes an element as still only when no timer is left that could move it', async () => {
+		const page = await openFixture('Probe');
+		try {
+			await page.raw.evaluate(() => {
+				// fixed wait: what the page still has to do
+				setTimeout(() => (document.getElementById('probe-button')!.style.marginTop = '40px'), 900);
+			});
+			await still(page.raw, '#probe-button');
+			expect(await page.raw.evaluate(() => document.getElementById('probe-button')!.style.marginTop)).toBe('40px');
 		} finally {
 			await page.close();
 		}
