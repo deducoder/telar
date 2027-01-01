@@ -78,6 +78,6 @@ En una ventana de 440 de alto o menos, como con un zoom grande, se desplaza el p
 
 | File | Description |
 |---|---|
-| `tests/SidePanel.zones.svelte.test.ts` | solo lo que puso el producto y ningún botón propio, el mismo panel a cualquier ancho, que `open` lo abre y lo cierra, y que la navegación sigue plegada al cambiar de un panel a otro (jsdom) |
-| `tests/SidePanel.zones.browser.test.ts` | cada zona en su lugar, el panel del alto de la navegación, que se pliega a su lado, sin cabecera o sin pie, con un contenido más alto que él, cómo lo anuncia un lector de pantalla, bajo 1024, el ancho que elige el producto, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
+| `tests/SidePanel.zones.svelte.test.ts` | solo lo que puso el producto y ningún botón propio, su nombre y que no es un diálogo, el mismo panel a cualquier ancho, que `open` lo abre y lo cierra, y que la navegación sigue plegada al cambiar de un panel a otro (jsdom) |
+| `tests/SidePanel.zones.browser.test.ts` | cada zona en su lugar, el panel del alto de la navegación, que se pliega a su lado, sin cabecera o sin pie, con un contenido más alto que él, bajo 1024, el ancho que elige el producto, y el contenido que se alcanza con Tab cuando no tiene nada que enfocar |
 | `tests/SidePanel.low.browser.test.ts` | en una ventana baja se desplaza entero, todo se ve dentro de él y se recorre con el teclado; con lugar, la cabecera y el pie quietos; y lo que la persona leía, que sigue ahí cuando la ventana baja o recupera su alto |

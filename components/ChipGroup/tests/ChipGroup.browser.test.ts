@@ -116,15 +116,6 @@ describe('ChipGroup, as it arranges its chips', () => {
 			}
 		}
 	});
-
-	it('is a group with its name for a screen reader', async () => {
-		const page = await open({ list: 'Diseño,Oferta' });
-		try {
-			expect((await page.raw.getByRole('group', { name: 'Etiquetas' }).ariaSnapshot()).trim().split('\n').map((line) => line.trim())).toEqual(['- group "Etiquetas":', '- text: Diseño', '- button "Quitar Diseño"', '- text: Oferta', '- button "Quitar Oferta"']);
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 describe('ChipGroup when one is removed', () => {
@@ -676,15 +667,30 @@ describe('ChipGroup in a page drawn larger or smaller, or with each chip in some
 				const seen = await page.raw.evaluate(async () => {
 					const at = () => document.querySelectorAll('.t-chip')[document.querySelectorAll('.t-chip').length - 1].getBoundingClientRect().left;
 					const all = [at()];
+					// The slide is held as it starts, and the test moves its clock: a slow machine draws too few frames of it
+					const slide = new Promise<Animation>((held) => {
+						const animate = Element.prototype.animate;
+						Element.prototype.animate = function (...given) {
+							const one = animate.apply(this, given);
+							if (Array.isArray(given[0]) && given[0].some((frame) => 'translate' in frame)) {
+								one.pause();
+								held(one);
+							}
+							return one;
+						};
+					});
 					(window as unknown as { change: (next: string[]) => void }).change(['Uno', 'Tres']);
-					const end = performance.now() + 600;
-					while (performance.now() < end) {
-						await new Promise((done) => requestAnimationFrame(done));
+					const one = await slide;
+					const whole = Number(one.effect!.getComputedTiming().duration);
+					for (const part of [0, 0.1, 0.3, 0.6]) {
+						one.currentTime = whole * part;
 						all.push(at());
 					}
+					one.finish();
+					all.push(at());
 					return all;
 				});
-				expect(Math.max(...seen), wrap).toBeLessThanOrEqual(seen[0] + 0.5);
+				expect(seen[1], wrap).toBeCloseTo(seen[0], 0);
 				expect(seen.at(-1)!, wrap).toBeLessThan(seen[0] - 10);
 				// It goes through the middle, not at once
 				expect(new Set(seen.map(Math.round)).size, wrap).toBeGreaterThan(3);

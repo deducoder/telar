@@ -6,7 +6,6 @@ import { servePhotos } from '../../../tests/browser/photos';
 afterAll(closeHarness);
 
 const open = (given: object, options: OpenOptions = {}) => openFixture('AvatarGroupFixture', { ...options, props: { ...options.props, given: JSON.stringify(given) }, prepare: servePhotos });
-const change = (page: FixturePage, next: object) => page.raw.evaluate((next) => (window as unknown as { change: (next: object) => void }).change(next), next);
 const lefts = (page: FixturePage) => page.raw.locator('#alone .t-avatar').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, width, height }, _, [first]) => [left - first.left, width, height]));
 
 describe('AvatarGroup, as it is drawn', () => {
@@ -60,21 +59,6 @@ describe('AvatarGroup, as it is drawn', () => {
 			} finally {
 				await page.close();
 			}
-		}
-	});
-
-	it('follows a list and a number that change', async () => {
-		const page = await open({});
-		try {
-			const said = () => page.raw.locator('#alone .t-avatar').allInnerTexts();
-			await change(page, { max: 1 });
-			expect(await said()).toEqual(['AR', '+4']);
-			await change(page, { people: [], label: 'Nadie todavía' });
-			expect(await said()).toEqual([]);
-			await change(page, { people: [{ name: 'Eva Paz' }, { name: 'Luis Mora' }], max: 3, label: 'Participan 2 personas' });
-			expect(await said()).toEqual(['EP', 'LM']);
-		} finally {
-			await page.close();
 		}
 	});
 

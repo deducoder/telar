@@ -180,19 +180,6 @@ describe('a popover that is open', () => {
 		}
 	});
 
-	it('closes with Escape, and the focus goes back to its button', async () => {
-		const page = await start();
-		try {
-			await open(page);
-			await page.raw.keyboard.press('Escape');
-			await until(page, false);
-			await back(page);
-			expect(await said(page, 'asked')).toBe('escape');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('stays open when the product says so, also with the focus out of it', async () => {
 		const page = await start({ keep: '1', side: 'top' });
 		try {

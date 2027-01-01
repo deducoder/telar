@@ -90,18 +90,6 @@ describe('the static playground', () => {
 		expect(code).not.toContain('Telar es el sistema de diseño');
 		expect(code).not.toContain('Documentación');
 	});
-
-	it('opens a page of the manual from its address, the way a static server gives it', async () => {
-		const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-		try {
-			const page = await context.newPage();
-			await page.goto(`${base}?doc=foundations/radius&theme=light`);
-			await page.waitForSelector('html[data-ready="1"]');
-			expect(await page.textContent('h1')).toBe('Radius');
-		} finally {
-			await context.close();
-		}
-	}, 60000);
 });
 
 describe('the root of the playground, on a phone', () => {

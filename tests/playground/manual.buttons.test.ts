@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { examplesOf } from './drawn';
 import { docs } from './manual/docs/buttons';
 import { docs as feedback } from './manual/docs/feedback';
-import { docs as navigation } from './manual/docs/navigation';
 import { attempt as bottomAction } from './manual/docs/buttons/try-bottom-action';
 import { attempt as button } from './manual/docs/buttons/try-button';
 import { said } from './written';
@@ -74,12 +73,6 @@ describe('the Buttons page of the manual shows the bottom action', () => {
 });
 
 describe('the Buttons page of the manual says create lives in the header', () => {
-	it('shows nothing of the floating button, neither in its texts, in the code of its examples nor in Navigation', () => {
-		const demos = docs.sections.flatMap((one) => one.blocks).flatMap(examplesOf);
-		const sources = [JSON.stringify(docs), JSON.stringify(navigation), ...demos.map((id) => readFileSync(file(id), 'utf8'))];
-		for (const source of sources) expect(source).not.toMatch(/\bFab\b|\bFAB\b|t-fab|[Ff]loating action|[Aa]cción flotante/);
-	});
-
 	it('gives the header as what to use to create, and never a button that floats over the list', () => {
 		const create = docs.which!.rows.find((row) => row[0].startsWith('Crear'))!;
 		expect(create[1]).toContain('cabecera');
@@ -148,7 +141,6 @@ describe('the decision pair of the Buttons manual answers with a primary and a s
 	});
 });
 
-
 describe('the Buttons page of the manual says a button does not repeat what its place already names', () => {
 	const rule = docs.rules!.join('\n');
 
@@ -175,7 +167,6 @@ describe('the Buttons page of the manual says a button lines up its pressed area
 		expect(rule).toMatch(/Sí: «Quitar» con su caja en el borde del campo y su letra adentro\. No: la letra en el borde y el fondo afuera\./);
 	});
 });
-
 
 describe('the Buttons page of the manual shows a button that cannot be used and why', () => {
 	it('in an example of its own, with the prop that says it, and that a pair does not carry one', () => {

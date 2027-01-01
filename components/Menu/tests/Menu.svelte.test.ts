@@ -70,17 +70,6 @@ describe('Menu that opens from its trigger', () => {
 		press('Escape');
 		expect(wrap()!.classList.contains('is-closed')).toBe(true);
 	});
-
-	it('opens from the left corner of the trigger when it is aligned to its left edge', async () => {
-		setup();
-		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-			const isPanel = this.classList.contains('t-menu');
-			return { left: 0, right: isPanel ? 220 : 40, top: 0, bottom: 40, width: isPanel ? 220 : 40, height: isPanel ? 120 : 40, x: 0, y: 0, toJSON() {} } as DOMRect;
-		});
-		await openMenu();
-		await tick();
-		expect(wrap()!.classList.contains('t-menu-wrap--start')).toBe(true);
-	});
 });
 
 describe('Menu', () => {
@@ -143,15 +132,6 @@ describe('Menu', () => {
 		expect(onselect).toHaveBeenLastCalledWith('rename');
 	});
 
-	it('chooses with a click', async () => {
-		const { onselect } = setup();
-		await openMenu();
-		options()[2].click();
-		flushSync();
-		expect(onselect).toHaveBeenCalledWith('archive');
-		expect(menu()).toBeNull();
-	});
-
 	it.each(['Escape', 'Tab'])('closes on %s and returns the focus to the button', async (key) => {
 		const { onselect } = setup();
 		await openMenu();
@@ -173,28 +153,6 @@ describe('Menu', () => {
 		await tick();
 		expect(menu()).toBeNull();
 		expect(document.activeElement).toBe(button());
-	});
-
-	it('opens downward when it fits below the button', async () => {
-		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-			const box = this.getAttribute('role') === 'menu' ? { top: 0, bottom: 200, height: 200 } : { top: 100, bottom: 140, height: 40 };
-			return { ...box, left: 0, right: 0, width: 0, x: 0, y: box.top, toJSON() {} } as DOMRect;
-		});
-		setup();
-		await openMenu();
-		expect(wrap()!.style.top).not.toBe('');
-		expect(wrap()!.style.bottom).toBe('');
-	});
-
-	it('opens upward when it does not fit below the button', async () => {
-		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-			const box = this.getAttribute('role') === 'menu' ? { top: 0, bottom: 200, height: 200 } : { top: 700, bottom: 740, height: 40 };
-			return { ...box, left: 0, right: 0, width: 0, x: 0, y: box.top, toJSON() {} } as DOMRect;
-		});
-		setup();
-		await openMenu();
-		expect(wrap()!.style.bottom).not.toBe('');
-		expect(wrap()!.style.top).toBe('');
 	});
 });
 

@@ -47,18 +47,6 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('shows the dark layer with Edit on hover, clipped to the circle', async () => {
-			const page = await openFixture('UploadFixture', { theme, props: { round: '1' }, ...phone });
-			try {
-				expect((await page.style('.t-upload-ov', ['opacity'])).opacity).toBe('0');
-				await page.raw.hover('.t-upload');
-				await page.raw.waitForFunction(() => getComputedStyle(document.querySelector('.t-upload-ov')!).opacity === '1');
-				expect((await page.style('.t-upload-ov', ['opacity'])).opacity).toBe('1');
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('opens its menu centered under the photo', async () => {
 			const page = await openFixture('UploadFixture', { theme, props: { round: '1' }, ...phone });
 			try {

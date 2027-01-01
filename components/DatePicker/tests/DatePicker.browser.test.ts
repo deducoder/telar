@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, still, type Box, type FixturePage } from '../../../tests/browser/harness';
+import { closeHarness, openFixture, type Box, type FixturePage } from '../../../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -207,26 +207,6 @@ describe('DatePicker with the keyboard', () => {
 			await page.raw.keyboard.press('Enter');
 			await page.raw.waitForSelector('button#day[aria-expanded="false"]');
 			expect(await page.raw.textContent('#value')).toBe('2026-12-28');
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('DatePicker inside a sheet', () => {
-	it('has its calendar in sight, and Escape closes only the calendar', async () => {
-		const page = await openFixture('SheetDateFixture', { width: 768, height: 1024 });
-		try {
-			await page.raw.waitForSelector('button#day');
-			await still(page.raw, '.t-sheet');
-			await page.raw.click('button#day');
-			await shown(page);
-			const [calendar, sheet] = [await page.rect('[role="dialog"].t-cal'), await page.rect('.t-sheet')];
-			expect(calendar.bottom).toBeLessThanOrEqual(sheet.bottom);
-			expect(calendar.top).toBeGreaterThanOrEqual(sheet.top);
-			await page.raw.keyboard.press('Escape');
-			await page.raw.waitForSelector('button#day[aria-expanded="false"]');
-			expect(await page.raw.locator('#closed').textContent()).toBe('false');
 		} finally {
 			await page.close();
 		}

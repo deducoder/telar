@@ -106,6 +106,7 @@ Si el título no cabe entre los botones, dos o más acciones se juntan en el men
 
 | File | Description |
 |---|---|
+| `tests/AppBar.svelte.test.ts` | que sin acciones ni regreso no hay línea, y que regresar se lee completo si su lugar no tiene nombre (jsdom) |
 | `tests/AppBar.actions.browser.test.ts` | con una a cinco acciones, cuáles se ven, cuánto miden y cuáles van en el menú; que cada una hace lo suyo una vez, también un enlace; los botones del producto tal cual, y el orden con el teclado |
 | `tests/AppBar.browser.test.ts` | un solo `h1` y su frase; la línea de 44 con el título debajo, y el título en ella sin regresar; que uno largo baja de renglón y va bajo los botones si una palabra o el estado no cabe, sin moverse al desplazar; y que regresar es un enlace que dice a dónde lleva |
 | `tests/AppBar.focus.browser.test.ts` | que el foco llega a los botones de la barra sin mover la página, con el teclado y al cerrar el menú con Escape, y que regresa a la acción que lo tenía cuando las acciones vuelven |

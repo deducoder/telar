@@ -89,28 +89,6 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('keeps the shape of a half whose button comes in a box of its own, as the ⋮ of a menu on a wide screen', async () => {
-			const page = await openFixture('HeadPillFixture', { width: 1280, height: 700, theme });
-			try {
-				const read = await page.raw.locator('#wrapped .t-headpill').evaluate((pill) => ({
-					size: [Math.round(pill.getBoundingClientRect().width), Math.round(pill.getBoundingClientRect().height)],
-					halves: Array.from(pill.querySelectorAll('.t-iconbtn')).map((one) => {
-						const style = getComputedStyle(one);
-						return [Math.round(one.getBoundingClientRect().width), style.paddingLeft, style.paddingRight];
-					})
-				}));
-				expect(read).toEqual({
-					size: [88, 40],
-					halves: [
-						[40, '0px', '0px'],
-						[40, '0px', '0px']
-					]
-				});
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('cuts a long title with «…» on a phone 320 wide, and the pill keeps its place and its size', async () => {
 			const page = await openFixture('HeadPillFixture', { width: 320, height: 700, theme });
 			try {

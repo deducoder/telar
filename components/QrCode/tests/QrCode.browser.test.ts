@@ -45,15 +45,6 @@ describe('QrCode', () => {
 		});
 	}
 
-	it('is an image with its name for a screen reader, and nothing else', async () => {
-		const page = await open({ value: 'https://ejemplo.com', label: 'Código QR que abre ejemplo.com' });
-		try {
-			expect(await page.raw.locator('.telar').first().ariaSnapshot()).toBe('- img "Código QR que abre ejemplo.com"');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it.each([
 		['normal', 200, 16],
 		['small', 160, 12]

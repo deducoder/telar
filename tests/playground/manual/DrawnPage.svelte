@@ -39,9 +39,9 @@
 		const demo = await demoOf(file);
 		if (latest !== key || !demo) return;
 		flushSync(() => (opening = true));
-		// What was open goes away whole first, a dialog over its sheet too: what the next example opens is its own
+		// What was drawn goes away whole first, a dialog over its sheet and a notice too: the button that opens the next example is its own
 		flushSync(() => (shown = undefined));
-		for (let wait = 0; wait < 100 && root!.querySelector('[aria-modal="true"]'); wait++) await new Promise((done) => setTimeout(done, 10));
+		for (let wait = 0; wait < 100 && root!.firstElementChild!.childElementCount; wait++) await new Promise((done) => setTimeout(done, 10));
 		if (latest !== key) return;
 		// A piece brings its first field into view, and Safari moves the page around this window to show it
 		Element.prototype.scrollIntoView = () => {};

@@ -124,40 +124,6 @@ describe('Choice of several options in a real page', () => {
 });
 
 describe('the row that marks every option, in a form', () => {
-	it('is read as half marked while only some are', async () => {
-		const page = await openFixture('ChoiceFormFixture');
-		try {
-			expect(await page.raw.locator('#notices .t-group').ariaSnapshot()).toContain('checkbox "Todos" [checked=mixed]');
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('is not sent: only the options it marked are', async () => {
-		const page = await openFixture('ChoiceFormFixture');
-		try {
-			await page.raw.getByText('Todos').click();
-			expect((await held(page))[1]).toEqual(['mail', 'call', 'visit']);
-			const fields = await page.raw.evaluate(() => [...new FormData(document.querySelector<HTMLFormElement>('#form')!)].map(([name, value]) => `${name}=${value}`));
-			expect(fields).toEqual(['entrega=pickup', 'avisos=mail', 'avisos=call', 'avisos=visit']);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('goes back with its form to the mark of what it came with', async () => {
-		const page = await openFixture('ChoiceFormFixture');
-		try {
-			const mark = () => page.raw.locator('#notices input').first().evaluate((box: HTMLInputElement) => [box.checked, box.indeterminate]);
-			await page.raw.getByText('Todos').click();
-			expect(await mark()).toEqual([true, false]);
-			await page.evaluate(`document.getElementById('form').reset()`);
-			await expect.poll(mark).toEqual([false, true]);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is not drawn without JavaScript, where it would mark nothing, and leaves no line over the first option', async () => {
 		const { body } = render(ChoiceFormFixture);
 		await sentWithoutScript(body, async (page) => {

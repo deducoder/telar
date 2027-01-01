@@ -25,13 +25,4 @@ describe('OptionalList in a real browser', () => {
 			}
 		});
 	}
-
-	it('starts open without folded', async () => {
-		const page = await openFixture('OptionalListFixture');
-		try {
-			expect(await page.attribute('.t-disc', 'aria-expanded')).toBe('true');
-		} finally {
-			await page.close();
-		}
-	});
 });

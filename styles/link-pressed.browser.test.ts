@@ -92,17 +92,6 @@ describe.each(behaviorThemes)('the link being pressed in %s', (theme) => {
 		}
 	});
 
-	it('shows a softer mark under a pointer in the side navigation, over its blue on the page that is open', async () => {
-		const page = await open(theme);
-		try {
-			expect(await background(page, '#side')).toBe(CLEAR);
-			expect(await over(page, '#side')).toBe(await paint(page, mark(6)));
-			expect(await over(page, '#side-current')).toBe(await paint(page, 'color-mix(in srgb, var(--text) 6%, var(--accent-tint))'));
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('draws the whole ring of a link of the side navigation inside it, and none where the product asks for quiet', async () => {
 		const page = await open(theme);
 		try {

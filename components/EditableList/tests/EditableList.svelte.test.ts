@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
+import Fixture from '../../../tests/browser/fixtures/EditableListFixture.svelte';
 import EditableList from '../EditableList.svelte';
 
 let cmp: ReturnType<typeof mount> | undefined;
@@ -245,6 +246,14 @@ describe('EditableList without rows', () => {
 		expect(onremove).toHaveBeenCalledOnce();
 		expect(rows()).toHaveLength(1);
 		expect(names()).toEqual(['']);
+	});
+});
+
+describe('EditableList with headers', () => {
+	it('names only the name when the list has no amount', () => {
+		cmp = mount(Fixture, { target: document.body, props: { headers: '1', nameOnly: '1' } });
+		flushSync();
+		expect([...document.querySelectorAll('.t-rep-head > span:not(:empty)')].map((one) => one.textContent)).toEqual(['Name']);
 	});
 });
 

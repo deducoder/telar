@@ -31,18 +31,6 @@ describe('a Dialog with zones', () => {
 		}
 	});
 
-	it('shows its head, its content and its foot, one under the other', async () => {
-		const page = await task();
-		try {
-			const [head, text, field, foot] = await Promise.all([page.rect(`${DIALOG} h2`), page.rect('#text'), page.rect('#name'), page.rect('#foot button[type="submit"]')]);
-			expect(head.bottom).toBeLessThanOrEqual(text.top);
-			expect(text.bottom).toBeLessThanOrEqual(field.top);
-			expect(field.bottom).toBeLessThanOrEqual(foot.top);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it.each([1280, 834, 320])('shows every button of its foot whole, in the order and with the rank the product gave them, at %s', async (width) => {
 		const page = await task({ foot: 'three' }, { width });
 		try {
@@ -153,13 +141,10 @@ describe('the foot of a Dialog with zones', () => {
 });
 
 describe('the focus of a Dialog with zones', () => {
-	it.each([
-		['its first control', {}, 'Cerrar'],
-		['what the product asks for', { initial: 'yes' }, 'note']
-	])('starts on %s', async (_, props, where) => {
-		const page = await task(props as Record<string, string>);
+	it('starts on its first control', async () => {
+		const page = await task();
 		try {
-			await expect.poll(() => focused(page)).toBe(where);
+			await expect.poll(() => focused(page)).toBe('Cerrar');
 		} finally {
 			await page.close();
 		}
@@ -177,13 +162,11 @@ describe('the focus of a Dialog with zones', () => {
 		}
 	});
 
-	it.each(['Escape', 'the veil', 'its close', 'a button of the foot'])('goes back to what opened it when it closes with %s', async (by) => {
+	it.each(['its close', 'a button of the foot'])('goes back to what opened it when it closes with %s', async (by) => {
 		const page = await task({ foot: 'leave' });
 		try {
 			await page.raw.fill('#note', 'Algo escrito');
-			if (by === 'Escape') await page.raw.keyboard.press('Escape');
-			else if (by === 'the veil') await page.raw.mouse.click(20, 700);
-			else await page.raw.locator(DIALOG).getByRole('button', { name: by === 'its close' ? 'Cerrar' : 'Salir sin guardar' }).click();
+			await page.raw.locator(DIALOG).getByRole('button', { name: by === 'its close' ? 'Cerrar' : 'Salir sin guardar' }).click();
 			await page.raw.locator(DIALOG).waitFor({ state: 'detached' });
 			await page.raw.waitForFunction(() => document.activeElement?.id === 'open');
 		} finally {

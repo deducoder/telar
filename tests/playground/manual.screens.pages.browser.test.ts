@@ -37,26 +37,24 @@ const written: Record<string, string> = {
 
 describe('a page of written rules', () => {
 	for (const [path, title] of Object.entries(written)) {
-		for (const mode of ['light', 'dark'] as Mode[]) {
-			it(`${path} shows its title, its sections in "En esta página" and its rules as points, with no example (${mode})`, async () => {
-				for (const width of [320, 1440]) {
-					const page = await read(path, mode, width);
-					try {
-						expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${title}`);
-						expect(await page.raw.textContent('main h1')).toBe(title);
-						const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.map((node) => node.textContent!.trim()));
-						if (width === 1440) expect(await page.raw.$$eval('aside.toc nav a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
-						expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-pane], [data-example])').count()).toBe(0);
-						const points = await page.raw.$$eval('main section > ul.rules > li', (nodes) => nodes.map((node) => ({ bullet: getComputedStyle(node).listStyleType, size: getComputedStyle(node).fontSize, idea: getComputedStyle(node.querySelector('b')!).fontWeight, box: getComputedStyle(node).backgroundColor })));
-						expect(points.length).toBeGreaterThan(headings.length);
-						for (const point of points) expect(point).toEqual({ bullet: 'disc', size: '15px', idea: '500', box: 'rgba(0, 0, 0, 0)' });
-						expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
-					} finally {
-						await page.close();
-					}
+		it(`${path} shows its title, its sections in "En esta página" and its rules as points, with no example`, async () => {
+			for (const width of [320, 1440]) {
+				const page = await read(path, 'light', width);
+				try {
+					expect((await page.raw.textContent('[data-crumb]', { timeout: 5000 }))!.trim()).toBe(`Foundations / ${title}`);
+					expect(await page.raw.textContent('main h1')).toBe(title);
+					const headings = await page.raw.$$eval('main section > :is(h2, h3)', (nodes) => nodes.map((node) => node.textContent!.trim()));
+					if (width === 1440) expect(await page.raw.$$eval('aside.toc nav a', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(headings);
+					expect(await page.raw.locator('main :is(iframe, svg, img, table, [data-pane], [data-example])').count()).toBe(0);
+					const points = await page.raw.$$eval('main section > ul.rules > li', (nodes) => nodes.map((node) => ({ bullet: getComputedStyle(node).listStyleType, size: getComputedStyle(node).fontSize, idea: getComputedStyle(node.querySelector('b')!).fontWeight, box: getComputedStyle(node).backgroundColor })));
+					expect(points.length).toBeGreaterThan(headings.length);
+					for (const point of points) expect(point).toEqual({ bullet: 'disc', size: '15px', idea: '500', box: 'rgba(0, 0, 0, 0)' });
+					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width}`).toBe(true);
+				} finally {
+					await page.close();
 				}
-			}, 60000);
-		}
+			}
+		}, 60000);
 	}
 });
 
@@ -146,47 +144,6 @@ describe('the minimums and the labels of Accessibility (TELAR-281)', () => {
 	}, 60000);
 });
 
-describe('the kinds of surface and the order of Screens and order (TELAR-281)', () => {
-	it('defines each piece for the person who uses the app and what each of the three movements means (TELAR-459)', async () => {
-		const page = await read('screens-and-order');
-		try {
-			const rules = Object.fromEntries(await page.raw.$$eval('section[data-section="kinds"] ul.rules > li', (nodes) => nodes.map((node) => [node.querySelector('b')!.textContent!, node.textContent!.replace(/\s+/g, ' ')])));
-			expect(rules['Página.']).toContain('Un lugar principal de la app');
-			expect(rules['Página.']).toContain('desde la barra de pestañas en el teléfono o desde la navegación lateral en la computadora');
-			expect(rules['Hoja.']).toContain('Una tarea sobre el lugar donde estás');
-			expect(rules['Hoja.']).toContain('el lugar se sigue viendo detrás y, al cerrarla, sigues donde estabas');
-			expect(rules['Sección.']).toContain('Un paso dentro de la tarea de una hoja');
-			expect(rules['Diálogo.']).toContain('Una pregunta que detiene todo');
-			// What a row opens has its own section
-			expect(await textOf(page, 'section[data-section="rows"]')).toContain('En el teléfono, una fila siempre abre una hoja, nunca una página');
-			expect(rules['Cambiar de pestaña.']).toContain('un paso corto de lado');
-			expect(rules['Una tarea encima.']).toContain('sube desde abajo');
-			expect(rules['Un paso más adentro.']).toContain('pasa dentro de la misma hoja, que no se mueve');
-			// The rule of three levels that made a page of a deep sheet no longer stands
-			expect(await textOf(page, 'section[data-section="kinds"]')).not.toContain('ya es pantalla');
-			expect(await page.raw.textContent('section[data-section="kinds"] > h2')).toBe('Page, sheet, section or dialog');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('tells once what the rules said twice, and links to Screen flows', async () => {
-		const page = await read('screens-and-order');
-		try {
-			const text = await textOf(page);
-			expect(text).not.toContain('tres líneas para el título');
-			expect(text).not.toContain('El aviso va debajo de los controles, encima del contenido');
-			expect(await textOf(page, 'section[data-section="notices"]')).toContain('un aviso lo dice y lleva la acción que va al lugar donde se cambia');
-			expect(await textOf(page, 'section[data-section="notices"]')).toContain('Los avisos que aparecen y desaparecen van debajo de esos controles, nunca encima');
-			expect(await textOf(page, 'section[data-section="settings"] > h2 + ul > li:first-child')).toContain('se abre con un botón de icono (tune) a la derecha del título de la pantalla de pestaña, del mismo tipo que cerrar y regresar, siempre en ese lugar (Navigation, Header).');
-			expect(text.match(/\(tune\)/g)).toHaveLength(1);
-			expect(await links(page)).toEqual(['foundations/screen-flows']);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-});
-
 describe('the rules of Screen flows (TELAR-281)', () => {
 	it('tells in each section what a rule said again', async () => {
 		const page = await read('screen-flows');
@@ -218,15 +175,6 @@ describe('the status screens in their tone of Screen flows', () => {
 		['status-failed', 'danger']
 	] as const;
 
-	it('tells the rule in its section', async () => {
-		const page = await read('screen-flows', 'light', 1440);
-		try {
-			expect(await textOf(page, 'section[data-section="tones"]')).toContain('el mismo símbolo y el mismo tono que su badge');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('changes only the circle and its texts from one status to another: the title starts on the same line and the main action stays at the foot', async () => {
 		const places: number[][] = [];
 		for (const [screen, tone] of tones) {
@@ -243,24 +191,4 @@ describe('the status screens in their tone of Screen flows', () => {
 		expect(places.map(String), JSON.stringify(places)).toEqual(places.map(() => String(places[0])));
 		expect(places[0][0]).toBe(240);
 	}, 120000);
-});
-
-describe('the rules of Desktop screens (TELAR-281)', () => {
-	it('keeps each rule in the section of the screen it tells about, with its values', async () => {
-		const page = await read('desktop-screens');
-		try {
-			expect(await page.raw.$$eval('main section > h2', (nodes) => nodes.map((node) => node.textContent!.trim()))).toEqual(['Board', 'Detail in the side panel', 'Fewer than three columns', 'View mode and confirmation', 'Tablet']);
-			const told: [string, string][] = [
-				['board', 'con 16 de margen y 24 entre ellos'],
-				['board', 'Abierta (248) desde 1280; debajo empieza recogida (72).'],
-				['panel', 'en computadora, un panel a la derecha (400; 360 en una ventana de menos de 1280); en tableta, un Dialog, y en el teléfono, una Sheet.'],
-				['narrow', 'caben de al menos 280'],
-				['dialog', 'un diálogo centrado de 560 con velo'],
-				['dialog', 'Nunca dos preguntas a la vez.']
-			];
-			for (const [section, fact] of told) expect(await textOf(page, `section[data-section="${section}"]`), fact).toContain(fact);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });

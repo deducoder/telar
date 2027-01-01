@@ -54,7 +54,6 @@
 	</div>
 	<!-- In a bar -->
 	<div class="t-header"><button type="button" class="t-iconbtn" data-bar="header" aria-label="Menú">{@render ico()}</button></div>
-	<div class="t-headpill" role="group" aria-label="Acciones"><button type="button" class="t-iconbtn t-iconbtn--plain" data-bar="pill" aria-label="Editar">{@render ico()}</button><button type="button" class="t-iconbtn t-iconbtn--plain" aria-label="Buscar">{@render ico()}</button></div>
 	<!-- What shares a row with a field -->
 	<div class="t-seg" role="group" aria-label="Vista" data-row="segments"><button type="button" aria-pressed="true">Día</button><button type="button" aria-pressed="false">Semana</button></div>
 	<div data-row="compact" style="display:flex"><Select label="Orden" options={PLACES} value="centro" compact /></div>

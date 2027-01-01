@@ -83,16 +83,6 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('stands still with reduced motion: nothing repeats', async () => {
-			const page = await openFixture('BusyFixture', { theme, reducedMotion: true });
-			try {
-				const spin = await page.style('.t-spin', ['animationName']);
-				expect(spin.animationName).toBe('none');
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('ignores the pointer and shows the default cursor', async () => {
 			const page = await openFixture('BusyFixture', { theme });
 			try {

@@ -121,7 +121,7 @@ La superficie y el movimiento son los de `Menu`: llega entera en 200 ms, bajando
 | File | Description |
 |---|---|
 | `tests/Own.test.svelte` | un `Popover` de un producto, para las pruebas del servidor y de su botón |
-| `tests/Popover.svelte.test.ts` | el nombre de su botón y lo que dice a un lector de pantalla (jsdom) |
+| `tests/Popover.svelte.test.ts` | el nombre de su botón con texto y lo que dice a un lector de pantalla (jsdom) |
 | `tests/Popover.server.test.ts` | lo que dibuja el servidor, abierta desde el principio o no, y que el navegador lo tome sin avisos |
 | `tests/Popover.browser.test.ts` | que aparezca como un menú, sus lados, su flecha, su tamaño y lo que queda a la vista al desplazarse |
 | `tests/Popover.scroll.browser.test.ts` | que se cierre cuando una persona desplaza y no por otra cosa; abierta, que conserve su lado, su alto y su distancia al desplazar la página o lo que la contiene, y los elija de nuevo si cambia su lugar |

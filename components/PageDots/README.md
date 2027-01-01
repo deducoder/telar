@@ -40,6 +40,6 @@ Un lector de pantalla no los lee; cada tarjeta dice su posición con `position`.
 
 | File | Description |
 |---|---|
-| `tests/PageDots.svelte.test.ts` | sin puntos con una tarjeta, un punto por tarjeta oculto al lector con el primero como actual, nada que tocar y la posición de cada tarjeta (jsdom) |
+| `tests/PageDots.svelte.test.ts` | sin puntos con una tarjeta, un punto por tarjeta oculto al lector con el primero como actual, nada que tocar, la posición de cada tarjeta y que no avisa nada (jsdom) |
 | `tests/PageDots.server.test.ts` | sin JavaScript, el primer punto es el actual |
-| `tests/PageDots.browser.test.ts` | el punto largo que sigue a la tarjeta en pantalla, el anterior que se encoge mientras el nuevo crece y que tocar un punto no mueve la fila, bajo una fila del producto, y que no avisa nada |
+| `tests/PageDots.browser.test.ts` | el punto largo que sigue a la tarjeta en pantalla, el anterior que se encoge mientras el nuevo crece y que tocar un punto no mueve la fila, bajo una fila del producto |

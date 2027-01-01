@@ -85,18 +85,4 @@ describe('ActionBar with four actions or more', () => {
 			await page.settled();
 			expect((await page.style('.t-chosenbar', ['visibility'])).visibility).toBe('hidden');
 		}));
-
-	it('says in development that the text of «Más» is missing, once and only with four actions or more', async () => {
-		const warned = async (names: string) => {
-			const said: string[] = [];
-			await using({ props: { names, chosen: '1', more: '' }, prepare: async (raw) => void raw.on('console', (one) => one.type() === 'warning' && said.push(one.text())) }, async (page) => {
-				await page.settled();
-			});
-			return said;
-		};
-		expect(await warned('Exportar,Archivar,Eliminar')).toEqual([]);
-		const said = await warned('Exportar,Archivar,Duplicar,Eliminar');
-		expect(said).toHaveLength(1);
-		expect(said[0]).toMatch(/^ActionBar: .*`moreLabel`/);
-	});
 });

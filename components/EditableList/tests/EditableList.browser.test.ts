@@ -38,15 +38,6 @@ describe('EditableList in a real browser', () => {
 		}
 	});
 
-	it('has no grip when there is a single row', async () => {
-		const page = await openFixture('EditableListFixture', { props: { count: '1' } });
-		try {
-			expect(await page.raw.locator('.t-grip').count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('reorders a row when a finger drags its grip', async () => {
 		const page = await openFixture('EditableListFixture', { touch: true });
 		try {
@@ -318,13 +309,4 @@ describe('EditableList with headers', () => {
 			}
 		});
 	}
-
-	it('names only the name when the list has no amount', async () => {
-		const page = await openFixture('EditableListFixture', { props: { headers: '1', nameOnly: '1' } });
-		try {
-			expect(await page.evaluate<string[]>(`[...document.querySelectorAll('.t-rep-head > span:not(:empty)')].map((one) => one.textContent)`)).toEqual(['Name']);
-		} finally {
-			await page.close();
-		}
-	});
 });

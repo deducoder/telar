@@ -172,6 +172,13 @@ describe('LinkSelector', () => {
 		}
 	});
 
+	it('lets the browser open the link somewhere else when the click comes with a modifier, also with `replace`', () => {
+		render({ current: 0, replace: true });
+		const e = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+		links()[1].dispatchEvent(e);
+		expect(e.defaultPrevented).toBe(false);
+	});
+
 	it('tapping another link opens its page', () => {
 		render({ current: 0 });
 		const e = new MouseEvent('click', { bubbles: true, cancelable: true });

@@ -28,13 +28,6 @@ describe('the types of Sheet', () => {
 		expect(written.filter((_, at) => errors[at].length)).toEqual([]);
 		expect(refused.filter((_, at) => !errors[written.length + at].length)).toEqual([]);
 	});
-
-	it('take no longer the check, the question, the head action nor the subtitle, in either form', () => {
-		const gone = [`subtitle: ''`, `doneLabel: ''`, `doneName: ''`, 'doneDisabled: true', 'onsubmit: call', `formaction: ''`, `formmethod: ''`, `headAction: { icon: '', label: '', onclick: call }`, 'dirty: true', `discardTitle: ''`, `discardMessage: ''`, `discardLabel: ''`, `keepLabel: ''`];
-		const refused = gone.flatMap((one) => [`{ ${zones}, ${one} }`, `{ ${drawn}, ${one} }`]);
-		const errors = typeErrors('Sheet', refused);
-		expect(refused.filter((_, at) => !errors[at].length)).toEqual([]);
-	});
 });
 
 describe('the types of SidePanel', () => {

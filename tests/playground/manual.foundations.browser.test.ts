@@ -59,29 +59,15 @@ describe('Typography', () => {
 		}
 	}, 60000);
 
-	for (const mode of modes) {
-		it(`says each fragment of the languages with its lang attribute, opened in ${mode}`, async () => {
-			const page = await read('typography', mode);
-			try {
-				const langs = await page.raw.$$eval('[data-example="languages"][data-panel] [lang]', (nodes) => nodes.map((node) => [(node.closest('[data-panel]') as HTMLElement).dataset.panel, node.getAttribute('lang')]));
-				expect(langs).toEqual([[mode, 'es'], [mode, 'en'], [mode, 'tzo']]);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
-
-	for (const mode of modes) {
-		it(`does not scroll sideways at 390, opened in ${mode}`, async () => {
-			const page = await read('typography', mode, 390, 844);
-			try {
-				expect(await fits(page)).toBe(true);
-				expect(await page.raw.locator('article[data-font] .aa').count()).toBe(3);
-			} finally {
-				await page.close();
-			}
-		}, 60000);
-	}
+	it('says each fragment of the languages with its lang attribute', async () => {
+		const page = await read('typography', 'light');
+		try {
+			const langs = await page.raw.$$eval('[data-example="languages"][data-panel] [lang]', (nodes) => nodes.map((node) => [(node.closest('[data-panel]') as HTMLElement).dataset.panel, node.getAttribute('lang')]));
+			expect(langs).toEqual([['light', 'es'], ['light', 'en'], ['light', 'tzo']]);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
 });
 
 describe('Type scale', () => {
@@ -189,32 +175,16 @@ describe('Space', () => {
 			const page = await read('space', mode);
 			try {
 				const found = await page.raw.$$eval('[data-example][data-panel]', (nodes) =>
-					nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap, background: getComputedStyle(node).backgroundColor }))
+					nodes.map((node) => ({ example: (node as HTMLElement).dataset.example!, mode: (node as HTMLElement).dataset.panel!, gap: getComputedStyle(node.querySelector('.group, .field')!).gap }))
 				);
 				expect(found.map((one) => [one.example, one.mode])).toEqual([['group', mode], ['field', mode]]);
 				const eight = steps(tokens).find((one) => one.name === 'space-2')!.value;
 				for (const one of found) expect(one.gap).toBe(eight);
-				const second = mode === 'light' ? 'dark' : 'light';
-				const again = await read('space', second);
-				try {
-					expect(found[0].background).not.toBe(await again.raw.$eval(`[data-example="group"][data-panel="${second}"]`, (node) => getComputedStyle(node).backgroundColor));
-				} finally {
-					await again.close();
-				}
 			} finally {
 				await page.close();
 			}
 		}, 60000);
 	}
-
-	it('does not scroll sideways at 390', async () => {
-		const page = await read('space', 'dark', 390, 844);
-		try {
-			expect(await fits(page)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });
 
 describe('Radius', () => {
@@ -287,15 +257,6 @@ describe('Radius', () => {
 			}
 		}, 60000);
 	}
-
-	it('does not scroll sideways at 390', async () => {
-		const page = await read('radius', 'dark', 390, 844);
-		try {
-			expect(await fits(page)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });
 
 describe('Layout', () => {

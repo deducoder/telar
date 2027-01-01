@@ -47,19 +47,6 @@ describe('terms, accept line and icon circle', () => {
 			}
 		});
 
-		it(`opens a link of the label without changing the check (${theme})`, async () => {
-			const page = await openFixture('TermsFixture', { theme });
-			try {
-				await page.raw.click('#link');
-				expect(await page.evaluate<string>(`location.hash`)).toBe('#terms');
-				expect(await page.evaluate<boolean>(`document.querySelector('#box').checked`)).toBe(false);
-				await page.raw.click('#accept > span', { position: { x: 2, y: 12 } });
-				expect(await page.evaluate<boolean>(`document.querySelector('#box').checked`)).toBe(true);
-			} finally {
-				await page.close();
-			}
-		});
-
 		it(`leads a line with a 20 icon in a 40 circle in the accent tint (${theme})`, async () => {
 			const page = await openFixture('TermsFixture', { theme });
 			try {

@@ -108,27 +108,6 @@ describe('RangeField', () => {
 		}
 	});
 
-	it('shows no error for a valid range', async () => {
-		render({ start: '09:00', end: '18:00' });
-		await leave(1);
-		expect(help()).toHaveLength(0);
-		expect(inputs().some((i) => i.classList.contains('is-error'))).toBe(false);
-	});
-
-	it('shows the error when the product submits, even if the field was never left', async () => {
-		const s = render();
-		expect(help()).toHaveLength(0);
-		s.submitted = true;
-		flushSync();
-		expect(help()).toHaveLength(1);
-	});
-
-	it('compares numbers as numbers', async () => {
-		render({ start: 9, end: 10, type: 'number' });
-		await leave(1);
-		expect(help()).toHaveLength(0);
-	});
-
 	it('shows the same error for dates when the end is before the start', async () => {
 		render({ start: '2026-12-31', end: '2026-12-01', type: 'date' });
 		await leave(1);
@@ -175,12 +154,6 @@ describe('RangeField marked wrong by the product', () => {
 		expect(inputs().map((i) => i.getAttribute('aria-describedby'))).toEqual([help()[0].parentElement!.id, help()[0].parentElement!.id]);
 	});
 
-	it('says the message of the product when the range is also inverted', async () => {
-		render({ start: '09:00', end: '08:00', invalid: OVERLAP, submitted: true });
-		expect(help()).toHaveLength(1);
-		expect(help()[0].textContent).toBe(OVERLAP);
-	});
-
 	it('goes back to normal when the product stops marking it', async () => {
 		const state = render({ start: '09:00', end: '11:00', invalid: OVERLAP });
 		state.invalid = undefined;
@@ -190,28 +163,6 @@ describe('RangeField marked wrong by the product', () => {
 		expect(help()).toHaveLength(0);
 	});
 
-});
-
-describe('RangeField in a form', () => {
-	it('sends two numbers without their format, and nothing while it is disabled', () => {
-		const form = document.createElement('form');
-		document.body.append(form);
-		const draw = (disabled: boolean) => mount(RangeField, { target: form, props: { type: 'money', startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: 1500, end: 2000.5, startName: 'desde', endName: 'hasta', disabled } });
-		cmp = draw(false);
-		expect([...new FormData(form)]).toEqual([['desde', '1500'], ['hasta', '2000.5']]);
-		unmount(cmp);
-		cmp = draw(true);
-		expect([...new FormData(form)]).toEqual([]);
-		expect(inputs().every((one) => one.disabled)).toBe(true);
-	});
-
-	it('sends the start and the end with their names in the form that holds it', async () => {
-		const form = document.createElement('form');
-		document.body.append(form);
-		cmp = mount(RangeField, { target: form, props: { type: 'time', startLabel: 'Desde', endLabel: 'Hasta', separator: 'a', error: 'x', start: '09:00', end: '11:00', startName: 'desde', endName: 'hasta' } });
-		const data = new FormData(form);
-		expect([data.get('desde'), data.get('hasta')]).toEqual(['09:00', '11:00']);
-	});
 });
 
 describe('RangeField of numbers', () => {

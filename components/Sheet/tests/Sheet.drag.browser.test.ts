@@ -40,21 +40,6 @@ const head = (page: Page) => page.rect('.t-sheet-head h4').then((r) => ({ x: r.l
 const content = (page: Page) => page.rect('#note').then((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
 
 describe('a section takes the height of its sheet', () => {
-	it('ignores its own size: a section that asks for full inside a half sheet stays half', async () => {
-		const page = await openFixture('SheetKeepFixture', phone);
-		try {
-			await page.raw.click('#open');
-			await settle(page);
-			const half = await top(page);
-			await page.raw.evaluate(() => document.querySelector<HTMLElement>('#open-one')!.click());
-			await goes(page, 'One');
-			await settle(page);
-			expect(await top(page)).toBe(half);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is resized by the head, and the sheet keeps that height when it goes back', async () => {
 		const page = await openFixture('SheetKeepFixture', phone);
 		try {

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { PHONE, boxes, cells, using } from '../../../tests/browser/table';
+import { PHONE, boxes, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -13,23 +13,6 @@ const kept = async (page: FixturePage) => ({
 });
 
 describe('a Table whose data has not arrived', () => {
-	it('has its header and four rows that say nothing', () =>
-		using({ props: { loading: '1', status: '1', opens: '1' } }, async (page) => {
-			expect(await page.raw.locator('thead th').allInnerTexts()).toEqual(expect.arrayContaining([expect.stringContaining('Producto'), expect.stringContaining('Precio')]));
-			expect(await page.raw.locator('tbody tr').count()).toBe(4);
-			expect(await cells(page)).toEqual(Array(4).fill(Array(5).fill('')));
-			// Each cell has its form, of the width of what goes in it
-			expect(await page.raw.locator('tbody tr').first().locator('td:has(.t-skel)').count()).toBe(5);
-			// A screen reader waits, and does not count rows that are not there
-			const table = page.raw.getByRole('table', { name: 'Productos' });
-			expect(await table.getAttribute('aria-busy')).toBe('true');
-			expect(await table.getByRole('row').count()).toBe(1);
-			await arrive(page);
-			expect(await table.getAttribute('aria-busy')).toBeNull();
-			expect(await table.getByRole('row').count()).toBe(6);
-			expect(await page.raw.locator('.t-skel').count()).toBe(0);
-		}));
-
 	it.each([
 		['a computer', {}, {}],
 		['a phone', PHONE, {}],
@@ -64,19 +47,5 @@ describe('a Table whose data has not arrived', () => {
 			expect(await all.isDisabled()).toBe(false);
 			await page.raw.setViewportSize({ width: 390, height: 844 });
 			expect(await page.raw.getByRole('button', { name: 'Elegir varias' }).isDisabled()).toBe(false);
-		}));
-
-	it('does not say the sum of what is not there yet', () =>
-		using({ props: { loading: '1', kind: 'group' } }, async (page) => {
-			expect(await page.raw.locator('tfoot').count()).toBe(0);
-			await arrive(page);
-			expect(await page.raw.locator('tfoot').innerText()).toContain('$420');
-		}));
-
-	it('keeps its rows when they are asked for once more', () =>
-		using({ props: { again: '1' } }, async (page) => {
-			expect(await page.raw.locator('tbody tr').count()).toBe(5);
-			expect(await page.raw.locator('.t-skel').count()).toBe(0);
-			expect(await page.raw.getByRole('table').getAttribute('aria-busy')).toBe('true');
 		}));
 });

@@ -52,14 +52,4 @@ describe('an optional TimePicker', () => {
 			await page.close();
 		}
 	});
-
-	it('has no button without its word', async () => {
-		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800 });
-		try {
-			await page.raw.waitForSelector(field);
-			expect(await page.raw.locator(clear).count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
 });

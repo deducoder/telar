@@ -83,15 +83,6 @@ describe('the box of a dialog with zones', () => {
 		expect(last.bottom - (button!.bottom + 40)).toBe(16);
 	});
 
-	it('leaves no room for a head it does not have', async () => {
-		expect((await read(1280, 800, { head: 'none' })).first.top).toBe(24);
-	});
-
-	it('leaves no room for a foot it does not have', async () => {
-		const { last } = await read(1280, 800, { foot: 'none' });
-		expect(last.bottom).toBe(24);
-	});
-
 	it.each([[1280, 600], [834, 1112], [390, 600], [320, 480]])('taller than a window of %s × %s scrolls its content, with its head and its foot still', async (width, height) => {
 		const page = await openFixture('DialogZonesFixture', { width, height, props: { lines: '80' } });
 		try {

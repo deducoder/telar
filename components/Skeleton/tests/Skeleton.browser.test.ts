@@ -123,13 +123,4 @@ describe('Skeleton, as it is drawn', () => {
 			await page.close();
 		}
 	});
-
-	it('is not in what a screen reader reads of its container', async () => {
-		const page = await openFixture('SkeletonFixture', { reducedMotion: true });
-		try {
-			expect((await page.raw.locator('#shapes').ariaSnapshot()).trim()).toBe('');
-		} finally {
-			await page.close();
-		}
-	});
 });

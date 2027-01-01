@@ -78,30 +78,4 @@ describe('less motion', () => {
 			await page.close();
 		}
 	});
-
-	it('the toast folds into its icon and fades over 380 ms, instead of vanishing', async () => {
-		const page = await openFixture('LayersFixture', phone);
-		try {
-			await page.raw.click('#show-toast');
-			await page.raw.waitForFunction(() => document.querySelector('.t-toast')?.getAnimations().length === 0);
-			const leaving = (await page.raw.evaluate(`(async () => {
-				document.querySelector('#hide-toast').click();
-				await new Promise((resolve) => requestAnimationFrame(resolve));
-				const toast = document.querySelector('.t-toast');
-				if (!toast) return null;
-				const animation = toast.getAnimations().find((one) => one.effect.getKeyframes().length > 2);
-				if (!animation) return null;
-				const opacity = animation.effect.getKeyframes().map((frame) => Number(frame.opacity));
-				return { duration: animation.effect.getTiming().duration, opacity };
-			})()`)) as { duration: number; opacity: number[] } | null;
-			expect(leaving?.duration).toBe(380);
-			const { opacity } = leaving!;
-			expect(opacity[0]).toBe(1);
-			expect(opacity[opacity.length - 1]).toBeLessThan(0.02);
-			// It stays seen while it folds, and fades at the end.
-			expect(opacity[Math.round((opacity.length - 1) / 4)]).toBe(1);
-		} finally {
-			await page.close();
-		}
-	});
 });

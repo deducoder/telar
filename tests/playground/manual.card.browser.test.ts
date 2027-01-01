@@ -53,19 +53,4 @@ describe('Card in the page of Cards of the manual', () => {
 			await page.close();
 		}
 	}, 60000);
-
-	it('shows cards that open their detail, each one link with its title, and says when a card does', async () => {
-		const page = await openManual('components/surfaces', { width: 390, height: 844, touch: true });
-		try {
-			const demo = page.raw.locator('[data-demo="opens-its-detail"] [data-stage]');
-			await demo.locator('.t-card').first().waitFor();
-			const cards = await demo.locator('.t-card').evaluateAll((all) => all.map((card) => [card.classList.contains('t-card--open'), card.querySelectorAll('a').length, card.querySelector('h4 > a')!.textContent]));
-			expect(cards).toEqual([[true, 1, 'Mural del centro'], [true, 1, 'Taller de dibujo']]);
-			const text = await page.raw.locator('main').innerText();
-			for (const rule of ['Una tarjeta tiene botones o abre su detalle, no las dos cosas', 'todas las tarjetas abren su detalle o ninguna', 'La flecha «›» es de las filas']) expect(text).toContain(rule);
-			expect(text).not.toContain('sus botones actúan sin abrirla');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });

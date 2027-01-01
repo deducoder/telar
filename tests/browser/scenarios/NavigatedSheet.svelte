@@ -40,13 +40,11 @@
 
 	let current = $state(requests[0]);
 	let open = $state(false);
-	const w = window as unknown as { __open: () => void };
 	function show(request: (typeof requests)[number]) {
 		current = request;
 		history.pushState({ sheet: true }, '', '#sheet');
 		open = true;
 	}
-	w.__open = () => show(requests[0]);
 	// The sheet goes with the route: the back gesture closes it, and closing it by hand goes back
 	$effect(() => {
 		const close = () => (open = false);

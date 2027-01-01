@@ -196,16 +196,6 @@ describe('a list of Select with more than fits', () => {
 		});
 	});
 
-	it('opens with the option chosen in sight', async () => {
-		await open({ options: names(20), value: 'o14' }, async (page) => {
-			// Its first row is out of sight, so the list is measured from its field, 8 over it
-			const { top, end, field } = await shape(page);
-			const chosen = (await rows(page))[14];
-			expect(chosen.top).toBeGreaterThan(field.bottom + 8);
-			expect(chosen.bottom).toBeLessThan(field.bottom + 8 + end - top);
-		});
-	});
-
 	it.each([
 		['with names', names(20)],
 		['with a second line', names(20, { detail: 'Dice algo más' })],

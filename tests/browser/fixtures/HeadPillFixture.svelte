@@ -20,11 +20,6 @@
 		<h1>Inicio</h1>
 		<button type="button" class="t-iconbtn" aria-label="Leer código">{@render icon(code)}</button>
 	</header>
-	<!-- The ⋮ may be the trigger of a menu, which wraps it in a box of its own -->
-	<header id="wrapped" class="t-pagehead t-pagehead--tab">
-		<h1>Solicitudes</h1>
-		<div class="t-headpill" role="group" aria-label="Acciones de la página">{@render read()}<div style="position:relative;display:inline-block">{@render options()}</div></div>
-	</header>
 	<header id="long" class="t-pagehead t-pagehead--tab">
 		<h1>Solicitudes de la sucursal del centro histórico</h1>
 		<div class="t-headpill" role="group" aria-label="Acciones de la página">{@render read()}{@render options()}</div>

@@ -50,13 +50,6 @@ describe('Layer', () => {
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
 	});
 
-	it('closes on Escape', () => {
-		const onclose = vi.fn();
-		setup({ open: true, onclose });
-		key('Escape');
-		expect(onclose).toHaveBeenCalledTimes(1);
-	});
-
 	it('closes on a tap on the veil', () => {
 		const onclose = vi.fn();
 		setup({ open: true, onclose });

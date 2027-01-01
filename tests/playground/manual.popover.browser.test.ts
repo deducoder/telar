@@ -94,23 +94,4 @@ describe('the page of Popover in the manual', () => {
 			await page.close();
 		}
 	}, 60000);
-
-	it('lists its sections with no title of the boxes it draws', async () => {
-		const page = await openManual('components/popover', { width: 1280, height: 900 });
-		try {
-			expect(await page.raw.locator('.t-toc:not(.t-toc--compact) a').allTextContents().then((all) => all.map((one) => one.trim()))).toEqual(['Try it', 'Examples', 'Information', 'Settings of a row', 'Breakdown of a value', 'A field that is saved', 'States', 'Props', 'Which one', 'Rules']);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
-	it('says when to use the pieces next to it', async () => {
-		const page = await openManual('components/popover', { width: 1280, height: 900 });
-		try {
-			const text = await page.raw.locator('main').innerText();
-			for (const piece of ['Tooltip', 'Menu', 'Dialog', 'Sheet']) expect(text).toMatch(new RegExp(`\\t${piece}\\b`));
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });

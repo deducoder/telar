@@ -5,16 +5,12 @@
 	const named = (labels: string[]) => labels.map((label) => ({ value: `id-${label}`, label }));
 	// svelte-ignore state_referenced_locally
 	let options = $state.raw(named(['Campeche', 'Ciudad de México', 'Comitán', 'Guadalajara', 'San Juan Chamula', 'San Luis Potosí'].slice(0, Number(count))));
-	let searching = $state<string>();
 	let city = $state<string | null>(null);
-	const asked: string[] = [];
 
 	// The server of a product, which answers when the test says and with what it says
 	Object.assign(window, {
-		asked,
-		give(labels: string[], looking?: string) {
+		give(labels: string[]) {
 			options = named(labels);
-			searching = looking;
 		}
 	});
 </script>
@@ -26,8 +22,7 @@
 			id="city"
 			label="Ciudad"
 			{options}
-			{searching}
-			onsearch={search === 'true' ? (text) => asked.push(text) : undefined}
+			onsearch={search === 'true' ? () => {} : undefined}
 			emptyLabel={(text) => `No hay ciudades con «${text}».`}
 			countLabel={(count) => `${count} ciudades`}
 			clearLabel="Quitar la ciudad"

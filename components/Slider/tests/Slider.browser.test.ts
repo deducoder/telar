@@ -31,35 +31,6 @@ describe('Slider as it is seen', () => {
 		}
 	});
 
-	it.each([
-		[{ value: 1250, max: 5000, type: 'money', decimals: 0 }, '$1,250'],
-		[{ value: 15, type: 'percent' }, '15\u00a0%'],
-		[{ value: 12500, max: 20000 }, '12,500'],
-		[{ value: 2.24, max: 4, step: 'any', decimals: 1 }, '2.2'],
-		[{ value: 2.24, max: 4, step: 'any', decimals: 1 }, '2.2 ×', '×']
-	])('writes its value as Field does: %j', async (given, wanted, unit = '') => {
-		const page = await open(given, { props: { unit } });
-		try {
-			expect(await text(page)).toBe(wanted);
-			expect(await slider(page).getAttribute('aria-valuetext')).toBe(wanted);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('says under it its help or, in its place, what is wrong', async () => {
-		const page = await open({ value: 20, help: 'Desde tu casa.' });
-		try {
-			const heard = () => slider(page).evaluate((one) => document.getElementById(one.getAttribute('aria-describedby') ?? '')?.textContent);
-			expect(await heard()).toBe('Desde tu casa.');
-			await page.raw.evaluate(() => (window as any).change({ error: 'Ahí no llegamos.' }));
-			expect(await heard()).toBe('Ahí no llegamos.');
-			expect(await slider(page).getAttribute('aria-invalid')).toBe('true');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('breaks a long name and a long value at 320 with nothing out of its place, also on a phone at 200 %', async () => {
 		for (const width of [320, 195]) {
 			const page = await open({ label: 'Distancia máxima a la que quieres que lleguen tus entregas', value: 20 }, { width, props: { unit: 'kilómetros desde la puerta de tu casa' } });

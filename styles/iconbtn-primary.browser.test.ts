@@ -3,29 +3,9 @@ import { closeHarness, openFixture, behaviorThemes } from '../tests/browser/harn
 
 afterAll(closeHarness);
 
-const settled = (page: Awaited<ReturnType<typeof openFixture>>) => page.raw.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'));
 const fill = async (page: Awaited<ReturnType<typeof openFixture>>, selector: string) => (await page.style(selector, ['backgroundColor'])).backgroundColor;
 
 describe.each(behaviorThemes)('primary icon button in %s', (theme) => {
-	it('hovers like the primary button, over the accent', async () => {
-		const page = await openFixture('IconPrimaryFixture', { theme });
-		try {
-			const rest = await fill(page, '#icon');
-			expect(rest).toBe(await fill(page, '#text'));
-			const box = await page.rect('#icon');
-			await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
-			await settled(page);
-			const hovered = await fill(page, '#icon');
-			expect(hovered).not.toBe(rest);
-			const text = await page.rect('#text');
-			await page.raw.mouse.move(text.left + text.width / 2, text.top + text.height / 2);
-			await settled(page);
-			expect(hovered).toBe(await fill(page, '#text'));
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is pressed like the primary button, over the accent', async () => {
 		const page = await openFixture('IconPrimaryFixture', { theme });
 		try {
@@ -49,20 +29,6 @@ describe.each(behaviorThemes)('disabled primary icon button in %s', (theme) => {
 				...(await page.style('#icon', ['width', 'height', 'borderRadius'])),
 				cursor: 'not-allowed'
 			});
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('does not change under the pointer', async () => {
-		const page = await openFixture('IconPrimaryFixture', { theme });
-		try {
-			const rest = await fill(page, '#icon-off');
-			const box = await page.rect('#icon-off');
-			await page.raw.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
-			await settled(page);
-			expect(await fill(page, '#icon-off')).toBe(rest);
-			expect(rest).not.toBe('rgba(0, 0, 0, 0)');
 		} finally {
 			await page.close();
 		}

@@ -55,5 +55,5 @@ Entre un círculo y el siguiente queda un corte, no una orilla pintada, así que
 
 | File | Description |
 |---|---|
-| `tests/AvatarGroup.svelte.test.ts` | las primeras personas y cuántas faltan; que no hay cuenta cuando caben todas; el tope de 99; un `max` de 0 o menos, y una lista vacía (jsdom) |
-| `tests/AvatarGroup.browser.test.ts` | las medidas y lo que se encima cada círculo; el corte sobre cualquier fondo; que conserva su tamaño al final de una fila; una lista que cambia, y que un lector de pantalla oye su nombre una sola vez |
+| `tests/AvatarGroup.svelte.test.ts` | las primeras personas y cuántas faltan; que no hay cuenta cuando caben todas; el tope de 99; un `max` de 0 o menos; una lista vacía, y una lista y un número que cambian (jsdom) |
+| `tests/AvatarGroup.browser.test.ts` | las medidas y lo que se encima cada círculo; el corte sobre cualquier fondo; que conserva su tamaño al final de una fila, y que un lector de pantalla oye su nombre una sola vez |

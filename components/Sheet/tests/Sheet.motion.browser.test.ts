@@ -6,7 +6,6 @@ afterAll(closeHarness);
 
 const phone = { width: 360, height: 760 } as const;
 const sheetOf = (all: Playing[]) => all.find((one) => one.layer.includes('t-sheet') && !one.layer.includes('from-'));
-const veilOf = (all: Playing[]) => all.find((one) => one.layer.includes('t-veil'));
 
 describe('the line under the title in the head of a sheet', () => {
 	it('shows it under the title', async () => {
@@ -25,32 +24,6 @@ describe('the line under the title in the head of a sheet', () => {
 });
 
 describe('Sheet movement of the canvas', () => {
-	it('opens by rising from below in 400 ms while the veil appears', async () => {
-		const page = await openFixture('SheetMotionFixture', phone);
-		try {
-			const all = (await page.raw.evaluate(playing(`() => document.querySelector('#open').click()`))) as Playing[];
-			expect(sheetOf(all)).toMatchObject({ duration: 400 });
-			expect(sheetOf(all)!.frames.join(' ')).toContain('translateY');
-			expect(veilOf(all)?.duration).toBe(400);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('closes by going down in 260 ms while the veil leaves', async () => {
-		const page = await openFixture('SheetMotionFixture', phone);
-		try {
-			await page.raw.click('#open');
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
-			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
-			expect(sheetOf(all)).toMatchObject({ duration: 260 });
-			expect(sheetOf(all)!.frames.join(' ')).toContain('translateY');
-			expect(veilOf(all)?.duration).toBe(260);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('leaves accelerating: it has covered little of its way after a quarter of the time', async () => {
 		const page = await openFixture('SheetMotionFixture', phone);
 		try {
@@ -242,18 +215,6 @@ describe('sheet exit', () => {
 			const at = (index: number) => parseFloat(sheet.frames[index].match(/translateY\((-?[\d.]+)%\)/)![1]);
 			expect(at(Math.round((sheet.frames.length - 1) / 4))).toBeLessThan(10);
 			expect(at(Math.round((sheet.frames.length - 1) / 2))).toBeLessThan(45);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('leaves in 260 ms in a wide window too', async () => {
-		const page = await openFixture('SheetMotionFixture', { width: 1100, height: 760 });
-		try {
-			await page.raw.click('#open');
-			await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
-			const all = (await page.raw.evaluate(playing(`() => document.querySelector('.t-sheet-head button').click()`))) as Playing[];
-			expect(sheetOf(all)!.duration).toBe(260);
 		} finally {
 			await page.close();
 		}

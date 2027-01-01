@@ -38,4 +38,4 @@ Varios juntos van dentro de un `t-meters`. Un lector de pantalla lo oye como un 
 | File | Description |
 |---|---|
 | `tests/Meter.svelte.test.ts` | su nombre, su valor como lo escribe el producto y su barra; cómo se lo dice a un lector de pantalla; cuándo está lleno; que queda vacío con un total que no es un número mayor que 0, y que la barra no se sale con un valor fuera de lugar (jsdom) |
-| `tests/Meter.browser.test.ts` | que se dibuja igual que `t-meter` escrito a mano, suelto y en `t-meters`; que lleno conserva el acento, y que se oye una sola vez, como un medidor |
+| `tests/Meter.browser.test.ts` | que se dibuja igual que `t-meter` escrito a mano, suelto y en `t-meters`, a la mitad y lleno |

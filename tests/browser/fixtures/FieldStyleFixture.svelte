@@ -24,11 +24,6 @@
 		<input id="c" class="t-input" value="MURAL10" />
 		<div class="t-field-foot"><div role="status"><span class="t-help t-help--info">{@render symbol('running', true)}Revisando el código…</span></div></div>
 	</div>
-	<div class="t-field" id="done">
-		<label class="t-label" for="d">Código</label>
-		<input id="d" class="t-input is-ok" value="MURAL10" />
-		<div class="t-field-foot"><div role="status"><span class="t-help t-help--success">{@render symbol('done')}Tienes 10 % de descuento.</span></div></div>
-	</div>
 	<div class="t-affix t-affix--fit" id="money" style="--pre:10px"><span class="pre" style="width:10px">$</span><input class="t-input" value="80.00" aria-label="Monto" /></div>
 	<div class="t-affix t-affix--fit" id="phone" style="--pre:30px"><span class="pre" style="width:30px">+52</span><input class="t-input" value="55 1234 5678" aria-label="Teléfono" /></div>
 	<div class="t-affix t-affix--fit" id="usd" style="--pre:10px;--suf:34px"><span class="pre">$</span><input class="t-input" value="80.00" aria-label="Transferencia" /><span class="suf" style="width:34px">USD</span></div>

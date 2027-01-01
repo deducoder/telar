@@ -131,7 +131,8 @@ Un valor fuera de `min` y `max` se dibuja en el límite más cercano, y uno que 
 
 | File | Description |
 |---|---|
-| `tests/Slider.browser.test.ts` | cómo se ve y cómo escribe su valor; que se detiene en cada salto y sin ellos se queda donde se suelta; que el círculo y el color se mueven a la vez; el teclado, su anillo y lo que se oye; que sigue al producto; sus límites; desactivado, y que Safari no le pone nada suyo |
+| `tests/Slider.svelte.test.ts` | cómo escribe su valor; su ayuda o su error; que un botón llega al siguiente lugar, también con una lista o con decimales; y cuándo no hay marcas (jsdom) |
+| `tests/Slider.browser.test.ts` | cómo se ve; que se detiene en cada salto y sin ellos se queda donde se suelta; que el círculo y el color se mueven a la vez; el teclado, su anillo y lo que se oye; que sigue al producto; sus límites; desactivado, y que Safari no le pone nada suyo |
 | `tests/Slider.buttons.browser.test.ts` | con botones: que un toque avanza un salto, que siguen al mantenerlos y se apagan en el límite; cuándo se entera el producto; el teclado y lo que se oye |
 | `tests/Slider.marks.browser.test.ts` | las marcas, en cada salto o donde dice el producto, y su color bajo el de la barra; el color desde un origen, y los textos de los extremos |
 | `tests/Slider.range.browser.test.ts` | con dos círculos: que nunca se cruzan y guardan su distancia, con el puntero y con el teclado; que se separan si están en el mismo lugar; que se mueve el más cercano; lo que se oye, y que con el dedo la página se sigue desplazando |

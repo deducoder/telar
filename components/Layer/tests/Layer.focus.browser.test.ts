@@ -80,22 +80,6 @@ describe('a sheet that is open when the page loads', () => {
 	});
 });
 
-describe('the destructive dialog', () => {
-	it('keeps Cancel focused as a secondary button, with no ring until the keyboard is used', async () => {
-		const page = await openFixture('FocusFixture', { touch: true });
-		try {
-			await open(page, 'tap', '#open-destructive', '.t-dialog .t-btn--secondary');
-			const before = await ring(page);
-			expect(before.is).toContain('t-btn--secondary');
-			expect(before.drawn).toBe(false);
-			await page.raw.keyboard.press('Shift');
-			expect((await ring(page)).drawn).toBe(true);
-		} finally {
-			await page.close();
-		}
-	});
-});
-
 describe('a sheet of a phone that opens on a field', () => {
 	// What the field shows at the moment it is focused: Safari of an iPhone opens its keyboard then, and scrolls the screen
 	// to a field that is not on it

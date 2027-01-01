@@ -184,24 +184,4 @@ describe('the page of Dialog in the manual', () => {
 			await page.close();
 		}
 	});
-
-	it('says when a dialog goes, when a sheet and when a side panel, and that the product chooses', async () => {
-		const page = await openManual('components/dialog', { width: 1280, height: 800 });
-		try {
-			const rows = await page.raw.locator('table').last().locator('tbody tr').evaluateAll((all) => all.map((row) => [...row.children].slice(0, 2).map((cell) => cell.textContent!.trim())));
-			expect(rows).toEqual([
-				['Una tarea corta con campos, en el teléfono', 'Sheet'],
-				['Una tarea corta con campos, en tableta y computadora', 'Dialog'],
-				['Confirmar una pérdida o una decisión que no se deshace', 'Dialog'],
-				['El detalle de un elemento, en el teléfono', 'Sheet'],
-				['El detalle de un elemento, en tableta', 'Dialog'],
-				['El detalle de un elemento, en computadora', 'Side panel'],
-				['Un detalle ancho, a varias columnas, en computadora', 'Dialog']
-			]);
-			const text = await page.raw.locator('main').innerText();
-			expect(text).toContain('El producto elige cuál muestra');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
 });

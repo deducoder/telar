@@ -25,6 +25,11 @@ describe('the surface of each size of screen', () => {
 		for (const row of [...DETAIL, ...TASK, ['Confirmar una pérdida o una decisión que no se deshace', 'Dialog']]) expect(docs.which?.rows).toContainEqual(row);
 	});
 
+	it('is told in the page of Dialog in order, up to the detail with several columns, and that the product chooses', () => {
+		expect(dialog.which!.rows.map(([need, use]) => [need, use])).toEqual([...TASK, ['Confirmar una pérdida o una decisión que no se deshace', 'Dialog'], ...DETAIL, ['Un detalle ancho, a varias columnas, en computadora', 'Dialog']]);
+		expect(dialog.rules!.join(' ')).toContain('El producto elige cuál muestra');
+	});
+
 	it('gives a short step a dialog out of the phone in Menus too', () => {
 		expect(menus.which!.rows.map(([need, use]) => [need, use])).toContainEqual(['El mismo paso, en tableta y computadora', 'Dialog']);
 	});

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import CodeBlock from '../../../components/CodeBlock/CodeBlock.svelte';
 
-	let { theme = 'light', compact = false, both = true }: { theme?: string; compact?: boolean | string; both?: boolean | string } = $props();
+	let { theme = 'light', compact = false }: { theme?: string; compact?: boolean | string } = $props();
 	const on = (value: boolean | string) => value === true || value === 'true';
 
 	const svelte = `<script>
@@ -22,7 +22,7 @@
 	<div style="max-width:820px">
 		<CodeBlock
 			svelte={svelte}
-			html={on(both) ? html : undefined}
+			{html}
 			file="Vista.svelte"
 			kind="Componente OptionGroup"
 			label="Código de Vista.svelte"

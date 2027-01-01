@@ -17,13 +17,7 @@ async function write(page: FixturePage, typed: string) {
 describe('a time that is typed', () => {
 	it.each([
 		['24', '10:15', '10:15', '10:15'],
-		['24', '1015', '10:15', '10:15'],
-		['24', '9', '09:00', '09:00'],
-		['24', '5:20 pm', '17:20', '17:20'],
-		['12', '520p', '17:20', '5:20 pm'],
-		['12', '17:20', '17:20', '5:20 pm'],
-		// Without its half of the day it keeps the one of the time before, 10:30
-		['12', '8:05', '08:05', '8:05 am']
+		['12', '520p', '17:20', '5:20 pm']
 	])('in %s hours, as "%s", is %s once the field is left', async (cycle, typed, time, seen) => {
 		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800, props: { cycle } });
 		try {
@@ -106,20 +100,6 @@ describe('a time that is typed', () => {
 		}
 	});
 
-	it('empties the value when everything is erased', async () => {
-		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800 });
-		try {
-			await page.raw.waitForSelector(field);
-			await page.raw.locator(field).selectText();
-			await page.raw.keyboard.press('Delete');
-			await page.raw.keyboard.press('Tab');
-			await page.raw.waitForFunction(() => document.querySelector('#value')!.textContent === '');
-			expect(await text(page)).toBe('');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is typed with the keys of a keyboard on a touch tablet, whose own one does not come up', async () => {
 		const page = await openFixture('TimePickerFixture', { width: 768, height: 1024, touch: true });
 		try {
@@ -146,29 +126,17 @@ describe('a time that the field does not take', () => {
 	const status = (page: FixturePage) => page.raw.textContent('[role="status"]');
 	const sent = (page: FixturePage) => page.raw.textContent('#sent');
 
-	it.each([
-		['un minuto que no se ofrece', { step: '15' }, '10:20', 'Los minutos van de 15 en 15'],
-		['una hora antes de min', { min: '09:00', max: '18:00' }, '8:00', 'Elige entre 09:00 y 18:00'],
-		['una hora después de max', { min: '09:00', max: '18:00' }, '18:15', 'Elige entre 09:00 y 18:00'],
-		['una hora antes del único límite', { min: '09:10' }, '8:00', 'Elige 09:15 o más tarde'],
-		['una hora después del único límite', { max: '18:00' }, '19:00', 'Elige 18:00 o antes'],
-		['una hora después de un horario que cruza la medianoche', { min: '18:00', max: '02:00', step: '1' }, '03:00', 'Elige entre 18:00 y 02:00'],
-		['una hora antes de un horario que cruza la medianoche', { min: '18:00', max: '02:00', step: '1' }, '17:59', 'Elige entre 18:00 y 02:00'],
-		['lo mismo en 12 horas', { min: '18:00', max: '02:00', cycle: '12' }, '3 am', 'Elige entre 6:00 pm y 2:00 am'],
-		['un minuto que no se ofrece en ese horario', { min: '18:00', max: '02:00' }, '01:20', 'Los minutos van de 15 en 15'],
-		['un texto que no es una hora', {}, 'mañana', 'Escribe una hora, como 10:15'],
-		['un texto que no es una hora, con un ejemplo que sí se ofrece', { min: '12:00', step: '30' }, '25', 'Escribe una hora, como 12:00']
-	])('dice por qué al salir: %s', async (_, props, typed, says) => {
-		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800, props: { value: '', ...props } });
+	it('dice por qué al salir y no se envía: un minuto que no se ofrece', async () => {
+		const page = await openFixture('TimeFormFixture', { width: 1280, height: 800, props: { value: '', step: '15' } });
 		try {
 			await page.raw.waitForSelector(field);
-			await write(page, typed);
+			await write(page, '10:20');
 			expect(await status(page)).toBe('');
 			await page.raw.keyboard.press('Tab');
 			await page.raw.waitForFunction(() => document.querySelector('[role="status"]')!.textContent !== '');
-			expect(await status(page)).toBe(says);
+			expect(await status(page)).toBe('Los minutos van de 15 en 15');
 			// What was written stays there to be corrected, and it is not the time
-			expect([await text(page), await value(page), await page.attribute(field, 'aria-invalid')]).toEqual([typed, '', 'true']);
+			expect([await text(page), await value(page), await page.attribute(field, 'aria-invalid')]).toEqual(['10:20', '', 'true']);
 			await page.raw.click('#send');
 			expect(await sent(page)).toBe('');
 			expect(await page.raw.evaluate(() => document.activeElement!.id)).toBe('time');

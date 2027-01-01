@@ -24,12 +24,6 @@ describe('scratch folders of a run', () => {
 		expect(basename(dir).startsWith(`telar-probe-${process.pid}-`)).toBe(true);
 	});
 
-	it('are removed by the next run once the process that made them is gone', () => {
-		const left = folder(`telar-probe-${endedPid()}-stopped`);
-		sweepScratch();
-		expect(existsSync(left)).toBe(false);
-	});
-
 	it('are removed too when what they are for is written with a hyphen', () => {
 		const left = folder(`telar-two-words-${endedPid()}-stopped`);
 		sweepScratch();

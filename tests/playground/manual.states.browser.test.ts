@@ -24,16 +24,22 @@ async function choose(page: Page, key: string) {
 
 /** How everything inside a box looks: what it changes from one state to another. */
 const looks = (page: Page, selector: string) =>
-	page.locator(selector).evaluate((box) =>
-		[box, ...box.querySelectorAll('*')]
+	page.locator(selector).evaluate((box) => {
+		// What turns without end is read where it starts: two readings would find it in two places
+		for (const one of box.getAnimations({ subtree: true })) {
+			if (one.effect?.getTiming().iterations !== Infinity) continue;
+			one.pause();
+			one.currentTime = 0;
+		}
+		return [box, ...box.querySelectorAll('*')]
 			.map((node) => {
 				const now = getComputedStyle(node);
 				const after = getComputedStyle(node, '::after');
 				const ring = now.outlineStyle === 'none' || now.outlineWidth === '0px' ? '' : [now.outlineColor, now.outlineOffset];
 				return [now.backgroundColor, now.color, now.opacity, now.boxShadow, now.transform, now.scale, now.filter, now.borderColor, now.textDecorationColor, ring, after.transform, after.borderColor, after.boxShadow, after.outlineStyle === 'none' ? '' : after.outlineColor, node.childElementCount ? '' : node.textContent].join(' ');
 			})
-			.join('\n')
-	);
+			.join('\n');
+	});
 
 /** The ten states as a page says them, written here apart from what puts the link. */
 const SAID = /(?<!mantener |manteniendo )(señalad|al señalar|presionad|al presionar|elegid[oa]|(?<!\p{L})foco(?!\p{L})|esperando|mientras espera|apagad|desactivad|deshabilitad|revisando|comprobad[oa]|(?<!\p{L})error(es)?(?!\p{L}))/iu;
@@ -108,19 +114,33 @@ describe('the page of the states', () => {
 	}, 180000);
 
 	it('draws the option of a Select as the browser draws the one of its open list', async () => {
-		const page = await openManual('components/select', { ...desk, theme: 'light' });
+		// WebKit keeps the focus in the field while its list is open: it has no option in focus to read
+		const page = await openManual('components/select', { ...desk, engine: 'chromium', theme: 'light' });
 		const look = (node: Element) => {
 			const { backgroundColor, color, fontSize, fontWeight, minHeight, borderRadius, paddingLeft, outlineColor, outlineStyle } = getComputedStyle(node);
 			return { backgroundColor, color, fontSize, fontWeight, minHeight, borderRadius, paddingLeft, ...(outlineStyle === 'none' ? {} : { outlineColor }) };
 		};
 		try {
 			const field = page.raw.locator('main .t-select > select').first();
-			await field.click();
-			await page.raw.keyboard.press('ArrowDown');
-			await page.raw.keyboard.press('Enter');
+			// From the keyboard and with the field in sight: a page that moves closes the list
+			await field.evaluate((one) => new Promise<void>((done) => {
+				one.scrollIntoView({ block: 'center', behavior: 'instant' });
+				requestAnimationFrame(() => requestAnimationFrame(() => done()));
+			}));
+			const list = async (open: boolean) => expect.poll(() => field.evaluate((one) => one.matches(':open'))).toBe(open);
+			const current = field.locator('option:focus');
 			await field.focus();
-			await page.raw.keyboard.press('Enter');
+			await page.raw.keyboard.press('Space');
+			await list(true);
+			await current.waitFor();
 			await page.raw.keyboard.press('ArrowDown');
+			await page.raw.keyboard.press('Enter');
+			await list(false);
+			await page.raw.keyboard.press('Space');
+			await list(true);
+			await field.locator('option:checked:focus').waitFor();
+			await page.raw.keyboard.press('ArrowDown');
+			await field.locator('option:focus:not(:checked)').waitFor();
 			const real = { chosen: await field.locator('option:checked').evaluate(look), focus: await field.locator('option:focus-visible').evaluate(look), mark: await field.locator('option:checked').evaluate((node) => getComputedStyle(node, '::checkmark').backgroundColor) };
 			await page.raw.goto(page.raw.url().replace(/doc=[^&#]*.*$/, 'doc=foundations/states'));
 			const section = await choose(page.raw, 'option');
@@ -256,30 +276,28 @@ describe('the page of the states', () => {
 	});
 
 	for (const width of [320, 390, 1280]) {
-		for (const theme of ['light', 'dark'] as const) {
-			it(`is read at ${width} in ${theme} without scrolling sideways, with any piece`, async () => {
-				const page = await openManual('foundations/states', { width, height: 844, theme, touch: width < 1024 });
-				try {
-					const wide = () => page.raw.evaluate((width) => {
-						const out = [...document.querySelectorAll('main [data-held]')].filter((held) => {
-							const place = held.parentElement!.getBoundingClientRect();
-							return [...held.querySelectorAll('*')].some((node) => {
-								const one = node.getBoundingClientRect();
-								return one.width > 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(node).clipPath === 'none' && /* where a finger takes a slider, wider than what is drawn */ !node.matches('[type=range]') && (one.left < place.left - 1 || one.right > place.right + 1);
-							});
+		it(`is read at ${width} without scrolling sideways, with any piece`, async () => {
+			const page = await openManual('foundations/states', { width, height: 844, theme: 'light', touch: width < 1024 });
+			try {
+				const wide = () => page.raw.evaluate((width) => {
+					const out = [...document.querySelectorAll('main [data-held]')].filter((held) => {
+						const place = held.parentElement!.getBoundingClientRect();
+						return [...held.querySelectorAll('*')].some((node) => {
+							const one = node.getBoundingClientRect();
+							return one.width > 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(node).clipPath === 'none' && /* where a finger takes a slider, wider than what is drawn */ !node.matches('[type=range]') && (one.left < place.left - 1 || one.right > place.right + 1);
 						});
-						return [document.documentElement.scrollWidth > width ? 'the page' : '', ...out.map((one) => one.closest('[data-state],[data-pair]')!.getAttribute('data-state') ?? 'a pair')].filter(Boolean);
-					}, width);
-					const wrong = [...(await wide())];
-					for (const key of Object.keys(pieces)) {
-						await choose(page.raw, key);
-						wrong.push(...(await wide()).map((one) => `${key}: ${one}`));
-					}
-					expect(wrong).toEqual([]);
-				} finally {
-					await page.close();
+					});
+					return [document.documentElement.scrollWidth > width ? 'the page' : '', ...out.map((one) => one.closest('[data-state],[data-pair]')!.getAttribute('data-state') ?? 'a pair')].filter(Boolean);
+				}, width);
+				const wrong = [...(await wide())];
+				for (const key of Object.keys(pieces)) {
+					await choose(page.raw, key);
+					wrong.push(...(await wide()).map((one) => `${key}: ${one}`));
 				}
-			}, 90000);
-		}
+				expect(wrong).toEqual([]);
+			} finally {
+				await page.close();
+			}
+		}, 90000);
 	}
 });

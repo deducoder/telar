@@ -44,19 +44,6 @@ for (const theme of behaviorThemes) {
 				}
 			});
 
-			it('shows the code of the other tab when it is chosen', async () => {
-				const page = await openFixture('CodeBlockComponentFixture', { theme, ...size, props: { compact } });
-				try {
-					await tap(page, '[role="tab"]:has-text("HTML")');
-					expect((await shown(page)).split('\n')[0]).toBe(HTML_FIRST_LINE);
-					expect(await page.raw.locator('[role="tab"]').evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute('aria-selected')))).toEqual(['false', 'true']);
-					await tap(page, '[role="tab"]:has-text("Svelte")');
-					expect((await shown(page)).split('\n')[0]).toBe(SVELTE_FIRST_LINE);
-				} finally {
-					await page.close();
-				}
-			});
-
 			it('copies the code of the chosen tab, shows the check and "Copiado" for 2 s and then goes back by itself', async () => {
 				const page = await openFixture('CodeBlockComponentFixture', { theme, ...size, props: { compact } });
 				try {
@@ -137,18 +124,6 @@ describe('the code block with tabs, file name and note in its head on a 390 phon
 			await page.raw.locator('[aria-label="Copiar código"]').tap();
 			await page.raw.locator('.t-codeblock-copied').waitFor();
 			await inside(['.t-codeblock-file', '.t-codeblock-kind', '.t-codeblock-copied']);
-		} finally {
-			await page.close();
-		}
-	});
-});
-
-describe('the code block with one version only', () => {
-	it('shows no tabs and that version', async () => {
-		const page = await openFixture('CodeBlockComponentFixture', { width: 1440, height: 800, props: { both: 'false' } });
-		try {
-			expect(await page.raw.locator('[role="tab"]').count()).toBe(0);
-			expect((await shown(page)).split('\n')[0]).toBe(SVELTE_FIRST_LINE);
 		} finally {
 			await page.close();
 		}

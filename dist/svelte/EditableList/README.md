@@ -81,6 +81,6 @@ La fila que se arrastra se levanta como un marco redondeado de 8 alrededor de su
 
 | File | Description |
 |---|---|
-| `tests/EditableList.svelte.test.ts` | las filas, agregar, quitar, ordenar, la variante sin monto, la lista sin filas, la línea que dice cuál fila tiene error y el envío con su formulario (jsdom) |
+| `tests/EditableList.svelte.test.ts` | las filas, agregar, quitar, ordenar, la variante sin monto y sus encabezados, la lista sin filas, la línea que dice cuál fila tiene error y el envío con su formulario (jsdom) |
 | `tests/EditableList.server.test.ts` | dibujada en el servidor, cada campo con su nombre y su valor, para enviarse sin JavaScript, y la fila en blanco de una lista sin filas |
 | `tests/EditableList.browser.test.ts` | los encabezados alineados con sus campos, el botón de agregar centrado bajo la lista, el arrastre y qué pasa si la lista desaparece durante uno |

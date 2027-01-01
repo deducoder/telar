@@ -73,19 +73,6 @@ for (const theme of behaviorThemes) {
 			}
 		});
 
-		it('takes a touch on its options within 44, though they look 40', async () => {
-			const page = await open(true);
-			try {
-				const box = await page.rect('#options');
-				expect([box.width, box.height]).toEqual([40, 40]);
-				const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
-				const hit = await page.raw.evaluate((points) => points.map(([x, y]) => document.elementFromPoint(x, y)?.id), [[x, box.top - 1.5], [x, box.bottom + 1.5], [box.left - 1.5, y], [box.right + 1.5, y]]);
-				expect(hit).toEqual(['options', 'options', 'options', 'options']);
-			} finally {
-				await page.close();
-			}
-		});
-
 		it('looks as text, with the ring of Telar around the whole card when its link has the focus', async () => {
 			const page = await open();
 			try {

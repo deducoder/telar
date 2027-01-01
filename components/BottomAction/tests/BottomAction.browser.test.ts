@@ -25,15 +25,5 @@ for (const theme of behaviorThemes) {
 		it('measures, rests and keeps the list clear as the classes alone', async () => {
 			for (const width of [390, 1024]) expect(await measure('BottomActionFixture', width)).toEqual(await measure('ActionBarFixture', width));
 		});
-
-		it('shows the wait past 300 ms, standing still with reduced motion', async () => {
-			const page = await openFixture('BottomActionFixture', { ...phone, theme, reducedMotion: true, props: { busy: 'yes' } });
-			try {
-				await page.raw.waitForSelector('.t-actionbar > .t-btn.is-busy .t-spin');
-				expect((await page.style('.t-actionbar .t-spin', ['animationName'])).animationName).toBe('none');
-			} finally {
-				await page.close();
-			}
-		});
 	});
 }

@@ -1,8 +1,12 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { accentRows, listed, measure, modes, overprint, palette, roleContrast, show, takenBy, tokens, tone, type ColorTokens } from './manual/color/color';
+import ColorRoles from './manual/pages/foundations/color-roles.svelte';
+import { shareTheme, type useTheme } from './theme.svelte';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const copy = (): ColorTokens => JSON.parse(JSON.stringify(tokens));
@@ -101,5 +105,21 @@ describe('the accents and the brand colors', () => {
 	it('knows which roles take a primitive in each mode', () => {
 		expect(takenBy(tokens, 'lino', 'light')).toEqual(['surface-alt', 'surface-inset']);
 		expect(takenBy(tokens, 'carbon', 'dark')).toEqual(['surface-alt', 'surface-raised']);
+	});
+});
+
+describe('the rule of the veil', () => {
+	it('is told on the color roles page', () => {
+		// Its links follow the theme that the frame of the manual shares
+		const framed: Component = (out, props) => {
+			shareTheme({ view: undefined } as ReturnType<typeof useTheme>);
+			return ColorRoles(out, props);
+		};
+		const list = render(framed).body.match(/<ol class="rules[^"]*">([\s\S]*?)<\/ol>/)![1];
+		const rules = [...list.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => item.replace(/<[^>]*>/g, ''));
+		const veil = rules.find((rule) => rule.startsWith('Velo encima de una superficie'));
+		expect(veil).toBeDefined();
+		expect(veil).toContain('no se invierte dentro de una caja');
+		expect(rules.some((rule) => rule.startsWith('Relleno distinto a su contenedor'))).toBe(false);
 	});
 });

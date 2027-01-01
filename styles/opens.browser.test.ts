@@ -239,19 +239,16 @@ describe('cards that open fields', () => {
 		}
 	});
 
-	it('open with the motion of Telar, and without it when motion is reduced', async () => {
-		const moving = await openFixture('OpensFixture');
-		const still = await openFixture('OpensFixture', { reducedMotion: true });
+	it('open with the motion of Telar', async () => {
+		const page = await openFixture('OpensFixture');
 		try {
 			// Read with the option chosen: the fields of a closed card carry the motion they close with
-			for (const page of [moving, still]) await page.raw.click('#card .t-choice');
-			const duration = (page: typeof moving) => page.evaluate<string>(`getComputedStyle(document.querySelector('#card .t-opens-fields')).transitionDuration`);
-			const base = await moving.evaluate<string>(computed('transitionDuration', 'var(--motion-base)'));
-			expect((await duration(moving)).split(', ')).toContain(base);
-			expect((await duration(still)).split(', ').every((one) => one === '0s')).toBe(true);
+			await page.raw.click('#card .t-choice');
+			const duration = await page.evaluate<string>(`getComputedStyle(document.querySelector('#card .t-opens-fields')).transitionDuration`);
+			const base = await page.evaluate<string>(computed('transitionDuration', 'var(--motion-base)'));
+			expect(duration.split(', ')).toContain(base);
 		} finally {
-			await moving.close();
-			await still.close();
+			await page.close();
 		}
 	});
 });

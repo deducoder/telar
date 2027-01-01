@@ -570,9 +570,23 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await openFixture('MenusFixture', { width: 390, height: 664 });
 		try {
 			await page.raw.waitForSelector('button[aria-label="first"]');
-			await opens(page, first);
-			await page.raw.waitForFunction(() => scrollY > 2);
-			await opens(page, second);
+			// The second one opens as soon as the page is on its way, and each frame is 16 ms for the page: on a slow machine it would be almost there, where the second one fits and the page has to go nowhere
+			await page.raw.evaluate(([first, second]) => {
+				const draw = window.requestAnimationFrame.bind(window);
+				let [frame, now] = [0, 0];
+				window.requestAnimationFrame = (run) =>
+					draw((at) => {
+						if (at !== frame) [frame, now] = [at, now + 16];
+						run(now);
+					});
+				const which = (window as unknown as { __which: (value: string) => void }).__which;
+				addEventListener('scroll', function start() {
+					if (scrollY <= 2) return;
+					removeEventListener('scroll', start);
+					which(second);
+				});
+				which(first);
+			}, [first, second]);
 			await expect.poll(async () => (await page.rect(`button[aria-label="${second}"]`)).top).toBeLessThanOrEqual(226);
 			await longer(page);
 			const [button, menu] = [await page.rect(`button[aria-label="${second}"]`), await page.rect(MENU)];

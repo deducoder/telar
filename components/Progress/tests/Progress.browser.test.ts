@@ -105,17 +105,6 @@ describe('Progress, as it is drawn', () => {
 			await page.close();
 		}
 	});
-
-	it('is heard once, as a progressbar', async () => {
-		const page = await openFixture('ProgressFixture');
-		try {
-			const heard = await page.raw.locator('#failed').ariaSnapshot();
-			expect(heard).toContain('- progressbar "Subiendo 3 fotos"');
-			expect(heard).not.toMatch(/- text|- img|meter/);
-		} finally {
-			await page.close();
-		}
-	});
 });
 
 /** Moves the piece on as a product does, and what moves in it right after. */
@@ -232,16 +221,6 @@ describe('Progress, while what is left is not known', () => {
 			expect(await page.raw.locator('#piece :is(svg, .t-progress-end)').count()).toBe(0);
 			expect(await page.raw.locator('#piece').ariaSnapshot()).toBe('- progressbar "Subiendo 3 fotos"');
 			expect(await page.attribute('#piece .t-progress', 'aria-valuenow')).toBeNull();
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('is heard once, as a progressbar with its name and with no value', async () => {
-		const page = await openFixture('ProgressFixture', unknown);
-		try {
-			expect(await page.raw.locator('#piece').ariaSnapshot()).toBe('- progressbar "Subiendo 3 fotos"');
-			for (const name of ['valuenow', 'valuemin', 'valuemax', 'valuetext']) expect(await page.attribute('#piece .t-progress', `aria-${name}`), name).toBeNull();
 		} finally {
 			await page.close();
 		}

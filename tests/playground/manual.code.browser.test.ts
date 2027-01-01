@@ -21,22 +21,6 @@ for (const theme of behaviorThemes) {
 		describe(`the code of an example in the manual, on ${name} (${theme})`, () => {
 			const press = (target: ReturnType<FixturePage['raw']['locator']>) => (phone ? target.tap() : target.click());
 
-			it('gives every example of the page a closed "Ver código" button, with no code drawn until it is opened', async () => {
-				const page = await openManual('components/sheets', { theme, ...size });
-				try {
-					// The one to try shows its code from the start on a computer: it changes with its controls
-					const others = '[data-demo]:not([data-try])';
-					const examples = await page.raw.locator(others).count();
-					expect(examples).toBeGreaterThan(4);
-					const buttons = page.raw.locator(`${others} button[aria-expanded]`, { hasText: 'Ver código' });
-					expect(await buttons.count()).toBe(examples);
-					expect(await page.raw.locator(`${others} button[aria-expanded="true"]`).count()).toBe(0);
-					expect(await page.raw.locator(`${others} .t-codeblock`).count()).toBe(0);
-				} finally {
-					await page.close();
-				}
-			});
-
 			it('opens the code of an example that is only classes, with its file, in Svelte alone, and closes it', async () => {
 				const page = await openManual('components/line-items', { theme, ...size });
 				try {

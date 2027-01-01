@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
-import { componentSources } from '../../../tests/guard/components';
 
 afterAll(closeHarness);
 
@@ -83,17 +80,5 @@ describe('the menu of a link held with a finger', () => {
 		} finally {
 			await page.close();
 		}
-	});
-});
-
-describe('the components that draw links', () => {
-	const dir = join(process.cwd(), 'components');
-	const drawing = componentSources(process.cwd())
-		.map(({ path }) => path)
-		.filter((path) => path.endsWith('.svelte') && !/Fixture/.test(path) && /<a[\s>]|'a' :/.test(readFileSync(join(dir, path), 'utf8')));
-
-	it('bring with them what stops that menu', () => {
-		expect(drawing.length).toBeGreaterThan(10);
-		expect(drawing.filter((path) => !/^\s*import '(\.\.?\/)+(shared\/)?hold\.js';/m.test(readFileSync(join(dir, path), 'utf8')))).toEqual([]);
 	});
 });

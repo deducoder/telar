@@ -29,20 +29,6 @@ describe('the page of Chip in the manual', () => {
 		}
 	}, 60000);
 
-	it('names Chip or ChipGroup in the title of each code, not what is inside', async () => {
-		const page = await open(1280);
-		try {
-			await pick(page, 'try-chip', 'Al inicio', 'Un Avatar');
-			await box(page, 'try-chip').getByText('Componente Chip', { exact: true }).waitFor();
-			await pick(page, 'try-chip', 'Para qué', 'Se quita');
-			await expect.poll(() => code(page, 'try-chip')).toContain('Volver a ponerlo');
-			expect(await box(page, 'try-chip').getByText('Componente Chip', { exact: true }).count()).toBe(1);
-			await box(page, 'try-chip-group').getByText('Componente ChipGroup', { exact: true }).waitFor();
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	it('is tried as one that is removed, which comes back, and what only a filter has does not apply', async () => {
 		const page = await open(1280);
 		try {

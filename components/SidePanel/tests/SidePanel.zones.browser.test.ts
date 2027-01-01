@@ -72,35 +72,12 @@ describe('a SidePanel with zones', () => {
 		}
 	});
 
-	it.each([1440, 800])('is told by a screen reader with the name the product gives it, at %s', async (width) => {
-		const page = await detail({}, { width });
-		try {
-			expect(await page.raw.getByRole('complementary', { name: 'Detalle del elemento uno', exact: true }).count()).toBe(1);
-			expect(await page.raw.getByRole('dialog').count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it.each([1023, 800])('is the same panel beside the page at %s, inside the window', async (width) => {
 		const page = await detail({}, { width });
 		try {
 			expect(await page.style(PANEL, ['position'])).toEqual({ position: 'static' });
 			expect((await page.rect(PANEL)).right).toBeLessThanOrEqual(width);
 			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('closes and opens with what the product says', async () => {
-		const page = await detail({ shut: 'yes' });
-		try {
-			expect(await page.raw.locator(PANEL).count()).toBe(0);
-			await page.raw.click('#open');
-			await page.raw.locator(PANEL).waitFor();
-			await page.raw.click('#close');
-			await page.raw.locator(PANEL).waitFor({ state: 'detached' });
 		} finally {
 			await page.close();
 		}

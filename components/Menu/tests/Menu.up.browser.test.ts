@@ -74,17 +74,6 @@ describe('menu direction', () => {
 describe('menu going back the way it came', () => {
 	const away = async (page: Page) => (await page.style('.t-menu-wrap', ['translate'])).translate;
 
-	it('goes up 8 px when it opens downward', async () => {
-		const page = await openFixture('MenuFixture', { width: 360, height: 700 });
-		try {
-			await open(page);
-			await close(page);
-			expect(await away(page)).toBe('0px -8px');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('rises from below its place the first time it opens upward, never passing over its button', async () => {
 		const page = await openFixture('MenuFixture', { width: 360, height: 700, props: { place: 'bottom' } });
 		try {

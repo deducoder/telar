@@ -94,20 +94,6 @@ describe('Slider with buttons', () => {
 		}
 	});
 
-	it.each([
-		['to the next step from between two', { step: 'any', min: 0, max: 4, value: 1.5 }, 1.6],
-		['through a list', { values: [5, 15, 30], value: 5 }, 15],
-		['keeping the decimals of its steps', { max: 1, step: 0.1, value: 0.2 }, 0.3]
-	])('goes %s', async (_, given, wanted) => {
-		const page = await open({ ...given, buttons: true });
-		try {
-			await more(page).click();
-			expect((await said(page)).value).toBe(wanted);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('is off, both of them, when it is disabled or has nowhere to go', async () => {
 		for (const given of [{ value: 5, disabled: true }, { min: 5, max: 5, value: 5 }]) {
 			const page = await open({ ...given, buttons: true });

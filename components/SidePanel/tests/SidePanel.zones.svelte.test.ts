@@ -33,7 +33,7 @@ describe('SidePanel with zones', () => {
 		viewport(width);
 		show();
 		const panel = document.querySelector('aside')!;
-		expect(panel.getAttribute('aria-label')).toBe('Detail');
+		expect([panel.getAttribute('role'), panel.getAttribute('aria-label')]).toEqual([null, 'Detail']);
 		expect([...panel.children].map((one) => [one.className, [...one.children].map((inside) => inside.id)])).toEqual([
 			['t-sidepanel-head', ['head']],
 			['t-sidepanel-body', ['content']],
@@ -45,7 +45,7 @@ describe('SidePanel with zones', () => {
 		viewport(width);
 		show();
 		expect(document.querySelectorAll('aside').length).toBe(1);
-		expect(document.querySelectorAll('button, .t-sheet, .t-dialog, .t-veil').length).toBe(0);
+		expect(document.querySelectorAll('button, .t-sheet, .t-dialog, .t-veil, dialog, [role="dialog"]').length).toBe(0);
 	});
 
 	it('leaves out the zone the product does not write', () => {

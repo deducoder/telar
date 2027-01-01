@@ -28,16 +28,6 @@ describe('the page of Tabs in the manual', () => {
 		}
 	}, 60000);
 
-	it('says which one to use to change of page and to choose a value', async () => {
-		const page = await openManual('components/tabs', { width: 390, height: 844 });
-		try {
-			const which = await page.raw.locator('table').last().textContent();
-			for (const name of ['Tabs', 'LinkSelector', 'OptionGroup']) expect(which).toContain(name);
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-
 	// A product copies what the examples write: a text with no piece or class of Telar around it would be drawn in the font of the browser.
 	// The page of the manual has a font of its own that would hide it, so the contents are looked at without the one they inherit
 	it.each([

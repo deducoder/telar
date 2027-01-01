@@ -169,11 +169,6 @@ describe('OptionGroup tiles with typefaces', () => {
 		expect(samples.map((b) => b.style.fontFamily)).toEqual(['Georgia, serif', 'ui-monospace, monospace', '']);
 		for (const span of document.querySelectorAll<HTMLElement>('.t-tile span')) expect(span.getAttribute('style')).toBeNull();
 	});
-
-	it('draws the sample of an option without a typeface as before, with no style', () => {
-		render({ kind: 'tiles', options: faces });
-		expect(document.querySelectorAll<HTMLElement>('.t-tile b')[2].hasAttribute('style')).toBe(false);
-	});
 });
 
 describe('OptionGroup kind="segmented" in a form', () => {

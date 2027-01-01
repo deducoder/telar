@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Menu from '../../../components/Menu/Menu.svelte';
 
-	let { theme = 'light', side = 'right', off = '', place = 'top', center = '', bar = '', danger = false }: { theme?: string; side?: string; off?: string; place?: string; center?: string; bar?: string; danger?: boolean } = $props();
+	let { theme = 'light', side = 'right', off = '', place = 'top', center = '', bar = '' }: { theme?: string; side?: string; off?: string; place?: string; center?: string; bar?: string } = $props();
 	const check = 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z';
 </script>
 
@@ -19,7 +19,6 @@
 		items={[
 			{ value: 'a', label: 'Rename', icon: check },
 			{ value: 'b', label: 'Share' },
-			...(danger ? [{ value: 'd', label: 'Remove', danger: true }] : []),
 			...(off
 				? [{ value: 'c', label: 'Delete', danger: true, separated: true, off: true, reason: off === 'long' ? 'It has 4 items. Move them or delete them first, then try again from here.' : 'It has 4 items.' }]
 				: [])

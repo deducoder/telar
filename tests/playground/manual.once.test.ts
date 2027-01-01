@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { families } from './manual/routes';
 import type { Docs } from './manual/docs/types';
+import { sectionsOfManual } from './manual/sections';
 import { docs as qrCode } from './manual/docs/qr-code';
 import { docs as avatar } from './manual/docs/avatar';
 import { docs as badges } from './manual/docs/badges';
@@ -23,6 +23,7 @@ import { docs as desktop } from './manual/docs/desktop';
 import { docs as navigation } from './manual/docs/navigation';
 import { docs as stepsPage } from './manual/docs/steps';
 import { docs as breadcrumbs } from './manual/docs/breadcrumbs';
+import { docs as popover } from './manual/docs/popover';
 import { docs as progress } from './manual/docs/progress';
 import { docs as choice } from './manual/docs/choice';
 import { docs as checkbox } from './manual/docs/checkbox';
@@ -30,6 +31,7 @@ import { docs as lists } from './manual/docs/lists';
 import { docs as select } from './manual/docs/select';
 import { docs as selection } from './manual/docs/selection';
 import { docs as switchPage } from './manual/docs/switch';
+import { docs as tabs } from './manual/docs/tabs';
 import { docs as meter } from './manual/docs/meter';
 
 const titles = (docs: Docs) => docs.sections.map((section) => section.title);
@@ -67,6 +69,25 @@ describe('each piece of Telar is documented on only one page of the manual', () 
 		expect(titles(stepsPage)).toEqual(['Try it', 'Examples', 'On its process screen', 'With little height', 'Away from its process', 'One step', 'States', 'When it stops']);
 		expect(stepsPage.sections.flatMap((section) => section.blocks).flatMap((block) => (block.type === 'demo' ? [block.id] : []))).toEqual(['vertical', 'horizontal', 'compact', 'one-step']);
 		expect((stepsPage.rules ?? []).join(' ')).toContain('procesos de 3 a 5 pasos');
+	});
+
+	it('says in Steps when to use each drawing and what makes the piece grow', () => {
+		const rules = stepsPage.rules!.join(' ').replace(/<[^>]+>/g, '');
+		for (const rule of ['En horizontal, nombres cortos. Si son largos, usa vertical', 'Si ocupa dos, la pieza crece', 'Un paso que no aplica no se manda']) expect(rules).toContain(rule);
+	});
+
+	it('gives Popover its own page, whose sections have no title of the boxes it draws', () => {
+		expect(sectionsOfManual()['components/popover'].map((one) => one.title)).toEqual(['Try it', 'Examples', 'Information', 'Settings of a row', 'Breakdown of a value', 'A field that is saved', 'States', 'Props', 'Which one', 'Rules']);
+	});
+
+	it('says in Popover when to use the pieces next to it', () => {
+		const uses = popover.which!.rows.map(([, use]) => use);
+		for (const piece of ['Tooltip', 'Menu', 'Dialog', 'Sheet']) expect(uses.some((use) => new RegExp(`^${piece}\\b`).test(use)), piece).toBe(true);
+	});
+
+	it('says in Tabs which one to use to change of page and to choose a value', () => {
+		const which = tabs.which!.rows.flat().join(' ');
+		for (const name of ['Tabs', 'LinkSelector', 'OptionGroup']) expect(which).toContain(name);
 	});
 
 	it('gives Progress and Meter a page each, which tell one from the other, and leaves in Feedback only what a wait looks like', () => {
@@ -203,10 +224,6 @@ const TREE: [string, [string, string][]][] = [
 ];
 
 describe('Components is read in six families, each page in the one it belongs to', () => {
-	it('lists the six families in this order', () => {
-		expect(families.Components).toEqual(TREE.map(([family]) => family));
-	});
-
 	it('puts each page in its family and in its place: the most used first', () => {
 		for (const [family, pages] of TREE) {
 			const found = pages.map(([path]) => ({ path, family: familyOf(`components/${path}`)[1], order: Number(familyOf(`components/${path}`)[2]) }));

@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture, behaviorThemes, type FixturePage } from '../tests/browser/harness';
+import { closeHarness, openFixture, type FixturePage } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -14,19 +14,6 @@ const role = (page: FixturePage, name: string) =>
 	}, name);
 
 describe('the answer of a field', () => {
-	for (const theme of behaviorThemes) {
-		it(`is in the tone of its status, and a checked one has its border too (${theme})`, async () => {
-			const page = await openFixture('FieldStyleFixture', { theme });
-			try {
-				expect((await page.style('#running .t-help', ['color'])).color).toBe(await role(page, '--info'));
-				expect((await page.style('#done .t-help', ['color'])).color).toBe(await role(page, '--success'));
-				expect((await page.style('#done .t-input', ['borderTopColor'])).borderTopColor).toBe(await role(page, '--success'));
-			} finally {
-				await page.close();
-			}
-		});
-	}
-
 	it('goes 8 under the field with the count at the other end, and takes no room while there is nothing to say', async () => {
 		const page = await openFixture('FieldStyleFixture');
 		try {

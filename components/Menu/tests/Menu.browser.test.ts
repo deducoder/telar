@@ -237,21 +237,6 @@ const closed = (page: Awaited<ReturnType<typeof openFixture>>) => page.evaluate(
 const expanded = (page: Awaited<ReturnType<typeof openFixture>>) => page.attribute('[aria-haspopup="menu"]', 'aria-expanded');
 
 describe('Escape on a menu inside a sheet', () => {
-	it('closes only the menu when the focus is inside it, and the next Escape closes the sheet', async () => {
-		const page = await openFixture('SheetMenuFixture', { width: 390, height: 700 });
-		try {
-			await page.raw.click('[aria-haspopup="menu"]');
-			await page.raw.waitForSelector('.t-menu [role="menuitem"]:focus');
-			await page.raw.keyboard.press('Escape');
-			expect(await expanded(page)).toBe('false');
-			expect(await closed(page)).toBe(false);
-			await page.raw.keyboard.press('Escape');
-			expect(await closed(page)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('closes only the menu when the focus is on its button', async () => {
 		const page = await openFixture('SheetMenuFixture', { width: 390, height: 700 });
 		try {

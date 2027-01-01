@@ -197,6 +197,24 @@ describe('the code of a piece whose content is chosen', () => {
 	});
 });
 
+describe('the title of the code of a chip', () => {
+	const example = (name: string, pick: Record<string, string> = {}) => {
+		const attempt = attempts[`./manual/docs/chip/${name}.ts`];
+		const start = fresh(attempt);
+		return codeOf(sourceOf(`./manual/docs/chip/${name}.svelte`), propsOf(attempt, { ...start, pick: { ...start.pick, ...pick } }), attempt.names, 'Chip.svelte', attempt.parts, attempt.types);
+	};
+
+	it('names Chip or ChipGroup, not what is inside', () => {
+		const avatar = example('try-chip', { 'Al inicio': 'Un Avatar' });
+		expect(avatar.svelte).toContain('<Avatar ');
+		expect(avatar.kind).toBe('Componente Chip');
+		const removed = example('try-chip', { 'Al inicio': 'Un Avatar', 'Para qué': 'Se quita' });
+		expect(removed.svelte).toContain('Volver a ponerlo');
+		expect(removed.kind).toBe('Componente Chip');
+		expect(example('try-chip-group').kind).toBe('Componente ChipGroup');
+	});
+});
+
 describe('the code of a piece that opens over the page', () => {
 	const file = './manual/docs/sheets/try-sheet.svelte';
 	const { attempt } = { attempt: attempts['./manual/docs/sheets/try-sheet.ts'] };

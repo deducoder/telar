@@ -63,21 +63,5 @@ for (const theme of behaviorThemes) {
 				await page.close();
 			}
 		}, 90000);
-
-		it('goes to the page of the component when it was opened from its address', async () => {
-			const page = await openManual('components/selection', { ...PHONE, theme });
-			try {
-				const base = page.raw.url().split('?')[0];
-				await page.raw.goto(`${base}?screen=components/selection/switch&theme=${theme}`);
-				await page.raw.waitForSelector('html[data-ready="1"]');
-				const link = page.raw.getByRole('link', { name: 'Volver' });
-				expect(await link.getAttribute('href')).toContain('doc=components/selection');
-				await link.click();
-				await page.raw.waitForSelector('[data-demo="switch"]');
-				expect(new URL(page.raw.url()).searchParams.get('doc')).toBe('components/selection');
-			} finally {
-				await page.close();
-			}
-		}, 90000);
 	});
 }

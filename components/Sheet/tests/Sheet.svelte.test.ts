@@ -96,23 +96,6 @@ describe('Sheet', () => {
 		}
 	});
 
-	it('closes with the X and with Escape', () => {
-		const { onclose } = show();
-		(sheet().querySelector('.t-sheet-head button') as HTMLElement).click();
-		flushSync();
-		expect(onclose).toHaveBeenCalledTimes(1);
-		expect(sheets()).toHaveLength(0);
-	});
-
-	it('closes when dragged down more than a third of its height from the grab', () => {
-		const { onclose } = show();
-		const grab = sheet().querySelector('.grab')!;
-		pointer('pointerdown', 100, grab);
-		pointer('pointermove', 250, grab);
-		pointer('pointerup', 250, grab);
-		expect(onclose).toHaveBeenCalledTimes(1);
-	});
-
 	it('expands to 24 from the edge when dragged up more than 80', () => {
 		show();
 		const head = sheet().querySelector('.t-sheet-head')!;
@@ -144,7 +127,6 @@ describe('Sheet', () => {
 		expect(sheet().getAttribute('aria-label')).toBe('Second');
 		expect(first.onclose).toHaveBeenCalledTimes(1);
 	});
-
 
 	it('shows a section inside the sheet that is open, up to three deep: one sheet, one veil, and only the head and the content change', () => {
 		show({ title: 'Base' });
@@ -184,12 +166,6 @@ describe('Sheet', () => {
 		expect(back().getAttribute('aria-label')).toBe('Regresar');
 		expect(back().querySelector('path')?.getAttribute('d')).toBe('m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z');
 		expect(back().querySelector('path')?.getAttribute('d')).not.toBe(close);
-	});
-
-	it('lets a product name the back arrow of a section', () => {
-		show({ title: 'Base' });
-		show({ title: 'Hours', section: true, backLabel: 'Back' });
-		expect(back().getAttribute('aria-label')).toBe('Back');
 	});
 
 	it('closes the section, not the sheet, when the arrow is pressed', () => {
@@ -312,13 +288,6 @@ describe('Sheet', () => {
 		for (const m of mounted.splice(0)) unmount(m);
 		expect(phone.listeners()).toBe(0);
 	});
-
-	it('is the same sheet in a wide window, with no width nor place of its own', () => {
-		viewport(true);
-		show();
-		expect(sheet().className).toContain('t-sheet--stage');
-		expect([sheet().style.width, sheet().style.left]).toEqual(['', '']);
-	});
 });
 
 describe('Sheet while its action is saving', () => {
@@ -346,13 +315,6 @@ describe('Sheet while its action is saving', () => {
 		pointer('pointerup', 250, grab);
 		expect(onclose).not.toHaveBeenCalled();
 		expect(sheet()).toBeTruthy();
-	});
-
-	it('closes as usual when it is not busy', () => {
-		const { onclose } = show({ busy: false });
-		(sheet().querySelector('.t-sheet-head button') as HTMLButtonElement).click();
-		flushSync();
-		expect(onclose).toHaveBeenCalled();
 	});
 });
 

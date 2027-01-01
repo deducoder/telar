@@ -1,10 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { inline, parseChangelog } from './manual/changelog';
-
-const root = fileURLToPath(new URL('../../', import.meta.url));
 
 describe('the reader of the changelog, for the manual', () => {
 	it('reads the introduction, each version, its lists, their items and what is told under each one', () => {
@@ -45,10 +40,5 @@ describe('the reader of the changelog, for the manual', () => {
 			{ text: 'las notas', href: 'https://example.com/n' },
 			{ text: '.' }
 		]);
-	});
-
-	it('reads the whole changelog of the repository', () => {
-		const read = parseChangelog(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
-		expect(read.versions.map((one) => one.title)).toEqual(expect.arrayContaining(['v0.8.0', 'v0.7.0']));
 	});
 });

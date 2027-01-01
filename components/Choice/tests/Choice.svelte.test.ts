@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import { forgetDeprecations } from '../../shared/deprecated';
 import Choice from '../Choice.svelte';
+import ChoiceFormFixture from '../../../tests/browser/fixtures/ChoiceFormFixture.svelte';
 
 let mounted: Record<string, unknown> | undefined;
 
@@ -209,6 +210,36 @@ describe('the row that marks every option of a Choice', () => {
 		state.value = ['a'];
 		flushSync();
 		expect([first().disabled, first().indeterminate, rows()[0].classList.contains('is-off')]).toEqual([true, true, true]);
+	});
+});
+
+describe('the row that marks every option, in a form', () => {
+	const form = () => document.querySelector<HTMLFormElement>('#form')!;
+	/** The group of the form of a product with that row, which came with its last option marked. */
+	const page = () => {
+		mounted = mount(ChoiceFormFixture, { target: document.body });
+		flushSync();
+	};
+	const first = () => document.querySelector<HTMLInputElement>('#notices input')!;
+	const every = () => {
+		first().closest('label')!.click();
+		flushSync();
+	};
+
+	it('is not sent: only the options it marked are', () => {
+		page();
+		every();
+		expect(JSON.parse(document.querySelector('#value')!.textContent!)[1]).toEqual(['mail', 'call', 'visit']);
+		expect([...new FormData(form())].map(([name, value]) => `${name}=${value}`)).toEqual(['entrega=pickup', 'avisos=mail', 'avisos=call', 'avisos=visit']);
+	});
+
+	it('goes back with its form to the mark of what it came with', async () => {
+		page();
+		const mark = () => [first().checked, first().indeterminate];
+		every();
+		expect(mark()).toEqual([true, false]);
+		form().reset();
+		await vi.waitFor(() => expect(mark()).toEqual([false, true]));
 	});
 });
 

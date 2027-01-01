@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import Fixture from '../../../tests/browser/fixtures/AvatarGroupFixture.svelte';
 import AvatarGroup from '../AvatarGroup.svelte';
 
 let mounted: Record<string, unknown> | undefined;
@@ -44,5 +45,21 @@ describe('AvatarGroup', () => {
 	it('draws nothing without people', () => {
 		expect(circles({ people: [] })).toEqual([]);
 		expect(document.querySelector('.t-avatars')).toBeNull();
+	});
+
+	it('follows a list and a number that change', () => {
+		mounted = mount(Fixture, { target: document.body });
+		flushSync();
+		const change = (next: object) => {
+			(window as unknown as { change: (next: object) => void }).change(next);
+			flushSync();
+		};
+		const said = () => [...document.querySelectorAll('#alone .t-avatar')].map((one) => one.textContent!.trim());
+		change({ max: 1 });
+		expect(said()).toEqual(['AR', '+4']);
+		change({ people: [], label: 'Nadie todavía' });
+		expect(said()).toEqual([]);
+		change({ people: [{ name: 'Eva Paz' }, { name: 'Luis Mora' }], max: 3, label: 'Participan 2 personas' });
+		expect(said()).toEqual(['EP', 'LM']);
 	});
 });

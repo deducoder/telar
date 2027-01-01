@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeHarness, openFixture } from '../tests/browser/harness';
+import { behaviorThemes, closeHarness, openFixture } from '../tests/browser/harness';
 
 afterAll(closeHarness);
 
@@ -84,22 +84,6 @@ for (const theme of ['light', 'dark'] as const) {
 			});
 		}
 
-		for (const screen of screens) {
-			it(`turns the fade off at the end of the list under ${screen.name}, so the last element, 24 above the bar, shows whole and sharp`, async () => {
-				const page = await openFixture(screen.fixture, { ...phone, theme, props: screen.props });
-				try {
-					await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
-					// WebKit stops a few millionths short of 0 at the end of the range, which no screen draws
-					expect((await fade(page)).opacity).toBeCloseTo(0, 3);
-					const bar = await page.rect(screen.bar);
-					const last = await page.rect('#list > :last-child');
-					expect(Math.round(bar.top - last.bottom)).toBe(24);
-				} finally {
-					await page.close();
-				}
-			});
-		}
-
 		for (const screen of screens.filter((one) => one.over)) {
 			it(`shows only the color of the page in the gap between the bar and what it carries above it while a row passes under it, with ${screen.name}`, async () => {
 				const page = await openFixture(screen.fixture, { ...phone, theme, props: screen.props });
@@ -122,6 +106,26 @@ for (const theme of ['light', 'dark'] as const) {
 						for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) off = Math.max(off, Math.abs(data[(y * width + x) * 4 + c] - surface[c]));
 					// One or two levels are the rounding of the mix of the layers
 					expect(off).toBeLessThanOrEqual(2);
+				} finally {
+					await page.close();
+				}
+			});
+		}
+	});
+}
+
+for (const theme of behaviorThemes) {
+	describe(`where the fade under a bar fixed at the bottom is not seen (${theme})`, () => {
+		for (const screen of screens) {
+			it(`turns the fade off at the end of the list under ${screen.name}, so the last element, 24 above the bar, shows whole and sharp`, async () => {
+				const page = await openFixture(screen.fixture, { ...phone, theme, props: screen.props });
+				try {
+					await page.scrollTo(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+					// WebKit stops a few millionths short of 0 at the end of the range, which no screen draws
+					expect((await fade(page)).opacity).toBeCloseTo(0, 3);
+					const bar = await page.rect(screen.bar);
+					const last = await page.rect('#list > :last-child');
+					expect(Math.round(bar.top - last.bottom)).toBe(24);
 				} finally {
 					await page.close();
 				}

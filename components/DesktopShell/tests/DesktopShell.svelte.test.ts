@@ -73,9 +73,4 @@ describe('DesktopShell', () => {
 		expect(head.querySelector('a.t-appbar-from')!.getAttribute('aria-label')).toBe('Regresar');
 		expect(arrow.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
 	});
-
-	it('has no arrow when no page opened it', () => {
-		setup();
-		expect(document.querySelector('.t-appbar a')).toBeNull();
-	});
 });

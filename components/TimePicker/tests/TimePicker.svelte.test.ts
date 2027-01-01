@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import Field from '../../Field/Field.svelte';
 import TimePicker from '../TimePicker.svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
+import TimeFormFixture from '../../../tests/browser/fixtures/TimeFormFixture.svelte';
+import TimePickerFixture from '../../../tests/browser/fixtures/TimePickerFixture.svelte';
 
 let mounted: Record<string, unknown>[] = [];
 
@@ -30,6 +32,14 @@ const control = () => document.querySelector<HTMLElement>('#time')!;
 const text = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, ' ').trim();
 const status = () => text(document.querySelector('[role="status"]'));
 const described = () => (control().getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean).map((id) => text(document.getElementById(id))).join(' ');
+
+/** Writes in the field, which has the focus. */
+function write(typed: string) {
+	control().focus();
+	(control() as HTMLInputElement).value = typed;
+	control().dispatchEvent(new Event('input', { bubbles: true }));
+	flushSync();
+}
 
 /** Goes to the field and leaves it. */
 async function leave() {
@@ -123,6 +133,61 @@ describe('a time that the product gives and the field does not offer', () => {
 		draw({ id: 'time', value: '10:20', step: 15, disabled: true, submitted: true });
 		expect(status()).toBe('');
 		expect(native().validationMessage).toBe('');
+	});
+});
+
+describe('a time that is typed', () => {
+	/** The field in a page of a product, with its value next to it. */
+	const page = (component: unknown, props: Record<string, string> = {}) => {
+		mounted.push(mount(component as never, { target: document.body, props: props as never }));
+		flushSync();
+	};
+	const shown = () => (control() as HTMLInputElement).value;
+	const value = () => document.querySelector('#value')!.textContent;
+
+	it('empties the value when everything is erased', async () => {
+		page(TimePickerFixture);
+		expect([shown(), value()]).toEqual(['10:30', '10:30']);
+		write('');
+		await leave();
+		expect([shown(), value()]).toEqual(['', '']);
+	});
+
+	it.each([
+		['una hora antes de min', { min: '09:00', max: '18:00' }, '8:00', 'Elige entre 09:00 y 18:00'],
+		['una hora después de max', { min: '09:00', max: '18:00' }, '18:15', 'Elige entre 09:00 y 18:00'],
+		['una hora antes del único límite', { min: '09:10' }, '8:00', 'Elige 09:15 o más tarde'],
+		['una hora después del único límite', { max: '18:00' }, '19:00', 'Elige 18:00 o antes'],
+		['una hora después de un horario que cruza la medianoche', { min: '18:00', max: '02:00', step: '1' }, '03:00', 'Elige entre 18:00 y 02:00'],
+		['una hora antes de un horario que cruza la medianoche', { min: '18:00', max: '02:00', step: '1' }, '17:59', 'Elige entre 18:00 y 02:00'],
+		['lo mismo en 12 horas', { min: '18:00', max: '02:00', cycle: '12' }, '3 am', 'Elige entre 6:00 pm y 2:00 am'],
+		['un minuto que no se ofrece en ese horario', { min: '18:00', max: '02:00' }, '01:20', 'Los minutos van de 15 en 15'],
+		['un texto que no es una hora', {}, 'mañana', 'Escribe una hora, como 10:15'],
+		['un texto que no es una hora, con un ejemplo que sí se ofrece', { min: '12:00', step: '30' }, '25', 'Escribe una hora, como 12:00']
+	])('dice por qué al salir: %s', async (_, props, typed, says) => {
+		page(TimeFormFixture, { value: '', ...props });
+		write(typed);
+		expect(status()).toBe('');
+		await leave();
+		expect(status()).toBe(says);
+		// What was written stays there to be corrected, and it is not the time
+		expect([shown(), value(), control().getAttribute('aria-invalid')]).toEqual([typed, '', 'true']);
+		// It is not sent either, and the focus goes back to it
+		document.querySelector<HTMLElement>('#send')!.click();
+		flushSync();
+		await tick();
+		expect(document.querySelector('#sent')!.textContent).toBe('');
+		expect(document.activeElement).toBe(control());
+	});
+});
+
+describe('the button that leaves a TimePicker empty', () => {
+	it('is there with its word, and not without it', () => {
+		const state = draw({ id: 'time', value: '10:30', optional: 'opcional' });
+		expect(document.querySelectorAll('button[aria-label="Borrar"]')).toHaveLength(1);
+		state.optional = undefined;
+		flushSync();
+		expect(document.querySelectorAll('button[aria-label="Borrar"]')).toHaveLength(0);
 	});
 });
 

@@ -125,12 +125,6 @@ describe('Upload', () => {
 		expect(drawn).toEqual(Array(2).fill(STATUS_SYMBOLS.failed.shapes[0].d));
 	});
 
-	it('an empty box that failed offers Choose another', () => {
-		render({ error: 'The upload failed' });
-		expect(box().classList.contains('is-error')).toBe(true);
-		expect(box().textContent).toContain('Choose another');
-	});
-
 	it('filled: the box says Edit on hover or focus and opens a menu with Choose another and Remove', () => {
 		const onremove = vi.fn();
 		render({ image: 'a.jpg', onremove });
@@ -355,7 +349,6 @@ describe('Upload with a photo changed in a page of the product', () => {
 		expect(click).toHaveBeenCalled();
 	});
 });
-
 
 describe('Upload empty, named for a screen reader apart from what it shows', () => {
 	it('names its box with what it adds and still shows only Agregar', () => {

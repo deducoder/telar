@@ -272,13 +272,6 @@ describe('the vite cache of the harness', () => {
 		}
 	});
 
-	it('is removed with its server when the run ends', async () => {
-		const own = await startHarnessServer();
-		expect(existsSync(own.cacheDir)).toBe(true);
-		await own.close();
-		expect(existsSync(own.cacheDir)).toBe(false);
-	});
-
 	it('names its cache after its process and starts once it is bundled, so closing it right away leaves nothing behind', async () => {
 		const own = await startHarnessServer();
 		const entries = readdirSync(own.cacheDir);

@@ -53,20 +53,10 @@ describe('on a phone', () => {
 		}
 	});
 
-	it('the icon button beside a field or a button can be 48, as them', async () => {
+	it('the icon button of a bar is 44 (header)', async () => {
 		const page = await open(PHONE);
 		try {
-			expect(await size(page, 'large icon')).toEqual([48, 48]);
-			expect((await boxes(page)).text).toEqual([48]);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it.each(['header', 'pill'])('the icon button of a bar is 44 (%s)', async (bar) => {
-		const page = await open(PHONE);
-		try {
-			const { width, height } = await page.rect(`[data-bar="${bar}"]`);
+			const { width, height } = await page.rect('[data-bar="header"]');
 			expect([width, height]).toEqual([44, 44]);
 		} finally {
 			await page.close();

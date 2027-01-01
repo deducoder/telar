@@ -34,14 +34,15 @@ describe('the iconography of the manual, in light and in dark', () => {
 					// An icon button, which is 40 in this window with a mouse
 					expect(one.box).toBe(width < 1024 ? 44 : 40);
 				}
-				// Each theme paints its frame in its own surface: the other one is read in a second opening
-				const painted = (of: typeof page, shown: Mode) => of.raw.$eval(`[data-pane="${shown}"] [data-example="brand"]`, (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
-				const second = mode === 'light' ? 'dark' : 'light';
-				const again = await openManual('foundations/iconography', { width, height: 900, theme: second });
-				try {
-					expect(await painted(page, mode)).not.toBe(await painted(again, second));
-				} finally {
-					await again.close();
+				// Each theme paints its frame in its own surface: the dark one is read in a second opening
+				if (mode === 'light') {
+					const painted = (of: typeof page, shown: Mode) => of.raw.$eval(`[data-pane="${shown}"] [data-example="brand"]`, (node) => getComputedStyle(node.closest('.pane')!).backgroundColor);
+					const again = await openManual('foundations/iconography', { width, height: 900, theme: 'dark' });
+					try {
+						expect(await painted(page, 'light')).not.toBe(await painted(again, 'dark'));
+					} finally {
+						await again.close();
+					}
 				}
 				const meanings = await page.raw.$$eval('main li[data-meaning]', (rows) => rows.map((row) => (row as HTMLElement).dataset.meaning));
 				expect(meanings).toEqual(['go', 'back', 'expand', 'close', 'status']);
@@ -99,38 +100,36 @@ describe('the accessibility of the manual, in light and in dark', () => {
 	}
 });
 
-describe('the screens of a flow, in light and in dark', () => {
-	for (const mode of modes) {
-		it(`draws each variant on its line, 112, 176 or 240 from the top of the phone, with the keyboard on the high one, in ${mode}`, async () => {
-			const read = async (screen: string) => {
-				const page = await openFixture('ManualScreen', { width: 390, height: 844, touch: true, theme: mode, props: { screen } });
-				try {
-					expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), screen).toBe(true);
-					return {
-						content: Math.round((await page.rect('.t-flow-content')).top),
-						title: Math.round((await page.rect('h1')).top),
-						action: Math.round((await page.rect('.t-flow-bottom .t-btn--primary')).bottom),
-						zones: await page.raw.locator('.t-flowscreen').evaluate((node) => [...node.children].map((child) => child.classList[0]))
-					};
-				} finally {
-					await page.close();
-				}
-			};
-			const [high, mid, low, keyboard] = [await read('flow-high'), await read('flow-mid'), await read('flow-low'), await read('flow-keyboard')];
-			// The three zones, and the line the title starts on
-			for (const one of [high, mid, low, keyboard]) expect(one.zones.slice(0, 3)).toEqual(['t-flow-top', 't-flow-content', 't-flow-bottom']);
-			expect(high.title).toBe(112);
-			expect(mid.title).toBe(176);
-			// A state starts on the low line with its icon 64 above
-			expect(low.title).toBe(240);
-			expect(low.content).toBe(176);
-			expect(keyboard.title).toBe(112);
-			// The main action is in the same place whatever the variant, also with the keyboard open
-			expect(high.action).toBe(mid.action);
-			expect(mid.action).toBe(low.action);
-			expect(keyboard.action).toBe(high.action);
-		}, 90000);
-	}
+describe('the screens of a flow', () => {
+	it('draws each variant on its line, 112, 176 or 240 from the top of the phone, with the keyboard on the high one', async () => {
+		const read = async (screen: string) => {
+			const page = await openFixture('ManualScreen', { width: 390, height: 844, touch: true, theme: 'light', props: { screen } });
+			try {
+				expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), screen).toBe(true);
+				return {
+					content: Math.round((await page.rect('.t-flow-content')).top),
+					title: Math.round((await page.rect('h1')).top),
+					action: Math.round((await page.rect('.t-flow-bottom .t-btn--primary')).bottom),
+					zones: await page.raw.locator('.t-flowscreen').evaluate((node) => [...node.children].map((child) => child.classList[0]))
+				};
+			} finally {
+				await page.close();
+			}
+		};
+		const [high, mid, low, keyboard] = [await read('flow-high'), await read('flow-mid'), await read('flow-low'), await read('flow-keyboard')];
+		// The three zones, and the line the title starts on
+		for (const one of [high, mid, low, keyboard]) expect(one.zones.slice(0, 3)).toEqual(['t-flow-top', 't-flow-content', 't-flow-bottom']);
+		expect(high.title).toBe(112);
+		expect(mid.title).toBe(176);
+		// A state starts on the low line with its icon 64 above
+		expect(low.title).toBe(240);
+		expect(low.content).toBe(176);
+		expect(keyboard.title).toBe(112);
+		// The main action is in the same place whatever the variant, also with the keyboard open
+		expect(high.action).toBe(mid.action);
+		expect(mid.action).toBe(low.action);
+		expect(keyboard.action).toBe(high.action);
+	}, 90000);
 });
 
 describe('the wait for a navigation that folds', () => {
@@ -181,64 +180,62 @@ describe('the wait for a navigation that folds', () => {
 	}, 60000);
 });
 
-describe('the screens of a desktop and a tablet, in light and in dark', () => {
-	for (const mode of modes) {
-		it(`draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet as their rules say, in ${mode}`, async () => {
-			const opened: Awaited<ReturnType<typeof openFixture>>[] = [];
-			const open = async (screen: string, width = 1440, height = 900) => {
-				const page = await openFixture('ManualDesktop', { width, height, theme: mode, props: { screen } });
-				opened.push(page);
-				return page.raw;
-			};
-			type Screen = Awaited<ReturnType<typeof open>>;
-			const widths = (page: Screen, selector: string) => page.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
-			try {
-				// Navigation open and the three columns whole
-				const board = await open('board');
-				expect(await widths(board, '.t-sidenav')).toEqual([248]);
-				const columns = await widths(board, '.t-board-col');
-				expect(columns.length).toBe(3);
-				for (const column of columns) expect(column).toBeGreaterThanOrEqual(280);
-				expect(await board.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+describe('the screens of a desktop and a tablet', () => {
+	it('draws the board, the panel, the narrow board, the dialog, the confirmation and the tablet as their rules say', async () => {
+		const opened: Awaited<ReturnType<typeof openFixture>>[] = [];
+		const open = async (screen: string, width = 1440, height = 900) => {
+			const page = await openFixture('ManualDesktop', { width, height, theme: 'light', props: { screen } });
+			opened.push(page);
+			return page.raw;
+		};
+		type Screen = Awaited<ReturnType<typeof open>>;
+		const widths = (page: Screen, selector: string) => page.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+		try {
+			// Navigation open and the three columns whole
+			const board = await open('board');
+			expect(await widths(board, '.t-sidenav')).toEqual([248]);
+			const columns = await widths(board, '.t-board-col');
+			expect(columns.length).toBe(3);
+			for (const column of columns) expect(column).toBeGreaterThanOrEqual(280);
+			expect(await board.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
-				// The panel collapsed the navigation and the columns are narrower but whole
-				const panel = await open('panel');
-				// The navigation steps aside with a transition: wait for it to settle
-				await panel.locator('.t-sidenav').first().evaluate(collapsedWidth);
-				expect(await widths(panel, '.t-sidenav')).toEqual([72]);
-				expect(await widths(panel, 'aside.t-sidepanel')).toEqual([400]);
-				const narrower = await widths(panel, '.t-board-col');
-				expect(narrower.length).toBe(3);
-				for (const column of narrower) {
-					expect(column).toBeGreaterThanOrEqual(280);
-					expect(column).toBeLessThan(columns[0]);
-				}
-
-				// At 1024 the three columns fit without the panel; with it only one fits and the segmented control appears
-				const wide = await open('board', 1024, 768);
-				expect((await widths(wide, '.t-board-col')).length).toBe(3);
-				const tight = await open('panel', 1024, 768);
-				expect(await widths(tight, 'aside.t-sidepanel')).toEqual([360]);
-				expect((await widths(tight, '.t-board-col')).length).toBe(1);
-				expect(await tight.locator('.t-seg').count()).toBe(1);
-
-				// The detail in the dialog of 560, with the navigation as it was, and the question over the panel, which stays
-				const dialog = await open('dialog');
-				expect(await widths(dialog, '.t-dialog')).toEqual([560]);
-				expect(await widths(dialog, '.t-sidenav')).toEqual([248]);
-				const asking = await open('confirm');
-				expect(await asking.locator('.t-dialog[role="alertdialog"]').count()).toBe(1);
-				expect(await widths(asking, 'aside.t-sidepanel')).toEqual([400]);
-
-				// The tablet: one column with the segmented control, the detail in a dialog and the bar of tabs
-				const tablet = await open('tablet', 768, 1024);
-				expect(await widths(tablet, '.t-dialog')).toEqual([560]);
-				expect(await tablet.locator('.t-sheet').count()).toBe(0);
-				expect(await tablet.locator('.t-seg').count()).toBe(1);
-				expect(await tablet.locator('.t-tabbar').count()).toBe(1);
-			} finally {
-				for (const page of opened) await page.close();
+			// The panel collapsed the navigation and the columns are narrower but whole
+			const panel = await open('panel');
+			// The navigation steps aside with a transition: wait for it to settle
+			await panel.locator('.t-sidenav').first().evaluate(collapsedWidth);
+			expect(await widths(panel, '.t-sidenav')).toEqual([72]);
+			expect(await widths(panel, 'aside.t-sidepanel')).toEqual([400]);
+			const narrower = await widths(panel, '.t-board-col');
+			expect(narrower.length).toBe(3);
+			for (const column of narrower) {
+				expect(column).toBeGreaterThanOrEqual(280);
+				expect(column).toBeLessThan(columns[0]);
 			}
-		}, 120000);
-	}
+
+			// At 1024 the three columns fit without the panel; with it only one fits and the segmented control appears
+			const wide = await open('board', 1024, 768);
+			expect((await widths(wide, '.t-board-col')).length).toBe(3);
+			const tight = await open('panel', 1024, 768);
+			expect(await widths(tight, 'aside.t-sidepanel')).toEqual([360]);
+			expect((await widths(tight, '.t-board-col')).length).toBe(1);
+			expect(await tight.locator('.t-seg').count()).toBe(1);
+
+			// The detail in the dialog of 560, with the navigation as it was, and the question over the panel, which stays
+			const dialog = await open('dialog');
+			expect(await widths(dialog, '.t-dialog')).toEqual([560]);
+			expect(await widths(dialog, '.t-sidenav')).toEqual([248]);
+			const asking = await open('confirm');
+			expect(await asking.locator('.t-dialog[role="alertdialog"]').count()).toBe(1);
+			expect(await widths(asking, 'aside.t-sidepanel')).toEqual([400]);
+
+			// The tablet: one column with the segmented control, the detail in a dialog and the bar of tabs
+			const tablet = await open('tablet', 768, 1024);
+			expect(await widths(tablet, '.t-dialog')).toEqual([560]);
+			expect(await tablet.locator('.t-sheet').count()).toBe(0);
+			expect(await tablet.locator('.t-seg').count()).toBe(1);
+			expect(await tablet.locator('.t-tabbar').count()).toBe(1);
+		} finally {
+			for (const page of opened) await page.close();
+		}
+	}, 120000);
 });

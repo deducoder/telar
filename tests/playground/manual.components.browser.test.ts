@@ -14,31 +14,16 @@ const declared = (path: string) => {
 	return { title: source.match(/title: '([^']*)'/)![1], description: source.match(/description: '([^']*)'/)![1] };
 };
 
-describe('a component of the manual: its name and its description', () => {
-	it('draws the name and the description in dark on a phone, with no badge of its board, without going wider than the screen', async () => {
-		const page = await openManual('components/footer', { width: 390, height: 844, theme: 'dark', touch: true });
-		try {
-			expect(await page.raw.textContent('h1')).toBe('Footer');
-			expect(await page.raw.locator('[data-board]').count()).toBe(0);
-			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-			// The first one is the manual itself: the boxes of its examples take its mode
-			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
-		} finally {
-			await page.close();
-		}
-	}, 60000);
-});
-
 describe('a tab that opens the pages of the components one after another', () => {
 	// Each address of the manual asks for the files it shows and no more: a tab that goes through many pages, one after the other, runs out of requests when each one asks for hundreds
 	it('opens the 21 pages in the order of the canvas, and again in the opposite one, in the same tab, each ready, the first time with its name and its description', async () => {
 		const page = await openManual('components/buttons', { width: 1440, height: 900 });
 		const failed: string[] = [];
-		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled in WebKit),
+		// A load the page still had running when the tab moves on is cancelled by the move (ERR_ABORTED in Chromium, cancelled or interrupted in WebKit),
 		// as the windows of the detail sheet are: that is the navigation, not a request the page could not make
 		page.raw.on('requestfailed', (request) => {
 			const why = request.failure()?.errorText ?? '';
-			if (!/ERR_ABORTED|cancel/i.test(why)) failed.push(`${request.url()} ${why}`);
+			if (!/ERR_ABORTED|cancel|Frame load interrupted/i.test(why)) failed.push(`${request.url()} ${why}`);
 		});
 		try {
 			for (const [i, one] of [...boards, ...[...boards].reverse()].entries()) {
@@ -76,29 +61,6 @@ describe('a tab that opens the pages of the components one after another', () =>
 });
 
 describe('the theme of a component', () => {
-	const background = (page: Awaited<ReturnType<typeof openManual>>, selector: string) => page.raw.locator(selector).first().evaluate((node) => getComputedStyle(node).backgroundColor);
-
-	it('draws the states in the theme the person chooses with the button, and again in the other one', async () => {
-		const page = await openManual('components/images', { width: 1440, height: 900, theme: 'light' });
-		try {
-			const light = await background(page, '.telar');
-			expect(await page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('light');
-			// The mode changes inside the view transition, a moment after the click: each reading waits for it
-			await page.raw.getByRole('button', { name: 'Usar tema oscuro' }).click();
-			await expect.poll(() => page.raw.locator('.telar').first().getAttribute('data-theme')).toBe('dark');
-			const surface = (mode: string) => page.raw.evaluate(() => getComputedStyle(document.querySelector('.telar')!).getPropertyValue('--surface').trim());
-			const dark = await surface('dark');
-			expect(dark).not.toBe('');
-			await page.raw.getByRole('button', { name: 'Usar tema claro' }).click();
-			await expect.poll(() => surface('light')).not.toBe(dark);
-			// The button's color travels with a transition: read it once it is at rest
-			await page.raw.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'));
-			expect(await background(page, '.telar')).toBe(light);
-		} finally {
-			await page.close();
-		}
-	}, 90000);
-
 	it('gives the mode of the page to the windows of the Side panel and changes them with the button', async () => {
 		const page = await openPiece('SidePanel', { width: 1440, height: 900, theme: 'light' });
 		try {

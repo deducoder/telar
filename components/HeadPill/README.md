@@ -51,7 +51,7 @@ Va en `actions` de `AppBar` o de `TabScreen`, a la derecha del título. `AppBar`
 
 | File | Description |
 |---|---|
-| `tests/HeadPill.svelte.test.ts` | los botones del producto en su orden, en un grupo con su nombre y sin nada más dentro; su `Menu`, a cualquier ancho, y el botón que abre su `Sheet` (jsdom) |
+| `tests/HeadPill.svelte.test.ts` | los botones del producto en su orden, en un grupo con su nombre y sin nada más dentro, y el botón que abre su `Sheet` (jsdom) |
 | `tests/HeadPill.server.test.ts` | la pastilla que dibuja el servidor, con el enlace que lleva a su página sin JavaScript |
 | `tests/HeadPill.browser.test.ts` | el mismo tamaño que la pastilla escrita a mano, y el de cada botón, también dentro de un `Menu` o un `IconButton`, en teléfono y en computadora; el `Menu` dice la opción elegida |
 | `tests/Own.test.svelte` | la pastilla con un enlace, un `Menu` y un botón que abre una `Sheet`, para `tests/HeadPill.svelte.test.ts` y `tests/HeadPill.server.test.ts` |

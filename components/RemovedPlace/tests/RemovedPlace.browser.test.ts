@@ -254,24 +254,6 @@ describe('RemovedPlace', () => {
 		}
 	});
 
-	it('says what was removed once it is in the page, so a screen reader hears it', async () => {
-		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400 });
-		try {
-			await page.raw.evaluate(() => {
-				(window as unknown as { said: string[] }).said = [];
-				new MutationObserver(() => {
-					const said = document.querySelector('#rows .t-removed-said');
-					if (said) (window as unknown as { said: string[] }).said.push(said.textContent ?? '');
-				}).observe(document.getElementById('rows')!, { subtree: true, childList: true, characterData: true });
-			});
-			await page.raw.click('#rm-row-dos');
-			await page.raw.waitForFunction(() => document.querySelector('#rows .t-removed-said')?.textContent === 'Quitado');
-			expect((await page.raw.evaluate(() => (window as unknown as { said: string[] }).said))[0]).toBe('');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('only fades with less motion', async () => {
 		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400, reducedMotion: true });
 		try {

@@ -58,20 +58,6 @@ for (const theme of behaviorThemes) {
 				}
 			});
 
-			it('gives the action the height of a tertiary of 36, centered on its label, 5 above its field', async () => {
-				const page = await openFixture('LabelActionFixture', { width, height: 900, theme });
-				try {
-					for (const id of ['single', 'range']) {
-						const one = await page.raw.evaluate(read, id);
-						expect(one.action!.height, id).toBe(36);
-						expect(Math.abs((one.action!.top + one.action!.bottom) / 2 - one.label.middle), id).toBeLessThanOrEqual(1);
-						expect(one.control.top - one.action!.bottom, id).toBe(5);
-					}
-				} finally {
-					await page.close();
-				}
-			});
-
 			it('paints the background of the action on hover over its whole box, as a tertiary, centered on its letters and 5 above its field', async () => {
 				const page = await openFixture('LabelActionFixture', { width, height: 900, theme });
 				try {

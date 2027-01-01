@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { forgetDeprecations, mode } from '../../shared/deprecated';
 import RangeField from '../RangeField.svelte';
+import RangeTypesFixture from '../../../tests/browser/fixtures/RangeTypesFixture.svelte';
 
 let mounted: Record<string, unknown> | undefined;
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -150,6 +151,26 @@ describe('what RangeField hands to the piece of its datum', () => {
 		open();
 		const said = document.querySelector('.t-times')!.outerHTML;
 		for (const one of ['Hr', 'Min']) expect(said).toContain(one);
+	});
+});
+
+describe('the days out of the limits of a range', () => {
+	it('are off in the calendar of both boxes', () => {
+		mounted = mount(RangeTypesFixture as never, { target: document.body, props: { type: 'date', start: '2026-12-14', end: '2026-12-18', min: '2026-12-10', max: '2026-12-20' } as never });
+		flushSync();
+		const press = (one: Element) => {
+			(one as HTMLElement).click();
+			flushSync();
+		};
+		for (const [at, box] of boxes().entries()) {
+			press(reached()[at]);
+			const days = [...box.querySelectorAll('.t-cal-body button')];
+			expect(days.filter((one) => one.getAttribute('aria-disabled') !== 'true').map((one) => one.textContent!.trim())).toEqual(['10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']);
+			press(days.find((one) => one.textContent!.trim() === '22')!);
+			expect(document.querySelector('#value')!.textContent).toBe('2026-12-14 2026-12-18');
+			document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+			flushSync();
+		}
 	});
 });
 

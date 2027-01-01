@@ -45,15 +45,6 @@ describe('the actions of an AppBar on a phone', () => {
 		});
 	}
 
-	it('draws no line with an empty list', async () => {
-		const page = await open(0);
-		try {
-			expect(await page.raw.locator('.t-appbar-row').count()).toBe(0);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('does what each one does once, in view and in the menu, and follows the one that is a link', async () => {
 		const page = await open(5);
 		try {

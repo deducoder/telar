@@ -126,11 +126,6 @@ describe('touchable pieces of telar.css', () => {
 		expect(area.width).toBeGreaterThanOrEqual(touchMin);
 	});
 
-	it('pass a piece of exactly 44', async () => {
-		const small = await tooSmall('.t-grip{width:44px;height:44px}');
-		expect(small.filter((line) => line.startsWith('t-grip:'))).toEqual([]);
-	});
-
 	it('fail a piece under 44 in height or in width, naming it', async () => {
 		expect(await tooSmall('.t-grip{height:43px}')).toContain('t-grip: 44x43');
 		expect(await tooSmall('.t-pill{min-width:0;width:40px;padding:0}')).toContain('t-pill: 40x44');

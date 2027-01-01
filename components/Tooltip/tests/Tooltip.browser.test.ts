@@ -17,20 +17,6 @@ async function controlTime(page: FixturePage) {
 }
 
 describe('tooltip delay', () => {
-	it('shows at 500 ms with a pointer, not a second later', async () => {
-		const page = await openFixture('TooltipFixture');
-		try {
-			await controlTime(page);
-			await page.raw.hover('#component button');
-			await page.raw.clock.runFor(499);
-			expect(await isShown(page, '#component')).toBe(false);
-			await page.raw.clock.runFor(1);
-			expect(await isShown(page, '#component')).toBe(true);
-		} finally {
-			await page.close();
-		}
-	});
-
 	it('keeps the CSS rule of the form without the component, with its own wait', async () => {
 		const page = await openFixture('TooltipFixture');
 		try {

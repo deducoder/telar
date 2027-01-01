@@ -126,45 +126,41 @@ describe('Upload in a field of a form', () => {
 });
 
 describe('a photo chosen in Upload in a form', () => {
-	for (const theme of ['light', 'dark']) {
-		for (const [shape, round, at] of [['square', '', 120 - 16 + 16 * Math.SQRT1_2], ['round', '1', 60 + 60 * Math.SQRT1_2]] as const) {
-			it(`centers its camera on the outline of its corner at 45 degrees, and the help starts below it (${shape}, ${theme})`, async () => {
-				const page = await openFixture('UploadFormFixture', { theme, props: { round, image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3Crect width="1" height="1" fill="%23a9c4b0"/%3E%3C/svg%3E' } });
-				try {
-					const box = await page.rect('#form .t-upload');
-					const cam = await page.rect('#form .t-upload-cam');
-					const help = await page.rect('#form > .t-field > .t-help');
-					const field = await page.rect('#form > .t-field');
-					expect(cam.width).toBe(36);
-					expect(Math.abs(cam.left + cam.width / 2 - (box.left + at))).toBeLessThanOrEqual(1);
-					expect(Math.abs(cam.top + cam.height / 2 - (box.top + at))).toBeLessThanOrEqual(1);
-					expect(help.top).toBeGreaterThanOrEqual(cam.bottom);
-					expect(cam.right).toBeLessThanOrEqual(field.right);
-				} finally {
-					await page.close();
-				}
-			});
-		}
-	}
-});
-
-describe('Upload disabled in a form', () => {
-	for (const theme of ['light', 'dark']) {
-		it(`is drawn at half and a tap opens no picker (${theme})`, async () => {
-			const page = await openFixture('UploadFormFixture', { theme, props: { disabled: '1' } });
+	for (const [shape, round, at] of [['square', '', 120 - 16 + 16 * Math.SQRT1_2], ['round', '1', 60 + 60 * Math.SQRT1_2]] as const) {
+		it(`centers its camera on the outline of its corner at 45 degrees, and the help starts below it (${shape})`, async () => {
+			const page = await openFixture('UploadFormFixture', { props: { round, image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"%3E%3Crect width="1" height="1" fill="%23a9c4b0"/%3E%3C/svg%3E' } });
 			try {
-				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).opacity)).toBe('0.5');
-				let opened = false;
-				page.raw.on('filechooser', () => (opened = true));
-				await page.raw.click('#form .t-upload', { force: true });
-				await page.raw.waitForTimeout(300);
-				expect(opened).toBe(false);
-				expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).cursor)).toBe('not-allowed');
+				const box = await page.rect('#form .t-upload');
+				const cam = await page.rect('#form .t-upload-cam');
+				const help = await page.rect('#form > .t-field > .t-help');
+				const field = await page.rect('#form > .t-field');
+				expect(cam.width).toBe(36);
+				expect(Math.abs(cam.left + cam.width / 2 - (box.left + at))).toBeLessThanOrEqual(1);
+				expect(Math.abs(cam.top + cam.height / 2 - (box.top + at))).toBeLessThanOrEqual(1);
+				expect(help.top).toBeGreaterThanOrEqual(cam.bottom);
+				expect(cam.right).toBeLessThanOrEqual(field.right);
 			} finally {
 				await page.close();
 			}
 		});
 	}
+});
+
+describe('Upload disabled in a form', () => {
+	it('is drawn at half and a tap opens no picker', async () => {
+		const page = await openFixture('UploadFormFixture', { props: { disabled: '1' } });
+		try {
+			expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).opacity)).toBe('0.5');
+			let opened = false;
+			page.raw.on('filechooser', () => (opened = true));
+			await page.raw.click('#form .t-upload', { force: true });
+			await page.raw.waitForTimeout(300);
+			expect(opened).toBe(false);
+			expect(await page.evaluate(() => getComputedStyle(document.querySelector('#form .t-upload')!).cursor)).toBe('not-allowed');
+		} finally {
+			await page.close();
+		}
+	});
 });
 
 describe('the focus of Upload in a form', () => {

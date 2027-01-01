@@ -64,29 +64,6 @@ describe('Sheet with a finger', () => {
 		}
 	});
 
-	it('closes when the finger drags the header down', async () => {
-		const page = await openFixture('SheetFixture', phone);
-		try {
-			const head = await page.rect('.t-sheet .t-sheet-head h4');
-			await page.swipe({ x: head.left + head.width / 2, y: head.top + 4 }, { x: head.left + head.width / 2, y: head.top + 320 });
-			expect(await closed(page)).toBe(true);
-		} finally {
-			await page.close();
-		}
-	});
-
-	it('expands when the finger drags the header up', async () => {
-		const page = await openFixture('SheetFixture', phone);
-		try {
-			const head = await page.rect('.t-sheet .t-sheet-head h4');
-			const x = head.left + head.width / 2;
-			await page.swipe({ x, y: head.top + 4 }, { x, y: head.top - 140 });
-			expect(await page.attribute('.t-sheet', 'class')).toContain('t-sheet--full');
-		} finally {
-			await page.close();
-		}
-	});
-
 	it.skipIf(!nativeTouch())('scrolls its content with the finger instead of moving an expanded sheet', async () => {
 		const page = await openFixture('SheetFixture', phone);
 		try {
