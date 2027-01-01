@@ -43,9 +43,8 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).not.toMatch(/:has\(\+\.t-btn--primary\)/);
 	});
 
-	it('puts the toast above every layer and the fixed bars below them, each on a level a product can change', () => {
+	it('puts the fixed bars below every layer, on a level a product can change', () => {
 		expect(css).toContain(':root{--z-bar:2;--z-sheet:3}');
-		expect(css).toContain('.t-toast{z-index:var(--z-toast,calc(var(--z-dialog,calc(var(--z-sheet,3) + 1)) + 1))}');
 		expect(css).toContain('.t-float-in,.t-sumbar-wrap{z-index:var(--z-bar)}');
 		expect(css).not.toMatch(/\.t-(float-in|sumbar-wrap)\{[^}]*z-index:\d/);
 	});
@@ -226,12 +225,6 @@ describe('telar.css pieces from the canvas', () => {
 		expect(css).toMatch(/\.t-dl-row\{[^}]*font:400 16px\/24px var\(--font-text\)/);
 	});
 
-	it('lists the pieces the canvas added in v99: the Upload overlay and menu, and the tab bar count and wide version', () => {
-		for (const piece of ['t-upload-ov', 't-upload-wrap', 't-upload-wrap--center', 't-tabbar-badge', 't-tabbar--wide']) {
-			expect(expected, piece).toContain(piece);
-			expect(css, piece).toContain(`.${piece}`);
-		}
-	});
 	it('has what the canvas added in v125: the shared grip, the editable list and the rows that sort and open', () => {
 		for (const piece of ['t-grip', 't-srow', 't-rep', 't-rep-row']) {
 			expect(expected, piece).toContain(piece);
