@@ -151,6 +151,8 @@ export function onPersonScroll(piece, onscroll, onstart) {
     let moved = false;
     let told = false;
     let last = 0;
+    // While the page has not drawn what the last sign did. A slow one takes longer than `REST`: its scroll is told late, and is of the same gesture
+    let drawing = 0;
     // Where the finger was put
     let put = 0;
     /** While the page is on a trip, what the person has done so far to scroll it. */
@@ -160,7 +162,18 @@ export function onPersonScroll(piece, onscroll, onstart) {
         told = true;
         onscroll();
     }
-    const rests = () => !held && performance.now() - last > REST;
+    const rests = () => !held && !drawing && performance.now() - last > REST;
+    /** The gesture is going on: it rests from when the page has drawn it. */
+    function goes() {
+        last = performance.now();
+        cancelAnimationFrame(drawing);
+        drawing = requestAnimationFrame(() => {
+            drawing = requestAnimationFrame(() => {
+                drawing = 0;
+                last = performance.now();
+            });
+        });
+    }
     function begin() {
         from = new Map(places);
         moved = told = false;
@@ -170,7 +183,7 @@ export function onPersonScroll(piece, onscroll, onstart) {
     function sign() {
         if (!from || rests())
             begin();
-        last = performance.now();
+        goes();
     }
     /** The finger or the button of the mouse is up: the page goes on only if it was already moving. */
     function up() {
@@ -235,7 +248,7 @@ export function onPersonScroll(piece, onscroll, onstart) {
         const was = from?.get(one);
         if (!was || rests())
             return;
-        last = performance.now();
+        goes();
         moved = true;
         onstart?.();
         if (told || Math.max(Math.abs(now[0] - was[0]), Math.abs(now[1] - was[1])) < LEAST)
@@ -257,7 +270,10 @@ export function onPersonScroll(piece, onscroll, onstart) {
     window.addEventListener('focusin', focus, on);
     window.addEventListener('scroll', scroll, on);
     seen?.addEventListener('scroll', scroll, on);
-    return () => ends.abort();
+    return () => {
+        ends.abort();
+        cancelAnimationFrame(drawing);
+    };
 }
 /** Where `trigger` starts and ends without its press, which makes it smaller from its middle for a moment. `by` is the zoom of the app. */
 function atRest(trigger, by) {

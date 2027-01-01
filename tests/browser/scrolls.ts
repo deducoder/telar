@@ -194,6 +194,21 @@ export function closesWithTheScroll(piece: FieldPiece): void {
 			}
 		});
 
+		// Slower than the pause after which a scroll is another one
+		it.each([PAGE, IN_SHEET])('closes with the first turn of the wheel over $name also when the page takes 400 ms to draw it', async (place) => {
+			const [page, one] = await fieldIn(piece, place, { busy: 400 });
+			try {
+				await open(page, one);
+				const from = await scrolled(page, one.holder);
+				await wheel(page, 40, place.at);
+				await expect.poll(() => scrolled(page, one.holder)).toBe(from + 40);
+				await expect.poll(() => isOpen(page)).toBe(false);
+				expect([await value(page), await focused(page)]).toEqual([given, true]);
+			} finally {
+				await page.close();
+			}
+		});
+
 		it('does not change sides before it closes, however little the first move is', async () => {
 			const [page, one] = await inSheet(piece);
 			try {
