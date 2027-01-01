@@ -19,7 +19,7 @@ const frames = (page: Page, line: string) =>
 			return { line: row.getBoundingClientRect().height, opacity: visibility === 'hidden' ? 0 : Number(opacity), down: parseFloat(translate.split(' ')[1]) || 0 };
 		};
 		error.classList.toggle('is-on');
-		await new Promise((resolve) => requestAnimationFrame(resolve));
+		// Before any frame: on a slow page the next one may come with everything over
 		const moving = document.querySelector('.telar')!.getAnimations({ subtree: true });
 		moving.forEach((one) => one.pause());
 		const end = Math.max(0, ...moving.map((one) => Number(one.effect!.getComputedTiming().endTime)));
