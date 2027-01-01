@@ -72,6 +72,8 @@ const kept = (page: FixturePage) =>
 		bar: document.querySelector<HTMLElement>('.t-topbar')?.dataset.stay === '1'
 	}));
 const shows = (page: FixturePage, title: string) => page.raw.waitForFunction((title) => document.querySelector('h1')?.textContent === title, title);
+/** The manual changes its address last, once the page is drawn and in its place. */
+const opened = (page: FixturePage, path: string) => page.raw.waitForURL((url) => url.searchParams.get('doc') === path);
 
 describe('another page of the manual', () => {
 	it('opens from the menu beside the page without reloading the site', async () => {
@@ -81,8 +83,8 @@ describe('another page of the manual', () => {
 			await unfold(page, 'click');
 			await page.raw.locator('.menu a', { hasText: 'Typography' }).click();
 			await shows(page, 'Typography');
+			await opened(page, 'foundations/typography');
 			expect(await kept(page)).toEqual({ window: true, bar: true });
-			expect(new URL(page.raw.url()).searchParams.get('doc')).toBe('foundations/typography');
 			expect(await page.raw.locator('.menu a[aria-current="page"]').textContent()).toBe('Typography');
 		} finally {
 			await page.close();
@@ -99,8 +101,8 @@ describe('another page of the manual', () => {
 			await link.waitFor();
 			await link.tap();
 			await shows(page, 'Typography');
+			await opened(page, 'foundations/typography');
 			expect(await kept(page)).toEqual({ window: true, bar: true });
-			expect(new URL(page.raw.url()).searchParams.get('doc')).toBe('foundations/typography');
 		} finally {
 			await page.close();
 		}
@@ -130,8 +132,8 @@ describe('another page of the manual', () => {
 			await search.locator('input[type="search"]').fill('selection');
 			await search.locator('a[role="option"]', { hasText: 'Selection' }).first().click();
 			await shows(page, 'Selection');
+			await opened(page, 'components/selection');
 			expect(await kept(page)).toEqual({ window: true, bar: true });
-			expect(new URL(page.raw.url()).searchParams.get('doc')).toBe('components/selection');
 		} finally {
 			await page.close();
 		}
