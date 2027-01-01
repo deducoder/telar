@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture } from '../../../tests/browser/harness';
+import { bornStill } from '../../../tests/browser/midway';
 import { ALLOWED_KEYFRAME } from '../../../tests/guard/motion';
 
 afterAll(closeHarness);
@@ -59,6 +60,16 @@ function sides(clip: string): [number, number, number, number] {
 
 const grow = change('#grow');
 
+/** Runs one of these in the page with the movement of the sheet held from its start. */
+const held = async (page: Awaited<ReturnType<typeof openFixture>>, script: string): Promise<unknown> => {
+	const free = await bornStill(page.raw, '.t-sheet');
+	try {
+		return await page.raw.evaluate(script);
+	} finally {
+		await free();
+	}
+};
+
 const openAndSettle = async (page: Awaited<ReturnType<typeof openFixture>>) => {
 	await page.raw.click('#open');
 	await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
@@ -75,7 +86,7 @@ for (const one of cases) {
 			const page = await openFixture('SheetGrowFixture', one.options);
 			try {
 				await openAndSettle(page);
-				const run = (await page.raw.evaluate(grow)) as Run;
+				const run = (await held(page, grow)) as Run;
 				expect(run.after.height).toBeGreaterThan(run.before.height + 100);
 				const properties = run.grown.flatMap((animation) => animation.properties);
 				expect(properties).toContain('clipPath');
@@ -92,7 +103,7 @@ for (const one of cases) {
 			const page = await openFixture('SheetGrowFixture', one.options);
 			try {
 				await openAndSettle(page);
-				const run = (await page.raw.evaluate(grow)) as Run;
+				const run = (await held(page, grow)) as Run;
 				const taller = run.after.height - run.before.height;
 				// The box is the new one from the first frame; the clip hides what was not there yet.
 				expect(run.start.height).toBeCloseTo(run.after.height, 0);
@@ -111,7 +122,7 @@ for (const one of cases) {
 			const page = await openFixture('SheetGrowFixture', { ...one.options, reducedMotion: true });
 			try {
 				await openAndSettle(page);
-				const run = (await page.raw.evaluate(grow)) as Run;
+				const run = (await held(page, grow)) as Run;
 				expect(run.grown).toEqual([]);
 				expect(run.after.height).toBeGreaterThan(run.before.height + 100);
 			} finally {
@@ -125,7 +136,7 @@ for (const one of cases) {
 				await openAndSettle(page);
 				await page.raw.click('#grow');
 				await page.raw.waitForFunction(() => document.querySelector('.t-sheet')!.getAnimations().length === 0);
-				const run = (await page.raw.evaluate(change('#shrink'))) as Run;
+				const run = (await held(page, change('#shrink'))) as Run;
 				const properties = run.grown.flatMap((animation) => animation.properties);
 				expect(properties).toContain('clipPath');
 				for (const property of properties) expect(ALLOWED_KEYFRAME).toContain(property);
@@ -179,20 +190,20 @@ describe('a sheet whose clip is running', () => {
 	it('keeps the box it holds when its layout changes, and ends on the layout of the moment', async () => {
 		const page = await grownSection();
 		try {
-			expect(await page.raw.evaluate(pauseAt('#shrink', 0))).toBe(1);
-			const held = (await page.raw.evaluate(look)) as { height: number };
+			expect(await held(page, pauseAt('#shrink', 0))).toBe(1);
+			const kept = (await page.raw.evaluate(look)) as { height: number };
 			// The keyboard opens: the sheet is lifted 300 and the layout string it is given changes.
 			await page.cutViewport({ height: 460 });
 			await page.raw.evaluate(`${frame}`);
 			const lifted = (await page.raw.evaluate(look)) as { height: number; bottom: number };
-			expect(lifted.height).toBe(held.height);
+			expect(lifted.height).toBe(kept.height);
 			expect(lifted.bottom).toBe(460);
 			await page.raw.evaluate(`(async () => { for (const animation of document.querySelector('.t-sheet').getAnimations()) animation.finish(); await ${frame}; })()`);
 			const rest = (await page.raw.evaluate(look)) as { maxHeight: string; inline: string; height: number; bottom: number };
 			expect(rest.maxHeight).toContain('300px');
 			expect(rest.inline).toBe('');
 			expect(rest.bottom).toBe(460);
-			expect(rest.height).toBeLessThan(held.height - 100);
+			expect(rest.height).toBeLessThan(kept.height - 100);
 		} finally {
 			await page.close();
 		}
@@ -202,12 +213,12 @@ describe('a sheet whose clip is running', () => {
 		const page = await grownSection();
 		try {
 			// A shrink that is half way: the visible part is between the two sizes.
-			await page.raw.evaluate(pauseAt('#shrink', 200));
+			await held(page, pauseAt('#shrink', 200));
 			const shown = ((await page.raw.evaluate(look)) as { visible: number }).visible;
 			const grown = ((await page.raw.evaluate(look)) as { height: number }).height;
 			expect(shown).toBeLessThan(grown - 50);
 			// It is grown again before the clip ends: the new one starts exactly where the old one was.
-			await page.raw.evaluate(pauseAt('#grow', 0));
+			await held(page, pauseAt('#grow', 0));
 			const again = (await page.raw.evaluate(look)) as { visible: number };
 			expect(Math.abs(again.visible - shown)).toBeLessThan(1);
 		} finally {
@@ -219,9 +230,9 @@ describe('a sheet whose clip is running', () => {
 		const page = await openFixture('SheetGrowFixture', phone);
 		try {
 			await openAndSettle(page);
-			await page.raw.evaluate(pauseAt('#grow', 200));
+			await held(page, pauseAt('#grow', 200));
 			const shown = ((await page.raw.evaluate(look)) as { visible: number }).visible;
-			await page.raw.evaluate(pauseAt('#shrink', 0));
+			await held(page, pauseAt('#shrink', 0));
 			const again = (await page.raw.evaluate(look)) as { visible: number };
 			expect(Math.abs(again.visible - shown)).toBeLessThan(1);
 		} finally {

@@ -1,17 +1,32 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { BAR, bar, pick, using } from '../../../tests/browser/action-bar';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
+import { bornStill } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
 const TABS = '.t-tabbar-wrap > nav';
 
-/** Holds what moves in the page and gives how much is drawn of the tab bar and of the ActionBar at every 10 ms of it, from its start to its end. */
-const both = (page: FixturePage) =>
-	page.raw.evaluate(async (TABS) => {
-		await new Promise(requestAnimationFrame);
-		const moves = document.getAnimations().filter((one) => one.timeline === document.timeline);
-		for (const one of moves) one.pause();
+/** Picks a row, holds what that moves from its start and gives how much is drawn of the tab bar and of the ActionBar at every 10 ms of it, to its end. */
+const both = async (page: FixturePage, row: number) => {
+	await page.raw.evaluate(() => {
+		const win = window as unknown as { __moves: Promise<Animation[]> };
+		win.__moves = new Promise((done) =>
+			document.addEventListener(
+				'change',
+				// In the same turn of the page, before it draws: a slow one draws the next frame with the movement over
+				() => setTimeout(() => {
+					const moves = document.getAnimations().filter((one) => one.timeline === document.timeline);
+					for (const one of moves) one.pause();
+					done(moves);
+				}),
+				{ once: true }
+			)
+		);
+	});
+	await pick(page, row);
+	return page.raw.evaluate(async (TABS) => {
+		const moves = await (window as unknown as { __moves: Promise<Animation[]> }).__moves;
 		const drawn = (selector: string) => {
 			const { opacity, visibility } = getComputedStyle(document.querySelector(selector)!);
 			return visibility === 'visible' ? Number(opacity) : 0;
@@ -24,6 +39,7 @@ const both = (page: FixturePage) =>
 		for (const one of moves) one.finish();
 		return seen;
 	}, TABS);
+};
 
 /** Scrolls what scrolls to its end: the page and the boxes of the list. */
 const toEnd = (page: FixturePage) =>
@@ -36,15 +52,13 @@ describe('ActionBar in a screen with a tab bar', () => {
 	it.each(['tabs', 'shell'])('takes the place of the tab bar and gives it back, and the two are never drawn at once (%s)', (at) =>
 		using({ props: { at } }, async (page) => {
 			const tabs = await page.rect('.t-tabbar');
-			await pick(page, 1);
-			const coming = await both(page);
+			const coming = await both(page, 1);
 			expect(coming.filter(([one, other]) => one > 0 && other > 0)).toEqual([]);
 			expect([coming[0][0] > 0.9, coming.at(-1)]).toEqual([true, [0, 1]]);
 			expect(await page.raw.getByRole('navigation', { name: 'Principal' }).count()).toBe(0);
 			const { top, bottom } = await page.rect(BAR);
 			expect([top, bottom]).toEqual([tabs.top, tabs.bottom]);
-			await pick(page, 1);
-			const going = await both(page);
+			const going = await both(page, 1);
 			expect(going.filter(([one, other]) => one > 0 && other > 0)).toEqual([]);
 			expect(going.at(-1)).toEqual([1, 0]);
 			expect(await page.raw.getByRole('navigation', { name: 'Principal' }).count()).toBe(1);
@@ -142,17 +156,19 @@ describe('ActionBar next to a side navigation', () => {
 		using({ width, props: { at: 'shell', chosen: '1' } }, async (page) => {
 			await page.settled();
 			const [before] = await middles(page);
+			await bornStill(page.raw, '.t-chosenbar');
 			const seen = await page.raw.evaluate(async (name) => {
 				const middle = () => {
 					const { left, right } = document.querySelector('.t-chosenbar-body')!.getBoundingClientRect();
 					return (left + right) / 2;
 				};
 				document.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+				// The navigation has started to fold and has not drawn it
+				await new Promise((done) => setTimeout(done));
+				const [nav] = document.querySelector('.t-sidenav')!.getAnimations();
 				const bar = document.querySelector('.t-chosenbar')!;
 				for (let at = 0; at < 20 && !bar.getAnimations().length; at++) await new Promise(requestAnimationFrame);
 				const [move] = bar.getAnimations();
-				const [nav] = document.querySelector('.t-sidenav')!.getAnimations();
-				move.pause();
 				move.currentTime = 0;
 				const times = [move, nav].map((one) => one.effect!.getComputedTiming()).map(({ duration, easing }) => [duration, easing]);
 				return { start: middle(), times };
@@ -164,6 +180,7 @@ describe('ActionBar next to a side navigation', () => {
 	it('turns back from where it is when the navigation opens again halfway', () =>
 		using({ width: 1280, props: { at: 'shell', chosen: '1' } }, async (page) => {
 			await page.settled();
+			await bornStill(page.raw, '.t-chosenbar');
 			const [half, turned] = await page.raw.evaluate(async () => {
 				const bar = document.querySelector('.t-chosenbar')!;
 				const left = () => document.querySelector('.t-chosenbar-body')!.getBoundingClientRect().left;
@@ -172,13 +189,11 @@ describe('ActionBar next to a side navigation', () => {
 				click('Plegar');
 				while (!bar.getAnimations().length) await next();
 				const [first] = bar.getAnimations();
-				first.pause();
 				first.currentTime = 60;
 				const half = left();
 				click('Abrir');
 				while (bar.getAnimations().includes(first) || !bar.getAnimations().length) await next();
 				const [second] = bar.getAnimations();
-				second.pause();
 				second.currentTime = 0;
 				return [half, left()];
 			});

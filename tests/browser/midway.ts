@@ -32,3 +32,20 @@ export async function midway(page: Page, within: string, ms: number, act: () => 
 	await Promise.all([held, act()]);
 	return () => page.evaluate(() => (window as unknown as { __midway: Animation[] }).__midway.forEach((one) => one.playState === 'paused' && one.play()));
 }
+
+/**
+ * From now on, what a piece animates by script on `selector` is born still, at its start, so a test reads it there or moves it by its own
+ * time: a page that draws late gives the first frame of a movement that is already over. What it gives back stops holding the next ones.
+ */
+export async function bornStill(page: Page, selector: string): Promise<() => Promise<void>> {
+	await page.evaluate((selector) => {
+		const win = window as unknown as { __animate: typeof Element.prototype.animate };
+		win.__animate = Element.prototype.animate;
+		Element.prototype.animate = function (...given) {
+			const one = win.__animate.apply(this, given);
+			if (this.matches(selector)) one.pause();
+			return one;
+		};
+	}, selector);
+	return () => page.evaluate(() => void (Element.prototype.animate = (window as unknown as { __animate: typeof Element.prototype.animate }).__animate));
+}
