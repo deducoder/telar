@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, openFixture, type FixturePage } from '../../../tests/browser/harness';
+import { bornStill } from '../../../tests/browser/midway';
 
 afterAll(closeHarness);
 
@@ -196,27 +197,31 @@ describe('RemovedPlace', () => {
 		}
 	});
 
-	// A loaded machine paints few frames, far apart: the second removal comes while the list moves, and the row is read at the
-	// start of its new motion, not one frame later, which on such a machine is far along
+	// A loaded machine paints few frames, far apart: both motions are held from their start, the first one is taken to its middle by its
+	// own time and the row is read at the start of the second, not one frame later, when on such a machine it may be over
 	it.each([0, 250])('carries on from where a row is seen when another removal comes while the list still moves, busy %i ms a frame', async (busy) => {
 		const page = await openFixture('RemovedPlaceFixture', { width: 390, height: 1400, busy });
 		try {
 			await page.raw.click('#rm-row-dos');
 			await settle(page);
-			const jump = await page.raw.evaluate(async () => {
+			await bornStill(page.raw, '#row-cinco');
+			const { jump, moved } = await page.raw.evaluate(async () => {
 				const row = document.getElementById('row-cinco')!;
 				const top = () => row.getBoundingClientRect().top;
+				const moves = async (count: number) => {
+					while (row.getAnimations().length < count) await new Promise((resolve) => requestAnimationFrame(resolve));
+					return row.getAnimations();
+				};
 				document.getElementById('rm-row-tres')!.click();
-				while (!row.getAnimations().some((one) => one.playState === 'running')) await new Promise((resolve) => requestAnimationFrame(resolve));
+				const [first] = await moves(1);
+				const start = top();
+				first.currentTime = 200;
 				const before = top();
 				document.getElementById('rm-row-cuatro')!.click();
-				await new Promise((resolve) => requestAnimationFrame(resolve));
-				for (const one of row.getAnimations()) {
-					one.pause();
-					one.currentTime = 0;
-				}
-				return Math.abs(top() - before);
+				await moves(2);
+				return { jump: Math.abs(top() - before), moved: Math.abs(before - start) };
 			});
+			expect(moved).toBeGreaterThan(1);
 			// It starts where it was seen, never back to where the first slide began
 			expect(jump).toBeLessThan(1);
 		} finally {
