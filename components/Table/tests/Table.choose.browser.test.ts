@@ -164,7 +164,14 @@ describe('the rows of a Table that are chosen on a phone', () => {
 
 	it('take their place at once with less motion', () =>
 		using({ ...PRODUCTS, reducedMotion: true }, async (page) => {
-			await button(page, 'Elegir varias').click();
-			expect(await page.raw.evaluate(() => document.getAnimations().filter((one) => one.effect!.getComputedTiming().duration as number > 1).length)).toBe(0);
+			// Chosen by script, as above: under a finger the button goes back to its color, which is not a place, and a slow page still does it here
+			const moving = await button(page, 'Elegir varias').evaluate(async (one: HTMLElement) => {
+				one.click();
+				await Promise.resolve();
+				await new Promise((ready) => setTimeout(ready));
+				return document.getAnimations().filter((one) => (one.effect!.getComputedTiming().duration as number) > 1).length;
+			});
+			expect(moving).toBe(0);
+			expect(await page.raw.locator('.t-table-chosen').isVisible()).toBe(true);
 		}));
 });
