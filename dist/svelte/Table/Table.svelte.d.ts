@@ -1,4 +1,6 @@
 import type { Status } from '../shared/status';
+import type { Chosen, Filter } from './filter';
+export type { Filter } from './filter';
 /** What a cell of a `status` column holds: its symbol and tone come from `status`, and `label` is its name. */
 export interface CellStatus {
     status: Status;
@@ -41,6 +43,24 @@ export interface Texts {
     more: string;
     /** The button that goes back to the start of the table, on a phone, by what the table is called. */
     top: (name: string) => string;
+    /** How many rows the filters leave of how many there are, in the place of `count`. */
+    left: (count: number, of: number) => string;
+    /** The button that filters, on a phone. */
+    filter: string;
+    /** The same button while a filter is on. */
+    filtering: string;
+    /** When the filters leave no row. */
+    nothing: string;
+    /** The button that takes every filter off, when they leave no row. */
+    clear: string;
+    /** The header of what can be done with each row, which is only heard. */
+    does: string;
+    /** The ⋮ of a row on a phone, which has all that can be done with it: receives its name. */
+    act: (name: string) => string;
+    /** The X of what opens in a sheet. */
+    close: string;
+    /** The button that applies the filters of a sheet: receives how many rows they leave. */
+    see: (count: number) => string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {
@@ -50,6 +70,11 @@ export interface Action {
     onclick?: () => void;
     /** It does not apply to what is chosen: it is drawn off in its place. */
     disabled?: boolean;
+}
+/** Something that can be done with one row, without opening it. */
+export interface RowAction extends Action {
+    /** It removes something: in the color of danger. */
+    danger?: boolean;
 }
 import { type Snippet } from 'svelte';
 import '../shared/hold.js';
@@ -70,11 +95,15 @@ declare function $$render<R extends {
         label?: string;
         /** How many there are: «5 en total». Only in `rows`. */
         count?: string;
-        /** The sum, as the last row, under the last column of numbers. Only in `group`. */
+        /** The sum, as the last row, under the last column of numbers. Only in `group`. With filters, `value` is a function of the rows they leave. */
         total?: {
             label: string;
-            value: string;
+            value: string | ((rows: R[]) => string);
         };
+        /** By what it is filtered, the same as in `Toolbar`: only the rows they leave are seen. */
+        filters?: Filter<R>[];
+        /** What is chosen in each filter, by its `key`; `null` or nothing while all are seen. */
+        chosen?: Chosen;
         /** Where the detail of a row is: the whole row is touched, and has an arrow at its end. A row without it opens nothing. */
         href?: (row: R) => string | undefined;
         /** When a row is touched, instead of following its link. Without `href`, each row is a button. */
@@ -87,6 +116,12 @@ declare function $$render<R extends {
         selected?: string[];
         /** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
         actions?: Action[];
+        /** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. On a phone they are in one menu. */
+        rowActions?: (row: R) => RowAction[];
+        /** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
+        quiet?: boolean;
+        /** How what its buttons open comes on a phone: a menu beside the button, or a sheet from below. With more room it is always a menu. */
+        menus?: "menu" | "sheet";
         /** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
         loading?: boolean;
         /** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
@@ -97,7 +132,7 @@ declare function $$render<R extends {
         texts?: Partial<Texts>;
     };
     exports: {};
-    bindings: "sort" | "selected";
+    bindings: "chosen" | "sort" | "selected";
     slots: {};
     events: {};
 };
@@ -108,7 +143,7 @@ declare class __sveltets_Render<R extends {
     props(): ReturnType<typeof $$render<R>>['props'];
     events(): ReturnType<typeof $$render<R>>['events'];
     slots(): ReturnType<typeof $$render<R>>['slots'];
-    bindings(): "sort" | "selected";
+    bindings(): "chosen" | "sort" | "selected";
     exports(): {};
 }
 interface $$IsomorphicComponent {

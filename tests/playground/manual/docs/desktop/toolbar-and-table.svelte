@@ -19,18 +19,18 @@
 	let chosen = $state<Record<string, string | null>>({});
 	const filters = [
 		{ key: 'section', label: 'Sección', all: 'Todas las secciones', options: ['Sección uno', 'Sección dos', 'Sección tres'].map((one) => ({ value: one, label: one })) },
-		{ key: 'state', label: 'Estado', all: 'Todos los estados', options: [{ value: 'done', label: 'Disponible' }, { value: 'paused', label: 'En pausa' }] }
+		{ key: 'state', label: 'Estado', all: 'Todos los estados', options: [{ value: 'Disponible', label: 'Disponible' }, { value: 'En pausa', label: 'En pausa' }] }
 	];
-	const found = $derived(items.filter((one) => (!chosen.section || one.section === chosen.section) && (!chosen.state || one.state.status === chosen.state) && one.name.toLowerCase().includes(search.trim().toLowerCase())));
+	const found = $derived(items.filter((one) => one.name.toLowerCase().includes(search.trim().toLowerCase())));
 </script>
 
 <div class="screen">
 	<Toolbar searchLabel="Buscar" bind:search {filters} bind:chosen />
-	<Table label="Elementos" {columns} rows={found} href={(one) => `#${one.id}`}>
+	<Table label="Elementos" count="{found.length} en total" {columns} rows={found} {filters} bind:chosen href={(one) => `#${one.id}`}>
 		{#snippet empty()}
 			<div class="t-empty">
-				<h4>{search.trim() ? `Nada con «${search.trim()}»` : 'Nada con estos filtros'}</h4>
-				<p>Prueba con otra palabra o quita algún filtro.</p>
+				<h4>Nada con «{search.trim()}»</h4>
+				<p>Prueba con otra palabra.</p>
 			</div>
 		{/snippet}
 	</Table>

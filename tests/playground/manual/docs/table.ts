@@ -47,11 +47,20 @@ export const docs: Docs = {
 			]
 		},
 		{
+			id: "filters-and-actions",
+			level: 3,
+			title: "Filters and row actions",
+			blocks: [
+				{ type: 'text', text: "Los mismos <code>filters</code> van en <code>Toolbar</code> y en la tabla, y ella deja solo las filas que cumplen. <code>rowActions</code> pone al final de cada fila lo que se hace sin abrirla." },
+				{ type: 'demo', id: "filters-and-actions", piece: "Table", flush: true },
+			]
+		},
+		{
 			id: "on-a-phone",
 			level: 3,
 			title: "On a phone",
 			blocks: [
-				{ type: 'text', text: "Desplaza la lista: el título de la tabla toma el lugar de <code>AppBar</code> y lo regresa al volver. El símbolo de la derecha trae las casillas." },
+				{ type: 'text', text: "Desplaza la lista: el título de la tabla toma el lugar de <code>AppBar</code> y lo regresa al volver. Los símbolos de la derecha filtran, ordenan y traen las casillas, y el ⋮ de una fila tiene lo que se hace con ella." },
 				{ type: 'demo', id: "on-a-phone", piece: "Table", flush: true },
 			]
 		},
@@ -72,6 +81,7 @@ export const docs: Docs = {
 		"<b>Una fila por renglón, sin rejilla.</b> Las cosas sueltas llevan su propia superficie; un grupo comparte una.",
 		"<b>Arriba, el lugar es suyo.</b> En un teléfono <code>AppBar</code> le deja su lugar: nunca hay dos barras.",
 		"<b>Una sola cosa se desplaza.</b> <code>fill</code> es para una tabla que es toda la pantalla. Con más contenido debajo, la tabla va con la página.",
+		"<b>En la fila, lo más usado.</b> Dos o tres acciones a la vista; lo demás va en su detalle. La que no aplica se apaga, no se quita.",
 		"<b>Vacía dice por qué.</b> En <code>empty</code> va la razón y qué hacer, no solo «Sin datos»."
 	]
 };

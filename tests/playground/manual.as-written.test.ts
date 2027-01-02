@@ -19,6 +19,7 @@ const GIVEN: Record<string, unknown[]> = {
 	emptyLabel: ['', 'xyz'],
 	noResultsLabel: ['cobro'],
 	countLabel: [[0, 5], [1, 5], [4, 5]],
+	rowActions: [{ id: 'uno' }],
 	invalidText: ['format', 'decimals', 'min', 'max', 'step'],
 	prevLabel: ['month', 'year', 'years'],
 	nextLabel: ['month', 'year', 'years']
@@ -33,7 +34,7 @@ const given = (attempt: Attempt) => {
 	return turns.flatMap((one) => turns.map((other) => propsOf(attempt, other(one(start)))));
 };
 const functions = attempts.flatMap(([file, attempt]) =>
-	[...new Map(given(attempt).flatMap((props) => Object.entries(props)).filter(([, value]) => typeof value === 'function' && codeSaid(value)).map(([name, run]) => [run as (...given: unknown[]) => unknown, name]))].map(([run, name]) => ({ file, name, run }))
+	[...new Map(given(attempt).flatMap((props) => Object.entries(props)).filter(([, value]) => typeof value === 'function' && codeSaid(value)).map(([name, run]) => [run as (...given: unknown[]) => unknown, name]))].map(([run, name]) => ({ file, name, run, names: attempt.names ?? {} }))
 );
 
 describe('the code of a function that a control gives', () => {
@@ -45,10 +46,10 @@ describe('the code of a function that a control gives', () => {
 
 	it('says the same as the function of the example, with whatever it is given', () => {
 		expect(functions.length).toBeGreaterThan(0);
-		for (const { file, name, run } of functions) {
-			const copied = new Function(`return ${codeSaid(run)}`)() as typeof run;
+		for (const { file, name, run, names } of functions) {
+			const copied = new Function(...Object.keys(names), `return ${codeSaid(run)}`)(...Object.values(names)) as typeof run;
 			expect(GIVEN[name], `${file} gives ${name}: say here what it is given`).toBeDefined();
-			for (const given of GIVEN[name]) expect(copied(...[given].flat()), `${file} ${name}`).toBe(run(...[given].flat()));
+			for (const given of GIVEN[name]) expect(copied(...[given].flat()), `${file} ${name}`).toStrictEqual(run(...[given].flat()));
 		}
 	});
 });

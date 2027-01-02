@@ -25,7 +25,9 @@ function drawnNow(source: string, props: Props): string {
 	const given = (TAKES.exec(source)?.[1] ?? '').split(', ').filter((name) => name && !name.includes(' = ') && !new RegExp(`bind:(?:${name}\\b|\\w+=\\{${name}\\})`).test(source));
 	const handed = (markup: string) => given.reduce((text, name) => text.replace(new RegExp(` (\\w+)=\\{${name}\\}`, 'g'), (_, prop: string) => (props[name] === undefined ? '' : props[name] === true ? ` ${prop}` : ` ${prop}="${props[name]}"`)), markup);
 	const said = (markup: string) => read.reduce((text, name) => text.replace(new RegExp(`(?<![=\\w])\\{${name}\\}`, 'g'), () => props[name]), markup);
-	return said(handed(chosen(source))).replace(/=\{props\.(\w+)\}/g, (_, prop: string) => `="${props[prop]}"`).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
+	// A list that another piece takes too is the same `const`
+	const shared = (_: string, name: string, prop: string) => (typeof props[prop] !== 'object' ? `${name}="${props[prop]}"` : name === prop ? `{${prop}}` : `${name}={${prop}}`);
+	return said(handed(chosen(source))).replace(/([\w:-]+)=\{props\.(\w+)\}/g, shared).replace(/\{props\.(\w+)\}/g, (_, prop: string) => String(props[prop]));
 }
 
 /**
@@ -45,7 +47,10 @@ export function codeOf(from: string, props: Props, names: Record<string, string>
 			return name ?? quoted(value);
 		}
 		const own = codeSaid(value);
-		if (own) return own;
+		if (own) {
+			for (const name of named.values()) if (new RegExp(`\\b${name}\\b`).test(own)) used.add(name);
+			return own;
+		}
 		const pad = '\t'.repeat(depth + 1);
 		if (Array.isArray(value)) return value.length ? `[\n${value.map((one) => `${pad}\t${written(one, depth + 1)}`).join(',\n')}\n${pad}]` : '[]';
 		if (value && typeof value === 'object') return `{ ${Object.entries(value).map(([key, one]) => `${key}: ${written(one, depth)}`).join(', ')} }`;

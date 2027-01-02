@@ -2,7 +2,7 @@
 	export const piece = {
 		title: 'Table',
 		board: 'Table',
-		states: ['Default', 'Group', 'Opens', 'Hover', 'Pressed', 'Focus', 'Current', 'Group focus', 'Sorted', 'Chosen', 'Loading', 'Empty', 'In its place', 'Without a title', 'Long texts'],
+		states: ['Default', 'Group', 'Opens', 'Hover', 'Pressed', 'Focus', 'Current', 'Group focus', 'Sorted', 'Chosen', 'Loading', 'Empty', 'In its place', 'Without a title', 'Long texts', 'Filtered', 'No rows left', 'Row actions'],
 		checks: {
 			'Default': '.t-table:not(.t-table--group) tbody > tr:nth-child(3):last-child',
 			'Group': '.t-table--group tfoot > tr > .t-table-key',
@@ -18,7 +18,10 @@
 			'Empty': '.t-table--blank .t-table-empty > .t-empty',
 			'In its place': '.t-table--fill > .t-table-box thead',
 			'Without a title': 'table[aria-label="Elementos"]',
-			'Long texts': '.t-table--opens td.t-table-name > small'
+			'Long texts': '.t-table--opens td.t-table-name > small',
+			'Filtered': '.t-table-head [role="status"]:not(:empty)',
+			'No rows left': '.t-table--blank .t-table-empty .t-btn',
+			'Row actions': '.t-table--acts td.t-table-go'
 		}
 	};
 </script>
@@ -29,6 +32,7 @@
 
 	const EXPORT = 'M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z';
 	const PAUSE = 'M520-200v-560h240v560H520Zm-320 0v-560h240v560H200Zm400-80h80v-400h-80v400Zm-320 0h80v-400h-80v400Zm0-400v400-400Zm320 0v400-400Z';
+	const DELETE = 'M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z';
 
 	const columns: Column[] = [
 		{ key: 'name', label: 'Elemento' },
@@ -49,6 +53,8 @@
 	const to = (row: { id: string }) => `#${row.id}`;
 	const total = { label: 'Total', value: '$1910' };
 	let chosen = $state(['dos']);
+	const filters = [{ key: 'kind', label: 'Grupo', all: 'Todos los grupos', options: ['Primero', 'Segundo', 'Cuarto'].map((one) => ({ value: one, label: one })) }];
+	const rowActions = () => [{ label: 'Pausar', icon: PAUSE, disabled: true }, { label: 'Quitar', icon: DELETE, danger: true }];
 
 	/** The row in the middle held in a state of the pointer or the keyboard. */
 	const held = (name: string) => (place: HTMLElement) => place.querySelectorAll('.t-table-row')[1].classList.add(name);
@@ -74,6 +80,9 @@
 <State name="In its place"><div style="height:240px"><Table title="Elementos" count="3 en total" {columns} {rows} href={to} fill /></div></State>
 <State name="Without a title"><Table label="Elementos" {columns} {rows} /></State>
 <State name="Long texts"><Table title="Un título que también es largo y no cabe en un renglón" count="2 en total" {columns} rows={long} href={to} /></State>
+<State name="Filtered"><Table title="Elementos" count="3 en total" {columns} {rows} {filters} chosen={{ kind: 'Segundo' }} /></State>
+<State name="No rows left"><Table title="Elementos" count="3 en total" {columns} {rows} {filters} chosen={{ kind: 'Cuarto' }} /></State>
+<State name="Row actions"><Table title="Elementos" count="3 en total" {columns} {rows} href={to} {rowActions} /></State>
 
 <style>
 	.frame {

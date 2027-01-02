@@ -1714,6 +1714,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-row--open:has(>.t-row-open:focus-visible:not([data-quiet])),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent))}
+/* What does not apply now, which stays in its place */
+.t-row--open:has(>.t-row-open:disabled){opacity:var(--state-disabled);background-color:var(--surface-alt)}.t-row--open>.t-row-open:disabled{cursor:not-allowed}
 @media (forced-colors:active){.t-row--open:has(>.t-row-open:is(:focus-visible:not([data-quiet]),.is-focus)){outline:2px solid Highlight;outline-offset:-2px}}
 /* The ring of an icon or neutral piece, for the ones with no fill of their own to color it. :where keeps it lighter than the data-quiet of a layer */
 :where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
@@ -2538,7 +2540,7 @@ a:where(.t-sidenav a,.t-contents a):is(:focus-visible,.is-focus){outline:1.5px s
 .t-wrow:not([aria-current="true"]):is(:active,.is-active){background:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}
 /* Table: each of its rows is a box on the tracks of the table (`--t-table-cols`; the one of the checkboxes, `--t-table-check`, also has the room at the left of the row), so it has its surface, its line and its states as any row of Telar */
-.t-table{--t-table-cols:none;--t-table-check:44px;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;container-type:inline-size;color:var(--text)}
+.t-table{--t-table-cols:none;--t-table-most:2;--t-table-check:44px;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;container-type:inline-size;color:var(--text)}
 /* The line of the title and the one of what is chosen take the same place, one at a time */
 .t-table-head{--t-table-pad:0px;--t-table-start:0px;--t-table-end:0px;--t-table-l:0px;--t-table-r:0px;--t-table-line:var(--size-control-bar);display:grid;position:relative;min-height:48px}
 .t-table-head>:is(.t-table-line,.t-table-chosen){grid-area:1/1;min-width:0;display:flex;align-items:center;gap:8px;transition:opacity var(--motion-base) var(--ease-out),visibility 0s}
@@ -2555,6 +2557,7 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table-title{min-width:0;margin:0;font:500 18px/26px var(--font-text);overflow-wrap:anywhere}
 .t-table-count{font:400 13px/18px var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .t-table-id{display:contents}
+.t-table-acts .t-iconbtn.is-filtered{color:var(--accent)}
 .t-table-head--bare,.t-table-acts,.t-table-up,.t-table-pill{display:none}
 /* The title that takes the line of the page goes over the fade of that one */
 .t-table.is-near{z-index:var(--z-bar)}
@@ -2629,6 +2632,14 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--group :is(.t-table-open:focus-visible:not([data-quiet]),.is-focus .t-table-open)::after{outline-offset:-1.5px}
 /* The touched one shows its whole shape: its own line hides, and the one of the row under it, which is the total under the last one */
 .t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current,.is-chosen),.t-table--group tr:is(.is-hover,.is-active,.is-focus,.is-current,.is-chosen)+tr,.t-table--group tbody:has(>tr:is(.is-hover,.is-active,.is-focus,.is-current,.is-chosen):last-child)+tfoot>tr,.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet]))),.t-table--group tr:has(.t-table-open:is(:active,:focus-visible:not([data-quiet])))+tr,.t-table--group tbody:has(>tr:last-child .t-table-open:is(:active,:focus-visible:not([data-quiet])))+tfoot>tr{background-image:none}@media (hover:hover){.t-table--group tr.t-table-row:hover,.t-table--group tr.t-table-row:hover+tr,.t-table--group tbody:has(>tr.t-table-row:hover:last-child)+tfoot>tr{background-image:none}}
+/* What can be done with a row: each icon has 44 to be touched in, also where it is drawn smaller, over the row that opens */
+.t-table .t-table-go{--t-table-gap:calc(44px - var(--size-control-small));display:flex;justify-content:flex-end;gap:var(--t-table-gap);min-width:calc(var(--t-table-most)*44px - var(--t-table-gap))}
+.t-table td.t-table-go{padding-block:0}
+.t-table-go .t-iconbtn{position:relative;z-index:1;color:var(--text-muted)}.t-table-go .t-iconbtn--danger{color:var(--danger)}
+.t-table-go .t-iconbtn::after{content:"";position:absolute;inset:calc(var(--t-table-gap)/-2)}
+@media (hover:hover){@container (min-width:600px){.t-table--quiet td.t-table-go{opacity:0;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-table--quiet tr:is(:hover,.is-hover,:has(:focus-visible))>td.t-table-go{opacity:1}}}
+.t-table--acts tr{padding-right:12px}.t-table--acts.t-table--group tr{padding-right:8px}
 .t-table-name>small,.t-table-said{display:none}
 /* With little more, the columns are nearer, and the arrow of a text goes in the space after it: its name has the whole column */
 @container (max-width:759.98px){.t-table table{column-gap:16px}.t-table th:not(.t-table-num,.t-table-state)>.t-table-sort>.t-ico{margin-inline-end:-20px}}
@@ -2641,11 +2652,15 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--opens :is(tbody,tfoot) tr{padding-right:48px}
 .t-table--group :is(tbody,tfoot) tr{padding-inline:8px}
 .t-table--opens.t-table--group tr{padding-right:40px}
+.t-table--acts :is(tbody,tfoot) tr{padding-right:52px}.t-table--acts.t-table--group :is(tbody,tfoot) tr{padding-right:52px}
+/* The ⋮ has its own place at the end, outside what moves aside when rows are chosen */
+.t-table.t-table--acts td.t-table-go{position:absolute;inset:0 4px 0 auto;display:grid;align-items:center;width:44px;min-width:0;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s}.t-table-go>.t-tipwrap{display:none}
+.t-table-go .t-iconbtn::after{content:none}
 .t-table--group>.t-table-box{padding-top:8px}
 .t-table--group tbody tr:first-child,.t-table--group .t-table-empty{background-image:none}
 .t-table.t-table--group tfoot tr{min-height:56px}
 .t-table td{flex:none}.t-table .t-table-name{flex:1}
-.t-table :is(thead,td:not(.t-table-name,.t-table-key,.t-table-state,.t-table-check)),.t-table:not(.t-table--opens) .t-table-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t-table :is(thead,td:not(.t-table-name,.t-table-key,.t-table-state,.t-table-check,.t-table-go)),.t-table:not(.t-table--opens) .t-table-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .t-table .t-table-sort{display:none}.t-table-said{display:inline}
 .t-table--opens .t-table-state{min-width:24px}
 .t-table tbody .t-table-key{font-weight:500}
@@ -2685,6 +2700,8 @@ html:not(:has(.t-appbar--sticky)) .t-table :is(tbody,tfoot) :is(a,button,input){
 .t-table-open>.t-ico{transition:opacity var(--motion-fast) var(--ease-out)}
 .is-choosing .t-table-open>.t-ico{opacity:0}
 .t-table--opens.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table--opens.t-table--group.is-choosing tr{padding-right:8px}
+.t-table.t-table--acts.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table.t-table--acts.t-table--group.is-choosing :is(tbody,tfoot) tr{padding-right:8px}
+.t-table.is-choosing td.t-table-go{opacity:0;visibility:hidden;transition-delay:0s,var(--motion-fast)}
 .t-table.is-choosing tbody tr{cursor:pointer}
 .t-table.is-choosing tbody tr:active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}.t-table.is-choosing tbody tr.is-chosen:active{background-color:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}}
 @media (prefers-reduced-motion:reduce){.t-table thead::after,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}

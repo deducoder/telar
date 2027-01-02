@@ -36,6 +36,59 @@ describe('the page of Table in the manual', () => {
 		}
 	}, 60000);
 
+	it('filters and acts on each row in the example to try, and writes both', async () => {
+		const page = await open();
+		try {
+			const stage = box(page).locator('[data-stage]');
+			await turn(page, 'Con filtros');
+			await expect.poll(() => code(page)).toMatch(/<Toolbar searchLabel="Buscar" \{filters\} bind:chosen \/>/);
+			await expect.poll(() => code(page)).toMatch(/const filters = \[/);
+			await stage.getByRole('combobox', { name: 'Categoría' }).selectOption({ label: 'Casa' });
+			await expect.poll(() => stage.locator('tbody tr').count()).toBe(2);
+			expect(await stage.locator('.t-table-count').innerText()).toBe('2 de 4');
+			await turn(page, 'Con acciones por fila');
+			expect(await stage.getByRole('button', { name: 'Editar Mantel bordado' }).isVisible()).toBe(true);
+			await expect.poll(() => code(page)).toMatch(/rowActions=\{/);
+			await turn(page, 'Solo al señalarla');
+			await expect.poll(() => code(page)).toContain('quiet');
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('filters from the title and gathers what is done with a row on a phone, in a sheet when it is chosen', async () => {
+		const page = await open(390);
+		try {
+			const stage = box(page).locator('[data-stage]');
+			for (const name of ['Con filtros', 'Con acciones por fila', 'En una hoja']) await turn(page, name);
+			expect(await stage.locator('.t-toolbar').isVisible()).toBe(false);
+			await stage.getByRole('button', { name: 'Acciones de Mantel bordado' }).click();
+			const actions = page.raw.getByRole('dialog', { name: 'Mantel bordado' });
+			await actions.getByRole('button', { name: 'Pausar' }).click();
+			await expect.poll(() => page.raw.getByRole('dialog').count()).toBe(0);
+			await stage.getByRole('button', { name: 'Filtrar' }).click();
+			await page.raw.getByRole('radio', { name: 'Casa' }).check();
+			await page.raw.getByRole('button', { name: 'Ver 2 filas' }).click();
+			await expect.poll(() => stage.locator('tbody tr').count()).toBe(2);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
+	it('has an example whose filters and actions change its rows', async () => {
+		const page = await open();
+		try {
+			const example = box(page, 'filters-and-actions');
+			await example.scrollIntoViewIfNeeded();
+			await example.getByRole('button', { name: 'Quitar Taza de barro' }).click();
+			await expect.poll(() => example.locator('tbody tr').count()).toBe(4);
+			await example.getByRole('button', { name: 'Pausar Rebozo de algodón' }).click();
+			await expect.poll(() => example.getByRole('button', { name: 'Pausar Rebozo de algodón' }).isDisabled()).toBe(true);
+		} finally {
+			await page.close();
+		}
+	}, 60000);
+
 	it('marks the row whose detail is open', async () => {
 		const page = await open();
 		try {

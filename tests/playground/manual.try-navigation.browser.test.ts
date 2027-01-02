@@ -181,7 +181,8 @@ describe('the examples to try of the pieces to move around', () => {
 			await expect.poll(() => rows.count()).toBe(2);
 			await example.getByRole('combobox', { name: 'Estado' }).selectOption({ label: 'En pausa' });
 			await expect.poll(() => example.locator('.t-empty').count()).toBe(1);
-			await example.getByRole('button', { name: 'Quitar filtros' }).click();
+			// The Toolbar has one too: this is the one the table offers in the place of its rows
+			await example.locator('.t-empty').getByRole('button', { name: 'Quitar filtros' }).click();
 			await expect.poll(() => rows.count()).toBe(4);
 		} finally {
 			await page.close();
