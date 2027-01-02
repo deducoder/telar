@@ -122,6 +122,7 @@
 	import Sheet from '../Sheet/Sheet.svelte';
 	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { warnOnce } from '../shared/deprecated';
+	import { leaveTo } from '../shared/focusable';
 	import { reach } from '../shared/reach.svelte';
 	import { scrollerOf } from '../shared/scroller';
 	import { lineOf, takeLine } from '../shared/top-line.svelte';
@@ -367,8 +368,14 @@
 		asks = what;
 		asking = true;
 	}
+	/** The row as it is now. One that left is still written while its sheet goes. */
+	const asked = $derived.by(() => {
+		if (typeof asks === 'string') return;
+		const { row } = asks;
+		return rows.find(({ id }) => id === row.id) ?? row;
+	});
 	$effect.pre(() => {
-		if (!below) asking = false;
+		if (!below || (asked && !rows.includes(asked))) asking = false;
 	});
 	/** What is marked in the sheet of the filters, which filters nothing until its button is touched. */
 	let draft = $state.raw<Chosen>({});
@@ -384,6 +391,45 @@
 		asking = false;
 		does?.();
 	}
+
+	type Held = { id: string; line: number; at: number };
+	/** The action of a row, or the ⋮ of all of them, that has the focus. */
+	let held: (Held & { button: HTMLElement }) | undefined;
+	const usable = (one: HTMLElement) => one.isConnected && !one.matches(':disabled');
+	function reached({ target, currentTarget }: FocusEvent, { id }: R, line: number) {
+		const all = [...(currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.t-iconbtn')];
+		// The options of its menu are in the same cell
+		const at = Math.max(all.indexOf(target as HTMLElement), 0);
+		held = { button: all[at], id, line, at };
+		const one = held;
+		// A layer that it opens gives the focus back to the one that took its place
+		leaveTo(one.button, () => heir(one));
+	}
+	function gone({ target, currentTarget, relatedTarget }: FocusEvent) {
+		const one = held;
+		if (relatedTarget && (currentTarget as HTMLElement).contains(relatedTarget as Node)) return;
+		// What goes off or away did not leave the focus: it lost it
+		queueMicrotask(() => {
+			if (one && held === one && (relatedTarget || (usable(one.button) && document.activeElement !== target))) held = undefined;
+		});
+	}
+	/** Who takes the focus of one that went: the same one of its row or of the row in its place, or what is nearest. */
+	function heir({ id, line, at }: Held): HTMLElement | null | undefined {
+		const cells = [...(root?.querySelectorAll('tbody .t-table-go') ?? [])];
+		const now = sorted.findIndex((row) => row.id === id);
+		const cell = cells[now < 0 ? Math.min(line, cells.length - 1) : now];
+		const all = [...(cell?.querySelectorAll<HTMLElement>('.t-iconbtn') ?? [])];
+		if (all[at] && usable(all[at])) return all[at];
+		// Another one, and never the one that removes: the key may still be down
+		const safe = all.filter((one) => usable(one) && !one.matches('.t-iconbtn--danger')).sort((a, b) => Math.abs(all.indexOf(a) - at) - Math.abs(all.indexOf(b) - at));
+		return safe[0] ?? cell?.parentElement?.querySelector<HTMLElement>('.t-table-open') ?? root?.querySelector<HTMLElement>('.t-table-empty');
+	}
+	$effect(() => {
+		void (rowActions && sorted.map((row) => rowActions(row)));
+		if (!held || usable(held.button)) return;
+		const now = document.activeElement;
+		if (!now || now === document.body || now === held.button) heir(held)?.focus({ preventScroll: true });
+	});
 
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
 	const orders = $derived(columns.map((column) => ({ value: column.key, label: column.label, checked: column.key === sort?.by, mark: sort?.down ? DOWN : UP })));
@@ -548,7 +594,7 @@
 							{/if}
 						{/each}
 						{#if rowActions}
-							<td role="cell" class="t-table-go">
+							<td role="cell" class="t-table-go" onfocusin={(event) => reached(event, row, line)} onfocusout={gone}>
 								{#if small}
 									{@const all = rowActions(row)}
 									{#if all.length && below}{@render asker(say.act(written(row, columns[0])), DOTS, () => ask({ row }))}
@@ -600,7 +646,7 @@
 {#if selected && actions.length}<ActionBar {actions} open={small && choosing && many > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
 {#snippet apply()}<Button block disabled={unseen} onclick={() => answer(() => (chosen = draft))}>{unseen ? say.nothing : say.see(would)}</Button>{/snippet}
 {#if below}
-	<Sheet bind:open={asking} title={asks === 'sort' ? say.sort : asks === 'filter' ? say.filter : written(asks.row, columns[0])} closeLabel={say.close} footer={asks === 'filter' ? apply : undefined}>
+	<Sheet bind:open={asking} title={asks === 'sort' ? say.sort : asks === 'filter' ? say.filter : written(asked!, columns[0])} closeLabel={say.close} footer={asks === 'filter' ? apply : undefined}>
 		{#if asks === 'sort'}
 			<div class="t-stack">
 				{#each orders as order (order.value)}
@@ -617,7 +663,7 @@
 				{:else}<Choice {label} options={every} value={draft[key] ?? ALL} onchange={(value) => mark(key, value)} />{/if}
 			{/each}
 		{:else}
-			{@const all = rowActions?.(asks.row) ?? []}
+			{@const all = rowActions?.(asked!) ?? []}
 			<div class="t-stack">
 				{#each all.filter((one) => !one.danger) as action, at (at)}
 					<div class="t-row t-row--open">

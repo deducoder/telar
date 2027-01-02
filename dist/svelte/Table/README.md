@@ -132,6 +132,7 @@ Las filas elegidas que un filtro deja fuera siguen elegidas y se cuentan, como c
 - Con `quiet` se ven solo en la fila que se señala, o en la que está el teclado. En una pantalla táctil se ven siempre, porque ahí no hay con qué señalar.
 - En un teléfono se juntan en un ⋮ que las abre con su nombre, y no se ven mientras se eligen filas.
 - Quedan en el lugar de la flecha en una fila que se abre, que se sigue abriendo al tocarla.
+- Si una quita su fila, el foco pasa a la misma acción de la fila que toma su lugar; si se apaga, a otra de la misma fila.
 
 ### Menus or sheets on a phone
 
@@ -257,6 +258,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 - `Skeleton`: las filas que vienen en camino
 - `shared/deprecated`: el aviso en desarrollo
 - `shared/reach`: deja llegar con el teclado a una lista que se desplaza y no tiene nada que tocar
+- `shared/focusable`: quién recibe el foco de una acción que ya no está
 - `shared/scroller`: lo que se desplaza con la tabla dentro
 - `shared/top-line`: el lugar de `AppBar`, que la tabla toma
 - `shared/status`: los estados de una columna
@@ -283,7 +285,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `tests/Table.sort.browser.test.ts` | el orden desde los encabezados y desde el título en un teléfono, en los dos sentidos y con el teclado; horas y estados en su orden |
 | `tests/Table.phone.browser.test.ts` | cada fila en renglones a 390 y 320, sin nada de lado; la suma bajo sus números, lo que oye un lector de pantalla y la forma según el ancho de la tabla |
 | `tests/Table.filter.browser.test.ts` | las filas que dejan los filtros, con cuántas quedan y su suma en un grupo, y los mismos filtros en la `Toolbar` de una computadora; en un teléfono, el símbolo, su menú y su color; y los que no dejan ninguna fila |
-| `tests/Table.row-actions.browser.test.ts` | lo que se hace con cada fila: su ícono y su nombre, el que no aplica, su lugar y los 44 en que se toca; con `quiet`, cuándo se ven; en un teléfono, el menú que las junta |
+| `tests/Table.row-actions.browser.test.ts` | lo que se hace con cada fila: su ícono y su nombre, el que no aplica, su lugar y los 44 en que se toca; con `quiet`, cuándo se ven; en un teléfono, el menú que las junta; y a dónde va el foco cuando una quita su fila o se apaga |
 | `tests/Table.sheet.browser.test.ts` | lo que se abre en una hoja en un teléfono: el orden, lo que se hace con una fila y los filtros, con cuántas filas dejan antes de aplicarlos; y el menú en una computadora |
 | `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |

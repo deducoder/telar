@@ -135,3 +135,47 @@ describe('the actions of a row on a phone', () => {
 			expect(await said(page)).toBe('');
 		}));
 });
+
+describe('the focus after an action of a row', () => {
+	const focused = (page: FixturePage) => page.raw.evaluate(() => document.activeElement?.getAttribute('aria-labelledby')?.split(' ').map((id) => document.getElementById(id)).map((one) => one?.getAttribute('aria-label') ?? one?.firstChild?.textContent).join(' ') ?? document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.className);
+
+	it('goes to the same one of the row that takes the place of the one that left, and then to the last one', () =>
+		using({ props: { does: '3', takes: '1', lines: '3' } }, async (page) => {
+			await page.raw.getByRole('button', { name: 'Quitar Rebozo de algodón' }).focus();
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => focused(page)).toBe('Quitar Libreta cosida');
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => focused(page)).toBe('Quitar Taza de barro');
+		}));
+
+	it('stays in its row when the action goes off, on one that takes nothing away', () =>
+		using({ props: { does: '3', takes: '1' } }, async (page) => {
+			await page.raw.getByRole('button', { name: 'Pausar Taza de barro' }).focus();
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => focused(page)).toBe('Editar Taza de barro');
+		}));
+
+	it('goes to where it says that there is nothing when the last row leaves', () =>
+		using({ props: { does: '3', takes: '1', lines: '1', why: '1' } }, async (page) => {
+			await page.raw.getByRole('button', { name: 'Quitar Taza de barro' }).focus();
+			await page.raw.keyboard.press('Enter');
+			await expect.poll(() => focused(page)).toBe('t-table-empty');
+		}));
+
+	it('is not taken from a person who is in another place', () =>
+		using({ props: { does: '3', takes: '1', toolbar: '1' } }, async (page) => {
+			await page.raw.getByRole('button', { name: 'Editar Taza de barro' }).focus();
+			await page.raw.getByRole('searchbox').focus();
+			await page.raw.evaluate(() => (window as any).only('p2 p3'));
+			await expect.poll(() => page.raw.locator('.t-table tbody tr').count()).toBe(2);
+			expect(await page.raw.getByRole('searchbox').evaluate((one) => one === document.activeElement)).toBe(true);
+		}));
+
+	it.each(['menu', 'sheet'] as const)('goes to the next row when its %s takes it away on a phone', (menus) =>
+		using({ ...PHONE, reducedMotion: true, props: { does: '3', takes: '1', menus } }, async (page) => {
+			await page.raw.getByRole('button', { name: 'Acciones de Rebozo de algodón' }).focus();
+			await page.raw.keyboard.press('Enter');
+			await page.raw.getByRole(menus === 'menu' ? 'menuitem' : 'button', { name: 'Quitar', exact: true }).click();
+			await expect.poll(() => focused(page)).toBe('Acciones de Libreta cosida');
+		}));
+});

@@ -39,6 +39,18 @@ describe('what a Table opens in a sheet, on a phone', () => {
 			expect(await focused(page)).toBe('Acciones de Rebozo de algodón');
 		}));
 
+	it('has the row as it is now, and goes with it', () =>
+		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', does: '3' } }, async (page) => {
+			const box = sheet(page, 'Taza de barro');
+			await page.raw.getByRole('button', { name: 'Acciones de Taza de barro' }).click();
+			expect(await box.getByRole('button', { name: 'Pausar' }).isDisabled()).toBe(false);
+			await page.raw.evaluate(() => (window as any).pause('p1'));
+			await expect.poll(() => box.getByRole('button', { name: 'Pausar' }).isDisabled()).toBe(true);
+			await page.raw.evaluate(() => (window as any).only('p2 p3'));
+			await gone(page);
+			expect(await focused(page)).toBe('Acciones de Rebozo de algodón');
+		}));
+
 	it('is a menu in a narrow table of a computer, which has room for it', () =>
 		using({ props: { menus: 'sheet', box: '400', does: '2', filters: '1' } }, async (page) => {
 			for (const name of ['Ordenar', 'Filtrar', 'Acciones de Taza de barro']) {
