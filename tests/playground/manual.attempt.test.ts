@@ -34,9 +34,9 @@ function drawn(code: string): string {
 	const body = js.code.replace(/^import .*$/gm, '').replace('export default function', 'return function');
 	return html(new Function('$', ...names, body)(internal, ...names.map((name) => published[name])));
 }
-/** Svelte drops the space at both ends of what an element holds, but not beside an `{#if}` that draws nothing. The copied code has no `{#if}`, so that space is no difference, nor is two together where there is one. */
+/** Svelte drops the space at both ends of what an element holds, but not beside an `{#if}` that draws nothing. The copied code has no `{#if}`, so that space is no difference, nor is two together where there is one. The class of its own styles comes from the name of its file, and is none either. */
 const ends = (drawing: string) => drawing.replace(/(<[a-z](?:[^<>]*[^<>/])?>)\s+(?=<)/g, '$1').replace(/\s+(?=<\/)/g, '').replace(/>\s+</g, '> <');
-const html = (one: Component<any>, props = {}) => ends(render(one, { props }).body.replace(/<!--[\s\S]*?-->/g, '')).trim();
+const html = (one: Component<any>, props = {}) => ends(render(one, { props }).body.replace(/<!--[\s\S]*?-->/g, '').replace(/ svelte-\w+/g, '')).trim();
 
 const all = Object.entries(attempts).filter(([, attempt]) => attempt).map(([file, attempt]) => ({ file: file.replace('.ts', '.svelte'), attempt }));
 
