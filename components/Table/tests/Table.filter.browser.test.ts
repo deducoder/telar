@@ -40,6 +40,36 @@ describe('a Table with its filters', () => {
 			await expect.poll(() => count(page)).toBe('5 en total');
 		}));
 
+	it('says how many are left only once there are rows to filter', () =>
+		using({ props: { filters: '1', with: 'kind=Casa', loading: '1' } }, async (page) => {
+			expect(await count(page)).toBe('5 en total');
+			expect(await heard(page)).toEqual([]);
+			await page.raw.locator('#arrive').click();
+			await expect.poll(() => heard(page)).toEqual(['2 de 5']);
+			await page.raw.evaluate(() => (window as any).only(''));
+			await expect.poll(() => count(page)).toBe('5 en total');
+		}));
+
+	it('still says that they leave none while its data is asked for again', () =>
+		using({ props: { filters: '1', with: 'kind=Nada' } }, async (page) => {
+			const off = page.raw.locator('.t-table-empty').getByRole('button', { name: 'Quitar filtros' });
+			await off.focus();
+			await page.raw.evaluate(() => (window as any).renew(true));
+			await expect.poll(() => page.raw.locator('.t-table table').getAttribute('aria-busy')).toBe('true');
+			expect(await page.raw.locator('.t-table .t-skel').count()).toBe(0);
+			expect(await off.evaluate((one) => one === document.activeElement)).toBe(true);
+		}));
+
+	it('does not move its rows when one is put on, with no title either', () =>
+		using({ props: { filters: '1', toolbar: '1', title: '', uncounted: '1' } }, async (page) => {
+			const top = () => page.raw.locator('.t-table tbody tr').first().evaluate((one) => one.getBoundingClientRect().top);
+			const before = await top();
+			expect(await page.raw.locator('.t-table [role=status]').last().evaluate((one) => one.checkVisibility())).toBe(true);
+			await page.raw.getByRole('combobox', { name: 'Categoría' }).selectOption('Casa');
+			await expect.poll(() => names(page)).toHaveLength(2);
+			expect(await top()).toBe(before);
+		}));
+
 	it.each([['a computer', {}], ['a phone', PHONE]] as const)('says it in a group too, and sums only what is seen, on %s', (_, size) =>
 		using({ ...size, props: { kind: 'group', filters: '2', with: 'state=Cobrada' } }, async (page) => {
 			expect(await names(page)).toEqual(['Venta 1042', 'Venta 1043']);
@@ -106,6 +136,13 @@ describe('a Table filtered from its title, on a phone', () => {
 			expect(await names(page)).toEqual(['Lámpara de palma']);
 			await opener(page).click();
 			expect(await page.raw.locator('[role=menuitemradio][aria-checked=true]').allInnerTexts()).toEqual(['Casa', 'Agotado']);
+		}));
+
+	it('says why an option cannot be chosen, also to a screen reader', () =>
+		using({ ...PHONE, props: { filters: '2', off: '1' } }, async (page) => {
+			await opener(page).click();
+			const one = page.raw.getByRole('menuitemradio', { name: /^Ropa/ });
+			expect(await one.evaluate((item) => item.getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)?.textContent))).toEqual(['Sin productos']);
 		}));
 });
 

@@ -26,7 +26,7 @@
 
 <div class="screen">
 	<Toolbar searchLabel="Buscar" bind:search {filters} bind:chosen />
-	<Table label="Elementos" {columns} rows={found} {filters} bind:chosen href={(one) => `#${one.id}`}>
+	<Table label="Elementos" count="{found.length} en total" {columns} rows={found} {filters} bind:chosen href={(one) => `#${one.id}`}>
 		{#snippet empty()}
 			<div class="t-empty">
 				<h4>Nada con «{search.trim()}»</h4>

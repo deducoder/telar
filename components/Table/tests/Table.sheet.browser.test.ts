@@ -86,6 +86,17 @@ describe('the filters of a Table in a sheet', () => {
 			expect(await see(page).isDisabled()).toBe(false);
 		}));
 
+	it('can be taken off while the product has no row, as in a search that finds nothing', () =>
+		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', filters: '1', with: 'kind=Casa' } }, async (page) => {
+			await page.raw.evaluate(() => (window as any).only(''));
+			await opener(page).click();
+			await sheet(page, 'Filtrar').getByRole('radio', { name: 'Todas las categorías' }).check();
+			expect(await see(page).innerText()).toBe('Ver 0 filas');
+			await see(page).click();
+			await gone(page);
+			expect(await page.attribute('.telar', 'data-asked')).toBe('{"kind":null}');
+		}));
+
 	it('stay as they were when it is closed without applying them, and it opens again with those', () =>
 		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', filters: '1', with: 'kind=Casa' } }, async (page) => {
 			await opener(page).click();

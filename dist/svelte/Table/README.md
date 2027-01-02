@@ -104,7 +104,7 @@ Con un filtro puesto, la cuenta dice cuántas quedan del total, «2 de 5», tamb
 />
 ```
 
-Si no queda ninguna, la tabla dice «Nada con estos filtros» y ofrece quitarlos todos. `empty` es para cuando no hay filas que filtrar.
+Si no queda ninguna, la tabla dice «Nada con estos filtros» y ofrece quitarlos todos. `empty` es para cuando no hay filas que filtrar: ahí, y mientras llegan, se lee tu `count`.
 
 Las filas elegidas que un filtro deja fuera siguen elegidas y se cuentan, como con una búsqueda.
 

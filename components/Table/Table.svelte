@@ -197,13 +197,17 @@
 	/** The rows that its filters leave, which are the ones that are seen. */
 	const left = $derived(leftBy(rows, filters, chosen));
 	const filtered = $derived(filtersOn(filters, chosen).length > 0);
+	/** Its filters have rows to leave. */
+	const cut = $derived(filtered && rows.length > 0);
 	/** There is nothing to choose, nor a total of it. */
 	const none = $derived(!left.length);
-	const blank = $derived(none && !loading);
+	/** Its first rows have not arrived: a table that has them already is not drawn again while it asks for more. */
+	const waits = $derived(loading && !rows.length);
+	const blank = $derived(none && !waits);
 	/** There are rows, and the filters leave none of them. */
-	const lost = $derived(blank && filtered && rows.length > 0);
+	const lost = $derived(none && cut);
 	/** How many there are, or how many are left. */
-	const counts = $derived(filtered ? say.left(left.length, rows.length) : group ? undefined : count);
+	const counts = $derived(cut ? say.left(left.length, rows.length) : group ? undefined : count);
 	/** Where the total goes. */
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
 	const opens = $derived(!!(href || onopen));
@@ -369,6 +373,8 @@
 	/** What is marked in the sheet of the filters, which filters nothing until its button is touched. */
 	let draft = $state.raw<Chosen>({});
 	const would = $derived(asks === 'filter' ? leftBy(rows, filters, draft).length : 0);
+	/** With no row of the product there is nothing to lose, and they can be taken off. */
+	const unseen = $derived(!would && rows.length > 0);
 	/** With more options than these, one of a filter is chosen from a list that unfolds. */
 	const IN_SIGHT = 6;
 	/** What a field has while its filter is off. */
@@ -390,12 +396,12 @@
 	const ways = $derived(
 		filters.flatMap(({ key, all, options }, at) => [
 			{ value: `${at}`, label: all, checked: chosen[key] == null, separated: at > 0 },
-			...options.map((one) => ({ value: `${at} ${one.value}`, label: one.label, icon: one.icon, off: one.disabled, reason: one.detail, checked: chosen[key] === one.value }))
+			...options.map((one, place) => ({ value: `${at}-${place}`, label: one.label, icon: one.icon, off: one.disabled, reason: one.detail, checked: chosen[key] === one.value }))
 		])
 	);
 	function filter(way: string) {
-		const [at, ...option] = way.split(' ');
-		chosen = { ...chosen, [filters[Number(at)].key]: option.length ? option.join(' ') : null };
+		const [at, place] = way.split('-').map(Number);
+		chosen = { ...chosen, [filters[at].key]: filters[at].options[place]?.value ?? null };
 	}
 	function unfilter() {
 		chosen = { ...chosen, ...Object.fromEntries(filters.map(({ key }) => [key, null])) };
@@ -439,7 +445,7 @@
 <!-- svelte-ignore a11y_no_redundant_roles -->
 <div class={['t-table', group && 't-table--group', opens && 't-table--opens', rowActions && 't-table--acts', quiet && 't-table--quiet', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks} style:--t-table-most={rowActions && most}>
 	<div
-		class={['t-table-head', !title && !counts && !selected && 't-table-head--bare']}
+		class={['t-table-head', !title && !counts && !selected && !filters.length && 't-table-head--bare']}
 		bind:this={head}
 		style:--t-table-pad="{widths.pad}px"
 		style:--t-table-start="{choosing ? widths.all : widths.up}px"
@@ -497,7 +503,7 @@
 			</div>
 			<span class="t-vh" role="status">{counted}</span>
 		{/if}
-		{#if filters.length}<span class="t-vh" role="status">{filtered ? counts : ''}</span>{/if}
+		{#if filters.length}<span class="t-vh" role="status">{cut ? counts : ''}</span>{/if}
 	</div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
@@ -559,7 +565,7 @@
 						{/if}
 					</tr>
 				{:else}
-					{#if loading}
+					{#if waits}
 						{#each FORMS as wide (wide)}
 							<tr role="row" aria-hidden="true">
 								{#if selected}<td role="cell" class="t-table-check"><Skeleton width={20} height={20} style="border-radius:6px" /></td>{/if}
@@ -592,7 +598,7 @@
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
 {#if selected && actions.length}<ActionBar {actions} open={small && choosing && many > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
-{#snippet apply()}<Button block disabled={!would} onclick={() => answer(() => (chosen = draft))}>{would ? say.see(would) : say.nothing}</Button>{/snippet}
+{#snippet apply()}<Button block disabled={unseen} onclick={() => answer(() => (chosen = draft))}>{unseen ? say.nothing : say.see(would)}</Button>{/snippet}
 {#if below}
 	<Sheet bind:open={asking} title={asks === 'sort' ? say.sort : asks === 'filter' ? say.filter : written(asks.row, columns[0])} closeLabel={say.close} footer={asks === 'filter' ? apply : undefined}>
 		{#if asks === 'sort'}
