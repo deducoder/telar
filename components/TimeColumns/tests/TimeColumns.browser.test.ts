@@ -104,6 +104,49 @@ describe('a column that slides', () => {
 		}
 	});
 
+	it.each([
+		['an hour', hour, '12:30'],
+		['a minute', minute, '10:32']
+	])('keeps what it slid to though its last scroll is told late: %s', async (_, column, wanted) => {
+		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true });
+		try {
+			await chosen(page);
+			await page.raw.locator(column).evaluate((list) => {
+				// What the columns do once nothing moves comes here after the slide and before its scroll is told, as in a page with much to do
+				const later = window.setTimeout;
+				let stopped: (() => void) | undefined;
+				window.setTimeout = ((then: () => void, time: number) => later((stopped = then), time)) as typeof window.setTimeout;
+				list.dispatchEvent(new Event('scroll'));
+				window.setTimeout = later;
+				list.scrollTop += 88;
+				stopped!();
+			});
+			expect([await chosen(page), await page.raw.textContent('#value')]).toEqual([wanted, wanted]);
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('gives nothing when it stops being drawn just after it moved', async () => {
+		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true });
+		try {
+			await chosen(page);
+			await page.raw.locator(hour).evaluate((list) => {
+				const later = window.setTimeout;
+				let stopped: (() => void) | undefined;
+				window.setTimeout = ((then: () => void, time: number) => later((stopped = then), time)) as typeof window.setTimeout;
+				list.dispatchEvent(new Event('scroll'));
+				window.setTimeout = later;
+				document.querySelector<HTMLElement>('#panel')!.style.display = 'none';
+				stopped!();
+			});
+			await page.quiet();
+			expect(await page.raw.textContent('#given')).toBe('');
+		} finally {
+			await page.close();
+		}
+	});
+
 	it('starts at the time it is when none is chosen, and chooses only once it moves', async () => {
 		const page = await openFixture('TimeColumnsFixture', { width: 768, height: 1024, touch: true, props: { value: '', step: '15' }, prepare: (page) => page.clock.setFixedTime(new Date(2026, 11, 24, 13, 5)) });
 		try {

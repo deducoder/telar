@@ -75,6 +75,9 @@
 	/** The row each column is going to by itself, and whether it only follows the other one: then what passes by the band is not chosen. */
 	const goals: ({ row: number; follows: boolean } | undefined)[] = [];
 
+	/** The row each column had in the band the last time that its scroll was told, or that it was put in one. */
+	const told: number[] = [];
+
 	/** Takes a row of a column to the band: it slides with the scroll of the device, unless the person asked for less motion. */
 	function go(which: Which, row: number, follows = false) {
 		const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +99,7 @@
 		const list = lists[which];
 		if (!list || !rows) return;
 		list.scrollTop += rows * ROW;
+		told[which] += rows;
 		if (which === MINUTE) turn += rows / offered[which].length;
 	}
 
@@ -119,6 +123,9 @@
 		});
 		// A page with much to do draws nothing for a while in the middle of a slide
 		if (moving && waited++ < 10) return wait();
+		// Such a page also tells a scroll late: what a column slid to is chosen before it is taken back. One that is not drawn is in no row
+		const late = lists[HOUR]?.clientHeight === height ? [HOUR, MINUTE].filter((which) => placeOf(which) !== told[which]) : [];
+		if (late.length) return late.forEach(slid);
 		waited = 0;
 		goals.length = 0;
 		said = at;
@@ -133,6 +140,7 @@
 	function put(which: Which, number: number) {
 		const list = lists[which];
 		if (list) list.scrollTop = (homeOf(which) + offered[which].indexOf(number)) * ROW;
+		told[which] = placeOf(which);
 	}
 
 	/** The last time that was given or gone to: with another one, put by the product, the columns go to it. */
@@ -180,6 +188,7 @@
 		waited = 0;
 		wait();
 		const place = placeOf(which);
+		told[which] = place;
 		const goal = goals[which];
 		if (goal?.row === place) goals[which] = undefined;
 		const hours = which === MINUTE ? turnOf(which, place) - turn : 0;
