@@ -91,6 +91,25 @@ export async function trail(page: FixturePage, holder: string | null): Promise<(
 	return () => page.raw.evaluate(() => (window as unknown as { __trail: number[] }).__trail);
 }
 
+/**
+ * From now on each frame is `ms` for what the page moves by itself, however long the machine takes to draw it: a slow one would be at the end
+ * with its first frame. What it returns changes it, and 0 holds the page where it is.
+ */
+export async function pace(page: FixturePage, ms = 16): Promise<(ms: number) => Promise<void>> {
+	const set = (ms: number) => page.raw.evaluate((ms) => void ((window as unknown as { __pace: number }).__pace = ms), ms);
+	await set(ms);
+	await page.raw.evaluate(() => {
+		const draw = window.requestAnimationFrame.bind(window);
+		let [frame, now] = [0, 0];
+		window.requestAnimationFrame = (run) =>
+			draw((at) => {
+				if (at !== frame) [frame, now] = [at, now + (window as unknown as { __pace: number }).__pace];
+				run(now);
+			});
+	});
+	return set;
+}
+
 /** Whether what opens it is in the window. */
 export const inWindow = (page: FixturePage, { opener }: Opened) =>
 	page.raw.evaluate((opener) => document.querySelector(opener)!.getBoundingClientRect().bottom > 0, opener);
