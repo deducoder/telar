@@ -278,31 +278,29 @@ describe('the pieces the pages of the manual draw open', () => {
 	}, 60000);
 
 	for (const [size, options] of [['a desktop', desk], ['a phone', phone]] as const) {
-		it(`are whole in their window, with the button that opens them in sight behind, on ${size}`, async () => {
-			for (const [name, docs] of Object.entries({ sheets, dialog, 'menus-and-dialogs': menus, 'command-palette': palette })) {
-				const page = await openManual(`components/${name}`, options);
-				try {
-					const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => ('drawn' in block ? examplesOf(block) : [])));
-					expect(ids.length, name).toBeGreaterThan(0);
-					for (const id of ids) {
-						const { frame } = await openPieceOf(page.raw, id);
-						const found = await frame.evaluate(() => {
-							const piece = document.querySelector('[aria-modal="true"], .t-menu-wrap:not(.is-closed) > .t-menu')!;
-							const { top, bottom } = piece.getBoundingClientRect();
-							const button = [...document.querySelectorAll('[data-drawn] button, [data-drawn] [aria-haspopup]')].find((one) => !one.closest('[aria-modal="true"], .t-menu'))!.getBoundingClientRect();
-							return {
-								hidden: Math.max(0, ...[piece, ...piece.querySelectorAll('*')].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY)).map((one) => one.scrollHeight - one.clientHeight)),
-								inside: top >= 0 && bottom <= innerHeight + 0.5,
-								// A menu that opens upward is over its button
-								button: button.top >= 0 && button.bottom <= innerHeight && (button.bottom <= top || (piece.matches('.t-menu') && button.top >= bottom))
-							};
-						});
-						// The palette opens at the top of its window, over whatever is there, and a whole sheet leaves only 24 over it
-						expect(found, `${name}/${id}`).toEqual({ hidden: expect.closeTo(0, 0), inside: true, button: name !== 'command-palette' && id !== 'expanded' });
-					}
-				} finally {
-					await page.close();
+		it.each(Object.entries({ sheets, dialog, 'menus-and-dialogs': menus, 'command-palette': palette }))(`are whole in their window, with the button that opens them in sight behind, on ${size}: %s`, async (name, docs) => {
+			const page = await openManual(`components/${name}`, options);
+			try {
+				const ids = docs.sections.flatMap((section) => section.blocks.flatMap((block) => ('drawn' in block ? examplesOf(block) : [])));
+				expect(ids.length, name).toBeGreaterThan(0);
+				for (const id of ids) {
+					const { frame } = await openPieceOf(page.raw, id);
+					const found = await frame.evaluate(() => {
+						const piece = document.querySelector('[aria-modal="true"], .t-menu-wrap:not(.is-closed) > .t-menu')!;
+						const { top, bottom } = piece.getBoundingClientRect();
+						const button = [...document.querySelectorAll('[data-drawn] button, [data-drawn] [aria-haspopup]')].find((one) => !one.closest('[aria-modal="true"], .t-menu'))!.getBoundingClientRect();
+						return {
+							hidden: Math.max(0, ...[piece, ...piece.querySelectorAll('*')].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY)).map((one) => one.scrollHeight - one.clientHeight)),
+							inside: top >= 0 && bottom <= innerHeight + 0.5,
+							// A menu that opens upward is over its button
+							button: button.top >= 0 && button.bottom <= innerHeight && (button.bottom <= top || (piece.matches('.t-menu') && button.top >= bottom))
+						};
+					});
+					// The palette opens at the top of its window, over whatever is there, and a whole sheet leaves only 24 over it
+					expect(found, `${name}/${id}`).toEqual({ hidden: expect.closeTo(0, 0), inside: true, button: name !== 'command-palette' && id !== 'expanded' });
 				}
+			} finally {
+				await page.close();
 			}
 		}, 120000);
 	}
