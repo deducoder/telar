@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { PHONE, cells, using } from '../../../tests/browser/table';
+import { PHONE, boxes, cells, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
@@ -53,5 +53,58 @@ describe('a Table with its filters', () => {
 			expect(await page.attribute('.telar', 'data-chosen')).toBe('p1 p4 p5');
 			expect(await page.raw.locator('.t-table-many').innerText()).toBe('3 de 3 elegidos');
 			expect(await cells(page)).toHaveLength(2);
+		}));
+});
+
+describe('a Table filtered from its title, on a phone', () => {
+	const opener = (page: FixturePage) => page.raw.getByRole('button', { name: /^Filtrar/ });
+	const option = (page: FixturePage, name: string) => page.raw.getByRole('menuitemradio', { name, exact: true });
+	/** The color of its symbol, and the one of the accent. */
+	const colors = async (page: FixturePage) =>
+		page.raw.evaluate(() => {
+			const probe = document.querySelector('.t-table')!.appendChild(document.createElement('i'));
+			probe.style.color = 'var(--accent)';
+			const accent = getComputedStyle(probe).color;
+			probe.remove();
+			return [getComputedStyle(document.querySelector('.t-table-acts .t-iconbtn')!).color === accent, getComputedStyle(document.querySelectorAll('.t-table-acts .t-iconbtn')[1]).color === accent];
+		});
+
+	it('has one more symbol in the line of the title, touched in 44', () =>
+		using({ ...PHONE, props: { filters: '1', choose: '' } }, async (page) => {
+			expect(await page.raw.locator('.t-table-acts').getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')))).toEqual(['Filtrar', 'Ordenar', 'Elegir varias']);
+			const acts = await boxes(page, '.t-table-acts .t-iconbtn');
+			expect(acts.map(({ width, height }) => [width, height])).toEqual([[44, 44], [44, 44], [44, 44]]);
+			expect(acts[2].right).toBe((await boxes(page, 'tbody tr'))[0].right);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+		}));
+
+	it('opens a menu with its options, and its symbol is in the color of accent while one is on', () =>
+		using({ ...PHONE, reducedMotion: true, props: { filters: '1' } }, async (page) => {
+			expect(await colors(page)).toEqual([false, false]);
+			await opener(page).click();
+			expect(await page.raw.getByRole('menuitemradio').allInnerTexts()).toEqual(['Todas las categorías', 'Cocina', 'Ropa', 'Papelería', 'Casa']);
+			expect(await page.raw.locator('[role=menuitemradio][aria-checked=true]').innerText()).toBe('Todas las categorías');
+			await option(page, 'Casa').click();
+			expect(await names(page)).toEqual(['Lámpara de palma', 'Mantel bordado']);
+			expect(await count(page)).toBe('2 de 5');
+			expect(await page.attribute('.telar', 'data-asked')).toBe('{"kind":"Casa"}');
+			await page.settled();
+			expect(await colors(page)).toEqual([true, false]);
+			expect(await opener(page).getAttribute('aria-label')).toBe('Filtrar, con filtros puestos');
+			await opener(page).click();
+			await option(page, 'Todas las categorías').click();
+			expect(await count(page)).toBe('5 en total');
+			await page.settled();
+			expect(await colors(page)).toEqual([false, false]);
+		}));
+
+	it('keeps each filter apart in the same menu, with a line between them', () =>
+		using({ ...PHONE, props: { filters: '2', with: 'kind=Casa' } }, async (page) => {
+			await opener(page).click();
+			expect(await page.raw.locator('.t-table-acts .t-menu').first().getByRole('separator').count()).toBe(1);
+			await option(page, 'Agotado').click();
+			expect(await names(page)).toEqual(['Lámpara de palma']);
+			await opener(page).click();
+			expect(await page.raw.locator('[role=menuitemradio][aria-checked=true]').allInnerTexts()).toEqual(['Casa', 'Agotado']);
 		}));
 });

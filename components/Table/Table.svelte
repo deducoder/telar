@@ -51,6 +51,10 @@
 		top: (name: string) => string;
 		/** How many rows the filters leave of how many there are, in the place of `count`. */
 		left: (count: number, of: number) => string;
+		/** The button that filters, on a phone. */
+		filter: string;
+		/** The same button while a filter is on. */
+		filtering: string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -74,7 +78,9 @@
 		actions: 'Con lo elegido',
 		more: 'Más',
 		top: (name) => `Ir al inicio de ${name}`,
-		left: (count, of) => `${count} de ${of}`
+		left: (count, of) => `${count} de ${of}`,
+		filter: 'Filtrar',
+		filtering: 'Filtrar, con filtros puestos'
 	};
 </script>
 
@@ -142,6 +148,7 @@
 	const X = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 	const DOWN = 'M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z';
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
+	const FILTER = 'M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
 	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, fill = false, texts }: Props = $props();
@@ -314,6 +321,17 @@
 	function turn(key: string) {
 		sort = { by: key, down: sort?.by === key && !sort.down };
 	}
+	// Every filter is in one menu, each one with the option that takes it off
+	const ways = $derived(
+		filters.flatMap(({ key, all, options }, at) => [
+			{ value: `${at}`, label: all, checked: chosen[key] == null, separated: at > 0 },
+			...options.map((one) => ({ value: `${at} ${one.value}`, label: one.label, icon: one.icon, off: one.disabled, reason: one.detail, checked: chosen[key] === one.value }))
+		])
+	);
+	function filter(way: string) {
+		const [at, ...option] = way.split(' ');
+		chosen = { ...chosen, [filters[Number(at)].key]: option.length ? option.join(' ') : null };
+	}
 	/** What a phone says under the name: the rest of the texts, and the state when its symbol is not in view. */
 	const under = (row: R) =>
 		columns
@@ -369,6 +387,11 @@
 				{#if counts}<span class="t-table-count">{counts}</span>{/if}
 			</div>
 			<div class="t-table-acts">
+				{#if filters.length && (!blank || filtered)}
+					<Menu label={filtered ? say.filtering : say.filter} triggerClass="t-iconbtn t-iconbtn--plain{filtered ? ' is-filtered' : ''}" items={ways} onselect={filter}>
+						{#snippet trigger()}{@render drawing(FILTER)}{/snippet}
+					</Menu>
+				{/if}
 				{#if !blank}
 					<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
 						{#snippet trigger()}{@render drawing(SORT)}{/snippet}

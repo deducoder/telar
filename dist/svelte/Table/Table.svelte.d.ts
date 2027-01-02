@@ -45,6 +45,10 @@ export interface Texts {
     top: (name: string) => string;
     /** How many rows the filters leave of how many there are, in the place of `count`. */
     left: (count: number, of: number) => string;
+    /** The button that filters, on a phone. */
+    filter: string;
+    /** The same button while a filter is on. */
+    filtering: string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {
