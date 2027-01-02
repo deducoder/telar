@@ -67,6 +67,41 @@ Sin `sort`, las filas salen en el orden del producto hasta que alguien toca un e
 <Table title="Productos" {columns} {rows} bind:sort />
 ```
 
+### Filtering
+
+`filters` dice por qué se filtra y `chosen`, lo elegido en cada filtro. Son los mismos de [`Toolbar`](../Toolbar/README.md#filters): en una computadora dáselos a las dos, y la tabla deja solo las filas que cumplen.
+
+```svelte
+<script>
+	let chosen = $state({});
+	const filters = [
+		{ key: "kind", label: "Categoría", all: "Todas las categorías", options: kinds },
+		{ key: "stock", label: "Existencias", all: "Con o sin existencias", options: stocks, of: (row) => (row.left ? "some" : "none") }
+	];
+</script>
+
+<Toolbar searchLabel="Buscar producto" {filters} bind:chosen />
+<Table title="Productos" count="5 en total" {columns} {rows} {filters} bind:chosen />
+```
+
+El `value` de cada opción se compara con el dato de la fila que se llama como la `key` del filtro; el de un estado es su `label`. Si no está tal cual en la fila, `of` lo da.
+
+Con un filtro puesto, la cuenta dice cuántas quedan del total, «2 de 5», también en un grupo. Ahí da la suma como función, para que sea la de las filas que se ven:
+
+```svelte
+<Table
+	kind="group"
+	title="Ventas de hoy"
+	{columns}
+	{rows}
+	{filters}
+	bind:chosen
+	total={{ label: "Cobrado", value: (left) => `$${left.reduce((sum, row) => sum + row.price, 0)}` }}
+/>
+```
+
+Las filas elegidas que un filtro deja fuera siguen elegidas y se cuentan, como con una búsqueda.
+
 ### Choosing rows
 
 Con `bind:selected` cada fila lleva su casilla y el producto recibe los `id` elegidos. Al elegir, la línea del título cambia por la cuenta, con una X para no dejar ninguna, y la casilla del encabezado elige o quita todas las que están a la vista. Si una búsqueda deja fuera filas elegidas, siguen elegidas y se cuentan, porque lo que hagas con `selected` también las toma. Cuando una fila deja de existir, quita su `id` de `selected`.
@@ -157,7 +192,9 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `title` | `string` | | el título de arriba, que también nombra la tabla |
 | `label` | `string` | | cómo la llama un lector de pantalla si no lleva `title`; en desarrollo, la consola avisa si faltan los dos |
 | `count` | `string` | | cuántas hay, como «5 en total»; solo en `rows` |
-| `total` | `{ label: string; value: string }` | | el nombre de la suma y su valor, bajo la última columna de números; solo en `group` |
+| `total` | `{ label: string; value: string \| ((rows) => string) }` | | el nombre de la suma y su valor, bajo la última columna de números; con filtros, `value` es una función que recibe las filas que quedan; solo en `group` |
+| `filters` | `{ key: string; label: string; all: string; options; of?: (row) => string }[]` | `[]` | por qué se filtra, como en `Toolbar`; `of` da el `value` de una fila cuando no está en su `key` |
+| `chosen` | `Record<string, string \| null>` | `{}` | lo elegido en cada filtro, por su `key`; `null`, o sin ella, no filtra; enlazable |
 | `href` | `(row) => string \| undefined` | | a dónde lleva cada fila |
 | `current` | `string` | | el `id` de la fila que está abierta |
 | `sort` | `{ by: string; down?: boolean }` | | por la `key` de cuál columna se ordena y, con `down`, de la última a la primera; enlazable |
@@ -166,7 +203,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `loading` | `boolean` | `false` | sus datos vienen en camino: sin filas todavía, muestra la forma de cuatro |
 | `empty` | `Snippet` | | lo que se ve cuando no hay filas |
 | `fill` | `boolean` | `false` | ocupa el alto de su lugar y solo se desplaza la lista, con el título y los encabezados quietos |
-| `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?, top?: (name) => string; chosen?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más», y `top`, «Ir al inicio de» y el título |
+| `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?: string; one?, top?: (name) => string; chosen?, left?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más»; `top`, «Ir al inicio de» y el título, y `left`, «2 de 5» con un filtro puesto |
 
 ## Events
 
@@ -189,6 +226,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 - `IconButton`: el símbolo que trae las casillas y la X que no deja ninguna elegida
 - `Menu`: las columnas por las que se ordena en un teléfono, y las acciones que no están a la vista
 - `aside`: mueve a un lado lo que hay en las filas cuando llegan las casillas
+- `filter`: las filas que dejan los filtros
 - `follow`: sigue el título mientras la lista se desplaza
 - `order`: el orden de las filas por una de sus columnas
 
@@ -201,6 +239,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `tests/Table.open.browser.test.ts` | la fila que se toca entera, su flecha, sus estados y la línea que se oculta junto a ella; `onopen`, la que está abierta y el estado como símbolo |
 | `tests/Table.sort.browser.test.ts` | el orden desde los encabezados y desde el título en un teléfono, en los dos sentidos y con el teclado; horas y estados en su orden |
 | `tests/Table.phone.browser.test.ts` | cada fila en renglones a 390 y 320, sin nada de lado; la suma bajo sus números, lo que oye un lector de pantalla y la forma según el ancho de la tabla |
+| `tests/Table.filter.browser.test.ts` | las filas que dejan los filtros, con cuántas quedan y su suma en un grupo, y los mismos filtros en la `Toolbar` de una computadora |
 | `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |

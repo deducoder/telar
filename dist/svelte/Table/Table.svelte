@@ -1,5 +1,8 @@
 <script lang="ts" module>
 	import type { Status } from '../shared/status';
+	import type { Chosen, Filter } from './filter';
+
+	export type { Filter } from './filter';
 
 	/** What a cell of a `status` column holds: its symbol and tone come from `status`, and `label` is its name. */
 	export interface CellStatus {
@@ -46,6 +49,8 @@
 		more: string;
 		/** The button that goes back to the start of the table, on a phone, by what the table is called. */
 		top: (name: string) => string;
+		/** How many rows the filters leave of how many there are, in the place of `count`. */
+		left: (count: number, of: number) => string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -68,7 +73,8 @@
 		stop: 'Dejar de elegir',
 		actions: 'Con lo elegido',
 		more: 'Más',
-		top: (name) => `Ir al inicio de ${name}`
+		top: (name) => `Ir al inicio de ${name}`,
+		left: (count, of) => `${count} de ${of}`
 	};
 </script>
 
@@ -86,6 +92,7 @@
 	import { scrollerOf } from '../shared/scroller';
 	import { lineOf, takeLine } from '../shared/top-line.svelte';
 	import { asideOf } from './aside';
+	import { filtersOn, leftBy } from './filter';
 	import { follow } from './follow';
 	import { ordered } from './order';
 
@@ -102,8 +109,12 @@
 		label?: string;
 		/** How many there are: «5 en total». Only in `rows`. */
 		count?: string;
-		/** The sum, as the last row, under the last column of numbers. Only in `group`. */
-		total?: { label: string; value: string };
+		/** The sum, as the last row, under the last column of numbers. Only in `group`. With filters, `value` is a function of the rows they leave. */
+		total?: { label: string; value: string | ((rows: R[]) => string) };
+		/** By what it is filtered, the same as in `Toolbar`: only the rows they leave are seen. */
+		filters?: Filter<R>[];
+		/** What is chosen in each filter, by its `key`; `null` or nothing while all are seen. */
+		chosen?: Chosen;
 		/** Where the detail of a row is: the whole row is touched, and has an arrow at its end. A row without it opens nothing. */
 		href?: (row: R) => string | undefined;
 		/** When a row is touched, instead of following its link. Without `href`, each row is a button. */
@@ -133,7 +144,7 @@
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, fill = false, texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, fill = false, texts }: Props = $props();
 
 	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
 	const FORMS = [62, 48, 70, 54];
@@ -141,9 +152,14 @@
 	const uid = $props.id();
 	const say = $derived({ ...TEXTS, ...texts });
 	const group = $derived(kind === 'group');
+	/** The rows that its filters leave, which are the ones that are seen. */
+	const left = $derived(leftBy(rows, filters, chosen));
+	const filtered = $derived(filtersOn(filters, chosen).length > 0);
 	/** There is nothing to choose, nor a total of it. */
-	const none = $derived(!rows.length);
+	const none = $derived(!left.length);
 	const blank = $derived(none && !loading);
+	/** How many there are, or how many are left. */
+	const counts = $derived(filtered ? say.left(left.length, rows.length) : group ? undefined : count);
 	/** Where the total goes. */
 	const sum = $derived(columns.findLastIndex((column) => column.type === 'number'));
 	const opens = $derived(!!(href || onopen));
@@ -235,10 +251,10 @@
 
 	// On a phone choosing starts and ends with a button, so it goes on with none chosen. With room, it is only having some
 	let began = $state(false);
-	const here = $derived(rows.filter((row) => selected?.includes(row.id)).length);
-	/** Also the ones that a search leaves out of `rows`: what is done with what is chosen takes them too. */
-	const chosen = $derived(selected?.length ?? 0);
-	const choosing = $derived(!!selected && !none && ((small && began) || chosen > 0));
+	const here = $derived(left.filter((row) => selected?.includes(row.id)).length);
+	/** Also the ones that a search or a filter leaves out: what is done with what is chosen takes them too. */
+	const many = $derived(selected?.length ?? 0);
+	const choosing = $derived(!!selected && !none && ((small && began) || many > 0));
 	$effect.pre(() => {
 		if (!small) began = false;
 	});
@@ -253,8 +269,7 @@
 	/** What is chosen was changed here, and not by the product. */
 	let mine = false;
 	$effect.pre(() => {
-		const left = none || !selected?.length;
-		if (!mine && left) {
+		if (!mine && (none || !selected?.length)) {
 			began = false;
 			// An action left nothing chosen, and it goes with the line it was in
 			if (root?.querySelector('.t-table-chosen')?.contains(document.activeElement)) focusOn(back());
@@ -268,9 +283,9 @@
 	}
 	const toggle = (id: string) => choose(selected?.includes(id) ? selected.filter((one) => one !== id) : [...(selected ?? []), id]);
 	function toggleAll() {
-		const all = rows.map((row) => row.id);
+		const all = left.map((row) => row.id);
 		const others = (selected ?? []).filter((id) => !all.includes(id));
-		choose(here === rows.length ? others : [...others, ...all]);
+		choose(here === left.length ? others : [...others, ...all]);
 	}
 	const focusOn = (selector: string) => tick().then(() => root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
 	/** Where choosing starts. */
@@ -295,7 +310,7 @@
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
 	const orders = $derived(columns.map((column) => ({ value: column.key, label: column.label, checked: column.key === sort?.by, mark: sort?.down ? DOWN : UP })));
 	const by = $derived(columns.find((column) => column.key === sort?.by));
-	const sorted = $derived(by ? ordered(rows, (row) => (by.type === 'status' ? valueOf(row, by)?.label : valueOf(row, by)), sort?.down) : rows);
+	const sorted = $derived(by ? ordered(left, (row) => (by.type === 'status' ? valueOf(row, by)?.label : valueOf(row, by)), sort?.down) : left);
 	function turn(key: string) {
 		sort = { by: key, down: sort?.by === key && !sort.down };
 	}
@@ -330,13 +345,13 @@
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
 {#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
-{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={here > 0 && here === rows.length} indeterminate={chosen > 0 && here < rows.length} onchange={toggleAll} />{/snippet}
+{#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={here > 0 && here === left.length} indeterminate={many > 0 && here < left.length} onchange={toggleAll} />{/snippet}
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
 <div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
 	<div
-		class={['t-table-head', !title && (!count || group) && !selected && 't-table-head--bare']}
+		class={['t-table-head', !title && !counts && !selected && 't-table-head--bare']}
 		bind:this={head}
 		style:--t-table-pad="{widths.pad}px"
 		style:--t-table-start="{choosing ? widths.all : widths.up}px"
@@ -351,7 +366,7 @@
 			{#if !blank}<button type="button" class="t-table-up" inert={!over} aria-label={say.top(title ?? label ?? '')} onclick={toStart}>{@render drawing(UP)}{#if title}<span>{title}</span>{/if}</button>{/if}
 			<div class="t-table-id">
 				{#if title}<h3 class="t-table-title" id="{uid}-title">{title}</h3>{/if}
-				{#if count && !group}<span class="t-table-count">{count}</span>{/if}
+				{#if counts}<span class="t-table-count">{counts}</span>{/if}
 			</div>
 			<div class="t-table-acts">
 				{#if !blank}
@@ -363,7 +378,7 @@
 			</div>
 		</div>
 		{#if selected && !blank}
-			{@const counted = chosen ? say.chosen(chosen, rows.length + chosen - here) : ''}
+			{@const counted = many ? say.chosen(many, left.length + many - here) : ''}
 			<div class="t-table-chosen" inert={!choosing}>
 				<label class="t-table-all">{@render ofAll()}<span>{counted || say.all}</span></label>
 				<span class="t-table-stop"><IconButton label={say.stop} variant="text" onclick={stop}>{@render drawing(X)}</IconButton></span>
@@ -382,6 +397,7 @@
 			</div>
 			<span class="t-vh" role="status">{counted}</span>
 		{/if}
+		{#if filters.length}<span class="t-vh" role="status">{filtered ? counts : ''}</span>{/if}
 	</div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
@@ -445,7 +461,7 @@
 				<tfoot role="rowgroup">
 					<tr role="row">
 						{#if selected}<td role="cell" class="t-table-check"></td>{/if}
-						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>{at === 0 ? total.label : at === sum ? total.value : ''}</td>{/each}
+						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>{at === 0 ? total.label : at === sum ? (typeof total.value === 'string' ? total.value : total.value(left)) : ''}</td>{/each}
 					</tr>
 				</tfoot>
 			{/if}
@@ -454,4 +470,4 @@
 	</div>
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
-{#if selected && actions.length}<ActionBar {actions} open={small && choosing && chosen > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
+{#if selected && actions.length}<ActionBar {actions} open={small && choosing && many > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}

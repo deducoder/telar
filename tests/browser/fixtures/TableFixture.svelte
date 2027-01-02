@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AppBar from '../../../components/AppBar/AppBar.svelte';
 	import Table from '../../../components/Table/Table.svelte';
+	import Toolbar from '../../../components/Toolbar/Toolbar.svelte';
 
 	/**
 	 * A table of products, or a group with the sales of a day (`kind`). `lines` is how many products there are, `status` adds the column of
@@ -14,9 +15,11 @@
 	 * `why` says why it is empty when it has no rows, which `lines` at 0 gives, and the third action leaves it with none.
 	 * `twice` puts another table under it, and `wide` leaves the `AppBar` as wide as the page over a table of `box` px. The page can also
 	 * `only('p1 p3')`: a search of the product that leaves those rows.
+	 * `filters` is by how many things it is filtered, the category and then what is left, which is no value of a row, and `with` what is chosen
+	 * in them from the start: `kind=Casa`. `toolbar` puts a `Toolbar` over it with the same ones.
 	 * `high` is the px of a place that hides what does not fit, and with `fill` the table takes that place.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '', fill = '', high = '', twice = '', wide = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string; fill?: string; high?: string; twice?: string; wide?: string } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '', fill = '', high = '', twice = '', wide = '', filters = '', with: put = '', toolbar = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string; fill?: string; high?: string; twice?: string; wide?: string; filters?: string; with?: string; toolbar?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
@@ -29,6 +32,18 @@
 	let sort = $state(by ? { by, down: !!down } : undefined);
 	// svelte-ignore state_referenced_locally
 	let chosen = $state(choose === undefined ? undefined : choose.split(' ').filter((id) => id.startsWith('p') || id.startsWith('v')));
+	// svelte-ignore state_referenced_locally
+	let asked = $state<Record<string, string | null>>(Object.fromEntries(put.split(' ').filter(Boolean).map((one) => one.split('='))));
+	const same = (...names: string[]) => names.map((name) => ({ value: name, label: name }));
+	const ways = $derived(
+		(kind === 'group'
+			? [{ key: 'pay', label: 'Pago', all: 'Todos los pagos', options: same('Efectivo', 'Tarjeta') }, { key: 'state', label: 'Estado', all: 'Todos los estados', options: same('Cobrada', 'Rechazada') }]
+			: [
+					{ key: 'kind', label: 'Categoría', all: 'Todas las categorías', options: same('Cocina', 'Ropa', 'Papelería', 'Casa') },
+					{ key: 'stock', label: 'Existencias', all: 'Con o sin existencias', options: [{ value: 'some', label: 'Con existencias' }, { value: 'none', label: 'Agotado' }], of: (row: { left?: number }) => (row.left ? 'some' : 'none') }
+				]
+		).slice(0, Number(filters))
+	);
 	const ICON = 'M200-200v-560h560v560H200Z';
 	const actions = $derived(
 		['Exportar', 'Pausar', 'Cambiar precio', 'Duplicar', 'Archivar'].slice(0, Number(acts)).map((label, at) => ({ label, icon: ICON, disabled: at === 1, onclick: () => ((said = `${label} ${chosen?.join(' ')}`), at === 2 && ((chosen = []), (gone = !!why))) }))
@@ -38,6 +53,7 @@
 		onopen: heard ? (row: { name: string }) => (said = row.name) : undefined,
 		current: current || undefined,
 		fill: !!fill,
+		filters: filters ? ways : undefined,
 		actions,
 		loading: waiting || !!again,
 		empty: why ? nothing : undefined,
@@ -88,15 +104,16 @@
 	</div>
 {/snippet}
 
-<div class="telar" data-theme={theme} data-said={said} data-chosen={chosen?.join(' ')} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
+<div class="telar" data-theme={theme} data-said={said} data-chosen={chosen?.join(' ')} data-asked={JSON.stringify(asked)} data-sort={sort && `${sort.by}${sort.down ? ' down' : ''}`}>
 	<div id="place" style="padding:16px;box-sizing:border-box;{box && !wide ? `width:${box}px;` : ''}{scrolls ? 'height:400px;overflow-y:auto' : ''}{high ? `height:${high}px;overflow:hidden;display:flex;flex-direction:column` : ''}">
 		{#if bar}<AppBar title="Inventario" sticky back={{ href: '#inicio', label: 'Regresar a Inicio' }} actions={[{ label: 'Buscar', icon: ICON }, { label: 'Agregar', icon: ICON }]} />{/if}
 		<div style="height:{above}px"></div>
 		<div style:display={wide ? undefined : 'contents'} style:width={wide && `${box}px`}>
+		{#if toolbar}<Toolbar searchLabel="Buscar producto" filters={ways} bind:chosen={asked} />{/if}
 		{#if kind === 'group'}
-			<Table {...open} bind:sort bind:selected={chosen} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={waiting || gone || lines === '0' ? [] : [...sales]} total={{ label: 'Cobrado', value: '$420' }} />
+			<Table {...open} bind:sort bind:selected={chosen} bind:chosen={asked} {kind} title={title ? 'Transacciones' : undefined} label="Transacciones de hoy" columns={saleColumns} rows={waiting || gone || lines === '0' ? [] : [...sales]} total={{ label: 'Cobrado', value: filters ? (left) => money(left.reduce((sum, one) => sum + one.total, 0)) : '$420' }} />
 		{:else}
-			<Table {...open} bind:sort bind:selected={chosen} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={waiting || gone ? [] : products} />
+			<Table {...open} bind:sort bind:selected={chosen} bind:chosen={asked} title={title ? 'Productos' : undefined} label="Productos a la venta" count="{lines} en total" columns={productColumns} rows={waiting || gone ? [] : products} />
 		{/if}
 		</div>
 		{#if twice}<div style="height:600px"></div><Table {...open} title="Otros productos" columns={productColumns} rows={products} />{/if}
