@@ -135,7 +135,9 @@ Las filas elegidas que un filtro deja fuera siguen elegidas y se cuentan, como c
 
 ### Menus or sheets on a phone
 
-En un teléfono, ordenar y lo que se hace con una fila se abren en un menú junto a su botón. Con `menus="sheet"`, toda la tabla los abre en una hoja desde abajo; úsala si en tu producto lo demás también se abre así, y no mezcles las dos. En una computadora siempre es un menú, también en una tabla angosta.
+En un teléfono, ordenar, filtrar y lo que se hace con una fila se abren en un menú junto a su botón. Con `menus="sheet"`, toda la tabla los abre en una hoja desde abajo; úsala si en tu producto lo demás también se abre así, y no mezcles las dos. En una computadora siempre es un menú, también en una tabla angosta.
+
+En el menú, cada filtro se aplica al tocarlo. En la hoja se marcan varios y se aplican juntos: su botón dice antes cuántas filas quedan, «Ver 4 filas», y si no queda ninguna lo dice y no se puede tocar. Un filtro de hasta cinco opciones las muestra todas; con más, se elige de un `Select`.
 
 ### Choosing rows
 
@@ -241,7 +243,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `menus` | `'menu' \| 'sheet'` | `'menu'` | cómo se abre en un teléfono lo que tienen sus botones: un menú o una hoja |
 | `quiet` | `boolean` | `false` | con ratón, lo que se puede hacer con una fila se ve solo al señalarla o al llegar con el teclado |
 | `fill` | `boolean` | `false` | ocupa el alto de su lugar y solo se desplaza la lista, con el título y los encabezados quietos |
-| `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?, filter?, filtering?, nothing?, clear?, does?: string; act?: (name) => string; close?: string; one?, top?: (name) => string; chosen?, left?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más»; `top`, «Ir al inicio de» y el título; `left`, «2 de 5» con un filtro puesto; `filter`, «Filtrar»; `filtering`, «Filtrar, con filtros puestos»; `nothing`, «Nada con estos filtros», `clear`, «Quitar filtros», y `does`, «Acciones», el encabezado que solo se oye; `act`, «Acciones de» y el nombre de la fila; `close`, «Cerrar», la X de una hoja |
+| `texts` | `{ sort?, pick?, all?, done?, stop?, actions?, more?, filter?, filtering?, nothing?, clear?, does?: string; act?: (name) => string; close?: string; see?: (count) => string; one?, top?: (name) => string; chosen?, left?: (count, of) => string }` | en español | sus propios textos, cada uno aparte: `sort`, «Ordenar»; `pick`, «Elegir varias»; `all`, «Elegir todo»; `one`, «Elegir» y el nombre de la fila; `chosen`, «2 de 5 elegidos»; `done`, «Listo»; `stop`, «Dejar de elegir»; `actions`, «Con lo elegido»; `more`, «Más»; `top`, «Ir al inicio de» y el título; `left`, «2 de 5» con un filtro puesto; `filter`, «Filtrar»; `filtering`, «Filtrar, con filtros puestos»; `nothing`, «Nada con estos filtros», `clear`, «Quitar filtros», y `does`, «Acciones», el encabezado que solo se oye; `act`, «Acciones de» y el nombre de la fila; `close`, «Cerrar», la X de una hoja; `see`, «Ver 4 filas», el botón que aplica sus filtros |
 
 ## Events
 
@@ -262,6 +264,8 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 - `Badge`: el estado de una fila
 - `Button`: «Listo», las acciones de lo elegido cuando hay lugar y el que quita los filtros si no dejan nada
 - `IconButton`: lo que se hace con cada fila, el símbolo que trae las casillas y la X que no deja ninguna elegida
+- `Choice`: las opciones de cada filtro en una hoja
+- `Select`: lo mismo, cuando son más de las que caben a la vista
 - `Menu`: las columnas por las que se ordena, los filtros y lo que se hace con cada fila en un teléfono, y las acciones que no están a la vista
 - `Sheet`: lo mismo que `Menu` en un teléfono, con `menus="sheet"`
 - `aside`: mueve a un lado lo que hay en las filas cuando llegan las casillas
@@ -280,7 +284,7 @@ El lugar necesita un alto: una caja que lo tenga o una columna flexible que lo r
 | `tests/Table.phone.browser.test.ts` | cada fila en renglones a 390 y 320, sin nada de lado; la suma bajo sus números, lo que oye un lector de pantalla y la forma según el ancho de la tabla |
 | `tests/Table.filter.browser.test.ts` | las filas que dejan los filtros, con cuántas quedan y su suma en un grupo, y los mismos filtros en la `Toolbar` de una computadora; en un teléfono, el símbolo, su menú y su color; y los que no dejan ninguna fila |
 | `tests/Table.row-actions.browser.test.ts` | lo que se hace con cada fila: su ícono y su nombre, el que no aplica, su lugar y los 44 en que se toca; con `quiet`, cuándo se ven; en un teléfono, el menú que las junta |
-| `tests/Table.sheet.browser.test.ts` | lo que se abre en una hoja en un teléfono: el orden y lo que se hace con una fila; y el menú en una computadora |
+| `tests/Table.sheet.browser.test.ts` | lo que se abre en una hoja en un teléfono: el orden, lo que se hace con una fila y los filtros, con cuántas filas dejan antes de aplicarlos; y el menú en una computadora |
 | `tests/Table.choose.browser.test.ts` | las filas elegidas: la cuenta, «Elegir todo», su superficie, a dónde va el foco y lo que decide el producto; en un teléfono, el símbolo, tocar la fila y «Listo» |
 | `tests/Table.actions.browser.test.ts` | las acciones de lo elegido: en la línea del título o en el `ActionBar`, nunca en los dos; las que van en «Más» y el foco cuando no queda nada elegido |
 | `tests/Table.title.browser.test.ts` | el título que se va con la lista en un teléfono, las pastillas que toman su lugar y el regreso al inicio; también en una caja y con menos movimiento |

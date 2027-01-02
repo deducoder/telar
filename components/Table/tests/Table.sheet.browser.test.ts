@@ -1,9 +1,10 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
-import { PHONE, using } from '../../../tests/browser/table';
+import { PHONE, boxes, cells, using } from '../../../tests/browser/table';
 
 afterAll(closeHarness);
 
+const names = async (page: FixturePage) => (await cells(page)).map(([name]) => name.split('\n')[0]);
 const sheet = (page: FixturePage, name: string) => page.raw.getByRole('dialog', { name, exact: true });
 const gone = (page: FixturePage) => expect.poll(() => page.raw.getByRole('dialog').count()).toBe(0);
 const focused = (page: FixturePage) => page.raw.evaluate(() => document.activeElement?.getAttribute('aria-label'));
@@ -46,5 +47,66 @@ describe('what a Table opens in a sheet, on a phone', () => {
 				await page.raw.keyboard.press('Escape');
 			}
 			expect(await page.raw.getByRole('dialog').count()).toBe(0);
+		}));
+});
+
+describe('the filters of a Table in a sheet', () => {
+	const opener = (page: FixturePage) => page.raw.getByRole('button', { name: /^Filtrar/ });
+	const see = (page: FixturePage) => sheet(page, 'Filtrar').locator('.t-btn--primary');
+
+	it('are all in one, and its button says how many rows are left before it applies them', () =>
+		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', filters: '2' } }, async (page) => {
+			await opener(page).click();
+			expect(await see(page).innerText()).toBe('Ver 5 filas');
+			const box = sheet(page, 'Filtrar');
+			const [kind, stock] = await boxes(page, '[role=dialog] .body > *');
+			expect(stock.top - kind.bottom).toBeGreaterThanOrEqual(16);
+			await box.getByRole('radio', { name: 'Casa' }).check();
+			expect(await see(page).innerText()).toBe('Ver 2 filas');
+			await box.getByRole('radio', { name: 'Agotado' }).check();
+			expect(await see(page).innerText()).toBe('Ver 1 fila');
+			expect(await page.attribute('.telar', 'data-asked')).toBe('{}');
+			await see(page).click();
+			await gone(page);
+			expect(await names(page)).toEqual(['Lámpara de palma']);
+			expect(JSON.parse((await page.attribute('.telar', 'data-asked'))!)).toEqual({ kind: 'Casa', stock: 'none' });
+			expect(await focused(page)).toBe('Filtrar, con filtros puestos');
+		}));
+
+	it('cannot be applied when they leave no row, and the button says it', () =>
+		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', filters: '2', with: 'stock=none' } }, async (page) => {
+			await opener(page).click();
+			const box = sheet(page, 'Filtrar');
+			expect(await box.getByRole('radio', { name: 'Agotado' }).isChecked()).toBe(true);
+			await box.getByRole('radio', { name: 'Ropa' }).check();
+			expect(await see(page).innerText()).toBe('Nada con estos filtros');
+			expect(await see(page).isDisabled()).toBe(true);
+			await box.getByRole('radio', { name: 'Con o sin existencias' }).check();
+			expect(await see(page).innerText()).toBe('Ver 1 fila');
+			expect(await see(page).isDisabled()).toBe(false);
+		}));
+
+	it('stay as they were when it is closed without applying them, and it opens again with those', () =>
+		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', filters: '1', with: 'kind=Casa' } }, async (page) => {
+			await opener(page).click();
+			const box = sheet(page, 'Filtrar');
+			await box.getByRole('radio', { name: 'Ropa' }).check();
+			await box.getByRole('button', { name: 'Cerrar' }).click();
+			await gone(page);
+			expect(await page.attribute('.telar', 'data-asked')).toBe('{"kind":"Casa"}');
+			await opener(page).click();
+			expect(await box.getByRole('radio', { name: 'Casa' }).isChecked()).toBe(true);
+		}));
+
+	it('are a list that unfolds when one has more than six options', () =>
+		using({ ...PHONE, reducedMotion: true, props: { menus: 'sheet', filters: '1', many: '1' } }, async (page) => {
+			await opener(page).click();
+			const box = sheet(page, 'Filtrar');
+			expect(await box.getByRole('radio').count()).toBe(0);
+			await box.getByRole('combobox', { name: 'Categoría' }).click();
+			await page.raw.getByRole('option', { name: 'Ropa' }).click();
+			expect(await see(page).innerText()).toBe('Ver 1 fila');
+			await see(page).click();
+			expect(await names(page)).toEqual(['Rebozo de algodón']);
 		}));
 });

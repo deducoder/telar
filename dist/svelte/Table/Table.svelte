@@ -65,6 +65,8 @@
 		act: (name: string) => string;
 		/** The X of what opens in a sheet. */
 		close: string;
+		/** The button that applies the filters of a sheet: receives how many rows they leave. */
+		see: (count: number) => string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -101,7 +103,8 @@
 		clear: 'Quitar filtros',
 		does: 'Acciones',
 		act: (name) => `Acciones de ${name}`,
-		close: 'Cerrar'
+		close: 'Cerrar',
+		see: (count) => `Ver ${count} ${count === 1 ? 'fila' : 'filas'}`
 	};
 </script>
 
@@ -112,8 +115,10 @@
 	import ActionBar from '../ActionBar/ActionBar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Button from '../Button/Button.svelte';
+	import Choice from '../Choice/Choice.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
+	import Select from '../Select/Select.svelte';
 	import Sheet from '../Sheet/Sheet.svelte';
 	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { warnOnce } from '../shared/deprecated';
@@ -351,8 +356,8 @@
 	const phone = $derived(menus === 'sheet' ? new MediaQuery('max-width: 599.98px') : undefined);
 	/** In a narrow table of a computer there is room for a menu. */
 	const below = $derived(small && !!phone?.current);
-	/** What the sheet has, which stays while it leaves: by what to sort, or what can be done with a row. */
-	let asks = $state.raw<'sort' | { row: R }>('sort');
+	/** What the sheet has, which stays while it leaves: by what to sort or to filter, or what can be done with a row. */
+	let asks = $state.raw<'sort' | 'filter' | { row: R }>('sort');
 	let asking = $state(false);
 	function ask(what: typeof asks) {
 		asks = what;
@@ -361,6 +366,14 @@
 	$effect.pre(() => {
 		if (!below) asking = false;
 	});
+	/** What is marked in the sheet of the filters, which filters nothing until its button is touched. */
+	let draft = $state.raw<Chosen>({});
+	const would = $derived(asks === 'filter' ? leftBy(rows, filters, draft).length : 0);
+	/** With more options than these, one of a filter is chosen from a list that unfolds. */
+	const IN_SIGHT = 6;
+	/** What a field has while its filter is off. */
+	const ALL = '';
+	const mark = (key: string, value?: string | null) => (draft = { ...draft, [key]: value || null });
 	function answer(does?: () => void) {
 		asking = false;
 		does?.();
@@ -418,7 +431,7 @@
 <!-- Seen on a phone, where the cells it is made of are only heard -->
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
-{#snippet asker(name: string, icon: string, onclick: () => void)}<button type="button" class="t-iconbtn t-iconbtn--plain" aria-haspopup="dialog" aria-label={name} {onclick}>{@render drawing(icon)}</button>{/snippet}
+{#snippet asker(name: string, icon: string, onclick: () => void, on = false)}<button type="button" class={['t-iconbtn t-iconbtn--plain', on && 'is-filtered']} aria-haspopup="dialog" aria-label={name} {onclick}>{@render drawing(icon)}</button>{/snippet}
 {#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
 {#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={here > 0 && here === left.length} indeterminate={many > 0 && here < left.length} onchange={toggleAll} />{/snippet}
 
@@ -445,9 +458,13 @@
 			</div>
 			<div class="t-table-acts">
 				{#if filters.length && (!blank || filtered)}
-					<Menu label={filtered ? say.filtering : say.filter} triggerClass="t-iconbtn t-iconbtn--plain{filtered ? ' is-filtered' : ''}" items={ways} onselect={filter}>
-						{#snippet trigger()}{@render drawing(FILTER)}{/snippet}
-					</Menu>
+					{@const name = filtered ? say.filtering : say.filter}
+					{#if below}{@render asker(name, FILTER, () => ((draft = { ...chosen }), ask('filter')), filtered)}
+					{:else}
+						<Menu label={name} triggerClass="t-iconbtn t-iconbtn--plain{filtered ? ' is-filtered' : ''}" items={ways} onselect={filter}>
+							{#snippet trigger()}{@render drawing(FILTER)}{/snippet}
+						</Menu>
+					{/if}
 				{/if}
 				{#if !blank}
 					{#if below}{@render asker(say.sort, SORT, () => ask('sort'))}
@@ -575,8 +592,9 @@
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
 {#if selected && actions.length}<ActionBar {actions} open={small && choosing && many > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
+{#snippet apply()}<Button block disabled={!would} onclick={() => answer(() => (chosen = draft))}>{would ? say.see(would) : say.nothing}</Button>{/snippet}
 {#if below}
-	<Sheet bind:open={asking} title={asks === 'sort' ? say.sort : written(asks.row, columns[0])} closeLabel={say.close}>
+	<Sheet bind:open={asking} title={asks === 'sort' ? say.sort : asks === 'filter' ? say.filter : written(asks.row, columns[0])} closeLabel={say.close} footer={asks === 'filter' ? apply : undefined}>
 		{#if asks === 'sort'}
 			<div class="t-stack">
 				{#each orders as order (order.value)}
@@ -586,6 +604,12 @@
 					</div>
 				{/each}
 			</div>
+		{:else if asks === 'filter'}
+			{#each filters as { key, label, all, options } (key)}
+				{@const every = [{ value: ALL, label: all }, ...options]}
+				{#if every.length > IN_SIGHT}<Select {label} options={every} value={draft[key] ?? ALL} onchange={(value) => mark(key, value)} />
+				{:else}<Choice {label} options={every} value={draft[key] ?? ALL} onchange={(value) => mark(key, value)} />{/if}
+			{/each}
 		{:else}
 			{@const all = rowActions?.(asks.row) ?? []}
 			<div class="t-stack">

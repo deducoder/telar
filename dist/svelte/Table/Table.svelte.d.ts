@@ -59,6 +59,8 @@ export interface Texts {
     act: (name: string) => string;
     /** The X of what opens in a sheet. */
     close: string;
+    /** The button that applies the filters of a sheet: receives how many rows they leave. */
+    see: (count: number) => string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {
