@@ -119,7 +119,8 @@ describe('the title of a Table while its list scrolls on a phone', () => {
 				const rows = [...document.querySelectorAll<HTMLElement>('tbody a')];
 				rows.findLast((one) => one.getBoundingClientRect().bottom < 60)!.focus();
 			});
-			expect((await boxes(page, 'tbody a:focus'))[0].top).toBeGreaterThanOrEqual(76);
+			// WebKit takes the page to what has the focus a while after giving it
+			await expect.poll(async () => (await boxes(page, 'tbody a:focus'))[0].top).toBeGreaterThanOrEqual(76);
 		}));
 
 	it('has no movement with less motion', () =>

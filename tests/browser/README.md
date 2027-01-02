@@ -12,6 +12,8 @@ npm run test:browser
 
 `npm run test:browser` las corre primero en Chromium y después en WebKit, y `npm run test:webkit`, solo en WebKit. La variable `TELAR_ENGINE` (`chromium` o `webkit`) elige el motor de una corrida, también la de `npm test`, que sin ella usa Chromium.
 
+`npm run test:slow` corre la suite completa como en una máquina lenta, para ver antes del día del lanzamiento lo que solo falla en la que publica. Divide cada motor en 12 partes y corre hasta cuatro a la vez, cada una en un solo núcleo con dos navegadores, así que la página dibuja tarde y pocas veces. Tarda alrededor de una hora y al final nombra cada prueba que falló. Con `npm run test:slow -- --engine=webkit` corre un solo motor, y con `--shard=1/3`, una de tres porciones. Necesita `taskset`, que viene con Linux. No muestra lo que falla por las fuentes de la otra máquina, que son distintas.
+
 El banco de pruebas está en `tests/browser/`: `openFixture('Nombre')` abre un archivo de `tests/browser/fixtures/` en el motor de la corrida, en claro u oscuro, a 360 o 1024 de ancho, con o sin pantalla táctil.
 
 Las fotos de muestra están en `tests/browser/public/` y se sirven desde la raíz (`/ana.jpg`), así que el código de un ejemplo se lee como el de un producto. Son dibujos: ahí no va la foto de una persona real.

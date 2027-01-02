@@ -20,7 +20,8 @@ const frames = (page: Page, option: string, watched: string) =>
 				return { room: room.getBoundingClientRect().height, opacity: visibility === 'hidden' ? 0 : Number(opacity), down: parseFloat(translate.split(' ')[1]) || 0 };
 			};
 			document.querySelector<HTMLElement>(option)!.click();
-			await new Promise((resolve) => requestAnimationFrame(resolve));
+			// Before any frame: on a slow page the next one may come with everything over
+			await Promise.resolve();
 			const moving = document.querySelector('.telar')!.getAnimations({ subtree: true });
 			moving.forEach((one) => one.pause());
 			const end = Math.max(0, ...moving.map((one) => Number(one.effect!.getComputedTiming().endTime)));

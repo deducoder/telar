@@ -25,7 +25,8 @@ describe('a button of a section of a sheet with its own formaction', () => {
 				const sent = page.raw.waitForRequest('**/sections/1/delete', { timeout: 5000 });
 				await page.raw.click('#delete');
 				expect((await sent).method()).toBe('POST');
-				expect(posts).toHaveLength(1);
+				// The browser says it sends it before the one that answers has it
+				await expect.poll(() => posts.length).toBe(1);
 				expect(posts[0]).toContain('name');
 				expect(await page.raw.textContent('#saved')).toBe('0');
 				await page.raw.fill('input[name="name"]', 'Uno');

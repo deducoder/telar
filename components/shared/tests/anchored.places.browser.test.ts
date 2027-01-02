@@ -10,6 +10,8 @@ const SIZES = [
 	{ width: 844, height: 340, keys: 170 }
 ];
 const MODES = ['no keyboard', 'keyboard', 'keyboard with the page panned', 'keyboard with a view that says it is where it is not'] as const;
+/** The pieces that open a panel, and how many times each one opens at least: a place where it cannot be seen is left out. */
+const PIECES = { menu: 6, date: 12, time: 22, city: 22 };
 interface Sweep {
 	holder: string | null;
 	keys: number;
@@ -94,6 +96,8 @@ async function sweep({ holder, keys, modes, pieces, untrue }: Sweep): Promise<{ 
 				if (field && document.activeElement !== trigger) wrong.push(`${where}: its field loses the focus`);
 				await put();
 				await open('opened again');
+				// With no panel open, Escape is of the sheet
+				if (!panel()) continue;
 				document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 				await until(() => !panel());
 			}
@@ -103,14 +107,14 @@ async function sweep({ holder, keys, modes, pieces, untrue }: Sweep): Promise<{ 
 const run = (page: FixturePage, given: Sweep) => page.raw.evaluate(new Function('given', `return (${sweep.toString()})(given)`) as (given: Sweep) => Promise<{ wrong: string[]; opened: number }>, given);
 
 describe('a panel next to what opens it, wherever it is', () => {
-	it.each(SIZES.flatMap((size) => ['page', 'sheet'].map((box) => ({ ...size, box }))))('is next to it, whole in what is seen and inside the width, in a window of $width by $height, in a $box', async ({ width, height, keys, box }) => {
+	it.each((Object.keys(PIECES) as (keyof typeof PIECES)[]).flatMap((piece) => SIZES.flatMap((size) => ['page', 'sheet'].map((box) => ({ ...size, box, piece })))))('is next to it, whole in what is seen and inside the width: $piece in a window of $width by $height, in a $box', async ({ width, height, keys, box, piece }) => {
 		const page = await openFixture('PlacesFixture', { width, height, reducedMotion: true, props: { box: box === 'sheet' ? box : '' } });
 		try {
 			await page.raw.waitForSelector('#city');
 			if (box === 'sheet') await still(page.raw, '.t-sheet');
-			const { wrong, opened } = await run(page, { holder: box === 'sheet' ? SHEET : null, keys, modes: MODES, pieces: ['menu', 'date', 'time', 'city'], untrue: MODES[3] });
+			const { wrong, opened } = await run(page, { holder: box === 'sheet' ? SHEET : null, keys, modes: MODES, pieces: [piece], untrue: MODES[3] });
 			expect(wrong).toEqual([]);
-			expect(opened).toBeGreaterThan(50);
+			expect(opened).toBeGreaterThanOrEqual(PIECES[piece]);
 		} finally {
 			await page.close();
 		}

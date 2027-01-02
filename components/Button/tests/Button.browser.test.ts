@@ -40,15 +40,28 @@ describe('a Button that waits', () => {
 		wait: number;
 	}
 
-	/** Starts or ends the wait of every button and looks at them in each frame, until every one shows only what it has to. */
+	/**
+	 * Starts or ends the wait of every button and looks at them in each frame, until every one shows only what it has to. What fades is
+	 * stopped when the button changes and goes 30 ms of its own time at each frame, so a slow machine sees it on its way.
+	 */
 	const frames = (page: FixturePage, on: boolean) =>
 		page.raw.evaluate(
 			({ on, cases }) =>
 				new Promise<Record<string, Look[]>>((resolve, reject) => {
 					const seen: Record<string, Look[]> = Object.fromEntries(cases.map((id) => [id, []]));
 					const opacity = (one: Element | null | undefined) => (one && getComputedStyle(one).visibility !== 'hidden' ? Number(getComputedStyle(one).opacity) : 0);
+					const gone = new Map<Animation, number>();
+					const fades = () => document.getAnimations().filter((one) => Number.isFinite(one.effect!.getComputedTiming().endTime));
+					const changes = new MutationObserver(() => fades().forEach((one) => one.pause()));
+					changes.observe(document, { subtree: true, childList: true, attributes: true });
 					const from = performance.now();
 					const look = () => {
+						for (const one of fades()) {
+							one.pause();
+							gone.set(one, (gone.get(one) ?? 0) + 30);
+							if (gone.get(one)! < Number(one.effect!.getComputedTiming().endTime)) one.currentTime = gone.get(one)!;
+							else one.finish();
+						}
 						const at = performance.now() - from;
 						let rest = true;
 						for (const id of cases) {
@@ -62,7 +75,11 @@ describe('a Button that waits', () => {
 							seen[id].push(one);
 							if (on ? one.wait !== 1 : one.label !== 1) rest = false;
 						}
-						if (rest) resolve(seen);
+						if (rest) {
+							changes.disconnect();
+							for (const one of fades()) one.finish();
+							resolve(seen);
+						}
 						else if (at > 5000) reject(new Error(`not at rest: ${JSON.stringify(cases.map((id) => [id, seen[id].at(-1)]))}`));
 						else requestAnimationFrame(look);
 					};

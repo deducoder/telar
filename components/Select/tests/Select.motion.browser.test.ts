@@ -121,6 +121,8 @@ describe('what Select does when its value changes', () => {
 					frames.push({ width: box.getBoundingClientRect().width, seen: Object.fromEntries([...box.querySelectorAll('.t-select-says')].map((one) => [one.textContent, Number(getComputedStyle(one).opacity)])) });
 					requestAnimationFrame(read);
 				};
+				// What starts waits for the next frame, which on a slow machine may come with it over
+				new MutationObserver(() => box.getAnimations({ subtree: true }).forEach((one) => one.pause())).observe(box, { subtree: true, childList: true, attributes: true });
 				requestAnimationFrame(read);
 			});
 			if (phone) await page.raw.selectOption('#pick', to);

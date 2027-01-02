@@ -22,7 +22,8 @@ const frames = (option: string, card: string, busy = 0) => `(async () => {
 		return { height: outer.height, fieldsTop: inner.top, fieldsBottom: inner.bottom, top: outer.top, bottom: outer.bottom, opacity: getComputedStyle(fields).visibility === 'hidden' ? 0 : Number(getComputedStyle(fields.firstElementChild).opacity) * Number(getComputedStyle(fields).opacity) * Number(getComputedStyle(fields.parentElement).opacity) };
 	};
 	document.querySelector('${option}').click();
-	await new Promise((resolve) => requestAnimationFrame(resolve));
+	// Before any frame: on a slow page the next one may come with everything over
+	await Promise.resolve();
 	const moving = document.querySelector('.telar').getAnimations({ subtree: true });
 	moving.forEach((one) => one.pause());
 	const end = Math.max(0, ...moving.map((one) => one.effect.getComputedTiming().endTime));

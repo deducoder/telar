@@ -91,6 +91,25 @@ export async function trail(page: FixturePage, holder: string | null): Promise<(
 	return () => page.raw.evaluate(() => (window as unknown as { __trail: number[] }).__trail);
 }
 
+/**
+ * From now on each frame is `ms` for what the page moves by itself, however long the machine takes to draw it: a slow one would be at the end
+ * with its first frame. What it returns changes it, and 0 holds the page where it is.
+ */
+export async function pace(page: FixturePage, ms = 16): Promise<(ms: number) => Promise<void>> {
+	const set = (ms: number) => page.raw.evaluate((ms) => void ((window as unknown as { __pace: number }).__pace = ms), ms);
+	await set(ms);
+	await page.raw.evaluate(() => {
+		const draw = window.requestAnimationFrame.bind(window);
+		let [frame, now] = [0, 0];
+		window.requestAnimationFrame = (run) =>
+			draw((at) => {
+				if (at !== frame) [frame, now] = [at, now + (window as unknown as { __pace: number }).__pace];
+				run(now);
+			});
+	});
+	return set;
+}
+
 /** Whether what opens it is in the window. */
 export const inWindow = (page: FixturePage, { opener }: Opened) =>
 	page.raw.evaluate((opener) => document.querySelector(opener)!.getBoundingClientRect().bottom > 0, opener);
@@ -189,6 +208,21 @@ export function closesWithTheScroll(piece: FieldPiece): void {
 				const all = await seen();
 				expect([await inWindow(page, one), all.at(-1)]).toEqual([false, from + 500]);
 				expect(all).toEqual(all.toSorted((a, b) => a - b));
+			} finally {
+				await page.close();
+			}
+		});
+
+		// Slower than the pause after which a scroll is another one
+		it.each([PAGE, IN_SHEET])('closes with the first turn of the wheel over $name also when the page takes 400 ms to draw it', async (place) => {
+			const [page, one] = await fieldIn(piece, place, { busy: 400 });
+			try {
+				await open(page, one);
+				const from = await scrolled(page, one.holder);
+				await wheel(page, 40, place.at);
+				await expect.poll(() => scrolled(page, one.holder)).toBe(from + 40);
+				await expect.poll(() => isOpen(page)).toBe(false);
+				expect([await value(page), await focused(page)]).toEqual([given, true]);
 			} finally {
 				await page.close();
 			}

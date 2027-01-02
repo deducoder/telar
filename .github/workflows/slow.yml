@@ -1,0 +1,42 @@
+name: Slow
+run-name: Slow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The whole suite with one core for every two browsers, to see before the release day what only fails on a slow machine.
+  # It publishes nothing. Each job runs four parts at once, one in each core of the runner
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      # A share that fails does not cancel the others, so each one ends and shows its own errors
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # npm ci keeps the tarballs but not the metadata, and the tests that install the package offline need it
+      - run: npm cache add qrcode-generator@2.0.4
+      # The browsers are kept between runs by the version of Playwright that downloads them
+      - id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # WebKit needs system libraries, so it is installed with its dependencies. Some tests of the harness open both engines, so both are installed
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:slow -- --engine=${{ matrix.engine }} --shard=${{ matrix.shard }}/3

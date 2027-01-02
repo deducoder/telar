@@ -32,6 +32,9 @@ export async function slide(page: FixturePage, column: string, by: number): Prom
 	const from = await middle(page, column, by > 0 ? 1 : -1);
 	if (nativeTouch()) return page.swipe(from, { x: from.x, y: from.y - by });
 	await page.raw.locator(column).evaluate(async (list, by) => {
+		let told = list.scrollTop;
+		const tell = () => (told = list.scrollTop);
+		list.addEventListener('scroll', tell);
 		// Under a finger a list stops in no row until it is let go, and a script that scrolls would be stopped in one at each step
 		(list as HTMLElement).style.scrollSnapType = 'none';
 		for (let step = 0; step < 10; step++) {
@@ -39,5 +42,9 @@ export async function slide(page: FixturePage, column: string, by: number): Prom
 			await new Promise(requestAnimationFrame);
 		}
 		(list as HTMLElement).style.scrollSnapType = '';
+		// A page with much to do tells the last scroll a while after it is drawn
+		do await new Promise(requestAnimationFrame);
+		while (told !== list.scrollTop);
+		list.removeEventListener('scroll', tell);
 	}, by);
 }

@@ -72,6 +72,8 @@ describe('the background past the end of a page of the manual', () => {
 		try {
 			await expectTheme(page.raw, 'light');
 			await page.raw.locator('button[aria-label="Usar tema oscuro"]').tap();
+			// The page hears the tap a while after it is given
+			await expect.poll(async () => (await canvas(page.raw)).scheme).toBe('dark');
 			await expectTheme(page.raw, 'dark');
 			await page.raw.reload();
 			await ready(page.raw);

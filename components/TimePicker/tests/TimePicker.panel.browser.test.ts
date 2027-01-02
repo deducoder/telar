@@ -174,20 +174,40 @@ describe('the panel of a TimePicker', () => {
 		const page = await openFixture('TimePickerFixture', { width: 1280, height: 800, reducedMotion });
 		try {
 			await page.raw.waitForSelector(field);
+			// Read by the time of the movement itself, and then let go on. It is held when the piece changes, before any frame: on a slow page the
+			// next one may come with the movement over, and so does the event that says it has started
 			await page.raw.evaluate(() => {
 				const seen: string[][] = ((window as unknown as { seen: string[][] }).seen = []);
-				requestAnimationFrame(function look() {
+				const held = new Set<Animation>();
+				new MutationObserver(() => {
 					const wrap = document.querySelector('.t-menu-wrap');
-					if (wrap) seen.push([getComputedStyle(wrap).translate, getComputedStyle(wrap).opacity]);
-					requestAnimationFrame(look);
-				});
+					if (!wrap) return;
+					const moves = wrap.getAnimations().filter((one) => !held.has(one));
+					if (!moves.length) return;
+					for (const one of moves) {
+						held.add(one);
+						one.pause();
+					}
+					for (const at of [0, 60]) {
+						for (const one of moves) one.currentTime = at;
+						seen.push([getComputedStyle(wrap).translate, getComputedStyle(wrap).opacity]);
+					}
+					for (const one of moves) {
+						one.currentTime = 0;
+						one.play();
+					}
+				}).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 			});
 			await page.raw.click(field);
 			await shown(page);
 			await page.raw.keyboard.press('Escape');
 			await page.raw.waitForFunction(() => !document.querySelector('.t-times'));
 			const seen = await page.raw.evaluate(() => (window as unknown as { seen: string[][] }).seen);
-			expect(seen.some(([, opacity]) => Number(opacity) > 0 && Number(opacity) < 1)).toBe(true);
+			// It comes and it goes, each one read at its start and on its way
+			expect(seen).toHaveLength(4);
+			expect([seen[0][1], seen[2][1]]).toEqual(['0', '1']);
+			for (const [, opacity] of [seen[1], seen[3]]) expect(Number(opacity) > 0 && Number(opacity) < 1, opacity).toBe(true);
+			expect(seen[0][0]).toBe(from);
 			const moved = seen.map(([translate]) => translate).filter((one) => one !== 'none' && one !== '0px');
 			if (from === 'none') expect(moved).toEqual([]);
 			else {

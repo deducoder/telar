@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHarness, nativeTouch, openFixture, type FixturePage, type OpenOptions } from '../../../tests/browser/harness';
-import { PANEL, drag, frames, isOpen, middle, open, put, scrolled, wheel } from '../../../tests/browser/scrolls';
+import { PANEL, drag, frames, isOpen, middle, open, pace, put, scrolled, wheel } from '../../../tests/browser/scrolls';
 
 afterAll(closeHarness);
 
@@ -117,6 +117,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 	])('goes $name', async ({ reducedMotion }) => {
 		const page = await start(PORTRAIT, '', { reducedMotion });
 		try {
+			await pace(page, 100);
 			await page.raw.evaluate(() => {
 				const seen = new Set<number>();
 				Object.assign(window, { __tops: seen });
@@ -391,9 +392,25 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await start(PORTRAIT);
 		try {
 			await page.raw.mouse.move(20, 600);
+			const go = await pace(page);
+			await page.raw.evaluate(() => {
+				Object.assign(window, { __wheels: 0 });
+				// Held from here, as soon as it is on its way: it could arrive before the test gets to hold it
+				addEventListener('scroll', function start() {
+					if (scrollY <= 1) return;
+					removeEventListener('scroll', start);
+					(window as unknown as { __pace: number }).__pace = 0;
+				});
+				addEventListener('wheel', () => (window as unknown as { __wheels: number }).__wheels++, { passive: true });
+			});
 			await press(page);
-			await page.raw.waitForFunction(() => scrollY > 1);
+			await page.raw.waitForFunction(() => (window as unknown as { __pace: number }).__pace === 0);
 			for (const [x, y] of by) await page.raw.mouse.wheel(x, y);
+			// The browser may tell several as one
+			await page.raw.waitForFunction(() => (window as unknown as { __wheels: number }).__wheels > 0);
+			await frames(page);
+			expect(await scrolled(page, null)).toBeLessThan(needed(PORTRAIT));
+			await go(100);
 			await looked(page);
 			await page.settled();
 			// What it sends once the page has arrived does move the page
@@ -468,6 +485,7 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 	it('stops the page when it closes on its way', async () => {
 		const page = await start(PORTRAIT);
 		try {
+			await pace(page);
 			await page.raw.evaluate((opener) => {
 				document.querySelector<HTMLElement>(opener)!.click();
 				addEventListener('scroll', () => scrollY > 2 && document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
@@ -578,23 +596,20 @@ describe('a menu on a page that fits neither under nor over its button', () => {
 		const page = await openFixture('MenusFixture', { width: 390, height: 664 });
 		try {
 			await page.raw.waitForSelector('button[aria-label="first"]');
-			// The second one opens as soon as the page is on its way, and each frame is 16 ms for the page: on a slow machine it would be almost there, where the second one fits and the page has to go nowhere
+			// The second one opens as soon as the page is on its way: on a slow machine it would be almost there, where the second one fits and the page has to go nowhere
+			await pace(page);
 			await page.raw.evaluate(([first, second]) => {
-				const draw = window.requestAnimationFrame.bind(window);
-				let [frame, now] = [0, 0];
-				window.requestAnimationFrame = (run) =>
-					draw((at) => {
-						if (at !== frame) [frame, now] = [at, now + 16];
-						run(now);
-					});
 				const which = (window as unknown as { __which: (value: string) => void }).__which;
 				addEventListener('scroll', function start() {
 					if (scrollY <= 2) return;
 					removeEventListener('scroll', start);
 					which(second);
+					// From here on it is only to arrive
+					(window as unknown as { __pace: number }).__pace = 100;
 				});
 				which(first);
 			}, [first, second]);
+			await page.raw.waitForFunction(() => (window as unknown as { __pace: number }).__pace === 100);
 			await expect.poll(async () => (await page.rect(`button[aria-label="${second}"]`)).top).toBeLessThanOrEqual(226);
 			await looked(page);
 			const [button, menu] = [await page.rect(`button[aria-label="${second}"]`), await page.rect(MENU)];

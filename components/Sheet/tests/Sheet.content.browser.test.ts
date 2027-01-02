@@ -319,9 +319,14 @@ describe('the content of a sheet that changes with a section', () => {
 });
 
 describe('the way in and out of a third section (TELAR-530)', () => {
-	/** What moves in a step, without the words of each screen. */
+	/**
+	 * What moves in a step, without the words of each screen and in one same order: the title and what keeps the old content drawn start each
+	 * on its own, and on a slow page any of them may be made first. That what goes is out before the rest comes is checked above.
+	 */
 	const steps = (seen: Seen[]) =>
-		seen.map(({ target, duration, delay, easing, keyframes }) => ({ target: target.replace(/^body:.*/, 'body'), duration, delay, easing, keyframes }));
+		seen
+			.map(({ target, duration, delay, easing, keyframes }) => ({ target: target.replace(/^body:.*/, 'body'), duration, delay, easing, keyframes }))
+			.sort((one, other) => JSON.stringify(one).localeCompare(JSON.stringify(other)));
 	const box = (page: Page) => page.rect('.t-sheet').then(({ top, left, height }) => ({ top, left, height }));
 	const back = `() => document.querySelector('.t-sheet-head button').click()`;
 	const press = (id: string) => `() => document.querySelector('${id}').click()`;

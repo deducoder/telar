@@ -28,6 +28,9 @@ const everyPage = (readdirSync(root, { recursive: true }) as string[])
 	.map((file) => file.replace(/\.svelte$/, ''))
 	.sort();
 
+/** A few pages at a time: a slow machine does not get to the end of them all in the time of a test. */
+const groups = Array.from({ length: Math.ceil(everyPage.length / 8) }, (_, at) => everyPage.slice(at * 8, (at + 1) * 8));
+
 /** The frames of the examples of the page that is open: the theme each one draws, what it is painted with, its outline and the label it puts over its example. */
 const frames = (page: Page) =>
 	page.$$eval('main [data-pane], main [data-panel]', (nodes) =>
@@ -81,30 +84,32 @@ describe('an example of the manual is drawn once, in the theme in use', () => {
 		}, 90000);
 	}
 
-	it('draws nothing in the other theme on any page of the manual, a component page included', async () => {
+	it('looks at every page of the manual', () => {
 		expect(everyPage.length).toBeGreaterThan(30);
-		for (const theme of themes) {
-			const page = await openManual(everyPage[0], { width: 1440, height: 900, theme });
-			try {
-				for (const path of everyPage) {
-					await page.raw.goto(new URL(`?doc=${path}&theme=${theme}`, page.raw.url()).href);
-					await page.raw.waitForSelector('html[data-ready="1"]');
-					const strays = await page.raw.evaluate((wrong) => [...document.querySelectorAll(`main [data-theme="${wrong}"]`)].map((node) => node.outerHTML.slice(0, 120)), other(theme));
-					expect(strays, `${path} in ${theme}`).toEqual([]);
-					// No page draws the screen of a device: the only window is the one of a piece drawn open, which fills the box of its example with no frame of a phone
-					expect(await page.raw.locator('main iframe:not([data-stage] iframe[data-file])').count(), path).toBe(0);
-					const windows = await page.raw.locator('main iframe').evaluateAll((all) => all.map((one) => {
-						const { borderTopWidth, borderTopLeftRadius, boxShadow } = getComputedStyle(one);
-						const stage = one.parentElement!;
-						return { alone: stage.children.length === 1, rest: stage.clientWidth - one.clientWidth + stage.clientHeight - one.clientHeight, borderTopWidth, borderTopLeftRadius, boxShadow };
-					}));
-					for (const one of windows) expect(one, path).toEqual({ alone: true, rest: 0, borderTopWidth: '0px', borderTopLeftRadius: '0px', boxShadow: 'none' });
-				}
-			} finally {
-				await page.close();
+		expect(groups.flat()).toEqual(everyPage);
+	});
+
+	it.each(themes.flatMap((theme) => groups.map((pages) => ({ theme, pages, first: pages[0], last: pages.at(-1)! }))))('draws nothing in the other theme on any page from $first to $last, in $theme', async ({ theme, pages, first }) => {
+		const page = await openManual(first, { width: 1440, height: 900, theme });
+		try {
+			for (const path of pages) {
+				await page.raw.goto(new URL(`?doc=${path}&theme=${theme}`, page.raw.url()).href);
+				await page.raw.waitForSelector('html[data-ready="1"]');
+				const strays = await page.raw.evaluate((wrong) => [...document.querySelectorAll(`main [data-theme="${wrong}"]`)].map((node) => node.outerHTML.slice(0, 120)), other(theme));
+				expect(strays, `${path} in ${theme}`).toEqual([]);
+				// No page draws the screen of a device: the only window is the one of a piece drawn open, which fills the box of its example with no frame of a phone
+				expect(await page.raw.locator('main iframe:not([data-stage] iframe[data-file])').count(), path).toBe(0);
+				const windows = await page.raw.locator('main iframe').evaluateAll((all) => all.map((one) => {
+					const { borderTopWidth, borderTopLeftRadius, boxShadow } = getComputedStyle(one);
+					const stage = one.parentElement!;
+					return { alone: stage.children.length === 1, rest: stage.clientWidth - one.clientWidth + stage.clientHeight - one.clientHeight, borderTopWidth, borderTopLeftRadius, boxShadow };
+				}));
+				for (const one of windows) expect(one, path).toEqual({ alone: true, rest: 0, borderTopWidth: '0px', borderTopLeftRadius: '0px', boxShadow: 'none' });
 			}
+		} finally {
+			await page.close();
 		}
-	}, 180000);
+	}, 90000);
 });
 
 describe('the examples of the manual follow whatever decides the theme', () => {

@@ -32,6 +32,7 @@ Validator: `npm test`
 ## Release
 
 - Version: `version` in `package.json` and `package-lock.json`, the checks of `tests/guard/layout.test.ts` and `tests/guard/readme.test.ts`, the heading `## Unreleased` of `CHANGELOG.md`, and the day of the version in the `dates` of `tests/playground/manual/releases.ts`.
+- Slow machine: `npm run test:slow`, or `.github/workflows/slow.yml` by hand, before the release day.
 - Bump: `chore(package): bump telar to vX.Y.Z`.
 - Tag: `vX.Y.Z`.
 - Deploy: `.github/workflows/deploy.yml`, on push to main.

@@ -401,6 +401,68 @@ describe('the keyboard the harness simulates', () => {
 	}
 });
 
+describe('what takes the focus in a page the harness hands over', () => {
+	it('has been shown by the browser before the test goes on, so nothing else is shown in its place', async () => {
+		// Busy, as a slow machine: there WebKit takes longer to show it, though not every time
+		const TIMES = 10;
+		const page = await openFixture('Probe', { width: 320, height: 300, busy: 100 });
+		try {
+			// A button that gives the focus to another one, out of sight, which is not to be shown
+			await page.raw.evaluate(() => {
+				document.body.insertAdjacentHTML('beforeend', '<div id="layer" style="position:fixed;inset:20px;overflow:auto"><button id="opener">Open</button><p style="height:600px"></p><button id="low">Low</button></div>');
+				document.querySelector('#opener')!.addEventListener('click', () => document.querySelector<HTMLElement>('#low')!.focus({ preventScroll: true }));
+			});
+			const moved: number[] = [];
+			for (let time = 0; time < TIMES; time++) {
+				await page.raw.evaluate(() => (document.querySelector('#layer')!.scrollTop = 0));
+				await page.raw.focus('#opener');
+				await page.raw.evaluate(() => document.querySelector<HTMLElement>('#opener')!.click());
+				await page.quiet();
+				moved.push(await page.raw.evaluate(() => document.querySelector('#layer')!.scrollTop));
+			}
+			expect(moved).toEqual(Array(TIMES).fill(0));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('has been shown before the test goes on when the Tab key takes it there', async () => {
+		// Only on a machine that is slow of its own, as with `npm run test:slow`, is it late here
+		const TIMES = 20;
+		const page = await openFixture('Probe', { width: 320, height: 300, busy: 30 });
+		try {
+			await page.raw.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<button id="first">First</button><p style="height:1500px"></p><button id="low">Low</button>'));
+			const shown: [string, boolean][] = [];
+			for (let time = 0; time < TIMES; time++) {
+				await page.raw.evaluate(() => {
+					scrollTo(0, 0);
+					document.querySelector<HTMLElement>('#first')!.focus({ preventScroll: true });
+				});
+				await page.raw.keyboard.press(page.engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+				shown.push(await page.raw.evaluate(() => [document.activeElement!.id, scrollY > 0]));
+			}
+			expect(shown).toEqual(Array(TIMES).fill(['low', true]));
+		} finally {
+			await page.close();
+		}
+	});
+
+	it('has been shown also in a page whose clock is stopped', async () => {
+		const page = await openFixture('Probe');
+		page.raw.setDefaultTimeout(5000);
+		try {
+			await page.stopClock();
+			const stopped = await page.evaluate(() => Date.now());
+			await page.raw.focus('#probe-button');
+			await page.raw.keyboard.press('Tab');
+			await page.raw.setViewportSize({ width: 400, height: 760 });
+			expect(await page.evaluate(() => [Date.now(), innerWidth])).toEqual([stopped, 400]);
+		} finally {
+			await page.close();
+		}
+	}, 15000);
+});
+
 describe('the files the harness serves', () => {
 	it('come whole and are not kept by the browser, the second time a page is opened too', async () => {
 		const page = await openManual('components/buttons');

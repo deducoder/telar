@@ -455,16 +455,45 @@ export class FixturePage {
 	}
 }
 
+/** Runs in the page before anything else: `__twoFrames` waits until it has drawn two frames, by its own clock also when a test takes that clock and stops it. */
+function countFrames() {
+	const [frame, later] = [requestAnimationFrame.bind(window), setTimeout.bind(window)];
+	(window as unknown as { __twoFrames: () => Promise<void> }).__twoFrames = () => new Promise((done) => frame(() => frame(() => later(done))));
+}
+
+/**
+ * WebKit scrolls to what takes the focus a moment after it takes it, and by then it shows what has it: on a slow machine, something else that
+ * took it meanwhile, even one that asked not to be shown. A person takes longer than that between one key and the next. This comes back once it
+ * is shown.
+ */
+const drawn = (page: Page) => page.evaluate(() => (window as unknown as { __twoFrames: () => Promise<void> }).__twoFrames());
+
+/** `focus` and the Tab key come back once the browser has shown what took the focus. */
+function focusWhole(page: Page): void {
+	const press = page.keyboard.press.bind(page.keyboard);
+	page.keyboard.press = async (key, options) => {
+		await press(key, options);
+		if (/(^|\+)Tab$/.test(key)) await drawn(page);
+	};
+	const focus = page.focus.bind(page);
+	page.focus = async (...given) => {
+		await focus(...given);
+		await drawn(page);
+	};
+}
+
 /**
  * A window that changes size tells its page a moment later, more so in WebKit and on a slow machine: `setViewportSize` comes back once
  * the page has the new size and has drawn with it. A phone of WebKit keeps the old width until its second change, so the wait ends by itself.
+ * What took the focus before is shown in the window it had.
  */
 function resizeWhole(page: Page): void {
 	const resize = page.setViewportSize.bind(page);
 	page.setViewportSize = async (size) => {
+		await drawn(page);
 		await resize(size);
 		await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, size, { timeout: 1000 }).catch(() => {});
-		await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+		await drawn(page);
 	};
 }
 
@@ -484,6 +513,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 		colorScheme: theme,
 		reducedMotion: reducedMotion ? 'reduce' : 'no-preference'
 	});
+	await context.addInitScript(countFrames);
 	if (busy) await context.addInitScript(keepBusy, busy);
 	const page = await context.newPage();
 	await options.prepare?.(page);
@@ -500,6 +530,7 @@ async function openPage(query: Record<string, string>, options: OpenOptions): Pr
 	const fixture = new FixturePage(page, context, touch, engine);
 	await fixture.fontsDrawn();
 	resizeWhole(page);
+	focusWhole(page);
 	return fixture;
 }
 
