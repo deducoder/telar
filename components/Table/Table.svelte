@@ -63,6 +63,8 @@
 		does: string;
 		/** The ⋮ of a row on a phone, which has all that can be done with it: receives its name. */
 		act: (name: string) => string;
+		/** The X of what opens in a sheet. */
+		close: string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -98,18 +100,21 @@
 		nothing: 'Nada con estos filtros',
 		clear: 'Quitar filtros',
 		does: 'Acciones',
-		act: (name) => `Acciones de ${name}`
+		act: (name) => `Acciones de ${name}`,
+		close: 'Cerrar'
 	};
 </script>
 
 <script lang="ts" generics="R extends { id: string; [key: string]: any }">
 	import { tick, type Snippet } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import '../shared/hold.js';
 	import ActionBar from '../ActionBar/ActionBar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Button from '../Button/Button.svelte';
 	import IconButton from '../IconButton/IconButton.svelte';
 	import Menu from '../Menu/Menu.svelte';
+	import Sheet from '../Sheet/Sheet.svelte';
 	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { warnOnce } from '../shared/deprecated';
 	import { reach } from '../shared/reach.svelte';
@@ -155,6 +160,8 @@
 		rowActions?: (row: R) => RowAction[];
 		/** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
 		quiet?: boolean;
+		/** How what its buttons open comes on a phone: a menu beside the button, or a sheet from below. With more room it is always a menu. */
+		menus?: 'menu' | 'sheet';
 		/** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
 		loading?: boolean;
 		/** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
@@ -174,7 +181,7 @@
 	const FILTER = 'M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], rowActions, quiet = false, loading = false, empty, fill = false, texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], rowActions, quiet = false, menus = 'menu', loading = false, empty, fill = false, texts }: Props = $props();
 
 	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
 	const FORMS = [62, 48, 70, 54];
@@ -341,6 +348,24 @@
 		toggle(row.id);
 	}
 
+	const phone = $derived(menus === 'sheet' ? new MediaQuery('max-width: 599.98px') : undefined);
+	/** In a narrow table of a computer there is room for a menu. */
+	const below = $derived(small && !!phone?.current);
+	/** What the sheet has, which stays while it leaves: by what to sort, or what can be done with a row. */
+	let asks = $state.raw<'sort' | { row: R }>('sort');
+	let asking = $state(false);
+	function ask(what: typeof asks) {
+		asks = what;
+		asking = true;
+	}
+	$effect.pre(() => {
+		if (!below) asking = false;
+	});
+	function answer(does?: () => void) {
+		asking = false;
+		does?.();
+	}
+
 	const valueOf = (row: R, column: Column<R>): any => row[column.key];
 	const orders = $derived(columns.map((column) => ({ value: column.key, label: column.label, checked: column.key === sort?.by, mark: sort?.down ? DOWN : UP })));
 	const by = $derived(columns.find((column) => column.key === sort?.by));
@@ -393,6 +418,7 @@
 <!-- Seen on a phone, where the cells it is made of are only heard -->
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
+{#snippet asker(name: string, icon: string, onclick: () => void)}<button type="button" class="t-iconbtn t-iconbtn--plain" aria-haspopup="dialog" aria-label={name} {onclick}>{@render drawing(icon)}</button>{/snippet}
 {#snippet drawing(path: string)}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={path} /></svg>{/snippet}
 {#snippet ofAll()}<input type="checkbox" class="t-check" aria-label={say.all} disabled={none} checked={here > 0 && here === left.length} indeterminate={many > 0 && here < left.length} onchange={toggleAll} />{/snippet}
 
@@ -424,9 +450,12 @@
 					</Menu>
 				{/if}
 				{#if !blank}
-					<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
-						{#snippet trigger()}{@render drawing(SORT)}{/snippet}
-					</Menu>
+					{#if below}{@render asker(say.sort, SORT, () => ask('sort'))}
+					{:else}
+						<Menu label={say.sort} triggerClass="t-iconbtn t-iconbtn--plain" items={orders} onselect={turn}>
+							{#snippet trigger()}{@render drawing(SORT)}{/snippet}
+						</Menu>
+					{/if}
 					{#if selected}<IconButton label={say.pick} variant="text" disabled={none} onclick={start}>{@render drawing(PICK)}</IconButton>{/if}
 				{/if}
 			</div>
@@ -499,7 +528,8 @@
 							<td role="cell" class="t-table-go">
 								{#if small}
 									{@const all = rowActions(row)}
-									{#if all.length}
+									{#if all.length && below}{@render asker(say.act(written(row, columns[0])), DOTS, () => ask({ row }))}
+									{:else if all.length}
 										<Menu label={say.act(written(row, columns[0]))} triggerClass="t-iconbtn t-iconbtn--plain" items={all.map(({ label, icon, disabled, danger }, at) => ({ value: `${at}`, label, icon, danger, off: disabled }))} onselect={(at) => all[Number(at)].onclick?.()}>
 											{#snippet trigger()}{@render drawing(DOTS)}{/snippet}
 										</Menu>
@@ -545,3 +575,28 @@
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
 {#if selected && actions.length}<ActionBar {actions} open={small && choosing && many > 0} label={say.actions} moreLabel={say.more} scroller={covered && getComputedStyle(covered).overflowY !== 'hidden' ? covered : undefined} />{/if}
+{#if below}
+	<Sheet bind:open={asking} title={asks === 'sort' ? say.sort : written(asks.row, columns[0])} closeLabel={say.close}>
+		{#if asks === 'sort'}
+			<div class="t-stack">
+				{#each orders as order (order.value)}
+					<div class="t-row t-row--open">
+						<button type="button" class="t-row-open" aria-pressed={order.checked} data-initial={order.checked || undefined} onclick={() => answer(() => turn(order.value))}>{order.label}</button>
+						{#if order.checked}{@render drawing(order.mark)}{/if}
+					</div>
+				{/each}
+			</div>
+		{:else}
+			{@const all = rowActions?.(asks.row) ?? []}
+			<div class="t-stack">
+				{#each all.filter((one) => !one.danger) as action, at (at)}
+					<div class="t-row t-row--open">
+						{@render drawing(action.icon)}
+						<button type="button" class="t-row-open" disabled={action.disabled} onclick={() => answer(action.onclick)}>{action.label}</button>
+					</div>
+				{/each}
+			</div>
+			{#each all.filter((one) => one.danger) as action, at (at)}<Button variant="text" danger block disabled={action.disabled} onclick={() => answer(action.onclick)}>{action.label}</Button>{/each}
+		{/if}
+	</Sheet>
+{/if}

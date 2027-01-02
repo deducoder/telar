@@ -57,6 +57,8 @@ export interface Texts {
     does: string;
     /** The ⋮ of a row on a phone, which has all that can be done with it: receives its name. */
     act: (name: string) => string;
+    /** The X of what opens in a sheet. */
+    close: string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {
@@ -116,6 +118,8 @@ declare function $$render<R extends {
         rowActions?: (row: R) => RowAction[];
         /** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
         quiet?: boolean;
+        /** How what its buttons open comes on a phone: a menu beside the button, or a sheet from below. With more room it is always a menu. */
+        menus?: "menu" | "sheet";
         /** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
         loading?: boolean;
         /** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */

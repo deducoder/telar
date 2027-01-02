@@ -1714,6 +1714,8 @@ a.t-row.is-hover,a.t-card--photo.is-hover,.t-tile.is-hover{background-color:colo
 .t-row--open.is-hover,.t-row--open:has(>.t-row-open.is-hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}@media (hover:hover){.t-row--open:has(>.t-row-open:hover){background-color:color-mix(in srgb,var(--state-to) var(--state-hover),var(--surface-alt))}}
 .t-row--open:has(>.t-row-open:active),.t-row--open:has(>.t-row-open.is-active),.t-row--open.is-active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}
 .t-row--open:has(>.t-row-open:focus-visible:not([data-quiet])),.t-row--open:has(>.t-row-open.is-focus){box-shadow:inset 0 0 0 1.5px var(--t-ring,var(--accent))}
+/* What does not apply now, which stays in its place */
+.t-row--open:has(>.t-row-open:disabled){opacity:var(--state-disabled);background-color:var(--surface-alt)}.t-row--open>.t-row-open:disabled{cursor:not-allowed}
 @media (forced-colors:active){.t-row--open:has(>.t-row-open:is(:focus-visible:not([data-quiet]),.is-focus)){outline:2px solid Highlight;outline-offset:-2px}}
 /* The ring of an icon or neutral piece, for the ones with no fill of their own to color it. :where keeps it lighter than the data-quiet of a layer */
 :where(.t-stepper button,.t-fieldbtn,.t-upload,.t-notice--action,.t-foot .social a):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,var(--accent));outline-offset:2px}

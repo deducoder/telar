@@ -16,12 +16,12 @@
 	 * `twice` puts another table under it, and `wide` leaves the `AppBar` as wide as the page over a table of `box` px. The page can also
 	 * `only('p1 p3')`: a search of the product that leaves those rows.
 	 * `filters` is by how many things it is filtered, the category and then what is left, which is no value of a row, and `with` what is chosen
-	 * in them from the start: `kind=Casa`. `toolbar` puts a `Toolbar` over it with the same ones.
+	 * in them from the start: `kind=Casa`. `many` gives the category more options than are seen at once. `toolbar` puts a `Toolbar` over it with the same ones.
 	 * `does` is how many things can be done with each row, of which the second one is off in the second row and the third one removes it, and
 	 * with `quiet` they are seen only on the row that is pointed at. `menus` is how what it opens on a phone comes.
 	 * `high` is the px of a place that hides what does not fit, and with `fill` the table takes that place.
 	 */
-	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '', fill = '', high = '', twice = '', wide = '', filters = '', with: put = '', toolbar = '', does = '', quiet = '', menus }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string; fill?: string; high?: string; twice?: string; wide?: string; filters?: string; with?: string; toolbar?: string; does?: string; quiet?: string; menus?: 'menu' | 'sheet' } = $props();
+	let { theme = 'light', kind = 'rows', lines = '5', status = '', box = '', title = '1', opens = '', heard = '', current = '', by = '', down = '', gap = '', texts = '', choose, acts = '0', scrolls = '', above = '0', below = '0', bar = '', loading = '', again = '', why = '', fill = '', high = '', twice = '', wide = '', filters = '', with: put = '', toolbar = '', does = '', quiet = '', menus, many = '' }: { theme?: string; kind?: 'rows' | 'group'; lines?: string; status?: string; box?: string; title?: string; opens?: string; heard?: string; current?: string; by?: string; down?: string; gap?: string; texts?: string; choose?: string; acts?: string; scrolls?: string; above?: string; below?: string; bar?: string; loading?: string; again?: string; why?: string; fill?: string; high?: string; twice?: string; wide?: string; filters?: string; with?: string; toolbar?: string; does?: string; quiet?: string; menus?: 'menu' | 'sheet'; many?: string } = $props();
 
 	let said = $state('');
 	// svelte-ignore state_referenced_locally
@@ -41,7 +41,7 @@
 		(kind === 'group'
 			? [{ key: 'pay', label: 'Pago', all: 'Todos los pagos', options: same('Efectivo', 'Tarjeta') }, { key: 'state', label: 'Estado', all: 'Todos los estados', options: same('Cobrada', 'Rechazada') }]
 			: [
-					{ key: 'kind', label: 'Categoría', all: 'Todas las categorías', options: same('Cocina', 'Ropa', 'Papelería', 'Casa') },
+					{ key: 'kind', label: 'Categoría', all: 'Todas las categorías', options: same('Cocina', 'Ropa', 'Papelería', 'Casa', ...(many ? ['Baño', 'Jardín', 'Juguetes'] : [])) },
 					{ key: 'stock', label: 'Existencias', all: 'Con o sin existencias', options: [{ value: 'some', label: 'Con existencias' }, { value: 'none', label: 'Agotado' }], of: (row: { left?: number }) => (row.left ? 'some' : 'none') }
 				]
 		).slice(0, Number(filters))
