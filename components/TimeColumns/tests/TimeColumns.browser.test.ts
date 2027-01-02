@@ -153,8 +153,9 @@ describe('a column that slides', () => {
 			expect(await chosen(page)).toBe('13:15');
 			expect(await page.raw.textContent('#value')).toBe('');
 			await slide(page, minute, 44);
-			expect(await page.raw.textContent('#value')).toBe(await chosen(page));
-			expect(await page.raw.textContent('#value')).not.toBe('');
+			const band = await chosen(page);
+			expect(await page.raw.textContent('#value')).toBe(band);
+			expect(band).not.toBe('13:15');
 		} finally {
 			await page.close();
 		}
