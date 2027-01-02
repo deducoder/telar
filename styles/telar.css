@@ -2635,6 +2635,8 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table td.t-table-go{padding-block:0}
 .t-table-go .t-iconbtn{position:relative;z-index:1;color:var(--text-muted)}.t-table-go .t-iconbtn--danger{color:var(--danger)}
 .t-table-go .t-iconbtn::after{content:"";position:absolute;inset:calc(var(--t-table-gap)/-2)}
+@media (hover:hover){@container (min-width:600px){.t-table--quiet td.t-table-go{opacity:0;transition:opacity var(--motion-fast) var(--ease-out)}
+.t-table--quiet tr:is(:hover,.is-hover,:has(:focus-visible))>td.t-table-go{opacity:1}}}
 .t-table--acts tr{padding-right:12px}.t-table--acts.t-table--group tr{padding-right:8px}
 .t-table-name>small,.t-table-said{display:none}
 /* With little more, the columns are nearer, and the arrow of a text goes in the space after it: its name has the whole column */

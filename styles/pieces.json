@@ -460,6 +460,7 @@
 	"t-table--fill": "internal",
 	"t-table--group": "internal",
 	"t-table--opens": "internal",
+	"t-table--quiet": "internal",
 	"t-table-acts": "internal",
 	"t-table-all": "internal",
 	"t-table-box": "internal",

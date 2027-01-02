@@ -150,6 +150,8 @@
 		actions?: Action[];
 		/** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. */
 		rowActions?: (row: R) => RowAction[];
+		/** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
+		quiet?: boolean;
 		/** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
 		loading?: boolean;
 		/** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
@@ -168,7 +170,7 @@
 	const FILTER = 'M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], rowActions, loading = false, empty, fill = false, texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], rowActions, quiet = false, loading = false, empty, fill = false, texts }: Props = $props();
 
 	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
 	const FORMS = [62, 48, 70, 54];
@@ -392,7 +394,7 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', rowActions && 't-table--acts', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks} style:--t-table-most={rowActions && most}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', rowActions && 't-table--acts', quiet && 't-table--quiet', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks} style:--t-table-most={rowActions && most}>
 	<div
 		class={['t-table-head', !title && !counts && !selected && 't-table-head--bare']}
 		bind:this={head}

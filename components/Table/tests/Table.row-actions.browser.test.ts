@@ -67,3 +67,29 @@ describe('what is done with each row of a Table', () => {
 			expect((await boxes(page, 'thead th:nth-child(4)'))[0].right).toBe(before.right);
 		}));
 });
+
+describe('the actions of a row that are quiet', () => {
+	const seen = (page: FixturePage) => page.raw.locator('tbody .t-table-go').evaluateAll((all) => all.map((one) => Number(getComputedStyle(one).opacity)));
+
+	it('are seen on the row that is pointed at', () =>
+		using({ reducedMotion: true, props: { does: '2', quiet: '1' } }, async (page) => {
+			await page.raw.mouse.move(0, 0);
+			expect(await seen(page)).toEqual([0, 0, 0, 0, 0]);
+			await page.raw.locator('tbody tr').nth(2).locator('td').first().hover();
+			await expect.poll(() => seen(page)).toEqual([0, 0, 1, 0, 0]);
+		}));
+
+	it('are seen on the row that the keyboard is in', () =>
+		using({ reducedMotion: true, props: { does: '2', quiet: '1' } }, async (page) => {
+			await page.raw.mouse.move(0, 0);
+			await page.raw.locator('thead .t-table-sort').last().focus();
+			await page.raw.keyboard.press(page.engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+			await expect.poll(() => seen(page)).toEqual([1, 0, 0, 0, 0]);
+			expect(await page.raw.evaluate(() => document.activeElement?.closest('.t-table-go') !== null)).toBe(true);
+		}));
+
+	it('are always seen on a screen that is touched', () =>
+		using({ touch: true, props: { does: '2', quiet: '1' } }, async (page) => {
+			expect(await seen(page)).toEqual([1, 1, 1, 1, 1]);
+		}));
+});

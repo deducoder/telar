@@ -112,6 +112,8 @@ declare function $$render<R extends {
         actions?: Action[];
         /** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. */
         rowActions?: (row: R) => RowAction[];
+        /** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
+        quiet?: boolean;
         /** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
         loading?: boolean;
         /** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
