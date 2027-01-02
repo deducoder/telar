@@ -108,3 +108,29 @@ describe('a Table filtered from its title, on a phone', () => {
 			expect(await page.raw.locator('[role=menuitemradio][aria-checked=true]').allInnerTexts()).toEqual(['Casa', 'Agotado']);
 		}));
 });
+
+describe('a Table whose filters leave no row', () => {
+	it.each([['a computer', {}], ['a phone', PHONE]] as const)('says it and takes them off, with the focus still in the table, on %s', (_, size) =>
+		using({ ...size, props: { filters: '2', with: 'kind=Cocina stock=none', choose: '', why: '1' } }, async (page) => {
+			const box = page.raw.locator('.t-table-empty');
+			expect(await box.getByRole('heading').innerText()).toBe('Nada con estos filtros');
+			expect(await count(page)).toBe('0 de 5');
+			expect(await heard(page)).toContain('0 de 5');
+			await box.getByRole('button', { name: 'Quitar filtros' }).click();
+			expect(await names(page)).toHaveLength(5);
+			expect(await page.attribute('.telar', 'data-asked')).toBe('{"kind":null,"stock":null}');
+			await expect.poll(() => page.raw.evaluate(() => document.activeElement?.closest('.t-table') !== null)).toBe(true);
+		}));
+
+	it('can still be filtered by something else from its title, on a phone', () =>
+		using({ ...PHONE, props: { filters: '1', with: 'kind=Nada' } }, async (page) => {
+			await page.raw.getByRole('button', { name: /^Filtrar/ }).click();
+			await page.raw.getByRole('menuitemradio', { name: 'Ropa' }).click();
+			expect(await names(page)).toEqual(['Rebozo de algodón']);
+		}));
+
+	it('says what the product says when there was nothing to filter', () =>
+		using({ props: { filters: '1', with: 'kind=Casa', lines: '0', why: '1' } }, async (page) => {
+			expect(await page.raw.locator('.t-table-empty').getByRole('heading').innerText()).toBe('Aún no hay productos');
+		}));
+});

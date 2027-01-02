@@ -49,6 +49,10 @@ export interface Texts {
     filter: string;
     /** The same button while a filter is on. */
     filtering: string;
+    /** When the filters leave no row. */
+    nothing: string;
+    /** The button that takes every filter off, when they leave no row. */
+    clear: string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {

@@ -55,6 +55,10 @@
 		filter: string;
 		/** The same button while a filter is on. */
 		filtering: string;
+		/** When the filters leave no row. */
+		nothing: string;
+		/** The button that takes every filter off, when they leave no row. */
+		clear: string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -80,7 +84,9 @@
 		top: (name) => `Ir al inicio de ${name}`,
 		left: (count, of) => `${count} de ${of}`,
 		filter: 'Filtrar',
-		filtering: 'Filtrar, con filtros puestos'
+		filtering: 'Filtrar, con filtros puestos',
+		nothing: 'Nada con estos filtros',
+		clear: 'Quitar filtros'
 	};
 </script>
 
@@ -165,6 +171,8 @@
 	/** There is nothing to choose, nor a total of it. */
 	const none = $derived(!left.length);
 	const blank = $derived(none && !loading);
+	/** There are rows, and the filters leave none of them. */
+	const lost = $derived(blank && filtered && rows.length > 0);
 	/** How many there are, or how many are left. */
 	const counts = $derived(filtered ? say.left(left.length, rows.length) : group ? undefined : count);
 	/** Where the total goes. */
@@ -332,6 +340,10 @@
 		const [at, ...option] = way.split(' ');
 		chosen = { ...chosen, [filters[Number(at)].key]: option.length ? option.join(' ') : null };
 	}
+	function unfilter() {
+		chosen = { ...chosen, ...Object.fromEntries(filters.map(({ key }) => [key, null])) };
+		focusOn(narrow() ? '.t-table-acts .t-iconbtn' : 'thead :is(.t-check,.t-table-sort)');
+	}
 	/** What a phone says under the name: the rest of the texts, and the state when its symbol is not in view. */
 	const under = (row: R) =>
 		columns
@@ -489,7 +501,9 @@
 				</tfoot>
 			{/if}
 		</table>
-		{#if blank && empty}<div class="t-table-empty" tabindex="-1">{@render empty()}</div>{/if}
+		{#if lost}
+			<div class="t-table-empty" tabindex="-1"><div class="t-empty"><h4>{say.nothing}</h4><Button variant="secondary" small onclick={unfilter}>{say.clear}</Button></div></div>
+		{:else if blank && empty}<div class="t-table-empty" tabindex="-1">{@render empty()}</div>{/if}
 	</div>
 </div>
 <!-- Out of the table: a box that is measured holds what is fixed to the window -->
