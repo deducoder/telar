@@ -671,6 +671,8 @@ describe('a toast cut short while it opens', () => {
 			await finger.down(await center(page, '.t-toast'));
 			// Open, drawing its own surface, so what the hand does to it is seen whole.
 			expect(await shape(page)).toEqual({ scale: 1, opacity: 1, text: 1, icon: 'none', moving: false });
+			// Its entry, already ended, covers how faint it is until the browser tells its end
+			await settled(page);
 			const from = await center(page, '.t-toast');
 			await slide(page, finger, { x: from.x, y: from.y - 20 });
 			await slide(page, finger, { x: from.x, y: from.y - 96 });
