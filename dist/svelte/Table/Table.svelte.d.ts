@@ -55,6 +55,8 @@ export interface Texts {
     clear: string;
     /** The header of what can be done with each row, which is only heard. */
     does: string;
+    /** The ⋮ of a row on a phone, which has all that can be done with it: receives its name. */
+    act: (name: string) => string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {
@@ -110,7 +112,7 @@ declare function $$render<R extends {
         selected?: string[];
         /** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
         actions?: Action[];
-        /** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. */
+        /** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. On a phone they are in one menu. */
         rowActions?: (row: R) => RowAction[];
         /** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
         quiet?: boolean;

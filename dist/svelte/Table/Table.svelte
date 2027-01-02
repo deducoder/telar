@@ -61,6 +61,8 @@
 		clear: string;
 		/** The header of what can be done with each row, which is only heard. */
 		does: string;
+		/** The ⋮ of a row on a phone, which has all that can be done with it: receives its name. */
+		act: (name: string) => string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -95,7 +97,8 @@
 		filtering: 'Filtrar, con filtros puestos',
 		nothing: 'Nada con estos filtros',
 		clear: 'Quitar filtros',
-		does: 'Acciones'
+		does: 'Acciones',
+		act: (name) => `Acciones de ${name}`
 	};
 </script>
 
@@ -148,7 +151,7 @@
 		selected?: string[];
 		/** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
 		actions?: Action[];
-		/** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. */
+		/** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. On a phone they are in one menu. */
 		rowActions?: (row: R) => RowAction[];
 		/** With a mouse, what can be done with a row is seen only when it is pointed at, or when the keyboard is in it. */
 		quiet?: boolean;
@@ -167,6 +170,7 @@
 	const X = 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z';
 	const DOWN = 'M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z';
 	const SORT = 'M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z';
+	const DOTS = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z';
 	const FILTER = 'M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
@@ -493,10 +497,17 @@
 						{/each}
 						{#if rowActions}
 							<td role="cell" class="t-table-go">
-								{#each rowActions(row) as action, at (at)}
+								{#if small}
+									{@const all = rowActions(row)}
+									{#if all.length}
+										<Menu label={say.act(written(row, columns[0]))} triggerClass="t-iconbtn t-iconbtn--plain" items={all.map(({ label, icon, disabled, danger }, at) => ({ value: `${at}`, label, icon, danger, off: disabled }))} onselect={(at) => all[Number(at)].onclick?.()}>
+											{#snippet trigger()}{@render drawing(DOTS)}{/snippet}
+										</Menu>
+									{/if}
+								{:else}{#each rowActions(row) as action, at (at)}
 									{@const id = `${uid}-${line}-${at}`}
 									<IconButton {id} label={action.label} aria-labelledby="{id} {uid}-{line}" variant="text" small danger={action.danger} disabled={action.disabled} onclick={() => action.onclick?.()}>{@render drawing(action.icon)}</IconButton>
-								{/each}
+								{/each}{/if}
 							</td>
 						{/if}
 					</tr>

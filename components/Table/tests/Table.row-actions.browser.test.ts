@@ -93,3 +93,45 @@ describe('the actions of a row that are quiet', () => {
 			expect(await seen(page)).toEqual([1, 1, 1, 1, 1]);
 		}));
 });
+
+describe('the actions of a row on a phone', () => {
+	const opener = (page: FixturePage, name: string) => page.raw.getByRole('button', { name: `Acciones de ${name}` });
+
+	it.each([['products', {}, 'Rebozo de algodón'], ['a group', { kind: 'group' }, 'Venta 1043']] as const)('are in one menu with their names, in a table of %s', (_, props, name) =>
+		using({ ...PHONE, props: { does: '3', ...props } }, async (page) => {
+			expect(await page.raw.locator('tbody tr').first().getByRole('button').count()).toBe(1);
+			await opener(page, name).click();
+			const menu = page.raw.getByRole('menu', { name: `Acciones de ${name}` });
+			expect(await menu.getByRole('menuitem').allInnerTexts()).toEqual(['Editar', 'Pausar', 'Quitar']);
+			expect(await menu.getByRole('menuitem', { name: 'Pausar' }).getAttribute('aria-disabled')).toBe('true');
+			expect(await menu.locator('.danger').innerText()).toBe('Quitar');
+			await menu.getByRole('menuitem', { name: 'Editar' }).click();
+			expect(await said(page)).toBe(`Editar ${name}`);
+		}));
+
+	it.each([[390, 'products', { opens: '1' }], [320, 'products', { opens: '1' }], [390, 'a group', { kind: 'group' }]] as const)('keep their own room at %i, in a table of %s: they touch neither the amount nor the edge, and are reached in 44', (width, _, props) =>
+		using({ ...PHONE, width, props: { does: '2', ...props } }, async (page) => {
+			const rows = await boxes(page, 'tbody tr');
+			const keys = await boxes(page, 'tbody .t-table-key');
+			const buttons = await boxes(page, 'tbody .t-table-go .t-iconbtn');
+			expect(buttons).toHaveLength(rows.length);
+			for (const [at, one] of buttons.entries()) {
+				expect([one.width, one.height]).toEqual([44, 44]);
+				expect(one.left).toBeGreaterThanOrEqual(keys[at].right + 4);
+				expect(rows[at].right - one.right).toBeGreaterThanOrEqual(4);
+			}
+			expect(await missed(page, 'tbody .t-table-go .t-iconbtn')).toEqual([]);
+			expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		}));
+
+	it('leave while rows are chosen, and touching where they were chooses the row', () =>
+		using({ ...PHONE, reducedMotion: true, props: { does: '2', choose: '' } }, async (page) => {
+			const [at] = await boxes(page, 'tbody .t-table-go .t-iconbtn');
+			await page.raw.getByRole('button', { name: 'Elegir varias' }).click();
+			await page.settled();
+			expect(await opener(page, 'Taza de barro').isVisible()).toBe(false);
+			await page.raw.touchscreen.tap(at.left + 22, at.top + 22);
+			expect(await page.attribute('.telar', 'data-chosen')).toBe('p1');
+			expect(await said(page)).toBe('');
+		}));
+});

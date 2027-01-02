@@ -2650,11 +2650,15 @@ a:where(.t-wrow):is(:focus-visible,.is-focus){outline:1.5px solid var(--t-ring,v
 .t-table--opens :is(tbody,tfoot) tr{padding-right:48px}
 .t-table--group :is(tbody,tfoot) tr{padding-inline:8px}
 .t-table--opens.t-table--group tr{padding-right:40px}
+.t-table--acts :is(tbody,tfoot) tr{padding-right:52px}.t-table--acts.t-table--group :is(tbody,tfoot) tr{padding-right:52px}
+/* The ⋮ has its own place at the end, outside what moves aside when rows are chosen */
+.t-table.t-table--acts td.t-table-go{position:absolute;inset:0 4px 0 auto;display:grid;align-items:center;width:44px;min-width:0;transition:opacity var(--motion-fast) var(--ease-out),visibility 0s}.t-table-go>.t-tipwrap{display:none}
+.t-table-go .t-iconbtn::after{content:none}
 .t-table--group>.t-table-box{padding-top:8px}
 .t-table--group tbody tr:first-child,.t-table--group .t-table-empty{background-image:none}
 .t-table.t-table--group tfoot tr{min-height:56px}
 .t-table td{flex:none}.t-table .t-table-name{flex:1}
-.t-table :is(thead,td:not(.t-table-name,.t-table-key,.t-table-state,.t-table-check)),.t-table:not(.t-table--opens) .t-table-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t-table :is(thead,td:not(.t-table-name,.t-table-key,.t-table-state,.t-table-check,.t-table-go)),.t-table:not(.t-table--opens) .t-table-state{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .t-table .t-table-sort{display:none}.t-table-said{display:inline}
 .t-table--opens .t-table-state{min-width:24px}
 .t-table tbody .t-table-key{font-weight:500}
@@ -2694,6 +2698,8 @@ html:not(:has(.t-appbar--sticky)) .t-table :is(tbody,tfoot) :is(a,button,input){
 .t-table-open>.t-ico{transition:opacity var(--motion-fast) var(--ease-out)}
 .is-choosing .t-table-open>.t-ico{opacity:0}
 .t-table--opens.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table--opens.t-table--group.is-choosing tr{padding-right:8px}
+.t-table.t-table--acts.is-choosing :is(tbody,tfoot) tr{padding-right:16px}.t-table.t-table--acts.t-table--group.is-choosing :is(tbody,tfoot) tr{padding-right:8px}
+.t-table.is-choosing td.t-table-go{opacity:0;visibility:hidden;transition-delay:0s,var(--motion-fast)}
 .t-table.is-choosing tbody tr{cursor:pointer}
 .t-table.is-choosing tbody tr:active{background-color:color-mix(in srgb,var(--state-to) var(--state-press),var(--surface-alt))}.t-table.is-choosing tbody tr.is-chosen:active{background-color:color-mix(in srgb,var(--text) var(--state-press),var(--accent-tint))}}
 @media (prefers-reduced-motion:reduce){.t-table thead::after,.t-table :is(tr,td,.t-ico,.t-table-line,.t-table-chosen,.t-table-all,.t-table-up,.t-table-pill),.t-table-pill::before{transition:none!important}.t-table-id{transform:none!important}}
