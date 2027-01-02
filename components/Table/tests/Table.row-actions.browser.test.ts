@@ -1,0 +1,69 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { closeHarness, type FixturePage } from '../../../tests/browser/harness';
+import { PHONE, boxes, using } from '../../../tests/browser/table';
+
+afterAll(closeHarness);
+
+const action = (page: FixturePage, name: string) => page.raw.locator('.t-table tbody').getByRole('button', { name, exact: true });
+const said = (page: FixturePage) => page.attribute('.telar', 'data-said');
+/** Where a finger or a pointer does not find a button of a row, at the edge of its 44: 21 from its middle, since a browser looks at whole pixels and the next one starts at 22. */
+const missed = (page: FixturePage, selector: string) =>
+	page.raw.evaluate((selector) => {
+		const near = (one: Element, by: number[]) => {
+			const { left, top, width, height } = one.getBoundingClientRect();
+			const found = document.elementFromPoint(left + width / 2 + by[0], top + height / 2 + by[1]);
+			return !!found && one.contains(found);
+		};
+		return [...document.querySelectorAll(selector)].flatMap((one) => [[-21, 0], [21, 0], [0, -21], [0, 21]].filter((by) => !near(one, by)).map((by) => `${one.getAttribute('aria-label')} ${by}`));
+	}, selector);
+
+describe('what is done with each row of a Table', () => {
+	it('is an icon at the end of its row, called by what it does and to what, that says its name when it is pointed at', () =>
+		using({ props: { does: '3' } }, async (page) => {
+			expect(await page.raw.locator('tbody tr').first().getByRole('button').count()).toBe(3);
+			expect(await page.raw.locator('tbody tr').first().getByRole('button').allInnerTexts()).toEqual(['', '', '']);
+			await action(page, 'Editar Libreta cosida').hover();
+			await expect.poll(() => page.raw.locator('.t-tip').filter({ visible: true }).allInnerTexts()).toEqual(['Editar']);
+			await action(page, 'Editar Libreta cosida').click();
+			expect(await said(page)).toBe('Editar Libreta cosida');
+			expect(await page.raw.getByRole('columnheader', { name: 'Acciones' }).count()).toBe(1);
+		}));
+
+	it('is drawn off in the row it does not apply to, and is different in each one', () =>
+		using({ props: { does: '2' } }, async (page) => {
+			expect(await action(page, 'Pausar Rebozo de algodón').isDisabled()).toBe(true);
+			expect(await action(page, 'Pausar Taza de barro').isDisabled()).toBe(false);
+		}));
+
+	it.each([['with a mouse', {}, {}], ['with a mouse, in a group', {}, { kind: 'group' }], ['on a tablet', { touch: true }, {}], ['on a tablet, in a group', { touch: true }, { kind: 'group' }]] as const)('has its own room, touches neither the data nor the edge of its row, and is reached in 44, %s', (_, size, props) =>
+		using({ ...size, props: { does: '3', status: '1', ...props } }, async (page) => {
+			const rows = await boxes(page, 'tbody tr');
+			const buttons = await boxes(page, 'tbody .t-table-go .t-iconbtn');
+			const data = await boxes(page, 'tbody .t-table-state .t-badge');
+			for (const [at, row] of rows.entries()) {
+				const mine = buttons.slice(at * 3, at * 3 + 3);
+				expect(mine[0].left).toBeGreaterThanOrEqual(data[at].right + 8);
+				expect(row.right - mine[2].right).toBeGreaterThanOrEqual(8);
+				for (const one of mine) expect([one.top - row.top, row.bottom - one.bottom].every((gap) => gap >= 4)).toBe(true);
+			}
+			expect(await missed(page, 'tbody .t-table-go .t-iconbtn')).toEqual([]);
+		}));
+
+	it('takes the place of the arrow in a row that opens, which still opens when it is touched', () =>
+		using({ props: { does: '2', heard: '1' } }, async (page) => {
+			expect(await page.raw.locator('.t-table-open > .t-ico').count()).toBe(0);
+			await action(page, 'Pausar Taza de barro').click();
+			expect(await said(page)).toBe('Pausar Taza de barro');
+			const [row] = await boxes(page, 'tbody tr');
+			await page.raw.mouse.click(row.left + 200, row.top + 6);
+			expect(await said(page)).toBe('Taza de barro');
+		}));
+
+	it('keeps its place while the data arrives, and has none in the sum', () =>
+		using({ props: { does: '2', loading: '1' } }, async (page) => {
+			const [before] = await boxes(page, 'thead th:nth-child(4)');
+			await page.raw.locator('#arrive').click();
+			await action(page, 'Editar Taza de barro').waitFor();
+			expect((await boxes(page, 'thead th:nth-child(4)'))[0].right).toBe(before.right);
+		}));
+});

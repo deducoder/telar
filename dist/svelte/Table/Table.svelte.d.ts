@@ -53,6 +53,8 @@ export interface Texts {
     nothing: string;
     /** The button that takes every filter off, when they leave no row. */
     clear: string;
+    /** The header of what can be done with each row, which is only heard. */
+    does: string;
 }
 /** Something that can be done with what is chosen, as in `ActionBar`. */
 export interface Action {
@@ -62,6 +64,11 @@ export interface Action {
     onclick?: () => void;
     /** It does not apply to what is chosen: it is drawn off in its place. */
     disabled?: boolean;
+}
+/** Something that can be done with one row, without opening it. */
+export interface RowAction extends Action {
+    /** It removes something: in the color of danger. */
+    danger?: boolean;
 }
 import { type Snippet } from 'svelte';
 import '../shared/hold.js';
@@ -103,6 +110,8 @@ declare function $$render<R extends {
         selected?: string[];
         /** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
         actions?: Action[];
+        /** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. */
+        rowActions?: (row: R) => RowAction[];
         /** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
         loading?: boolean;
         /** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */

@@ -59,6 +59,8 @@
 		nothing: string;
 		/** The button that takes every filter off, when they leave no row. */
 		clear: string;
+		/** The header of what can be done with each row, which is only heard. */
+		does: string;
 	}
 
 	/** Something that can be done with what is chosen, as in `ActionBar`. */
@@ -69,6 +71,12 @@
 		onclick?: () => void;
 		/** It does not apply to what is chosen: it is drawn off in its place. */
 		disabled?: boolean;
+	}
+
+	/** Something that can be done with one row, without opening it. */
+	export interface RowAction extends Action {
+		/** It removes something: in the color of danger. */
+		danger?: boolean;
 	}
 
 	const TEXTS: Texts = {
@@ -86,7 +94,8 @@
 		filter: 'Filtrar',
 		filtering: 'Filtrar, con filtros puestos',
 		nothing: 'Nada con estos filtros',
-		clear: 'Quitar filtros'
+		clear: 'Quitar filtros',
+		does: 'Acciones'
 	};
 </script>
 
@@ -139,6 +148,8 @@
 		selected?: string[];
 		/** What can be done with what is chosen: in the line of the title when there is room, and in an `ActionBar` on a phone. */
 		actions?: Action[];
+		/** What can be done with each row, at its end: each one is its icon, with its name when it is pointed at. */
+		rowActions?: (row: R) => RowAction[];
 		/** Its data is on its way: with no rows yet it shows the form of four. The ones it already has stay. */
 		loading?: boolean;
 		/** What it says with no rows: why there are none and what to do. Without them there is nothing to sort nor to choose. */
@@ -157,7 +168,7 @@
 	const FILTER = 'M400-240v-80h160v80H400ZM240-440v-80h480v80H240ZM120-640v-80h720v80H120Z';
 	const UP = 'M440-160v-487L216-423l-56-57 320-320 320 320-56 57-224-224v487h-80Z';
 
-	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], loading = false, empty, fill = false, texts }: Props = $props();
+	let { columns, rows, kind = 'rows', title, label, count, total, filters = [], chosen = $bindable({}), href, onopen, current, sort = $bindable(), selected = $bindable(), actions = [], rowActions, loading = false, empty, fill = false, texts }: Props = $props();
 
 	/** How wide the name of each row that has not arrived is drawn, in %: as different as names are. */
 	const FORMS = [62, 48, 70, 54];
@@ -180,7 +191,9 @@
 	const opens = $derived(!!(href || onopen));
 	// The state of a row that opens is only its symbol, as in a list: its name is in the detail
 	const TRACKS = $derived({ text: 'minmax(0,1fr)', number: 'minmax(min(104px,12cqi),max-content)', status: opens ? 'max-content' : 'minmax(0,1fr)' });
-	const tracks = $derived((selected && !blank ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' '));
+	const tracks = $derived((selected && !blank ? 'var(--t-table-check) ' : '') + columns.map(({ type = 'text' }, at) => (at ? TRACKS[type] : 'minmax(0,1.5fr)')).join(' ') + (rowActions ? ' max-content' : ''));
+	/** How many the row with the most has, so the data of all of them ends at the same place. While they arrive there is room for two. */
+	const most = $derived(rowActions && rows.length ? Math.max(...rows.map((row) => rowActions(row).length)) : 2);
 
 	let root = $state<HTMLElement>();
 	/** The table is laid out as on a phone, the same width as in telar.css. */
@@ -370,7 +383,7 @@
 	});
 </script>
 
-{#snippet name(text: string)}<span>{text}</span><svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/snippet}
+{#snippet name(text: string)}<span>{text}</span>{#if !rowActions}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={ARROW} /></svg>{/if}{/snippet}
 <!-- Seen on a phone, where the cells it is made of are only heard -->
 {#snippet more(row: R)}{@const text = under(row)}{#if text}<small aria-hidden="true">{text}</small>{/if}{/snippet}
 
@@ -379,7 +392,7 @@
 
 <!-- Its parts say their role because its boxes are laid out by the stylesheet, and a browser would no longer say they are a table -->
 <!-- svelte-ignore a11y_no_redundant_roles -->
-<div class={['t-table', group && 't-table--group', opens && 't-table--opens', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks}>
+<div class={['t-table', group && 't-table--group', opens && 't-table--opens', rowActions && 't-table--acts', blank && 't-table--blank', fill && 't-table--fill', beside && 't-table--beside', fill && passed && 'is-under', choosing && 'is-choosing', over && 'is-over', barred && (near || choosing) && 'is-near']} bind:this={root} style:--t-table-cols={tracks} style:--t-table-most={rowActions && most}>
 	<div
 		class={['t-table-head', !title && !counts && !selected && 't-table-head--bare']}
 		bind:this={head}
@@ -449,10 +462,11 @@
 				<tr role="row">
 					{#if selected && !blank}<th role="columnheader" scope="col" class="t-table-check">{@render ofAll()}</th>{/if}
 					{#each columns as column (column.key)}<th role="columnheader" scope="col" aria-sort={column !== by || blank ? undefined : sort?.down ? 'descending' : 'ascending'} class={[column.type === 'number' && 't-table-num', column.type === 'status' && 't-table-state']}>{#if !blank}<button type="button" class="t-table-sort" onclick={() => turn(column.key)}>{column.label}<svg class="t-ico" viewBox="0 -960 960 960" aria-hidden="true"><path d={UP} /></svg></button>{/if}<span class="t-table-said">{column.label}</span></th>{/each}
+					{#if rowActions}<th role="columnheader" scope="col" class="t-table-go"><span class="t-vh">{say.does}</span></th>{/if}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">
-				{#each sorted as row (row.id)}
+				{#each sorted as row, line (row.id)}
 					{@const to = href?.(row)}
 					{@const opened = to !== undefined || (!!onopen && !href)}
 					{@const now = row.id === current ? 'true' : undefined}
@@ -463,7 +477,7 @@
 						{#if selected}<td role="cell" class="t-table-check"><input type="checkbox" class="t-check" aria-label={say.one(written(row, columns[0]))} checked={on} onchange={() => toggle(row.id)} /></td>{/if}
 						{#each columns as column, at (column.key)}
 							{#if !at && opened}
-								<td role="cell" class="t-table-name">
+								<td role="cell" class="t-table-name" id="{uid}-{line}">
 									{#if to !== undefined}<a class="t-table-open" href={to} aria-current={now} onclick={(event) => open(event, row)}>{@render name(written(row, column))}</a>
 									{:else}<button type="button" class="t-table-open" aria-current={now} onclick={() => onopen?.(row)}>{@render name(written(row, column))}</button>{/if}
 									{@render more(row)}
@@ -472,9 +486,17 @@
 								{@const state = valueOf(row, column) as CellStatus | undefined}
 								<td role="cell" class="t-table-state">{#if state}<Badge status={state.status} label={state.label} plain={!opens} compact={opens} />{/if}</td>
 							{:else}
-								<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key']}>{written(row, column)}{#if !at}{@render more(row)}{/if}</td>
+								<td role="cell" id={at ? undefined : `${uid}-${line}`} class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key']}>{written(row, column)}{#if !at}{@render more(row)}{/if}</td>
 							{/if}
 						{/each}
+						{#if rowActions}
+							<td role="cell" class="t-table-go">
+								{#each rowActions(row) as action, at (at)}
+									{@const id = `${uid}-${line}-${at}`}
+									<IconButton {id} label={action.label} aria-labelledby="{id} {uid}-{line}" variant="text" small danger={action.danger} disabled={action.disabled} onclick={() => action.onclick?.()}>{@render drawing(action.icon)}</IconButton>
+								{/each}
+							</td>
+						{/if}
 					</tr>
 				{:else}
 					{#if loading}
@@ -487,6 +509,7 @@
 										{#if !at && lined}<small><Skeleton shape="line" width="38%" /></small>{/if}
 									</td>
 								{/each}
+								{#if rowActions}<td role="cell" class="t-table-go"></td>{/if}
 							</tr>
 						{/each}
 					{/if}
@@ -497,6 +520,7 @@
 					<tr role="row">
 						{#if selected}<td role="cell" class="t-table-check"></td>{/if}
 						{#each columns as column, at (column.key)}<td role="cell" class={[!at && 't-table-name', column.type === 'number' && 't-table-num', at === sum && 't-table-key', column.type === 'status' && 't-table-state']}>{at === 0 ? total.label : at === sum ? (typeof total.value === 'string' ? total.value : total.value(left)) : ''}</td>{/each}
+						{#if rowActions}<td role="cell" class="t-table-go"></td>{/if}
 					</tr>
 				</tfoot>
 			{/if}
